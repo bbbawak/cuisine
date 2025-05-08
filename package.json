@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "^2.1.2",
+    "axios": "^1.9.0",
+    "form-data": "^4.0.2",
+    "livekit-server-sdk": "^2.12.0"
+  }
+}
