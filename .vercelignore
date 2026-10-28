@@ -1,0 +1,17 @@
+node_modules
+backend/node_modules
+ios
+android
+.expo
+.git
+web-build
+backend/.env
+.env
+.env.local
+backend/generated-recipes.json
+backend/image-library.json
+backend/studio-sessions.json
+backend/creator-library.json
+backend/accounts.json
+backend/feed.json
+backend/groups.json

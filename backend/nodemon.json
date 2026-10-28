@@ -1,0 +1,9 @@
+{
+  "watch": ["."],
+  "ext": "js,mjs,cjs,json",
+  "ignore": ["node_modules/", "*.test.js", "data/"],
+  "execMap": {
+    "js": "node"
+  },
+  "delay": "1500"
+} 

@@ -1,0 +1,157 @@
+import assert from 'assert';
+import { alreadyRecorded, applyStatement, applyStock, cookUsage, deduct, mergeDrafts, parseQuickAdd, parseStatement, quantityGaps, sameFood } from '../../src/lib/pantry.js';
+
+describe('quick add', () => {
+  it('parses a grocery sentence into names, quantities, and units', () => {
+    const items = parseQuickAdd('6 eggs, 2 plantains, 1 bag of spinach, 3 tomatoes');
+    assert.deepEqual(items.map((item) => [item.name, item.quantity, item.unit]), [
+      ['Eggs', '6', 'piece'],
+      ['Plantains', '2', 'piece'],
+      ['Spinach', '1', 'bag'],
+      ['Tomatoes', '3', 'piece'],
+    ]);
+  });
+
+  it('understands a dozen and does not invent a quantity for a bare name', () => {
+    assert.equal(parseQuickAdd('a dozen eggs')[0].quantity, '12');
+    const spinach = parseQuickAdd('spinach')[0];
+    assert.equal(spinach.quantity, '');
+    assert.equal(spinach.uncertain, true);
+  });
+});
+
+describe('inventory changes', () => {
+  it('adds a second batch of the same food instead of replacing it', () => {
+    const first = mergeDrafts([], parseQuickAdd('6 eggs')).items;
+    const second = mergeDrafts(first, parseQuickAdd('6 eggs'));
+    assert.equal(second.items.length, 1);
+    assert.equal(second.items[0].amount, '12');
+    assert.match(second.notes[0], /6 \+ 6 = 12/);
+  });
+
+  it('keeps fridge and freezer batches separate', () => {
+    const fridge = mergeDrafts([], [{ name: 'Chicken', quantity: '2', unit: 'lb', location: 'fridge' }]).items;
+    const both = mergeDrafts(fridge, [{ name: 'Chicken', quantity: '1', unit: 'lb', location: 'freezer' }]);
+    assert.equal(both.items.length, 2);
+  });
+
+  it('deducts confirmed cooking amounts and does not go below zero', () => {
+    const stock = mergeDrafts([], parseQuickAdd('12 eggs')).items;
+    const used = deduct(stock, [{ name: 'Eggs', quantity: '3', unit: 'piece' }]);
+    assert.equal(used.items[0].amount, '9');
+    const emptied = deduct(stock, [{ name: 'Eggs', quantity: '20', unit: 'piece' }]);
+    assert.equal(emptied.items.length, 0);
+    assert.match(emptied.notes[0], /now at 0/);
+  });
+});
+
+describe('recipe quantities', () => {
+  it('marks the shortfall when the pantry has the food but not enough', () => {
+    const stock = [{ name: 'Eggs', amount: '2', unit: 'piece', location: 'fridge' }];
+    const gaps = quantityGaps({ ingredients: [{ name: 'Eggs', amount: '4', unit: 'pcs' }] }, stock);
+    assert.equal(gaps.length, 1);
+    assert.match(gaps[0].sentence, /You have 2 piece Eggs/);
+    assert.match(gaps[0].sentence, /lists 4 piece/);
+  });
+
+  it('does not treat tomato as tomato paste', () => {
+    assert.equal(sameFood('Tomato', 'Tomato paste'), false);
+    const gaps = quantityGaps({ ingredients: [{ name: 'Tomato paste', amount: '2', unit: 'tbsp' }] }, [{ name: 'Tomato', amount: '4', unit: 'piece' }]);
+    assert.equal(gaps.length, 0);
+  });
+
+  it('moves a name-matched recipe out of cook now when the quantity is short', () => {
+    const recipe = applyStock({
+      availability: { status: 'cook', used: ['Eggs'], missing: [], assumed: [], definingMissing: [], variation: '' },
+      ingredients: [{ name: 'Eggs', amount: '4', unit: 'pcs' }],
+    }, [{ name: 'Eggs', amount: '2', unit: 'piece' }]);
+    assert.equal(recipe.availability.status, 'almost');
+    assert.match(recipe.availability.quantityNote, /lists 4 piece/);
+  });
+});
+
+describe('spoken inventory', () => {
+  const jollof = {
+    id: 'jollof',
+    title: 'Jollof Rice',
+    servings: 6,
+    ingredients: [
+      { name: 'Rice', amount: '3', unit: 'cup' },
+      { name: 'Tomato', amount: '4', unit: 'pcs' },
+    ],
+  };
+
+  it('adds, uses, and adds again without replacing the earlier amount', () => {
+    let stock = [];
+    stock = applyStatement(stock, parseStatement('I bought 12 eggs.', stock)).items;
+    assert.equal(stock[0].amount, '12');
+    stock = applyStatement(stock, parseStatement('I cooked 3 eggs this morning.', stock)).items;
+    assert.equal(stock[0].amount, '9');
+    stock = applyStatement(stock, parseStatement('I bought 6 eggs.', stock)).items;
+    assert.equal(stock[0].amount, '15');
+    stock = applyStatement(stock, parseStatement('I used 4 eggs.', stock)).items;
+    assert.equal(stock[0].amount, '11');
+    const emptied = applyStatement(stock, parseStatement('I used 20 eggs.', stock));
+    assert.equal(emptied.items.length, 0);
+    assert.match(emptied.notes[0], /now at 0/);
+  });
+
+  it('halves the spinach you have, and keeps a new bag of rice as a bag', () => {
+    const spinach = [{ name: 'Spinach', amount: '1', unit: 'bag', location: 'fridge' }];
+    const half = parseStatement('I used half the spinach.', spinach);
+    assert.equal(half.quantity, 0.5);
+    assert.match(half.summary, /half of the 1 bag/);
+    assert.equal(applyStatement(spinach, half).items[0].amount, '0.5');
+
+    const rice = [{ name: 'Rice', amount: '1000', unit: 'g', location: 'pantry' }];
+    const bag = parseStatement('I bought another bag of rice.', rice);
+    assert.equal(bag.unit, 'bag');
+    assert.match(bag.summary, /not known/);
+    const added = applyStatement(rice, bag);
+    assert.equal(added.items.length, 2);
+    assert.equal(added.items.find((item) => item.unit === 'g').amount, '1000');
+  });
+
+  it('records waste, sets a quantity, and moves food without changing the total', () => {
+    const tomatoes = [{ name: 'Tomatoes', amount: '6', unit: 'piece', location: 'fridge' }];
+    const tossed = parseStatement('I threw away 2 spoiled tomatoes.', tomatoes);
+    assert.equal(tossed.type, 'discard');
+    assert.match(tossed.summary, /food waste/);
+    assert.equal(applyStatement(tomatoes, tossed).items[0].amount, '4');
+
+    const eggs = [{ name: 'Eggs', amount: '10', unit: 'piece', location: 'fridge' }];
+    const set = parseStatement('I actually have 8 eggs, not 10.', eggs);
+    assert.equal(set.type, 'set');
+    assert.match(set.summary, /does not add/);
+    assert.equal(applyStatement(eggs, set).items[0].amount, '8');
+
+    const chicken = [{ name: 'Chicken', amount: '500', unit: 'g', location: 'fridge' }];
+    const moved = applyStatement(chicken, parseStatement('I moved the chicken to the freezer.', chicken));
+    assert.equal(moved.items[0].location, 'freezer');
+    assert.equal(moved.items[0].amount, '500');
+  });
+
+  it('prepares a recipe for the stated number of people and does not change the kitchen until applied', () => {
+    const stock = [{ name: 'Rice', amount: '3', unit: 'cup', location: 'pantry' }];
+    const cooked = parseStatement('I cooked Jollof Rice for four people.', stock, [jollof]);
+    assert.equal(cooked.type, 'cook');
+    assert.equal(cooked.servings, 4);
+    assert.equal(stock[0].amount, '3');
+    const rice = cooked.lines.find((line) => line.name === 'Rice');
+    assert.equal(rice.quantity, '2');
+    assert.equal(applyStatement(stock, cooked).items[0].amount, '1');
+    assert.equal(cookUsage(jollof, 4, stock)[0].quantity, '2');
+  });
+
+  it('asks when a sentence could mean either an addition or a correction', () => {
+    const said = parseStatement('I have 12 eggs.', []);
+    assert.equal(said.type, 'clarify');
+    assert.equal(applyStatement([], said).items.length, 0);
+  });
+
+  it('refuses the same receipt key a second time', () => {
+    const key = 'receipt:eggs|12|piece';
+    assert.equal(alreadyRecorded([{ key }], key), true);
+    assert.equal(alreadyRecorded([{ key: 'other' }], key), false);
+  });
+});
