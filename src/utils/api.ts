@@ -57,8 +57,10 @@ export class SocketManager {
 
   constructor() {
     // Listen for network state changes for reconnection
+    // Only reconnect a socket a feature actually opened; loading the app must not open one, because
+    // the hosted site has no socket server and would retry and log errors on every page.
     NetInfo.addEventListener(state => {
-      if (state.isConnected) {
+      if (state.isConnected && this.socket && !this.socket.connected) {
         console.log('Network available, attempting to reconnect socket...');
         this.connect().catch(err => {
           console.error('Error reconnecting socket:', err);

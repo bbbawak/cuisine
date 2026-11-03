@@ -23,6 +23,7 @@ import { tipsFor } from '@/features/menu/tips';
 import { IngredientMark } from '@/lib/marks';
 import { DishPhoto, Page, Status, useLoad } from '@/features/menu/ui';
 import { useRecipePhoto } from '@/features/menu/useRecipePhoto';
+import { SaveSheet } from '@/features/recipes/SaveSheet';
 import { mergeGroceries, readAmount } from '../../../shared/grocery-merge';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -58,8 +59,6 @@ export function RecipeScreen() {
   const [saved, setSaved] = useState(false);
   const [viewerId,setViewerId]=useState('');
   const [collecting,setCollecting]=useState(false);
-  const [collections,setCollections]=useState<{id:string;name:string}[]>([]);
-  const [collectionBusy,setCollectionBusy]=useState(false);
   const [note, setNote] = useState('');
   const [listed, setListed] = useState(false);
   const [ticked, setTicked] = useState<number[]>([]);
@@ -119,6 +118,11 @@ export function RecipeScreen() {
     setSaved(next.includes(item.id));
     if(next.includes(item.id))void discoveryEvent({id:`recipe:${item.id}`,kind:'recipe',recipe:item,reason:''},'save').catch(()=>{});
     setNote(next.includes(item.id) ? 'Saved to your recipes.' : 'Removed from saved.');
+  }
+  // One tap saves; the sheet then offers collections. Tapping a saved recipe opens the sheet.
+  async function openSave(item: Recipe) {
+    if (!saved) await toggleSave(item);
+    setCollecting(true);
   }
 
   // Adds what is still needed, at the amounts for the servings shown on screen.
@@ -295,7 +299,7 @@ export function RecipeScreen() {
             <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/home'))} style={[styles.heroBtn, { backgroundColor: colors.surface }]}>
               <View style={{ transform: [{ rotate: '180deg' }] }}><Icon name="chev" color={colors.text} /></View>
             </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel={saved ? 'Remove from saved' : 'Save recipe'} accessibilityState={{ selected: saved }} onPress={() => toggleSave(recipe)} style={[styles.heroBtn, { backgroundColor: saved ? colors.accentFill : colors.surface }]}>
+            <Pressable accessibilityRole="button" accessibilityLabel={saved ? 'Remove from saved' : 'Save recipe'} accessibilityState={{ selected: saved }} onPress={() => openSave(recipe)} style={[styles.heroBtn, { backgroundColor: saved ? colors.accentFill : colors.surface }]}>
               <Icon name="bookmark" color={saved ? colors.onAccent : colors.text} />
             </Pressable>
           </View>
@@ -355,7 +359,7 @@ export function RecipeScreen() {
             </View>
 
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              <Chip icon="bookmark" label={saved ? 'Saved' : 'Save'} active={saved} onPress={() => toggleSave(recipe)} />
+              <Chip icon="bookmark" label={saved ? 'Saved' : 'Save'} active={saved} onPress={() => openSave(recipe)} />
               <Chip icon="cal" label="Add to plan" onPress={() => setPlanning(true)} />
               <Chip icon="cart" label={review?.missing.length ? 'Add missing to grocery list' : 'Add to grocery list'} onPress={openGrocery} active={listed} />
               <Chip icon="plus" label="More" onPress={() => setMore(true)} />
@@ -401,10 +405,7 @@ export function RecipeScreen() {
         </View>
       </View>
 
-      <Sheet visible={collecting} onClose={()=>setCollecting(false)} title="Add to a collection">
-        {collections.length?collections.map(folder=><Button key={folder.id} label={folder.name} variant="secondary" loading={collectionBusy} onPress={async()=>{if(collectionBusy)return;setCollectionBusy(true);try{await chefApi.saveToFolder(folder.id,recipe);setCollecting(false);setNote(`Added to ${folder.name}.`);}catch{setNote('The recipe could not be added.');}finally{setCollectionBusy(false);}}}/>):<Text style={{color:colors.textMuted,lineHeight:22}}>Create a collection to keep recipes together. The recipe itself stays unchanged.</Text>}
-        <Button label="Manage collections" variant="secondary" onPress={()=>{setCollecting(false);router.push('/cookbook/collections');}}/>
-      </Sheet>
+      <SaveSheet recipe={recipe} visible={collecting} onClose={()=>setCollecting(false)} onSaved={setSaved} />
       <Sheet visible={adapting} onClose={()=>setAdapting(false)} title="Use what you have"><View style={{gap:16}}><Text style={{color:colors.textMuted,lineHeight:23}}>Compare your pantry for {shownServings} servings. Your original recipe stays available while you explore.</Text>{(()=>{let possible=0;for(let count=1;count<shownServings;count++)if(pantryReadiness(recipe,stock,{servings:count,assumeStaples}).ready)possible=count;return possible?<Button label={`Use verified amounts for ${possible} ${possible===1?'serving':'servings'}`} onPress={()=>{setServings(possible);setAdapting(false);}}/>:<Text style={{color:colors.textMuted}}>A smaller portion cannot yet be verified from your recorded quantities.</Text>;})()}<Button label="Find alternative recipes with my ingredients" onPress={async()=>{try{const context=await kitchen.saveIngredientSearch(stock,assumeStaples);setAdapting(false);router.push(`/home/ingredients-discovery?pantryContext=${context}`);}catch{setNote('Could not preserve your ingredient selection.');}}}/><Text style={{color:colors.text,fontFamily:'Figtree_600SemiBold'}}>Discuss a substitution</Text><Text style={{color:colors.textMuted,lineHeight:22}}>Ask the voice coach about the written recipe. Mention your ingredients, portions, and dietary needs before changing it.</Text>{adapting?<LiveVoiceCoach context={{recipeId:recipe.id}}/>:null}<Button label="Add ingredients to your grocery list" onPress={()=>{setAdapting(false);openGrocery();}}/><Text style={{color:colors.textMuted,lineHeight:22}}>Ingredient swaps need review for this dish and your dietary needs. Reducing servings does not replace a defining ingredient.</Text></View></Sheet>
       <Sheet visible={shopping} onClose={() => setShopping(false)} title="Add to grocery list">{shoppingChoices}</Sheet>
       <Sheet visible={more} onClose={() => setMore(false)} title="More">
@@ -412,7 +413,7 @@ export function RecipeScreen() {
           <Text style={[styles.meta, { color: colors.textMuted }]}>Customize recipe copies this into your cookbook as a private edit. Sharing it in Community is a separate step, and it is not published for you.</Text>
           <Button label="Customize recipe" variant="secondary" onPress={() => { setMore(false); router.push(`/cookbook/create?source=${encodeURIComponent(recipe.id)}`); }} />
           {recipe.source === 'catalog' || recipe.privacy === 'public' ? <Button label="Share in Community" variant="secondary" onPress={() => { setMore(false); router.push(`/challenges/feed?compose=post&recipe=${encodeURIComponent(recipe.id)}`); }} /> : null}
-          <Button label="Add to collection" variant="secondary" onPress={async () => { setMore(false); try { setCollections((await chefApi.folders()).folders); setCollecting(true); } catch { setNote('Collections could not be opened.'); } }} />
+          
           <Button label="Use what I have" variant="secondary" onPress={() => { setMore(false); setAdapting(true); }} />
           <Button label="Cook together" variant="secondary" onPress={() => { setMore(false); router.push(`/studio/host?recipe=${recipe.id}`); }} />
           <Button label="Record a cooking video" variant="secondary" onPress={() => { setMore(false); router.push(`/studio/create?recipe=${encodeURIComponent(recipe.id)}`); }} />

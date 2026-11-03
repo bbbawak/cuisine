@@ -155,6 +155,11 @@ export const kitchen = {
     await store(FOLDER_RECIPES, JSON.stringify([...recipes.filter(item=>item.id!==next.id||item.folderId!==folderId||(item.collectionOwnerId||'')!==person), next]));
     return next;
   },
+  removeFolderRecipe: async (folderId: string, recipeId: string) => {
+    const recipes = await read<FolderRecipe[]>(FOLDER_RECIPES, []);
+    const person = await collectionPerson();
+    await store(FOLDER_RECIPES, JSON.stringify(recipes.filter((item) => !(item.folderId === folderId && item.id === recipeId && (item.collectionOwnerId || '') === person))));
+  },
   updateFolderRecipe: async (id: string, title: string) => {
     const recipes = await read<FolderRecipe[]>(FOLDER_RECIPES, []);
     const next = recipes.map((recipe) => (recipe.id === id ? { ...recipe, title } : recipe));
