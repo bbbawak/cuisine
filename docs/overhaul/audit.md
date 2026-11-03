@@ -40,13 +40,13 @@ Everything below was traced in the code or tested in the browser unless it is ma
 | --- | --- | --- |
 | Search | Recipes, dishes, countries, aliases | ✅ |
 | Search | Pantry readiness on results | ⚠️ shown when a pantry exists |
-| Recipe | Grocery list (merged amounts) | ✅ unit tests; ⚠️ browser |
+| Recipe | Grocery list (merged amounts) | ✅ unit tests and `recipe.spec` (1 tbsp on the list + 2 tbsp from the recipe = one line of 3 tbsp) |
 | Recipe | Servings → ingredient amounts | ✅ `recipe.spec` |
 | Recipe | Plan (adding also lists groceries) | ✅ `recipe.spec` |
 | Plan | Cook (hand-off and marking cooked) | ✅ `plan-cook-flow.spec` |
 | Plan | Grocery sync | ✅ `planning.spec`; plan rows are never merged by hand-added amounts |
 | Cook mode | Session resume and stop | ✅ `plan-cook-flow.spec` |
-| Cook mode | Pantry deduction after cooking | ❌ not built |
+| Cook mode | Pantry deduction after cooking | ⚠️ already built: the Finish screen proposes amounts, applies only checked rows, keys each cook so a retry cannot deduct twice, and can be undone. Not yet browser-tested |
 | Pantry | Cook with what you have | ⚠️ shared `kitchen.pantry` store |
 | Kitchen | Pantry, grocery list, saved recipes | ⚠️ reads the shared stores |
 | Discover | Community posts and recipes | ⚠️ |
@@ -57,7 +57,7 @@ Everything below was traced in the code or tested in the browser unless it is ma
 
 1. Connect Supabase: account sync and photo storage turn on with keys only. High impact, low effort, low risk.
 2. Finish consolidation: one pantry route, one cook-with-ingredients flow, retire unlinked routes. Medium effort, low risk.
-3. Optional pantry deduction after "Finish" in cook mode, idempotent per cooking session. High impact, medium effort.
+3. Browser-test the existing pantry deduction after cooking, including retry and undo. High impact, low effort.
 4. One validator shared by both AI recipe pipelines. High impact on accuracy, medium effort.
 5. Update the 11 search browser tests to the new layout so they guard search again. Low effort.
 6. Fold Reels into Discover so there is one video experience. Medium effort.

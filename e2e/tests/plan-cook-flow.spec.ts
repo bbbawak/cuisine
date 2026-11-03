@@ -17,7 +17,7 @@ test('Plan hands a meal to Cook and completion updates only that slot', async ({
   const plan = await stored<{ cooked: string[] }>(page, 'chefbuddy.mealPlan');
   expect(plan.cooked).toEqual(['1:dinner']);
   expect(await stored(page, 'chefbuddy.cook')).toBeNull();
-  await page.getByRole('button', { name: 'Back to Cook', exact: true }).click();
+  await page.getByRole('button', { name: 'Done', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Cook Miso Soup', exact: true })).toHaveCount(0);
   await page.goto('/home/meal-plan');
   await expect(page.getByText(/cooked ✓/)).toBeVisible();

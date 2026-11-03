@@ -721,12 +721,17 @@ export function CookScreen() {
               ) : null}
               {completionError ? <View style={{ width: '100%', gap: 10 }}><Text style={{ color: colors.error }}>{completionError}</Text><Button label="Retry saving completion" onPress={finishCooking} /></View> : null}
               {note ? <Text style={[styles.meta, { color: colors.success, textAlign: 'center' }]}>{note}</Text> : null}
-              <View style={{ width: '100%', gap: 10 }}>
-                <Button label="Share what I cooked" onPress={()=>router.push(`/challenges/feed?compose=post&recipe=${encodeURIComponent(recipe.id)}`)}/>
-                <Button label="Customize recipe" variant="secondary" onPress={()=>router.push(`/cookbook/create?source=${encodeURIComponent(recipe.id)}`)}/>
-                <Button label="Back to Cook" onPress={() => router.replace('/home/cook-with')} />
-                <Button label="Back to the recipe" variant="secondary" onPress={() => router.replace(`/home/recipe/${recipe.id}`)} />
-                <Button label="Cook it again" variant="secondary" onPress={() => { finished.current = false; cookKey.current = ''; setUses(null); setPlanContext(undefined); setCompletionError(''); setNote(''); setDone(false); setStep(0); }} />
+              {/* One clear way out; everything else is a quiet follow-up. */}
+              <View style={{ width: '100%', gap: 12 }}>
+                <Button label="Done" onPress={() => router.replace('/home')} />
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
+                  {[
+                    { label: 'Share what I cooked', go: () => router.push(`/challenges/feed?compose=post&recipe=${encodeURIComponent(recipe.id)}`) },
+                    { label: 'Back to the recipe', go: () => router.replace(`/home/recipe/${recipe.id}`) },
+                    { label: 'Cook it again', go: () => { finished.current = false; cookKey.current = ''; setUses(null); setPlanContext(undefined); setCompletionError(''); setNote(''); setDone(false); setStep(0); } },
+                    { label: 'Customize recipe', go: () => router.push(`/cookbook/create?source=${encodeURIComponent(recipe.id)}`) },
+                  ].map((action) => <Pressable key={action.label} accessibilityRole="button" onPress={action.go} style={({ pressed }) => ({ minHeight: 40, borderRadius: 20, paddingHorizontal: 14, justifyContent: 'center', borderWidth: 1, borderColor: colors.line, backgroundColor: pressed ? colors.surfaceSoft : colors.surface })}><Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>{action.label}</Text></Pressable>)}
+                </View>
               </View>
             </View>
           ) : current ? (

@@ -39,13 +39,16 @@ test('adding a recipe to the plan also puts its ingredients on the shopping list
 });
 
 
-test('shopping choices are disclosed once and save the selected ingredients', async ({ page }) => {
+test('shopping choices are disclosed once and merge with what is already on the list', async ({ page }) => {
+  await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('chefbuddy.shop', JSON.stringify([{ id: 'had', name: 'Miso', amount: '1 tbsp', done: false }])); } });
   await page.goto('/home/recipe/miso');
-  await expect(page.getByRole('button', { name: 'Add 5 to my list' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Shop ingredients', exact: true }).click();
-  await expect(page.getByText('Add ingredients to your list', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Add 5 to my list' }).click();
-  await expect(page.getByText('Add ingredients to your list', { exact: true })).toHaveCount(0);
-  const list = await stored<{ name: string }[]>(page, 'chefbuddy.shop');
-  expect(list.some((item) => item.name === 'Miso')).toBeTruthy();
+  await expect(page.getByRole('button', { name: /^Add \d+ to my list$/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Add to grocery list', exact: true }).click();
+  await page.getByRole('button', { name: /^Add \d+ to my list$/ }).click();
+  await expect(page.getByRole('button', { name: /^Add \d+ to my list$/ })).toHaveCount(0);
+  const list = await stored<{ name: string; amount: string }[]>(page, 'chefbuddy.shop');
+  const miso = list.filter((item) => item.name.toLowerCase() === 'miso');
+  expect(miso).toHaveLength(1);
+  expect(miso[0].amount).toBe('3 tbsp');
+  expect(list.some((item) => item.name === 'Tofu')).toBeTruthy();
 });
