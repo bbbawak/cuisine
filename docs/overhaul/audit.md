@@ -20,8 +20,8 @@ Everything below was traced in the code or tested in the browser unless it is ma
 | Home | Full-screen video feed (Discover) | First screen often showed a text-only 1917 archive entry; no path to "what do I cook today" | **IMPROVE** | Done: Home is a start page; Discover moved to `/home/discover` and puts pictured items first |
 | Cook tab | Cook board plus a copy of search | Duplicated search actions and headings | **MERGE** into Home | Done |
 | Kitchen | Did not exist; pantry, grocery list and saved recipes were in three tabs | Disconnected | **BUILD** | Done: `/kitchen` hub |
-| Pantry | `/profile/pantry`, `/home/pantry`, `/explore/pantry-update` render one screen | Three routes | **MERGE** | Investigate: keep one route and redirect the rest |
-| Cook with ingredients | `home/ingredients`, `home/ingredients-discovery`, `home/results`, `home/want`, `home/mystery-box` | Five overlapping flows; `want` has no links pointing to it | **MERGE** into `ingredients-discovery` | Investigate before removing |
+| Pantry | `/profile/pantry`, `/home/pantry`, `/explore/pantry-update` render one screen | Three routes | **MERGE** | Done: `/profile/pantry` is the one pantry; the other two redirect |
+| Cook with ingredients | `home/ingredients`, `home/ingredients-discovery`, `home/results`, `home/want`, `home/mystery-box` | Five overlapping flows; `want` has no links pointing to it | **MERGE** into `ingredients-discovery` | Done for `ingredients`, `results` and `mystery-box` (redirect with their ingredients). `want` (dish names → grocery list) serves a different need and is unlinked: investigate |
 | Grocery list | Recipe page, pantry gap and meal plan each wrote to it | A food already listed was skipped, so a second recipe's amount was lost | **IMPROVE** | Done: one shared merge sums amounts (`shared/grocery-merge.js`) |
 | Saved vs collections | `kitchen.saved` keeps ids; collections store full recipe copies | Two models; copies can go stale | **MERGE** | Investigate |
 | Community, Discover, Reels | Three video surfaces (`/challenges/feed`, Discover, `/shorts`) | Overlapping | **MERGE** | Investigate: Discover recommends from Community; Reels may fold into Discover |
@@ -56,7 +56,7 @@ Everything below was traced in the code or tested in the browser unless it is ma
 ## Next priorities (impact, effort, risk)
 
 1. Connect Supabase: account sync and photo storage turn on with keys only. High impact, low effort, low risk.
-2. Finish consolidation: one pantry route, one cook-with-ingredients flow, retire unlinked routes. Medium effort, low risk.
+2. Retire the unlinked routes (`challenges/achievements`, `challenges/create`, `challenges/duet`, `chef/talk`, `home/chef`, `home/filters`, `home/want`) after checking that no shared links use them. Low effort, low risk.
 3. Browser-test the existing pantry deduction after cooking, including retry and undo. High impact, low effort.
 4. One validator shared by both AI recipe pipelines. High impact on accuracy, medium effort.
 5. Update the 11 search browser tests to the new layout so they guard search again. Low effort.
