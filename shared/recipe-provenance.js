@@ -47,11 +47,15 @@ export function recipeProvenance(recipe = {}) {
   };
 }
 
+// The compact line every recipe card carries: where the recipe came from, who wrote it, and a
+// test status only when a record backs it. AI recipes say plainly that they were not cooked.
 export function recipeSourceLine(recipe) {
   const item = recipeProvenance(recipe);
-  if (item.source === 'historical') return 'Dish name. Open it and Cuisine writes a recipe.';
-  const by = item.creator && item.source !== 'cuisine' ? `By ${item.creator}` : '';
   const tested = item.verification === 'kitchen-tested' ? 'Kitchen-tested' : '';
+  if (item.source === 'historical') return ['Imported', String(recipe.credit || recipe.sourceName || 'public-domain cookbook').replace(/^Historical public-domain text from /, '').split('.')[0].trim()].join(' · ');
+  if (item.source === 'cuisine') return ['Editorial', item.creator && item.creator !== 'Cuisine' ? `By ${item.creator}` : 'Cuisine Kitchen', tested].filter(Boolean).join(' · ');
+  if (item.source === 'ai') return ['AI-generated', 'By Cuisine AI', tested || 'Not kitchen-tested'].join(' · ');
+  const by = item.creator ? `By ${item.creator}` : '';
   return [item.label, by, tested].filter(Boolean).join(' · ');
 }
 

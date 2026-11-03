@@ -307,7 +307,10 @@ export async function openDatabase({ directory, connectionString, importDirector
         return {version:2,recipes:spread.slice(offset,offset+limit),total:spread.length,hasMore:offset+limit<spread.length,nextCursor:null,suggestions:[],countries:[],country:place?{code:place.code,name:place.name}:null,dishes:[]};
       }
       const titleRank=sort==='fastest'?`case when minutes>0 then minutes else 2147483647 end`:sort==='alphabetical'?'0':needle?`case when title_sort=${param(needle)} then 0 when title_sort like ${param(needle+'%')} then 1 when title_sort like ${param('%'+needle+'%')} then 2 else 3 end`:'0';
-      const rank=sort==='fastest'||sort==='alphabetical'?titleRank:`(case source when 'catalog' then 0 when 'community' then 1 else 2 end)*4+(${titleRank})`;
+      // Relevance first, then how complete the recipe is. Where a recipe came from is never a ranking
+      // advantage by itself; archive dish names without a written method sort after real recipes.
+      const quality=`(case when source='historical' then 3 when jsonb_array_length(coalesce(doc->'ingredients','[]'::jsonb))>=3 and jsonb_array_length(coalesce(doc->'steps','[]'::jsonb))>=3 and minutes>0 then 0 when jsonb_array_length(coalesce(doc->'steps','[]'::jsonb))>=2 then 1 else 2 end)`;
+      const rank=sort==='fastest'||sort==='alphabetical'?titleRank:`(${titleRank})*3+${quality}*2`;
       const fingerprint=hash(JSON.stringify({q,cuisine,diet,time,difficulty,meal,source,ingredients,country,sort}));
       if(options.cursor){let cursor;try{cursor=JSON.parse(Buffer.from(String(options.cursor),'base64url').toString());}catch{throw Object.assign(new Error('Invalid search page.'),{status:400});}if(cursor.fingerprint!==fingerprint||!Number.isInteger(cursor.rank)||typeof cursor.title!=='string'||typeof cursor.id!=='string')throw Object.assign(new Error('Search changed. Start from the first page.'),{status:400});where.push(`(${rank},title_sort,id)>(${param(cursor.rank)},${param(cursor.title)},${param(cursor.id)})`);}
       const rows=(await query(`select doc,title_sort,id,${rank} as rank from cuisine_recipes where ${where.join(' and ')} order by rank,title_sort,id ${options.cursor?'':`offset ${param(offset)}`} limit ${param(limit+1)}`,values)).rows;
