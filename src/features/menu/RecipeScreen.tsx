@@ -366,6 +366,7 @@ export function RecipeScreen() {
               
               <Chip icon="cal" label="Add to plan" onPress={() => setPlanning(true)} />
               <Chip icon="cart" label={review?.missing.length ? 'Add missing to grocery list' : 'Add to grocery list'} onPress={openGrocery} active={listed} />
+              <Chip icon="sparkle" label="Ask about this recipe" onPress={() => router.push({ pathname: '/home/ask', params: { recipe: recipe.id } })} />
               <Chip icon="plus" label="More" onPress={() => setMore(true)} />
             </View>
             {note ? (

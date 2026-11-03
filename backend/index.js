@@ -1,11 +1,14 @@
 import {searchSuggestions,normalizeSearch} from '../shared/search-suggestions.js';
 import {generateRecipeDraft} from './recipe-draft.js';
-import { rankPantryRecipes, foodKey } from '../shared/pantry-match.js';
+import { rankPantryRecipes, foodKey, pantryReadiness } from '../shared/pantry-match.js';
 import { LIGHT_MODEL, RECIPE_MODEL, recipeModelOptions } from './openai-models.js';
 import { allergenNotes, applySafeCorrections, assessRecipe, auditRecipes } from '../shared/recipe-quality.js';
 import { identifyDish, retrieveEvidence, sameDish, validateRecipe, validationRecord } from '../shared/recipe-pipeline.js';
 import { RECIPE_SOURCES } from '../shared/recipe-sources.js';
 import { labelPer100g, OPEN_FOOD_FACTS_ATTRIBUTION, productFromFields } from '../shared/openfoodfacts.js';
+import { ingredientLine, masterIngredients, matchIngredient, productFulfills, productSearchWord, RETAILERS } from '../shared/ingredients.js';
+import { isCookPlan, proposeCook, readCookRequest } from '../shared/cook-agent.js';
+import { cuisineEvent } from '../shared/cuisine-events.js';
 import { database } from './runtime.js';
 import { durableHealthy, flushDurableStore, readJsonStore, writeJsonStore } from './durable-store.js';
 console.log(">>> ✅ Correct index.js is running");
@@ -31,6 +34,7 @@ import { countryCoverage } from '../shared/coverage.js';
 import { createLibrary } from './images.js';
 import { imageDollars, releaseImageBudget, renderFoodImage, reserveImageBudget, settleImageBudget, storeFoodImage } from './food-image.js';
 import { generatedPhotos } from './generated-photos.js';
+import { makeAgentTools, runAgent } from './agent.js';
 import { storageSettings, uploadPhoto } from './photo-storage.js';
 import { createVoiceSecret } from './voice-realtime.js';
 import { createLiveMedia } from './live-media.js';
@@ -290,7 +294,7 @@ function withCurrentPhoto(stored) {
   });
 }
 
-if (database) { for (const recipe of catalog.map(present)) await database.putRecipe(recipe, 'catalog'); await database.upsertDishes(dishRecords()); await recordSourceLedger(); }
+if (database) { for (const recipe of catalog.map(present)) await database.putRecipe(recipe, 'catalog'); await database.upsertDishes(dishRecords()); await database.putIngredients(masterIngredients()); await database.putRetailers(RETAILERS); await recordSourceLedger(); }
 
 async function recordSourceLedger() {
   const rows = (await database.query("select source, count(*)::int as stored, count(*) filter (where published)::int as published from cuisine_recipes group by source")).rows;
@@ -500,6 +504,29 @@ app.get('/api/catalog/quality', async (req, res) => {
       items: report.items.filter((item) => item.quality.status !== 'pass').map((item) => ({ id: item.id, title: item.title, cuisine: item.cuisine, status: item.quality.status, findings: item.quality.findings })),
     });
   } catch { res.status(503).json({ error: 'Could not audit recipes.' }); }
+});
+app.get('/api/ingredients', (_req, res) => {
+  const items = masterIngredients();
+  res.json({
+    ingredients: items.length,
+    usda: items.filter((item) => item.source === 'usda').length,
+    retailers: RETAILERS,
+    note: 'A cooking ingredient is not a packaged product and not a store price.',
+  });
+});
+app.get('/api/ingredients/products', async (req, res) => {
+  const name = String(req.query.ingredient || '').trim();
+  if (!name || name.length > 80) return res.status(400).json({ error: 'Name an ingredient.' });
+  const ingredient = matchIngredient(name);
+  if (!ingredient) return res.json({ ingredient: null, products: [], retailers: RETAILERS });
+  let products = [];
+  if (database) {
+    try {
+      const rows = await database.productsLike(productSearchWord(ingredient.name), 40);
+      products = rows.filter((row) => productFulfills(row.name, ingredient.name)).slice(0, 8).map((row) => ({ code: row.code, name: row.name, brand: row.brand, quantity: row.quantity, sourceUrl: row.source_url }));
+    } catch { return res.status(503).json({ error: 'Could not look up packaged products.' }); }
+  }
+  res.json({ ingredient: { id: ingredient.id, name: ingredient.name, source: ingredient.source, line: ingredientLine(ingredient) }, products, retailers: RETAILERS });
 });
 app.get('/api/catalog/sources', async (req, res) => {
   try {
@@ -1570,7 +1597,48 @@ app.post('/api/celebrate/plan', (req, res) => {
   }));
 });
 
+app.post('/api/events', async (req, res) => {
+  if (!req.actor) return res.status(401).json({ error: 'Sign in to record this.' });
+  let event;
+  try { event = cuisineEvent({ ...req.body, actorId: req.actor.id }); } catch (error) { return res.status(400).json({ error: error.message }); }
+  if (database) { try { await database.putEvent(event); } catch { return res.status(503).json({ error: 'The event could not be saved.' }); } }
+  res.json({ ok: true, id: event.id });
+});
+app.post('/api/agent/cook', (req, res) => {
+  const message = String(req.body?.message || '').trim().slice(0, 500);
+  if (!message) return res.status(400).json({ error: 'Say what you want to cook.' });
+  const request = readCookRequest(message);
+  const recipeId = String(req.body?.recipeId || '').slice(0, 80);
+  if (!isCookPlan(request, recipeId)) return res.json({ kind: 'talk' });
+  const pantry = Array.isArray(req.body?.pantry) ? req.body.pantry.slice(0, 80).filter((row) => row && typeof row.name === 'string').map((row) => ({ name: String(row.name).slice(0, 80), amount: String(row.amount || '').slice(0, 24), unit: String(row.unit || '').slice(0, 24), uncertain: Boolean(row.uncertain) })) : [];
+  const recipes = catalog.filter((recipe) => Array.isArray(recipe.ingredients) && recipe.ingredients.length);
+  res.json({ kind: 'plan', proposal: proposeCook(request, recipes, pantry, recipeId) });
+});
+
 // Conversational Assistant Endpoint
+// The cooking agent: reads through the same services the app uses and returns proposals the cook
+// approves. The pantry comes from the cook's device with this request and is not stored.
+app.post('/api/agent', async (req, res) => {
+  if (!process.env.OPENAI_API_KEY) return res.status(503).json({ error: 'The Cuisine assistant is not configured.' });
+  const message = String(req.body?.message || '').trim();
+  if (!message || message.length > 1200) return res.status(400).json({ error: 'Ask in up to 1200 characters.' });
+  const who = req.actor?.id || crypto.createHash('sha256').update(req.socket.remoteAddress || 'local').digest('hex').slice(0, 24);
+  if (database && !await database.consumeLimit(`agent:${who}`, 40, 3600)) return res.status(429).json({ error: 'You have asked a lot this hour. Please try again later.' });
+  const pantry = (Array.isArray(req.body?.pantry) ? req.body.pantry : []).slice(0, 200).map((item) => ({ name: String(item?.name || '').slice(0, 80), amount: String(item?.amount ?? '').slice(0, 20), unit: String(item?.unit || '').slice(0, 20) })).filter((item) => item.name);
+  const searchRecipes = async (options) => database
+    ? (await database.search({ ...options, limit: 12 })).recipes.map(withCurrentPhoto)
+    : searchCatalog(publishedCatalog(catalog.map(present), creatorStore.recipes), options).recipes;
+  const getRecipe = async (id) => database ? withCurrentPhoto(await database.recipe(id)) : catalog.map(present).find((recipe) => recipe.id === id) || null;
+  const findCooks = async (q) => searchProfiles(studioStore, q, req.actor?.id || '').filter((cook) => !cook.isPrivate);
+  try {
+    const tools = makeAgentTools({ searchRecipes, getRecipe, pantryReadiness, findCooks, pantry });
+    const result = await runAgent({ openai, model: LIGHT_MODEL, message, history: Array.isArray(req.body?.history) ? req.body.history : [], context: { recipeId: req.body?.context?.recipeId }, tools });
+    res.set('Cache-Control', 'no-store').json(result);
+  } catch (error) {
+    res.status(502).json({ error: 'The assistant could not answer just now. Please try again.' });
+  }
+});
+
 app.post('/api/assistant/message', async (req, res) => {
   const { messages } = req.body;
   try {

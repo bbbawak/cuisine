@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import { makeAgentTools, runAgent, AGENT_TOOLS } from '../agent.js';
+import { pantryReadiness } from '../../shared/pantry-match.js';
+
+const jollof = { id: 'jollof', title: 'Jollof Rice', cuisine: 'Nigerian', minutes: 65, servings: 4, image: '/photos/jollof.png', source: 'catalog', ingredients: [{ name: 'Rice', amount: '400', unit: 'g' }, { name: 'Tomato', amount: '4', unit: 'piece' }, { name: 'Onion', amount: '1', unit: 'piece' }], steps: ['Fry the onion for 8 minutes.', 'Simmer the rice for 30 minutes.'] };
+const tools = (pantry = []) => makeAgentTools({ searchRecipes: async ({ q }) => (/jollof|rice/i.test(q) ? [jollof] : []), getRecipe: async (id) => (id === 'jollof' ? jollof : null), pantryReadiness, findCooks: async () => [{ name: 'Ada', username: 'ada', bio: 'Jollof every Sunday' }], pantry });
+// A scripted model: each call returns the next planned message.
+const scripted = (plan) => { const sent = []; return { sent, chat: { completions: { create: async (request) => { sent.push(request); return { choices: [{ message: plan.shift() }] }; } } } }; };
+const call = (id, name, args) => ({ id, type: 'function', function: { name, arguments: JSON.stringify(args) } });
+
+describe('Cuisine agent', () => {
+  it('offers only read tools and proposals, never direct writes', () => {
+    assert.deepEqual(AGENT_TOOLS.map((tool) => tool.name).filter((name) => !/^(search_|get_|check_|find_|propose_)/.test(name)), []);
+  });
+  it('searches, checks the pantry and proposes the exact missing amounts', async () => {
+    const openai = scripted([
+      { role: 'assistant', content: null, tool_calls: [call('1', 'search_recipes', { query: 'jollof' })] },
+      { role: 'assistant', content: null, tool_calls: [call('2', 'check_pantry', { recipe_id: 'jollof' }), call('3', 'propose_grocery_additions', { recipe_id: 'jollof' })] },
+      { role: 'assistant', content: 'You have the rice and onion. You need 4 tomatoes.' },
+    ]);
+    const result = await runAgent({ openai, model: 'm', message: 'Can I make jollof with what I have?', tools: tools([{ name: 'Rice', amount: '1', unit: 'kg' }, { name: 'Onion', amount: '2', unit: 'piece' }]) });
+    assert.equal(result.reply, 'You have the rice and onion. You need 4 tomatoes.');
+    assert.deepEqual(result.recipes.map((recipe) => recipe.id), ['jollof']);
+    assert.deepEqual(result.actions, [{ type: 'add_groceries', recipeId: 'jollof', title: 'Jollof Rice', items: [{ name: 'Tomato', amount: 4, unit: 'piece' }] }]);
+    const pantryResult = JSON.parse(openai.sent[2].messages.find((m) => m.tool_call_id === '2').content);
+    assert.deepEqual(pantryResult.missing, [{ name: 'Tomato', amount: 4, unit: 'piece' }]);
+    assert.equal(openai.sent[0].tools.length, AGENT_TOOLS.length);
+  });
+  it('says the pantry is empty instead of guessing', async () => {
+    const result = await tools([]).check_pantry({ recipe_id: 'jollof' });
+    assert.equal(result.pantry, 'empty');
+  });
+  it('refuses unknown tools and internal helpers, and reports missing recipes', async () => {
+    const openai = scripted([
+      { role: 'assistant', content: null, tool_calls: [call('1', 'delete_everything', {}), call('2', 'seen', {}), call('3', 'get_recipe', { recipe_id: 'nope' })] },
+      { role: 'assistant', content: 'I could not find that recipe.' },
+    ]);
+    const result = await runAgent({ openai, model: 'm', message: 'x', tools: tools() });
+    const answers = openai.sent[1].messages.filter((m) => m.role === 'tool').map((m) => JSON.parse(m.content));
+    assert.deepEqual(answers.map((a) => a.error), ['Unknown tool.', 'Unknown tool.', 'No published recipe has that id.']);
+    assert.deepEqual(result.actions, []);
+  });
+  it('collects cooks and stops after the round limit', async () => {
+    const loop = { role: 'assistant', content: null, tool_calls: [call('1', 'find_cooks', { query: 'jollof' })] };
+    const openai = scripted([loop, loop, loop, { role: 'assistant', content: 'Here is a cook who makes jollof.' }]);
+    const result = await runAgent({ openai, model: 'm', message: 'Who makes jollof?', tools: tools(), maxRounds: 4 });
+    assert.equal(result.cooks.length, 1);
+    assert.equal(openai.sent[3].tool_choice, 'none');
+  });
+});
+
+describe('Cuisine agent grocery proposals', () => {
+  it('turns a pantry check with gaps into an approvable grocery proposal even if the model only asks', async () => {
+    const openai = scripted([
+      { role: 'assistant', content: null, tool_calls: [call('1', 'check_pantry', { recipe_id: 'jollof' })] },
+      { role: 'assistant', content: 'You need tomatoes. Want me to add them?' },
+    ]);
+    const result = await runAgent({ openai, model: 'm', message: 'Can I make jollof?', tools: tools([{ name: 'Rice', amount: '1', unit: 'kg' }, { name: 'Onion', amount: '2', unit: 'piece' }]) });
+    assert.deepEqual(result.actions, [{ type: 'add_groceries', recipeId: 'jollof', title: 'Jollof Rice', items: [{ name: 'Tomato', amount: 4, unit: 'piece' }] }]);
+  });
+});
+
+describe('Cuisine agent search', () => {
+  it('falls back to single words when a long request matches nothing, best matches first', async () => {
+    const kati = { id: 'kati', title: 'Kati Kati', cuisine: 'Cameroonian', ingredients: [{ name: 'Chicken' }], steps: [] };
+    const ndole = { id: 'ndole', title: 'Ndole', cuisine: 'Cameroonian', ingredients: [{ name: 'Bitterleaf' }], steps: [] };
+    const searchRecipes = async ({ q }) => (q.includes(' ') ? [] : q === 'cameroonian' ? [ndole, kati] : q === 'chicken' ? [kati] : []);
+    const tools = makeAgentTools({ searchRecipes, getRecipe: async () => null, pantryReadiness, findCooks: async () => [], pantry: [] });
+    const result = await tools.search_recipes({ query: 'Cameroonian chicken tonight' });
+    assert.deepEqual(result.recipes.map((recipe) => recipe.id), ['kati', 'ndole']);
+  });
+});
