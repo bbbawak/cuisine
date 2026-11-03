@@ -25,7 +25,10 @@ import { DishPhoto, FadeImage, Page, Status, useLoad } from '@/features/menu/ui'
 import { useRecipePhoto } from '@/features/menu/useRecipePhoto';
 import { SaveSheet } from '@/features/recipes/SaveSheet';
 import { mergeGroceries, readAmount } from '../../../shared/grocery-merge';
+import { householdNotes, HouseholdNote } from '../../../shared/household-notes';
+import { ingredientPhoto } from '../../../shared/ingredient-photos';
 import { useTheme } from '@/theme/ThemeProvider';
+import { blockedReason, type Life } from '@/lib/safety';
 
 function TimeTile({ label, value, tint }: { label: string; value: string; tint?: string }) {
   const { colors } = useTheme();
@@ -74,9 +77,10 @@ export function RecipeScreen() {
   const [shopError, setShopError] = useState('');
   const [meal, setMeal] = useState<Meal>('dinner');
   const [week, setWeek] = useState<Week>({});
+  const [life, setLife] = useState<unknown>(null);
   const load = React.useCallback(() => chefApi.recipe(String(id)), [id]);
   const { data, error, loading, reload } = useLoad(load);
-  useFocusEffect(React.useCallback(()=>{studioYou().then(you=>setViewerId(you.id));reload();},[reload]));
+  useFocusEffect(React.useCallback(()=>{studioYou().then(you=>setViewerId(you.id));kitchen.life().then(setLife).catch(()=>undefined);reload();},[reload]));
 
   useEffect(() => {
     kitchen.saved().then((ids) => setSaved(ids.includes(String(id))));
@@ -219,6 +223,8 @@ export function RecipeScreen() {
       <View style={styles.sectionHead}>
         <Text style={[styles.section, { color: colors.text }]}>Ingredients</Text>
         {recipe.allergenNotes ? <Text style={[styles.meta, { color: colors.textMuted }]}>{recipe.allergenNotes}</Text> : null}
+        {blockedReason(recipe, life as Life) ? <View accessibilityRole="alert" style={{ width: '100%', gap: 4, padding: 14, borderRadius: 16, backgroundColor: colors.warningSoft, borderWidth: 1, borderColor: colors.warning }}><Text style={[styles.meta, { color: colors.warning }]}>Does not fit your household</Text><Text style={[styles.body, { color: colors.text, fontSize: 15, lineHeight: 22, fontFamily: 'Figtree_600SemiBold' }]}>{blockedReason(recipe, life as Life)}</Text></View> : null}
+        <HouseholdBox notes={householdNotes(recipe, life)} />
         <View style={[styles.stepper, { backgroundColor: colors.surface, borderColor: colors.line }]}>
           <Pressable accessibilityRole="button" accessibilityLabel="Fewer servings" onPress={() => setServings(Math.max(1, shownServings - 1))} hitSlop={8} style={styles.stepperBtn}>
             <Text style={[styles.stepperSign, { color: colors.accent }]}>−</Text>
@@ -251,7 +257,7 @@ export function RecipeScreen() {
           );
         })}
       </View>
-
+      <PhotoCredits names={(recipe.ingredients || []).map((item) => item.name)} />
     </View>
   );
 
@@ -450,6 +456,34 @@ export function RecipeScreen() {
           );
         })}
       </Sheet>
+    </View>
+  );
+}
+
+// Age and pregnancy notes for the people saved in Food and lifestyle. They read the written recipe only.
+function HouseholdBox({ notes }: { notes: HouseholdNote[] }) {
+  const { colors } = useTheme();
+  const router = useRouter();
+  if (!notes.length) return null;
+  return (
+    <View style={{ width: '100%', gap: 8, padding: 14, borderRadius: 16, backgroundColor: colors.warningSoft }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon name="users" size={16} color={colors.warning} /><Text style={[styles.meta, { color: colors.warning }]}>For your household</Text></View>
+      {notes.map((note) => <Text key={note.text} style={[styles.body, { color: colors.text, fontSize: 15, lineHeight: 22, fontFamily: note.level === 'warning' ? 'Figtree_600SemiBold' : undefined }]}>{note.text}</Text>)}
+      <Pressable accessibilityRole="link" onPress={() => router.push('/profile/life')}><Text style={[styles.meta, { color: colors.textMuted, textDecorationLine: 'underline' }]}>Based on the ages in Food and lifestyle · general public-health advice, not medical advice</Text></Pressable>
+    </View>
+  );
+}
+
+// Commons licences ask for credit; the small ingredient photos list theirs here on request.
+function PhotoCredits({ names }: { names: string[] }) {
+  const { colors } = useTheme();
+  const [open, setOpen] = useState(false);
+  const credits = [...new Map(names.map(ingredientPhoto).filter((photo) => photo).map((photo) => [photo!.name, photo!.credit])).entries()];
+  if (!credits.length) return null;
+  return (
+    <View style={{ gap: 4 }}>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} hitSlop={6}><Text style={[styles.meta, { color: colors.textMuted, textDecorationLine: 'underline' }]}>{open ? 'Hide ingredient photo credits' : 'Ingredient photos: Wikimedia Commons · credits'}</Text></Pressable>
+      {open ? credits.map(([name, credit]) => <Text key={name} style={[styles.meta, { color: colors.textMuted }]}>{name} — {credit}</Text>) : null}
     </View>
   );
 }

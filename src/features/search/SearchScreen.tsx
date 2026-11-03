@@ -9,6 +9,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Modal, ScrollView, Pressable, Text, TextInput, View, Image, Linking, useWindowDimensions } from 'react-native';
 import { Icon, IconName } from '@/kit/Icon';
 import { kitchen } from '@/lib/kitchen';
+import { blockedReason, type Life } from '@/lib/safety';
 import { archiveDishName, Page, RecipeGrid, Status, Choice, useLoad } from '@/features/menu/ui';
 import { matchCountry, countryByCode } from '../../../shared/world';
 import { countryOf } from '../../../shared/cuisine';
@@ -61,7 +62,9 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
     return { ...result, requestKey: `${settled}:${index}` };
   }, [settled, index]);
   const { data, loading, error, reload } = useLoad(load);
-  useFocusEffect(useCallback(() => { reload(); let live = true; kitchen.saved().then((ids) => { if (live) setSavedIds(ids); }).catch(() => undefined); return () => { live = false; }; }, [reload]));
+  // Allergies, intolerances, diets and dislikes saved in Food and lifestyle are hard filters on results.
+  const [life, setLife] = useState<Life | null>(null);
+  useFocusEffect(useCallback(() => { reload(); let live = true; kitchen.saved().then((ids) => { if (live) setSavedIds(ids); }).catch(() => undefined); kitchen.life().then((value) => { if (live) setLife(value); }).catch(() => undefined); return () => { live = false; }; }, [reload]));
   const toggleSave = async (recipe: Recipe) => { const previous = savedIds; const next = previous.includes(recipe.id) ? previous.filter((id) => id !== recipe.id) : [...previous, recipe.id]; setSavedIds(next); setSaveError(''); try { await kitchen.saveSaved(next); } catch { setSavedIds(previous); setSaveError('Could not save that recipe. Please try again.'); } };
   const pending = loading || settled !== pageKey || (!error && data?.requestKey !== `${pageKey}:${index}`);
   const [suggestionFocus,setSuggestionFocus]=useState(!params.q);
@@ -75,7 +78,8 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
   const toggleIngredient=(label:string)=>{const next=ingredientOn(label)?pickedIngredients.filter((item)=>item.toLowerCase()!==label.toLowerCase()):[...pickedIngredients,label];write({ingredients:next.join(', ')});};
   const showSuggestions=suggestionFocus&&Boolean(query.trim())&&otherSuggestions.length>0;
   const pickSuggestion=(item:SearchSuggestion)=>{if(item.kind==='ingredient'){toggleIngredient(item.label);return;}write({ q: item.label });setActiveSuggestion(-1);};
-  const results = {...data, recipes:data?.recipes||[],suggestions:data?.suggestions||[],completions:data?.completions||[],related:data?.related||[],excluded:data?.excluded||[],dishes:data?.dishes||[],hasMore:data?.hasMore||false,country:data?.country||null};
+  const leftOut = (data?.recipes || []).flatMap((recipe) => { const reason = blockedReason(recipe, life); return reason ? [{ id: recipe.id, title: recipe.title, reason }] : []; });
+  const results = {...data, recipes:(data?.recipes||[]).filter((recipe) => !leftOut.some((item) => item.id === recipe.id)),suggestions:data?.suggestions||[],completions:data?.completions||[],related:data?.related||[],excluded:data?.excluded||[],dishes:data?.dishes||[],hasMore:data?.hasMore||false,country:data?.country||null};
   const loadCuisines = useCallback(() => cuisineQuery.trim() && filters ? loadCuisinePage(cuisineQuery, '', 0, 8) : Promise.resolve({ entries: [], hasMore: false, communityUnavailable: false }), [cuisineQuery, filters]);
   const { data: directory } = useLoad(loadCuisines);
   const matches = [...new Set((directory?.entries || []).filter((entry) => cuisineQuery.trim() && entry.name.toLocaleLowerCase().includes(cuisineQuery.trim().toLocaleLowerCase())).map((entry) => entry.name))];
@@ -101,7 +105,7 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
   const pantryNote=(recipe:Recipe)=>{if(inventory.loading)return 'Checking pantry…';if(inventory.error)return 'Pantry unavailable';if(!inventory.data?.stock.length)return 'Pantry not set up · recipe still shown';const review=pantryReadiness(recipe,inventory.data.stock,{assumeStaples:inventory.data.preferences.assumeStaples});const names=review.missing.map((line)=>line.name);const need=names.length?` · need ${names.slice(0,4).join(', ')}${names.length>4?` +${names.length-4} more`:''}`:'';const have=review.lines.filter((line)=>line.state==='available').length;return `${review.label}${need} · you have ${have} of ${review.lines.length}`;};
   const publishedCount = typeof data?.total === 'number' ? data.total : results.recipes.length;
   const namedCount = typeof (data as { named?: number } | null)?.named === 'number' && query.trim() ? (data as { named: number }).named : null;
-  const longer = (data?.longer || []) as Recipe[];
+  const longer = ((data?.longer || []) as Recipe[]).filter((recipe) => !blockedReason(recipe, life));
   const catalogDishes = (results.dishes || []).filter((dish) => dish.name);
   const shownRecipeIds = new Set(results.recipes.map((recipe) => recipe.id));
   const linked = catalogDishes.filter((dish) => dish.recipeId && !shownRecipeIds.has(dish.recipeId));
@@ -195,6 +199,7 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
       {data?.communityUnavailable ? <Text style={muted}>Community recipes couldn't be loaded. <Text onPress={reload} style={{ color: colors.accent }}>Try again</Text></Text> : null}
       {chips.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{chips.map((item) => <Pressable key={item.label} accessibilityRole="button" accessibilityLabel={`Remove ${item.label}`} onPress={item.clear} style={{ minHeight: 36, borderRadius: 999, backgroundColor: colors.warningSoft, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6 }}><Text style={{ color: colors.warning, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>{item.label}</Text><Text style={{ color: colors.warning, fontFamily: 'Figtree_600SemiBold' }}>×</Text></Pressable>)}</View> : null}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}><Text accessibilityRole="header" style={{ ...heading, flex: 1 }}>{resultTitle}</Text></View>
+      {leftOut.length ? <Pressable accessibilityRole="link" onPress={() => router.push('/profile/life')} style={{ gap: 4, padding: 12, borderRadius: 14, backgroundColor: colors.warningSoft }}><Text style={{ ...ink, color: colors.warning }}>Left out for your household · {leftOut.length}</Text><Text style={muted}>{leftOut.slice(0, 3).map((item) => `${item.title}: ${item.reason}`).join(' ')}{leftOut.length > 3 ? ` +${leftOut.length - 3} more.` : ''} Only written ingredient names are checked; this is not an allergy-safe label.</Text></Pressable> : null}
       {data?.writtenCatalog ? <Text style={muted}>Showing the Cuisine recipes saved in the app. The wider catalog could not be reached.</Text> : null}
       {!previewing ? <Text style={muted}>{generated.ready ? `No published Cuisine recipe matches ${quoted || 'this search'}. The recipe below was written for this search. It is AI-generated and unverified.` : generatedShown ? `No published Cuisine recipe matches ${quoted || 'this search'}. A recipe is being written for this search.` : `${namedCount !== null && namedCount < publishedCount ? `${namedCount} ${namedCount === 1 ? 'recipe is' : 'recipes are'} named ${quoted}, listed first. ${publishedCount - namedCount} more ${publishedCount - namedCount === 1 ? 'only mentions it in its' : 'only mention it in their'} ingredients or description` : `${publishedCount} ${publishedCount === 1 ? 'recipe matches' : 'recipes match'}${[quoted, filterLabel].filter(Boolean).join(' · ') ? ` ${[quoted, filterLabel].filter(Boolean).join(' · ')}` : ''}`}.${aiListed ? ` ${aiListed === results.recipes.length && !results.hasMore ? (aiListed === 1 ? 'It is' : 'They are') : `${aiListed} on this page ${aiListed === 1 ? 'is' : 'are'}`} AI-generated and unverified.` : ''}${unwritten.length - bookNames ? ` ${unwritten.length - bookNames} documented ${unwritten.length - bookNames === 1 ? 'dish has' : 'dishes have'} no written recipe yet.` : ''}${bookNames ? ` ${bookNames} ${bookNames === 1 ? 'name comes' : 'names come'} from public-domain books. ${bookNames === 1 ? 'It is a name' : 'They are names'}, not a tested recipe.` : ''}${unrecorded.length ? ` ${unrecorded.length} more ${unrecorded.length === 1 ? 'dish is' : 'dishes are'} in this country and ${unrecorded.length === 1 ? 'is' : 'are'} not marked as ${meal || 'this meal'}.` : ''}`}</Text> : null}
       {browse && query.trim() && (!source || source === 'generated') ? <GeneratedDish query={understood.q || query} enabled={!pending && !publishedCount && !cookableListed && !selectedCountry} onState={onGenerated} /> : null}
@@ -229,8 +234,8 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
   </Page>;
 }
 
-function DishRow({ dish, onPress, note }: { dish: { name: string; image?: string; imageCredit?: string; countries?: string[] }; onPress: () => void; note: string }) {
-  return <ResultRow title={dish.name} lines={[(dish.countries || []).join(' · '), note, dish.imageCredit || '']} image={dish.image} imageLabel={`${dish.name}. Wikimedia Commons photograph.`} action="Draft" onPress={onPress} />;
+function DishRow({ dish, onPress, note }: { dish: { name: string; image?: string; imageCredit?: string; imageLabel?: string; countries?: string[] }; onPress: () => void; note: string }) {
+  return <ResultRow title={dish.name} lines={[(dish.countries || []).join(' · '), note, dish.imageCredit || '']} image={dish.image} imageLabel={dish.imageLabel || `${dish.name}. Wikimedia Commons photograph.`} action="Draft" onPress={onPress} />;
 }
 
 // One look for every result list, so a recipe, a dish name and a related recipe read the same way.

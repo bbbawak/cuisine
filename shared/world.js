@@ -1,6 +1,7 @@
 // Countries are listed even when no recipe exists. Dishes are names only.
 // A recipe id is set only when that recipe is already written in the catalog.
 import { countryOf } from './cuisine.js';
+import { DISH_PHOTOS } from './dish-photos.js';
 
 const COUNTRIES = [
   ['AF', 'Afghanistan'], ['AL', 'Albania'], ['DZ', 'Algeria'], ['AD', 'Andorra'], ['AO', 'Angola'],
@@ -370,6 +371,7 @@ function dishMeals(dish) {
 }
 
 function presentDish(dish) {
+  const photo = DISH_PHOTOS[fold(dish.name).replace(/ /g, '-')];
   const places = dish.countries.map((code) => countryByCode(code)?.name).filter(Boolean);
   return {
     name: dish.name,
@@ -381,6 +383,7 @@ function presentDish(dish) {
     mealsVerified: dishMeals(dish).length > 0,
     aliases: dish.aliases || [],
     source: dish.source || 'cuisine',
+    ...(photo ? { image: photo.image, imageCredit: photo.credit, imageSource: 'photograph', imageLabel: `${dish.name}. Wikimedia Commons photograph.` } : {}),
   };
 }
 

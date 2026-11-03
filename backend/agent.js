@@ -17,6 +17,7 @@ const SYSTEM = `You are Cuisine, a cooking agent inside the Cuisine app. Help th
 - Never state ingredient amounts, times or what the pantry holds unless a tool returned them.
 - When the cook asks if they can make something, call check_pantry. If things are missing, call propose_grocery_additions.
 - To change anything (groceries, saved recipes, cooking) call a propose_ tool; the cook approves it. Never say a change is done.
+- If get_recipe returns a householdConflict, tell the cook it does not fit their household and why, and do not offer to cook or shop for it.
 - If no published recipe fits, say so plainly. Do not invent recipes, cooks, ratings or authenticity claims.
 - Keep replies short: two or three sentences, then the options.`;
 
@@ -50,7 +51,7 @@ export function makeAgentTools({ searchRecipes, getRecipe, pantryReadiness, find
     async get_recipe({ recipe_id }) {
       const recipe = await load(recipe_id);
       if (!recipe) return { error: 'No published recipe has that id.' };
-      return { ...card(recipe), servings: recipe.servings, prepMinutes: recipe.prepMinutes, cookMinutes: recipe.cookMinutes, waitMinutes: recipe.waitMinutes, ingredients: (recipe.ingredients || []).map((item) => `${[item.amount, item.unit].filter(Boolean).join(' ')} ${item.name}`.trim()), steps: (recipe.steps || []).slice(0, 12) };
+      return { ...card(recipe), servings: recipe.servings, prepMinutes: recipe.prepMinutes, cookMinutes: recipe.cookMinutes, waitMinutes: recipe.waitMinutes, householdConflict: recipe.householdConflict || '', ingredients: (recipe.ingredients || []).map((item) => `${[item.amount, item.unit].filter(Boolean).join(' ')} ${item.name}`.trim()), steps: (recipe.steps || []).slice(0, 12) };
     },
     async check_pantry({ recipe_id }) {
       const recipe = await load(recipe_id);

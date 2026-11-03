@@ -8,6 +8,7 @@ import { Autocomplete, useAutocomplete } from '@/features/search/Autocomplete';
 import { DishPhoto, Page, RailSkeleton, RecipeRail, useLoad } from '@/features/menu/ui';
 import { useFocusEffect } from '@react-navigation/native';
 import { kitchen } from '@/lib/kitchen';
+import { blockedReason } from '@/lib/safety';
 import { requestJson } from '@/lib/http';
 import { getApiUrl } from '@/utils/api';
 import type { PantryReview } from '../../../shared/pantry-match';
@@ -41,9 +42,10 @@ export function HomeScreen() {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const load = useCallback(async () => {
-    const [you, page] = await Promise.all([studioYou().catch(() => null), searchPublishedCatalog({}, 0, '', 24).catch(() => ({ recipes: [] as Recipe[] }))]);
+    const [you, page, life] = await Promise.all([studioYou().catch(() => null), searchPublishedCatalog({}, 0, '', 24).catch(() => ({ recipes: [] as Recipe[] })), kitchen.life().catch(() => null)]);
     const day = new Date().getDate();
-    const pictured = (page.recipes || []).filter((recipe: Recipe) => recipe.image && recipe.source !== 'historical');
+    // Nothing that clashes with a saved allergy, diet or dislike is suggested.
+    const pictured = (page.recipes || []).filter((recipe: Recipe) => recipe.image && recipe.source !== 'historical' && !blockedReason(recipe, life));
     // Rotate the order daily so Home does not show the same first card every visit.
     const offset = pictured.length ? day % pictured.length : 0;
     return { name: you?.username ? you.name.split(' ')[0] : '', picks: [...pictured.slice(offset), ...pictured.slice(0, offset)].slice(0, 10) };

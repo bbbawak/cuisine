@@ -463,6 +463,14 @@ app.post('/api/catalog/pantry', async (req,res) => {
 function browsePlace(query) {
   return countryByCode(query.country) || matchCountry(query.country) || cuisinePlace(query.cuisine);
 }
+// A dish with no photograph of its own shows the photo of its written recipe, labelled as that recipe's.
+function withDishPhoto(dish) {
+  if (!dish || dish.image || !dish.recipeId) return dish;
+  const recipe = catalog.find((item) => item.id === dish.recipeId);
+  if (!recipe) return dish;
+  const photo = withCurrentPhoto(present(recipe));
+  return photo?.image ? { ...dish, image: photo.image, imageSource: photo.imageSource, imageLabel: photo.imageLabel || `Photo of the ${recipe.title} recipe`, imageCredit: photo.imageCredit || '' } : dish;
+}
 function withStoredDishes(local, stored, query) {
   const place = browsePlace(query);
   const merged = mergeDishCatalog(local, stored, { country: local.country?.code || place?.code || String(query.country || ''), meal: query.meal, q: query.q, time: query.time, placeName: local.country?.name || place?.name || '' });
@@ -609,12 +617,12 @@ app.get('/api/catalog/coverage', async (req, res) => {
   } catch { res.status(503).json({ error: 'Could not count dishes.' }); }
 });
 app.get('/api/catalog/search', async (req, res) => {
-  if(database){try{const result=await database.search(req.query);const local=searchCatalog(catalog.map(present),req.query);const text=String(req.query.q||'').trim();const stored=text?await database.searchDishes(text,300):await database.dishes();const merged=await attachBrowseNames(withStoredDishes(local, stored, req.query), req.query);result.recipes=(result.recipes||[]).map(withCurrentPhoto);result.completions=local.completions;result.longer=(local.longer||[]).map(withCurrentPhoto);result.excluded=(local.excluded||[]).map(withCurrentPhoto);result.dishes=merged.dishes;result.unrecorded=merged.unrecorded;if(!result.recipes.length){result.suggestions=local.suggestions;result.related=local.related;}return res.json(result);}catch(error){return res.status(error.status||503).json({error:error.status?error.message:'Could not search recipes.'});}}
+  if(database){try{const result=await database.search(req.query);const local=searchCatalog(catalog.map(present),req.query);const text=String(req.query.q||'').trim();const stored=text?await database.searchDishes(text,300):await database.dishes();const merged=await attachBrowseNames(withStoredDishes(local, stored, req.query), req.query);result.recipes=(result.recipes||[]).map(withCurrentPhoto);result.completions=local.completions;result.longer=(local.longer||[]).map(withCurrentPhoto);result.excluded=(local.excluded||[]).map(withCurrentPhoto);result.dishes=(merged.dishes||[]).map(withDishPhoto);result.unrecorded=(merged.unrecorded||[]).map(withDishPhoto);if(!result.recipes.length){result.suggestions=local.suggestions;result.related=local.related;}return res.json(result);}catch(error){return res.status(error.status||503).json({error:error.status?error.message:'Could not search recipes.'});}}
   const result = searchCatalog(publishedCatalog(catalog.map(present), creatorStore.recipes), req.query);
   const offset = Math.max(0, Math.floor(Number(req.query.offset) || 0));
   const limit = Math.min(50, Math.max(1, Math.floor(Number(req.query.limit) || 12)));
   const recipes = req.query.discover ? discoveryPicks(result.recipes, { limit, seed: String(req.query.discover).slice(0, 100) }) : result.recipes.slice(offset, offset + limit);
-  res.json({ ...result, version: 2, recipes, hasMore: !req.query.discover && offset + limit < result.total });
+  res.json({ ...result, version: 2, recipes, dishes: (result.dishes || []).map(withDishPhoto), unrecorded: (result.unrecorded || []).map(withDishPhoto), hasMore: !req.query.discover && offset + limit < result.total });
 });
 
 app.get('/api/discover', (req, res) => {
@@ -1124,7 +1132,9 @@ const generatedFile = dataFile('generated-recipes.json');
 function loadGenerated() {
   try {
     const saved = readJsonStore(generatedFile);
-    if (Array.isArray(saved)) saved.forEach((recipe) => generatedRecipes.set(recipe.id, recipe));
+    // Test drafts whose ingredients are placeholders ("ingredient1") are never loaded.
+    const placeholder = (recipe) => (recipe?.ingredients || []).some((item) => /^ingredient\d+$/i.test(String(item?.name || '').trim()));
+    if (Array.isArray(saved)) saved.filter((recipe) => !placeholder(recipe)).forEach((recipe) => generatedRecipes.set(recipe.id, recipe));
   } catch {
     // The file is created the first time a search makes a new recipe.
   }
@@ -1669,10 +1679,13 @@ app.post('/api/agent', async (req, res) => {
   const who = req.actor?.id || crypto.createHash('sha256').update(req.socket.remoteAddress || 'local').digest('hex').slice(0, 24);
   if (database && !await database.consumeLimit(`agent:${who}`, 40, 3600)) return res.status(429).json({ error: 'You have asked a lot this hour. Please try again later.' });
   const pantry = (Array.isArray(req.body?.pantry) ? req.body.pantry : []).slice(0, 200).map((item) => ({ name: String(item?.name || '').slice(0, 80), amount: String(item?.amount ?? '').slice(0, 20), unit: String(item?.unit || '').slice(0, 20) })).filter((item) => item.name);
-  const searchRecipes = async (options) => database
+  // Saved allergies, diets and dislikes are hard filters: the agent never sees a recipe that breaks them
+  // in search, and a recipe opened by id carries the conflict so the reply can say so.
+  const life = req.body?.life && JSON.stringify(req.body.life).length <= 20000 ? req.body.life : null;
+  const searchRecipes = async (options) => (database
     ? (await database.search({ ...options, limit: 12 })).recipes.map(withCurrentPhoto)
-    : searchCatalog(publishedCatalog(catalog.map(present), creatorStore.recipes), options).recipes;
-  const getRecipe = async (id) => database ? withCurrentPhoto(await database.recipe(id)) : catalog.map(present).find((recipe) => recipe.id === id) || null;
+    : searchCatalog(publishedCatalog(catalog.map(present), creatorStore.recipes), options).recipes).filter((recipe) => !blockReason(recipe, life));
+  const getRecipe = async (id) => { const recipe = database ? withCurrentPhoto(await database.recipe(id)) : catalog.map(present).find((item) => item.id === id) || null; return recipe ? { ...recipe, householdConflict: blockReason(recipe, life) || '' } : null; };
   const findCooks = async (q) => searchProfiles(studioStore, q, req.actor?.id || '').filter((cook) => !cook.isPrivate);
   try {
     const tools = makeAgentTools({ searchRecipes, getRecipe, pantryReadiness, findCooks, pantry });

@@ -120,7 +120,7 @@ export default function LifeScreen() {
             <Choice label="Adult" selected={!person.child} onPress={() => updatePerson({ child: false })} />
             <Choice label="Child" selected={person.child} onPress={() => updatePerson({ child: true })} />
           </View>
-          <Field label="Age, optional" value={person.age} onChangeText={(age) => updatePerson({ age })} placeholder="Leave blank if you prefer" />
+          <Field label="Age, optional" value={person.age} onChangeText={(age) => updatePerson({ age })} placeholder="Years, or months for a baby (e.g. 9 months)" />
           <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Allergies, intolerances, and dislikes</Text>
           <Text style={{ color: colors.textMuted, lineHeight: 20 }}>An allergy excludes a matching ingredient name. A dislike only hides a recipe. They are not the same check.</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

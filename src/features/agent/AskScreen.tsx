@@ -40,8 +40,9 @@ export function AskScreen() {
     const history = turns.map((turn) => ({ role: turn.role, content: turn.content }));
     setTurns((list) => [...list, { role: 'user', content: message }]);
     try {
+      const life = await kitchen.life().catch(() => null);
       const pantry = (await kitchen.pantry().catch(() => [])).map((item) => ({ name: item.name, amount: item.amount, unit: item.unit }));
-      const answer = await requestJson<{ reply: string; recipes: Card[]; cooks: Cook[]; actions: Action[] }>(`${getApiUrl()}/api/agent`, { method: 'POST', body: JSON.stringify({ message, history, pantry, context: params.recipe ? { recipeId: params.recipe } : {} }) }, 'Cuisine could not answer.', 60000);
+      const answer = await requestJson<{ reply: string; recipes: Card[]; cooks: Cook[]; actions: Action[] }>(`${getApiUrl()}/api/agent`, { method: 'POST', body: JSON.stringify({ message, history, pantry, life, context: params.recipe ? { recipeId: params.recipe } : {} }) }, 'Cuisine could not answer.', 60000);
       setTurns((list) => [...list, { role: 'assistant', content: answer.reply, recipes: answer.recipes, cooks: answer.cooks, actions: answer.actions }]);
     } catch (problem) {
       // Each answer uses the AI service, so asking needs an account; bring the question back after sign-in.
@@ -110,7 +111,7 @@ export function AskScreen() {
         <TextInput accessibilityLabel="Ask Cuisine" value={input} onChangeText={setInput} onSubmitEditing={() => ask(input)} placeholder="Ask about a dish, your pantry or a cook…" placeholderTextColor={colors.textMuted} style={[styles.input, { color: colors.text }]} />
         <Pressable accessibilityRole="button" accessibilityLabel="Send" disabled={!input.trim() || busy} onPress={() => ask(input)} style={[styles.send, { backgroundColor: input.trim() && !busy ? colors.accentFill : colors.skeleton }]}><Icon name="arrowUp" size={18} color={input.trim() && !busy ? colors.onAccent : colors.textMuted} /></Pressable>
       </View>
-      <Text style={[styles.fine, { color: colors.textMuted }]}>Uses your saved pantry for each answer. It is not stored with the question.</Text>
+      <Text style={[styles.fine, { color: colors.textMuted }]}>Uses your saved pantry and household food rules for each answer. It is not stored with the question.</Text>
     </Page>
   );
 }

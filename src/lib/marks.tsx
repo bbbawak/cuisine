@@ -1,5 +1,6 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
+import { ingredientPhoto } from '../../shared/ingredient-photos';
 
 const PICTURES: [RegExp, string][] = [
   [/tomato paste/, '🥫'],
@@ -69,7 +70,17 @@ export function ingredientPicture(name: string) {
   return hit ? hit[1] : '';
 }
 
+// A photograph of the ingredient when one is on file, otherwise its emoji.
 export function IngredientMark({ name }: { name: string }) {
+  const [failed, setFailed] = React.useState(false);
+  const photo = failed ? null : ingredientPhoto(name);
+  if (photo) {
+    return (
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 36, height: 36, borderRadius: 18, overflow: 'hidden', backgroundColor: 'rgba(0,0,0,0.06)' }}>
+        <Image source={{ uri: photo.image }} onError={() => setFailed(true)} style={{ width: 36, height: 36 }} resizeMode="cover" />
+      </View>
+    );
+  }
   const picture = ingredientPicture(name);
   if (!picture) return null;
   return (

@@ -8,3 +8,4 @@ export function parseQuantity(value:unknown):number;
 export function pantryReadiness(recipe:Pick<Recipe,'ingredients'|'servings'>,inventory?:StockRow[],options?:PantryOptions):PantryReview;
 export function rankPantryRecipes(recipes:Recipe[],inventory:StockRow[],options?:PantryOptions):{recipe:Recipe;readiness:PantryReview}[];
 export function recipeForServings<T extends Pick<Recipe,'ingredients'|'servings'>>(recipe:T,servings:number):T;
+export function pantryCheck(inventory: unknown): 'unchecked' | 'checked' | 'unset';
