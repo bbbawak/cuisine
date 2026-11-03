@@ -64,7 +64,7 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
   useFocusEffect(useCallback(() => { reload(); let live = true; kitchen.saved().then((ids) => { if (live) setSavedIds(ids); }).catch(() => undefined); return () => { live = false; }; }, [reload]));
   const toggleSave = async (recipe: Recipe) => { const previous = savedIds; const next = previous.includes(recipe.id) ? previous.filter((id) => id !== recipe.id) : [...previous, recipe.id]; setSavedIds(next); setSaveError(''); try { await kitchen.saveSaved(next); } catch { setSavedIds(previous); setSaveError('Could not save that recipe. Please try again.'); } };
   const pending = loading || settled !== pageKey || (!error && data?.requestKey !== `${pageKey}:${index}`);
-  const [suggestionFocus,setSuggestionFocus]=useState(true);
+  const [suggestionFocus,setSuggestionFocus]=useState(!params.q);
   const [activeSuggestion,setActiveSuggestion]=useState(-1);
   const [fallbackError,setFallbackError]=useState('');
   const suggestions=useAutocomplete(query,data?.recipes||[]);
@@ -97,7 +97,8 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
   const ambiguousCongo = cuisineQuery.trim().toLowerCase() === 'congo';
   const applyClassification = (value: string) => { if (value.trim().toLowerCase() === 'congo') return; const place = matchCountry(value); if (place) { setCountry(place.code); setCuisine(''); } else { setCuisine(value.trim()); setCountry(''); } router.setParams({ sort, country: place?.code || '', cuisine: place ? '' : value.trim(), q: query, time: String(time || ''), diet, difficulty, meal, source, ingredients, mode: 'all' }); setCuisineQuery(''); setBrowse(true); };
   const openDirectory = () => { setFilters(false); router.push({ pathname: '/home/cuisines', params: { country, returnQ: query, time: String(time || ''), diet, difficulty, meal, source, ingredients } }); };
-  const pantryNote=(recipe:Recipe)=>inventory.loading?'Checking pantry…':inventory.error?'Pantry unavailable':!inventory.data?.stock.length?'Pantry not set up · recipe still shown':`${pantryReadiness(recipe,inventory.data.stock,{assumeStaples:inventory.data.preferences.assumeStaples}).label} · ${recipe.servings} ${recipe.servings===1?'serving':'servings'}`;
+  // Each result compares the recipe with the saved pantry: what is missing by name, and how much is covered.
+  const pantryNote=(recipe:Recipe)=>{if(inventory.loading)return 'Checking pantry…';if(inventory.error)return 'Pantry unavailable';if(!inventory.data?.stock.length)return 'Pantry not set up · recipe still shown';const review=pantryReadiness(recipe,inventory.data.stock,{assumeStaples:inventory.data.preferences.assumeStaples});const names=review.missing.map((line)=>line.name);const need=names.length?` · need ${names.slice(0,4).join(', ')}${names.length>4?` +${names.length-4} more`:''}`:'';const have=review.lines.filter((line)=>line.state==='available').length;return `${review.label}${need} · you have ${have} of ${review.lines.length}`;};
   const publishedCount = typeof data?.total === 'number' ? data.total : results.recipes.length;
   const namedCount = typeof (data as { named?: number } | null)?.named === 'number' && query.trim() ? (data as { named: number }).named : null;
   const longer = (data?.longer || []) as Recipe[];

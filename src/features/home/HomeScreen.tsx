@@ -5,7 +5,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { cardTime } from '@/lib/time';
 import { CookingBoard, CookingTools } from '@/features/cook/CookingBoard';
 import { Autocomplete, useAutocomplete } from '@/features/search/Autocomplete';
-import { Page, RailSkeleton, RecipeRail, useLoad } from '@/features/menu/ui';
+import { DishPhoto, Page, RailSkeleton, RecipeRail, useLoad } from '@/features/menu/ui';
+import { useFocusEffect } from '@react-navigation/native';
+import { kitchen } from '@/lib/kitchen';
+import { requestJson } from '@/lib/http';
+import { getApiUrl } from '@/utils/api';
+import type { PantryReview } from '../../../shared/pantry-match';
 import { Icon, IconName } from '@/kit/Icon';
 import { Rise } from '@/kit/Motion';
 import { useReduceMotion } from '@/kit/useReduceMotion';
@@ -61,6 +66,7 @@ export function HomeScreen() {
       </Rise>
       <CookingBoard tools={false} compactEmpty />
       {data?.picks[0] ? <Rise index={3}><FeaturedHero recipe={data.picks[0]} wide={width >= 720} /></Rise> : null}
+      <KitchenRail />
       {loading && !data ? <RailSkeleton /> : (data?.picks.length || 0) > 1 ? <RecipeRail title="For you" recipes={data!.picks.slice(1)} base="/home/recipe" onMore={() => router.push('/explore?mode=all')} /> : null}
       <CookingTools wide={width >= 720} />
       <Rise index={3}><View style={[{ gap: 12 }, width >= 720 ? { flexDirection: 'row' } : null]}>
@@ -164,6 +170,47 @@ function FeaturedHero({ recipe, wide }: { recipe: Recipe; wide: boolean }) {
   </Pressable>;
 }
 
+// Dishes ranked against the saved pantry across the whole catalog, each saying what is still missing.
+function KitchenRail() {
+  const router = useRouter();
+  const { colors } = useTheme();
+  const load = useCallback(async () => {
+    const [stock, prefs, life] = await Promise.all([kitchen.pantry(), kitchen.discoveryPrefs(), kitchen.life()]);
+    if (!stock.length) return { empty: true, matches: [] as { recipe: Recipe; readiness: PantryReview }[] };
+    const page = await requestJson<{ matches: { recipe: Recipe; readiness: PantryReview }[] }>(`${getApiUrl()}/api/catalog/pantry`, { method: 'POST', body: JSON.stringify({ inventory: stock, life, assumeStaples: prefs.assumeStaples, offset: 0 }) }, 'Your kitchen could not be compared.', 20000);
+    return { empty: false, matches: page.matches.slice(0, 10) };
+  }, []);
+  const { data, loading, error, reload } = useLoad(load);
+  const seen = React.useRef(false);
+  useFocusEffect(useCallback(() => { if (seen.current) reload(); else seen.current = true; }, [reload]));
+  if (loading && !data) return <RailSkeleton />;
+  if (error || !data) return null;
+  if (data.empty) return <Pressable accessibilityRole="button" onPress={() => router.push('/profile/pantry')} style={({ pressed }) => [styles.kitchenPrompt, { borderColor: colors.line, backgroundColor: pressed ? colors.surfaceSoft : colors.surface }]}>
+    <View style={[styles.kitchenIcon, { backgroundColor: colors.accentSoft }]}><Icon name="basket" size={18} color={colors.accent} /></View>
+    <View style={{ flex: 1 }}><Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Cook from your kitchen</Text><Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18 }}>Add what you have and Cuisine shows dishes you can make, and what is missing</Text></View>
+    <Icon name="chev" size={18} color={colors.textMuted} />
+  </Pressable>;
+  if (!data.matches.length) return null;
+  return <View style={{ gap: 12 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+      <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 21 }}>From your kitchen</Text>
+      <Pressable accessibilityRole="button" accessibilityLabel="See all dishes from your kitchen" onPress={() => router.push('/home/ingredients-discovery?pantry=1')} hitSlop={10} style={{ minHeight: 44, justifyContent: 'center', paddingLeft: 12 }}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 14 }}>See all →</Text></Pressable>
+    </View>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 20 }} style={{ marginRight: -20 }}>
+      {data.matches.map(({ recipe, readiness }, index) => {
+        const missing = readiness.missing.map((line) => line.name);
+        const ready = readiness.ready;
+        return <Rise key={recipe.id} index={Math.min(index, 5)}><Pressable accessibilityRole="button" accessibilityLabel={`${recipe.title}. ${ready ? 'Ready to cook' : `Missing ${missing.join(', ')}`}`} onPress={() => router.push(`/home/recipe/${recipe.id}`)} style={({ pressed }) => [{ width: 190, gap: 6 }, pressed ? { opacity: 0.9 } : null]}>
+          <DishPhoto recipe={recipe} style={styles.kitchenPhoto} />
+          <View style={[styles.readiness, { backgroundColor: ready ? colors.successSoft : colors.warningSoft }]}><Text style={{ color: ready ? colors.success : colors.warning, fontFamily: 'Figtree_700Bold', fontSize: 12 }}>{ready ? 'Ready to cook' : readiness.label}</Text></View>
+          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 15, lineHeight: 20 }}>{recipe.title}</Text>
+          {missing.length ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18 }}>Need {missing.slice(0, 3).join(', ')}{missing.length > 3 ? ` +${missing.length - 3}` : ''}</Text> : <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13 }}>{[recipe.cuisine, cardTime(recipe)].filter(Boolean).join(' · ')}</Text>}
+        </Pressable></Rise>;
+      })}
+    </ScrollView>
+  </View>;
+}
+
 function WatchCard({ onPress }: { onPress: () => void }) {
   const { colors } = useTheme();
   const reduce = useReduceMotion();
@@ -179,6 +226,10 @@ function WatchCard({ onPress }: { onPress: () => void }) {
 }
 
 const styles = StyleSheet.create({
+  kitchenPrompt: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, borderRadius: 20, borderWidth: 1, paddingHorizontal: 14 },
+  kitchenIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  kitchenPhoto: { width: 190, height: 140, borderRadius: 18 },
+  readiness: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   hero: { borderRadius: 28, overflow: 'hidden', backgroundColor: '#1E151F', justifyContent: 'flex-end' },
   heroBadge: { position: 'absolute', top: 16, left: 16, flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, backgroundColor: 'rgba(20,14,20,0.6)', paddingHorizontal: 10, paddingVertical: 5 },
   heroBadgeText: { color: '#FFFFFF', fontFamily: 'Figtree_600SemiBold', fontSize: 11 },
