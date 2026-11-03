@@ -42,7 +42,7 @@ describe('cooking video edit', () => {
   });
 
   it('rejects a composition that is not a real upload', () => {
-    assert.throws(() => normalizeComposition({ clips: [] }), /1 to 8/);
+    assert.throws(() => normalizeComposition({ clips: [] }), /1 to 16/);
     assert.throws(() => normalizeComposition({ clips: [{ url: 'https://example.com/a.mp4', start: 0, end: 2 }] }), /uploaded/);
     const plan = normalizeComposition({ clips: [{ url: '/api/media/videos/abcd1234-clip.webm', start: 0, end: 2 }], template: 'Meal Prep', steps: eru.steps, title: 'Eru' });
     assert.equal(plan.template, 'Meal Prep');

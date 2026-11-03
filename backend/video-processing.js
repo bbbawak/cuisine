@@ -25,18 +25,29 @@ function runProgram(program, args) {
   });
 }
 
-export async function renderComposition({ clips, destination, title, caption, template, steps }) {
+function coverFile(cover) {
+  if (!/^\/photos\/[a-z0-9-]+\.(jpg|jpeg|png|webp)$/.test(String(cover || ''))) return '';
+  const name = path.basename(cover);
+  const roots = [path.resolve(process.cwd(), 'web/photos'), path.resolve(process.cwd(), '../web/photos')];
+  return roots.map((root) => path.join(root, name)).find((file) => fs.existsSync(file)) || '';
+}
+
+export async function renderComposition({ clips, destination, title, caption, template, steps, labels, cover, transition = 'none', labelMotion = 'fade', captions = [], narration = null, music = null, originalVolume = 1 }) {
+  const sequence = [...clips];
+  const photo = coverFile(cover);
+  if (photo) sequence.unshift({ path: photo, start: 0, end: 2.5, still: true });
   const probed = [];
-  for (const clip of clips) {
+  for (const clip of sequence) {
     const info = JSON.parse(await runProgram('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', clip.path]));
-    probed.push({ ...clip, hasAudio: (info.streams || []).some((stream) => stream.codec_type === 'audio') });
+    probed.push({ ...clip, hasAudio: !clip.still && (info.streams || []).some((stream) => stream.codec_type === 'audio') });
   }
   const args = ['-nostdin', '-y', '-v', 'error'];
   const filters = [];
   let cursor = 0;
   probed.forEach((clip, index) => {
     const length = (clip.end - clip.start).toFixed(3);
-    args.push('-ss', Number(clip.start).toFixed(3), '-t', length, '-i', clip.path);
+    if (clip.still) args.push('-loop', '1', '-t', length, '-i', clip.path);
+    else args.push('-ss', Number(clip.start).toFixed(3), '-t', length, '-i', clip.path);
     const videoIndex = cursor;
     cursor += 1;
     filters.push(`[${videoIndex}:v]scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2:color=0x101b17,setsar=1,fps=30,format=yuv420p[v${index}]`);
@@ -47,31 +58,78 @@ export async function renderComposition({ clips, destination, title, caption, te
       cursor += 1;
     }
   });
-  filters.push(`${probed.map((_, index) => `[v${index}][a${index}]`).join('')}concat=n=${probed.length}:v=1:a=1[vout][aout]`);
+  const lengths = probed.map((clip) => clip.end - clip.start);
+  // Transitions overlap neighbouring clips; the overlap is capped so a short clip is never swallowed.
+  const xfade = { fade: 'fade', slide: 'slideleft', wipe: 'wipeleft', zoom: 'zoomin' }[transition];
+  const overlap = xfade && probed.length > 1 ? Math.min(0.5, ...lengths.map((length) => length / 3)) : 0;
+  if (overlap >= 0.1) {
+    let joinedVideo = 'v0', joinedSound = 'a0', at = 0;
+    for (let index = 1; index < probed.length; index += 1) {
+      at += lengths[index - 1] - overlap;
+      const last = index === probed.length - 1;
+      filters.push(`[${joinedVideo}][v${index}]xfade=transition=${xfade}:duration=${overlap.toFixed(3)}:offset=${at.toFixed(3)}[${last ? 'vout' : `vx${index}`}]`);
+      filters.push(`[${joinedSound}][a${index}]acrossfade=d=${overlap.toFixed(3)}[${last ? 'aorig' : `ax${index}`}]`);
+      joinedVideo = `vx${index}`; joinedSound = `ax${index}`;
+    }
+  } else filters.push(`${probed.map((_, index) => `[v${index}][a${index}]`).join('')}concat=n=${probed.length}:v=1:a=1[vout][aorig]`);
+  const total = lengths.reduce((sum, length) => sum + length, 0) - (overlap >= 0.1 ? overlap * (probed.length - 1) : 0);
   let video = 'vout';
   let burned = false;
+  const text = [];
+  const draw = (body, size, x, y, start, end, motion = 'none') => {
+    const s0 = Number(start).toFixed(2), s1 = Number(end).toFixed(2);
+    // Fade, slide and pop ease in over a third of a second and fade out at the end.
+    const fade = `if(lt(t,${s0}+0.3),(t-${s0})/0.3,if(gt(t,${s1}-0.3),(${s1}-t)/0.3,1))`;
+    const alpha = motion === 'none' ? '' : `:alpha='${fade}'`;
+    const xs = motion === 'slide' ? `${x}-(1-min(1,(t-${s0})/0.35))*160` : x;
+    const ys = motion === 'pop' ? `${y}+(1-min(1,(t-${s0})/0.25))*40` : y;
+    text.push(`drawtext=fontfile='${FONT}':text='${body}':fontsize=${size}:fontcolor=0xF7F6F2:box=1:boxcolor=0x2A1630@0.62:boxborderw=16:x='${xs}':y='${ys}'${alpha}:enable='between(t,${s0},${s1})'`);
+  };
   if (FONT && template !== 'Minimal') {
-    const text = [];
-    const heading = plain(title, 40);
-    const line = plain(caption, 60);
-    if (heading) text.push(`drawtext=fontfile='${FONT}':text='${heading}':fontsize=${template === 'Traditional Story' ? 48 : 36}:fontcolor=white:x=36:y=56:enable='lt(t,3)'`);
-    if (line) text.push(`drawtext=fontfile='${FONT}':text='${line}':fontsize=24:fontcolor=white:x=36:y=h-90`);
-    if ((template === 'Step-by-Step' || template === 'Meal Prep') && steps?.length) {
+    const cards = Array.isArray(labels) ? labels.filter((label) => label?.text).slice(0, 8) : [];
+    cards.forEach((label) => draw(plain(label.text, 48), label.kind === 'title' ? 40 : 24, '36', label.kind === 'title' ? '64' : label.kind === 'ingredient' ? 'h-220' : 'h-140', label.start, label.end, labelMotion));
+    const heading = cards.length ? '' : plain(title, 40);
+    const line = cards.length ? '' : plain(caption, 60);
+    if (heading) draw(heading, template === 'Traditional Story' ? 48 : 36, '36', '56', 0, Math.min(3, total), labelMotion);
+    if (line) draw(line, 24, '36', 'h-90', 0, total);
+    if (!cards.length && (template === 'Step-by-Step' || template === 'Meal Prep') && steps?.length) {
       let at = 0;
-      const span = probed.reduce((sum, clip) => sum + clip.end - clip.start, 0) / steps.length;
-      steps.slice(0, 4).forEach((step) => {
-        const stop = at + span;
-        text.push(`drawtext=fontfile='${FONT}':text='${plain(step, 48)}':fontsize=26:fontcolor=white:x=36:y=h-180:enable='between(t,${at.toFixed(2)},${stop.toFixed(2)})'`);
-        at = stop;
-      });
-    }
-    if (text.length) {
-      filters.push(`[vout]${text.join(',')}[vtext]`);
-      video = 'vtext';
-      burned = true;
+      const span = total / Math.min(4, steps.length);
+      steps.slice(0, 4).forEach((step) => { draw(plain(step, 48), 26, '36', 'h-180', at, at + span, labelMotion); at += span; });
     }
   }
-  args.push('-filter_complex', filters.join(';'), '-map', `[${video}]`, '-map', '[aout]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '28', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', destination);
+  if (FONT) {
+    // Captions sit centred in the lower third, split into at most two lines of about 32 characters.
+    (Array.isArray(captions) ? captions : []).slice(0, 60).forEach((line) => {
+      const rows = [''];
+      for (const word of plain(line.text, 90).split(' ')) { if ((`${rows.at(-1)} ${word}`).trim().length > 32 && rows.length < 2) rows.push(word); else rows[rows.length - 1] = `${rows.at(-1)} ${word}`.trim(); }
+      rows.forEach((row, index) => draw(row, 30, '(w-text_w)/2', `h*0.66+${index * 46}`, line.start, Math.min(line.end, total), 'fade'));
+    });
+    if (narration?.synthetic) draw('AI voice', 18, 'w-text_w-28', '28', 0, total);
+  }
+  if (text.length) { filters.push(`[vout]${text.join(',')}[vtext]`); video = 'vtext'; burned = true; }
+  // Sound: the clips' own audio, then narration and music. Music loops to length, fades, and ducks
+  // under the voice so speech stays clear.
+  let sound = 'aorig';
+  const extras = [];
+  if (narration?.path) { args.push('-i', narration.path); extras.push(['nar', cursor]); cursor += 1; }
+  if (music?.path) { args.push('-stream_loop', '-1', '-i', music.path); extras.push(['mus', cursor]); cursor += 1; }
+  if (extras.length || Number(originalVolume) !== 1) {
+    const fmt = 'aformat=sample_rates=44100:channel_layouts=stereo';
+    const mixed = [`[aorig]volume=${Number(originalVolume).toFixed(2)}[base]`];
+    const inputs = ['[base]'];
+    const nar = extras.find(([kind]) => kind === 'nar'), mus = extras.find(([kind]) => kind === 'mus');
+    if (nar) mixed.push(`[${nar[1]}:a]${fmt},atrim=0:${total.toFixed(3)},asplit=2[nar][key]`), inputs.push('[nar]');
+    if (mus) {
+      const fadeOut = Math.max(0, total - 1.5).toFixed(3);
+      mixed.push(`[${mus[1]}:a]${fmt},atrim=0:${total.toFixed(3)},asetpts=PTS-STARTPTS,afade=t=in:d=1,afade=t=out:st=${fadeOut}:d=1.5,volume=${Number(music.volume ?? 0.18).toFixed(2)}[musraw]`);
+      if (nar) { mixed.push('[musraw][key]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[mus]'); inputs.push('[mus]'); } else inputs.push('[musraw]');
+    } else if (nar) mixed.push('[key]anullsink');
+    mixed.push(`${inputs.join('')}amix=inputs=${inputs.length}:duration=first:normalize=0[aout]`);
+    filters.push(...mixed);
+    sound = 'aout';
+  }
+  args.push('-filter_complex', filters.join(';'), '-map', `[${video}]`, '-map', `[${sound}]`, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '28', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', destination);
   try {
     await runProgram('ffmpeg', args);
   } catch (error) {
@@ -84,7 +142,7 @@ export async function renderComposition({ clips, destination, title, caption, te
     await runProgram('ffmpeg', retry);
     burned = false;
   }
-  return { burnedText: burned };
+  return { burnedText: burned, coverUsed: Boolean(photo) };
 }
 export function mountVideoProcessing(app,{database,directory,file,recipeSuggestion}){
   let jobs={};try{jobs=readJsonStore(file)||{};}catch{}
@@ -103,13 +161,13 @@ export function mountVideoProcessing(app,{database,directory,file,recipeSuggesti
     save();
   }
   async function runComposition(job){job.status='processing';save();const destination=path.join(directory,path.basename(job.url));
-    try{const rendered=await renderComposition({clips:job.plan.clips.map((clip)=>({...clip,path:path.join(directory,path.basename(clip.url))})),destination,title:job.plan.title,caption:job.plan.caption,template:job.plan.template,steps:job.plan.steps});
-      if(database)await database.registerMedia(job.url,job.ownerId);job.status='ready';job.burnedText=rendered.burnedText;job.bytes=fs.statSync(destination).size;
+    try{const rendered=await renderComposition({clips:job.plan.clips.map((clip)=>({...clip,path:path.join(directory,path.basename(clip.url))})),destination,title:job.plan.title,caption:job.plan.caption,template:job.plan.template,steps:job.plan.steps,labels:job.plan.labels,cover:job.plan.cover,transition:job.plan.transition,labelMotion:job.plan.labelMotion,captions:job.plan.captions,narration:job.plan.narration?{...job.plan.narration,path:path.join(directory,path.basename(job.plan.narration.url))}:null,music:job.plan.music?{...job.plan.music,path:path.join(directory,path.basename(job.plan.music.url))}:null,originalVolume:job.plan.originalVolume});
+      if(database)await database.registerMedia(job.url,job.ownerId);job.status='ready';job.burnedText=rendered.burnedText;job.coverUsed=rendered.coverUsed;job.bytes=fs.statSync(destination).size;
     }catch(error){job.status='failed';job.error=error.message||'Processing failed.';try{fs.unlinkSync(destination);}catch{}}
     save();
   }
   function pump(){while(running<2&&queue.length){const job=queue.shift();running++;void run(job).finally(()=>{running--;pump();});}}
-  app.get('/api/media/capabilities',(req,res)=>res.json({provider:'local',processing:available,compositions:available,recipeSuggestions:Boolean(recipeSuggestion),captions:'write your own',maxBytes:60*1024*1024,maxSeconds:180,formats:['mp4','mov','webm'],delivery:'H.264 MP4 with progressive playback; adaptive streaming requires a hosted provider'}));
+  app.get('/api/media/capabilities',(req,res)=>res.json({provider:'local',processing:available,compositions:available,recipeSuggestions:Boolean(recipeSuggestion),captions:'automatic with review',narration:['voice-over','ai'],music:'your own track',transitions:['none','fade','slide','wipe','zoom'],smartEdit:['pauses','highlights'],maxBytes:60*1024*1024,maxSeconds:180,formats:['mp4','mov','webm'],delivery:'H.264 MP4 with progressive playback; adaptive streaming requires a hosted provider'}));
   app.post('/api/media/jobs',async(req,res)=>{
     if(!req.actor)return res.status(401).json({error:'Sign in before processing a video.'});
     if(!available)return res.status(503).json({error:'Local video processing needs FFmpeg and ffprobe installed on the API host.'});
@@ -125,6 +183,7 @@ export function mountVideoProcessing(app,{database,directory,file,recipeSuggesti
     if(!available)return res.status(503).json({error:'Local video processing needs FFmpeg and ffprobe installed on the API host.'});
     let plan;try{plan=normalizeComposition(req.body);}catch(error){return res.status(400).json({error:error.message});}
     for(const clip of plan.clips){if(!await database?.ownsMedia(clip.url,req.actor.id)||!fs.existsSync(path.join(directory,path.basename(clip.url))))return res.status(404).json({error:'That upload is not yours.'});}
+    for(const sound of [plan.narration,plan.music].filter(Boolean)){if(!await database?.ownsMedia(sound.url,req.actor.id)||!fs.existsSync(path.join(directory,path.basename(sound.url))))return res.status(404).json({error:'That sound is not yours.'});}
     const key=crypto.createHash('sha256').update(JSON.stringify({owner:req.actor.id,plan})).digest('hex').slice(0,24);
     const existing=Object.values(jobs).find((job)=>job.kind==='composition'&&job.key===key&&job.status!=='failed');
     if(existing)return res.json({job:{id:existing.id,status:existing.status,reused:true}});
@@ -135,7 +194,7 @@ export function mountVideoProcessing(app,{database,directory,file,recipeSuggesti
     jobs[id]=job;save();queue.push(job);pump();res.json({job:{id,status:job.status}});
   });
   app.get('/api/media/jobs/:id',async(req,res)=>{const job=jobs[req.params.id];if(!job||job.ownerId!==req.actor?.id)return res.status(404).json({error:'That video is unavailable.'});let previewUrl='';if(job.status==='ready')previewUrl=`${job.url}?mediaTicket=${await database.mediaTicket(job.url,req.actor.id)}`;
-    res.json({job:{id:job.id,status:job.status,error:job.error,url:job.status==='ready'?job.url:undefined,previewUrl,duration:job.duration,bytes:job.bytes,burnedText:job.burnedText===true}});
+    res.json({job:{id:job.id,status:job.status,error:job.error,url:job.status==='ready'?job.url:undefined,previewUrl,duration:job.duration,bytes:job.bytes,burnedText:job.burnedText===true,coverUsed:job.coverUsed===true}});
   });
   app.post('/api/media/recipe-suggestion',async(req,res)=>{
     const mediaPath=String(req.body.url||'');if(!req.actor||!/^\/api\/media\/videos\/[a-z0-9-]{8,80}\.mp4$/.test(mediaPath)||!await database?.ownsMedia(mediaPath,req.actor.id))return res.status(404).json({error:'Choose a processed video you own.'});

@@ -16,7 +16,7 @@ console.log(">>> ✅ Correct index.js is running");
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import OpenAI from 'openai';
+import OpenAI, { toFile } from 'openai';
 import axios from 'axios';
 import FormData from 'form-data';
 import http from 'http';
@@ -35,6 +35,7 @@ import { createLibrary } from './images.js';
 import { imageDollars, releaseImageBudget, renderFoodImage, reserveImageBudget, settleImageBudget, storeFoodImage } from './food-image.js';
 import { generatedPhotos } from './generated-photos.js';
 import { makeAgentTools, runAgent } from './agent.js';
+import { mountStudioMedia } from './studio-media.js';
 import { storageSettings, uploadPhoto } from './photo-storage.js';
 import { createVoiceSecret } from './voice-realtime.js';
 import { createLiveMedia } from './live-media.js';
@@ -152,6 +153,12 @@ const groupFile = dataFile('groups.json');
 const cookingGroups = createGroups({ file: groupFile });
 photos.seed([...catalog.map(withRequiredIngredients), ...generatedPhotos]);
 
+function importAuthorized(headerToken) {
+  const secret = String(process.env.CUISINE_IMPORT_TOKEN || '').trim();
+  const presented = String(headerToken || '').trim();
+  if (secret.length < 20 || presented.length !== secret.length) return false;
+  return crypto.timingSafeEqual(Buffer.from(presented), Buffer.from(secret));
+}
 const app = express();
 // Express 4 does not forward rejected async handlers to its error middleware.
 for (const method of ['get','post','put','delete','patch','use']) {
@@ -204,9 +211,10 @@ if (database) {
       const publicPantryRead=req.method==='POST'&&['/catalog/pantry','/mealplan/generate'].includes(req.path);
       const localImage=req.method==='POST'&&req.path==='/images/enrich'&&['127.0.0.1','::1','::ffff:127.0.0.1'].includes(String(req.socket.remoteAddress||''));
       const publicDish=req.method==='POST'&&req.path==='/recipes/search'&&req.body?.single===true;
+      const catalogImport=req.method==='POST'&&(req.path==='/import/products'||req.path==='/api/import/products')&&importAuthorized(token);
       if(publicPantryRead){const bucket=crypto.createHash('sha256').update(req.socket.remoteAddress||'local').digest('hex');if(!await database.consumeLimit(`pantry-read:${bucket}`,120,60))return res.status(429).json({error:'Please wait before searching again.'});}
       if(publicDish&&!req.actor){const bucket=crypto.createHash('sha256').update(String(req.socket.remoteAddress||'local')).digest('hex');if(!await database.consumeLimit(`dish:${bucket}`,20,3600)||!await database.consumeLimit('generation:total',120,3600))return res.status(429).json({error:'Please wait before asking for another recipe.'});}
-      if (!['GET','HEAD','OPTIONS'].includes(req.method)&&!publicAccount&&!publicPantryRead&&!localImage&&!publicDish&&!req.actor) return res.status(401).json({error:'Sign in to save changes or use the cooking assistant.'});
+      if (!['GET','HEAD','OPTIONS'].includes(req.method)&&!publicAccount&&!publicPantryRead&&!localImage&&!publicDish&&!catalogImport&&!req.actor) return res.status(401).json({error:'Sign in to save changes or use the cooking assistant.'});
       if(req.actor&&req.method==='POST'&&(req.path==='/feed'||req.path.startsWith('/feed/')||req.path==='/studio/follow')&&!await database.consumeLimit(`social:${req.actor.id}`,60,60))return res.status(429).json({error:'Too many community updates. Please wait a moment.'});
       // A claimed viewer never grants access to another account's private records.
       req.query.personId=req.actor?.id||'';
@@ -504,6 +512,42 @@ app.get('/api/catalog/quality', async (req, res) => {
       items: report.items.filter((item) => item.quality.status !== 'pass').map((item) => ({ id: item.id, title: item.title, cuisine: item.cuisine, status: item.quality.status, findings: item.quality.findings })),
     });
   } catch { res.status(503).json({ error: 'Could not audit recipes.' }); }
+});
+function clip(value, max) { return String(value || '').replace(/\u0000/g, '').trim().slice(0, max); }
+function clipList(value) { return (Array.isArray(value) ? value : []).map((item) => clip(item, 80)).filter(Boolean).slice(0, 24); }
+app.post('/api/import/products', async (req, res) => {
+  if (!importAuthorized(String(req.headers.authorization || '').replace(/^Bearer /i, ''))) return res.status(404).json({ error: 'Not found.' });
+  if (!database) return res.status(503).json({ error: 'Database unavailable.' });
+  try {
+    if (req.body?.seed === 'ingredients') {
+      await database.putIngredients(masterIngredients());
+      await database.putRetailers(RETAILERS);
+      const bytes = Number((await database.query('select pg_database_size(current_database())::bigint as bytes')).rows[0].bytes);
+      return res.json({ ingredients: await database.ingredientCount(), products: await database.productCount(), databaseBytes: bytes });
+    }
+    const incoming = Array.isArray(req.body?.products) ? req.body.products.slice(0, 80) : [];
+    const products = incoming.map((item) => ({
+      code: clip(item?.code, 40),
+      name: clip(item?.name, 300),
+      brand: clip(item?.brand, 200),
+      quantity: clip(item?.quantity, 80),
+      categories: clipList(item?.categories),
+      allergens: clipList(item?.allergens),
+      ingredients: clip(item?.ingredients, 8000),
+      soldIn: clipList(item?.soldIn),
+      kcal100g: Number.isFinite(Number(item?.kcal100g)) ? Number(item.kcal100g) : null,
+      protein100g: Number.isFinite(Number(item?.protein100g)) ? Number(item.protein100g) : null,
+      carbs100g: Number.isFinite(Number(item?.carbs100g)) ? Number(item.carbs100g) : null,
+      fat100g: Number.isFinite(Number(item?.fat100g)) ? Number(item.fat100g) : null,
+      sourceUrl: clip(item?.sourceUrl, 200),
+    })).filter((item) => item.code && item.name);
+    if (!products.length) return res.status(400).json({ error: 'No products.' });
+    await database.putProducts(products);
+    if (req.body?.done === true) await database.recordIngestion({ id: 'openfoodfacts', source: 'openfoodfacts', status: 'stored', stored: await database.productCount(), published: 0, license: 'ODbL', note: 'Packaged products. Not recipes. A country on a product is where it is sold.' });
+    res.json({ accepted: products.length, products: req.body?.done === true ? await database.productCount() : undefined });
+  } catch (error) {
+    res.status(503).json({ error: String(error.message || 'Import failed').replace(/postgres(?:ql)?:\/\/\S+/gi, '[redacted]').slice(0, 180) });
+  }
 });
 app.get('/api/ingredients', (_req, res) => {
   const items = masterIngredients();
@@ -2196,6 +2240,10 @@ app.post('/api/media/videos', express.raw({ type: () => true, limit: VIDEO_LIMIT
   }
 });
 
+// Cuisine Studio sound, captions and smart editing (see studio-media.js).
+mountStudioMedia(app,{database,directory:VIDEO_DIR,express,
+  speak:process.env.OPENAI_API_KEY?async(script,voice)=>Buffer.from(await(await openai.audio.speech.create({model:'gpt-4o-mini-tts',voice,input:script,response_format:'mp3'})).arrayBuffer()):null,
+  transcribe:process.env.OPENAI_API_KEY?async(bytes,language)=>{const result=await openai.audio.transcriptions.create({file:await toFile(bytes,'speech.m4a'),model:'whisper-1',response_format:'verbose_json',timestamp_granularities:['segment'],...(/^[a-z]{2}$/.test(language)?{language}:{})});return (result.segments||[]).filter(segment=>!(Number(segment.no_speech_prob)>0.5||Number(segment.avg_logprob)<-1)).map(segment=>({start:segment.start,end:segment.end,text:segment.text}));}:null});
 const videoProcessing=mountVideoProcessing(app,{database,directory:VIDEO_DIR,file:dataFile('video-jobs.json'),recipeSuggestion:process.env.OPENAI_API_KEY?((frames,caption)=>suggestVideoRecipe(openai,frames,caption)):null});
 
 app.use((error, req, res, next) => {

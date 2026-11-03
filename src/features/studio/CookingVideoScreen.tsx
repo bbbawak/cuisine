@@ -1,4 +1,5 @@
 import { Icon } from '@/kit/Icon';
+import { Craft, EMPTY_CRAFT, Range, StudioCraft } from '@/features/studio/StudioCraft';
 import { pantryReadiness } from '../../../shared/pantry-match';
 import { STUDIO_TEMPLATES, autoEdit, discoverEligible, filmLabels, normalizeComposition, recipeCover, shotChecklist, splitClip } from '../../../shared/studio-edit';
 import { RecipeLookup } from '@/features/search/RecipeLookup';
@@ -233,21 +234,35 @@ export function CookingVideoScreen() {
     throw new Error('The clip could not be uploaded.');
   }
 
+  const [craft, setCraft] = useState<Craft>(EMPTY_CRAFT);
+  // Upload each clip once; render and the smart tools both work from the uploaded copies.
+  async function uploadClips(): Promise<Range[]> {
+    if (!signedIn || !you.current) throw new Error('Sign in before editing with Studio tools.');
+    if (!clips.length) throw new Error('Add a clip first.');
+    const ranges: Range[] = [];
+    for (const clip of clips) {
+      setStatus(`Uploading ${clip.name}…`);
+      const url = clip.uploaded || await sendClip(clip.file);
+      setClips((current) => current.map((item) => item.id === clip.id ? { ...item, uploaded: url } : item));
+      ranges.push({ url, start: clip.start, end: clip.end });
+    }
+    return ranges;
+  }
+  // A smart edit returns new ranges of the same uploads; they become the clip list.
+  function applyClips(ranges: Range[]) {
+    setClips((current) => ranges.map((range, index) => { const source = current.find((item) => item.uploaded === range.url); return source ? { ...source, id: `${source.id}-${index}-${range.start}`, start: range.start, end: range.end, label: `${source.label}` } : null; }).filter((item): item is LocalClip => Boolean(item)));
+    setExported('');
+  }
+
   async function renderVideo() {
     if (!signedIn || !you.current) { setStatus('Sign in before rendering a video.'); return; }
     if (!clips.length || busy) return;
     setBusy(true);
     setExported('');
     try {
-      const uploaded = [];
-      for (const clip of clips) {
-        setStatus(`Uploading ${clip.name}…`);
-        const url = clip.uploaded || await sendClip(clip.file);
-        setClips((current) => current.map((item) => item.id === clip.id ? { ...item, uploaded: url } : item));
-        uploaded.push({ url, start: clip.start, end: clip.end });
-      }
-      const plan = normalizeComposition({ clips: uploaded, title: recipe?.title || '', caption, template, steps: recipe?.steps || [], recipeId: recipe?.id || '', labels, cover: recipeCover(recipe?.image) });
-      setStatus('Rendering a vertical video and keeping the original sound…');
+      const uploaded = await uploadClips();
+      const plan = normalizeComposition({ clips: uploaded, title: recipe?.title || '', caption, template, steps: recipe?.steps || [], recipeId: recipe?.id || '', labels, cover: recipeCover(recipe?.image), ...craft });
+      setStatus('Rendering your vertical video…');
       const created = await feedCall<{ job: { id: string } }>('/media/compositions', { method: 'POST', body: JSON.stringify(plan) });
       for (let attempt = 0; attempt < 60; attempt += 1) {
         const { job } = await feedCall<{ job: { status: string; url?: string; previewUrl?: string; error?: string; burnedText?: boolean; coverUsed?: boolean } }>(`/media/jobs/${created.job.id}`);
@@ -336,7 +351,8 @@ export function CookingVideoScreen() {
     {labels.map((label) => <Text key={`${label.kind}-${label.start}`} style={muted}>{label.start.toFixed(1)}–{label.end.toFixed(1)}s · {label.text}</Text>)}
     <Text style={ink}>Caption you write</Text>
     <TextInput value={caption} onChangeText={setCaption} placeholder="A line you want on the video" placeholderTextColor={colors.textMuted} accessibilityLabel="On-screen caption" style={{ minHeight: 48, borderWidth: 1, borderColor: colors.line, borderRadius: 12, paddingHorizontal: 12, color: colors.text }} />
-    <Text style={muted}>Speech is not transcribed. This caption is only the text you type.</Text>
+    <Text style={muted}>This line is the text you type. Captions from speech are in Studio tools below.</Text>
+    <StudioCraft craft={craft} setCraft={(next) => { setCraft(next); setExported(''); }} uploadClips={uploadClips} applyClips={applyClips} script={recipe ? [recipe.title, ...(recipe.steps || []).slice(0, 4)].join('. ') : caption} signedIn={signedIn} onStatus={setStatus} />
     <Text style={ink}>Recipe</Text>
     {recipe ? <View style={{ gap: 8 }}>
       <Text style={ink}>{recipe.title}</Text>
