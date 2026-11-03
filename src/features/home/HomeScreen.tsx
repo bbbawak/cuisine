@@ -1,6 +1,8 @@
 import { useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { cardTime } from '@/lib/time';
 import { CookingBoard, CookingTools } from '@/features/cook/CookingBoard';
 import { Autocomplete, useAutocomplete } from '@/features/search/Autocomplete';
 import { Page, RailSkeleton, RecipeRail, useLoad } from '@/features/menu/ui';
@@ -57,8 +59,9 @@ export function HomeScreen() {
       <Rise index={2}>
         {width < 720 ? <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={[styles.shortcuts, { flexWrap: 'nowrap', paddingHorizontal: 20 }]}>{SHORTCUTS.map((item) => <Shortcut key={item.label} {...item} onPress={() => router.push(item.href as never)} />)}</ScrollView> : <View style={styles.shortcuts}>{SHORTCUTS.map((item) => <Shortcut key={item.label} {...item} onPress={() => router.push(item.href as never)} />)}</View>}
       </Rise>
-      <CookingBoard tools={false} />
-      {loading && !data ? <RailSkeleton /> : data?.picks.length ? <RecipeRail title="For you" recipes={data.picks} base="/home/recipe" onMore={() => router.push('/explore?mode=all')} /> : null}
+      <CookingBoard tools={false} compactEmpty />
+      {data?.picks[0] ? <Rise index={3}><FeaturedHero recipe={data.picks[0]} wide={width >= 720} /></Rise> : null}
+      {loading && !data ? <RailSkeleton /> : (data?.picks.length || 0) > 1 ? <RecipeRail title="For you" recipes={data!.picks.slice(1)} base="/home/recipe" onMore={() => router.push('/explore?mode=all')} /> : null}
       <CookingTools wide={width >= 720} />
       <Rise index={3}><View style={[{ gap: 12 }, width >= 720 ? { flexDirection: 'row' } : null]}>
         <View style={{ flex: width >= 720 ? 1 : undefined }}><WatchCard onPress={() => router.push('/home/discover')} /></View>
@@ -132,6 +135,35 @@ function StudioCard({ onPress }: { onPress: () => void }) {
   </Pressable>;
 }
 
+// Tonight's pick: one real recipe, full-bleed, with a slow drift so the photo feels alive.
+function FeaturedHero({ recipe, wide }: { recipe: Recipe; wide: boolean }) {
+  const router = useRouter();
+  const reduce = useReduceMotion();
+  const drift = React.useRef(new Animated.Value(0)).current;
+  React.useEffect(() => {
+    if (reduce) return undefined;
+    const loop = Animated.loop(Animated.sequence([Animated.timing(drift, { toValue: 1, duration: 14000, easing: Easing.inOut(Easing.quad), useNativeDriver: false }), Animated.timing(drift, { toValue: 0, duration: 14000, easing: Easing.inOut(Easing.quad), useNativeDriver: false })]));
+    loop.start();
+    return () => loop.stop();
+  }, [drift, reduce]);
+  const generated = recipe.imageSource === 'generated';
+  // The photo opens the recipe on click; the two buttons are the accessible controls, so none is nested in another.
+  return <Pressable accessible={false} focusable={false} onPress={() => router.push(`/home/recipe/${recipe.id}`)} style={[styles.hero, { height: wide ? 420 : 380 }]}>
+    <Animated.Image accessibilityLabel={generated ? `${recipe.title}. AI-generated image, not a photograph of this dish.` : recipe.title} source={{ uri: recipe.image }} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%', transform: [{ scale: drift.interpolate({ inputRange: [0, 1], outputRange: [1.02, 1.1] }) }, { translateX: drift.interpolate({ inputRange: [0, 1], outputRange: [0, -14] }) }] }]} />
+    <LinearGradient pointerEvents="none" colors={['rgba(20,14,20,0)', 'rgba(20,14,20,0.15)', 'rgba(20,14,20,0.82)']} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
+    {generated ? <View style={styles.heroBadge}><Icon name="sparkle" size={12} color="#FFFFFF" /><Text style={styles.heroBadgeText}>AI image</Text></View> : null}
+    <View style={styles.heroText}>
+      <Text style={styles.heroEyebrow}>TONIGHT'S PICK</Text>
+      <Text style={[styles.heroTitle, { fontSize: wide ? 40 : 32, lineHeight: wide ? 46 : 38 }]}>{recipe.title}</Text>
+      <Text style={styles.heroMeta}>{[recipe.cuisine, cardTime(recipe)].filter(Boolean).join(' · ')}</Text>
+      <View style={{ flexDirection: 'row', gap: 10, marginTop: 8, flexWrap: 'wrap' }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`View recipe for ${recipe.title}`} onPress={() => router.push(`/home/recipe/${recipe.id}`)} style={({ pressed }) => [styles.heroPrimary, { opacity: pressed ? 0.9 : 1 }]}><Text style={styles.heroPrimaryText}>View recipe</Text><Icon name="chev" size={16} color="#1E151F" /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Ask Cuisine about ${recipe.title}`} onPress={() => router.push({ pathname: '/home/ask', params: { recipe: recipe.id } })} style={({ pressed }) => [styles.heroSecondary, { opacity: pressed ? 0.8 : 1 }]}><Icon name="sparkle" size={16} color="#FFFFFF" /><Text style={styles.heroSecondaryText}>Ask about it</Text></Pressable>
+      </View>
+    </View>
+  </Pressable>;
+}
+
 function WatchCard({ onPress }: { onPress: () => void }) {
   const { colors } = useTheme();
   const reduce = useReduceMotion();
@@ -147,6 +179,17 @@ function WatchCard({ onPress }: { onPress: () => void }) {
 }
 
 const styles = StyleSheet.create({
+  hero: { borderRadius: 28, overflow: 'hidden', backgroundColor: '#1E151F', justifyContent: 'flex-end' },
+  heroBadge: { position: 'absolute', top: 16, left: 16, flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, backgroundColor: 'rgba(20,14,20,0.6)', paddingHorizontal: 10, paddingVertical: 5 },
+  heroBadgeText: { color: '#FFFFFF', fontFamily: 'Figtree_600SemiBold', fontSize: 11 },
+  heroText: { padding: 24, gap: 6 },
+  heroEyebrow: { color: 'rgba(255,255,255,0.78)', fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 1.8 },
+  heroTitle: { color: '#FFFFFF', fontFamily: 'Fraunces_600SemiBold', letterSpacing: -0.6 },
+  heroMeta: { color: 'rgba(255,255,255,0.85)', fontFamily: 'Figtree_500Medium', fontSize: 14 },
+  heroPrimary: { minHeight: 46, borderRadius: 23, paddingHorizontal: 20, backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', gap: 6 },
+  heroPrimaryText: { color: '#1E151F', fontFamily: 'Figtree_700Bold', fontSize: 15 },
+  heroSecondary: { minHeight: 46, borderRadius: 23, paddingHorizontal: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)', flexDirection: 'row', alignItems: 'center', gap: 6 },
+  heroSecondaryText: { color: '#FFFFFF', fontFamily: 'Figtree_700Bold', fontSize: 15 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   hello: { fontFamily: 'Fraunces_600SemiBold', fontSize: 30, lineHeight: 36, letterSpacing: -0.5 },
   sub: { fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 22 },

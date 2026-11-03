@@ -206,10 +206,23 @@ const PLATES = [
 ];
 
 // Recipes without a photo get a warm plate with the dish's initial instead of an empty box.
+// Photos fade in over a soft placeholder instead of popping in; reduced motion shows them at once.
+export function FadeImage({ uri, label, style, onError }: { uri: string; label: string; style: object; onError?: () => void }) {
+  const { colors } = useTheme();
+  const reduce = useReduceMotion();
+  const shown = React.useRef(new Animated.Value(reduce ? 1 : 0)).current;
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <View style={[style, { overflow: 'hidden', backgroundColor: loaded ? 'transparent' : colors.skeleton }]}>
+      <Animated.Image accessibilityLabel={label} source={{ uri }} onError={onError} onLoad={() => { setLoaded(true); if (!reduce) Animated.timing(shown, { toValue: 1, duration: 420, useNativeDriver: false }).start(); }} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%', opacity: shown }]} {...(Platform.OS === 'web' ? { loading: 'lazy' } : {})} />
+    </View>
+  );
+}
+
 export function DishPhoto({ recipe, style, small }: { recipe: Recipe; style: object; small?: boolean }) {
   const [failedImage, setFailedImage] = useState('');
   const generated = recipe.imageSource === 'generated';
-  if (recipe.image && failedImage !== recipe.image && (generated || !recipe.imageLevel || recipe.imageLevel <= 2)) return <Image accessibilityLabel={generated ? `${recipe.title}. AI-generated image, not a photograph of this dish.` : recipe.imageLevel === 2 ? `${recipe.title}, representative photograph` : recipe.title} source={{ uri: recipe.image }} style={style} onError={() => setFailedImage(recipe.image || '')} {...(Platform.OS === 'web' ? { loading: 'lazy' } : {})} />;
+  if (recipe.image && failedImage !== recipe.image && (generated || !recipe.imageLevel || recipe.imageLevel <= 2)) return <FadeImage label={generated ? `${recipe.title}. AI-generated image, not a photograph of this dish.` : recipe.imageLevel === 2 ? `${recipe.title}, representative photograph` : recipe.title} uri={recipe.image} style={style} onError={() => setFailedImage(recipe.image || '')} />;
   const seed = [...(recipe.title || '?')].reduce((sum, char) => sum + char.charCodeAt(0), 0);
   const plate = PLATES[seed % PLATES.length];
   return (
@@ -234,18 +247,25 @@ export function RecipeRail({ title, recipes, base = '/explore/recipe', onMore }:
         ) : null}
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 20 }} style={{ marginRight: -20 }}>
-        {recipes.slice(0, 6).map((recipe) => (
-          <Pressable key={recipe.id || recipe.title} accessibilityRole="button" accessibilityLabel={recipe.title} onPress={() => router.push(`${base}/${recipe.id}`)} style={{ width: 168 }}>
+        {recipes.slice(0, 10).map((recipe, index) => (
+          <Rise key={recipe.id || recipe.title} index={Math.min(index, 5)}><RailCard onPress={() => router.push(`${base}/${recipe.id}`)} label={recipe.title}>
             <DishPhoto recipe={recipe} style={styles.railPhoto} />
-            <Text numberOfLines={1} style={[styles.railName, { color: colors.text }]}>{recipe.title}</Text>
-            <Text numberOfLines={1} style={[styles.meta, { color: colors.textMuted, marginTop: 2 }]}>
+            <Text style={[styles.railName, { color: colors.text }]}>{recipe.title}</Text>
+            <Text style={[styles.meta, { color: colors.textMuted, marginTop: 2 }]}>
               {[cardTime(recipe), recipe.cuisine].filter(Boolean).join(' · ')}
             </Text>
-          </Pressable>
+          </RailCard></Rise>
         ))}
       </ScrollView>
     </View>
   );
+}
+
+// A rail card lifts slightly on hover and presses in on tap.
+function RailCard({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
+  const reduce = useReduceMotion();
+  const [hot, setHot] = useState(false);
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} style={({ pressed }) => [{ width: 168, transform: [{ translateY: hot && !reduce ? -4 : 0 }, { scale: pressed && !reduce ? 0.98 : 1 }] }, reduce ? null : ({ transitionProperty: 'transform', transitionDuration: '200ms' } as object)]}>{children}</Pressable>;
 }
 
 // Placeholder row shown while recipes load, shaped like the real rail so nothing jumps when it fills.

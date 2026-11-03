@@ -21,7 +21,7 @@ import { scaleAmount } from '@/lib/planGroceries';
 import { formatMinutes, stepMinutes } from '@/lib/time';
 import { tipsFor } from '@/features/menu/tips';
 import { IngredientMark } from '@/lib/marks';
-import { DishPhoto, Page, Status, useLoad } from '@/features/menu/ui';
+import { DishPhoto, FadeImage, Page, Status, useLoad } from '@/features/menu/ui';
 import { useRecipePhoto } from '@/features/menu/useRecipePhoto';
 import { SaveSheet } from '@/features/recipes/SaveSheet';
 import { mergeGroceries, readAmount } from '../../../shared/grocery-merge';
@@ -293,7 +293,7 @@ export function RecipeScreen() {
     <View style={{ flex: 1, backgroundColor: Platform.OS === 'web' ? 'transparent' : colors.background }}>
       <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
         <View style={[styles.hero, { height: wide ? 420 : 340 }]}>
-          {recipe.image ? <Image accessibilityLabel={recipe.imageSource === 'generated' ? `${recipe.title}. AI-generated image, not a photograph of this dish.` : recipe.imageLabel ? `${recipe.title}. ${recipe.imageLabel}` : recipe.title} source={{ uri: recipe.image }} style={StyleSheet.absoluteFill} /> : <DishPhoto recipe={recipe} style={StyleSheet.absoluteFill} />}
+          {recipe.image ? <FadeImage label={recipe.imageSource === 'generated' ? `${recipe.title}. AI-generated image, not a photograph of this dish.` : recipe.imageLabel ? `${recipe.title}. ${recipe.imageLabel}` : recipe.title} uri={recipe.image} style={StyleSheet.absoluteFill} /> : <DishPhoto recipe={recipe} style={StyleSheet.absoluteFill} />}
           <LinearGradient colors={['rgba(0,0,0,0.35)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0.55)']} style={StyleSheet.absoluteFill} />
           <View style={styles.heroBar}>
             <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/home'))} style={[styles.heroBtn, { backgroundColor: colors.surface }]}>

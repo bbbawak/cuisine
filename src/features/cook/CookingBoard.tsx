@@ -17,7 +17,7 @@ const mealName = (meal: string) => meal.replace(/^./, (value) => value.toUpperCa
 
 // Cook owns execution. Scheduling, shopping and preparing ahead stay in Plan.
 // tools={false} shows only today's cooking; the screen hosting it places the cooking help itself.
-export function CookingBoard({ tools = true }: { tools?: boolean } = {}) {
+export function CookingBoard({ tools = true, compactEmpty = false }: { tools?: boolean; compactEmpty?: boolean } = {}) {
   const router = useRouter();
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
@@ -58,22 +58,26 @@ export function CookingBoard({ tools = true }: { tools?: boolean } = {}) {
     <View style={{ gap: 22 }}>
       {!data && loading ? <View style={[styles.hero, { minHeight: 188, backgroundColor: colors.skeleton }]} /> : null}
       <Status loading={false} error={!data && error ? "Couldn't load today's meals. You can still choose a recipe below." : ''} onRetry={reload}>
-        {session ? <Rise><View style={[styles.hero, { backgroundColor: colors.wash }]}>
-          <Text style={[styles.eyebrow, { color: colors.washMuted }]}>In progress · Step {session.step + 1}</Text>
-          <Text numberOfLines={3} style={[styles.heroTitle, { color: colors.washInk }]}>{session.title}</Text>
+        {session ? <Rise><View style={[styles.hero, { backgroundColor: colors.goldSoft, borderColor: colors.line }]}>
+          <Text style={[styles.eyebrow, { color: colors.warning }]}>In progress · Step {session.step + 1}</Text>
+          <Text numberOfLines={3} style={[styles.heroTitle, { color: colors.text }]}>{session.title}</Text>
           <View style={styles.heroActions}>
             <HeroButton label="Continue" name={`Continue ${session.title}`} icon="play" onPress={() => router.push(cookHref(session.recipeId, session.plan, session.servings))} />
-            <Pressable accessibilityRole="button" accessibilityLabel={`Stop cooking ${session.title}`} onPress={() => setStopping(true)} style={styles.heroQuiet}><Text style={[styles.quietLabel, { color: colors.washInk }]}>Stop cooking</Text></Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel={`Stop cooking ${session.title}`} onPress={() => setStopping(true)} style={styles.heroQuiet}><Text style={[styles.quietLabel, { color: colors.textMuted }]}>Stop cooking</Text></Pressable>
           </View>
-        </View></Rise> : next ? <Rise><View style={[styles.hero, { backgroundColor: colors.wash }]}>
-          <Text style={[styles.eyebrow, { color: colors.washMuted }]}>{requested ? 'From your plan' : 'Up next'} · {mealName(mealOf(next))}</Text>
-          <Text numberOfLines={3} style={[styles.heroTitle, { color: colors.washInk }]}>{next.title}</Text>
-          {cardTime(next) ? <Text style={[styles.heroMeta, { color: colors.washMuted }]}>{cardTime(next)}</Text> : null}
-          {next.waitNote ? <View style={styles.wait}><Icon name="clock" size={16} color={colors.washInk} /><Text style={[styles.waitNote, { color: colors.washInk }]}>{next.waitNote}</Text></View> : null}
+        </View></Rise> : next ? <Rise><View style={[styles.hero, { backgroundColor: colors.goldSoft, borderColor: colors.line }]}>
+          <Text style={[styles.eyebrow, { color: colors.warning }]}>{requested ? 'From your plan' : 'Up next'} · {mealName(mealOf(next))}</Text>
+          <Text numberOfLines={3} style={[styles.heroTitle, { color: colors.text }]}>{next.title}</Text>
+          {cardTime(next) ? <Text style={[styles.heroMeta, { color: colors.textMuted }]}>{cardTime(next)}</Text> : null}
+          {next.waitNote ? <View style={styles.wait}><Icon name="clock" size={16} color={colors.text} /><Text style={[styles.waitNote, { color: colors.text }]}>{next.waitNote}</Text></View> : null}
           <View style={styles.heroActions}><HeroButton label="Cook" name={`Cook ${next.title}`} icon="play" onPress={() => router.push(cookHref(next.id, { start: data!.week.start, day: next.day, meal: mealOf(next) }))} /></View>
-        </View></Rise> : data ? <Rise><View style={[styles.hero, { backgroundColor: colors.wash }]}>
-          <Text style={[styles.heroTitle, { color: colors.washInk }]}>{allCooked ? "Today's meals are done" : 'Nothing planned for today'}</Text>
-          <Text style={[styles.heroBody, { color: colors.washMuted }]}>{upcoming ? `Next in your plan: ${upcoming.entry.title}, ${upcomingDay}.` : allCooked ? 'Everything planned for today is cooked.' : 'Plan your week and each meal will be waiting here on the day.'}</Text>
+        </View></Rise> : data && compactEmpty ? <Pressable accessibilityRole="button" accessibilityLabel={`${allCooked ? "Today's meals are done" : 'Nothing planned for today'}. Open your plan`} onPress={() => router.push('/home/meal-plan')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: pressed ? colors.surfaceSoft : colors.surface })}>
+          <Icon name="cal" size={18} color={colors.accent} />
+          <View style={{ flex: 1 }}><Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>{allCooked ? "Today's meals are done" : 'Nothing planned for today'}</Text><Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18 }}>{upcoming ? `Next: ${upcoming.entry.title}, ${upcomingDay}` : allCooked ? 'Everything planned for today is cooked.' : 'Plan your week'}</Text></View>
+          <Icon name="chev" size={18} color={colors.textMuted} />
+        </Pressable> : data ? <Rise><View style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+          <Text style={[styles.heroTitle, { color: colors.text }]}>{allCooked ? "Today's meals are done" : 'Nothing planned for today'}</Text>
+          <Text style={[styles.heroBody, { color: colors.textMuted }]}>{upcoming ? `Next in your plan: ${upcoming.entry.title}, ${upcomingDay}.` : allCooked ? 'Everything planned for today is cooked.' : 'Plan your week and each meal will be waiting here on the day.'}</Text>
           <View style={styles.heroActions}><HeroButton label={upcoming || allCooked ? 'Open your plan' : 'Plan your week'} icon="cal" onPress={() => router.push('/home/meal-plan')} /></View>
         </View></Rise> : null}
         {later.length ? <View style={{ gap: 10 }}>
@@ -108,7 +112,6 @@ export function CookingTools({ wide }: { wide: boolean }) {
   return (
   <View style={[styles.groups, wide ? styles.groupsWide : null]}>
       <View style={{ flex: wide ? 1 : undefined }}><MenuGroup title="At the stove">
-        <GroupRow icon="hat" title="Ask Chef Nala" body="Technique, timing, or swaps" onPress={() => router.push('/home/assistant')} />
         <GroupRow icon="bulb" title="Cooking tips" body="Simple habits for better food" onPress={() => router.push('/home/tips')} />
       </MenuGroup></View>
       <View style={{ flex: wide ? 1 : undefined }}><MenuGroup title="More inspiration">
@@ -124,16 +127,16 @@ function HeroButton({ label, name, icon, onPress }: { label: string; name?: stri
   const press = usePress();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={name || label} onPress={(event) => press.onPress(event, onPress)} onPressIn={press.onPressIn} onPressOut={press.onPressOut}>
-      <Animated.View style={[styles.heroButton, press.style, { backgroundColor: colors.washInk }]}>
-        <Icon name={icon} size={18} color={colors.wash} />
-        <Text style={[styles.heroButtonLabel, { color: colors.wash }]}>{label}</Text>
+      <Animated.View style={[styles.heroButton, press.style, { backgroundColor: colors.accentFill }]}>
+        <Icon name={icon} size={18} color={colors.onAccent} />
+        <Text style={[styles.heroButtonLabel, { color: colors.onAccent }]}>{label}</Text>
       </Animated.View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { borderRadius: 24, padding: 22, gap: 8 },
+  hero: { borderRadius: 24, borderWidth: 1, padding: 22, gap: 8 },
   eyebrow: { fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 0.2 },
   heroTitle: { fontFamily: 'Fraunces_600SemiBold', fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
   heroBody: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 },
