@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Button } from '@/kit/Button';
@@ -9,6 +9,7 @@ import { kitchen, PantryItem, PantryLocation, PantryLog } from '@/lib/kitchen';
 import { applyStatement, attention, cookUsage, foodGroup, isLow, parseQuickAdd, parseStatement } from '@/lib/pantry';
 import { Suggestions, UNITS } from '@/features/menu/complete';
 import { IngredientMark } from '@/lib/marks';
+import { IngredientLink } from '@/features/pantry/IngredientLink';
 import { Choice, Page, useLoad } from '@/features/menu/ui';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -21,7 +22,6 @@ const PLACES: { id: 'all' | PantryLocation; label: string }[] = [
 
 export function PantryScreen() {
   const { colors } = useTheme();
-  const router = useRouter();
   const params = useLocalSearchParams<{ add?: string }>();
   const [place, setPlace] = useState<(typeof PLACES)[number]['id']>('all');
   const [query, setQuery] = useState('');
@@ -144,9 +144,8 @@ export function PantryScreen() {
   }
 
   return (
-    <Page title="My Kitchen" subtitle="What's in your fridge, freezer, and pantry.">
+    <Page title="Pantry" subtitle="What's in your fridge, freezer and cupboards.">
       <KitchenAdder items={items} onItems={setStock} onSaved={() => { kitchen.pantryLog().then(setChanges).catch(() => undefined); }} />
-      <Button label="Cook with ingredients" variant="secondary" onPress={() => router.push('/home/ingredients-discovery?pantry=1')} />
       <Button label="Add groceries" variant={items.length ? 'secondary' : 'primary'} onPress={() => { setShopDrafts([]); setAdding(true); }} />
       <View style={{ gap: 8 }}>
         <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>Tell your kitchen</Text>
@@ -170,11 +169,11 @@ export function PantryScreen() {
           </View>
         ) : null}
       </View>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
+      {items.length ? <View style={{ flexDirection: 'row', gap: 10 }}>
         <Stat value={String(items.length)} label="Food items" />
         <Stat value={String(soon.length)} label="Use soon" />
         <Stat value={String(low.length)} label="Low stock" />
-      </View>
+      </View> : null}
       {soon.length ? (
         <View style={{ gap: 4 }}>
           <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>Needs attention</Text>
@@ -194,7 +193,8 @@ export function PantryScreen() {
         <View key={group} style={{ gap: 8 }}>
           <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 22 }}>{group}</Text>
           {shown.filter((item) => foodGroup(item.name) === group).map((item) => (
-            <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={`Edit ${item.name}`} onPress={() => setEditing(item)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 18, padding: 14 }}>
+            <View key={item.id} style={{ gap: 6, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 18, padding: 14 }}>
+            <Pressable accessibilityRole="button" accessibilityLabel={`Edit ${item.name}`} onPress={() => setEditing(item)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <IngredientMark name={item.name} />
               <View style={{ flex: 1, gap: 4 }}>
               <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>{item.name}</Text>
@@ -204,6 +204,8 @@ export function PantryScreen() {
               {isLow(item) ? <Text style={{ color: colors.warning, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>Low stock</Text> : null}
               </View>
             </Pressable>
+            <IngredientLink name={item.name} products />
+            </View>
           ))}
         </View>
       ))}

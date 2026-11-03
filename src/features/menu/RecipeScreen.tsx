@@ -31,9 +31,9 @@ function TimeTile({ label, value, tint }: { label: string; value: string; tint?:
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   return (
-    <View style={[styles.tile, width < 560 ? { flexBasis: '46%' } : null, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+    <View style={[styles.tile, width < 560 ? { flexBasis: 0, flexGrow: 1, minWidth: 0, paddingHorizontal: 10 } : null, { backgroundColor: colors.surface, borderColor: colors.line }]}>
       <Text style={[styles.tileLabel, { color: colors.textMuted }]}>{label}</Text>
-      <Text numberOfLines={1} style={[styles.tileValue, { color: tint || colors.text }]}>{value}</Text>
+      <Text style={[styles.tileValue, { color: tint || colors.text }]}>{value}</Text>
     </View>
   );
 }
@@ -343,7 +343,11 @@ export function RecipeScreen() {
               </View>
             ) : null}
 
-            <View style={[styles.banner, { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }]}>
+            {pantryChecked && !pantryConfigured ? <Pressable accessibilityRole="button" onPress={() => router.push('/profile/pantry')} style={({ pressed }) => [styles.banner, { backgroundColor: pressed ? colors.accentSoft : colors.surface, borderWidth: 1, borderColor: colors.line, alignItems: 'center' }]}>
+              <Icon name="basket" size={20} color={colors.accent} />
+              <Text style={{ flex: 1, color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 15 }}>Add your pantry to see what's missing</Text>
+              <Icon name="chev" size={18} color={colors.textMuted} />
+            </Pressable> : <View style={[styles.banner, { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }]}>
               <Icon name="basket" size={20} color={colors.accent} />
               <View style={{ flex: 1, gap: 4 }}>
                 <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Your pantry</Text>
@@ -356,10 +360,10 @@ export function RecipeScreen() {
                 <Text style={[styles.meta, { color: colors.textMuted }]}>See the ingredient list below for quantities.</Text>
                 {!pantryConfigured && pantryChecked ? <Pressable accessibilityRole="button" onPress={() => router.push('/profile/pantry')} style={{ minHeight: 36, justifyContent: 'center' }}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Set up pantry</Text></Pressable> : null}
               </View>
-            </View>
+            </View>}
 
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              <Chip icon="bookmark" label={saved ? 'Saved' : 'Save'} active={saved} onPress={() => openSave(recipe)} />
+              
               <Chip icon="cal" label="Add to plan" onPress={() => setPlanning(true)} />
               <Chip icon="cart" label={review?.missing.length ? 'Add missing to grocery list' : 'Add to grocery list'} onPress={openGrocery} active={listed} />
               <Chip icon="plus" label="More" onPress={() => setMore(true)} />
@@ -721,7 +725,7 @@ export function CookScreen() {
                 </View>
               ) : null}
               {completionError ? <View style={{ width: '100%', gap: 10 }}><Text style={{ color: colors.error }}>{completionError}</Text><Button label="Retry saving completion" onPress={finishCooking} /></View> : null}
-              {note ? <Text style={[styles.meta, { color: colors.success, textAlign: 'center' }]}>{note}</Text> : null}
+              {note && note !== 'Cooking complete.' ? <Text style={[styles.meta, { color: colors.success, textAlign: 'center' }]}>{note}</Text> : null}
               {/* One clear way out; everything else is a quiet follow-up. */}
               <View style={{ width: '100%', gap: 12 }}>
                 <Button label="Done" onPress={() => router.replace('/home')} />
@@ -729,9 +733,6 @@ export function CookScreen() {
                   {[
                     { label: 'Share what I cooked', go: () => router.push(`/challenges/feed?compose=post&recipe=${encodeURIComponent(recipe.id)}`) },
                     { label: 'Make a video of this', go: () => router.push(`/studio/create?recipe=${encodeURIComponent(recipe.id)}`) },
-                    { label: 'Back to the recipe', go: () => router.replace(`/home/recipe/${recipe.id}`) },
-                    { label: 'Cook it again', go: () => { finished.current = false; cookKey.current = ''; setUses(null); setPlanContext(undefined); setCompletionError(''); setNote(''); setDone(false); setStep(0); } },
-                    { label: 'Customize recipe', go: () => router.push(`/cookbook/create?source=${encodeURIComponent(recipe.id)}`) },
                   ].map((action) => <Pressable key={action.label} accessibilityRole="button" onPress={action.go} style={({ pressed }) => ({ minHeight: 40, borderRadius: 20, paddingHorizontal: 14, justifyContent: 'center', borderWidth: 1, borderColor: colors.line, backgroundColor: pressed ? colors.surfaceSoft : colors.surface })}><Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>{action.label}</Text></Pressable>)}
                 </View>
               </View>

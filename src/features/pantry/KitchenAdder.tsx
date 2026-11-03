@@ -179,12 +179,13 @@ export function KitchenAdder({ items, onItems, onSaved }: { items: PantryItem[];
         <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Add to {label}</Text>
       </Pressable>;
     })}
-    <View style={{ flexDirection: 'row', gap: 8 }}>
+    {/* Counts appear once something is stored; three zeros only add noise. */}
+    {items.length ? <View style={{ flexDirection: 'row', gap: 8 }}>
       {PLACES.map((place) => <View key={place.id} style={{ flex: 1, borderRadius: 16, borderWidth: 1, borderColor: pulse === place.id ? colors.accent : colors.line, backgroundColor: pulse === place.id ? colors.accentSoft : colors.surface, padding: 12 }}>
         <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold' }}>{place.label}</Text>
         <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 28 }}>{counts[place.id]}</Text>
       </View>)}
-    </View>
+    </View> : null}
     {note ? <Text accessibilityLiveRegion="polite" style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', lineHeight: 20 }}>{note}</Text> : null}
   </View>;
 }
