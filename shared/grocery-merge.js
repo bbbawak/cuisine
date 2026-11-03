@@ -1,0 +1,45 @@
+// One way to add foods to the grocery list, used by recipes, pantry gaps and anything else.
+// A food already on the list gains the new amount instead of being skipped or listed twice.
+import { foodKey, parseQuantity } from './pantry-match.js';
+
+const ALIASES = { pcs: 'piece', pc: 'piece', pieces: 'piece', grams: 'g', gram: 'g', kilograms: 'kg', kilogram: 'kg', cups: 'cup', tablespoon: 'tbsp', tablespoons: 'tbsp', teaspoon: 'tsp', teaspoons: 'tsp', milliliters: 'ml', millilitres: 'ml', liters: 'l', litres: 'l', cloves: 'clove', cans: 'can', ounces: 'oz', pounds: 'lb' };
+const UNITS = { '': ['count', 1], piece: ['count', 1], g: ['mass', 1], kg: ['mass', 1000], oz: ['mass', 28.349523125], lb: ['mass', 453.59237], ml: ['volume', 1], l: ['volume', 1000], tsp: ['volume', 4.92892159375], tbsp: ['volume', 14.78676478125], cup: ['volume', 236.5882365], clove: ['clove', 1], can: ['can', 1] };
+const unitOf = (value) => { const key = String(value || '').trim().toLowerCase(); return ALIASES[key] ?? key; };
+const tidy = (value) => String(Number(Number(value).toPrecision(6)));
+
+// "1 1/2 tbsp" -> { amount: 1.5, unit: 'tbsp' }. Anything else is kept as written text.
+export function readAmount(text) {
+  const written = String(text || '').trim();
+  const match = written.match(/^(\d+(?:\.\d+)?(?:\s+\d+\/\d+)?|\d+\/\d+|[½¼¾])\s*(.*)$/);
+  if (!match) return { amount: null, unit: '', text: written };
+  const amount = parseQuantity(match[1]);
+  return Number.isFinite(amount) ? { amount, unit: unitOf(match[2]), text: written } : { amount: null, unit: '', text: written };
+}
+
+function combine(row, addition) {
+  const have = readAmount(row.amount);
+  const left = UNITS[have.unit], right = UNITS[addition.unit];
+  if (have.amount === null || addition.amount === null || !left || !right || left[0] !== right[0]) return null;
+  const total = have.amount + (addition.amount * right[1]) / left[1];
+  return `${tidy(total)} ${have.unit === '' ? '' : row.amount.trim().slice(row.amount.trim().search(/[a-z]/i))}`.trim();
+}
+
+// additions: [{ name, amount: number | null, unit, id }]. Returns the new list and what changed.
+export function mergeGroceries(current, additions) {
+  const items = current.map((row) => ({ ...row }));
+  const added = [], increased = [], unchanged = [];
+  for (const raw of additions) {
+    const name = String(raw?.name || '').trim();
+    if (!name) continue;
+    const addition = { name, amount: Number.isFinite(Number(raw.amount)) && Number(raw.amount) > 0 ? Number(raw.amount) : null, unit: unitOf(raw.unit) };
+    const label = addition.amount === null ? '' : `${tidy(addition.amount)} ${raw.unit || ''}`.trim();
+    // Ticked-off rows were already bought and plan rows are kept in step by the plan itself.
+    const open = items.filter((row) => !row.done && row.source !== 'plan' && foodKey(row.name) === foodKey(name));
+    const merged = open.map((row) => ({ row, amount: combine(row, addition) })).find((item) => item.amount);
+    if (merged) { merged.row.amount = merged.amount; increased.push(name); continue; }
+    if (open.some((row) => String(row.amount || '').trim() === label)) { unchanged.push(name); continue; }
+    items.push({ id: String(raw.id || `grocery:${foodKey(name)}:${Date.now()}:${items.length}`), name, amount: label, done: false });
+    added.push(name);
+  }
+  return { items, added, increased, unchanged };
+}

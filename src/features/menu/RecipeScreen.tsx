@@ -23,6 +23,7 @@ import { tipsFor } from '@/features/menu/tips';
 import { IngredientMark } from '@/lib/marks';
 import { DishPhoto, Page, Status, useLoad } from '@/features/menu/ui';
 import { useRecipePhoto } from '@/features/menu/useRecipePhoto';
+import { mergeGroceries, readAmount } from '../../../shared/grocery-merge';
 import { useTheme } from '@/theme/ThemeProvider';
 
 function TimeTile({ label, value, tint }: { label: string; value: string; tint?: string }) {
@@ -129,19 +130,18 @@ export function RecipeScreen() {
       setNote(gap?.ready ? 'You can cook this now. Salt, oil, and water stay off the list unless you check them.' : 'Choose the foods to add.');
       return;
     }
+    // Amounts come from the pantry review when it found a shortfall, otherwise from the scaled recipe.
+    const additions = wanted.map((food) => {
+      const line = review?.missing.find((row) => row.name === food.name);
+      if (line?.amount != null) return { id: `${item.id}-${food.name}`, name: food.name, amount: line.amount, unit: line.unit || '' };
+      const written = readAmount([scaleAmount(food.amount, food.unit, portion), food.unit].filter(Boolean).join(' '));
+      return { id: `${item.id}-${food.name}`, name: food.name, amount: written.amount, unit: written.unit };
+    });
     const current = await kitchen.shop();
-    const extras = wanted
-      .filter((food) => !current.some((row) => row.name.toLowerCase() === food.name.toLowerCase()))
-      .map((food) => ({ id: `${item.id}-${food.name}`, name: food.name, amount: (()=>{const line=review?.missing.find(line=>line.name===food.name);return line?.amount!=null?`${Number(line.amount.toPrecision(8))} ${line.unit}`.trim():[scaleAmount(food.amount,food.unit,portion),food.unit].filter(Boolean).join(' ');})(), done: false }));
-    const names = wanted.map((food) => food.name).join(', ');
-    if (!extras.length) {
-      setListed(true);
-      setNote(`Already on your list: ${names}.`);
-      return;
-    }
-    await kitchen.saveShop([...current, ...extras]);
+    const result = mergeGroceries(current, additions);
+    if (result.added.length || result.increased.length) await kitchen.saveShop(result.items);
     setListed(true);
-    setNote(`Added ${extras.map((food) => `${food.amount} ${food.name}`.trim()).join(', ')}.`);
+    setNote([result.added.length ? `Added ${result.added.join(', ')}.` : '', result.increased.length ? `Increased ${result.increased.join(', ')} on your list.` : '', result.unchanged.length ? `Already on your list: ${result.unchanged.join(', ')}.` : ''].filter(Boolean).join(' '));
   }
 
   async function plan(index: number) {
