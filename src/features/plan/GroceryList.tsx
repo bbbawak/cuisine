@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { ShopItem } from '@/lib/kitchen';
 import { foodGroup } from '@/lib/pantry';
+import { IngredientLink } from '@/features/pantry/IngredientLink';
 import { useTheme } from '@/theme/ThemeProvider';
 
 function money(value: number, currency: string) {
@@ -35,7 +36,7 @@ export function GroceryList({ items, currency, onChange, onRemove }: { items: Sh
         <View style={{ flex: 1 }}>
           <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 20 }}>{left ? `${left} to buy` : 'All bought'}</Text>
           <Text style={[styles.meta, { color: colors.textMuted, marginTop: 2 }]}>
-            {priced.length ? `${money(total, currency)} from your prices · ${priced.length} of ${items.length} priced` : 'Add your own prices to see a total.'}
+            {priced.length ? `${money(total, currency)} from your prices · ${priced.length} of ${items.length} priced` : 'Add your own prices to see a total. Kroger, Walmart, and Publix prices are not connected.'}
           </Text>
         </View>
         <Pressable accessibilityRole="button" onPress={() => setPricing(!pricing)} style={[styles.action, { borderColor: colors.line, backgroundColor: pricing ? colors.accentSoft : colors.surface }]}>
@@ -48,13 +49,16 @@ export function GroceryList({ items, currency, onChange, onRemove }: { items: Sh
           <View style={[styles.list, { backgroundColor: colors.surface, borderColor: colors.line }]}>
             {rows.map((item, index) => (
               <View key={item.id} style={[styles.shopRow, index ? { borderTopWidth: 1, borderTopColor: colors.line } : null]}>
-                <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: item.done }} accessibilityLabel={`${item.name} ${item.amount}`} onPress={() => toggle(item)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }}>
+                <View style={{ flex: 1, gap: 2 }}>
+                <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: item.done }} accessibilityLabel={`${item.name} ${item.amount}`} onPress={() => toggle(item)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }}>
                   <View style={[styles.check, { borderColor: item.done ? colors.accentFill : colors.line, backgroundColor: item.done ? colors.accentFill : 'transparent' }]}>
                     {item.done ? <Text style={{ color: colors.onAccent, fontSize: 13, fontFamily: 'Figtree_700Bold' }}>✓</Text> : null}
                   </View>
                   <Text style={{ flex: 1, color: item.done ? colors.textMuted : colors.text, fontFamily: 'Figtree_600SemiBold', textDecorationLine: item.done ? 'line-through' : 'none' }}>{item.name}</Text>
                   <Text style={[styles.meta, { color: colors.textMuted }]}>{item.amount}</Text>
                 </Pressable>
+                <IngredientLink name={item.name} products />
+                </View>
                 {pricing ? (
                   <PriceInput label={`Price for ${item.name}`} value={item.price} currency={currency} onSave={(text) => price(item, text)} />
                 ) : typeof item.price === 'number' ? (

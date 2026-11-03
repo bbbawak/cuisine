@@ -9,9 +9,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/kit/Button';
 import { Icon, IconName } from '@/kit/Icon';
 import { Sheet } from '@/kit/Sheet';
-import { chefApi, ingredientGap, Recipe } from '@/lib/chefApi';
+import { chefApi, Recipe } from '@/lib/chefApi';
 import { feedCall, Post, threadComments, viewerQuery } from '@/lib/feed';
-import { kitchen } from '@/lib/kitchen';
+import { kitchen, PantryItem } from '@/lib/kitchen';
+import { addPantryGroceries } from '@/lib/pantryGroceries';
+import { pantryReadiness } from '../shared/pantry-match';
+import { cookHref } from '../shared/cook-flow';
 import { shareLink, videoSource } from '@/lib/media';
 import { addDays, addToPlan, startOf, todayIn, Week } from '@/lib/plan';
 import { studioApi, studioYou, StudioYou } from '@/lib/studio';
@@ -59,7 +62,7 @@ export default function ShortsScreen() {
   const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [mode,setMode]=useState<DiscoveryMode>('foryou');const seed=useRef(String(Date.now()));const generation=useRef(0);
   const [recommendations,setRecommendations]=useState<Record<string,DiscoveryItem>>({});
-  const [moreOpen,setMoreOpen]=useState(false);const [pantryNames,setPantryNames]=useState<string[]>([]);
+  const [moreOpen,setMoreOpen]=useState(false);const [pantryStock,setPantryStock]=useState<PantryItem[]>([]);const [assumeStaples,setAssumeStaples]=useState(false);
   const [commenting, setCommenting] = useState(false);
   const [draft, setDraft] = useState('');const [replyTarget,setReplyTarget]=useState<{id:string;name:string}|null>(null);
   const [note, setNote] = useState('');
@@ -220,7 +223,7 @@ export default function ShortsScreen() {
     if (!post.recipeId) return;
     setPaused(true);
     try {
-      const [record,stock]=await Promise.all([chefApi.recipe(post.recipeId),kitchen.pantry()]);setRecipe(record.recipe);setPantryNames(stock.map(i=>i.name));void discoveryEvent(recommendations[post.id]||{id:`post:${post.id}`,kind:'reel',post,reason:''},'recipe_open').catch(()=>{});
+      const [record,stock,prefs]=await Promise.all([chefApi.recipe(post.recipeId),kitchen.pantry(),kitchen.discoveryPrefs()]);setRecipe(record.recipe);setPantryStock(stock);setAssumeStaples(Boolean(prefs.assumeStaples));void discoveryEvent(recommendations[post.id]||{id:`post:${post.id}`,kind:'reel',post,reason:''},'recipe_open').catch(()=>{});
     } catch {
       setNote('That recipe could not be opened.');
       setPaused(false);
@@ -245,6 +248,7 @@ export default function ShortsScreen() {
   useEffect(()=>{setDraft('');setReplyTarget(null);},[index]);
   useEffect(()=>{if(!note)return;const timer=setTimeout(()=>setNote(''),4500);return()=>clearTimeout(timer);},[note]);
   const current = posts?.[index];
+  const pantryReview = recipe ? pantryReadiness(recipe, pantryStock, { servings: recipe.servings, assumeStaples }) : null;
 
   return (
     <View style={styles.screen}>
@@ -345,7 +349,7 @@ export default function ShortsScreen() {
         ) : <View style={{ width: 44 }} />}
       </View>
 
-      <View style={{position:'absolute',top:insets.top+64,left:0,right:0,alignItems:'center'}}><View style={{flexDirection:'row',gap:8}}>{([{id:'foryou',label:'For you'},{id:'following',label:'Following'},{id:'world',label:'World'}] as const).map(tab=><Pressable key={tab.id} accessibilityRole="tab" {...(Platform.OS==='web'?{'aria-selected':mode===tab.id}:{})} style={{padding:10,borderRadius:20,backgroundColor:mode===tab.id?'#F5F3E9':'rgba(0,0,0,.55)'}} onPress={()=>{setIndex(0);seed.current=String(Date.now());if(mode===tab.id)load();else setMode(tab.id);scroller.current?.scrollTo({y:0,animated:false});}}><Text style={{color:mode===tab.id?'#3E1F44':INK,fontFamily:'Figtree_600SemiBold'}}>{tab.label}</Text></Pressable>)}</View></View>
+      <View style={{position:'absolute',top:insets.top+64,left:0,right:0,alignItems:'center'}}><View style={{flexDirection:'row',gap:8}}>{([{id:'foryou',label:'For you'},{id:'following',label:'Following'},{id:'world',label:'World'}] as const).map(tab=><Pressable key={tab.id} accessibilityRole="tab" {...(Platform.OS==='web'?{'aria-selected':mode===tab.id}:{})} style={{padding:10,borderRadius:20,backgroundColor:mode===tab.id?'#F5F3E9':'rgba(0,0,0,.55)'}} onPress={()=>{setIndex(0);seed.current=String(Date.now());if(mode===tab.id)load();else setMode(tab.id);scroller.current?.scrollTo({y:0,animated:false});}}><Text style={{color:mode===tab.id?'#2C3326':INK,fontFamily:'Figtree_600SemiBold'}}>{tab.label}</Text></Pressable>)}</View></View>
       {loadingMore?<View pointerEvents="none" style={{position:'absolute',bottom:12,alignSelf:'center'}}><Text style={{color:INK}}>Loading more reels…</Text></View>:null}
       {note ? (
         <View accessibilityLiveRegion="polite" pointerEvents="none" style={[styles.toast, { top: insets.top + 120 }]}>
@@ -366,15 +370,15 @@ export default function ShortsScreen() {
             {recipe.waitNote && (recipe.waitMinutes || 0) >= 120 ? <Text style={{ color: '#A85A3A', fontFamily: 'Figtree_600SemiBold' }}>Plan ahead: {recipe.waitNote}</Text> : null}
             <Text style={{ color: '#2A1E2C', fontFamily: 'Figtree_500Medium' }}>{recipe.ingredients.length} ingredients · {recipe.steps.length} steps</Text>
             <Button label="Open the recipe" onPress={() => { const id = recipe.id; setRecipe(null); router.push(`/home/recipe/${id}`); }} />
-            <Text style={{color:'#546258',lineHeight:22}}>In your pantry: {ingredientGap(recipe,pantryNames).used.join(', ')||'No matching ingredients recorded'}. Still needed: {ingredientGap(recipe,pantryNames).missing.join(', ')||'No additional ingredients identified'}. Pantry matching checks names; confirm quantities before cooking.</Text>
+            <Text style={{color:'#546258',lineHeight:22}}>{pantryReview ? `${pantryReview.label}. ${pantryReview.missing.map((line) => line.text).join(' ') || pantryReview.unknown.map((line) => line.text).join(' ')}` : 'Checking your pantry.'}{pantryReview?.assumed.length ? ` Assumed at home: ${pantryReview.assumed.join(', ')}.` : ''}</Text>
             {recipe.ingredients.slice(0,8).map((ingredient,i)=><Text key={i} style={{color:'#25352C'}}>{[ingredient.amount,ingredient.unit,ingredient.name].filter(Boolean).join(' ')}</Text>)}
             {recipe.ingredients.length>8?<Text>Open the recipe for every ingredient.</Text>:null}
-            <Button label="Review pantry & add missing ingredients" variant="secondary" onPress={()=>{setRecipe(null);router.push(`/home/recipe/${recipe.id}?ingredients=1`);}}/>
+            <Button label={pantryReview?.missing.length ? 'Add missing to grocery list' : 'Grocery list'} variant="secondary" onPress={() => { if (!pantryReview) return; void addPantryGroceries(recipe.id, pantryReview).then(setNote).catch(() => setNote('Could not update the grocery list.')); }}/>
             <Button label="Make my version" variant="secondary" onPress={()=>{setRecipe(null);router.push(`/cookbook/create?source=${encodeURIComponent(recipe.id)}`);}}/>
             <Button label="Cook Together" variant="secondary" onPress={()=>{setRecipe(null);router.push(`/studio/host?recipe=${encodeURIComponent(recipe.id)}`);}}/>
             <Button label="Share my recreation" variant="secondary" onPress={()=>{setRecipe(null);router.push(`/challenges/feed?compose=video&recipe=${encodeURIComponent(recipe.id)}${current?'&replyTo='+encodeURIComponent(current.id):''}`);}}/>
             <Button label="Add to my week" variant="secondary" onPress={() => plan(recipe)} />
-            <Button label="Start cooking" variant="secondary" onPress={() => { const id = recipe.id; setRecipe(null); router.push(`/cook/${id}`); }} />
+            <Button label="Start cooking" variant="secondary" onPress={() => { const id = recipe.id; const servings = recipe.servings; setRecipe(null); router.push(cookHref(id, undefined, servings)); }} />
           </View>
         ) : null}
       </Sheet>
