@@ -453,14 +453,21 @@ export function FeedScreen() {
       <ScrollView ref={scroller} style={{ flex: 1 }} contentContainerStyle={[styles.page, {maxWidth: desktop ? 1060 : 680, flexDirection: desktop ? 'row' : 'column', gap: desktop ? 36 : 18}]}>
         <View style={{ flex: 1, minWidth: 0 }}>
         <View style={styles.main}>
-        <View style={styles.author}>
-          <View style={{ flex: 1 }}>
+        <View style={[styles.author, { flexWrap: 'wrap', rowGap: 12 }]}>
+          {/* The title keeps its own line on narrow phones instead of breaking mid-word. */}
+          <View style={{ flex: 1, minWidth: 200 }}>
             <Text style={[styles.title, { color: colors.text }]}>Community</Text>
             <Text style={[styles.sub, { color: colors.textMuted }]}>Made in kitchens like yours.</Text>
           </View>
+          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
           <Pressable accessibilityRole="button" accessibilityLabel={writing ? 'Close composer' : 'Create post'} onPress={() => { playClick(); if (!postLane) { switchLane('foryou'); setWriting(true); } else setWriting((value) => !value); }} style={[styles.green, { backgroundColor: colors.accentFill }]}>
             <Icon name={writing ? 'close' : 'plus'} color="#FFFFFF" size={18}/><Text style={styles.greenText}>{writing ? 'Close' : 'Create'}</Text>
           </Pressable>
+          {/* Cuisine Studio makes a cooking video; Create writes a post. */}
+          <Pressable accessibilityRole="button" accessibilityLabel="Open Cuisine Studio to make a cooking video" onPress={() => { playClick(); router.push('/studio/create'); }} style={({ pressed }) => ({ minHeight: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.line, backgroundColor: pressed ? colors.surfaceSoft : colors.surface, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 6 })}>
+            <Icon name="camera" color={colors.text} size={18}/><Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Studio</Text>
+          </Pressable>
+          </View>
         </View>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.tabs, { borderBottomColor: colors.line }]}>

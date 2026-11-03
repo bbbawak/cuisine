@@ -60,7 +60,10 @@ export function HomeScreen() {
       <CookingBoard tools={false} />
       {loading && !data ? <RailSkeleton /> : data?.picks.length ? <RecipeRail title="For you" recipes={data.picks} base="/home/recipe" onMore={() => router.push('/explore?mode=all')} /> : null}
       <CookingTools wide={width >= 720} />
-      <Rise index={3}><WatchCard onPress={() => router.push('/home/discover')} /></Rise>
+      <Rise index={3}><View style={[{ gap: 12 }, width >= 720 ? { flexDirection: 'row' } : null]}>
+        <View style={{ flex: width >= 720 ? 1 : undefined }}><WatchCard onPress={() => router.push('/home/discover')} /></View>
+        <View style={{ flex: width >= 720 ? 1 : undefined }}><StudioCard onPress={() => router.push('/studio/create')} /></View>
+      </View></Rise>
     </Page>
   );
 }
@@ -111,6 +114,21 @@ function Shortcut({ label, icon, onPress }: { label: string; icon: IconName; onP
   return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} style={({ pressed }) => [styles.shortcut, { backgroundColor: pressed || hot ? colors.accentSoft : colors.surface, borderColor: hot ? colors.accent : colors.line }]}>
     <Icon name={icon} size={16} color={colors.accent} />
     <Text style={[styles.shortcutText, { color: colors.text }]}>{label}</Text>
+  </Pressable>;
+}
+
+// Cuisine Studio: the video maker, offered next to the place its videos are watched.
+function StudioCard({ onPress }: { onPress: () => void }) {
+  const { colors } = useTheme();
+  const reduce = useReduceMotion();
+  const [hot, setHot] = useState(false);
+  return <Pressable accessibilityRole="button" accessibilityLabel="Cuisine Studio: make a cooking video" onPress={onPress} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} style={({ pressed }) => [styles.watch, { backgroundColor: colors.surface, borderWidth: 1, borderColor: hot ? colors.accent : colors.line, transform: [{ translateY: hot && !reduce ? -2 : 0 }, { scale: pressed && !reduce ? 0.99 : 1 }] }, reduce ? null : ({ transitionProperty: 'transform, border-color', transitionDuration: '180ms' } as object)]}>
+    <View style={[styles.watchIcon, { backgroundColor: colors.accentSoft }]}><Icon name="camera" size={22} color={colors.accent} /></View>
+    <View style={{ flex: 1, gap: 3 }}>
+      <Text style={[styles.watchTitle, { color: colors.text }]}>Cuisine Studio</Text>
+      <Text style={[styles.watchBody, { color: colors.textMuted }]}>Turn your cooking clips into a short recipe video</Text>
+    </View>
+    <Icon name="chev" color={colors.textMuted} />
   </Pressable>;
 }
 

@@ -1,5 +1,6 @@
+import { Icon } from '@/kit/Icon';
 import { pantryReadiness } from '../../../shared/pantry-match';
-import { STUDIO_TEMPLATES, autoEdit, discoverEligible, normalizeComposition, shotChecklist, splitClip } from '../../../shared/studio-edit';
+import { STUDIO_TEMPLATES, autoEdit, discoverEligible, filmLabels, normalizeComposition, recipeCover, shotChecklist, splitClip } from '../../../shared/studio-edit';
 import { RecipeLookup } from '@/features/search/RecipeLookup';
 import { usePantryInventory } from '@/features/search/usePantryInventory';
 import { Page } from '@/features/menu/ui';
@@ -14,7 +15,8 @@ import { getApiUrl } from '@/utils/api';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ResizeMode, Video } from 'expo-av';
 import React, { useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { Image, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { recordEvent } from '@/lib/events';
 import { useTheme } from '@/theme/ThemeProvider';
 
 type LocalClip = { id: string; name: string; url: string; file: Blob; duration: number; start: number; end: number; label: string; uploaded?: string };
@@ -48,6 +50,7 @@ export function CookingVideoScreen() {
   const [selected, setSelected] = useState<string | null>(null);
   const [template, setTemplate] = useState<(typeof STUDIO_TEMPLATES)[number]>('Quick Recipe');
   const [caption, setCaption] = useState('');
+  const [labels, setLabels] = useState<{ kind: string; text: string; start: number; end: number }[]>([]);
   const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [lookup, setLookup] = useState('');
   const [audience, setAudience] = useState<Audience>('public');
@@ -163,6 +166,18 @@ export function CookingVideoScreen() {
     }
   }
 
+  function makeFilm() {
+    if (!recipe) { setStatus('Attach a recipe first. The labels use its written amounts and steps.'); return; }
+    if (!clips.length) { setStatus('Add at least one clip. A photo alone is not turned into a video.'); return; }
+    const cover = recipeCover(recipe.image);
+    const total = clips.reduce((sum, clip) => sum + Math.max(0, clip.end - clip.start), 0) + (cover ? 2.5 : 0);
+    const next = filmLabels(recipe, total);
+    setLabels(next);
+    setTemplate('Step-by-Step');
+    setExported('');
+    setStatus(next.length ? (cover ? 'Review the labels. Render opens on the recipe photo, then your clips, with the written title, amounts, and steps on the picture.' : 'Review the labels. Render writes the written title, amounts, and steps onto your clips.') : 'This recipe has no title, ingredients, or steps to place on the video.');
+  }
+
   function applyAutoEdit() {
     const edited = autoEdit(clips, recipe, template);
     setClips(edited.clips);
@@ -231,15 +246,15 @@ export function CookingVideoScreen() {
         setClips((current) => current.map((item) => item.id === clip.id ? { ...item, uploaded: url } : item));
         uploaded.push({ url, start: clip.start, end: clip.end });
       }
-      const plan = normalizeComposition({ clips: uploaded, title: recipe?.title || '', caption, template, steps: recipe?.steps || [], recipeId: recipe?.id || '' });
+      const plan = normalizeComposition({ clips: uploaded, title: recipe?.title || '', caption, template, steps: recipe?.steps || [], recipeId: recipe?.id || '', labels, cover: recipeCover(recipe?.image) });
       setStatus('Rendering a vertical video and keeping the original sound…');
       const created = await feedCall<{ job: { id: string } }>('/media/compositions', { method: 'POST', body: JSON.stringify(plan) });
       for (let attempt = 0; attempt < 60; attempt += 1) {
-        const { job } = await feedCall<{ job: { status: string; url?: string; previewUrl?: string; error?: string; burnedText?: boolean } }>(`/media/jobs/${created.job.id}`);
+        const { job } = await feedCall<{ job: { status: string; url?: string; previewUrl?: string; error?: string; burnedText?: boolean; coverUsed?: boolean } }>(`/media/jobs/${created.job.id}`);
         if (job.status === 'ready' && job.url) {
           setExported(job.url);
           setPreview(job.previewUrl || job.url);
-          setStatus(job.burnedText ? 'Video ready. The title and caption are in the picture, and the original sound is kept.' : 'Video ready. The original sound is kept. The title stays with the post.');
+          setStatus(job.coverUsed && job.burnedText ? 'Video ready. It opens on the recipe photo, then your clips, with the written labels in the picture. The original sound is kept.' : job.burnedText ? 'Video ready. The written labels are in the picture, and the original sound is kept. The recipe photo stayed in this preview.' : 'Video ready. The original sound is kept. The title stays with the post.');
           return;
         }
         if (job.status === 'failed') throw new Error(job.error || 'The video could not be rendered.');
@@ -261,6 +276,7 @@ export function CookingVideoScreen() {
     setBusy(true);
     try {
       await feedCall('/feed', { method: 'POST', body: JSON.stringify({ personId: you.current.id, text: caption || recipe?.title || 'Cooking video', kind: 'meal', photos: [], video: { url: exported }, audience, recipeId: recipe?.id || '', recipeTitle: recipe?.title || '', rightsConfirmed: true }) });
+      recordEvent('video.published', 'recipe', recipe?.id || '');
       setStatus(discoverEligible(audience) ? 'Posted. A public video can appear in Community and Cooking Reels.' : 'Posted for the audience you chose. It stays off public Discover.');
       router.push(audience === 'public' ? '/shorts' : '/challenges/feed?lane=following');
     } catch (error) {
@@ -270,15 +286,27 @@ export function CookingVideoScreen() {
     }
   }
 
-  return <Page wide title="Cooking video" subtitle="Record or upload a few shots. Cuisine keeps them in your order, links one recipe, and posts only when you publish.">
+  return <Page wide title="Cuisine Studio" subtitle="Turn your cooking clips into a short recipe video. Link a recipe, add a caption, and post when you are ready.">
+    {/* Before any clip exists the studio opens on a dark vertical canvas with the two ways to start. */}
+    {!clips.length && !cameraOn ? <View style={{ alignSelf: 'center', width: '100%', maxWidth: 420, aspectRatio: 9 / 14, borderRadius: 28, backgroundColor: '#1B141D', padding: 28, justifyContent: 'flex-end', gap: 14, overflow: 'hidden' }}>
+      <View style={{ position: 'absolute', top: 28, left: 28, right: 28, flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ color: 'rgba(255,255,255,0.6)', fontFamily: 'Figtree_600SemiBold', fontSize: 12, letterSpacing: 1.4 }}>9:16 · RECIPE VIDEO</Text><Text style={{ color: 'rgba(255,255,255,0.6)', fontFamily: 'Figtree_600SemiBold', fontSize: 12 }}>0:00</Text></View>
+      <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}><Icon name="camera" size={26} color="#FFFFFF" /></View>
+      <Text style={{ color: '#FFFFFF', fontFamily: 'Fraunces_600SemiBold', fontSize: 28, lineHeight: 34 }}>Start your recipe video</Text>
+      <Text style={{ color: 'rgba(255,255,255,0.75)', fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 }}>Add a few short clips. Cuisine keeps your order, adds your recipe's title and steps, and you choose when to post.</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 4 }}>
+        <Pressable accessibilityRole="button" onPress={pickFiles} style={({ pressed }) => ({ minHeight: 48, borderRadius: 24, paddingHorizontal: 20, backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', gap: 8, opacity: pressed ? 0.9 : 1 })}><Icon name="plus" size={18} color="#1B141D" /><Text style={{ color: '#1B141D', fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Upload clips</Text></Pressable>
+        <Pressable accessibilityRole="button" onPress={openCamera} style={({ pressed }) => ({ minHeight: 48, borderRadius: 24, paddingHorizontal: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.5)', flexDirection: 'row', alignItems: 'center', gap: 8, opacity: pressed ? 0.8 : 1 })}><Icon name="camera" size={18} color="#FFFFFF" /><Text style={{ color: '#FFFFFF', fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Record</Text></Pressable>
+      </View>
+      <Pressable accessibilityRole="button" onPress={loadDraft} style={{ minHeight: 36, justifyContent: 'center' }}><Text style={{ color: 'rgba(255,255,255,0.8)', fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>Open a saved draft</Text></Pressable>
+    </View> : null}
     <Text style={muted}>{status}</Text>
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+    {clips.length || cameraOn ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       <Pressable accessibilityRole="button" onPress={pickFiles} style={[button, { backgroundColor: colors.accentFill }]}><Text style={{ ...ink, color: colors.onAccent }}>Upload clips</Text></Pressable>
       <Pressable accessibilityRole="button" onPress={openCamera} style={button}><Text style={ink}>Open camera</Text></Pressable>
       {cameraOn ? <Pressable accessibilityRole="button" onPress={recording ? stopRecord : startRecord} style={button}><Text style={ink}>{recording ? 'Stop recording' : 'Record clip'}</Text></Pressable> : null}
       <Pressable accessibilityRole="button" onPress={loadDraft} style={button}><Text style={ink}>Open draft</Text></Pressable>
       <Pressable accessibilityRole="button" onPress={saveDraft} style={button}><Text style={ink}>Save draft</Text></Pressable>
-    </View>
+    </View> : null}
     {Platform.OS === 'web' ? <video ref={(node) => { camera.current = node; }} muted playsInline style={{ width: cameraOn ? 180 : 0, height: cameraOn ? 320 : 0, borderRadius: 16, backgroundColor: '#101b17', objectFit: 'cover' }} /> : <Text style={muted}>Open Cuisine in a browser to record from the camera.</Text>}
     <Text style={ink}>Clips</Text>
     {clips.map((clip, index) => <View key={clip.id} style={{ gap: 6, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: chosen?.id === clip.id ? colors.accent : colors.line }}>
@@ -302,7 +330,10 @@ export function CookingVideoScreen() {
     <Text style={ink}>Style</Text>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{STUDIO_TEMPLATES.map((item) => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: template === item }} onPress={() => { setTemplate(item); setExported(''); }} style={[button, template === item ? { backgroundColor: colors.accentSoft, borderColor: colors.accent } : null]}><Text style={ink}>{item}</Text></Pressable>)}</View>
     <Text style={muted}>A style changes the title and step text. It does not change the recipe.</Text>
+    <Pressable accessibilityRole="button" onPress={makeFilm} style={[button, { backgroundColor: colors.accentFill }]}><Text style={{ ...ink, color: colors.onAccent }}>Make recipe video</Text></Pressable>
     <Pressable accessibilityRole="button" onPress={applyAutoEdit} style={button}><Text style={ink}>Auto Edit</Text></Pressable>
+    {recipe?.image ? <View style={{ gap: 6 }}><Image source={{ uri: recipe.image }} style={{ width: 220, height: 280, borderRadius: 18 }} accessibilityLabel={`${recipe.title} cover`} /><Text style={muted}>{recipeCover(recipe.image) ? 'This photo opens the rendered video for 2.5 seconds, then your clips play. A photo by itself is not a video.' : 'This photo stays in the preview. Render uses your clips and the written labels.'}</Text></View> : null}
+    {labels.map((label) => <Text key={`${label.kind}-${label.start}`} style={muted}>{label.start.toFixed(1)}–{label.end.toFixed(1)}s · {label.text}</Text>)}
     <Text style={ink}>Caption you write</Text>
     <TextInput value={caption} onChangeText={setCaption} placeholder="A line you want on the video" placeholderTextColor={colors.textMuted} accessibilityLabel="On-screen caption" style={{ minHeight: 48, borderWidth: 1, borderColor: colors.line, borderRadius: 12, paddingHorizontal: 12, color: colors.text }} />
     <Text style={muted}>Speech is not transcribed. This caption is only the text you type.</Text>
