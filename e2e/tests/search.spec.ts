@@ -5,7 +5,7 @@ for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/home/search');
-    await expect(page.getByText('What would you like to cook?', { exact: true })).toBeVisible();
+    await expect(page.getByText('Explore', { exact: true }).last()).toBeVisible();
     await expect(page.getByText('Find your next meal', { exact: true })).toBeVisible();
     await expect(page.getByTestId('recipe-results').getByRole('button')).toHaveCount(4);
     await expect(page.getByText(/\d+ recipes? to explore/)).toHaveCount(0);

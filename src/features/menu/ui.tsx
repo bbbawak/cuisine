@@ -51,7 +51,7 @@ export function Page({
   const { colors } = useTheme();
   const router = useRouter();
   const path = usePathname();
-  const tabRoot = ['/home', '/explore', '/home/meal-plan', '/home/cook-with', '/challenges', '/challenges/feed', '/profile/saved', '/cookbook'].includes(path);
+  const tabRoot = ['/home', '/explore', '/home/meal-plan', '/kitchen', '/challenges', '/challenges/feed'].includes(path);
   const showBack = !tabRoot && router.canGoBack();
   const {width:pageWidth}=useWindowDimensions();
   const showProfile=pageWidth<1024&&!path.startsWith('/profile');
@@ -199,7 +199,7 @@ export function RecipeCard({ recipe, href, wide, span, note, onOpen, detail, sav
 
 const PLATES = [
   { back: '#FDE7D3', ink: '#B4501C' },
-  { back: '#E3EDE5', ink: '#244A3B' },
+  { back: '#F4E9F2', ink: '#5B2A5E' },
   { back: '#FBE3E1', ink: '#A23B33' },
   { back: '#FFF1C7', ink: '#8A5A00' },
   { back: '#E3ECF7', ink: '#2F5E8C' },
@@ -452,7 +452,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     overflow: 'visible',
     paddingBottom: 14,
-    shadowColor: '#1C2822',
+    shadowColor: '#2A1630',
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 8 },
   },

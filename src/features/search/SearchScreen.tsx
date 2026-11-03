@@ -16,7 +16,6 @@ import { parseSearchIntent } from '../../../shared/catalog-search';
 import { shouldWriteGeneratedDish } from '../../../shared/generate-dish';
 import { recipeSourceLine } from '../../../shared/recipe-provenance';
 import { ResultPager } from '@/kit/ResultPager';
-import { CookingBoard } from '@/features/cook/CookingBoard';
 import { loadCuisinePage, searchPublishedCatalog } from '@/lib/catalog';
 import { cookHref } from '../../../shared/cook-flow';
 import { cardTime } from '@/lib/time';
@@ -138,10 +137,9 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
   const aiListed = results.recipes.filter((recipe) => recipe.aiAssisted || recipe.source === 'generated').length;
   const cookRecipe = (recipe: Recipe) => { if (recipe.source === 'historical') { router.push({ pathname: '/cookbook/ai-recipe', params: { q: archiveDishName(recipe) } }); return; } router.push(cookHref(recipe.id, undefined, recipe.servings)); };
   const searching = Boolean(query.trim());
-  return <Page wide bare title={searching ? 'Search recipes' : 'What would you like to cook?'}>
-    {searching ? null : <CookingBoard />}
+  return <Page wide bare title={searching ? 'Search recipes' : 'Explore'}>
     {searching ? null : <View style={{ alignItems: 'center', gap: 8, paddingTop: 12, paddingBottom: 4 }}>
-      <Text accessibilityRole="header" style={{ color: colors.accent, fontFamily: 'Fraunces_600SemiBold', fontSize: split ? 44 : 32, lineHeight: split ? 52 : 40, textAlign: 'center' }}>What would you like to cook?</Text>
+      <Text accessibilityRole="header" style={{ color: colors.accent, fontFamily: 'Fraunces_600SemiBold', fontSize: split ? 44 : 32, lineHeight: split ? 52 : 40, textAlign: 'center' }}>Explore</Text>
       <Text style={{ ...muted, textAlign: 'center', maxWidth: 560 }}>Discover delicious food from around the world.</Text>
     </View>}
     <View style={{ minHeight: 56, borderRadius: 999, borderWidth: searchOn ? 1.5 : 1, paddingLeft: 18, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderColor: searchOn ? colors.accent : colors.line, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
@@ -244,7 +242,7 @@ function ResultRow({ title, lines, accent, image, imageLabel, action = 'Open', o
   const lifted = hot && !reduce;
   const shown = lines.filter(Boolean);
   const drafts = action === 'Draft';
-  return <Pressable accessibilityRole="button" accessibilityLabel={`${drafts ? 'Draft' : 'Open'} ${title}. ${[...shown, accent].filter(Boolean).join('. ')}`} onPress={onPress} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} style={({ pressed }) => ({ minHeight: 72, padding: 12, gap: 12, borderRadius: 18, backgroundColor: pressed ? colors.surfaceSoft : colors.surface, borderWidth: 1, borderColor: hot ? colors.accent : colors.line, flexDirection: 'row', alignItems: 'center', transform: [{ translateY: lifted ? -2 : 0 }, { scale: pressed && !reduce ? 0.99 : 1 }], shadowColor: '#1C2822', shadowOpacity: scheme === 'dark' ? 0 : lifted ? 0.1 : 0.03, shadowRadius: lifted ? 16 : 8, shadowOffset: { width: 0, height: lifted ? 8 : 3 }, ...(reduce ? {} : { transitionProperty: 'transform, box-shadow, border-color, background-color', transitionDuration: '180ms' }) } as object)}>
+  return <Pressable accessibilityRole="button" accessibilityLabel={`${drafts ? 'Draft' : 'Open'} ${title}. ${[...shown, accent].filter(Boolean).join('. ')}`} onPress={onPress} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} style={({ pressed }) => ({ minHeight: 72, padding: 12, gap: 12, borderRadius: 18, backgroundColor: pressed ? colors.surfaceSoft : colors.surface, borderWidth: 1, borderColor: hot ? colors.accent : colors.line, flexDirection: 'row', alignItems: 'center', transform: [{ translateY: lifted ? -2 : 0 }, { scale: pressed && !reduce ? 0.99 : 1 }], shadowColor: '#2A1630', shadowOpacity: scheme === 'dark' ? 0 : lifted ? 0.1 : 0.03, shadowRadius: lifted ? 16 : 8, shadowOffset: { width: 0, height: lifted ? 8 : 3 }, ...(reduce ? {} : { transitionProperty: 'transform, box-shadow, border-color, background-color', transitionDuration: '180ms' }) } as object)}>
     {image ? <Image accessibilityLabel={imageLabel || title} source={{ uri: image }} style={{ width: 84, height: 64, borderRadius: 12, backgroundColor: colors.surfaceSoft }} /> : <View style={{ width: 64, height: 64, borderRadius: 14, backgroundColor: hot ? colors.accentFill : colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={drafts ? 'sparkle' : 'book'} size={22} color={hot ? colors.onAccent : colors.accent} /></View>}
     <View style={{ flex: 1, gap: 3 }}>
       <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 17, lineHeight: 22 }}>{title}</Text>
@@ -277,7 +275,7 @@ function ActionLink({ icon, title, tint, iconColor, onPress, chevron }: { icon: 
   const reduce = useReduceMotion();
   const [hot, setHot] = useState(false);
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, backgroundColor: pressed ? colors.surface : tint, transform: [{ translateY: hot && !reduce ? -1 : 0 }], shadowColor: '#1C2822', shadowOpacity: hot && !reduce ? 0.08 : 0, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } })}>
+    <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, backgroundColor: pressed ? colors.surface : tint, transform: [{ translateY: hot && !reduce ? -1 : 0 }], shadowColor: '#2A1630', shadowOpacity: hot && !reduce ? 0.08 : 0, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } })}>
       <Icon name={icon} size={16} color={iconColor} />
       <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 15 }}>{title}</Text>
       {chevron ? <View style={{ transform: [{ translateX: hot && !reduce ? 3 : 0 }] }}><Icon name="chev" size={16} color={colors.textMuted} /></View> : null}

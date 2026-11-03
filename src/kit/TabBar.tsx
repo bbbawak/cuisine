@@ -8,17 +8,19 @@ import { usePress } from '@/kit/Motion';
 import { useTheme } from '@/theme/ThemeProvider';
 
 const ITEMS: { key: string; label: string; href: string; icon: IconName }[] = [
-  { key: 'discover', label: 'Discover', href: '/home', icon: 'explore' },
-  { key: 'recipes', label: 'Recipes', href: '/cookbook', icon: 'book' },
+  { key: 'home', label: 'Home', href: '/home', icon: 'home' },
+  { key: 'explore', label: 'Explore', href: '/explore', icon: 'search' },
   { key: 'plan', label: 'Plan', href: '/home/meal-plan', icon: 'cal' },
-  { key: 'cook', label: 'Cook', href: '/home/cook-with', icon: 'hat' },
+  { key: 'kitchen', label: 'Kitchen', href: '/kitchen', icon: 'basket' },
   { key: 'community', label: 'Community', href: '/challenges/feed', icon: 'users' },
 ];
 
-const PLAN = ['/home/meal-plan', '/home/prep', '/home/celebration', '/profile/plan', '/profile/life', '/cookbook/shopping'];
-const COOK = ['/home/cook-with', '/home/pantry', '/profile/pantry', '/explore/pantry-update', '/home/ingredients', '/home/results', '/home/assistant', '/home/start-cook', '/home/spin', '/home/smoothie', '/home/mystery-box', '/home/tips', '/cook/', '/chef/', '/camera'];
-const COMMUNITY = ['/challenges', '/explore/kitchen', '/explore/story', '/live', '/studio'];
-const RECIPES = ['/profile/saved', '/profile/saved-posts', '/cookbook', '/studio/library', '/home/recipe', '/explore/recipe'];
+// Which tab a screen belongs to. Cooking mode, recipes and Discover keep the tab they were opened from
+// in spirit: recipes are part of Explore, cooking help and Discover are part of Home.
+const PLAN = ['/home/meal-plan', '/home/prep', '/home/celebration', '/profile/plan', '/profile/life'];
+const KITCHEN = ['/kitchen', '/home/pantry', '/profile/pantry', '/explore/pantry-update', '/home/ingredients', '/home/ingredients-discovery', '/home/results', '/cookbook', '/profile/saved', '/profile/saved-posts', '/studio/library', '/camera'];
+const EXPLORE = ['/explore', '/home/search', '/home/recipe', '/explore/recipe', '/explore/nutrition', '/home/cuisines', '/home/spin', '/home/smoothie', '/home/mystery-box'];
+const COMMUNITY = ['/challenges', '/explore/kitchen', '/explore/story', '/live', '/studio', '/shorts'];
 const ELSEWHERE = ['/profile', '/home/notifications', '/sign-in'];
 
 function under(pathname: string, roots: string[]) {
@@ -27,12 +29,11 @@ function under(pathname: string, roots: string[]) {
 
 function section(pathname: string) {
   if (under(pathname, PLAN)) return 'plan';
-  if (under(pathname, COOK)) return 'cook';
-  if (under(pathname, RECIPES)) return 'recipes';
+  if (under(pathname, KITCHEN)) return 'kitchen';
+  if (under(pathname, EXPLORE)) return 'explore';
   if (under(pathname, COMMUNITY)) return 'community';
-  if (pathname === '/explore' || pathname === '/home/search') return 'cook';
   if (under(pathname, ELSEWHERE)) return '';
-  return 'discover';
+  return 'home';
 }
 
 function selected(pathname: string, key: string) {
@@ -48,17 +49,10 @@ export function TabBar(_props: BottomTabBarProps) {
   const router = useRouter();
 
   if (wide) {
-    const links = [
-      { label: 'Explore', href: '/home/cook-with', on: pathname === '/explore' || pathname.startsWith('/home/search') || pathname.startsWith('/home/cook-with') || pathname.startsWith('/home/recipe') },
-      { label: 'Pantry', href: '/profile/pantry', on: pathname.includes('pantry') },
-      { label: 'Meal Plan', href: '/home/meal-plan', on: under(pathname, PLAN) },
-      { label: 'Recipes', href: '/cookbook', on: under(pathname, RECIPES) && !pathname.startsWith('/home/recipe') },
-      { label: 'Cook', href: '/home/cook-with', on: under(pathname, COOK) && !pathname.includes('pantry') },
-      { label: 'Community', href: '/challenges/feed', on: under(pathname, COMMUNITY) },
-    ];
+    const links = ITEMS.map((item) => ({ label: item.label, href: item.href, on: selected(pathname, item.key) }));
     return (
       <View style={[styles.top, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Cuisine home" onPress={() => router.push('/home')} style={styles.brand}><Icon name="leaf" color={colors.accent} /><Text style={{ color: colors.accent, fontFamily: 'Fraunces_600SemiBold', fontSize: 22 }}>Cuisine</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Cuisine home" onPress={() => router.push('/home')} style={styles.brand}><Icon name="hat" color={colors.accent} /><Text style={{ color: colors.accent, fontFamily: 'Fraunces_600SemiBold', fontSize: 22 }}>Cuisine</Text></Pressable>
         {links.map((link) => (
           <Pressable key={link.label} accessibilityRole="button" accessibilityState={{ selected: link.on }} accessibilityLabel={link.on ? `${link.label}, selected` : link.label} onPress={() => router.push(link.href)} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({ minHeight: 40, paddingHorizontal: 12, borderRadius: 999, justifyContent: 'center', backgroundColor: link.on ? colors.accentSoft : hovered || pressed ? colors.surfaceSoft : 'transparent' })}>
             <Text style={{ color: link.on ? colors.accent : colors.text, fontFamily: link.on ? 'Figtree_700Bold' : 'Figtree_500Medium', fontSize: 15 }}>{link.label}</Text>

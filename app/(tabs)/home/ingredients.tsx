@@ -39,7 +39,7 @@ export default function IngredientsScreen() {
           borderRadius: 28,
           padding: 20,
           gap: 16,
-          shadowColor: '#1C2822',
+          shadowColor: '#2A1630',
           shadowOpacity: scheme === 'dark' ? 0 : 0.06,
           shadowRadius: 18,
           shadowOffset: { width: 0, height: 10 },

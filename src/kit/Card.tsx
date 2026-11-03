@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: radius.card,
     overflow: 'hidden',
-    shadowColor: '#1C2822',
+    shadowColor: '#2A1630',
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 8 },
   },

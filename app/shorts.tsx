@@ -316,8 +316,8 @@ export default function ShortsScreen() {
                   {post.text ? <Text style={styles.caption} numberOfLines={4}>{post.text}</Text> : null}
                   {post.recipeId ? (
                     <Pressable accessibilityRole="button" accessibilityLabel={`Cook ${post.recipeTitle}`} onPress={() => openRecipe(post)} style={styles.cook}>
-                      <Icon name="hat" size={18} color="#244A3B" />
-                      <Text style={{ color: '#244A3B', fontFamily: 'Figtree_700Bold' }}>Cook this · {post.recipeTitle}</Text>
+                      <Icon name="hat" size={18} color="#5B2A5E" />
+                      <Text style={{ color: '#5B2A5E', fontFamily: 'Figtree_700Bold' }}>Cook this · {post.recipeTitle}</Text>
                     </Pressable>
                   ) : null}
                 </View>
@@ -345,11 +345,11 @@ export default function ShortsScreen() {
         ) : <View style={{ width: 44 }} />}
       </View>
 
-      <View style={{position:'absolute',top:insets.top+64,left:0,right:0,alignItems:'center'}}><View style={{flexDirection:'row',gap:8}}>{([{id:'foryou',label:'For you'},{id:'following',label:'Following'},{id:'world',label:'World'}] as const).map(tab=><Pressable key={tab.id} accessibilityRole="tab" {...(Platform.OS==='web'?{'aria-selected':mode===tab.id}:{})} style={{padding:10,borderRadius:20,backgroundColor:mode===tab.id?'#F5F3E9':'rgba(0,0,0,.55)'}} onPress={()=>{setIndex(0);seed.current=String(Date.now());if(mode===tab.id)load();else setMode(tab.id);scroller.current?.scrollTo({y:0,animated:false});}}><Text style={{color:mode===tab.id?'#243D31':INK,fontFamily:'Figtree_600SemiBold'}}>{tab.label}</Text></Pressable>)}</View></View>
+      <View style={{position:'absolute',top:insets.top+64,left:0,right:0,alignItems:'center'}}><View style={{flexDirection:'row',gap:8}}>{([{id:'foryou',label:'For you'},{id:'following',label:'Following'},{id:'world',label:'World'}] as const).map(tab=><Pressable key={tab.id} accessibilityRole="tab" {...(Platform.OS==='web'?{'aria-selected':mode===tab.id}:{})} style={{padding:10,borderRadius:20,backgroundColor:mode===tab.id?'#F5F3E9':'rgba(0,0,0,.55)'}} onPress={()=>{setIndex(0);seed.current=String(Date.now());if(mode===tab.id)load();else setMode(tab.id);scroller.current?.scrollTo({y:0,animated:false});}}><Text style={{color:mode===tab.id?'#3E1F44':INK,fontFamily:'Figtree_600SemiBold'}}>{tab.label}</Text></Pressable>)}</View></View>
       {loadingMore?<View pointerEvents="none" style={{position:'absolute',bottom:12,alignSelf:'center'}}><Text style={{color:INK}}>Loading more reels…</Text></View>:null}
       {note ? (
         <View accessibilityLiveRegion="polite" pointerEvents="none" style={[styles.toast, { top: insets.top + 120 }]}>
-          <Text style={{ color: '#252B27', fontFamily: 'Figtree_600SemiBold', textAlign: 'center' }}>{note}</Text>
+          <Text style={{ color: '#2A1E2C', fontFamily: 'Figtree_600SemiBold', textAlign: 'center' }}>{note}</Text>
         </View>
       ) : null}
 
@@ -360,11 +360,11 @@ export default function ShortsScreen() {
               <DishPhoto small recipe={recipe} style={{ width: 72, height: 72, borderRadius: 16 }} />
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={{ color: '#68716A', fontFamily: 'Figtree_600SemiBold' }}>{[recipe.cuisine, formatMinutes(recipe.minutes), recipe.servings ? `Serves ${recipe.servings}` : ''].filter(Boolean).join(' · ')}</Text>
-                <Text style={{ color: '#252B27', fontFamily: 'Figtree_400Regular', lineHeight: 20 }} numberOfLines={3}>{recipe.description}</Text>
+                <Text style={{ color: '#2A1E2C', fontFamily: 'Figtree_400Regular', lineHeight: 20 }} numberOfLines={3}>{recipe.description}</Text>
               </View>
             </View>
             {recipe.waitNote && (recipe.waitMinutes || 0) >= 120 ? <Text style={{ color: '#A85A3A', fontFamily: 'Figtree_600SemiBold' }}>Plan ahead: {recipe.waitNote}</Text> : null}
-            <Text style={{ color: '#252B27', fontFamily: 'Figtree_500Medium' }}>{recipe.ingredients.length} ingredients · {recipe.steps.length} steps</Text>
+            <Text style={{ color: '#2A1E2C', fontFamily: 'Figtree_500Medium' }}>{recipe.ingredients.length} ingredients · {recipe.steps.length} steps</Text>
             <Button label="Open the recipe" onPress={() => { const id = recipe.id; setRecipe(null); router.push(`/home/recipe/${id}`); }} />
             <Text style={{color:'#546258',lineHeight:22}}>In your pantry: {ingredientGap(recipe,pantryNames).used.join(', ')||'No matching ingredients recorded'}. Still needed: {ingredientGap(recipe,pantryNames).missing.join(', ')||'No additional ingredients identified'}. Pantry matching checks names; confirm quantities before cooking.</Text>
             {recipe.ingredients.slice(0,8).map((ingredient,i)=><Text key={i} style={{color:'#25352C'}}>{[ingredient.amount,ingredient.unit,ingredient.name].filter(Boolean).join(' ')}</Text>)}
@@ -384,7 +384,7 @@ export default function ShortsScreen() {
         {current ? (
           <View style={{ gap: 12 }}>
             {current.comments.length ? threadComments(current.comments).map((item) => (
-              <View key={item.id} style={{marginLeft:item.parentId?16:0,gap:4}}><Text style={{ color: '#252B27', lineHeight: 21 }}><Text style={{ fontFamily: 'Figtree_700Bold' }}>{item.authorName} </Text>{item.text}</Text><Pressable accessibilityRole="button" accessibilityLabel={`Reply to ${item.authorName}`} onPress={()=>setReplyTarget({id:item.parentId||item.id,name:item.authorName})}><Text style={{color:'#2E5140',fontFamily:'Figtree_600SemiBold'}}>Reply</Text></Pressable></View>
+              <View key={item.id} style={{marginLeft:item.parentId?16:0,gap:4}}><Text style={{ color: '#2A1E2C', lineHeight: 21 }}><Text style={{ fontFamily: 'Figtree_700Bold' }}>{item.authorName} </Text>{item.text}</Text><Pressable accessibilityRole="button" accessibilityLabel={`Reply to ${item.authorName}`} onPress={()=>setReplyTarget({id:item.parentId||item.id,name:item.authorName})}><Text style={{color:'#5B2A5E',fontFamily:'Figtree_600SemiBold'}}>Reply</Text></Pressable></View>
             )) : <Text style={{ color: '#68716A' }}>No comments yet. Say what you think of the dish.</Text>}
             {replyTarget?<Pressable accessibilityRole="button" accessibilityLabel="Cancel reply" onPress={()=>setReplyTarget(null)}><Text>Replying to {replyTarget.name} · Cancel</Text></Pressable>:null}
             <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -419,6 +419,6 @@ const styles = StyleSheet.create({
   railIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
   railLabel: { color: INK, fontFamily: 'Figtree_700Bold', fontSize: 12 },
   toast: { position: 'absolute', alignSelf: 'center', backgroundColor: '#FAF8F3', borderRadius: 14, paddingHorizontal: 16, paddingVertical: 10, maxWidth: 360 },
-  input: { flex: 1, height: 44, borderRadius: 14, paddingHorizontal: 14, backgroundColor: '#EDF2EA', color: '#252B27', fontFamily: 'Figtree_500Medium' },
-  send: { height: 44, paddingHorizontal: 16, borderRadius: 14, backgroundColor: '#244A3B', alignItems: 'center', justifyContent: 'center' },
+  input: { flex: 1, height: 44, borderRadius: 14, paddingHorizontal: 14, backgroundColor: '#EDF2EA', color: '#2A1E2C', fontFamily: 'Figtree_500Medium' },
+  send: { height: 44, paddingHorizontal: 16, borderRadius: 14, backgroundColor: '#5B2A5E', alignItems: 'center', justifyContent: 'center' },
 });

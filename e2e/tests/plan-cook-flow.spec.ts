@@ -8,7 +8,7 @@ test('Plan hands a meal to Cook and completion updates only that slot', async ({
   await page.getByRole('button', { name: 'Miso Soup', exact: true }).click();
   await page.getByRole('button', { name: 'Miso Soup, options', exact: true }).click();
   await page.getByRole('button', { name: 'Open in Cook', exact: true }).click();
-  await expect(page).toHaveURL(/home\/cook-with.*planDay=1/);
+  await expect(page).toHaveURL(/home\?.*planDay=1/);
   await expect(page.getByRole('button', { name: 'Regenerate', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Cook Miso Soup', exact: true }).click();
   for (let step = 0; step < 4; step += 1) await page.getByRole('button', { name: 'Next step', exact: true }).click();

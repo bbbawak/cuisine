@@ -50,9 +50,9 @@ for (const width of [390, 1280]) {
 
 test('the five tabs open their sections and mark the active tab', async ({ page }) => {
   await page.goto('/home');
-  for (const [label, heading] of [['Plan', 'Plan your week'], ['Cook', 'Cook'], ['Community', 'Community'], ['Saved', 'Saved'], ['Discover', 'What are we cooking today?']]) {
+  for (const [label, heading] of [['Plan', 'Plan your week'], ['Kitchen', 'Kitchen'], ['Community', 'Community'], ['Explore', 'Discover delicious food from around the world.'], ['Home', 'What would you like to cook?']]) {
     await page.getByRole('button', { name: new RegExp(`^${label}`) }).last().click();
-    await expect(page.getByText(heading, { exact: true }).first()).toBeVisible();
+    await expect(page.getByText(heading, { exact: true }).last()).toBeVisible();
     await expect(page.getByRole('button', { name: `${label}, selected` })).toBeVisible();
   }
 });

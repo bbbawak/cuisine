@@ -101,7 +101,7 @@ const styles=StyleSheet.create({
  heroBody:{fontFamily:'Figtree_400Regular',fontSize:15,lineHeight:22},
  features:{gap:10},
  featuresWide:{flexDirection:'row'},
- feature:{flex:1,borderRadius:20,borderWidth:1,padding:16,gap:8,shadowColor:'#1C2822',shadowRadius:16,shadowOffset:{width:0,height:8}},
+ feature:{flex:1,borderRadius:20,borderWidth:1,padding:16,gap:8,shadowColor:'#2A1630',shadowRadius:16,shadowOffset:{width:0,height:8}},
  featureCompact:{flexDirection:'row',alignItems:'flex-start',gap:12,padding:14},
  featureIcon:{width:38,height:38,borderRadius:12,alignItems:'center',justifyContent:'center'},
  featureTitle:{fontFamily:'Figtree_700Bold',fontSize:16,lineHeight:21},

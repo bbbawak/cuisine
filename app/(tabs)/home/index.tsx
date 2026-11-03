@@ -1,1 +1,1 @@
-export { DiscoveryScreen as default } from '@/features/discovery/DiscoveryScreen';
+export { HomeScreen as default } from '@/features/home/HomeScreen';

@@ -16,7 +16,8 @@ import { useTheme } from '@/theme/ThemeProvider';
 const mealName = (meal: string) => meal.replace(/^./, (value) => value.toUpperCase());
 
 // Cook owns execution. Scheduling, shopping and preparing ahead stay in Plan.
-export function CookingBoard() {
+// tools={false} shows only today's cooking; the screen hosting it places the cooking help itself.
+export function CookingBoard({ tools = true }: { tools?: boolean } = {}) {
   const router = useRouter();
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
@@ -41,7 +42,6 @@ export function CookingBoard() {
   const allCooked = data && !today.length && pendingPlanMeals({ ...data.week, cooked: [] }, isoDay(now)).length > 0;
   const upcoming = data ? [1, 2, 3, 4, 5, 6].map((count) => ({ count, entry: pendingPlanMeals(data.week, isoDay(addDays(now, count)))[0] })).find((item) => item.entry) : undefined;
   const upcomingDay = upcoming ? (upcoming.count === 1 ? 'tomorrow' : addDays(now, upcoming.count).toLocaleDateString(undefined, { weekday: 'long' })) : '';
-  const stored = data?.pantry.length || 0;
 
   const stopCooking = async () => {
     setStopError('');
@@ -88,20 +88,7 @@ export function CookingBoard() {
           </View>)}
         </View> : null}
       </Status>
-      {/* Finding a recipe, cooking from the pantry and recording a video sit with the search below, so they are not repeated here. */}
-      <MenuGroup>
-        <GroupRow icon="basket" title="Manage My Kitchen" body={stored ? `${stored} ${stored === 1 ? 'ingredient' : 'ingredients'} saved` : 'Add what you already have'} onPress={() => router.push('/profile/pantry')} />
-      </MenuGroup>
-      <View style={[styles.groups, width >= 720 ? styles.groupsWide : null]}>
-        <View style={{ flex: width >= 720 ? 1 : undefined }}><MenuGroup title="At the stove">
-          <GroupRow icon="hat" title="Ask Chef Nala" body="Technique, timing, or swaps" onPress={() => router.push('/home/assistant')} />
-          <GroupRow icon="bulb" title="Cooking tips" body="Simple habits for better food" onPress={() => router.push('/home/tips')} />
-        </MenuGroup></View>
-        <View style={{ flex: width >= 720 ? 1 : undefined }}><MenuGroup title="More inspiration">
-          <GroupRow icon="wheel" title="Surprise me" body="Spin for a random meal idea" onPress={() => router.push('/home/spin')} />
-          <GroupRow icon="cup" title="Make a smoothie" body="Build a blend from what you have" onPress={() => router.push('/home/smoothie')} />
-        </MenuGroup></View>
-      </View>
+      {tools ? <CookingTools wide={width >= 720} /> : null}
       <Sheet visible={stopping} onClose={() => setStopping(false)} title="Stop cooking?">
         <View style={{ gap: 12 }}>
           <Text style={[styles.sheetBody, { color: colors.textMuted }]}>This clears your place in {session?.title}. Your recipe and meal plan stay as they are.</Text>
@@ -110,6 +97,24 @@ export function CookingBoard() {
           <Button label="Keep cooking" variant="secondary" onPress={() => setStopping(false)} />
         </View>
       </Sheet>
+    </View>
+  );
+}
+
+
+// Cooking help and ideas, shown under today's cooking.
+export function CookingTools({ wide }: { wide: boolean }) {
+  const router = useRouter();
+  return (
+  <View style={[styles.groups, wide ? styles.groupsWide : null]}>
+      <View style={{ flex: wide ? 1 : undefined }}><MenuGroup title="At the stove">
+        <GroupRow icon="hat" title="Ask Chef Nala" body="Technique, timing, or swaps" onPress={() => router.push('/home/assistant')} />
+        <GroupRow icon="bulb" title="Cooking tips" body="Simple habits for better food" onPress={() => router.push('/home/tips')} />
+      </MenuGroup></View>
+      <View style={{ flex: wide ? 1 : undefined }}><MenuGroup title="More inspiration">
+        <GroupRow icon="wheel" title="Surprise me" body="Spin for a random meal idea" onPress={() => router.push('/home/spin')} />
+        <GroupRow icon="cup" title="Make a smoothie" body="Build a blend from what you have" onPress={() => router.push('/home/smoothie')} />
+      </MenuGroup></View>
     </View>
   );
 }
