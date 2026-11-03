@@ -727,6 +727,7 @@ export function CookScreen() {
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
                   {[
                     { label: 'Share what I cooked', go: () => router.push(`/challenges/feed?compose=post&recipe=${encodeURIComponent(recipe.id)}`) },
+                    { label: 'Make a video of this', go: () => router.push(`/studio/create?recipe=${encodeURIComponent(recipe.id)}`) },
                     { label: 'Back to the recipe', go: () => router.replace(`/home/recipe/${recipe.id}`) },
                     { label: 'Cook it again', go: () => { finished.current = false; cookKey.current = ''; setUses(null); setPlanContext(undefined); setCompletionError(''); setNote(''); setDone(false); setStep(0); } },
                     { label: 'Customize recipe', go: () => router.push(`/cookbook/create?source=${encodeURIComponent(recipe.id)}`) },

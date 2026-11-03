@@ -9,3 +9,15 @@ describe('Cooking discovery recommendations',()=>{
  it('never substitutes recipes for an empty reels feed',()=>{assert.equal(rankItems([recipe('a')],{}, {videoOnly:true}).length,0);});
  it('bounds history and avoids repeated creators',()=>{const items=Array.from({length:10},(_,i)=>({...recipe(String(i)),post:{authorId:i<8?'same':`new${i}`,likes:0,comments:[]}}));const top=rankItems(items,{}, {limit:3,seed:'fixed'});assert.equal(new Set(top.map(i=>i.post.authorId)).size,3);let p=cleanProfile();for(let i=0;i<300;i++)p=applyEvent(p,{eventId:String(i),action:'save'},recipe('a'));assert.equal(p.events.length,250);});
 });
+
+describe('trending discovery', () => {
+  it('ranks recent community posts by real engagement and leaves out old posts and recipes', async () => {
+    const { rankItems } = await import('../recommendations.js');
+    const now = Date.now();
+    const post = (id, likes, days) => ({ id: `post:${id}`, kind: 'post', post: { id, likes, comments: [], createdAt: new Date(now - days * 86400000).toISOString(), authorName: id, username: id } });
+    const ranked = rankItems([post('quiet', 0, 1), post('loved', 12, 3), post('old', 99, 40), { id: 'recipe:x', kind: 'recipe', recipe: { id: 'x', title: 'X', ingredients: [], steps: [] } }], {}, { mode: 'trending', limit: 10 });
+    const ids = ranked.map((item) => item.id);
+    if (ids.join() !== 'post:loved,post:quiet') throw new Error(`unexpected order ${ids.join()}`);
+    if (ranked[0].reason !== 'Popular with cooks this fortnight' || ranked[1].reason !== 'New from the community') throw new Error('trending reasons should reflect real engagement');
+  });
+});

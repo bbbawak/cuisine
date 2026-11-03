@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readJsonStore, writeJsonStore } from './durable-store.js';
 import fs from 'node:fs';
 import path from 'node:path';
-export const MODES = ['foryou','world','following','quick','live'];
+export const MODES = ['foryou','world','following','trending','quick','live'];
 export const WEIGHTS = { relevance:.25, completion:.20, cooking:.20, social:.15, diversity:.10, freshness:.10 };
 const fold = value => String(value||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim();
 const cap = value => Math.max(0,Math.min(1,Number(value)||0));
@@ -35,7 +35,9 @@ export function rankItems(candidates, raw={}, {mode='foryou',seed='',limit=12,ex
   const profile=cleanProfile(raw);const interests=affinity(profile);const excluded=new Set([...profile.hidden,...exclude,...profile.events.filter(e=>e.action==='skip'&&Date.now()-e.at<1800000).map(e=>e.itemId)]);
   let pool=candidates.filter(item=>!excluded.has(item.id)&&(!videoOnly||item.post?.video)&&
     (mode!=='following'||item.following===true)&&(mode!=='live'||Boolean(item.session))&&
-    (mode!=='quick'||Boolean(item.recipe&&item.recipe.minutes>0&&item.recipe.minutes<=30&&!/hard|advanced/i.test(item.recipe.difficulty||''))));
+    (mode!=='quick'||Boolean(item.recipe&&item.recipe.minutes>0&&item.recipe.minutes<=30&&!/hard|advanced/i.test(item.recipe.difficulty||'')))&&
+    // Trending is community posts from the last two weeks, ordered by real likes and comments.
+    (mode!=='trending'||Boolean(item.post&&Date.now()-Date.parse(item.post.createdAt||0)<=14*86400000)));
   const dedup=new Map(pool.map(item=>[item.id,item]));const seen=profile.events.filter(e=>e.action==='view'&&Date.now()-e.at<86400000).map(e=>e.itemId);
   pool=[...dedup.values()].map(item=>{
     const tags=contentTags(item);const pantryMatches=(item.recipe?.ingredients||[]).filter(food=>pantry.some(name=>fold(food.name)===fold(name))).length;const relevant=cap(Math.max(0,...tags.map(tag=>(interests.get(tag)||0)/6))+Math.min(.4,pantryMatches*.08));
@@ -44,8 +46,8 @@ export function rankItems(candidates, raw={}, {mode='foryou',seed='',limit=12,ex
     const social=cap(Math.log1p((item.post?.likes||0)+(item.post?.comments?.length||0))/8);
     const age=Math.max(0,Date.now()-Date.parse(item.post?.createdAt||item.recipe?.updatedAt||new Date().toISOString()));const freshness=Math.exp(-age/(30*86400000));
     const jitter=parseInt(createHash('sha256').update(`${seed}:${item.id}`).digest('hex').slice(0,6),16)/0xffffff;
-    const score=(mode==='world'?0:WEIGHTS.relevance*relevant)+WEIGHTS.completion*completion+WEIGHTS.cooking*cooking+WEIGHTS.social*social+WEIGHTS.freshness*freshness+(mode!=='world'&&item.following ? .1 : 0)+.04*jitter-(item.chef?.id ? .12 : 0)-(seen.includes(item.id)?.3:0);
-    const reason=mode==='following'?'From a cook you follow':mode==='quick'?'Ready in 30 minutes or less':mode==='live'?'An available Cook Together session':relevant>.15?'Matches your chosen interests or cooking activity':item.chef?'Meet another cook':item.session?'An available Cook Together session':item.post?'A community cook to discover':'Explore a recipe from the available catalog';
+    const score=mode==='trending'?social*2+freshness*.5+.02*jitter:(mode==='world'?0:WEIGHTS.relevance*relevant)+WEIGHTS.completion*completion+WEIGHTS.cooking*cooking+WEIGHTS.social*social+WEIGHTS.freshness*freshness+(mode!=='world'&&item.following ? .1 : 0)+.04*jitter-(item.chef?.id ? .12 : 0)-(seen.includes(item.id)?.3:0);
+    const reason=mode==='following'?'From a cook you follow':mode==='trending'?(social>0?'Popular with cooks this fortnight':'New from the community'):mode==='quick'?'Ready in 30 minutes or less':mode==='live'?'An available Cook Together session':relevant>.15?'Matches your chosen interests or cooking activity':item.chef?'Meet another cook':item.session?'An available Cook Together session':item.post?'A community cook to discover':'Explore a recipe from the available catalog';
     return {...item,tags,reason,score};
   });
   const result=[];const cultures=new Map();const creators=new Map();
