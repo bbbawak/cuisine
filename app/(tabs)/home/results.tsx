@@ -1,3 +1,4 @@
+import {IngredientDiscoveryScreen} from '@/features/search/IngredientDiscoveryScreen';
 import { useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Text } from 'react-native';
@@ -9,9 +10,12 @@ import { GatherFoods, FoodPile } from '@/features/menu/GatherFoods';
 import { Page, RecipeGrid, Status, useLoad } from '@/features/menu/ui';
 import { useTheme } from '@/theme/ThemeProvider';
 
-export default function ResultsScreen() {
+export default function ResultsScreen(){const params=useLocalSearchParams<{ingredients?:string;pantry?:string}>();return params.ingredients||params.pantry==='1'?<IngredientDiscoveryScreen/>:<LegacyResultsScreen/>;}
+
+function LegacyResultsScreen() {
   const { colors } = useTheme();
   const params = useLocalSearchParams<{ diet?: string; cuisine?: string; time?: string; difficulty?: string; ingredients?: string; pantry?: string }>();
+  const maxMinutes = Number(params.time) || 0;
   const ingredients = params.ingredients ? String(params.ingredients).split(',').filter(Boolean) : [];
   const fromPantry = params.pantry === '1';
   const [stock, setStock] = useState<PantryItem[]>([]);
@@ -47,7 +51,9 @@ export default function ResultsScreen() {
     return { recipes: (result.recipes || []).filter((recipe) => !blockedReason(recipe, life)), hidden };
   }, [params.diet, params.cuisine, params.time, params.difficulty, params.ingredients]);
   const { data, error, loading, reload } = useLoad(load);
-  const recipes = (data?.recipes || []).map((recipe) => applyStock(recipe, fromPantry ? stock : []));
+  const recipes = (data?.recipes || [])
+    .filter((recipe) => !maxMinutes || (recipe.minutes && recipe.minutes <= maxMinutes))
+    .map((recipe) => applyStock(recipe, fromPantry ? stock : []));
   const byMissing = (left: Recipe, right: Recipe) => (left.availability?.missing.length || 0) - (right.availability?.missing.length || 0);
   const cook = recipes.filter((recipe) => recipe.availability?.status === 'cook').sort(byMissing);
   const almost = recipes.filter((recipe) => recipe.availability?.status === 'almost').sort(byMissing);
@@ -91,7 +97,7 @@ export default function ResultsScreen() {
         loading={loading || (fromPantry && !stockReady)}
         loadingLabel={fromPantry ? 'Combining your fridge, freezer, and pantry…' : ingredients.length ? 'Finding meals you can cook with these…' : 'Finding recipes…'}
         error={error ? "Couldn't generate recipes." : ''}
-        empty={!loading && !showGather && !error && recipes.length === 0 ? (ingredients.length ? 'No meals came back for those ingredients.' : 'No recipes matched.') : ''}
+        empty={!loading && !showGather && !error && recipes.length === 0 ? (ingredients.length ? 'No meals came back for those ingredients.' : maxMinutes ? `No written recipe is within ${maxMinutes} minutes.` : 'No written recipe matched. A dish name without a recipe is not listed here.') : ''}
         onRetry={reload}
       >
         {ingredients.length ? (

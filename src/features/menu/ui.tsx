@@ -1,39 +1,36 @@
+import { ResultPager, useResultPage } from '@/kit/ResultPager';
 import { usePathname, useRouter } from 'expo-router';
-import React, { useCallback, useEffect, useState } from 'react';
-import { Animated, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import React, { useCallback, useEffect, useState, useRef } from 'react';
+import { Animated, Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { Button } from '@/kit/Button';
-import { Icon } from '@/kit/Icon';
-import { useReduceMotion } from '@/features/menu/GatherFoods';
+import { Icon, IconName } from '@/kit/Icon';
+import { useReduceMotion } from '@/kit/useReduceMotion';
 import { Rise, usePress } from '@/kit/Motion';
 import { Recipe } from '@/lib/chefApi';
 import { Suggestions, SuggestKind } from '@/features/menu/complete';
 import { useTheme } from '@/theme/ThemeProvider';
+import { cardTime } from '@/lib/time';
+import { recipeSourceLine } from '../../../shared/recipe-provenance';
 
 export function useLoad<T>(load: () => Promise<T>) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const request = useRef(0);
+  const mounted = useRef(false);
   const reload = useCallback(() => {
-    let live = true;
+    const id = ++request.current;
     setLoading(true);
     setError('');
-    load()
-      .then((value) => {
-        if (live) setData(value);
-      })
-      .catch(() => {
-        if (live) setError('offline');
-      })
-      .finally(() => {
-        if (live) setLoading(false);
-      });
-    return () => {
-      live = false;
-    };
+    Promise.resolve().then(load)
+      .then((value) => { if (mounted.current && id === request.current) setData(value); })
+      .catch(() => { if (mounted.current && id === request.current) setError('offline'); })
+      .finally(() => { if (mounted.current && id === request.current) setLoading(false); });
   }, [load]);
   useEffect(() => {
-    const stop = reload();
-    return stop;
+    mounted.current = true;
+    reload();
+    return () => { mounted.current = false; request.current += 1; };
   }, [reload]);
   return { data, error, loading, reload };
 }
@@ -42,19 +39,25 @@ export function Page({
   title,
   subtitle,
   children,
+  wide,
+  bare,
 }: {
   title: string;
   subtitle?: string;
   children: React.ReactNode;
+  wide?: boolean;
+  bare?: boolean;
 }) {
   const { colors } = useTheme();
   const router = useRouter();
   const path = usePathname();
-  const tabRoot = ['/home', '/explore', '/profile', '/profile/pantry', '/challenges'].includes(path);
+  const tabRoot = ['/home', '/explore', '/home/meal-plan', '/home/cook-with', '/challenges', '/challenges/feed', '/profile/saved', '/cookbook'].includes(path);
   const showBack = !tabRoot && router.canGoBack();
+  const {width:pageWidth}=useWindowDimensions();
+  const showProfile=pageWidth<1024&&!path.startsWith('/profile');
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: 'transparent' }} contentContainerStyle={styles.page}>
-      <View style={styles.column}>
+    <ScrollView style={{ flex: 1, backgroundColor: Platform.OS === 'web' ? 'transparent' : colors.background }} contentContainerStyle={styles.page}>
+      <View style={[styles.column, wide ? styles.columnWide : null]}>
         {showBack ? (
           <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={[styles.round, { backgroundColor: colors.surface, borderColor: colors.line }]}>
             <View style={{ transform: [{ rotate: '180deg' }] }}>
@@ -62,10 +65,10 @@ export function Page({
             </View>
           </Pressable>
         ) : null}
-        <Rise>
-          <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
+        {bare ? null : <Rise>
+          <View style={{flexDirection:'row',alignItems:'center',gap:12}}><Text style={[styles.title, { color: colors.text,flex:1 }]}>{title}</Text>{showProfile?<Pressable accessibilityRole="button" accessibilityLabel="Your profile and kitchen" onPress={()=>router.push('/profile')} style={[styles.round,{borderColor:colors.line,backgroundColor:colors.surface}]}><Icon name="user" color={colors.text}/></Pressable>:null}</View>
           {subtitle ? <Text style={[styles.sub, { color: colors.textMuted, marginTop: 6 }]}>{subtitle}</Text> : null}
-        </Rise>
+        </Rise>}
         {children}
       </View>
     </ScrollView>
@@ -125,6 +128,10 @@ function FindingMark({ color }: { color: string }) {
   );
 }
 
+export function archiveDishName(recipe: { title?: string; cuisine?: string }) {
+  return [recipe.title, recipe.cuisine].filter(Boolean).join(', ').slice(0, 120);
+}
+
 function recipeKind(recipe: Recipe) {
   if (recipe.family === 'variation') {
     const name = recipe.variation && recipe.variation !== 'simplified' ? recipe.variation : '';
@@ -135,38 +142,139 @@ function recipeKind(recipe: Recipe) {
   return '';
 }
 
-export function RecipeCard({ recipe, href, wide, note }: { recipe: Recipe; href: string; wide?: boolean; note?: string }) {
+export function RecipeCard({ recipe, href, wide, span, note, onOpen, detail, saved, onSave, onCook }: { recipe: Recipe; href: string; wide?: boolean; span?: 1 | 2 | 3; note?: string; onOpen?:()=>void; detail?: boolean; saved?: boolean; onSave?: () => void; onCook?: (recipe: Recipe) => void }) {
   const { colors, scheme } = useTheme();
   const router = useRouter();
+  const reduce = useReduceMotion();
+  const [lifted, setLifted] = useState(false);
+  const [saveHot, setSaveHot] = useState(false);
+  const open = onOpen || (() => recipe.source === 'historical' ? router.push({ pathname: '/cookbook/ai-recipe', params: { q: archiveDishName(recipe) } }) : router.push(href));
+  const foods = (recipe.ingredients || []).slice(0, 3);
+  const ease = reduce ? undefined : ({ transitionProperty: 'transform, box-shadow', transitionDuration: '220ms' } as object);
   return (
-    <Pressable accessibilityRole="button" onPress={() => router.push(href)} style={[styles.card, wide ? styles.cardHalf : null]}>
+    <View style={[styles.card, span === 3 ? styles.cardThird : span === 2 || wide ? styles.cardHalf : null]}>
+      {/* The whole card opens on click; the title is the button for keyboards and screen readers, so Save and Cook are not buttons inside a button. */}
+      <Pressable accessible={false} focusable={false} onPress={open} onHoverIn={() => setLifted(true)} onHoverOut={() => setLifted(false)} style={{ flex: 1 }}>
       <View
         style={[
           styles.cardInner,
+          ease,
           {
             backgroundColor: colors.surface,
             borderColor: colors.line,
-            shadowOpacity: scheme === 'dark' ? 0 : 0.06,
+            shadowOpacity: scheme === 'dark' ? 0 : lifted ? 0.12 : 0.05,
+            shadowRadius: lifted ? 18 : 10,
+            transform: [{ translateY: lifted && !reduce ? -4 : 0 }],
           },
         ]}
       >
-        {recipe.image ? <Image source={{ uri: recipe.image }} style={styles.photo} /> : (
-          <View style={[styles.photo, styles.photoEmpty, { backgroundColor: colors.accentSoft }]}>
-            <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>No photo yet</Text>
+        <View style={{ overflow: 'hidden' }}>
+          <View style={[ease, { transform: [{ scale: lifted && !reduce ? 1.03 : 1 }] }]}>
+            <DishPhoto recipe={recipe} style={styles.photo} />
           </View>
-        )}
-        {recipe.image && recipe.imageLevel && recipe.imageLevel > 1 ? <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 12, marginHorizontal: 14, marginTop: 8 }}>{recipe.imageLevel === 3 ? 'Similar dish' : 'Representative'}</Text> : null}
-        <Text style={[styles.cardTitle, { color: colors.text }]} numberOfLines={2}>{recipe.title}</Text>
-        <Text style={[styles.cardMeta, { color: colors.textMuted }]} numberOfLines={2}>
-          {recipeKind(recipe) ? <Text style={{ color: colors.accent }}>{recipeKind(recipe)}</Text> : null}
-          {recipeKind(recipe) && (recipe.minutes || recipe.cuisine) ? ' · ' : ''}
-          {recipe.minutes ? `${recipe.minutes} min` : ''}
-          {recipe.minutes && recipe.cuisine ? ' · ' : ''}
-          {recipe.cuisine || (!recipe.minutes && !recipeKind(recipe) ? 'Recipe' : '')}
-        </Text>
-        {note ? <Text style={[styles.cardNote, { color: note.startsWith('Missing 0') || note.startsWith('Simplified') ? colors.success : colors.accent }]} numberOfLines={4}>{note}</Text> : null}
+          {recipe.imageSource === 'generated' && recipe.image ? <View pointerEvents="none" accessible accessibilityLabel={recipe.imageLabel || 'AI-generated image. Not a photograph of this dish.'} style={{ position: 'absolute', left: 12, top: 12, flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, backgroundColor: 'rgba(28,40,34,0.72)', paddingHorizontal: 9, paddingVertical: 4 }}><Icon name="sparkle" size={12} color="#FFFFFF" /><Text style={{ color: '#FFFFFF', fontFamily: 'Figtree_600SemiBold', fontSize: 11 }}>AI image</Text></View> : null}
+          {lifted ? <View pointerEvents="none" style={{ position: 'absolute', left: 12, bottom: 12, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.94)', paddingHorizontal: 10, paddingVertical: 5 }}><Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 12 }}>{recipe.source === 'historical' ? 'Write recipe' : 'View recipe'}</Text></View> : null}
+        </View>
+          {onSave ? <Pressable accessibilityRole="button" accessibilityLabel={saved ? `Remove ${recipe.title} from saved` : 'Save recipe'} accessibilityHint={saved ? 'Remove from saved recipes' : 'Save recipe'} accessibilityState={{ selected: Boolean(saved) }} onPress={(event) => { (event as { stopPropagation?: () => void }).stopPropagation?.(); onSave(); }} onHoverIn={() => setSaveHot(true)} onHoverOut={() => setSaveHot(false)} style={[styles.save, { backgroundColor: saveHot || saved ? colors.warningSoft : colors.surface, borderColor: colors.line, zIndex: 2 }]}><Icon name="heart" size={16} color={saved || saveHot ? colors.orange : colors.textMuted} />{saveHot ? <View style={[styles.tip, { backgroundColor: colors.text }]}><Text style={{ color: colors.surface, fontFamily: 'Figtree_600SemiBold', fontSize: 12 }}>{saved ? 'Saved' : 'Save recipe'}</Text></View> : null}</Pressable> : null}
+        <Pressable accessibilityRole="button" accessibilityLabel={`Open ${recipe.title}`} onPress={(event) => { (event as { stopPropagation?: () => void }).stopPropagation?.(); open(); }}><Text style={[styles.cardTitle, { color: colors.text }]}>{recipe.title}</Text></Pressable>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: 14, marginTop: 4 }}>
+          {recipe.cuisine ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.orange }} /> : null}
+          <Text style={[styles.cardMeta, { color: colors.textMuted, marginHorizontal: 0, marginTop: 0, flex: 1 }]}>
+            {[recipe.cuisine, cardTime(recipe)].filter(Boolean).join(' · ')}
+            {recipeKind(recipe) ? ` · ${recipeKind(recipe)}` : ''}
+          </Text>
+        </View>
+        {recipe.description && recipe.source !== 'historical' ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18, paddingHorizontal: 14, marginTop: 6 }}>{recipe.description}</Text> : null}
+        {detail && foods.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 14, marginTop: 10 }}>{foods.map((item) => <View key={item.name} style={{ borderRadius: 999, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 8, paddingVertical: 4 }}><Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 12 }}>{item.name}</Text></View>)}</View> : null}
+        <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 12, paddingHorizontal: 14, marginTop: 6 }}>{recipeSourceLine(recipe)}</Text>
+        {note ? <Text style={[styles.cardNote, { color: note.startsWith('Missing 0') || note.startsWith('Simplified') ? colors.success : colors.accent }]}>{note}</Text> : null}
+        {/* Cards in a row share a height, so the Cook buttons line up along the bottom. */}
+        <View style={{ flex: 1 }} />
+        {onCook ? <Pressable accessibilityRole="button" accessibilityLabel={`Start cooking ${recipe.title}`} onPress={(event) => { (event as { stopPropagation?: () => void }).stopPropagation?.(); onCook(recipe); }} style={{ minHeight: 44, marginHorizontal: 14, marginTop: 10, marginBottom: 14, borderRadius: 999, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 14 }}>{recipe.source === 'historical' ? 'Write recipe' : 'Cook'}</Text></Pressable> : null}
       </View>
-    </Pressable>
+      </Pressable>
+    </View>
+  );
+}
+
+const PLATES = [
+  { back: '#FDE7D3', ink: '#B4501C' },
+  { back: '#E3EDE5', ink: '#244A3B' },
+  { back: '#FBE3E1', ink: '#A23B33' },
+  { back: '#FFF1C7', ink: '#8A5A00' },
+  { back: '#E3ECF7', ink: '#2F5E8C' },
+];
+
+// Recipes without a photo get a warm plate with the dish's initial instead of an empty box.
+export function DishPhoto({ recipe, style, small }: { recipe: Recipe; style: object; small?: boolean }) {
+  const [failedImage, setFailedImage] = useState('');
+  const generated = recipe.imageSource === 'generated';
+  if (recipe.image && failedImage !== recipe.image && (generated || !recipe.imageLevel || recipe.imageLevel <= 2)) return <Image accessibilityLabel={generated ? `${recipe.title}. AI-generated image, not a photograph of this dish.` : recipe.imageLevel === 2 ? `${recipe.title}, representative photograph` : recipe.title} source={{ uri: recipe.image }} style={style} onError={() => setFailedImage(recipe.image || '')} {...(Platform.OS === 'web' ? { loading: 'lazy' } : {})} />;
+  const seed = [...(recipe.title || '?')].reduce((sum, char) => sum + char.charCodeAt(0), 0);
+  const plate = PLATES[seed % PLATES.length];
+  return (
+    <View accessibilityLabel={`${recipe.title}. Photograph not available yet.`} style={[style, styles.photoEmpty, { backgroundColor: plate.back }]}>
+      <Icon name="leaf" color={plate.ink} size={small ? 22 : 28} />
+    </View>
+  );
+}
+
+export function RecipeRail({ title, recipes, base = '/explore/recipe', onMore }: { title: string; recipes: Recipe[]; base?: string; onMore?: () => void }) {
+  const { colors } = useTheme();
+  const router = useRouter();
+  if (!recipes.length) return null;
+  return (
+    <View style={{ gap: 12 }}>
+      <View style={styles.railHead}>
+        <Text style={[styles.railTitle, { color: colors.text }]}>{title}</Text>
+        {onMore ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={`See all: ${title}`} onPress={onMore} hitSlop={10} style={{ minHeight: 44, justifyContent: 'center', paddingLeft: 12 }}>
+            <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 14 }}>See all →</Text>
+          </Pressable>
+        ) : null}
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 20 }} style={{ marginRight: -20 }}>
+        {recipes.slice(0, 6).map((recipe) => (
+          <Pressable key={recipe.id || recipe.title} accessibilityRole="button" accessibilityLabel={recipe.title} onPress={() => router.push(`${base}/${recipe.id}`)} style={{ width: 168 }}>
+            <DishPhoto recipe={recipe} style={styles.railPhoto} />
+            <Text numberOfLines={1} style={[styles.railName, { color: colors.text }]}>{recipe.title}</Text>
+            <Text numberOfLines={1} style={[styles.meta, { color: colors.textMuted, marginTop: 2 }]}>
+              {[cardTime(recipe), recipe.cuisine].filter(Boolean).join(' · ')}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+// Placeholder row shown while recipes load, shaped like the real rail so nothing jumps when it fills.
+export function RailSkeleton() {
+  const { colors } = useTheme();
+  const reduce = useReduceMotion();
+  const pulse = React.useRef(new Animated.Value(0.55)).current;
+  React.useEffect(() => {
+    if (reduce) return undefined;
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(pulse, { toValue: 1, duration: 700, useNativeDriver: false }),
+      Animated.timing(pulse, { toValue: 0.55, duration: 700, useNativeDriver: false }),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [pulse, reduce]);
+  return (
+    <Animated.View style={{ gap: 12, opacity: pulse }}>
+      <View style={{ width: 180, height: 22, borderRadius: 8, backgroundColor: colors.skeleton }} />
+      <View style={{ flexDirection: 'row', gap: 12, overflow: 'hidden' }}>
+        {[0, 1, 2].map((item) => (
+          <View key={item} style={{ width: 168, gap: 8 }}>
+            <View style={[styles.railPhoto, { backgroundColor: colors.skeleton }]} />
+            <View style={{ width: 120, height: 14, borderRadius: 6, backgroundColor: colors.skeleton }} />
+            <View style={{ width: 80, height: 12, borderRadius: 6, backgroundColor: colors.skeleton }} />
+          </View>
+        ))}
+      </View>
+    </Animated.View>
   );
 }
 
@@ -175,21 +283,40 @@ export function RecipeGrid({
   base = '/explore/recipe',
   have,
   noteFor,
+  compact,
+  pageKey,
+  columns,
+  detail,
+  savedIds,
+  onSave,
+  onCook,
 }: {
   recipes: Recipe[];
   base?: string;
   have?: string;
   noteFor?: (recipe: Recipe) => string;
+  compact?: boolean;
+  pageKey?: string;
+  columns?: 1 | 2 | 3;
+  detail?: boolean;
+  savedIds?: string[];
+  onSave?: (recipe: Recipe) => void;
+  onCook?: (recipe: Recipe) => void;
 }) {
+  const page = useResultPage(recipes, 12, pageKey ?? `${recipes.length}:${recipes[0]?.id || ''}:${recipes[recipes.length - 1]?.id || ''}`);
   const { width } = useWindowDimensions();
-  const scene = width >= 1024 ? width - 112 : width;
-  const wide = scene >= 720;
+  const scene = width;
+  const wide = compact || scene >= 720;
+  const span = columns || (wide ? 2 : 1);
   const suffix = have ? `?have=${encodeURIComponent(have)}` : '';
   return (
-    <View style={styles.grid}>
-      {recipes.map((recipe) => (
-        <RecipeCard key={recipe.id || recipe.title} recipe={recipe} href={`${base}/${recipe.id}${suffix}`} wide={wide} note={noteFor?.(recipe)} />
+    <View style={{ gap: 16 }}>
+    <View testID="recipe-results" style={styles.grid}>
+      {page.items.map((recipe) => (
+        <RecipeCard key={recipe.id || recipe.title} recipe={recipe} href={`${base}/${recipe.id}${suffix}`} span={span} detail={detail} saved={savedIds?.includes(recipe.id)} onSave={onSave ? () => onSave(recipe) : undefined} onCook={onCook} note={noteFor?.(recipe)} />
       ))}
+    </View>
+    <ResultPager page={page} label="recipes" />
     </View>
   );
 }
@@ -210,9 +337,9 @@ export function Choice({
       accessibilityLabel={selected ? `${label}, selected` : label}
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={[styles.chip, { backgroundColor: selected ? colors.accentFill : colors.surfaceSoft, borderColor: selected ? colors.accentFill : colors.surfaceSoft }]}
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.chip, { backgroundColor: selected ? colors.accentFill : hovered || pressed ? colors.accentSoft : colors.surface, borderColor: selected ? colors.accentFill : colors.line }]}
     >
-      <Text style={{ color: selected ? colors.onAccent : colors.text, fontFamily: selected ? 'Figtree_600SemiBold' : 'Figtree_500Medium', fontSize: 14 }}>{label}</Text>
+      <Text style={{ flexShrink: 1, textAlign: 'center', color: selected ? colors.onAccent : colors.text, fontFamily: selected ? 'Figtree_600SemiBold' : 'Figtree_500Medium', fontSize: 14 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -239,6 +366,7 @@ export function Field({
     <View style={{ gap: 6 }}>
       <Text style={[styles.meta, { color: colors.textMuted }]}>{label}</Text>
       <TextInput
+        accessibilityLabel={label}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
@@ -247,6 +375,37 @@ export function Field({
       />
       {suggest ? <Suggestions value={value} kind={suggest} fill={fill} options={options} onPick={onChangeText} /> : null}
     </View>
+  );
+}
+
+export function MenuGroup({ title, children }: { title?: string; children: React.ReactNode }) {
+  const { colors } = useTheme();
+  const rows = React.Children.toArray(children).filter(Boolean);
+  return (
+    <View style={{ gap: 8 }}>
+      {title ? <Text style={[styles.groupTitle, { color: colors.textMuted }]}>{title}</Text> : null}
+      <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+        {rows.map((row, index) => (
+          <View key={index} style={index ? { borderTopWidth: 1, borderTopColor: colors.line } : null}>{row}</View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+export function GroupRow({ title, body, icon, onPress }: { title: string; body?: string; icon: IconName; onPress: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={({ pressed }) => [styles.groupRow, pressed ? { backgroundColor: colors.surfaceSoft } : null]}>
+      <View style={[styles.groupIcon, { backgroundColor: colors.accentSoft }]}>
+        <Icon name={icon} size={18} color={colors.accent} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={[styles.rowTitle, { color: colors.text, fontSize: 15 }]}>{title}</Text>
+        {body ? <Text style={[styles.meta, { color: colors.textMuted, marginTop: 2 }]}>{body}</Text> : null}
+      </View>
+      <Icon name="chev" size={18} color={colors.textMuted} />
+    </Pressable>
   );
 }
 
@@ -273,20 +432,25 @@ export function MenuRow({ title, body, onPress }: { title: string; body?: string
 }
 
 const styles = StyleSheet.create({
-  page: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 96, alignItems: 'center' },
+  page: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 96, alignItems: 'center' },
   column: { width: '100%', maxWidth: 760, gap: 22 },
+  columnWide: { maxWidth: 1180 },
   round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: 'Fraunces_600SemiBold', fontSize: 32, lineHeight: 40, letterSpacing: -0.6 },
   sub: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 },
   body: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 },
   notice: { borderRadius: 18, padding: 16, gap: 12 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  card: { width: '100%', paddingBottom: 12 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 },
+  card: { width: '100%', paddingBottom: 12, paddingHorizontal: 6 },
   cardHalf: { width: '50%', paddingHorizontal: 6 },
+  cardThird: { width: '33.333%', paddingHorizontal: 6 },
+  save: { position: 'absolute', top: 10, right: 10, width: 34, height: 34, borderRadius: 17, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  tip: { position: 'absolute', top: 40, right: 0, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, width: 88 },
   cardInner: {
+    flex: 1,
     borderRadius: 22,
     borderWidth: 1,
-    overflow: 'hidden',
+    overflow: 'visible',
     paddingBottom: 14,
     shadowColor: '#1C2822',
     shadowRadius: 16,
@@ -294,12 +458,21 @@ const styles = StyleSheet.create({
   },
   photo: { width: '100%', aspectRatio: 4 / 3, backgroundColor: '#E7EBE7' },
   photoEmpty: { alignItems: 'center', justifyContent: 'center' },
+  plate: { width: 64, height: 64, borderRadius: 32, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  railHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
+  railTitle: { fontFamily: 'Fraunces_600SemiBold', fontSize: 21, lineHeight: 26, letterSpacing: -0.3 },
+  railPhoto: { width: 168, height: 132, borderRadius: 18, backgroundColor: '#E7EBE7' },
+  railName: { fontFamily: 'Figtree_700Bold', fontSize: 15, marginTop: 10 },
+  groupTitle: { fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase', marginLeft: 4 },
+  group: { borderRadius: 20, borderWidth: 1, overflow: 'hidden' },
+  groupRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, paddingVertical: 12, minHeight: 60 },
+  groupIcon: { width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   cardTitle: { fontFamily: 'Figtree_700Bold', fontSize: 16, lineHeight: 21, marginTop: 12, marginHorizontal: 14 },
   rowTitle: { fontFamily: 'Figtree_700Bold', fontSize: 16 },
   cardMeta: { fontFamily: 'Figtree_500Medium', fontSize: 13, marginHorizontal: 14, marginTop: 4 },
   cardNote: { fontFamily: 'Figtree_600SemiBold', fontSize: 13, lineHeight: 18, marginHorizontal: 14, marginTop: 8 },
   meta: { fontFamily: 'Figtree_500Medium', fontSize: 13 },
-  chip: { height: 40, borderRadius: 20, borderWidth: 1, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
+  chip: { maxWidth: '100%', minHeight: 40, paddingVertical: 8, borderRadius: 20, borderWidth: 1, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
   input: { height: 48, borderRadius: 14, borderWidth: 1, paddingHorizontal: 14, fontFamily: 'Figtree_400Regular', fontSize: 15 },
   row: { borderRadius: 18, borderWidth: 1, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
 });

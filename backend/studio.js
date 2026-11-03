@@ -1,3 +1,4 @@
+import { readJsonStore, writeJsonStore } from './durable-store.js';
 import fs from 'fs';
 
 export const STAGE_CAP = 4;
@@ -14,7 +15,7 @@ export function createStudio() {
 
 export function loadStudio(file) {
   try {
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const parsed = readJsonStore(file);
     return {
       sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
       follows: Array.isArray(parsed.follows) ? parsed.follows : [],
@@ -27,6 +28,7 @@ export function loadStudio(file) {
 }
 
 export function saveStudio(file, store) {
+  if (writeJsonStore(file, { sessions: store.sessions, follows: store.follows, profiles: store.profiles || [], notices: store.notices || [] })) return;
   fs.writeFileSync(file, JSON.stringify({
     sessions: store.sessions.slice(0, 80),
     follows: store.follows.slice(-500),
@@ -95,10 +97,12 @@ function rowForProfile(row, profile) {
   return sameName(row.hostName, profile.name);
 }
 
-function notify(store, personId, text, code, extra = {}) {
+export function notify(store, personId, text, code, extra = {}) {
   if (!personId) return;
   store.notices = store.notices || [];
+  if(extra.key&&store.notices.some(notice=>notice.key===extra.key))return;
   store.notices.unshift({
+    key:extra.key||'',postId:extra.postId||'',
     id: `${Date.now()}-${personId}-${Math.random().toString(36).slice(2, 6)}`,
     personId: String(personId),
     personName: extra.personName || '',
@@ -137,7 +141,7 @@ function viewerOf(input) {
 function canSee(store, session, viewer) {
   if (session.visibility === 'public') return true;
   if (!viewer) return false;
-  if (session.hostId === viewer.personId || sameName(session.hostName, viewer.name)) return true;
+  if (session.hostId ? session.hostId === viewer.personId : sameName(session.hostName, viewer.name)) return true;
   if (member(session, viewer.personId)) return true;
   if (invited(session, viewer.name)) return true;
   if (session.visibility === 'followers' && followsHost(store, viewer.name, session.hostName, viewer.personId, session.hostId)) return true;
@@ -521,23 +525,36 @@ export function invitePerson(store, code, personId, name, role) {
   const session = must(store, code);
   const you = member(session, personId);
   if (!you) throw problem(403, 'Join the session before inviting someone.');
-  const nextRole = role === 'moderator' ? 'moderator' : role === 'viewer' ? 'viewer' : 'cohost';
+  if (role !== 'cohost' && role !== 'viewer' && role !== 'moderator') {
+    throw problem(400, 'Choose an invite to join or a co-host invite.');
+  }
+  const nextRole = role;
   if (you.role !== 'host' && !(session.guestsCanInvite === true && nextRole === 'viewer')) {
-    throw problem(403, 'Only the host can invite a co-host.');
+    throw problem(403, nextRole === 'cohost' ? 'Only the host can invite a co-host.' : 'Only the host can invite someone to join.');
   }
   const clean = String(name || '').trim().slice(0, 40);
   if (!clean) throw problem(400, 'Add the display name to invite.');
   const needle = clean.replace(/^@/, '').toLowerCase();
   const profile = (store.profiles || []).find((item) => sameName(item.name, clean) || item.username === needle);
   const inviteName = profile?.name || clean;
-  if (!session.invites.some((item) => sameName(item.name, inviteName) && item.status === 'invited')) {
-    const present = session.people.find((item) => sameName(item.name, inviteName) && item.role !== 'host');
-    session.invites.push({ name: inviteName, role: nextRole, status: present ? 'accepted' : 'invited', moderate: nextRole === 'moderator' });
-    if (present) {
-      present.role = nextRole;
-      present.moderate = nextRole === 'moderator';
-    }
-    if (profile) notify(store, profile.id, `${session.hostName} invited you to ${session.title} as a ${nextRole}.`, session.code);
+  const existing = session.invites.find((item) => sameName(item.name, inviteName) && item.status === 'invited');
+  if (existing && existing.role !== nextRole) {
+    throw problem(400, existing.role === 'cohost'
+      ? `${inviteName} already has a co-host invite. An invite to join is separate.`
+      : `${inviteName} already has an invite to join. A co-host invite is separate.`);
+  }
+  const present = session.people.find((item) => sameName(item.name, inviteName) && item.role !== 'host');
+  if (present?.role === 'cohost' && nextRole === 'viewer') {
+    throw problem(400, `${inviteName} is a co-host. An invite to join does not change that.`);
+  }
+  if (!existing) {
+    session.invites.push({ name: inviteName, role: nextRole, status: 'invited', moderate: nextRole === 'moderator' });
+    const line = nextRole === 'cohost'
+      ? `${session.hostName} invited you to co-host ${session.title}.`
+      : nextRole === 'moderator'
+        ? `${session.hostName} invited you to moderate ${session.title}.`
+        : `${session.hostName} invited you to join ${session.title}.`;
+    if (profile) notify(store, profile.id, line, session.code);
   }
   return session;
 }
@@ -559,6 +576,15 @@ export function acceptInvite(store, code, input) {
   you.moderate = invite.role === 'moderator';
   you.onStage = false;
   return you;
+}
+
+export function declineInvite(store, code, input) {
+  const session = must(store, code);
+  const { name } = requireAdult(input);
+  const invite = session.invites.find((item) => sameName(item.name, name) && item.status === 'invited');
+  if (!invite) throw problem(404, 'There is no invitation for that display name.');
+  invite.status = 'declined';
+  return session;
 }
 
 export function setStep(store, code, personId, step) {
@@ -722,7 +748,7 @@ export function inbox(store, input) {
   return {
     invites,
     rsvps,
-    notices: (store.notices || []).filter((item) => item.personId === viewer.personId || (viewer.name && item.personName && sameName(item.personName, viewer.name))).slice(0, 20),
+    notices: (store.notices || []).filter((item) => item.personId ? item.personId === viewer.personId : (viewer.name && item.personName && sameName(item.personName, viewer.name))).slice(0, 20),
     requests: store.follows
       .filter((row) => row.status === 'pending' && ((store.profiles || []).some((item) => item.id === viewer.personId && rowForProfile(row, item)) || sameName(row.hostName, viewer.name)))
       .map((row) => ({ followerId: row.followerId, followerName: row.followerName })),
@@ -924,11 +950,13 @@ export function rateSession(store, code, personId, stars, note) {
 export function mediaGrant(store, code, input) {
   const session = must(store, code);
   if (session.status !== 'live') throw problem(400, 'The host has not started this session.');
+  if((session.blocks||[]).some(name=>sameName(name,input.name||session.people.find(p=>p.id===input.personId)?.name)))throw problem(403,'You cannot join media in this session.');
   const you = input.personId ? member(session, input.personId) : null;
   const publish = Boolean(you && you.onStage === true && ['host', 'cohost', 'stage'].includes(you.role));
-  if (publish) return { publish: true, subscribe: true, identity: you.id, name: you.name };
+  // A person already in the room keeps one identity. A new token must not turn the host into a second "Watcher", or the joiner only catches a few frames.
+  if (you) return { publish, subscribe: true, identity: you.id, name: you.name };
   if (input.watch === true && session.visibility === 'public') {
-    return { publish: false, subscribe: true, identity: `watch-${input.watchId || input.personId || Date.now()}`, name: 'Watcher' };
+    return { publish: false, subscribe: true, identity: `watch-${input.watchId || Date.now()}`, name: 'Watcher' };
   }
   const viewer = { personId: String(input.personId || ''), name: String(input.name || '') };
   if (you || canSee(store, session, viewer)) {

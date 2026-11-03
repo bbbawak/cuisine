@@ -1,3 +1,5 @@
+import { getSessionToken, clearSessionToken } from '@/lib/session';
+import { requestJson } from '@/lib/http';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApiUrl } from '@/utils/api';
 
@@ -56,19 +58,14 @@ export type StudioSession = StudioCard & {
   ratingCount: number;
   ratingAverage: number;
   yourStars: number;
+  mediaWarning?:string;
   reports: { from: string; messageId: string; reason: string }[];
   related: StudioCard[];
   guide?: { title: string; servings: number; ingredients: { name: string; amount: string; unit: string }[]; steps: string[] } | null;
 };
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${getApiUrl()}/api${path}`, {
-    ...init,
-    headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
-  });
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.error || 'The session could not be updated.');
-  return body as T;
+  return requestJson<T>(`${getApiUrl()}/api${path}`, init, 'The session could not be updated.');
 }
 
 export async function studioYou(): Promise<StudioYou> {
@@ -96,6 +93,10 @@ export async function saveStudioAccount(account: { id: string; name: string; use
 }
 
 export async function signOutStudio(): Promise<void> {
+  const url = `${getApiUrl()}/api/accounts/logout`;
+  const token = await getSessionToken(url);
+  if (token) await fetch(url, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: '{}' }).catch(() => undefined);
+  await clearSessionToken();
   await AsyncStorage.removeItem(YOU);
 }
 
@@ -140,6 +141,8 @@ export const studioApi = {
     call<{ session: StudioSession }>(`/studio/sessions/${code}/invite`, { method: 'POST', body: JSON.stringify(asYou(you, { name, role })) }),
   accept: (code: string, body: Record<string, unknown>) =>
     call<{ session: StudioSession; you: StudioPerson }>(`/studio/sessions/${code}/invite/accept`, { method: 'POST', body: JSON.stringify(body) }),
+  decline: (code: string, body: Record<string, unknown>) =>
+    call<{ session: StudioSession }>(`/studio/sessions/${code}/invite/decline`, { method: 'POST', body: JSON.stringify(body) }),
   step: (code: string, you: StudioYou, step: number) =>
     call<{ session: StudioSession }>(`/studio/sessions/${code}/step`, { method: 'POST', body: JSON.stringify(asYou(you, { step })) }),
   pace: (code: string, you: StudioYou, step: number) =>
@@ -167,7 +170,7 @@ export const studioApi = {
       method: 'POST',
       body: JSON.stringify({ personId: you.id, phones, names }),
     }),
-  inbox: (you: StudioYou) => call<{ invites: { code: string; title: string; from: string; role: string }[]; rsvps: StudioCard[]; notices: { id: string; text: string; code: string; at: number; kind?: string; startsAt?: string }[]; requests: { followerId: string; followerName: string }[] }>(`/studio/inbox?${who(you)}`),
+  inbox: (you: StudioYou) => call<{ invites: { code: string; title: string; from: string; role: string }[]; rsvps: StudioCard[]; notices: { id: string; text: string; code: string; at: number; kind?: string; startsAt?: string; postId?:string }[]; requests: { followerId: string; followerName: string }[] }>(`/studio/inbox?${who(you)}`),
   saveProfile: (body: Record<string, unknown>) => call<{ profile: { username: string; name: string } }>('/studio/profile', { method: 'POST', body: JSON.stringify(body) }),
   profile: (username: string, you: StudioYou) => call<{ profile: { name: string; username: string; bio: string; isPrivate: boolean; followerCount: number; followingCount: number; youFollow: boolean; youPending: boolean; phone?: string; notifyLive?: boolean; sessions: StudioCard[] } }>(`/studio/profile/${encodeURIComponent(username)}?personId=${encodeURIComponent(you.id)}`),
   reviewFollow: (you: StudioYou, followerId: string, accept: boolean) => call<{ follow: { status: string } }>('/studio/follow/review', { method: 'POST', body: JSON.stringify(asYou(you, { followerId, accept })) }),

@@ -1,3 +1,9 @@
+import { DeviceCheck } from '@/features/studio/DeviceCheck';
+import { ServiceReadiness } from '@/features/studio/ServiceReadiness';
+import { ResultPager, useResultPage } from '@/kit/ResultPager';
+import { searchCatalog } from '../../shared/catalog-search';
+import { loadPublishedCatalog } from '@/lib/catalog';
+import { RecipeLookup } from '@/features/search/RecipeLookup';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
@@ -5,9 +11,9 @@ import { Button } from '@/kit/Button';
 import { chefApi, Recipe } from '@/lib/chefApi';
 import { kitchen } from '@/lib/kitchen';
 import { saveStudioYou, studioApi, studioYou } from '@/lib/studio';
-import { DeviceCheck } from '@/features/studio/DeviceCheck';
 import { Suggestions } from '@/features/menu/complete';
-import { Page, Status, useLoad } from '@/features/menu/ui';
+import { DishPhoto, Page, Status, useLoad } from '@/features/menu/ui';
+import { formatMinutes } from '@/lib/time';
 import { useTheme } from '@/theme/ThemeProvider';
 
 export default function HostStudioScreen() {
@@ -17,24 +23,18 @@ export default function HostStudioScreen() {
   const presetApplied = React.useRef(false);
   const [name, setName] = useState('');
   const [title, setTitle] = useState('');
-  const [details, setDetails] = useState('');
-  const [language, setLanguage] = useState('English');
-  const [when, setWhen] = useState('');
-  const [duration, setDuration] = useState('60');
+  const [guests, setGuests] = useState('');
   const [cohosts, setCohosts] = useState('');
   const [visibility, setVisibility] = useState<'public' | 'followers' | 'invite'>('invite');
-  const [stageCap, setStageCap] = useState<2 | 4>(4);
-  const [guestsCanInvite, setGuestsCanInvite] = useState(false);
   const [recipeId, setRecipeId] = useState('');
   const [query, setQuery] = useState('');
+  const [chosen, setChosen] = useState<Recipe | null>(null);
   const [adult, setAdult] = useState(false);
   const [conduct, setConduct] = useState(false);
-  const [chat, setChat] = useState(true);
-  const [stageOpen, setStageOpen] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const load = React.useCallback(async () => {
-    const [you, recipes, trust] = await Promise.all([studioYou(), chefApi.recipes(), kitchen.trust()]);
+    const [you, recipes, trust] = await Promise.all([studioYou(), loadPublishedCatalog(), kitchen.trust()]);
     return { you, recipes: recipes.recipes, trust };
   }, []);
   const { data, error, loading, reload } = useLoad(load);
@@ -51,38 +51,41 @@ export default function HostStudioScreen() {
     if (!match) return;
     presetApplied.current = true;
     setRecipeId(match.id);
+    setQuery(match.title);
     setTitle((current) => current || `Cook ${match.title} together`);
   }, [data, params.recipe, params.cohost]);
 
-  const recipes = (data?.recipes || []).filter((item) => {
-    const q = query.trim().toLowerCase();
-    return !q || `${item.title} ${item.cuisine}`.toLowerCase().includes(q);
-  }).slice(0, 8);
-  const picked = (data?.recipes || []).find((item) => item.id === recipeId);
+  const typed = query.trim();
+  const localMatches = typed ? searchCatalog(data?.recipes || [], { q: typed }).recipes : [];
+  const recipePage = useResultPage(localMatches, 8, typed);
+  const picked = (chosen && chosen.id === recipeId ? chosen : null) || (data?.recipes || []).find((item) => item.id === recipeId);
 
-  async function publish(goLive: boolean, draft = false) {
+  function chooseRecipe(item: Recipe) {
+    setChosen(item);
+    setRecipeId(item.id);
+    setQuery(item.title);
+    setTitle((current) => {
+      const written = current.trim();
+      if (!written || /^Cook .+ together$/.test(written)) return `Cook ${item.title} together`;
+      return current;
+    });
+  }
+
+  async function publish() {
     if (!data) return;
     const display = name.trim();
     if (!display) {
-      setMessage('Add a display name. Not your legal name.');
+      setMessage('Add the name guests will see. It does not have to be your legal name.');
       return;
     }
-    if (!title.trim() || !picked) {
-      setMessage('Add a title and choose a recipe.');
+    if (!picked) {
+      setMessage('Choose a recipe.');
       return;
     }
+    const roomTitle = title.trim() || `Cook ${picked.title} together`;
     if (!adult || !conduct) {
       setMessage('Confirm both lines before hosting.');
       return;
-    }
-    let startsAt = '';
-    if (!goLive && !draft) {
-      const match = when.trim().match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})$/);
-      if (!match) {
-        setMessage('Use a local time like 2026-10-30 18:00, or go live now.');
-        return;
-      }
-      startsAt = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), Number(match[4]), Number(match[5])).toISOString();
     }
     setBusy(true);
     setMessage('');
@@ -90,28 +93,36 @@ export default function HostStudioScreen() {
       const you = await saveStudioYou(display);
       await kitchen.saveTrust({ adult: true, conduct: true });
       const body = await studioApi.create({
-        title: title.trim(),
-        description: details.trim(),
+        title: roomTitle,
+        description: '',
         recipeId: picked.id,
         cuisine: picked.cuisine,
-        language: language.trim() || 'English',
+        language: 'English',
         hostName: you.name,
         hostId: you.id,
         visibility,
-        stageCap,
-        guestsCanInvite,
-        chat,
-        stageOpen,
-        goLive: draft ? false : goLive,
-        draft,
-        startsAt,
-        duration: Number(duration) || 60,
+        stageCap: 4,
+        guestsCanInvite: false,
+        chat: true,
+        stageOpen: true,
+        goLive: true,
+        draft: false,
+        startsAt: '',
+        duration: 60,
         adult: true,
         conduct: true,
         recording: false,
       });
-      for (const person of cohosts.split(',').map((item) => item.trim()).filter(Boolean)) {
-        await studioApi.invite(body.session.code, you, person, 'cohost');
+      if (visibility === 'invite') {
+        const named = (value: string) => value.split(',').map((item) => item.trim()).filter(Boolean);
+        const cohostNames = named(cohosts);
+        const guestNames = named(guests).filter((person) => !cohostNames.some((item) => item.toLowerCase() === person.toLowerCase()));
+        for (const person of guestNames) {
+          await studioApi.invite(body.session.code, you, person, 'viewer');
+        }
+        for (const person of cohostNames) {
+          await studioApi.invite(body.session.code, you, person, 'cohost');
+        }
       }
       router.replace(`/studio/${body.session.code}`);
     } catch (err) {
@@ -121,58 +132,66 @@ export default function HostStudioScreen() {
     }
   }
 
+  const visibilityNote = visibility === 'invite'
+    ? 'Invite only. Name who can join, then copy the link or share it with them.'
+    : visibility === 'followers'
+      ? 'Private. People who follow you can find and join. No named invite.'
+      : 'Public. Anyone can watch and join.';
+
   return (
-    <Page title="Create a cooking room" subtitle="A simple setup. The recipe guides the room, and the camera stays off until you turn it on.">
+    <Page title="Host a cooking room" subtitle="Pick a recipe, then choose who can join.">
+      <ServiceReadiness/>
+      <DeviceCheck/>
       <Status loading={loading} error={error ? "Couldn't load recipes." : ''} onRetry={reload}>
-        <Field label="Display name" value={name} onChange={setName} placeholder="Not your legal name" />
-        <Field label="Title" value={title} onChange={setTitle} placeholder="Cook Jollof Rice together" suggest="food" />
-        <Field label="Description" value={details} onChange={setDetails} placeholder="What you will cook and who it is for" />
-        <Field label="Language" value={language} onChange={setLanguage} placeholder="English" suggest="any" options={['Arabic', 'Chinese', 'English', 'French', 'Hindi', 'Pidgin', 'Portuguese', 'Spanish', 'Swahili']} />
-        <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium' }}>Who can join?</Text>
+        <Text style={heading(colors.text)}>1. What are you cooking?</Text>
+        <Field label="Recipe" value={query} onChange={(value) => { setQuery(value); setRecipeId(''); setChosen(null); }} placeholder="Search for the recipe you want to cook" />
+        {typed && localMatches.length ? (
+          <View style={{ gap: 8 }}>
+            <ResultPager page={recipePage} label="hosting recipes" />
+            {recipePage.items.map((item: Recipe) => {
+              const on = recipeId === item.id;
+              return (
+                <Pressable key={item.id} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => chooseRecipe(item)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, borderRadius: 16, borderWidth: 1, borderColor: on ? colors.accentFill : colors.line, backgroundColor: on ? colors.accentSoft : colors.surface }}>
+                  <DishPhoto small recipe={item} style={{ width: 48, height: 48, borderRadius: 12 }} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>{item.title}</Text>
+                    <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 13 }}>{[item.cuisine, formatMinutes(item.minutes)].filter(Boolean).join(' · ')}</Text>
+                  </View>
+                  {on ? <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>✓</Text> : null}
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : typed ? <RecipeLookup query={typed} onQuery={(value) => { setQuery(value); setRecipeId(''); setChosen(null); }} onPick={chooseRecipe} actionLabel="Choose" label="Recipes" /> : <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular' }}>Matches show here as you type.</Text>}
+
+        <Text style={heading(colors.text)}>Your room</Text>
+        <Field label="Room name" value={title} onChange={setTitle} placeholder={picked ? `Cook ${picked.title} together` : 'Choose a recipe first'} />
+        {name.trim() ? null : <Field label="Your display name" value={name} onChange={setName} placeholder="What guests see" />}
+        <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 13 }}>Who can join?</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {([['invite', 'Private'], ['followers', 'Followers'], ['public', 'Public']] as const).map(([key, label]) => (
+          {([['invite', 'Invite only'], ['followers', 'Private'], ['public', 'Public']] as const).map(([key, label]) => (
             <Chip key={key} label={label} on={visibility === key} onPress={() => setVisibility(key)} />
           ))}
         </View>
-        <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', lineHeight: 20 }}>
-          Private is invited people only. Followers can find it after they follow you. Public is listed for anyone to watch.
-        </Text>
-        <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium' }}>On camera</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          <Chip label="2" on={stageCap === 2} onPress={() => setStageCap(2)} />
-          <Chip label="4" on={stageCap === 4} onPress={() => setStageCap(4)} />
-          <Chip label="6 · Not available yet" on={false} disabled onPress={() => undefined} />
-        </View>
-        <Check on={guestsCanInvite} label="Allow invited guests to invite others" onPress={() => setGuestsCanInvite((value) => !value)} />
-        <Check on={chat} label="Allow live comments" onPress={() => setChat((value) => !value)} />
-        <Check on={stageOpen} label="Allow requests to join on camera" onPress={() => setStageOpen((value) => !value)} />
-        <View style={{ gap: 4 }}>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Recording</Text>
-          <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular' }}>Not available yet. Recording stays off.</Text>
-        </View>
-        <Field label="Recipe" value={query} onChange={setQuery} placeholder="Search recipes" suggest="food" />
-        {picked ? <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Selected: {picked.title}</Text> : null}
-        <View style={{ gap: 8 }}>
-          {recipes.map((item: Recipe) => (
-            <Pressable key={item.id} accessibilityRole="button" onPress={() => setRecipeId(item.id)} style={{ paddingVertical: 6 }}>
-              <Text style={{ color: recipeId === item.id ? colors.accent : colors.text, fontFamily: 'Figtree_600SemiBold' }}>{item.title}</Text>
-              <Text style={{ color: colors.textMuted }}>{item.cuisine}</Text>
-            </Pressable>
-          ))}
-        </View>
-        <Field label="Length in minutes" value={duration} onChange={setDuration} placeholder="60" />
-        <Field label="Co-host display names" value={cohosts} onChange={setCohosts} placeholder="Names or @usernames, separated by commas" suggest="person" fill="list" />
-        <DeviceCheck />
-        <Field label="Schedule" value={when} onChange={setWhen} placeholder="2026-10-30 18:00" />
+        <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 14 }}>{visibilityNote}</Text>
+        {visibility === 'invite' ? (
+          <>
+            <Field label="Invite to join" value={guests} onChange={setGuests} placeholder="Names or @usernames" suggest="person" fill="list" />
+            <Field label="Co-hosts" value={cohosts} onChange={setCohosts} placeholder="Names or @usernames" suggest="person" fill="list" />
+          </>
+        ) : null}
         <Check on={adult} label="I am 18 or older" onPress={() => setAdult((value) => !value)} />
-        <Check on={conduct} label="I will keep this about cooking" onPress={() => setConduct((value) => !value)} />
-        <Button label="Go live now" loading={busy} disabled={!adult || !conduct} onPress={() => publish(true)} />
-        <Button label="Schedule" variant="secondary" loading={busy} disabled={!adult || !conduct} onPress={() => publish(false)} />
-        <Button label="Save draft" variant="secondary" loading={busy} disabled={!adult || !conduct} onPress={() => publish(false, true)} />
+        <Check on={conduct} label="I'll keep this room about cooking" onPress={() => setConduct((value) => !value)} />
+        {!picked ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium' }}>Choose a recipe, then go live.</Text> : null}
+        <Button label="Go live now" loading={busy} disabled={!adult || !conduct} onPress={publish} />
         {message ? <Text style={{ color: colors.error, fontFamily: 'Figtree_500Medium' }}>{message}</Text> : null}
       </Status>
     </Page>
   );
+}
+
+function heading(color: string) {
+  return { color, fontFamily: 'Fraunces_600SemiBold', fontSize: 21, marginTop: 4 } as const;
 }
 
 function Field({ label, value, onChange, placeholder, suggest, fill, options }: { label: string; value: string; onChange: (value: string) => void; placeholder: string; suggest?: 'food' | 'person' | 'any'; fill?: 'all' | 'list'; options?: string[] }) {

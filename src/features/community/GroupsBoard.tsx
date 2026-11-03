@@ -1,3 +1,5 @@
+import { canUseAccount } from '@/lib/accountAccess';
+import { ResultPager, useResultPage } from '@/kit/ResultPager';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
@@ -5,34 +7,42 @@ import { Rise, Tap } from '@/kit/Motion';
 import { chefApi, CookingGroup, GroupMember } from '@/lib/chefApi';
 import { studioApi, studioYou, StudioYou } from '@/lib/studio';
 import { useTheme } from '@/theme/ThemeProvider';
+import { RecipeLookup } from '@/features/search/RecipeLookup';
 
 type Hit = { name: string; username: string; isPrivate: boolean; youFollow?: boolean; youPending?: boolean };
 
-export function PeopleFinder({ you }: { you?: StudioYou }) {
+export function PeopleFinder({ you, initialQuery = '' }: { you?: StudioYou; initialQuery?: string }) {
   const { colors } = useTheme();
   const router = useRouter();
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
   const [people, setPeople] = useState<Hit[]>([]);
+  const [searching, setSearching] = useState(false);
   const [note, setNote] = useState('');
 
   React.useEffect(() => {
     const q = query.trim().replace(/^@/, '');
     if (q.length < 2) {
       setPeople([]);
+      setSearching(false);
       return undefined;
     }
+    let live = true;
+    setPeople([]);
+    setSearching(true);
+    setNote('');
     const timer = setTimeout(() => {
       studioApi.people(q, you?.id || '').then((body) => {
+        if (!live) return;
         setPeople(body.people);
         setNote('');
-      }).catch(() => setNote('People search did not respond.'));
+      }).catch(() => { if (live) setNote('People search did not respond.'); }).finally(() => { if (live) setSearching(false); });
     }, 150);
-    return () => clearTimeout(timer);
+    return () => { live = false; clearTimeout(timer); };
   }, [query, you?.id]);
 
   async function follow(person: Hit) {
-    if (!you?.username) {
-      setNote('Create an account from Profile first.');
+    if (!you || !await canUseAccount(you)) {
+      router.push('/sign-in');
       return;
     }
     const on = !(person.youFollow || person.youPending);
@@ -48,7 +58,7 @@ export function PeopleFinder({ you }: { you?: StudioYou }) {
   return (
     <View style={{ gap: 10 }}>
       <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>Find a cook</Text>
-      <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 }}>Search every account by name or @username. A public profile follows right away. A private profile sends a request.</Text>
+      <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 }}>Search by name or @username. Private profiles approve new followers.</Text>
       <TextInput
         value={query}
         onChangeText={setQuery}
@@ -64,7 +74,8 @@ export function PeopleFinder({ you }: { you?: StudioYou }) {
           <PersonRow person={person} mine={person.username === you?.username} onOpen={() => router.push(`/studio/chef/${person.username}`)} onFollow={() => follow(person)} />
         </Rise>
       ))}
-      {query.trim().length >= 2 && !people.length ? <Text style={{ color: colors.textMuted }}>No cook matches those letters yet. They need an account on this server.</Text> : null}
+      {searching ? <Text style={{ color: colors.textMuted }}>Finding cooks…</Text> : null}
+      {!searching && !note && query.trim().length >= 2 && !people.length ? <Text style={{ color: colors.textMuted }}>No cooks found. Try another name or username.</Text> : null}
     </View>
   );
 }
@@ -90,6 +101,7 @@ function PersonRow({ person, mine, onOpen, onFollow }: { person: Hit; mine: bool
 export function GroupsBoard() {
   const { colors } = useTheme();
   const router = useRouter();
+  const [creating, setCreating] = useState(false);
   const [you, setYou] = useState<StudioYou | undefined>();
   const [groups, setGroups] = useState<CookingGroup[]>([]);
   const [openId, setOpenId] = useState('');
@@ -99,21 +111,25 @@ export function GroupsBoard() {
   const [about, setAbout] = useState('');
   const [isPrivate, setPrivate] = useState(false);
   const [note, setNote] = useState('');
-  const [requests, setRequests] = useState<{ followerId: string; followerName: string }[]>([]);
+  const [query, setQuery] = useState('');
+  const [scope, setScope] = useState<'discover' | 'joined'>('joined');
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   const load = React.useCallback(async () => {
-    const current = await studioYou();
-    setYou(current);
-    const body = await chefApi.groups(current.id);
-    setGroups(body.groups);
-    if (current.username) {
-      const box = await studioApi.inbox(current);
-      setRequests(box.requests || []);
-    }
+    setLoading(true);
+    setFailed(false);
+    try {
+      const current = await studioYou();
+      setYou(current);
+      const body = await chefApi.groups(current.id);
+      setGroups(body.groups);
+    } catch { setFailed(true); } finally { setLoading(false); }
   }, []);
 
   React.useEffect(() => {
-    load().catch(() => setNote('Groups could not be loaded.'));
+    load();
   }, [load]);
 
   React.useEffect(() => {
@@ -121,34 +137,43 @@ export function GroupsBoard() {
       setMembers([]);
       return undefined;
     }
+    let live = true;
+    setMembers([]);
     const timer = setTimeout(() => {
       chefApi.groupMembers(openId, you.id, memberQuery).then((body) => {
+        if (!live) return;
         setMembers(body.members);
         setNote('');
-      }).catch((err) => setNote(err instanceof Error ? err.message : 'That member search did not respond.'));
+      }).catch((err) => { if (live) setNote(err instanceof Error ? err.message : 'That member search did not respond.'); });
     }, 150);
-    return () => clearTimeout(timer);
+    return () => { live = false; clearTimeout(timer); };
   }, [openId, memberQuery, you?.id]);
 
   async function create() {
-    if (!you?.username) {
-      setNote('Create an account from Profile before starting a group.');
+    if (!you || !await canUseAccount(you)) {
+      router.push('/sign-in');
       return;
     }
     try {
-      await chefApi.createGroup(you.id, { name, about, isPrivate });
+      if (busy) return;
+      setBusy(true);
+      const created = await chefApi.createGroup(you.id, { name, about, isPrivate });
+      setCreating(false);
+      setScope('joined');
+      setQuery('');
+      setOpenId(created.group.id);
       setName('');
       setAbout('');
       setNote(isPrivate ? 'Private group created. New people send a request.' : 'Public group created. People can join.');
       await load();
     } catch (err) {
       setNote(err instanceof Error ? err.message : 'The group could not be created.');
-    }
+    } finally { setBusy(false); }
   }
 
   async function join(group: CookingGroup) {
-    if (!you?.username) {
-      setNote('Create an account from Profile before joining.');
+    if (!you || !await canUseAccount(you)) {
+      router.push('/sign-in');
       return;
     }
     try {
@@ -160,54 +185,73 @@ export function GroupsBoard() {
     }
   }
 
+  async function leave(group: CookingGroup) {
+    if (!you) return;
+    try {
+      await chefApi.leaveGroup(group.id, you.id);
+      if (openId === group.id) setOpenId('');
+      setNote(`You left ${group.name}.`);
+      await load();
+    } catch (err) {
+      setNote(err instanceof Error ? err.message : 'Could not leave that group.');
+    }
+  }
+
   async function review(group: CookingGroup, memberId: string, accept: boolean) {
     if (!you) return;
-    await chefApi.reviewGroup(group.id, you.id, memberId, accept);
-    await load();
-    if (openId === group.id) {
-      const body = await chefApi.groupMembers(group.id, you.id, memberQuery);
-      setMembers(body.members);
-    }
+    try {
+      await chefApi.reviewGroup(group.id, you.id, memberId, accept);
+      await load();
+      if (openId === group.id) {
+        const body = await chefApi.groupMembers(group.id, you.id, memberQuery);
+        setMembers(body.members);
+      }
+    } catch (err) { setNote(err instanceof Error ? err.message : 'Could not review that request.'); }
   }
 
   async function followMember(member: GroupMember) {
     if (!you?.username || !member.username) return;
+    try {
     const on = !(member.youFollow || member.youPending);
     const body = await studioApi.follow(you, member.name, on, member.username);
     setMembers((current) => current.map((item) => item.personId === member.personId ? { ...item, youFollow: body.status === 'accepted', youPending: body.status === 'pending' } : item));
     setNote(body.status === 'pending' ? `Request sent to ${member.name}.` : on ? `You follow ${member.name}.` : `You unfollowed ${member.name}.`);
+    } catch (err) { setNote(err instanceof Error ? err.message : 'Could not update that follow.'); }
   }
 
+  const shown = groups.filter((group) => (scope === 'joined' ? group.you !== 'none' : group.you === 'none') && (!query.trim() || `${group.name} ${group.about}`.toLowerCase().includes(query.trim().toLowerCase())));
+  const groupPage = useResultPage(shown, 12, `${scope}:${query}`);
   const open = groups.find((group) => group.id === openId);
 
   return (
     <View style={{ gap: 12 }}>
-      <PeopleFinder you={you} />
-      {requests.map((item) => (
-        <View key={item.followerId} style={{ gap: 8, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 16, padding: 12 }}>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>{item.followerName} asked to follow you</Text>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Tap accessibilityLabel={`Accept ${item.followerName}`} onPress={() => you && studioApi.reviewFollow(you, item.followerId, true).then(load)} style={{ backgroundColor: colors.accent, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 }}>
-              <Text style={{ color: '#fff', fontFamily: 'Figtree_700Bold' }}>Accept</Text>
-            </Tap>
-            <Tap accessibilityLabel={`Decline ${item.followerName}`} onPress={() => you && studioApi.reviewFollow(you, item.followerId, false).then(load)} style={{ backgroundColor: colors.accentSoft, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 }}>
-              <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>Decline</Text>
-            </Tap>
-          </View>
-        </View>
-      ))}
-      <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>Start a group</Text>
+      {note ? <Text style={{ color: colors.text }}>{note}</Text> : null}
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Text style={{ flex: 1, color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 21 }}>Cooking groups</Text>
+        <Tap accessibilityLabel={creating ? 'Close new group' : 'New group'} onPress={async () => {if(!await canUseAccount(you || null)){router.push('/sign-in');return;}setCreating(value=>!value);}} style={{ backgroundColor: creating ? colors.accentSoft : colors.accentFill, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 8 }}>
+          <Text style={{ color: creating ? colors.text : '#fff', fontFamily: 'Figtree_700Bold' }}>{creating ? 'Cancel' : 'New group'}</Text>
+        </Tap>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {(['joined', 'discover'] as const).map((item) => <Tap key={item} accessibilityLabel={item === 'joined' ? 'My groups' : 'Discover groups'} accessibilityState={{ selected: scope === item }} onPress={() => setScope(item)} style={{ minHeight: 44, justifyContent: 'center', borderRadius: 16, paddingHorizontal: 14, backgroundColor: scope === item ? colors.accentFill : colors.surfaceSoft }}><Text style={{ color: scope === item ? colors.onAccent : colors.text, fontFamily: 'Figtree_600SemiBold' }}>{item === 'joined' ? 'My groups' : 'Discover groups'}</Text></Tap>)}
+      </View>
+      <TextInput value={query} onChangeText={setQuery} accessibilityLabel="Search groups" placeholder="Search groups by name or interest" placeholderTextColor={colors.textMuted} style={{ color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, minHeight: 46, fontFamily: 'Figtree_400Regular', fontSize: 16 }} />
+      {query.trim().length >= 2 && !shown.length ? <RecipeLookup query={query} onQuery={setQuery} label="Recipes" /> : null}
+      {loading ? <Text style={{ color: colors.textMuted }}>Loading groups…</Text> : null}
+      {failed ? <View style={{ gap: 8 }}><Text style={{ color: colors.text }}>Couldn't load groups.</Text><Tap accessibilityLabel="Retry groups" onPress={load}><Text style={{ color: colors.accent }}>Try again</Text></Tap></View> : null}
+      {creating ? (
+        <View style={{ gap: 10, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 18, padding: 14 }}>
       <TextInput value={name} onChangeText={setName} placeholder="Group name" placeholderTextColor={colors.textMuted} accessibilityLabel="Group name" style={{ color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontFamily: 'Figtree_500Medium', fontSize: 16 }} />
       <TextInput value={about} onChangeText={setAbout} placeholder="What this group cooks" placeholderTextColor={colors.textMuted} accessibilityLabel="What this group cooks" style={{ color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontFamily: 'Figtree_500Medium', fontSize: 16 }} />
-      <Tap accessibilityLabel={isPrivate ? 'Private group, selected' : 'Public group'} accessibilityState={{ selected: isPrivate }} onPress={() => setPrivate((value) => !value)} style={{ alignSelf: 'flex-start', backgroundColor: isPrivate ? colors.accent : colors.accentSoft, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8 }}>
+      <Tap accessibilityLabel={isPrivate ? 'Private group, selected' : 'Public group'} accessibilityState={{ selected: isPrivate }} onPress={() => setPrivate((value) => !value)} style={{ alignSelf: 'flex-start', backgroundColor: isPrivate ? colors.accentFill : colors.accentSoft, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8 }}>
         <Text style={{ color: isPrivate ? '#fff' : colors.text, fontFamily: 'Figtree_700Bold' }}>{isPrivate ? 'Private · people request' : 'Public · people join'}</Text>
       </Tap>
-      <Tap accessibilityLabel="Create group" onPress={create} style={{ alignSelf: 'flex-start', backgroundColor: colors.accent, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 }}>
-        <Text style={{ color: '#fff', fontFamily: 'Figtree_700Bold' }}>Create group</Text>
+      <Tap accessibilityLabel="Create group" disabled={busy || !name.trim()} accessibilityState={{ disabled: busy || !name.trim(), busy }} onPress={create} style={{ alignSelf: 'flex-start', backgroundColor: colors.accentFill, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 }}>
+        <Text style={{ color: '#fff', fontFamily: 'Figtree_700Bold' }}>{busy ? 'Creating…' : 'Create group'}</Text>
       </Tap>
-      {note ? <Text style={{ color: colors.text }}>{note}</Text> : null}
-      <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>Groups</Text>
-      {groups.length ? groups.map((group, index) => (
+        </View>
+      ) : null}
+      {shown.length ? groupPage.items.map((group, index) => (
         <Rise key={group.id} index={index}>
           <View style={{ gap: 8, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 18, padding: 14 }}>
             <Pressable accessibilityRole="button" accessibilityLabel={group.name} onPress={() => { setOpenId(openId === group.id ? '' : group.id); setMemberQuery(''); }}>
@@ -220,11 +264,16 @@ export function GroupsBoard() {
               </Tap>
             ) : null}
             {group.you === 'pending' ? <Text style={{ color: colors.textMuted }}>Request sent. The group approves new people.</Text> : null}
+            {group.you === 'member' ? (
+              <Tap accessibilityLabel={`Leave ${group.name}`} onPress={() => leave(group)} style={{ alignSelf: 'flex-start', backgroundColor: colors.accentSoft, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 }}>
+                <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>Leave</Text>
+              </Tap>
+            ) : null}
             {group.you === 'owner' ? group.requests.map((item) => (
               <View key={item.personId} style={{ gap: 8 }}>
                 <Text style={{ color: colors.text }}>{item.name} (@{item.username}) asked to join</Text>
                 <View style={{ flexDirection: 'row', gap: 8 }}>
-                  <Tap accessibilityLabel={`Accept ${item.name}`} onPress={() => review(group, item.personId, true)} style={{ backgroundColor: colors.accent, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 }}>
+                  <Tap accessibilityLabel={`Accept ${item.name}`} onPress={() => review(group, item.personId, true)} style={{ backgroundColor: colors.accentFill, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 }}>
                     <Text style={{ color: '#fff', fontFamily: 'Figtree_700Bold' }}>Accept</Text>
                   </Tap>
                   <Tap accessibilityLabel={`Decline ${item.name}`} onPress={() => review(group, item.personId, false)} style={{ backgroundColor: colors.accentSoft, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 }}>
@@ -244,7 +293,8 @@ export function GroupsBoard() {
             ) : null}
           </View>
         </Rise>
-      )) : <Text style={{ color: colors.textMuted }}>No groups yet. Start one, then search the people who join.</Text>}
+      )) : !loading && !failed ? <Text style={{ color: colors.textMuted, lineHeight: 22 }}>{query.trim() ? 'No groups match your search.' : scope === 'joined' ? 'Your groups will appear here. Explore Discover groups to find your cooking circle, or start one.' : 'No new groups to discover yet. Start a group around something you love to cook.'}</Text> : null}
+      <ResultPager page={groupPage} label="groups" />
     </View>
   );
 }

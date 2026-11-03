@@ -1,0 +1,47 @@
+import { defineConfig } from '@playwright/test';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+
+// Every run gets its own backend data folder, so tests never touch real accounts, posts, or plans.
+// The photo library and saved generated recipes are copied in read-only so recipe pages look the same.
+const root = path.resolve(__dirname, '..');
+const data = fs.mkdtempSync(path.join(os.tmpdir(), 'cuisine-e2e-'));
+for (const name of ['image-library.json', 'generated-recipes.json']) {
+  const from = path.join(root, 'backend', name);
+  if (fs.existsSync(from)) fs.copyFileSync(from, path.join(data, name));
+}
+export const API_PORT = 5577;
+
+export default defineConfig({
+  testDir: './tests',
+  timeout: 90_000,
+  expect: { timeout: 15_000 },
+  fullyParallel: false,
+  workers: 1,
+  reporter: [['list'], ['html', { open: 'never', outputFolder: 'report' }]],
+  use: {
+    baseURL: 'http://localhost:19006',
+    ...(process.env.CUISINE_BROWSER_PATH ? { launchOptions: { executablePath: process.env.CUISINE_BROWSER_PATH } } : { channel: 'chrome' }),
+    viewport: { width: 390, height: 844 },
+    screenshot: 'only-on-failure',
+    trace: 'retain-on-failure',
+  },
+  webServer: [
+    {
+      command: 'node index.js',
+      cwd: path.join(root, 'backend'),
+      port: API_PORT,
+      env: { PORT: String(API_PORT), DATA_DIR: data, NODE_ENV: 'e2e' },
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    {
+      command: 'npx expo start --web --port 19006',
+      cwd: root,
+      port: 19006,
+      reuseExistingServer: true,
+      timeout: 240_000,
+    },
+  ],
+});

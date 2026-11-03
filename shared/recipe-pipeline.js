@@ -1,0 +1,152 @@
+// Identification and checks around a generated recipe.
+// A passing check is not a kitchen test and is not proof that a dish is traditional.
+
+import { applySafeCorrections, assessRecipe } from './recipe-quality.js';
+
+const EXTRA = new Set(['hearty', 'classic', 'simple', 'easy', 'homemade', 'home', 'style', 'best']);
+const POULTRY = /\b(chicken|turkey|duck)\b/i;
+const TEMP = /\b(74\s*°?\s*c|165\s*°?\s*f)\b/i;
+
+const DISTINCTIONS = [
+  {
+    names: ['chicken dumpling soup', 'chicken and dumpling soup'],
+    not: ['chicken and dumplings'],
+    note: 'Chicken dumpling soup is a soup. Chicken and dumplings is a different dish.',
+  },
+  {
+    names: ['eru'],
+    not: ['okok'],
+    note: 'The published Eru recipe is one Southwest Cameroon home method. This page does not call that dish Okok.',
+  },
+];
+
+export function foldDish(value) {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/\b(a|an|the|and|with|of)\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function wordsOf(value) {
+  return foldDish(value).split(' ').filter((word) => word && !EXTRA.has(word));
+}
+
+function stem(words) {
+  return words.map((word) => (word.length > 3 && word.endsWith('s') ? word.slice(0, -1) : word));
+}
+
+export function sameDish(left, right) {
+  const a = stem(wordsOf(left));
+  const b = stem(wordsOf(right));
+  if (!a.length || !b.length) return false;
+  if (a.includes('soup') !== b.includes('soup')) return false;
+  const leftText = a.join(' ');
+  const rightText = b.join(' ');
+  return leftText === rightText || leftText.includes(rightText) || rightText.includes(leftText);
+}
+
+export function identifyDish(query) {
+  const name = String(query || '').trim().slice(0, 120);
+  const folded = foldDish(name);
+  const words = folded.split(' ').filter(Boolean);
+  const intent = [
+    words.includes('vegetarian') || words.includes('vegan') ? words.find((word) => word === 'vegetarian' || word === 'vegan') : '',
+    words.includes('quick') || words.includes('fast') ? 'quick' : '',
+    words.includes('traditional') ? 'traditional' : '',
+    words.includes('modern') ? 'modern' : '',
+  ].filter(Boolean);
+  const distinction = DISTINCTIONS.find((item) => item.names.some((label) => sameDish(name, label)) || item.not.some((label) => sameDish(name, label)));
+  const constraints = [];
+  if (distinction) constraints.push(distinction.note);
+  if (intent.includes('traditional') || intent.includes('modern')) {
+    constraints.push('Do not call this version traditional, authentic, or original. Describe one home version.');
+  }
+  if (POULTRY.test(name)) constraints.push('Poultry must be cooked to 74°C / 165°F. Color alone is not doneness.');
+  return { name, intent, constraints, distinction: distinction?.note || '' };
+}
+
+export function retrieveEvidence(query, records = []) {
+  const sources = [];
+  for (const record of records) {
+    if (!record || typeof record !== 'object') continue;
+    if (record.kind === 'catalog' && sameDish(query, record.title)) {
+      sources.push({ kind: 'catalog', id: String(record.id || ''), title: String(record.title || '') });
+    }
+    if (record.kind === 'shared-food' && (record.names || []).some((label) => sameDish(query, label) || foldDish(query).includes(foldDish(label)))) {
+      sources.push({ kind: 'shared-food', name: String(record.name || ''), constraint: String(record.must || ''), note: String(record.note || '') });
+    }
+  }
+  const note = sources.length
+    ? 'The only evidence used is a record already stored in Cuisine. No outside page was opened, and this is not a kitchen test.'
+    : 'No stored culinary source matched this dish. No outside source was cited.';
+  return { sources, note };
+}
+
+function poultryNote(recipe) {
+  const blob = `${recipe?.title || ''} ${(recipe?.ingredients || []).map((item) => item.name).join(' ')} ${(recipe?.steps || []).join(' ')} ${(recipe?.safetyNotes || []).join(' ')}`;
+  if (!POULTRY.test(blob) || TEMP.test(blob)) return '';
+  return 'Cook chicken, turkey, or duck to 74°C / 165°F in the center. Color alone does not show that it is done.';
+}
+
+function dimension(findings, codes) {
+  const hit = findings.filter((finding) => codes.includes(finding.code));
+  if (hit.some((finding) => finding.severity === 'critical')) return 'fail';
+  if (hit.some((finding) => finding.severity === 'major' || finding.severity === 'review')) return 'review';
+  return 'pass';
+}
+
+export function validateRecipe(recipe, evidence = { sources: [], note: '' }) {
+  const corrected = applySafeCorrections(recipe || {});
+  const changes = [...corrected.changes];
+  let next = corrected.recipe;
+  const safety = poultryNote(next);
+  if (safety) {
+    next = { ...next, safetyNotes: [...new Set([...(next.safetyNotes || []), safety])] };
+    changes.push({ code: 'poultry-temperature', message: 'Added the 74°C / 165°F poultry temperature because the method did not state one. The steps were not rewritten.' });
+  }
+  const quality = assessRecipe(next);
+  const findings = quality.findings;
+  const scores = {
+    ingredients: dimension(findings, ['incomplete', 'ingredient-unused', 'step-ingredient']),
+    quantities: dimension(findings, ['amount-missing']),
+    instructions: dimension(findings, ['filler-steps', 'filler-step', 'heat-missing', 'doneness-missing']),
+    timing: dimension(findings, ['time-mismatch', 'time-missing']),
+    safety: dimension(findings, ['food-safety', 'temperature']),
+    evidence: evidence.sources?.some((source) => source.kind === 'catalog') ? 'stored-recipe' : evidence.sources?.length ? 'constraint-only' : 'none',
+    culture: findings.some((finding) => finding.code === 'authenticity') ? 'review' : 'unchecked',
+    pantry: 'not-checked',
+  };
+  const blocked = quality.status === 'blocked';
+  const methodSource = (evidence.sources || []).some((source) => source.kind === 'catalog');
+  const label = blocked ? '' : methodSource && quality.status === 'pass' ? 'AI-generated, evidence-checked' : 'AI-generated, unverified';
+  return {
+    recipe: next,
+    quality,
+    changes,
+    scores,
+    label,
+    confidence: blocked ? 'blocked' : label.endsWith('evidence-checked') ? 'evidence-checked' : 'unverified',
+    evidence,
+    proof: 'These checks look at the written recipe. They do not prove it was cooked, and they do not prove a traditional version.',
+  };
+}
+
+export function validationRecord(result, model = '') {
+  return {
+    label: result.label,
+    confidence: result.confidence,
+    status: result.quality?.status || '',
+    model: String(model || ''),
+    checkedAt: new Date().toISOString(),
+    evidenceNote: result.evidence?.note || '',
+    sources: result.evidence?.sources || [],
+    scores: result.scores,
+    changes: result.changes,
+    findings: (result.quality?.findings || []).map((finding) => ({ severity: finding.severity, code: finding.code, message: finding.message })),
+    proof: result.proof,
+  };
+}

@@ -1,0 +1,23 @@
+---
+description: Search and find-by-ingredients must return real meals with full details
+alwaysApply: true
+---
+
+# Search and find by ingredients
+
+Search and By ingredients are working product behavior. Keep both of them accurate.
+
+## Search
+
+- Home search and Explore search any food and open a recipe with ingredients, steps, and nutrition.
+- Catalog matches return immediately. `cinrnchaff`, `cornchaff`, and `corn chaff` are Corn Chaff. Koki and Eru stay the Cameroon catalog recipes.
+- A food that is not in the catalog is generated, saved in `backend/generated-recipes.json`, and still opens with full details after a reload.
+- A catalog recipe wins over an older generated recipe for the same search.
+
+## Find by ingredients
+
+- By ingredients and Pantry → Find recipes compare the picked foods with the full ingredient list. A named dish is not ready when a defining ingredient is missing. Egusi needs egusi seeds. Poulet Moambe needs palm nut sauce. Jollof needs pepper, tomato paste, and stock, not only tomato, onion, and rice.
+- Cook now means every required ingredient is picked. Oil, salt, and water are assumptions and must be named as assumptions. Almost ready means one or two non-defining ingredients are missing. Explore more means a defining ingredient is missing or three or more foods are missing.
+- Tomato does not count as tomato paste. A simplified recipe, such as the short shakshuka, must be labeled simplified.
+- Generated recipes need real amounts and steps that name the heat, the ingredient, and how you know it is ready. Filler steps such as "Prep the ingredients" or "Cook until done" do not count.
+- Results separate meals that are ready with the picked ingredients from meals that still need more. Salt, oil, and water count as pantry. Missing items keep their amounts, and the shopping list adds only what is missing.

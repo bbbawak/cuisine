@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, SafeAreaView, FlatList, TouchableOpacity, TextInput, ScrollView, ActivityIndicator, Alert } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { COLORS, SIZES, SPACING } from '../utils/theme';
 import { useNavigation } from '@react-navigation/native';
 import { RecipeCardSkeleton } from '../components/Recipe/RecipeCard';

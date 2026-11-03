@@ -1,3 +1,4 @@
+import { Redirect } from 'expo-router';
 import React, { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Avatar, Pill, ProgressBar, Skeleton } from '@/kit/Bits';
@@ -10,7 +11,12 @@ import { ThemeChoice, useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 import { type } from '@/theme/typography';
 
-export default function ComponentGallery() {
+// The component gallery is a development tool and is not part of the released app.
+export default function ComponentGalleryRoute() {
+  return __DEV__ ? <ComponentGallery /> : <Redirect href="/home" />;
+}
+
+function ComponentGallery() {
   const { colors, choice, setChoice } = useTheme();
   const toast = useToast();
   const [query, setQuery] = useState('jollof');

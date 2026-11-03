@@ -91,6 +91,36 @@ export function titleCase(value) {
   return String(value || '').trim().replace(/\s+/g, ' ').replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
 }
 
+const NOT_EDIBLE = /(?:^|[^a-z])(?:soaps?|detergents?|bleach|shampoos?|conditioners?|toothpastes?|lotions?|deodorants?|diapers?|batter(?:y|ies)|medicines?|vitamins?|supplements?|laundry|cleaners?|sponges?|tissues?|toilet papers?|paper towels?|trash bags?|light ?bulbs?|candles?|cosmetics?|makeups?|pet foods?|dog foods?|cat foods?|motor oils?|aluminum foils?|plastic wraps?|napkins?|charcoals?|pesticides?|razors?|body wash|hand soaps?|dish soaps?|fabric softeners?|air fresheners?|wipes|bandages?|pain reliefs?|magazines?)(?:[^a-z]|$)|^(?:tax|total|subtotal|change|cash|visa|mastercard|debit|credit|discount|coupon|deposit|bags?|fee|balance|payment|tender|cash back|change due|amount due)$/i;
+
+export function isEdible(name) {
+  const text = String(name || '').replace(/\s+/g, ' ').trim();
+  if (text.length < 2) return false;
+  if (NOT_EDIBLE.test(text)) return false;
+  if (/^(food|item|prepared dish|meal|dish|grocery|unknown|misc|miscellaneous)$/i.test(text)) return false;
+  return true;
+}
+
+const SHELF = /\b(rice|pasta|noodle|flour|sugar|oil|spice|seasoning|salt|broth|stock|paste|sauce|canned|dried|powder|bean|beans|lentil|plantain|onion|garlic|potato|oat|cereal|cracker|tea|coffee|honey|vinegar|coconut milk|condensed milk|evaporated milk|powdered milk|milk powder)\b/i;
+const COLD = /\b(milk|yogurt|yoghurt|cheese|butter|cream|eggs?|chicken|beef|pork|fish|shrimp|salmon|tuna|tofu|spinach|lettuce|kale|greens|cilantro|parsley|basil|mint|dill|berr(?:y|ies)|grapes?|hummus|sausage|bacon|ham|turkey|lamb|goat|prawns?|crab|mussels?|oysters?|mozzarella|cheddar|ricotta|feta|cottage|kefir|juice|tomatoes?|peppers?|cucumber|carrots?)\b/i;
+
+export function groceryStore(name) {
+  const text = String(name || '');
+  if (/\b(bell pepper|green pepper|scotch bonnet|jalapenos?|jalapeños?|habaneros?)\b/i.test(text)) return 'fridge';
+  if (SHELF.test(text)) return 'pantry';
+  if (COLD.test(text)) {
+    if (/\b(black pepper|white pepper|peppercorn|cayenne|chili powder|chilli powder|pepper flakes|crushed pepper)\b/i.test(text)) return 'pantry';
+    return 'fridge';
+  }
+  return 'pantry';
+}
+
+export function scanStamp(now = new Date()) {
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
 function draft(partial) {
   return {
     name: titleCase(partial.name),
@@ -106,6 +136,7 @@ function draft(partial) {
   };
 }
 
+/** @returns {Array<NonNullable<ReturnType<typeof parseChunk>>>} */
 export function parseQuickAdd(text) {
   return String(text || '')
     .split(/[,;\n]|\band\b/i)
@@ -149,6 +180,12 @@ export function normalizeItem(item) {
     lowAt: item.lowAt || '',
     updatedAt: item.updatedAt || '',
     uncertain: Boolean(item.uncertain),
+    barcode: item.barcode || '',
+    brand: item.brand || '',
+    packageSize: item.packageSize || '',
+    note: item.note || '',
+    allergens: Array.isArray(item.allergens) ? item.allergens : [],
+    labelPer100g: item.labelPer100g || null,
   };
 }
 
@@ -185,6 +222,12 @@ export function mergeDrafts(existing, drafts) {
       purchased: entry.purchased || '',
       source: entry.source || 'manual',
       uncertain: Boolean(entry.uncertain),
+      barcode: entry.barcode || '',
+      brand: entry.brand || '',
+      packageSize: entry.packageSize || '',
+      note: entry.note || '',
+      allergens: Array.isArray(entry.allergens) ? entry.allergens : [],
+      labelPer100g: entry.labelPer100g || null,
       updatedAt: new Date().toISOString(),
     }));
   });
@@ -356,6 +399,8 @@ export function cookUsage(recipe, servings, stock) {
   }).filter(Boolean);
 }
 
+// The proposal's shape depends on what was said, so callers read it loosely.
+/** @returns {any} */
 export function parseStatement(text, stock = [], recipes = []) {
   const phrase = String(text || '').trim().replace(/[.?!]+$/g, '').replace(/\s+/g, ' ');
   if (!phrase) return { type: 'unknown', summary: 'Tell the kitchen what changed.', confirm: false };

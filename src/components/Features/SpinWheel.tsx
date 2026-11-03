@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { View, StyleSheet, Animated, Easing, Text, TouchableOpacity, Dimensions } from 'react-native';
 import { COLORS, SIZES, SHADOWS, SPACING } from '../../utils/theme';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import ConfettiCannon from 'react-native-confetti-cannon';
 
 const { width } = Dimensions.get('window');

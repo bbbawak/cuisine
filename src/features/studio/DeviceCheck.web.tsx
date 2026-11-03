@@ -1,24 +1,5 @@
-import React, { useState } from 'react';
-import { Text } from 'react-native';
-import { Button } from '@/kit/Button';
-import { useTheme } from '@/theme/ThemeProvider';
-
-export function DeviceCheck() {
-  const { colors } = useTheme();
-  const [note, setNote] = useState('Check the camera and microphone before you go live. Nothing is broadcast yet.');
-  async function check() {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
-      stream.getTracks().forEach((track) => track.stop());
-      setNote('Camera and microphone are ready. They stay off until you start the session and turn the camera on.');
-    } catch {
-      setNote('Camera permission was denied. You can still host the recipe and the comments.');
-    }
-  }
-  return (
-    <>
-      <Button label="Check camera and microphone" variant="secondary" onPress={check} />
-      <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', lineHeight: 20 }}>{note}</Text>
-    </>
-  );
-}
+import React,{useState} from 'react';
+import {Text} from 'react-native';
+import {Button} from '@/kit/Button';
+import {useTheme} from '@/theme/ThemeProvider';
+export function DeviceCheck(){const {colors}=useTheme();const [busy,setBusy]=useState(false);const [note,setNote]=useState('Check your devices before going live. Nothing is broadcast during this check.');async function check(){if(busy)return;if(!navigator.mediaDevices?.getUserMedia){setNote('Camera and microphone access needs HTTPS or localhost in a supported browser.');return;}setBusy(true);let stream:MediaStream|undefined;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:true});setNote('Camera and microphone are ready. They stay off until you turn them on in the room.');}catch(error){const name=(error as {name?:string}).name;setNote(name==='NotFoundError'?'A camera or microphone was not found. Check your connected devices.':name==='NotReadableError'?'Another app may be using your camera or microphone. Close it and try again.':'Camera or microphone access was denied. Allow access for this site, then try again. You can still join with devices off.');}finally{stream?.getTracks().forEach(track=>track.stop());setBusy(false);}}return <><Button label="Check camera and microphone" variant="secondary" loading={busy} onPress={check}/><Text accessibilityLiveRegion="polite" style={{color:colors.textMuted,lineHeight:21}}>{note}</Text></>;}

@@ -1,3 +1,5 @@
+import { readJsonStore, writeJsonStore } from './durable-store.js';
+import { isStoredPhoto } from './photo-storage.js';
 import fs from 'fs';
 import path from 'path';
 import { cuisineName, ingredientText } from './matching.js';
@@ -46,8 +48,15 @@ function samePicture(record, identity) {
 
 function realPhoto(record) {
   if (!record || record.status !== 'approved' || !record.url || record.source === 'generated') return false;
-  if (String(record.url).includes('/food/')) return false;
+  const url = String(record.url);
+  if (url.includes('/food/') || url.includes('unsplash.com') || url.includes('images.openai.com')) return false;
   return true;
+}
+
+// A generated image is shown only after it is stored on this site or in this project's own photo
+// bucket, and labeled as generated.
+function ownedGenerated(record) {
+  return Boolean(record && record.status === 'approved' && record.source === 'generated' && (String(record.url).startsWith('/photos/') || isStoredPhoto(String(record.url))));
 }
 
 function sharesFood(left, right) {
@@ -79,39 +88,73 @@ const LABELS = {
   2: 'Representative photograph of this dish',
   3: 'A similar dish, not this recipe',
 };
+const GENERATED_LABEL = 'AI-generated image. Not a photograph of this dish.';
 
 function publicView(record, level, ownId) {
-  const show = level < 4 && realPhoto(record);
+  const generated = ownedGenerated(record);
+  const show = generated || (level < 4 && realPhoto(record));
   return {
     id: ownId || record?.id || '',
     url: show ? record.url : '',
     source: show ? record.source : '',
     status: show ? 'approved' : 'review',
-    level: show ? level : 4,
-    label: show ? LABELS[level] : '',
+    level: show ? (generated ? 2 : level) : 4,
+    label: generated ? GENERATED_LABEL : (show ? LABELS[level] : ''),
     attribution: show ? (record.attribution || '') : '',
     note: record?.note || '',
+    model: show ? (record.model || '') : '',
   };
 }
 
 function readFile(file) {
   try {
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const parsed = readJsonStore(file);
     return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
   }
 }
 
+// Short, stable suffix from a variation id, so two versions of one recipe never share a photo id.
+function shortHash(text) {
+  let hash = 0;
+  for (const char of String(text || '')) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return hash.toString(36).slice(0, 6);
+}
+
 export function createLibrary({ file } = {}) {
   const records = file ? readFile(file) : [];
   const jobs = new Map();
 
+  function uniqueId(base, variationId) {
+    if (!records.some((record) => record.id === base)) return base;
+    let candidate = `${base}-${shortHash(variationId)}`;
+    for (let n = 2; records.some((record) => record.id === candidate); n += 1) candidate = `${base}-${shortHash(variationId)}-${n}`;
+    return candidate;
+  }
+
+  // Earlier versions gave every variation of a recipe the same id. Keep every record, but renumber
+  // the later copies so each photo can be reviewed and shown on its own.
+  const seenIds = new Set();
+  let renamed = false;
+  records.forEach((record) => {
+    if (seenIds.has(record.id)) {
+      const base = record.id;
+      record.id = `${base}-${shortHash(record.variationId)}`;
+      for (let n = 2; seenIds.has(record.id); n += 1) record.id = `${base}-${shortHash(record.variationId)}-${n}`;
+      renamed = true;
+    }
+    seenIds.add(record.id);
+  });
+
   function save() {
+    if (file && writeJsonStore(file, records)) return;
     if (!file) return;
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, JSON.stringify(records, null, 2));
   }
+
+  if (renamed) save();
 
   function find(identity) {
     return records.find((record) => record.status === 'approved' && record.url && samePicture(record, identity))
@@ -132,31 +175,44 @@ export function createLibrary({ file } = {}) {
         if (!identity.recipeId) return;
         const existing = records.find((record) => record.recipeId === identity.recipeId && record.variationId === identity.variationId);
         const shared = recipe.image && counts.get(recipe.image) > 1;
-        const hidden = !existing?.url || existing.source === 'generated' || String(existing.url).includes('/food/');
+        const licensed = recipe.imageSource !== 'generated' && recipe.image && String(recipe.image).startsWith('/photos/') && !String(recipe.image).includes('/food/');
+        const generatedFile = recipe.imageSource === 'generated' && String(recipe.image || '').startsWith('/photos/');
+        // An outside stock photo is never shown for a specific dish, so the recipe's own picture on
+        // this site replaces it; otherwise the dish would have no image at all.
+        const ownFile = String(recipe.image || '').startsWith('/photos/');
+        const hidden = !existing?.url || existing.source === 'generated' || String(existing.url).includes('/food/') || (ownFile && /^https?:/i.test(String(existing.url)));
         if (existing) {
+          if (existing.source === 'generated' && String(existing.url).startsWith('/photos/') && !licensed) return;
+          if (recipe.credit && existing.attribution !== recipe.credit) {
+            existing.attribution = recipe.credit;
+            existing.updatedAt = new Date().toISOString();
+            changed = true;
+          }
           if ((hidden || existing.status !== 'approved') && recipe.image && !shared && !String(recipe.image).includes('/food/')) {
             existing.url = recipe.image;
-            existing.source = 'photograph';
+            existing.source = generatedFile ? 'generated' : 'photograph';
             existing.status = 'approved';
-            existing.attribution = recipe.credit || existing.attribution || '';
-            existing.note = '';
+            existing.model = generatedFile ? (recipe.imageModel || existing.model || '') : '';
+            existing.attribution = generatedFile ? `Generated with ${existing.model || 'an image model'}` : (recipe.credit || existing.attribution || '');
+            existing.note = generatedFile ? GENERATED_LABEL : '';
             existing.updatedAt = new Date().toISOString();
             changed = true;
           }
           return;
         }
         records.push({
-          id: `img-${identity.recipeId}`,
+          id: uniqueId(`img-${identity.recipeId}`, identity.variationId),
           ...identity,
           url: recipe.image || '',
-          source: recipe.image ? 'photograph' : '',
+          source: generatedFile ? 'generated' : (recipe.image ? 'photograph' : ''),
           status: recipe.image && !shared ? 'approved' : 'needs-review',
           version: 1,
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
           uses: 0,
-          attribution: recipe.credit || (recipe.image && String(recipe.image).includes('unsplash') ? 'Unsplash' : ''),
-          note: shared ? 'This photograph is also used for a different dish, so cooks do not see it.' : '',
+          model: generatedFile ? (recipe.imageModel || '') : '',
+          attribution: generatedFile ? `Generated with ${recipe.imageModel || 'an image model'}` : (recipe.credit || (recipe.image && String(recipe.image).includes('unsplash') ? 'Unsplash' : '')),
+          note: generatedFile ? GENERATED_LABEL : (shared ? 'This photograph is also used for a different dish, so cooks do not see it.' : ''),
         });
         changed = true;
       });
@@ -185,7 +241,9 @@ export function createLibrary({ file } = {}) {
       const exact = records.find((record) => realPhoto(record) && record.source === 'upload' && record.recipeId === identity.recipeId);
       const sameDish = records.find((record) => realPhoto(record) && ingredientText(record.cuisine) === ingredientText(identity.cuisine) && related(record, identity));
       const similar = records.find((record) => realPhoto(record) && ingredientText(record.cuisine) !== ingredientText(identity.cuisine) && related(record, identity) && sharesFood(record, identity));
-      const chosen = exact ? { record: exact, level: 1 } : sameDish ? { record: sameDish, level: 2 } : similar ? { record: similar, level: 3 } : { record: own, level: 4 };
+      const generatedRecord = records.find((record) => ownedGenerated(record) && record.recipeId === identity.recipeId);
+      const generated = generatedRecord ? { record: generatedRecord, level: 2 } : null;
+      const chosen = exact ? { record: exact, level: 1 } : sameDish ? { record: sameDish, level: 2 } : generated || (similar ? { record: similar, level: 3 } : { record: own, level: 4 });
       if (chosen.level < 4) chosen.record.uses += 1;
       return publicView(chosen.record, chosen.level, own.id);
     },
@@ -216,6 +274,21 @@ export function createLibrary({ file } = {}) {
         record.status = 'rejected';
         record.note = 'Rejected. Cooks do not see this picture.';
       }
+      record.version += 1;
+      record.updatedAt = new Date().toISOString();
+      save();
+      return record;
+    },
+    acceptGenerated(id, url, model) {
+      const record = records.find((item) => item.id === id);
+      const next = String(url || '');
+      if (!record || !(next.startsWith('/photos/') || isStoredPhoto(next))) return null;
+      record.url = next;
+      record.source = 'generated';
+      record.status = 'approved';
+      record.model = String(model || '');
+      record.attribution = record.model ? `Generated with ${record.model}` : 'AI-generated';
+      record.note = GENERATED_LABEL;
       record.version += 1;
       record.updatedAt = new Date().toISOString();
       save();

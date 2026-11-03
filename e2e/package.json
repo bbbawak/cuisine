@@ -1,0 +1,12 @@
+{
+  "name": "cuisine-e2e",
+  "private": true,
+  "description": "Browser tests for the Cuisine web build. Kept apart from the app so the app's Expo dependencies are untouched.",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1"
+  }
+}

@@ -9,3 +9,6 @@ backend/accounts.json
 backend/feed.json
 backend/groups.json
 .vercel
+backend/.runtime/
+backend/.backups/
+node_modules

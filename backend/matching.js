@@ -15,6 +15,8 @@ const DEFINING = [
 ];
 
 const CUISINES = {
+  chad: 'Chadian',
+  chadian: 'Chadian',
   nigeria: 'Nigerian',
   cameroon: 'Cameroonian',
   congo: 'Congolese',
@@ -27,6 +29,13 @@ const CUISINES = {
   italy: 'Italian',
   greece: 'Greek',
   japan: 'Japanese',
+  egypt: 'Egyptian',
+  china: 'Chinese',
+  lebanon: 'Lebanese',
+  turkey: 'Turkish',
+  senegal: 'Senegalese',
+  ethiopia: 'Ethiopian',
+  kenya: 'Kenyan',
 };
 
 export function ingredientText(value) {
@@ -102,6 +111,7 @@ export function matchRecipe(recipe, picked) {
   const assumed = [];
   const definingMissing = [];
   for (const item of full.ingredients || []) {
+    if (item.optional) continue;
     const plain = ingredientText(item.name);
     if (picked.some((name) => covers(name, item.name))) continue;
     if (PANTRY.has(plain)) {

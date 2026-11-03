@@ -1,5 +1,5 @@
 import assert from 'assert';
-import { hasIngredients, planMeals } from '../planner.js';
+import { hasIngredients, planMeals, planOccasion } from '../planner.js';
 
 const kitchen = [
   { id: 'empty', title: 'Mystery', cuisine: 'Nigeria', minutes: 20, difficulty: 'Easy', ingredients: [] },
@@ -11,18 +11,18 @@ const kitchen = [
 ];
 
 describe('meal plan', () => {
-  it('skips a dish with no ingredients and follows the preference', () => {
+  it('uses the same preference rules for cuisines from any kitchen', () => {
     assert.equal(hasIngredients(kitchen[0]), false);
-    const plan = planMeals(kitchen, { goals: 'Balanced dinners', days: '3', preferences: 'West African and weeknight-easy' });
-    assert.deepEqual(plan.days.map((item) => item.id), ['waakye', 'jollof', 'tacos']);
-    assert.equal(plan.days.some((item) => item.id === 'empty'), false);
-    assert.equal(new Set(plan.days.map((item) => item.cuisine)).size, 3);
-    assert.ok(plan.days[0].ingredients.length >= 2);
-    assert.match(plan.days[0].why, /West African|shorter/);
+    for (const [preference, expected] of [['Japanese', 'miso'], ['Italian', 'aglio'], ['Mexican', 'tacos'], ['Nigeria', 'jollof'], ['Ghana', 'waakye']]) {
+      const plan = planMeals(kitchen, { goals: 'Balanced dinners', days: '3', preferences: preference });
+      assert.equal(plan.days[0].id, expected, preference);
+      assert.equal(plan.days.some((item) => item.id === 'empty'), false);
+      assert.equal(new Set(plan.days.map((item) => item.cuisine)).size, 3);
+    }
   });
 
   it('leaves out a food the cook said not to use', () => {
-    const plan = planMeals(kitchen, { goals: 'Balanced dinners', days: '3', preferences: 'West African', notes: 'No beans.' });
+    const plan = planMeals(kitchen, { goals: 'Balanced dinners', days: '3', preferences: '', notes: 'No beans.' });
     assert.equal(plan.days.some((item) => item.id === 'waakye' || item.id === 'tacos'), false);
     assert.match(plan.note, /beans/);
   });
@@ -53,9 +53,47 @@ describe('meal plan', () => {
     assert.equal(thai.days[0].id, 'padthai');
   });
 
+  it('says what the prep style means and does not invent a calorie deficit', () => {
+    const plan = planMeals(kitchen, { goals: 'lose-fat', days: '3', preferences: '', prep: 'batch' });
+    assert.match(plan.note, /Batch cook/);
+    assert.match(plan.note, /does not claim a deficit/);
+    assert.doesNotMatch(plan.note, /120 g/);
+  });
+
   it('still fills the days when the preference matches nothing', () => {
     const plan = planMeals(kitchen, { goals: 'Balanced dinners', days: '3', preferences: 'Icelandic fermented shark' });
     assert.equal(plan.days.length, 3);
     assert.match(plan.note, /did not match|Nothing in the kitchen matched/);
   });
 });
+
+
+describe('plan workflow integrity', () => {
+  it('carries written servings into grocery snapshots', () => {
+    const plan = planMeals(kitchen.map(r => ({...r,servings:4})), {days:3});
+    assert(plan.days.length); assert(plan.days.every(r => r.recipeServings === 4));
+  });
+  it('keeps total-time constraints across every selected meal', () => {
+    const recipes = kitchen.map(r => ({...r, meals:['breakfast','lunch','dinner']}));
+    const plan = planMeals(recipes,{days:3,meals:['breakfast','lunch','dinner'],maxMinutes:30});
+    assert(plan.days.length); assert(plan.days.every(r => r.minutes <= 30));
+    assert.equal(new Set(plan.days.map(r => `${r.day}:${r.meal}`)).size,plan.days.length);
+  });
+});
+
+
+describe('individual day time limits',()=>{
+ it('honors shorter selected days even when other days are flexible',()=>{
+  const result=planMeals(kitchen,{days:3,maxMinutes:0,weekendMinutes:15,weekendDays:[2]});
+  const day=result.days.find(row=>row.day===2); assert(day);assert(day.minutes<=15);
+ });
+ it('does not repeat a recipe in two meals on the same day',()=>{
+  const recipes=kitchen.map(r=>({...r,meals:['breakfast','lunch','dinner']}));
+  const result=planMeals(recipes,{days:3,meals:['breakfast','lunch','dinner'],maxMinutes:0,weekendMinutes:15,weekendDays:[2]});
+  assert.equal(new Set(result.days.map(r=>`${r.day}:${r.id}`)).size,result.days.length);
+  assert(result.days.filter(r=>r.day===2).every(r=>r.minutes<=15));
+ });
+});
+
+
+describe('gathering menu choices',()=>{it('keeps breakfast-only dishes out and retains base portions',()=>{const source=kitchen.filter(r=>r.id!=='empty').map((r,index)=>({...r,servings:4,meals:[index===0?'breakfast':'dinner']}));const menu=planOccasion(source,{guests:8});assert(menu.dishes.length);assert(menu.dishes.every(r=>r.recipeServings===4));assert(!menu.dishes.some(r=>r.id===source[0].id));assert.equal(menu.guests,8);});});

@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { emptyLife, Life } from '@/lib/safety';
+import { store, unstore } from '@/lib/sync';
 
 export type PantryLocation = 'fridge' | 'freezer' | 'pantry';
 export type PantryItem = {
@@ -14,12 +15,24 @@ export type PantryItem = {
   lowAt?: string;
   updatedAt?: string;
   uncertain?: boolean;
+  barcode?: string;
+  brand?: string;
+  packageSize?: string;
+  note?: string;
+  allergens?: string[];
+  labelPer100g?: { calories: number | null; protein: number | null; carbs: number | null; fat: number | null } | null;
 };
 export type PantryLog = { id: string; at: string; label: string; before: PantryItem[]; key?: string };
-export type ShopItem = { id: string; name: string; amount: string; done: boolean };
+// source 'plan' rows are kept in step with the meal plan; planned is the amount the plan last wrote,
+// so a row whose amount no longer matches it was edited by hand and is left alone.
+// price is what the person typed for this line, in their chosen currency; nothing is looked up or estimated.
+export type ShopItem = { id: string; name: string; amount: string; done: boolean; source?: 'plan'; ingredientUnit?:string; planned?: string; price?: number };
+// weekendMinutes null means weekends follow the weeknight limit; 0 means no limit.
+export type PlanPrefs = { servings: number; goals: string[]; diets: string[]; allergies: string[]; maxMinutes: number; weekendMinutes: number | null; flexibleDays?: number[]; craving: string; days: number; meals: ('breakfast' | 'lunch' | 'dinner')[]; currency: string; done: boolean };
 
 const PANTRY = 'chefbuddy.pantry';
 const SAVED = 'chefbuddy.saved';
+const SAVED_POSTS = 'chefbuddy.savedPosts';
 const SHOP = 'chefbuddy.shop';
 const NOTES = 'chefbuddy.chefNotes';
 const BLOCKS = 'chefbuddy.blocked';
@@ -32,13 +45,20 @@ const FOLDER_RECIPES = 'chefbuddy.folderRecipes';
 const PLAN = 'chefbuddy.mealPlan';
 const PLAN_HISTORY = 'chefbuddy.mealHistory';
 const LIFE = 'chefbuddy.life';
+const PLAN_PREFS = 'chefbuddy.planPrefs';
 const PREP = 'chefbuddy.prep';
+const TASTES = 'chefbuddy.tastes';
+const SUGGEST = 'chefbuddy.dishSuggestions';
+
+export type Tastes = { cuisines: string[]; opened: Record<string, number> };
+export type DishSuggestion = { id: string; name: string; countryCode: string; countryName: string };
 
 export type CookMemory = { id: string; title: string; recipeId: string; when: string };
-export type CookSession = { recipeId: string; title: string; step: number };
+export type CookSession = { servings?:number; recipeId: string; title: string; step: number; plan?: import('../../shared/cook-flow').CookPlan };
 export type Trust = { adult: boolean; conduct: boolean };
-export type CookbookFolder = { id: string; name: string };
+export type CookbookFolder = { id: string; name: string; ownerId?: string };
 export type FolderRecipe = {
+  source?: string; ownerId?: string; collectionOwnerId?: string;
   id: string;
   folderId: string;
   title: string;
@@ -58,17 +78,27 @@ async function read<T>(key: string, fallback: T): Promise<T> {
   }
 }
 
+async function collectionPerson(){try{return JSON.parse((await AsyncStorage.getItem('chefbuddy.studioYou'))||'null')?.id||'';}catch{return '';}}
 export const kitchen = {
+  saveIngredientSearch: async (inventory:PantryItem[],assumeStaples:boolean) => {
+    const owner=await collectionPerson();const key=`chefbuddy.ingredientSearch.${owner}`;const previous=await read<Record<string,{inventory:PantryItem[];assumeStaples:boolean;at:number}>>(key,{});const id=`${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
+    const retained=Object.fromEntries(Object.entries(previous).filter(([,value])=>Date.now()-value.at<86400000).slice(-9));
+    await store(key,JSON.stringify({...retained,[id]:{inventory,assumeStaples,at:Date.now()}}));return id;
+  },
+  ingredientSearch: async (id:string) => {const owner=await collectionPerson();const saved=await read<Record<string,{inventory:PantryItem[];assumeStaples:boolean;at:number}>>(`chefbuddy.ingredientSearch.${owner}`,{});const entry=saved[id];return entry&&Date.now()-entry.at<86400000?entry:null;},
+
+  discoveryPrefs: () => read<{assumeStaples:boolean}>('chefbuddy.discoveryPrefs',{assumeStaples:false}),
+  saveDiscoveryPrefs: (preferences:{assumeStaples:boolean}) => store('chefbuddy.discoveryPrefs',JSON.stringify(preferences)),
   pantry: async () => (await read<PantryItem[]>(PANTRY, [])).map((item) => ({ ...item, location: item.location || 'pantry', unit: item.unit || '', amount: item.amount || '' })),
-  savePantry: (items: PantryItem[]) => AsyncStorage.setItem(PANTRY, JSON.stringify(items)),
+  savePantry: (items: PantryItem[]) => store(PANTRY, JSON.stringify(items)),
   pantryLog: () => read<PantryLog[]>(PANTRY_LOG, []),
   commitPantry: async (items: PantryItem[], label: string, key?: string) => {
     const before = await read<PantryItem[]>(PANTRY, []);
     const log = await read<PantryLog[]>(PANTRY_LOG, []);
     if (key && log.some((entry) => entry.key === key)) return null;
     const entry = { id: `${Date.now()}`, at: new Date().toISOString(), label, before, key: key || '' };
-    await AsyncStorage.setItem(PANTRY_LOG, JSON.stringify([entry, ...log].slice(0, 20)));
-    await AsyncStorage.setItem(PANTRY, JSON.stringify(items));
+    await store(PANTRY_LOG, JSON.stringify([entry, ...log].slice(0, 20)));
+    await store(PANTRY, JSON.stringify(items));
     return items;
   },
   undoPantry: async () => {
@@ -78,60 +108,83 @@ export const kitchen = {
     if (!latest) return null;
     const current = await read<PantryItem[]>(PANTRY, []);
     const reversal = { id: `undo-${Date.now()}`, at: new Date().toISOString(), label: `Undid: ${latest.label}`, before: current, key: `undo:${latest.id}` };
-    await AsyncStorage.setItem(PANTRY, JSON.stringify(latest.before));
-    await AsyncStorage.setItem(PANTRY_LOG, JSON.stringify([reversal, ...log].slice(0, 20)));
+    await store(PANTRY, JSON.stringify(latest.before));
+    await store(PANTRY_LOG, JSON.stringify([reversal, ...log].slice(0, 20)));
     return latest;
   },
-  saved: () => read<string[]>(SAVED, []),
-  saveSaved: (ids: string[]) => AsyncStorage.setItem(SAVED, JSON.stringify(ids)),
+  saved: async () => [...new Set((await read<string[]>(SAVED, [])).filter(id=>typeof id==='string'&&id))],
+  saveSaved: (ids: string[]) => store(SAVED, JSON.stringify([...new Set(ids)])),
+  savedPosts: () => read<string[]>(SAVED_POSTS, []),
+  saveSavedPosts: (ids: string[]) => store(SAVED_POSTS, JSON.stringify([...new Set(ids)])),
   shop: () => read<ShopItem[]>(SHOP, []),
-  saveShop: (items: ShopItem[]) => AsyncStorage.setItem(SHOP, JSON.stringify(items)),
+  saveShop: (items: ShopItem[]) => store(SHOP, JSON.stringify(items)),
   notes: () => read<string>(NOTES, ''),
-  saveNotes: (text: string) => AsyncStorage.setItem(NOTES, text),
+  saveNotes: (text: string) => store(NOTES, text),
   blocked: () => read<string[]>(BLOCKS, []),
   block: async (name: string) => {
     const list = await read<string[]>(BLOCKS, []);
     const next = list.some((item) => item.toLowerCase() === name.toLowerCase()) ? list : [...list, name];
-    await AsyncStorage.setItem(BLOCKS, JSON.stringify(next));
+    await store(BLOCKS, JSON.stringify(next));
     return next;
   },
   memories: () => read<CookMemory[]>(MEMORY, []),
   remember: async (item: CookMemory) => {
     const list = await read<CookMemory[]>(MEMORY, []);
     const next = [item, ...list.filter((row) => row.id !== item.id)].slice(0, 12);
-    await AsyncStorage.setItem(MEMORY, JSON.stringify(next));
+    await store(MEMORY, JSON.stringify(next));
     return next;
   },
   trust: () => read<Trust>(TRUST, { adult: false, conduct: false }),
-  saveTrust: (trust: Trust) => AsyncStorage.setItem(TRUST, JSON.stringify(trust)),
+  saveTrust: (trust: Trust) => store(TRUST, JSON.stringify(trust)),
   cook: () => read<CookSession | null>(COOK, null),
-  saveCook: (session: CookSession | null) => (session ? AsyncStorage.setItem(COOK, JSON.stringify(session)) : AsyncStorage.removeItem(COOK)),
-  folders: () => read<CookbookFolder[]>(FOLDERS, []),
+  saveCook: (session: CookSession | null) => (session ? store(COOK, JSON.stringify(session)) : unstore(COOK)),
+  folders: async () => {const person=await collectionPerson();return (await read<CookbookFolder[]>(FOLDERS,[])).filter(folder=>!folder.ownerId||folder.ownerId===person);},
   createFolder: async (name: string) => {
     const folders = await read<CookbookFolder[]>(FOLDERS, []);
-    const folder = { id: `${Date.now()}`, name: name.trim() || 'My recipes' };
-    await AsyncStorage.setItem(FOLDERS, JSON.stringify([...folders, folder]));
+    const person=await collectionPerson();const title=name.trim()||'My recipes';if(title.length>80)throw Error('Use a collection name under 80 characters.');
+    const existing=folders.find(folder=>(!folder.ownerId||folder.ownerId===person)&&folder.name.toLowerCase()===title.toLowerCase());if(existing)return existing;
+    const folder = { id: `${Date.now()}-${Math.random().toString(36).slice(2,8)}`, name:title, ownerId:person };
+    await store(FOLDERS, JSON.stringify([...folders, folder]));
     return folder;
   },
-  folderRecipes: async (folderId: string) => (await read<FolderRecipe[]>(FOLDER_RECIPES, [])).filter((recipe) => recipe.folderId === folderId),
+  folderRecipes: async (folderId: string) => {const person=await collectionPerson();if(!(await kitchen.folders()).some(folder=>folder.id===folderId))return [];return (await read<FolderRecipe[]>(FOLDER_RECIPES,[])).filter(recipe=>recipe.folderId===folderId&&(!recipe.collectionOwnerId||recipe.collectionOwnerId===person));},
   saveFolderRecipe: async (folderId: string, recipe: Omit<FolderRecipe, 'id' | 'folderId'> & { id?: string }) => {
     const recipes = await read<FolderRecipe[]>(FOLDER_RECIPES, []);
-    const next = { ...recipe, id: recipe.id || `${Date.now()}`, folderId };
-    await AsyncStorage.setItem(FOLDER_RECIPES, JSON.stringify([...recipes, next]));
+    const person=await collectionPerson();if(!(await kitchen.folders()).some(folder=>folder.id===folderId))throw Error('That collection is not available.');
+    const next = { ...recipe, id: recipe.id || `${Date.now()}`, folderId, collectionOwnerId:person };
+    await store(FOLDER_RECIPES, JSON.stringify([...recipes.filter(item=>item.id!==next.id||item.folderId!==folderId||(item.collectionOwnerId||'')!==person), next]));
     return next;
   },
   updateFolderRecipe: async (id: string, title: string) => {
     const recipes = await read<FolderRecipe[]>(FOLDER_RECIPES, []);
     const next = recipes.map((recipe) => (recipe.id === id ? { ...recipe, title } : recipe));
-    await AsyncStorage.setItem(FOLDER_RECIPES, JSON.stringify(next));
+    await store(FOLDER_RECIPES, JSON.stringify(next));
     return next.find((recipe) => recipe.id === id) || null;
   },
   mealPlan: () => read<unknown>(PLAN, null),
-  saveMealPlan: (plan: unknown) => AsyncStorage.setItem(PLAN, JSON.stringify(plan)),
+  saveMealPlan: (plan: unknown) => store(PLAN, JSON.stringify(plan)),
   planHistory: () => read<{ savedAt?: string }[]>(PLAN_HISTORY, []),
-  savePlanHistory: (plans: { savedAt?: string }[]) => AsyncStorage.setItem(PLAN_HISTORY, JSON.stringify(plans.slice(0, 6))),
+  savePlanHistory: (plans: { savedAt?: string }[]) => store(PLAN_HISTORY, JSON.stringify(plans.slice(0, 6))),
+  planPrefs: async (): Promise<PlanPrefs> => {
+    const saved = await read<Partial<PlanPrefs>>(PLAN_PREFS, {});
+    return { servings: 2, goals: [], diets: [], allergies: [], maxMinutes: 0, weekendMinutes: null, craving: '', days: 7, meals: ['dinner'], currency: 'USD', done: false, ...saved,
+      flexibleDays: saved.flexibleDays ?? (saved.weekendMinutes != null ? [0, 6] : []) };
+  },
+  savePlanPrefs: (prefs: PlanPrefs) => store(PLAN_PREFS, JSON.stringify(prefs)),
   life: async () => ({ ...emptyLife(), ...(await read<Partial<Life>>(LIFE, {})) }),
-  saveLife: (life: Life) => AsyncStorage.setItem(LIFE, JSON.stringify(life)),
+  saveLife: (life: Life) => store(LIFE, JSON.stringify(life)),
   prep: () => read<{ id: string; done: boolean }[]>(PREP, []),
-  savePrep: (tasks: { id: string; done: boolean }[]) => AsyncStorage.setItem(PREP, JSON.stringify(tasks)),
+  savePrep: (tasks: { id: string; done: boolean }[]) => store(PREP, JSON.stringify(tasks)),
+  tastes: async () => ({ cuisines: [], opened: {}, ...(await read<Partial<Tastes>>(TASTES, {})) }),
+  saveTastes: (tastes: Tastes) => store(TASTES, JSON.stringify(tastes)),
+  suggestions: () => read<DishSuggestion[]>(SUGGEST, []),
+  saveSuggestion: async (item: Omit<DishSuggestion, 'id'>) => {
+    const list = await read<DishSuggestion[]>(SUGGEST, []);
+    const name = item.name.trim();
+    const key = `${item.countryCode}|${name.toLowerCase()}`;
+    if (!name || list.some((row) => `${row.countryCode}|${row.name.toLowerCase()}` === key)) return list;
+    const next = [{ ...item, name, id: `${Date.now()}` }, ...list].slice(0, 40);
+    await store(SUGGEST, JSON.stringify(next));
+    return next;
+  },
 };

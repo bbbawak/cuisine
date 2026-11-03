@@ -1,11 +1,15 @@
+import { loadPublishedCatalog } from '@/lib/catalog';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Pressable, Text, TextInput, View } from 'react-native';
-import { Suggestions } from '@/features/menu/complete';
-import { Page, Status, useLoad } from '@/features/menu/ui';
+import { useDiscover } from '@/features/menu/PlaceSearch';
+import { Choice, Page, Status, useLoad } from '@/features/menu/ui';
 import { Button } from '@/kit/Button';
 import { chefApi, Recipe, savedRecipes } from '@/lib/chefApi';
+import { kitchen } from '@/lib/kitchen';
+import { blockedReason, Life } from '@/lib/safety';
 import { useTheme } from '@/theme/ThemeProvider';
+import { cardTime } from '@/lib/time';
 
 const SIZE = 280;
 const MARKS = 12;
@@ -14,18 +18,58 @@ function cuisineOf(recipe: Recipe) {
   return (recipe.cuisine || '').trim() || 'Home cooking';
 }
 
+const STAPLES = new Set(['salt', 'water', 'oil', 'vegetable oil', 'olive oil', 'cooking oil', 'black pepper']);
+
+const SKIP_CUISINE = new Set(['home cooking', 'country a', 'korea', 'west african', 'east african', 'north african', 'african', 'asian', 'european', 'fusion', 'latin american', 'mediterranean', 'middle eastern']);
+
+function namedCuisine(recipe: Recipe) {
+  const name = cuisineOf(recipe).toLowerCase();
+  return name && !SKIP_CUISINE.has(name);
+}
+
+function cookable(recipe: Recipe) {
+  const measured = (recipe.ingredients || []).filter((item) => item?.name?.trim() && String(item.amount || '').trim());
+  const steps = (recipe.steps || []).filter((step) => step.trim().length >= 40);
+  return measured.length >= 2 && steps.length >= 1;
+}
+
+function foodWords(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter((word) => word.length > 2);
+}
+
+function inKitchen(name: string, pantry: string[]) {
+  const wanted = foodWords(name);
+  if (!wanted.length) return false;
+  return pantry.some((food) => {
+    const have = foodWords(food);
+    return wanted.every((word) => have.includes(word)) || have.every((word) => wanted.includes(word));
+  });
+}
+
+function missingOf(recipe: Recipe, pantry: string[]) {
+  return (recipe.ingredients || []).filter((item) => item?.name && !STAPLES.has(item.name.toLowerCase()) && !inKitchen(item.name, pantry)).map((item) => item.name);
+}
+
 export default function SpinScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const spin = useRef(new Animated.Value(0)).current;
   const [query, setQuery] = useState('');
+  const [mode, setMode] = useState<'comfort' | 'different' | 'world'>('world');
+  const [meal, setMeal] = useState<'' | 'breakfast' | 'lunch' | 'dinner'>('');
+  const [tastes, setTastes] = useState<string[]>([]);
+  const [pantry, setPantry] = useState<string[]>([]);
+  const [life, setLife] = useState<Life | null>(null);
+  const [tasteQuery, setTasteQuery] = useState('');
+  const places = useDiscover(query, '');
+  const tastePlaces = useDiscover(tasteQuery, '');
   const [pick, setPick] = useState<Recipe | null>(null);
   const [scopeLine, setScopeLine] = useState('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [reduced, setReduced] = useState(false);
   const load = React.useCallback(async () => {
-    const [catalog, saved] = await Promise.all([chefApi.recipes(), savedRecipes()]);
+    const [catalog, saved] = await Promise.all([loadPublishedCatalog(), savedRecipes()]);
     const byId = new Map<string, Recipe>();
     for (const recipe of [...saved, ...(catalog.recipes || [])]) {
       if (recipe?.id) byId.set(recipe.id, recipe);
@@ -34,6 +78,14 @@ export default function SpinScreen() {
   }, []);
   const { data, error, loading, reload } = useLoad(load);
   const recipes = data?.recipes || [];
+  useEffect(() => {
+    kitchen.tastes().then((stored) => {
+      setTastes(stored.cuisines);
+      if (stored.cuisines.length) setMode('comfort');
+    }).catch(() => undefined);
+    kitchen.pantry().then((items) => setPantry(items.map((item) => item.name))).catch(() => undefined);
+    kitchen.life().then(setLife).catch(() => undefined);
+  }, []);
 
   const countries = useMemo(() => {
     const names = new Set(recipes.map(cuisineOf));
@@ -41,13 +93,26 @@ export default function SpinScreen() {
   }, [recipes]);
 
   const needle = query.trim().toLowerCase();
+  const liked = tastes.map((name) => name.toLowerCase());
+  const ready = useMemo(() => recipes.filter((recipe) => namedCuisine(recipe) && cookable(recipe) && !blockedReason(recipe, life)), [recipes, life]);
   const matchedCountries = needle ? countries.filter((name) => name.toLowerCase().includes(needle)) : countries;
   const pool = useMemo(() => {
     const allowed = new Set(matchedCountries);
-    return recipes
-      .filter((recipe) => allowed.has(cuisineOf(recipe)))
-      .sort((a, b) => a.title.localeCompare(b.title));
-  }, [recipes, matchedCountries]);
+    const scoped = needle ? ready.filter((recipe) => allowed.has(cuisineOf(recipe))) : ready;
+    const likedMatch = (recipe: Recipe) => {
+      const name = cuisineOf(recipe).toLowerCase();
+      return liked.some((taste) => name.includes(taste) || taste.includes(name));
+    };
+    const byMode = mode === 'comfort' && liked.length
+      ? scoped.filter(likedMatch)
+      : mode === 'different' && liked.length
+        ? scoped.filter((recipe) => !likedMatch(recipe))
+        : scoped;
+    const cap = Number(life?.maxMinutes) || 0;
+    const timed = cap ? byMode.filter((recipe) => recipe.minutes && recipe.minutes <= cap) : byMode;
+    const forMeal = meal ? timed.filter((recipe) => (recipe.meals || []).includes(meal)) : timed;
+    return forMeal.sort((a, b) => a.title.localeCompare(b.title));
+  }, [ready, matchedCountries, needle, mode, liked, life?.maxMinutes, meal]);
 
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduced).catch(() => setReduced(false));
@@ -59,25 +124,27 @@ export default function SpinScreen() {
     setNote('');
   }
 
-  function turn() {
+  async function turn() {
+    let spinning = pool;
+    let where = matchedCountries.length === countries.length
+      ? `${pool.length} cookable recipes`
+      : `${pool.length} ${pool.length === 1 ? 'recipe' : 'recipes'} in this country`;
     if (needle && !matchedCountries.length) {
-      clearSpin();
-      setNote(`${query.trim()} is not in the saved kitchen yet. Recipes can open it.`);
+      setPick(null);
+      setScopeLine('');
+      setNote(`No cookable recipe is saved for ${query.trim()}. The wheel does not invent one.`);
       return;
     }
     if (pool.length < 2) {
       const only = pool[0];
       setPick(only || null);
       setScopeLine('');
-      setNote(only ? `${only.title} is the only saved recipe in this search.` : 'The kitchen needs at least two recipes before the wheel can spin.');
+      setNote(only ? `${only.title} is the only cookable recipe in this spin.` : 'This spin needs at least two cookable recipes. A saved allergy or the cuisines you marked can leave a recipe out.');
       return;
     }
-    const winner = Math.floor(Math.random() * pool.length);
+    const winner = Math.floor(Math.random() * spinning.length);
     const turns = 5 + Math.floor(Math.random() * 3);
     const landing = 360 * turns + Math.random() * 360;
-    const where = matchedCountries.length === countries.length
-      ? `${pool.length} saved recipes`
-      : `${pool.length} ${pool.length === 1 ? 'recipe' : 'recipes'} in this country`;
     setPick(null);
     setScopeLine('');
     setNote('');
@@ -89,7 +156,7 @@ export default function SpinScreen() {
       easing: Easing.out(Easing.cubic),
       useNativeDriver: false,
     }).start(() => {
-      setPick(pool[winner]);
+      setPick(spinning[winner]);
       setScopeLine(`Chosen at random from ${where}.`);
       setBusy(false);
     });
@@ -97,26 +164,53 @@ export default function SpinScreen() {
 
   const showNames = pool.length > 0 && pool.length <= 6;
   const radius = SIZE / 2 - 62;
-  const summary = needle && !matchedCountries.length
-    ? ''
-    : matchedCountries.length === countries.length
-      ? `${pool.length} recipes across ${countries.length} countries. The spin uses every one.`
-      : `${pool.length} ${pool.length === 1 ? 'recipe' : 'recipes'} in this search. The spin uses every one.`;
+  async function toggleTaste(name: string) {
+    const next = tastes.some((item) => item.toLowerCase() === name.toLowerCase())
+      ? tastes.filter((item) => item.toLowerCase() !== name.toLowerCase())
+      : [...tastes, name];
+    setTastes(next);
+    const stored = await kitchen.tastes();
+    await kitchen.saveTastes({ ...stored, cuisines: next });
+    clearSpin();
+  }
+
+  function withoutIngredients() {
+    if (!pick) return;
+    const current = missingOf(pick, pantry).length;
+    const better = pool
+      .filter((recipe) => recipe.id !== pick.id)
+      .sort((a, b) => missingOf(a, pantry).length - missingOf(b, pantry).length)[0];
+    if (!better || missingOf(better, pantry).length >= current) {
+      setNote('No other recipe in this spin is closer to My Kitchen.');
+      return;
+    }
+    setPick(better);
+    setScopeLine(`${better.title} is closer to My Kitchen than ${pick.title}.`);
+  }
+
+  async function openPick() {
+    if (!pick) return;
+    const cuisine = cuisineOf(pick);
+    const stored = await kitchen.tastes();
+    const opened = { ...stored.opened, [cuisine]: (stored.opened[cuisine] || 0) + 1 };
+    let cuisines = stored.cuisines;
+    if (opened[cuisine] >= 2 && !cuisines.some((item) => item.toLowerCase() === cuisine.toLowerCase())) {
+      cuisines = [...cuisines, cuisine];
+      setNote(`${cuisine} was added to cuisines you enjoy because you opened it more than once. You can remove it.`);
+    }
+    await kitchen.saveTastes({ cuisines, opened });
+    setTastes(cuisines);
+    router.push(`/home/recipe/${pick.id}`);
+  }
+
+  const slices = [colors.accentFill, colors.accentSoft, colors.orange, colors.surface, colors.accentFill, colors.goldSoft, colors.success, colors.surfaceSoft];
+  const slice = 360 / slices.length;
+  const wheelFace = `conic-gradient(${slices.map((color, index) => `${color} ${index * slice}deg ${(index + 1) * slice}deg`).join(', ')})`;
 
   return (
-    <Page title="Spin to cook" subtitle="Search a country, or leave it open. The wheel picks at random from every recipe in that scope.">
+    <Page title="Spin to cook" subtitle="One spin picks a recipe you can cook.">
       <Status loading={loading} error={error ? "Couldn't load recipes." : ''} onRetry={reload}>
-        <TextInput
-          value={query}
-          onChangeText={(value) => { setQuery(value); clearSpin(); }}
-          placeholder="Any country"
-          placeholderTextColor={colors.textMuted}
-          accessibilityLabel="Any country"
-          style={{ color: colors.text, borderBottomColor: colors.line, borderBottomWidth: 1, fontFamily: 'Figtree_500Medium', fontSize: 18, paddingVertical: 8 }}
-        />
-        <Suggestions value={query} kind="food" options={countries} onPick={(value) => { setQuery(value); clearSpin(); }} />
-        {summary ? <Text style={{ color: colors.textMuted, lineHeight: 20 }}>{summary}</Text> : null}
-        <View style={{ alignItems: 'center', gap: 8, marginTop: 8 }}>
+        <View style={{ alignItems: 'center', gap: 8 }}>
           <View style={{ width: 0, height: 0, borderLeftWidth: 10, borderRightWidth: 10, borderTopWidth: 16, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderTopColor: colors.orange }} />
           <View style={{ width: SIZE, height: SIZE }}>
             <Animated.View
@@ -125,8 +219,10 @@ export default function SpinScreen() {
                 height: SIZE,
                 borderRadius: SIZE / 2,
                 backgroundColor: colors.surface,
+                // @ts-expect-error web-only painted wedges
+                backgroundImage: wheelFace,
                 borderWidth: 8,
-                borderColor: colors.accentFill,
+                borderColor: colors.surface,
                 alignItems: 'center',
                 justifyContent: 'center',
                 transform: [{ rotate: spin.interpolate({ inputRange: [0, 3600], outputRange: ['0deg', '3600deg'] }) }],
@@ -135,22 +231,7 @@ export default function SpinScreen() {
               {(showNames ? pool : Array.from({ length: MARKS }, (_, index) => index)).map((item, index) => {
                 const count = showNames ? pool.length : MARKS;
                 const angle = (index / count) * Math.PI * 2 - Math.PI / 2;
-                if (!showNames) {
-                  return (
-                    <View
-                      key={index}
-                      style={{
-                        position: 'absolute',
-                        width: index === 0 ? 12 : 8,
-                        height: index === 0 ? 12 : 8,
-                        borderRadius: 6,
-                        backgroundColor: index === 0 ? colors.orange : colors.accent,
-                        left: SIZE / 2 + Math.cos(angle) * radius - 4,
-                        top: SIZE / 2 + Math.sin(angle) * radius - 4,
-                      }}
-                    />
-                  );
-                }
+                if (!showNames) return null;
                 const recipe = item as Recipe;
                 const labelWidth = Math.max(56, Math.min(88, 2 * radius * Math.sin(Math.PI / count) - 8));
                 return (
@@ -174,12 +255,52 @@ export default function SpinScreen() {
                 );
               })}
             </Animated.View>
-            <View pointerEvents="none" style={{ position: 'absolute', width: 84, height: 84, borderRadius: 42, backgroundColor: colors.accentFill, alignItems: 'center', justifyContent: 'center', padding: 6, left: SIZE / 2 - 42, top: SIZE / 2 - 42 }}>
-              <Text numberOfLines={2} style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 14, lineHeight: 18, textAlign: 'center' }}>{needle ? query.trim() : 'All'}</Text>
-            </View>
+            <View pointerEvents="none" style={{ position: 'absolute', width: 92, height: 92, borderRadius: 46, backgroundColor: colors.background, borderWidth: 6, borderColor: colors.surface, left: SIZE / 2 - 46, top: SIZE / 2 - 46 }} />
           </View>
         </View>
         <Button label={busy ? 'Spinning' : 'Spin'} loading={busy} accessibilityLabel={busy ? 'Spinning' : 'Spin'} onPress={turn} />
+        <Text style={{ color: colors.textMuted, textAlign: 'center' }}>{pool.length === 1 ? '1 recipe' : `${pool.length} recipes`}</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+          {([['', 'Any'], ['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner']] as const).map(([id, label]) => (
+            <Choice key={label} label={label} selected={meal === id} onPress={() => { setMeal(id); clearSpin(); }} />
+          ))}
+        </View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+          <Choice label="Comfort" selected={mode === 'comfort'} onPress={() => { setMode('comfort'); clearSpin(); }} />
+          <Choice label="Different" selected={mode === 'different'} onPress={() => { setMode('different'); clearSpin(); }} />
+          <Choice label="World" selected={mode === 'world'} onPress={() => { setMode('world'); clearSpin(); }} />
+        </View>
+        <TextInput
+          value={query}
+          onChangeText={(value) => { setQuery(value); clearSpin(); }}
+          placeholder="Any country"
+          placeholderTextColor={colors.textMuted}
+          accessibilityLabel="Country, or leave blank for any country"
+          style={{ color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 14, fontFamily: 'Figtree_500Medium', fontSize: 16, paddingHorizontal: 12, paddingVertical: 12 }}
+        />
+        {query.trim() ? places.countries.slice(0, 6).map((place) => (
+          <Pressable key={place.code} accessibilityRole="button" accessibilityLabel={`${place.name}, country`} onPress={() => { setQuery(place.name); clearSpin(); }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }}>
+            <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 16 }}>{place.name}</Text>
+          </Pressable>
+        )) : null}
+        {tastes.length ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+            {tastes.map((name) => <Choice key={name} label={name} selected onPress={() => toggleTaste(name)} />)}
+          </View>
+        ) : null}
+        <TextInput
+          value={tasteQuery}
+          onChangeText={setTasteQuery}
+          placeholder="Add a cuisine you enjoy"
+          placeholderTextColor={colors.textMuted}
+          accessibilityLabel="Add a cuisine you enjoy"
+          style={{ color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 14, fontFamily: 'Figtree_500Medium', fontSize: 16, paddingHorizontal: 12, paddingVertical: 12 }}
+        />
+        {tasteQuery.trim() ? tastePlaces.countries.slice(0, 6).map((place) => (
+          <Pressable key={place.code} accessibilityRole="button" accessibilityLabel={`Add ${place.name}`} onPress={() => { toggleTaste(place.name); setTasteQuery(''); }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }}>
+            <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 16 }}>{place.name}</Text>
+          </Pressable>
+        )) : null}
         {note ? <Text style={{ color: colors.textMuted, lineHeight: 20 }}>{note}</Text> : null}
         {scopeLine ? <Text style={{ color: colors.textMuted, lineHeight: 20 }}>{scopeLine}</Text> : null}
         {needle && !matchedCountries.length ? (
@@ -189,15 +310,17 @@ export default function SpinScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={pick.title}
-            onPress={() => router.push(`/home/recipe/${pick.id}`)}
+            onPress={openPick}
             style={{ backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 22, padding: 18, gap: 6 }}
           >
             <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold' }}>{cuisineOf(pick)}</Text>
             <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 28, lineHeight: 34 }}>{pick.title}</Text>
-            <Text style={{ color: colors.textMuted }}>{[cuisineOf(pick), pick.minutes ? `${pick.minutes} min` : ''].filter(Boolean).join(' · ')}</Text>
+            <Text style={{ color: colors.textMuted }}>{[cuisineOf(pick), cardTime(pick)].filter(Boolean).join(' · ')}</Text>
+            <Text style={{ color: colors.text, lineHeight: 20 }}>{missingOf(pick, pantry).length ? `Missing from My Kitchen: ${missingOf(pick, pantry).slice(0, 6).join(', ')}.` : 'The listed foods are in My Kitchen. Oil, salt, and water are assumed.'}</Text>
             <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Open recipe</Text>
           </Pressable>
         ) : null}
+        {pick && missingOf(pick, pantry).length ? <Button label="I don't have the ingredients" variant="secondary" onPress={withoutIngredients} /> : null}
       </Status>
     </Page>
   );

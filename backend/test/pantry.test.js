@@ -1,5 +1,5 @@
 import assert from 'assert';
-import { alreadyRecorded, applyStatement, applyStock, cookUsage, deduct, mergeDrafts, parseQuickAdd, parseStatement, quantityGaps, sameFood } from '../../src/lib/pantry.js';
+import { alreadyRecorded, applyStatement, applyStock, cookUsage, deduct, groceryStore, isEdible, mergeDrafts, parseQuickAdd, parseStatement, quantityGaps, sameFood, scanStamp } from '../../src/lib/pantry.js';
 
 describe('quick add', () => {
   it('parses a grocery sentence into names, quantities, and units', () => {
@@ -17,6 +17,40 @@ describe('quick add', () => {
     const spinach = parseQuickAdd('spinach')[0];
     assert.equal(spinach.quantity, '');
     assert.equal(spinach.uncertain, true);
+  });
+});
+
+describe('receipt scan', () => {
+  it('keeps edibles and files them in the pantry or the refrigerator', () => {
+    assert.equal(isEdible('Dish soap'), false);
+    assert.equal(isEdible('Paper towels'), false);
+    assert.equal(isEdible('Tax'), false);
+    assert.equal(isEdible('Dog food'), false);
+    assert.equal(isEdible('Milk'), true);
+    assert.equal(isEdible('Rice'), true);
+    assert.equal(groceryStore('Milk'), 'fridge');
+    assert.equal(groceryStore('Eggs'), 'fridge');
+    assert.equal(groceryStore('Spinach'), 'fridge');
+    assert.equal(groceryStore('Tomatoes'), 'fridge');
+    assert.equal(groceryStore('Rice'), 'pantry');
+    assert.equal(groceryStore('Plantains'), 'pantry');
+    assert.equal(groceryStore('Tomato paste'), 'pantry');
+    assert.equal(groceryStore('Fish sauce'), 'pantry');
+    assert.equal(scanStamp(new Date(2026, 9, 29)), '2026-10-29');
+  });
+
+  it('stores a receipt line with its scan date', () => {
+    const saved = mergeDrafts([], [{
+      name: 'Eggs',
+      quantity: '12',
+      unit: 'piece',
+      location: groceryStore('Eggs'),
+      purchased: '2026-10-29',
+      source: 'receipt',
+    }]);
+    assert.equal(saved.items[0].location, 'fridge');
+    assert.equal(saved.items[0].purchased, '2026-10-29');
+    assert.equal(saved.items[0].amount, '12');
   });
 });
 

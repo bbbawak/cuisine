@@ -15,3 +15,5 @@ backend/creator-library.json
 backend/accounts.json
 backend/feed.json
 backend/groups.json
+backend/.runtime
+backend/.backups

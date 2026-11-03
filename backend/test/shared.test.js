@@ -12,6 +12,12 @@ describe('shared foods', () => {
     assert.equal(countryOf('Nigerian'), 'Nigeria');
     assert.equal(countryOf('Ghana'), 'Ghana');
     assert.equal(countryOf('Japanese'), 'Japan');
+    assert.equal(countryOf('Italian'), 'Italy');
+    assert.equal(countryOf('Greek'), 'Greece');
+    assert.equal(countryOf('Mexican'), 'Mexico');
+    assert.equal(countryOf("Côte d’Ivoire"), "Côte d'Ivoire");
+    assert.equal(countryOf(null), '');
+    assert.equal(countryOf('Unlisted kitchen'), 'Unlisted kitchen');
   });
 
   it('shows one recipe from each country before a second recipe from the same country', () => {

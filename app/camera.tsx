@@ -30,7 +30,7 @@ export default function CameraScreen() {
   }
 
   return (
-    <Page title="Show your meal" subtitle="Describe what is in the pan. The camera itself is not available yet.">
+    <Page title="Show your meal" subtitle="Describe what is in the pan and ChefBuddy will help you read it.">
       <Field label="What do you see?" value={seen} onChangeText={setSeen} placeholder="Browned onions and a red sauce" />
       <Button label="Ask Chef Nala" loading={busy} onPress={ask} />
       {error ? <Text style={{ color: colors.error }}>{error}</Text> : null}

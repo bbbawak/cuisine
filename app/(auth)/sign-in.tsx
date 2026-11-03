@@ -1,6 +1,7 @@
-import { Ionicons } from '@expo/vector-icons';
+import {recipeReturn} from '../../shared/recipe-return';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Linking from 'expo-linking';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/kit/Button';
@@ -16,6 +17,8 @@ export default function SignInScreen() {
   const { colors } = useTheme();
   const toast = useToast();
   const router = useRouter();
+  const {returnTo}=useLocalSearchParams<{returnTo?:string}>();
+  const destination=recipeReturn(returnTo);
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
@@ -55,7 +58,7 @@ export default function SignInScreen() {
       if (mode === 'up') await registerAccount({ name: name.trim(), username: username.trim(), password });
       else await loginAccount({ username: username.trim(), password });
       toast.success(mode === 'up' ? 'Account created. People can find this username.' : 'Signed in.');
-      router.replace('/home');
+      router.replace(destination);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Could not update the account.');
     } finally {
@@ -74,11 +77,11 @@ export default function SignInScreen() {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <Text style={[type.display, { color: colors.text }]}>ChefBuddy</Text>
+      <Text style={[type.display, { color: colors.text }]}>Cuisine</Text>
       <Text style={[type.body, { color: colors.textMuted }]}>
         {supabaseConfigured
           ? 'Sign in with email, Apple, or Google.'
-          : 'Create an account with a display name and username. People can find it, send a follow, and invite you to cook on camera. Email confirmation is not available.'}
+          : 'Your recipes, your people, your kitchen. Share what you cook and connect with cooks everywhere.'}
       </Text>
       {supabase ? <TextField label="Email" value={email} onChangeText={setEmail} placeholder="you@example.com" /> : null}
       {!supabase && mode === 'up' ? <TextField label="Display name" value={name} onChangeText={setName} placeholder="Not your legal name" /> : null}
@@ -94,13 +97,13 @@ export default function SignInScreen() {
         variant="secondary"
         onPress={() => setMode(mode === 'in' ? 'up' : 'in')}
       />
-      <Button label={supabaseConfigured ? 'Continue with Apple' : 'Not available yet'} disabled={!supabaseConfigured} onPress={() => oauth('apple')} />
-      <Button label={supabaseConfigured ? 'Continue with Google' : 'Not available yet'} disabled={!supabaseConfigured} onPress={() => oauth('google')} />
+      {supabaseConfigured ? <Button label="Continue with Apple" variant="secondary" onPress={() => oauth('apple')} /> : null}
+      {supabaseConfigured ? <Button label="Continue with Google" variant="secondary" onPress={() => oauth('google')} /> : null}
       <Button label="Continue without an account" variant="secondary" onPress={() => router.replace('/home')} />
-      <Pressable accessibilityRole="button" onPress={() => router.push('/dev/components')} style={styles.gallery}>
+      {__DEV__ ? <Pressable accessibilityRole="button" onPress={() => router.push('/dev/components')} style={styles.gallery}>
         <Ionicons name="color-palette-outline" size={18} color={colors.accent} />
         <Text style={[type.meta, { color: colors.accent }]}>Component gallery</Text>
-      </Pressable>
+      </Pressable> : null}
     </ScrollView>
   );
 }

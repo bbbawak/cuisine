@@ -1,3 +1,5 @@
+import { countryOf } from '../shared/cuisine.js';
+export { countryOf, spreadCuisines } from '../shared/cuisine.js';
 const FOODS = [
   {
     name: 'Egusi',
@@ -43,36 +45,6 @@ const FOODS = [
   },
 ];
 
-const COUNTRIES = [
-  ['nigeria', 'Nigeria'],
-  ['cameroon', 'Cameroon'],
-  ['ghana', 'Ghana'],
-  ['benin', 'Benin'],
-  ['togo', 'Togo'],
-  ['senegal', 'Senegal'],
-  ['gambia', 'Gambia'],
-  ['mali', 'Mali'],
-  ['ivoire', 'Côte d\'Ivoire'],
-  ['ivory', 'Côte d\'Ivoire'],
-  ['congo', 'Congo'],
-  ['kenya', 'Kenya'],
-  ['ethiopia', 'Ethiopia'],
-  ['haiti', 'Haiti'],
-  ['morocco', 'Morocco'],
-  ['thailand', 'Thailand'],
-  ['thai', 'Thailand'],
-  ['india', 'India'],
-  ['mexico', 'Mexico'],
-  ['italy', 'Italy'],
-  ['greece', 'Greece'],
-  ['japan', 'Japan'],
-];
-
-export function countryOf(cuisine) {
-  const value = String(cuisine || '').toLowerCase();
-  const hit = COUNTRIES.find(([stem]) => value.includes(stem));
-  return hit ? hit[1] : String(cuisine || '').trim();
-}
 
 function namePattern(name) {
   return new RegExp(`(^|[^a-z0-9])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`, 'i');
@@ -96,31 +68,4 @@ export function hasSharedIngredient(recipe, food) {
 
 export function countryCount(recipes) {
   return new Set(recipes.map((recipe) => countryOf(recipe.cuisine)).filter(Boolean)).size;
-}
-
-export function spreadCuisines(recipes) {
-  const groups = [];
-  const index = new Map();
-  recipes.forEach((recipe) => {
-    const key = countryOf(recipe.cuisine) || 'Kitchen';
-    if (!index.has(key)) {
-      index.set(key, groups.length);
-      groups.push([]);
-    }
-    groups[index.get(key)].push(recipe);
-  });
-  const out = [];
-  let row = 0;
-  while (out.length < recipes.length) {
-    let added = false;
-    groups.forEach((group) => {
-      if (group[row]) {
-        out.push(group[row]);
-        added = true;
-      }
-    });
-    if (!added) break;
-    row += 1;
-  }
-  return out;
 }

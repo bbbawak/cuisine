@@ -1,0 +1,54 @@
+port: 7880
+bind_addresses:
+  - 0.0.0.0 # Listen on all available network interfaces
+
+rtc:
+  udp_port: 7882
+  # Ensure this range is open in your firewall (UDP)
+  port_range_start: 50000
+  port_range_end: 60000
+  # tcp_port: 7881 # If you want to enable TCP ICE candidates (usually not needed if UDP is reliable)
+  use_external_ip: false # Set to true if your server is behind a NAT and doesn't know its external IP
+
+# Disable TURN for local development - can be enabled later with proper TURN server
+turn:
+  enabled: false
+
+# Use in-memory storage for development (Redis not required for basic functionality)
+# redis:
+#   address: localhost:6379
+
+keys:
+  # Using the same key ID but with a proper 32-character secret for development
+  APIMMjum4V89st: devSecretKey123456789012345678901
+
+logging:
+  level: debug
+  json: false
+  # pioneer_level: info
+  # pprof_port: 7883 # For debugging performance issues
+
+# Room configuration is important for managing sessions
+room:
+  enabled: true
+  # Default values for rooms created via API (can be overridden)
+  max_participants: 50
+  empty_timeout: 300 # 5 minutes in seconds
+  enable_remote_unpublish: true # Allows moderators to unpublish tracks
+  # enable_permission_checks: true # Enforces permissions for publishing/subscribing
+
+# Webhook configuration (optional, but useful for server-side logic)
+# webhook:
+#   url: http://your-app-server.com/livekit-webhook
+#   api_key: your_webhook_secret_key # To secure your webhook endpoint
+
+# Limit configuration (optional, to prevent abuse)
+# limit:
+#   num_tracks: 20
+#   bytes_per_second: 10485760 # 10MBps
+#   subs_per_second: 20
+#   pubs_per_second: 10
+
+# Development settings
+development:
+  disable_strict_transport: true 

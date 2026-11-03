@@ -1,0 +1,153 @@
+import { useFocusEffect } from '@react-navigation/native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useCallback, useState } from 'react';
+import { Animated, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Button } from '@/kit/Button';
+import { Icon, IconName } from '@/kit/Icon';
+import { Rise, usePress } from '@/kit/Motion';
+import { Sheet } from '@/kit/Sheet';
+import { GroupRow, MenuGroup, Status, useLoad } from '@/features/menu/ui';
+import { kitchen } from '@/lib/kitchen';
+import { addDays, isoDay, mealOf, startOf, Week } from '@/lib/plan';
+import { cardTime } from '@/lib/time';
+import { cookHref, parseCookPlan, pendingPlanMeals } from '../../../shared/cook-flow';
+import { useTheme } from '@/theme/ThemeProvider';
+
+const mealName = (meal: string) => meal.replace(/^./, (value) => value.toUpperCase());
+
+// Cook owns execution. Scheduling, shopping and preparing ahead stay in Plan.
+export function CookingBoard() {
+  const router = useRouter();
+  const { colors } = useTheme();
+  const { width } = useWindowDimensions();
+  const params = useLocalSearchParams<{ recipe?: string; planStart?: string; planDay?: string; planMeal?: string }>();
+  const selection = parseCookPlan(params);
+  const load = useCallback(async () => {
+    const [session, stored, pantry] = await Promise.all([kitchen.cook(), kitchen.mealPlan(), kitchen.pantry()]);
+    const week = (stored as Week) || {};
+    return { session, week: { ...week, start: week.start || isoDay(startOf(week)) }, pantry };
+  }, []);
+  const { data, error, loading, reload } = useLoad(load);
+  const visited = React.useRef(false);
+  useFocusEffect(useCallback(() => { if (visited.current) reload(); else visited.current = true; }, [reload]));
+  const [stopping, setStopping] = useState(false);
+  const [stopError, setStopError] = useState('');
+  const session = data?.session;
+  const requested = data && selection && selection.start === data.week.start ? data.week.days?.find((entry) => entry.id === params.recipe && entry.day === selection.day && mealOf(entry) === selection.meal && !(data.week.cooked || []).some((mark) => mark === `${entry.day}:${mealOf(entry)}` || (typeof mark === 'number' && mark === entry.day && mealOf(entry) === 'dinner'))) : null;
+  const now = new Date();
+  const today = data ? pendingPlanMeals(data.week, isoDay(now)) : [];
+  const meals = (requested ? [requested] : today).filter((entry) => entry.id !== session?.recipeId).slice(0, 3);
+  const [next, ...later] = session ? [null, ...meals] : meals;
+  const allCooked = data && !today.length && pendingPlanMeals({ ...data.week, cooked: [] }, isoDay(now)).length > 0;
+  const upcoming = data ? [1, 2, 3, 4, 5, 6].map((count) => ({ count, entry: pendingPlanMeals(data.week, isoDay(addDays(now, count)))[0] })).find((item) => item.entry) : undefined;
+  const upcomingDay = upcoming ? (upcoming.count === 1 ? 'tomorrow' : addDays(now, upcoming.count).toLocaleDateString(undefined, { weekday: 'long' })) : '';
+  const stored = data?.pantry.length || 0;
+
+  const stopCooking = async () => {
+    setStopError('');
+    try {
+      await kitchen.saveCook(null);
+      setStopping(false);
+      reload();
+    } catch {
+      setStopError("Couldn't stop this recipe. Please try again.");
+    }
+  };
+
+  return (
+    <View style={{ gap: 22 }}>
+      {!data && loading ? <View style={[styles.hero, { minHeight: 188, backgroundColor: colors.skeleton }]} /> : null}
+      <Status loading={false} error={!data && error ? "Couldn't load today's meals. You can still choose a recipe below." : ''} onRetry={reload}>
+        {session ? <Rise><View style={[styles.hero, { backgroundColor: colors.wash }]}>
+          <Text style={[styles.eyebrow, { color: colors.washMuted }]}>In progress · Step {session.step + 1}</Text>
+          <Text numberOfLines={3} style={[styles.heroTitle, { color: colors.washInk }]}>{session.title}</Text>
+          <View style={styles.heroActions}>
+            <HeroButton label="Continue" name={`Continue ${session.title}`} icon="play" onPress={() => router.push(cookHref(session.recipeId, session.plan, session.servings))} />
+            <Pressable accessibilityRole="button" accessibilityLabel={`Stop cooking ${session.title}`} onPress={() => setStopping(true)} style={styles.heroQuiet}><Text style={[styles.quietLabel, { color: colors.washInk }]}>Stop cooking</Text></Pressable>
+          </View>
+        </View></Rise> : next ? <Rise><View style={[styles.hero, { backgroundColor: colors.wash }]}>
+          <Text style={[styles.eyebrow, { color: colors.washMuted }]}>{requested ? 'From your plan' : 'Up next'} · {mealName(mealOf(next))}</Text>
+          <Text numberOfLines={3} style={[styles.heroTitle, { color: colors.washInk }]}>{next.title}</Text>
+          {cardTime(next) ? <Text style={[styles.heroMeta, { color: colors.washMuted }]}>{cardTime(next)}</Text> : null}
+          {next.waitNote ? <View style={styles.wait}><Icon name="clock" size={16} color={colors.washInk} /><Text style={[styles.waitNote, { color: colors.washInk }]}>{next.waitNote}</Text></View> : null}
+          <View style={styles.heroActions}><HeroButton label="Cook" name={`Cook ${next.title}`} icon="play" onPress={() => router.push(cookHref(next.id, { start: data!.week.start, day: next.day, meal: mealOf(next) }))} /></View>
+        </View></Rise> : data ? <Rise><View style={[styles.hero, { backgroundColor: colors.wash }]}>
+          <Text style={[styles.heroTitle, { color: colors.washInk }]}>{allCooked ? "Today's meals are done" : 'Nothing planned for today'}</Text>
+          <Text style={[styles.heroBody, { color: colors.washMuted }]}>{upcoming ? `Next in your plan: ${upcoming.entry.title}, ${upcomingDay}.` : allCooked ? 'Everything planned for today is cooked.' : 'Plan your week and each meal will be waiting here on the day.'}</Text>
+          <View style={styles.heroActions}><HeroButton label={upcoming || allCooked ? 'Open your plan' : 'Plan your week'} icon="cal" onPress={() => router.push('/home/meal-plan')} /></View>
+        </View></Rise> : null}
+        {later.length ? <View style={{ gap: 10 }}>
+          <Text style={[styles.heading, { color: colors.text }]}>{session ? 'Also today' : 'Later today'}</Text>
+          {later.map((entry) => entry && <View key={`${entry.day}:${mealOf(entry)}`} style={[styles.meal, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+            <View style={{ flex: 1, gap: 3 }}>
+              <Text style={[styles.mealTag, { color: colors.textMuted }]}>{[mealName(mealOf(entry)), cardTime(entry)].filter(Boolean).join(' · ')}</Text>
+              <Text style={[styles.mealTitle, { color: colors.text }]}>{entry.title}</Text>
+              {entry.waitNote ? <Text style={[styles.mealNote, { color: colors.warning }]}>{entry.waitNote}</Text> : null}
+            </View>
+            <Pressable accessibilityRole="button" accessibilityLabel={`Cook ${entry.title}`} onPress={() => router.push(cookHref(entry.id, { start: data!.week.start, day: entry.day, meal: mealOf(entry) }))} style={({ pressed }) => [styles.mealCook, { backgroundColor: pressed ? colors.surfaceSoft : colors.accentSoft }]}><Text style={[styles.mealCookLabel, { color: colors.accent }]}>Cook</Text></Pressable>
+          </View>)}
+        </View> : null}
+      </Status>
+      {/* Finding a recipe, cooking from the pantry and recording a video sit with the search below, so they are not repeated here. */}
+      <MenuGroup>
+        <GroupRow icon="basket" title="Manage My Kitchen" body={stored ? `${stored} ${stored === 1 ? 'ingredient' : 'ingredients'} saved` : 'Add what you already have'} onPress={() => router.push('/profile/pantry')} />
+      </MenuGroup>
+      <View style={[styles.groups, width >= 720 ? styles.groupsWide : null]}>
+        <View style={{ flex: width >= 720 ? 1 : undefined }}><MenuGroup title="At the stove">
+          <GroupRow icon="hat" title="Ask Chef Nala" body="Technique, timing, or swaps" onPress={() => router.push('/home/assistant')} />
+          <GroupRow icon="bulb" title="Cooking tips" body="Simple habits for better food" onPress={() => router.push('/home/tips')} />
+        </MenuGroup></View>
+        <View style={{ flex: width >= 720 ? 1 : undefined }}><MenuGroup title="More inspiration">
+          <GroupRow icon="wheel" title="Surprise me" body="Spin for a random meal idea" onPress={() => router.push('/home/spin')} />
+          <GroupRow icon="cup" title="Make a smoothie" body="Build a blend from what you have" onPress={() => router.push('/home/smoothie')} />
+        </MenuGroup></View>
+      </View>
+      <Sheet visible={stopping} onClose={() => setStopping(false)} title="Stop cooking?">
+        <View style={{ gap: 12 }}>
+          <Text style={[styles.sheetBody, { color: colors.textMuted }]}>This clears your place in {session?.title}. Your recipe and meal plan stay as they are.</Text>
+          {stopError ? <Text style={[styles.sheetBody, { color: colors.error }]}>{stopError}</Text> : null}
+          <Button label="Stop cooking" variant="destructive" onPress={stopCooking} />
+          <Button label="Keep cooking" variant="secondary" onPress={() => setStopping(false)} />
+        </View>
+      </Sheet>
+    </View>
+  );
+}
+
+function HeroButton({ label, name, icon, onPress }: { label: string; name?: string; icon: IconName; onPress: () => void }) {
+  const { colors } = useTheme();
+  const press = usePress();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={name || label} onPress={(event) => press.onPress(event, onPress)} onPressIn={press.onPressIn} onPressOut={press.onPressOut}>
+      <Animated.View style={[styles.heroButton, press.style, { backgroundColor: colors.washInk }]}>
+        <Icon name={icon} size={18} color={colors.wash} />
+        <Text style={[styles.heroButtonLabel, { color: colors.wash }]}>{label}</Text>
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  hero: { borderRadius: 24, padding: 22, gap: 8 },
+  eyebrow: { fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 0.2 },
+  heroTitle: { fontFamily: 'Fraunces_600SemiBold', fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
+  heroBody: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 },
+  heroMeta: { fontFamily: 'Figtree_500Medium', fontSize: 14 },
+  wait: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  waitNote: { flex: 1, fontFamily: 'Figtree_500Medium', fontSize: 14, lineHeight: 20 },
+  heroActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 10 },
+  heroButton: { minHeight: 48, borderRadius: 24, paddingHorizontal: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  heroButtonLabel: { fontFamily: 'Figtree_700Bold', fontSize: 15 },
+  heroQuiet: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 12 },
+  quietLabel: { fontFamily: 'Figtree_600SemiBold', fontSize: 14 },
+  heading: { fontFamily: 'Fraunces_600SemiBold', fontSize: 21, lineHeight: 26, letterSpacing: -0.3 },
+  meal: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, borderWidth: 1 },
+  mealTag: { fontFamily: 'Figtree_500Medium', fontSize: 13 },
+  mealTitle: { fontFamily: 'Figtree_700Bold', fontSize: 16, lineHeight: 21 },
+  mealNote: { fontFamily: 'Figtree_500Medium', fontSize: 13, lineHeight: 18 },
+  mealCook: { minHeight: 44, minWidth: 68, borderRadius: 22, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
+  mealCookLabel: { fontFamily: 'Figtree_700Bold', fontSize: 14 },
+  groups: { gap: 22 },
+  groupsWide: { flexDirection: 'row', gap: 16 },
+  sheetBody: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 },
+});

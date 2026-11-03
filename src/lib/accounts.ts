@@ -1,16 +1,14 @@
+import { saveSessionToken } from '@/lib/session';
+import { requestJson } from '@/lib/http';
 import { getApiUrl } from '@/utils/api';
 import { saveStudioAccount, StudioYou } from '@/lib/studio';
 
 export type Account = { id: string; name: string; username: string };
 
 async function call(path: string, body: Record<string, string>): Promise<Account> {
-  const response = await fetch(`${getApiUrl()}/api${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(payload.error || 'Could not update the account.');
+  const url = `${getApiUrl()}/api${path}`;
+  const payload = await requestJson<{account: Account; sessionToken?: string}>(url, { method: 'POST', body: JSON.stringify(body) });
+  await saveSessionToken(payload.sessionToken, url);
   return payload.account as Account;
 }
 

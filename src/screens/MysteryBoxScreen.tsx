@@ -11,7 +11,7 @@ import {
   Platform,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { COLORS, SPACING, SIZES } from '../utils/theme';
 import MysteryBox from '../components/Features/MysteryBox';
 import { Recipe } from '../types';

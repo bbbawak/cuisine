@@ -1,29 +1,9 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 import { Button } from '@/kit/Button';
+import { ResultPager, useResultPage } from '@/kit/ResultPager';
 import { chefApi } from '@/lib/chefApi';
 import { MenuRow, Page, Status, useLoad } from '@/features/menu/ui';
 import { useTheme } from '@/theme/ThemeProvider';
-
-export default function FolderScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const { colors } = useTheme();
-  const router = useRouter();
-  const load = React.useCallback(() => chefApi.folderRecipes(String(id)), [id]);
-  const { data, error, loading, reload } = useLoad(load);
-  const recipes = data?.recipes || [];
-  return (
-    <Page title="Folder">
-      <Status loading={loading} error={error ? "Couldn't load recipes." : ''} empty={!loading && !error && recipes.length === 0 ? 'This folder is empty.' : ''} onRetry={reload}>
-        <View style={{ gap: 10 }}>
-          {recipes.map((recipe) => (
-            <MenuRow key={recipe.id} title={recipe.title} body={recipe.description} onPress={() => router.push(`/cookbook/edit/${recipe.id}`)} />
-          ))}
-        </View>
-      </Status>
-      <Button label="Add a recipe" onPress={() => router.push({ pathname: '/cookbook/add-recipe', params: { folder: id } })} />
-      <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13 }}>Recipes in this folder stay on this device.</Text>
-    </Page>
-  );
-}
+export default function CollectionScreen(){const {id}=useLocalSearchParams<{id:string}>();const router=useRouter();const {colors}=useTheme();const load=React.useCallback(async()=>{const [folder,folders]=await Promise.all([chefApi.folderRecipes(String(id)),chefApi.folders()]);const resolved=await Promise.all(folder.recipes.map(recipe=>recipe.source==='community'||recipe.ownerId?chefApi.recipe(recipe.id).then(body=>body.recipe).catch(()=>null):Promise.resolve(recipe)));return {...folder,recipes:resolved.filter((recipe):recipe is NonNullable<typeof recipe>=>Boolean(recipe)),name:folders.folders.find(item=>item.id===id)?.name||'Collection'};},[id]);const {data,loading,error,reload}=useLoad(load);useFocusEffect(React.useCallback(()=>{reload();},[reload]));const records=[...new Map((data?.recipes||[]).map(recipe=>[recipe.id,recipe])).values()];const page=useResultPage(records,12,id);return <Page title={data?.name||'Collection'} subtitle="A little collection for your kitchen."><Status loading={loading} error={error?'This collection could not load.':''} empty={!loading&&!error&&!records.length?'Open a recipe and choose Add to collection to keep it here.':''} onRetry={reload}>{page.items.map(recipe=><MenuRow key={recipe.id} title={recipe.title} body={recipe.description} onPress={()=>router.push(`/home/recipe/${recipe.id}`)}/>)}<ResultPager page={page} label="recipes"/></Status><Button label="Find a recipe to add" variant="secondary" onPress={()=>router.push('/explore?mode=all')}/><Text style={{color:colors.textMuted,fontSize:12,lineHeight:20}}>This collection stays on this device. Editing a recipe creates or updates your own recipe; it never changes another cook’s original.</Text></Page>;}

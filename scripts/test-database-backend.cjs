@@ -1,0 +1,72 @@
+const assert=require('node:assert/strict');const fs=require('node:fs');const os=require('node:os');const path=require('node:path');const{spawn,execFileSync}=require('node:child_process');
+const {io}=require('socket.io-client');
+const event=(socket,name)=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Socket event timed out: '+name)),3000);socket.once(name,(value)=>{clearTimeout(timer);resolve(value);});});
+const root=path.resolve(__dirname,'..');const dir=fs.mkdtempSync(path.join(os.tmpdir(),'cuisine-secure-api-'));const port=5583;const api=`http://127.0.0.1:${port}/api`;let child;let log='';
+async function start(){child=spawn(process.execPath,[path.join(root,'backend/index.js')],{cwd:path.join(root,'backend'),env:{...process.env,NODE_ENV:'e2e',CUISINE_DATABASE:'1',CUISINE_DB_DIR:path.join(dir,'db'),CUISINE_IMPORT_DIR:dir,DATA_DIR:dir,VIDEO_DIR:path.join(dir,'videos'),PORT:String(port),OPENAI_API_KEY:'test-key',VERCEL:''},stdio:['ignore','pipe','pipe']});child.stdout.on('data',x=>{log=(log+x).slice(-3000)});child.stderr.on('data',x=>{log=(log+x).slice(-3000)});for(let i=0;i<150;i++){if(child.exitCode!==null)throw new Error('Test API exited: '+log);try{const r=await fetch(api+'/system/health');if(r.ok)return;}catch{}await new Promise(r=>setTimeout(r,100));}throw new Error('API did not start: '+log);}
+async function stop(){if(child&&child.exitCode===null){const exit=new Promise(r=>child.once('exit',r));child.kill('SIGTERM');await exit;}}
+async function call(route,{token,body,method,expected=200}={}){const response=await fetch(api+route,{method:method||(body?'POST':'GET'),headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},...(body?{body:JSON.stringify(body)}:{})});const result=await response.json();assert.equal(response.status,expected,`${route}: ${result.error||response.status}`);return result;}
+(async()=>{try{
+await start();const suggest=await call('/catalog/suggest?q=butternut%20squ');assert(suggest.suggestions.some(item=>item.label==='Butternut squash soup'&&!item.available));await call('/recipes/private-draft',{body:{q:'Butternut squash soup'},expected:401});assert.equal((await call('/system/health')).storage,'postgresql-local');
+const owner=await call('/accounts/register',{body:{name:'Database Owner',username:'dbowner',password:'local-db-test-123'}});const other=await call('/accounts/register',{body:{name:'Database Other',username:'dbother',password:'local-db-test-123'}});
+assert.ok(owner.sessionToken);const token=owner.sessionToken;
+await call('/images/any-photo',{token,body:{action:'approve'},expected:403});await call('/recipes/private-draft',{token,body:{q:'x'},expected:400});
+await call('/livekit/token',{token,body:{userId:other.account.id,roomName:'studio-arbitrary'},expected:410});
+const base={personId:owner.account.id,name:owner.account.name,title:'Carrot kitchen broth',cuisine:'New household tradition',cuisines:['Hokkien','Japanese'],countries:['Japan'],regions:['Asia'],aliases:['家庭のスープ'],diet:['vegan'],meals:['dinner'],difficulty:'Easy',prepMinutes:5,cookMinutes:10,servings:2,ingredients:[{name:'Carrots',amount:'1',unit:''}],steps:['Simmer the sliced carrot in water until tender, about ten minutes.'],privacy:'public'};
+await call('/library/recipes',{body:base,expected:401});await call('/library/recipes',{token:other.sessionToken,body:base,expected:403});
+const pub=(await call('/library/recipes',{token,body:base})).recipe;const ai=(await call('/library/recipes',{token,body:{...base,title:'AI private draft',privacy:'private',aiAssisted:true}})).recipe;await call('/library/recipes',{token:other.sessionToken,body:{...base,personId:other.account.id,aiAssisted:false,sourceRecipeId:ai.id},expected:404});await call('/library/recipes',{token,body:{...base,aiAssisted:false,sourceRecipeId:ai.id,privacy:'public'},expected:403});const secret=(await call('/library/recipes',{token,body:{...base,title:'Private dish',privacy:'private'}})).recipe;
+await call(`/library/recipes/${secret.id}?personId=${owner.account.id}`,{expected:404});await call(`/library/recipes/${secret.id}?personId=${owner.account.id}`,{token:other.sessionToken,expected:404});assert.equal((await call(`/library/recipes/${secret.id}`,{token})).recipe.id,secret.id);
+await call('/library/recipes/'+pub.id+'/like',{token:other.sessionToken,body:{personId:other.account.id}});
+await call('/library/recipes/'+secret.id+'/like',{token:other.sessionToken,body:{personId:other.account.id},expected:404});
+assert.equal((await call('/feed',{token,body:{personId:owner.account.id,text:'Carrot broth',recipeId:pub.id}})).post.recipeId,pub.id);
+await call('/voice/realtime',{body:{recipeId:pub.id},expected:401});await call('/voice/realtime',{token:other.sessionToken,body:{recipeId:secret.id},expected:404});
+const variation=(await call('/library/recipes',{token:other.sessionToken,body:{...base,personId:other.account.id,name:other.account.name,title:'My carrot variation',privacy:'private',sourceRecipeId:pub.id,sourceRecipeTitle:'Forged title',sourceRecipeAuthor:'Forged author'}})).recipe;
+assert.notEqual(variation.id,pub.id);assert.equal(variation.ownerId,other.account.id);assert.equal(variation.sourceRecipeTitle,pub.title);assert.equal(variation.sourceRecipeAuthor,owner.account.name);assert.equal((await call('/library/recipes/'+pub.id)).recipe.title,pub.title);
+await call('/library/recipes',{token:other.sessionToken,body:{...base,personId:other.account.id,name:other.account.name,title:'Forbidden private source',privacy:'private',sourceRecipeId:secret.id},expected:404});
+await call('/library/recipes',{token,body:{...base,id:pub.id,expectedUpdatedAt:'stale',title:'Should not replace'},expected:409});
+const resolved=await call('/catalog/resolve?ids='+encodeURIComponent(JSON.stringify([pub.id,secret.id])));assert.deepEqual(resolved.recipes.map(recipe=>recipe.id),[pub.id]);assert.ok(resolved.unavailable.includes(secret.id));
+const resolvedOwn=await call('/catalog/resolve?ids='+encodeURIComponent(JSON.stringify([secret.id])),{token});assert.equal(resolvedOwn.recipes[0].id,secret.id);
+await call('/catalog/resolve?ids='+encodeURIComponent(JSON.stringify(Array(51).fill(pub.id))),{expected:400});
+const found=await call('/catalog/search?q='+encodeURIComponent('家庭のスープ'));assert.deepEqual(found.recipes.map(r=>r.id),[pub.id]);
+assert.deepEqual((await call('/catalog/search?source=community&ingredients=carrots&diet=vegetarian&time=30&difficulty=Easy&meal=dinner')).recipes.map(r=>r.id),[pub.id]);
+const quantityRecipe=(await call('/library/recipes',{token,body:{...base,title:'Quantity-check eggs',diet:[],ingredients:[{name:'Eggs',amount:'4',unit:'pcs'}]}})).recipe;
+const pantryMatches=await call('/catalog/pantry',{body:{inventory:[{name:'Eggs',amount:'1',unit:'piece'},{name:'Carrots',amount:'1',unit:'piece'}]}});
+const quantityMatch=pantryMatches.matches.find(item=>item.recipe.id===quantityRecipe.id);assert.ok(quantityMatch);assert.equal(quantityMatch.readiness.ready,false);assert.equal(quantityMatch.readiness.missing[0].amount,3);assert.ok(pantryMatches.matches.every(item=>item.recipe.id!==secret.id));
+await call('/catalog/pantry',{body:{inventory:'invalid'},expected:400});
+const restrictedPantry=await call('/catalog/pantry',{body:{inventory:[{name:'Eggs',amount:'4',unit:'piece'}],life:{diets:['vegan']}}});assert.ok(!restrictedPantry.matches.some(item=>item.recipe.id===quantityRecipe.id));assert.ok(restrictedPantry.excluded>0);
+
+await call('/library/recipes/'+quantityRecipe.id+'/remove',{token,body:{}});
+const natural=await call('/catalog/search?q='+encodeURIComponent('What can I make with carrot under 30 minutes'));assert.ok(natural.recipes.some(r=>r.id===pub.id));assert.ok(natural.recipes.every(r=>r.minutes<=30));
+const fastest=await call('/catalog/search?sort=fastest&limit=3');assert.ok(fastest.recipes.every((r,i)=>!i||r.minutes>=fastest.recipes[i-1].minutes));if(fastest.nextCursor){const nextFast=await call('/catalog/search?sort=fastest&limit=3&cursor='+encodeURIComponent(fastest.nextCursor));assert.ok(nextFast.recipes.every(r=>r.minutes>=fastest.recipes.at(-1).minutes));assert.ok(nextFast.recipes.every(r=>!fastest.recipes.some(p=>p.id===r.id)));}
+const page=await call('/catalog/search?limit=12');assert.equal(page.recipes.length,12);assert.ok(page.nextCursor);const next=await call('/catalog/search?limit=12&cursor='+encodeURIComponent(page.nextCursor));assert.equal(next.recipes.some(r=>page.recipes.some(p=>p.id===r.id)),false);
+const inspiration=await call('/catalog/search?discover=discover%3A2026-10-30&limit=4');assert.equal(inspiration.recipes.length,4);assert.equal(new Set(inspiration.recipes.map(r=>r.regions[0]||r.cuisine)).size,4);
+assert.ok((await call('/catalog/cuisines?q=Hokkien')).entries.length);
+const clip=path.join(dir,'secure-video.mp4');execFileSync('ffmpeg',['-v','error','-y','-f','lavfi','-i','testsrc2=size=180x320:rate=12:duration=1','-c:v','libx264','-pix_fmt','yuv420p',clip]);
+const uploadedResponse=await fetch(api+'/media/videos',{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'video/mp4'},body:fs.readFileSync(clip)});
+assert.equal(uploadedResponse.status,200);const upload=await uploadedResponse.json();
+assert.equal((await fetch(api.replace('/api','')+upload.url)).status,404);
+assert.equal((await fetch(api.replace('/api','')+upload.previewUrl)).status,200);
+const processing=await call('/media/jobs',{token,body:{url:upload.url}});let prepared;for(let i=0;i<100;i++){prepared=(await call('/media/jobs/'+processing.job.id,{token})).job;if(['ready','failed'].includes(prepared.status))break;await new Promise(r=>setTimeout(r,100));}assert.equal(prepared.status,'ready',prepared.error);
+const videoPost=(await call('/feed',{token,body:{personId:owner.account.id,text:'Private video',audience:'private',video:{url:prepared.url,duration:1},rightsConfirmed:true}})).post;
+await call('/feed',{token:other.sessionToken,body:{personId:other.account.id,text:'Copied clip',video:{url:upload.url}},expected:403});
+assert.ok(videoPost.video.url.includes('mediaTicket='));
+assert.equal((await fetch(api.replace('/api','')+videoPost.video.url)).status,200);
+assert.equal((await fetch(api.replace('/api','')+upload.url,{headers:{Authorization:`Bearer ${other.sessionToken}`}})).status,404);
+const privatePost=(await call('/feed',{token,body:{personId:owner.account.id,text:'Private database note',audience:'private'}})).post;
+await call(`/feed/${privatePost.id}?personId=${owner.account.id}`,{token:other.sessionToken,expected:404});
+const anonymous=io(api.replace('/api',''),{transports:['websocket'],reconnection:false});
+await event(anonymous,'connect');let denied='';anonymous.on('error',value=>{denied=value});const done=event(anonymous,'done');anonymous.emit('searchRecipes',null);await done;anonymous.disconnect();assert.match(denied,/Sign in/);
+const ownerSocket=io(api.replace('/api',''),{auth:{sessionToken:token},transports:['websocket'],reconnection:false});await event(ownerSocket,'connect');const left=event(ownerSocket,'disconnect');
+await call('/feed',{token,body:{personId:owner.account.id,text:'Cursor first meal',audience:'public'}});
+await call('/feed',{token,body:{personId:owner.account.id,text:'Cursor second meal',audience:'public'}});
+await call('/feed',{token,body:{personId:owner.account.id,text:'Cursor private meal',audience:'private'}});
+const feedPage=await call('/feed?limit=1&q=Cursor&kind=all');assert.equal(feedPage.posts.length,1);assert.ok(feedPage.nextCursor);const feedNext=await call('/feed?limit=1&q=Cursor&kind=all&cursor='+encodeURIComponent(feedPage.nextCursor));assert.equal(feedNext.posts.length,1);assert.notEqual(feedNext.posts[0].id,feedPage.posts[0].id);assert.equal(feedNext.hasMore,false);assert.equal([...feedPage.posts,...feedNext.posts].some(post=>post.audience!=='public'),false);
+await call('/accounts/logout',{token,body:{}});await left;ownerSocket.disconnect();await call('/library/recipes',{token,body:base,expected:401});
+const login=await call('/accounts/login',{body:{username:'dbowner',password:'local-db-test-123'}});assert.ok(login.sessionToken);
+await stop();await start();assert.equal((await call('/catalog/search?q='+encodeURIComponent('家庭のスープ'))).recipes[0].id,pub.id);assert.equal((await call('/library/recipes/'+secret.id,{token:login.sessionToken})).recipe.id,secret.id);
+assert.equal((await call('/feed/'+privatePost.id,{token:login.sessionToken})).post.id,privatePost.id);
+await call('/library/recipes',{token:login.sessionToken,body:{...base,id:pub.id,privacy:'private'}});assert.equal((await call('/catalog/search?q='+encodeURIComponent('家庭のスープ'))).total,0);
+const current=(await call('/library/recipes/'+pub.id,{token:login.sessionToken})).recipe;
+const concurrent=await Promise.all(['One edit','Another edit'].map(title=>fetch(api+'/library/recipes',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${login.sessionToken}`},body:JSON.stringify({...base,id:pub.id,title,privacy:'private',expectedRevision:current.revision})}).then(async response=>{await response.json();return response.status;})));
+assert.deepEqual(concurrent.sort((a,b)=>a-b),[200,409]);
+console.log('PASS: persistent PostgreSQL API; real account sessions; spoofing/private-read rejection; publication and filters; Unicode; cursor pages; balanced discovery; protected video previews; malformed socket handling; logout disconnect; revocation; accounts, private posts and recipes survive restart.');
+}finally{await stop();fs.rmSync(dir,{recursive:true,force:true});}})().catch(error=>{console.error(error.message);process.exitCode=1;});

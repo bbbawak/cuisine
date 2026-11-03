@@ -1,3 +1,4 @@
+import { readJsonStore, writeJsonStore } from './durable-store.js';
 import fs from 'fs';
 import path from 'path';
 
@@ -19,7 +20,7 @@ function aboutCooking(text) {
 
 function readFile(file) {
   try {
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const parsed = readJsonStore(file);
     return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
@@ -47,6 +48,7 @@ export function createGroups({ file } = {}) {
   const groups = file ? readFile(file) : [];
 
   function save() {
+    if (file && writeJsonStore(file, groups)) return;
     if (!file) return;
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, JSON.stringify(groups, null, 2));
@@ -90,7 +92,7 @@ export function createGroups({ file } = {}) {
         members: [{ personId: owner.id, name: String(owner.name || 'Cook').slice(0, 40), username: owner.username, status: 'accepted', role: 'owner' }],
       };
       groups.unshift(group);
-      groups.splice(80);
+
       save();
       return present(group, owner.id);
     },

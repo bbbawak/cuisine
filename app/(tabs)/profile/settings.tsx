@@ -30,8 +30,10 @@ export default function SettingsScreen() {
           { value: 'dark', label: 'Dark' },
         ]}
       />
+      <Button label="Your food interests" variant="secondary" onPress={() => router.push('/profile/tastes')} />
+      <Button label="Catalog coverage" variant="secondary" onPress={() => router.push('/admin/coverage')} />
       <View style={{ gap: 10 }}>
-        <Text style={[type.meta, { color: colors.textMuted, lineHeight: 20 }]}>Saved recipes, the shopping list, cookbook folders, and chef notes stay on this device. Accounts and cooks stay on this server while it is running.</Text>
+        <Text style={[type.meta, { color: colors.textMuted, lineHeight: 20 }]}>Saved recipes, the shopping list, cookbook folders, and chef notes stay on this device. Accounts and community records are saved by the API. Cross-device kitchen sync needs a configured hosted connection.</Text>
         {username ? (
           <Button
             label="Sign out"

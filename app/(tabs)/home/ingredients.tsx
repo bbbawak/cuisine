@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Button } from '@/kit/Button';
 import { Suggestions } from '@/features/menu/complete';
+import { RecipeLookup } from '@/features/search/RecipeLookup';
 import { Choice, Page } from '@/features/menu/ui';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -96,6 +97,7 @@ export default function IngredientsScreen() {
             </Pressable>
           </View>
           <Suggestions value={custom} kind="ingredient" onPick={setCustom} />
+          <RecipeLookup query={custom} onQuery={setCustom} label="Recipes for this dish" />
         </View>
         <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 14, lineHeight: 20 }}>
           {picked.length ? picked.join(', ') : 'Nothing selected yet.'}

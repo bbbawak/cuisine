@@ -1,3 +1,4 @@
+import { loadPublishedCatalog } from '@/lib/catalog';
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Button } from '@/kit/Button';
@@ -30,7 +31,7 @@ export default function WantScreen() {
     setSaved('');
     setMissed('');
     try {
-      const [catalog, life, pantry] = await Promise.all([chefApi.recipes(), kitchen.life(), kitchen.pantry()]);
+      const [catalog, life, pantry] = await Promise.all([loadPublishedCatalog(), kitchen.life(), kitchen.pantry()]);
       const have = pantry.map((item) => item.name.toLowerCase());
       const found = catalog.recipes.filter((recipe) => matches(recipe, sentence) && !blockedReason(recipe, life));
       const blocked = catalog.recipes.filter((recipe) => matches(recipe, sentence) && blockedReason(recipe, life));
@@ -71,7 +72,7 @@ export default function WantScreen() {
 
   return (
     <Page title="I know what I want" subtitle="Name the dishes. The list uses recipes that already list their ingredients, then leaves out what is in My Kitchen.">
-      <Field label="What do you want to eat?" value={sentence} onChangeText={setSentence} placeholder="Egusi soup and jollof rice" suggest="food" fill="word" />
+      <Field label="What do you want to eat?" value={sentence} onChangeText={setSentence} placeholder="Describe a dish, ingredient, or cuisine" suggest="food" fill="word" />
       <Button label="Build the grocery list" loading={busy} onPress={build} />
       {missed ? <Text style={{ color: colors.textMuted, lineHeight: 20 }}>{missed}</Text> : null}
       {lines.map((item) => (

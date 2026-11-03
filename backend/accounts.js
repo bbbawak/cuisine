@@ -1,3 +1,4 @@
+import { readJsonStore, writeJsonStore } from './durable-store.js';
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import fs from 'fs';
 import { problem } from './studio.js';
@@ -10,7 +11,7 @@ export function createAccounts() {
 
 export function loadAccounts(file) {
   try {
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const parsed = readJsonStore(file);
     return { accounts: Array.isArray(parsed.accounts) ? parsed.accounts : [] };
   } catch {
     return createAccounts();
@@ -18,7 +19,14 @@ export function loadAccounts(file) {
 }
 
 export function saveAccounts(file, store) {
-  fs.writeFileSync(file, JSON.stringify({ accounts: (store.accounts || []).slice(-500) }));
+  if (writeJsonStore(file, { accounts: store.accounts || [] })) return;
+  const temporary = `${file}.${randomBytes(6).toString('hex')}.tmp`;
+  try {
+    fs.writeFileSync(temporary, JSON.stringify({ accounts: store.accounts || [] }), { mode: 0o600 });
+    fs.renameSync(temporary, file);
+  } finally {
+    if (fs.existsSync(temporary)) fs.unlinkSync(temporary);
+  }
 }
 
 function usernameOf(value) {

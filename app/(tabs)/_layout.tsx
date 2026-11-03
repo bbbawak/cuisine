@@ -1,14 +1,11 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
 import { useWindowDimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TabBar } from '@/kit/TabBar';
 
 export default function TabsLayout() {
   const { width } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
   const wide = width >= 1024;
-  const tabHeight = 60 + Math.max(insets.bottom, 8);
 
   return (
     <Tabs
@@ -16,8 +13,9 @@ export default function TabsLayout() {
       tabBar={(props) => <TabBar {...props} />}
       sceneContainerStyle={{
         backgroundColor: 'transparent',
-        marginLeft: wide ? 112 : 0,
-        marginBottom: wide ? 0 : tabHeight,
+        marginTop: wide ? 64 : 0,
+        // The bottom tab bar already reserves its own height.
+        marginBottom: 0,
       }}
       screenOptions={{ headerShown: false }}
     >

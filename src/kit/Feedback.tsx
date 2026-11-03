@@ -1,5 +1,5 @@
-import { Ionicons } from '@expo/vector-icons';
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/kit/Button';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -32,6 +32,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     setToast({ id: Date.now(), kind: 'error', message, onRetry });
   }, []);
 
+  useEffect(()=>{if(!toast||toast.kind!=='success')return;const timer=setTimeout(()=>setToast(current=>current===toast?null:current),3500);return()=>clearTimeout(timer);},[toast]);
+
   const api = useMemo(() => ({ success, error }), [success, error]);
 
   return (
@@ -39,6 +41,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       {toast ? (
         <View
+          pointerEvents={toast.kind==='success'?'none':'auto'}
           accessibilityRole="alert"
           style={[
             styles.toast,
@@ -58,9 +61,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               <Text style={[type.meta, { color: colors.error }]}>Retry</Text>
             </Pressable>
           ) : null}
-          <Pressable accessibilityRole="button" accessibilityLabel="Dismiss" onPress={() => setToast(null)}>
+          {toast.kind==='error'?<Pressable accessibilityRole="button" accessibilityLabel="Dismiss" onPress={() => setToast(null)}>
             <Ionicons name="close" size={18} color={colors.textMuted} />
-          </Pressable>
+          </Pressable>:null}
         </View>
       ) : null}
     </ToastContext.Provider>

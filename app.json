@@ -1,0 +1,80 @@
+{
+  "expo": {
+    "name": "Cuisine",
+    "slug": "chefbuddy",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "chefbuddy",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "assetBundlePatterns": [
+      "assets/**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "org.name.ChefBuddy",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Cuisine needs access to your camera for live cooking sessions",
+        "NSMicrophoneUsageDescription": "Cuisine needs access to your microphone for live cooking sessions",
+        "NSPhotoLibraryUsageDescription": "Allow Cuisine to access your photos.",
+        "NSPhotoLibraryAddUsageDescription": "Allow Cuisine to save photos.",
+        "NSContactsUsageDescription": "Cuisine uses your contacts to find friends who saved a phone number. Your contact list is not stored."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "package": "org.name.ChefBuddy",
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.ACCESS_MEDIA_LOCATION",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_CONTACTS"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow Cuisine to access your photos.",
+          "savePhotosPermission": "Allow Cuisine to save photos.",
+          "isAccessMediaLocationEnabled": true
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Cuisine to access your camera."
+        }
+      ],
+      "expo-router",
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Cuisine uses your contacts to find friends who saved a phone number. Your contact list is not stored."
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "74622e6f-20dd-4f28-b476-c210ff7c06a7"
+      }
+    }
+  }
+}

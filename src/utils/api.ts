@@ -1,3 +1,5 @@
+import { preferredApiOrigin } from '../../shared/search-access';
+import { getSessionToken } from '@/lib/session';
 import { io, Socket } from 'socket.io-client';
 import { Platform } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
@@ -17,14 +19,24 @@ const SOCKET_CONFIG = {
 
 // Get the API URL from .env or use a fallback with local IP detection
 export const getApiUrl = () => {
+  if(Platform.OS==='web'&&typeof document!=='undefined'){
+    const value=document.querySelector('meta[name="cuisine-api-origin"]')?.getAttribute('content');
+    if(value){try{const url=new URL(value);if(url.protocol==='https:'||(url.protocol==='http:'&&['localhost','127.0.0.1'].includes(url.hostname)))return url.origin;}catch{}}
+  }
+  if (process.env.EXPO_PUBLIC_API_URL) {
+    const configured=process.env.EXPO_PUBLIC_API_URL.replace(/\/$/, '');
+    if (Platform.OS === 'android') return configured.replace('://localhost:', '://10.0.2.2:');
+    if (Platform.OS === 'web' && typeof window !== 'undefined') return preferredApiOrigin(window.location.hostname, configured);
+    return configured;
+  }
   if (Platform.OS === 'web') {
     if (process.env.REACT_APP_API_URL) return process.env.REACT_APP_API_URL;
     if (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
       return window.location.origin;
     }
-    return 'http://localhost:5555';
+    return 'http://127.0.0.1:5556';
   }
-  return 'http://172.16.225.47:5555';
+  return Platform.OS === 'android' ? 'http://10.0.2.2:5556' : 'http://localhost:5556';
 };
 
 const SOCKET_URL = getApiUrl();
@@ -89,6 +101,7 @@ export class SocketManager {
 
       // Create new socket
       this.socket = io(SOCKET_URL, {
+        auth: { sessionToken: await getSessionToken(`${SOCKET_URL}/api/`) },
         transports: ['websocket'],
         reconnection: false, // We'll handle reconnection manually
         timeout: 10000,

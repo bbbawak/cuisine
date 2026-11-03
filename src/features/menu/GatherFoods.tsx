@@ -1,28 +1,10 @@
+import { useReduceMotion } from '@/kit/useReduceMotion';
+export { useReduceMotion } from '@/kit/useReduceMotion';
 import React, { useEffect, useRef } from 'react';
-import { AccessibilityInfo, Animated, Platform, Text, View } from 'react-native';
+import { Animated, Text, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 
 export type FoodPile = { label: string; items: string[] };
-
-export function useReduceMotion() {
-  const [reduce, setReduce] = React.useState(false);
-  useEffect(() => {
-    let stop = () => undefined;
-    if (Platform.OS === 'web' && typeof window !== 'undefined' && window.matchMedia) {
-      const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-      const apply = () => setReduce(media.matches);
-      apply();
-      media.addEventListener?.('change', apply);
-      stop = () => media.removeEventListener?.('change', apply);
-    } else {
-      AccessibilityInfo.isReduceMotionEnabled().then(setReduce).catch(() => undefined);
-      const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce);
-      stop = () => sub.remove();
-    }
-    return stop;
-  }, []);
-  return reduce;
-}
 
 export function GatherFoods({ groups, onDone }: { groups: FoodPile[]; onDone: () => void }) {
   const { colors } = useTheme();

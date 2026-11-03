@@ -3,6 +3,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius } from '@/theme/tokens';
 import { type } from '@/theme/typography';
+import { formatMinutes } from '@/lib/time';
 
 export function Card({ children }: { children: React.ReactNode }) {
   const { colors, scheme } = useTheme();
@@ -45,7 +46,7 @@ export function RecipeCard({
   onPress?: () => void;
 }) {
   const { colors } = useTheme();
-  const meta = [minutes ? `${minutes} min` : null, servings ? `${servings} servings` : null, difficulty]
+  const meta = [formatMinutes(minutes) || null, servings ? `${servings} servings` : null, difficulty]
     .filter(Boolean)
     .join(' · ');
 

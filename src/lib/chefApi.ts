@@ -1,16 +1,45 @@
+import { planMeals, planOccasion } from '../../backend/planner';
+import { loadPublishedCatalog } from '@/lib/catalog';
+import { requestJson } from '@/lib/http';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApiUrl } from '@/utils/api';
-import { kitchen } from '@/lib/kitchen';
+import { FolderRecipe, kitchen } from '@/lib/kitchen';
 
-export type Ingredient = { name: string; amount: string; unit: string };
+export type Ingredient = {
+  name: string;
+  amount: string;
+  unit: string;
+  optional?: boolean;
+  note?: string;
+  alternatives?: string[];
+  composition?: {
+    source: string;
+    fdcId: number;
+    description: string;
+    per100g: { calories: number; protein: number; carbs: number; fat: number };
+    note: string;
+  };
+};
 export type Nutrition = { calories: number; protein: number; carbs: number; fat: number };
 export type Recipe = {
+  aiAssisted?:boolean; substitutions?:string[]; safetyNotes?:string[];
+  validation?: { label?: string; confidence?: string; proof?: string; evidenceNote?: string };
+  source?: string; ownerName?: string; ownerId?: string; privacy?: 'private'|'followers'|'public'; sourceRestricted?: boolean; sourceRecipeId?: string; sourceRecipeTitle?: string; sourceRecipeAuthor?: string;
+  cuisines?: string[]; countries?: string[]; regions?: string[]; traditions?: string[]; cookingStyles?: string[]; aliases?: string[];
+  originNote?: string; originSources?: string[]; equipment?: string[]; updatedAt?: string;
   id: string;
   title: string;
   description: string;
   cuisine: string;
   diet: string[];
+  meals?: ('breakfast' | 'lunch' | 'dinner')[];
   minutes: number;
+  prepMinutes?: number;
+  cookMinutes?: number;
+  waitMinutes?: number;
+  waitNote?: string;
+  timeNote?: string;
+  guidance?: { title: string; body: string }[];
   servings: number;
   difficulty: string;
   tags: string[];
@@ -28,6 +57,9 @@ export type Recipe = {
   steps: string[];
   nutrition?: Nutrition;
   variation?: string;
+  knowledge?: { names: string[]; method: string; kinds: string[] } | null;
+  quality?: { status: 'pass' | 'review' | 'blocked'; findings: { severity: string; code: string; message: string }[] };
+  allergenNotes?: string;
   availability?: {
     status: 'cook' | 'almost' | 'explore';
     used: string[];
@@ -103,14 +135,14 @@ async function readGenerated() {
   if (!raw) return [] as Recipe[];
   try {
     const parsed = JSON.parse(raw) as Recipe[];
-    return Array.isArray(parsed) ? parsed.filter((recipe) => recipe?.id && !CATALOG.has(recipe.id)) : [];
+    return Array.isArray(parsed) ? parsed.filter((recipe) => recipe?.id && !CATALOG.has(recipe.id) && recipe.source !== 'community' && !recipe.ownerId) : [];
   } catch {
     return [] as Recipe[];
   }
 }
 
 function rememberRecipes(recipes: Recipe[]) {
-  const extra = recipes.filter((recipe) => recipe.id && !CATALOG.has(recipe.id));
+  const extra = recipes.filter((recipe) => recipe.id && !CATALOG.has(recipe.id) && recipe.source !== 'community' && !recipe.ownerId);
   recipes.forEach((recipe) => {
     if (!recipe.id) recipe.id = recipe.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     remembered.set(recipe.id, recipe);
@@ -144,6 +176,7 @@ export type Challenge = {
   ends: string;
   members: number;
   joined?: boolean;
+  sample?: boolean;
 };
 
 export type CookingGroup = {
@@ -156,25 +189,14 @@ export type CookingGroup = {
   requests: { personId: string; name: string; username: string }[];
 };
 export type GroupMember = { personId: string; name: string; username: string; role: string; isPrivate?: boolean; youFollow?: boolean; youPending?: boolean };
-export type KitchenEvent = { id: string; group: string; title: string; when: string; place: string; kitchenId?: string };
+export type KitchenEvent = { id: string; group: string; title: string; when: string; place: string; kitchenId?: string; sample?: boolean };
 export type Badge = { id: string; name: string; description: string; progress: number; target: number };
 export type Rank = { rank: number; name: string; points: number; you?: boolean };
 export type Notice = { id: string; type: string; title: string; body: string; time: string };
 export type Folder = { id: string; name: string; description?: string };
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
-  let response: Response;
-  try {
-    response = await fetch(`${getApiUrl()}/api${path}`, {
-      ...init,
-      headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
-    });
-  } catch {
-    throw new Error('offline');
-  }
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.error || 'request failed');
-  return body as T;
+  return requestJson<T>(`${getApiUrl()}/api${path}`, init, 'The request could not be completed.');
 }
 
 function withIngredients(recipes: Recipe[]) {
@@ -208,8 +230,24 @@ function withCatalogFallback(
 }
 
 export type PlanFood = { name: string; amount: string; unit: string };
-export type PlanDay = { day: number; id: string; title: string; cuisine: string; minutes: number; why: string; check?: string; ingredients?: PlanFood[] };
+export type PlanDay = { recipeServings?: number; recipeUpdatedAt?: string; day: number; meal?: 'breakfast' | 'lunch' | 'dinner'; id: string; title: string; cuisine: string; minutes: number; prepMinutes?: number; cookMinutes?: number; waitMinutes?: number; waitNote?: string; why: string; check?: string; ingredients?: PlanFood[] };
 export type PlanProtein = { grams: number | null; note: string };
+
+// A recipe someone wrote into their cookbook has no cuisine, time, or photo unless they gave one,
+// so those stay empty rather than being filled in.
+function fromFolder(item: FolderRecipe & Partial<Recipe>): Recipe {
+  return {
+    cuisine: '',
+    diet: [],
+    minutes: 0,
+    servings: 0,
+    difficulty: '',
+    tags: [],
+    image: '',
+    ...item,
+    author: item.author || '',
+  };
+}
 
 export const chefApi = {
   recipes: (query: Record<string, string> = {}) => {
@@ -218,7 +256,7 @@ export const chefApi = {
     return call<{ recipes: Recipe[] }>(`/recipes${suffix}`).then((body) => ({ recipes: withIngredients(rememberRecipes(body.recipes)) }));
   },
   search: async (q: string) => {
-    const body = await call<{ recipes: Recipe[]; expand?: boolean; more?: boolean; dish?: string; shared?: { name: string; note: string } | null }>('/recipes/search', { method: 'POST', body: JSON.stringify({ q }) });
+    const body = await call<{ recipes: Recipe[]; expand?: boolean; more?: boolean; dish?: string; place?: string; shared?: { name: string; note: string } | null }>('/recipes/search', { method: 'POST', body: JSON.stringify({ q }) });
     const words = q.trim().toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length > 2);
     const saved = words.length
       ? (await readGenerated()).filter((recipe) => {
@@ -233,6 +271,7 @@ export const chefApi = {
       expand: body.expand === true,
       more: body.more !== false,
       dish: body.dish || q,
+      place: body.place || '',
       shared: body.shared || null,
     };
   },
@@ -243,34 +282,38 @@ export const chefApi = {
     })),
   recipe: async (id: string) => {
     const known = remembered.get(id);
-    if (known) return { recipe: known };
+    if (known && known.source !== 'community' && !known.ownerId) return { recipe: known };
     try {
       const body = await call<{ recipe: Recipe }>(`/recipes/${id}`);
       rememberRecipes([body.recipe]);
       return body;
     } catch (error) {
+      try {
+        const published = await call<{ recipe: Recipe }>(`/library/recipes/${encodeURIComponent(id)}`);
+        if (published.recipe) return { recipe: { ...published.recipe, source: 'community', author: published.recipe.ownerName || published.recipe.author || '', diet: published.recipe.diet || [], tags: published.recipe.tags || [] } };
+      } catch { /* private or unavailable recipes remain unavailable */ }
       const saved = (await readGenerated()).find((recipe) => recipe.id === id);
-      if (!saved) throw error;
-      remembered.set(saved.id, saved);
-      return { recipe: saved };
+      if(saved){remembered.set(saved.id,saved);return {recipe:saved};}
+      for(const folder of await kitchen.folders()){const legacy=(await kitchen.folderRecipes(folder.id)).find(recipe=>recipe.id===id&&recipe.source!=='community'&&!recipe.ownerId);if(legacy)return {recipe:fromFolder(legacy)};}
+      throw error;
     }
   },
   byFilters: (body: { diet?: string; cuisine?: string; time?: string; difficulty?: string; life?: unknown }) =>
     withCatalogFallback(
       () => call<{ recipes: Recipe[] }>('/recipes/generateByFilters', { method: 'POST', body: JSON.stringify(body) }),
-      () => chefApi.recipes({ cuisine: body.cuisine || '', diet: body.diet || '', difficulty: body.difficulty || '' }),
+      () => chefApi.recipes({ cuisine: body.cuisine || '', diet: body.diet || '', difficulty: body.difficulty || '', time: body.time || '' }),
     ),
   byIngredients: (ingredients: string[]) =>
     call<{ recipes: Recipe[] }>('/recipes/generateByIngredients', { method: 'POST', body: JSON.stringify({ ingredients }) }).then((body) => ({
       recipes: withIngredients(rememberRecipes(body.recipes || [])),
     })),
-  mealPlan: (body: { goals: string; days: string; preferences: string; notes?: string; life?: unknown; maxMinutes?: number }) =>
-    call<{ note: string; days: PlanDay[]; bench?: PlanDay[]; protein?: PlanProtein | null; excluded?: { title: string; reason: string }[] }>('/mealplan/generate', { method: 'POST', body: JSON.stringify(body) }),
+  mealPlan: (body: { goals: string; days: string; preferences: string; notes?: string; life?: unknown; maxMinutes?: number; weekendMinutes?: number; weekendDays?: number[]; meals?: string[]; prep?: string }) =>
+    loadPublishedCatalog().then(({ recipes }) => planMeals(recipes, body)),
   celebrate: (body: { occasion: string; guests: string; life?: unknown; maxMinutes?: number }) =>
-    call<{ occasion: string; guests: number | null; dishes: PlanDay[]; note: string; countdown: { when: string; text: string }[] }>('/celebrate/plan', { method: 'POST', body: JSON.stringify(body) }),
+    loadPublishedCatalog().then(({recipes})=>planOccasion(recipes,body)),
   assistant: (messages: { role: string; content: string }[]) =>
     call<{ reply: string }>('/assistant/message', { method: 'POST', body: JSON.stringify({ messages }) }),
-  liveVoice: () => call<{ token: string; model: string }>('/voice/realtime', { method: 'POST', body: '{}' }),
+  liveVoice: (context: {recipeId?:string;roomCode?:string;step?:number}={}) => call<{ token: string; model: string;expiresAt?:number }>('/voice/realtime', { method: 'POST', body: JSON.stringify(context) }),
   challenges: () => call<{ challenges: Challenge[] }>('/challenges'),
   joinChallenge: (id: string) => call<{ success: boolean }>(`/challenges/${id}/join`, { method: 'POST', body: '{}' }),
   createChallenge: (body: { title: string; description: string; difficulty: string }) =>
@@ -296,14 +339,13 @@ export const chefApi = {
   }),
   folders: async () => ({ folders: await kitchen.folders() }),
   createFolder: async (name: string) => ({ folder: await kitchen.createFolder(name) }),
-  folderRecipes: async (id: string) => ({ recipes: (await kitchen.folderRecipes(id)) as Recipe[] }),
+  folderRecipes: async (id: string) => ({ recipes: (await kitchen.folderRecipes(id)).map(fromFolder) }),
   updateRecipe: async (id: string, title: string) => {
     const recipe = await kitchen.updateFolderRecipe(id, title);
     if (!recipe) throw new Error('missing');
-    return { recipe: recipe as Recipe };
+    return { recipe: fromFolder(recipe) };
   },
-  saveToFolder: async (id: string, recipe: Recipe) => ({ recipe: (await kitchen.saveFolderRecipe(id, recipe)) as Recipe }),
-  like: (recipeId: string) => call<{ success: boolean }>('/social/like', { method: 'POST', body: JSON.stringify({ recipeId }) }),
+  saveToFolder: async (id: string, recipe: Recipe) => ({ recipe: { ...recipe, ...(await kitchen.saveFolderRecipe(id, recipe)) } }),
   follow: (userId: string, from = 'Sam') =>
     call<{ success: boolean; followerCount: number; followingCount: number }>('/social/follow', {
       method: 'POST',
@@ -311,7 +353,7 @@ export const chefApi = {
     }),
   readGroceries: (image: string, kind: 'food' | 'receipt') =>
     call<{ items: { name: string; quantity: string; unit: string; price?: string; uncertain?: boolean }[] }>('/pantry/read', { method: 'POST', body: JSON.stringify({ image, kind }) }),
-  barcode: (code: string) => call<{ found: boolean; name?: string; size?: string; brand?: string }>('/pantry/barcode/' + encodeURIComponent(code)),
+  barcode: (code: string) => call<{ found: boolean; edible?: boolean; name?: string; size?: string; brand?: string; barcode?: string; allergens?: string[]; soldIn?: string[]; labelPer100g?: { calories: number | null; protein: number | null; carbs: number | null; fat: number | null } | null; source?: string; attribution?: string }>('/pantry/barcode/' + encodeURIComponent(code)),
   images: (query = '') => call<{ images: FoodImage[] }>(`/images${query ? `?q=${encodeURIComponent(query)}` : ''}`),
   reviewImage: (id: string, action: 'approve' | 'reject' | 'replace' | 'generate' | 'offer', url = '') =>
     call<{ image: FoodImage }>(`/images/${id}`, { method: 'POST', body: JSON.stringify({ action, url }) }),

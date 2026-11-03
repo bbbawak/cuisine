@@ -1,70 +1,16 @@
+import { countryOf, spreadCuisines } from '../../../shared/cuisine';
+export { countryOf, spreadCuisines } from '../../../shared/cuisine';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Button } from '@/kit/Button';
 import { chefApi, Recipe } from '@/lib/chefApi';
 import { RecipeGrid, Status } from '@/features/menu/ui';
+import { rankRecipes } from '@/lib/rank';
 import { useTheme } from '@/theme/ThemeProvider';
+import { formatMinutes } from '@/lib/time';
 
 function recipeSlug(title: string) {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-}
-
-const COUNTRIES: [string, string][] = [
-  ['nigeria', 'Nigeria'],
-  ['cameroon', 'Cameroon'],
-  ['ghana', 'Ghana'],
-  ['benin', 'Benin'],
-  ['togo', 'Togo'],
-  ['senegal', 'Senegal'],
-  ['gambia', 'Gambia'],
-  ['mali', 'Mali'],
-  ['ivoire', 'Côte d\'Ivoire'],
-  ['ivory', 'Côte d\'Ivoire'],
-  ['congo', 'Congo'],
-  ['kenya', 'Kenya'],
-  ['ethiopia', 'Ethiopia'],
-  ['haiti', 'Haiti'],
-  ['morocco', 'Morocco'],
-  ['thailand', 'Thailand'],
-  ['thai', 'Thailand'],
-  ['india', 'India'],
-  ['mexico', 'Mexico'],
-  ['italy', 'Italy'],
-  ['greece', 'Greece'],
-  ['japan', 'Japan'],
-];
-
-export function countryOf(cuisine: string) {
-  const value = cuisine.toLowerCase();
-  const hit = COUNTRIES.find(([stem]) => value.includes(stem));
-  return hit ? hit[1] : cuisine.trim();
-}
-
-export function spreadCuisines(recipes: Recipe[]) {
-  const groups: Recipe[][] = [];
-  const index = new Map<string, number>();
-  recipes.forEach((recipe) => {
-    const key = countryOf(recipe.cuisine || '') || 'Kitchen';
-    if (!index.has(key)) {
-      index.set(key, groups.length);
-      groups.push([]);
-    }
-    groups[index.get(key) as number].push(recipe);
-  });
-  const out: Recipe[] = [];
-  let row = 0;
-  while (out.length < recipes.length) {
-    let added = false;
-    groups.forEach((group) => {
-      if (group[row]) {
-        out.push(group[row]);
-        added = true;
-      }
-    });
-    if (!added) break;
-    row += 1;
-  }
-  return out;
 }
 
 export function mergeRecipes(primary: Recipe[], extras: Recipe[]) {
@@ -90,6 +36,7 @@ export function useFoodSearch(active: string) {
   const [note, setNote] = useState('');
   const [searching, setSearching] = useState(false);
   const [shared, setShared] = useState<{ name: string; note: string } | null>(null);
+  const [place, setPlace] = useState('');
   const [country, setCountry] = useState('All');
   const request = React.useRef(0);
 
@@ -102,6 +49,7 @@ export function useFoodSearch(active: string) {
     setExpanding(false);
     setSearching(Boolean(active));
     setShared(null);
+    setPlace('');
     setCountry('All');
     try {
       if (!active) {
@@ -113,6 +61,7 @@ export function useFoodSearch(active: string) {
       const body = await chefApi.search(active);
       if (id !== request.current) return;
       setShared(body.shared);
+      setPlace(body.place || '');
       setRecipes(body.shared ? spreadCuisines(body.recipes) : body.recipes);
       setLoading(false);
       if (!body.expand) return;
@@ -138,27 +87,30 @@ export function useFoodSearch(active: string) {
 
   useEffect(() => {
     load();
+    return () => { request.current += 1; };
   }, [load]);
 
   async function loadMore() {
     if (!active || expanding) return;
+    const id = request.current;
     setExpanding(true);
     setNote('');
     try {
       const extra = await chefApi.moreRecipes(active, recipes.map((item) => item.title));
+      if (id !== request.current) return;
       if (!extra.recipes.length) setNote('No further recipes came back for that dish yet.');
       setRecipes((current) => {
         const merged = mergeRecipes(current, extra.recipes);
         return shared ? spreadCuisines(merged) : merged;
       });
     } catch {
-      setNote('More recipes are not available right now.');
+      if (id === request.current) setNote('More recipes are not available right now.');
     } finally {
-      setExpanding(false);
+      if (id === request.current) setExpanding(false);
     }
   }
 
-  return { recipes, loading, expanding, error, note, searching, shared, country, setCountry, reload: load, loadMore };
+  return { recipes, loading, expanding, error, note, searching, shared, place, country, setCountry, reload: load, loadMore };
 }
 
 export function FoodResults({
@@ -175,13 +127,27 @@ export function FoodResults({
   food: ReturnType<typeof useFoodSearch>;
 }) {
   const { colors } = useTheme();
-  const { recipes, loading, expanding, error, note, searching, shared, country, setCountry, reload, loadMore } = food;
+  const { recipes, loading, expanding, error, note, searching, shared, place, country, setCountry, reload, loadMore } = food;
   const visible = shared && country !== 'All' ? recipes.filter((recipe) => countryOf(recipe.cuisine || '') === country) : recipes;
   const countries = shared ? [...new Set(recipes.map((recipe) => countryOf(recipe.cuisine || '')).filter(Boolean))] : [];
   const dish = visible.filter((recipe) => recipe.family === 'dish');
   const others = visible.filter((recipe) => recipe.family === 'recipe' || (searching && recipe.family !== 'dish' && recipe.family !== 'variation'));
   const variations = visible.filter((recipe) => recipe.family === 'variation');
   const dishName = dish[0]?.dish || dish[0]?.title || active;
+  const picks = !shared && !place && visible.length > 1 ? rankRecipes(visible) : null;
+  const ordered = picks
+    ? [...visible].sort((a, b) => {
+      const placeOf = (recipe: Recipe) => (recipe.id === picks.bestId ? 0 : recipe.id === picks.quickestId ? 1 : 2);
+      return placeOf(a) - placeOf(b) || a.title.localeCompare(b.title);
+    })
+    : visible;
+  const rankNote = (recipe: Recipe) => {
+    if (!picks) return '';
+    if (recipe.id === picks.bestId) return 'Best match. The ingredient list and steps are the most complete. Ratings and views are not used.';
+    if (recipe.id === picks.quickestId) return `Quickest. ${formatMinutes(recipe.minutes)} total.`;
+    if (picks.groups.some((group) => group.ids.includes(recipe.id) && group.ids.includes(picks.bestId))) return 'Same ingredients as the best match. This submission stays separate.';
+    return '';
+  };
   const heading = { color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16, marginTop: 4 };
 
   return (
@@ -212,6 +178,18 @@ export function FoodResults({
               ) : null}
               <RecipeGrid recipes={visible} base={base} />
             </View>
+          ) : place ? (
+            <View style={{ gap: 8 }}>
+              <Text style={{ color: colors.text, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 }}>{`${place} dishes.`}</Text>
+              <RecipeGrid recipes={recipes} base={base} />
+            </View>
+          ) : picks ? (
+            <View style={{ gap: 8 }}>
+              <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 }}>
+                {`${dishName} stays one dish. Best match is the most complete recipe. Quickest appears when another recipe is shorter.`}
+              </Text>
+              <RecipeGrid recipes={ordered} base={base} noteFor={rankNote} />
+            </View>
           ) : (
             <>
           <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 }}>
@@ -238,7 +216,7 @@ export function FoodResults({
             </>
           )}
           {expanding ? <Text style={{ color: colors.textMuted, lineHeight: 20 }}>{shared ? 'Finding recipes from other countries…' : 'Finding more recipes and variations…'}</Text> : null}
-          <Button label={shared ? 'More countries and recipes' : 'More recipes and variations'} loading={expanding} onPress={loadMore} />
+          <Button label={place ? 'More dishes from this country' : shared ? 'More countries and recipes' : 'More recipes and variations'} loading={expanding} onPress={loadMore} />
           {note ? <Text style={{ color: colors.textMuted, lineHeight: 20 }}>{note}</Text> : null}
         </View>
       ) : (

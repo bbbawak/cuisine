@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, GestureResponderEvent, Pressable, PressableProps, StyleProp, ViewStyle } from 'react-native';
-import { useReduceMotion } from '@/features/menu/GatherFoods';
+import { useReduceMotion } from '@/kit/useReduceMotion';
 import { playClick } from '@/kit/click';
 
 export function usePress() {
@@ -10,7 +10,7 @@ export function usePress() {
     Animated.timing(scale, { toValue: to, duration, useNativeDriver: false }).start();
   };
   return {
-    style: { transform: [{ scale }] as const },
+    style: { transform: [{ scale }] },
     onPressIn: () => {
       if (!reduce) motion(0.97, 80);
     },

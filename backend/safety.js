@@ -44,7 +44,7 @@ export function allergenHit(name, id) {
     case 'eggs':
       return /\beggs?\b/.test(text);
     case 'peanuts':
-      return /\bpeanut/.test(text);
+      return /\bpeanut|\bgroundnut/.test(text);
     case 'tree-nuts':
       return /\balmond\b|\bcashew\b|\bwalnut\b|\bpecan\b|\bpistachio\b|\bhazelnut\b|\bmacc?adamia\b|\bbrazil nut\b|\btree nut\b/.test(text);
     case 'fish': {

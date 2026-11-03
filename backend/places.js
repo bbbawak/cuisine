@@ -1,4 +1,5 @@
 const COUNTRY_WORDS = [
+  [/\bchad(?:ian)?\b/i, 'Chad'],
   [/cameroon/i, 'Cameroon'],
   [/nigeria/i, 'Nigeria'],
   [/ghana/i, 'Ghana'],
@@ -34,6 +35,7 @@ const COUNTRY_WORDS = [
 ];
 
 const ADJECTIVES = [
+  ['Chad', 'Chadian'],
   ['Cameroon', 'Cameroonian'],
   ['Nigeria', 'Nigerian'],
   ['Ghana', 'Ghanaian'],

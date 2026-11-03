@@ -9,7 +9,7 @@ import {
   Dimensions,
   ActivityIndicator
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Recipe } from '../../types';
 import { COLORS, SIZES, SHADOWS, SPACING } from '../../utils/theme';
 import { LinearGradient } from 'expo-linear-gradient';

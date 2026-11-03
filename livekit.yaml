@@ -1,0 +1,9 @@
+port: 7880
+bind_addresses:
+  - 0.0.0.0
+
+keys:
+  APIMMjum4V89st: devSecretKey123456789012345678901
+
+logging:
+  level: debug 

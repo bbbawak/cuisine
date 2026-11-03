@@ -1,12 +1,14 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Button } from '@/kit/Button';
 import { AddGroceries } from '@/features/pantry/AddGroceries';
+import { KitchenAdder } from '@/features/pantry/KitchenAdder';
 import { chefApi } from '@/lib/chefApi';
-import { kitchen, PantryItem, PantryLocation } from '@/lib/kitchen';
+import { kitchen, PantryItem, PantryLocation, PantryLog } from '@/lib/kitchen';
 import { applyStatement, attention, cookUsage, foodGroup, isLow, parseQuickAdd, parseStatement } from '@/lib/pantry';
 import { Suggestions, UNITS } from '@/features/menu/complete';
+import { IngredientMark } from '@/lib/marks';
 import { Choice, Page, useLoad } from '@/features/menu/ui';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -33,8 +35,11 @@ export function PantryScreen() {
   const [shopDrafts, setShopDrafts] = useState<ReturnType<typeof parseQuickAdd>>([]);
   const load = useCallback(() => Promise.all([kitchen.pantry(), kitchen.pantryLog()]), []);
   const { data, loading, reload } = useLoad(load);
-  const items = data?.[0] || [];
-  const log = data?.[1] || [];
+  const [stock, setStock] = useState<PantryItem[] | null>(null);
+  const [changes, setChanges] = useState<PantryLog[] | null>(null);
+  const items = stock || data?.[0] || [];
+  useEffect(() => { if (data && stock === null) setStock(data[0]); }, [data, stock]);
+  const log = changes || data?.[1] || [];
   const soon = items.filter((item) => attention(item));
   const low = items.filter((item) => isLow(item));
   const shown = useMemo(() => items.filter((item) => {
@@ -56,9 +61,11 @@ export function PantryScreen() {
 
   async function save(next: PantryItem[], notes: string[], key?: string) {
     const saved = await kitchen.commitPantry(next, 'Added groceries', key);
+    if (saved) setStock(next);
     setAdding(false);
     setShopDrafts([]);
     setNotice(saved ? (notes[0] || 'Saved to My Kitchen.') : 'This receipt was already added. Nothing was counted twice.');
+    if (saved) kitchen.pantryLog().then(setChanges).catch(() => undefined);
     reload();
   }
 
@@ -92,10 +99,12 @@ export function PantryScreen() {
     applying.current = true;
     const result = applyStatement(items, proposal);
     const saved = await kitchen.commitPantry(result.items, result.summary || proposal.summary, proposal.key);
+    if (saved) setStock(result.items);
     applying.current = false;
     setProposal(null);
     setSaid('');
     setNotice(saved ? (result.notes[0] || result.summary || 'My Kitchen was updated.') : 'That change was already saved.');
+    if (saved) kitchen.pantryLog().then(setChanges).catch(() => undefined);
     reload();
   }
 
@@ -106,35 +115,43 @@ export function PantryScreen() {
       return;
     }
     const next = items.map((item) => (item.id === editing.id ? { ...editing, updatedAt: new Date().toISOString() } : item));
-    await kitchen.commitPantry(next, `Updated ${editing.name}`);
+    const saved = await kitchen.commitPantry(next, `Updated ${editing.name}`);
+    if (saved) setStock(next);
     setEditing(null);
     setNotice(`${editing.name} was updated.`);
+    if (saved) kitchen.pantryLog().then(setChanges).catch(() => undefined);
     reload();
   }
 
   async function remove(item: PantryItem) {
-    await kitchen.commitPantry(items.filter((row) => row.id !== item.id), `Removed ${item.name}`);
+    const next = items.filter((row) => row.id !== item.id);
+    const saved = await kitchen.commitPantry(next, `Removed ${item.name}`);
+    if (saved) setStock(next);
     setEditing(null);
     setNotice(`${item.name} was removed.`);
+    if (saved) kitchen.pantryLog().then(setChanges).catch(() => undefined);
     reload();
   }
 
   async function undo() {
     const entry = await kitchen.undoPantry();
     if (!entry) return;
+    setStock(entry.before);
+    setChanges(await kitchen.pantryLog());
     setNotice('The last kitchen change was undone.');
     setEditing(null);
     reload();
   }
 
   return (
-    <Page title="My Kitchen" subtitle="Your groceries, ingredients, and food inventory.">
-      <Button label="Cook with my ingredients" disabled={!items.length} onPress={() => router.push({ pathname: '/home/results', params: { ingredients: [...new Set(items.map((item) => item.name))].join(','), pantry: '1' } })} />
-      <Button label="Add groceries" variant="secondary" onPress={() => { setShopDrafts([]); setAdding(true); }} />
+    <Page title="My Kitchen" subtitle="What's in your fridge, freezer, and pantry.">
+      <KitchenAdder items={items} onItems={setStock} onSaved={() => { kitchen.pantryLog().then(setChanges).catch(() => undefined); }} />
+      <Button label="Cook with ingredients" variant="secondary" onPress={() => router.push('/home/ingredients-discovery?pantry=1')} />
+      <Button label="Add groceries" variant={items.length ? 'secondary' : 'primary'} onPress={() => { setShopDrafts([]); setAdding(true); }} />
       <View style={{ gap: 8 }}>
         <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>Tell your kitchen</Text>
         <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', lineHeight: 20 }}>Try “I bought 12 eggs” or “I used half the spinach.” Nothing changes until you confirm.</Text>
-        <TextInput value={said} onChangeText={setSaid} placeholder="I bought 12 eggs" placeholderTextColor={colors.textMuted} style={field(colors)} />
+        <TextInput accessibilityLabel="Tell your kitchen" value={said} onChangeText={setSaid} placeholder="I bought 12 eggs" placeholderTextColor={colors.textMuted} style={field(colors)} />
         <Suggestions value={said} kind="ingredient" fill="word" onPick={setSaid} />
         <Button label={reading ? 'Checking the recipe…' : 'Review this'} disabled={!said.trim() || reading} onPress={() => reviewSentence()} />
         {proposal ? (
@@ -164,24 +181,28 @@ export function PantryScreen() {
           {soon.map((item) => <Text key={item.id} style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', lineHeight: 20 }}>{item.name}. {attention(item)?.label}</Text>)}
         </View>
       ) : null}
-      <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', lineHeight: 20 }}>A best-before date only appears when you enter one. It does not say the food is safe or unsafe.</Text>
+      {items.length ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 19 }}>Use-soon dates come only from dates you enter.</Text> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {PLACES.map((item) => <Choice key={item.id} label={item.label} selected={place === item.id} onPress={() => setPlace(item.id)} />)}
       </View>
-      <TextInput value={query} onChangeText={setQuery} placeholder="Search your kitchen" placeholderTextColor={colors.textMuted} style={{ height: 48, borderRadius: 14, borderWidth: 1, paddingHorizontal: 14, color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, fontFamily: 'Figtree_400Regular' }} />
+      <TextInput accessibilityLabel="Search your kitchen" value={query} onChangeText={setQuery} placeholder="Search your kitchen" placeholderTextColor={colors.textMuted} style={{ height: 48, borderRadius: 14, borderWidth: 1, paddingHorizontal: 14, color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, fontFamily: 'Figtree_400Regular' }} />
       <Suggestions value={query} kind="ingredient" options={items.map((item) => item.name)} onPick={setQuery} />
       {loading ? <Text style={{ color: colors.textMuted }}>Loading…</Text> : null}
-      {!loading && items.length === 0 ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', lineHeight: 21 }}>Your kitchen is empty. Add groceries, then cook from what you have.</Text> : null}
+      {!loading && items.length === 0 ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', lineHeight: 21 }}>Your saved pantry is empty. Add groceries here, or enter ingredients directly in Cook with ingredients.</Text> : null}
       {!loading && items.length > 0 && shown.length === 0 ? <Text style={{ color: colors.textMuted }}>Nothing in this part of the kitchen matches.</Text> : null}
       {groups.map((group) => (
         <View key={group} style={{ gap: 8 }}>
           <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 22 }}>{group}</Text>
           {shown.filter((item) => foodGroup(item.name) === group).map((item) => (
-            <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={`Edit ${item.name}`} onPress={() => setEditing(item)} style={{ backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 18, padding: 14, gap: 4 }}>
+            <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={`Edit ${item.name}`} onPress={() => setEditing(item)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 18, padding: 14 }}>
+              <IngredientMark name={item.name} />
+              <View style={{ flex: 1, gap: 4 }}>
               <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>{item.name}</Text>
-              <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium' }}>{[item.amount, item.unit].filter(Boolean).join(' ') || 'Amount not set'} · {labelFor(item.location)}</Text>
+              <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium' }}>{[item.amount, item.unit].filter(Boolean).join(' ') || 'Amount not set'} · {labelFor(item.location)}{item.purchased ? ` · Scanned ${item.purchased}` : ''}</Text>
+              {item.note ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18 }}>{item.note}</Text> : null}
               {attention(item) ? <Text style={{ color: colors.warning, fontFamily: 'Figtree_500Medium', fontSize: 13 }}>{attention(item)?.label}</Text> : null}
               {isLow(item) ? <Text style={{ color: colors.warning, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>Low stock</Text> : null}
+              </View>
             </Pressable>
           ))}
         </View>
@@ -189,14 +210,14 @@ export function PantryScreen() {
       {editing ? (
         <View style={{ gap: 8, borderWidth: 1, borderColor: colors.line, borderRadius: 18, padding: 14, backgroundColor: colors.surface }}>
           <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>Edit {editing.name}</Text>
-          <TextInput value={editing.amount} onChangeText={(amount) => setEditing({ ...editing, amount })} placeholder="Amount" placeholderTextColor={colors.textMuted} style={field(colors)} />
-          <TextInput value={editing.unit} onChangeText={(unit) => setEditing({ ...editing, unit })} placeholder="Unit" placeholderTextColor={colors.textMuted} style={field(colors)} />
+          <TextInput accessibilityLabel="Pantry amount" value={editing.amount} onChangeText={(amount) => setEditing({ ...editing, amount })} placeholder="Amount" placeholderTextColor={colors.textMuted} style={field(colors)} />
+          <TextInput accessibilityLabel="Pantry unit" value={editing.unit} onChangeText={(unit) => setEditing({ ...editing, unit })} placeholder="Unit" placeholderTextColor={colors.textMuted} style={field(colors)} />
           <Suggestions value={editing.unit} kind="any" options={UNITS} onPick={(unit) => setEditing({ ...editing, unit })} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {PLACES.filter((item) => item.id !== 'all').map((item) => <Choice key={item.id} label={item.label} selected={editing.location === item.id} onPress={() => setEditing({ ...editing, location: item.id as PantryLocation })} />)}
           </View>
-          <TextInput value={editing.expires || ''} onChangeText={(expires) => setEditing({ ...editing, expires })} placeholder="Best before YYYY-MM-DD" placeholderTextColor={colors.textMuted} style={field(colors)} />
-          <TextInput value={editing.lowAt || ''} onChangeText={(lowAt) => setEditing({ ...editing, lowAt })} placeholder="Low when the amount is at or below" placeholderTextColor={colors.textMuted} style={field(colors)} />
+          <TextInput accessibilityLabel="Pantry best-before date" value={editing.expires || ''} onChangeText={(expires) => setEditing({ ...editing, expires })} placeholder="Best before YYYY-MM-DD" placeholderTextColor={colors.textMuted} style={field(colors)} />
+          <TextInput accessibilityLabel="Low-stock threshold" value={editing.lowAt || ''} onChangeText={(lowAt) => setEditing({ ...editing, lowAt })} placeholder="Low when the amount is at or below" placeholderTextColor={colors.textMuted} style={field(colors)} />
           <Button label="Save changes" onPress={saveEdit} />
           <Button label="Remove" variant="secondary" onPress={() => remove(editing)} />
         </View>
@@ -231,7 +252,7 @@ function labelFor(location?: string) {
 }
 
 function field(colors: { text: string; surface: string; line: string }) {
-  return { height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, color: colors.text, backgroundColor: colors.background, borderColor: colors.line, fontFamily: 'Figtree_400Regular' as const };
+  return { height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, fontFamily: 'Figtree_400Regular' as const };
 }
 
 export default function ProfilePantry() {

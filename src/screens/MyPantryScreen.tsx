@@ -14,7 +14,7 @@ import {
   Alert
 } from 'react-native';
 import { COLORS, SIZES, SPACING } from '../utils/theme';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { PantryItem } from '../types';
 import { BASE_URL } from '../utils/api';
 import { useFocusEffect } from '@react-navigation/native';

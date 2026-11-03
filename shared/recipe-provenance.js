@@ -1,0 +1,84 @@
+// One identity for every recipe. Kitchen-tested is a status. It does not replace who wrote the recipe.
+
+export function documentedKitchenTest(test) {
+  if (!test || test.documented !== true) return false;
+  const cooked = Date.parse(String(test.cookedAt || ''));
+  const record = String(test.record || '').trim();
+  return Number.isFinite(cooked) && record.length >= 40;
+}
+
+export function recipeProvenance(recipe = {}) {
+  const stored = String(recipe.source || '');
+  const community = stored === 'community';
+  const generated = stored === 'generated';
+  const chef = community && recipe.chefVerified === true;
+  const personal = community && recipe.privacy === 'private';
+  const creator = community
+    ? String(recipe.ownerName || recipe.author || '').trim()
+    : generated
+      ? 'Cuisine AI'
+      : String(recipe.author || '').trim();
+  let source = 'cuisine';
+  if (stored === 'historical') source = 'historical';
+  else if (generated) source = 'ai';
+  else if (personal) source = 'personal';
+  else if (chef) source = 'chef';
+  else if (community) source = 'community';
+  const aiAssisted = Boolean(recipe.aiAssisted || generated);
+  let label = 'Cuisine';
+  if (source === 'historical') label = 'Dish name';
+  else if (source === 'ai') label = 'AI-generated';
+  else if (source === 'chef') label = 'Verified chef';
+  else if (source === 'personal') label = aiAssisted ? 'Your version · AI-assisted' : 'Your recipe';
+  else if (source === 'community') label = aiAssisted ? 'Community · AI-assisted' : 'Community';
+  const kitchen = documentedKitchenTest(recipe.kitchenTest);
+  const verification = kitchen ? 'kitchen-tested' : (source === 'ai' && recipe.validation?.confidence === 'evidence-checked' ? 'evidence-checked' : '');
+  return {
+    source,
+    label,
+    creator,
+    verification,
+    aiAssisted,
+    original: recipe.sourceRecipeId ? {
+      id: String(recipe.sourceRecipeId),
+      title: String(recipe.sourceRecipeTitle || ''),
+      author: String(recipe.sourceRecipeAuthor || ''),
+    } : null,
+  };
+}
+
+export function recipeSourceLine(recipe) {
+  const item = recipeProvenance(recipe);
+  if (item.source === 'historical') return 'Dish name. Open it and Cuisine writes a recipe.';
+  const by = item.creator && item.source !== 'cuisine' ? `By ${item.creator}` : '';
+  const tested = item.verification === 'kitchen-tested' ? 'Kitchen-tested' : '';
+  return [item.label, by, tested].filter(Boolean).join(' · ');
+}
+
+export function recipeDetailNote(recipe) {
+  const item = recipeProvenance(recipe);
+  if (item.source === 'ai') {
+    const label = recipe.validation?.label || 'AI-generated, unverified';
+    const tested = item.verification === 'kitchen-tested' ? ' A recorded cooking test is on file.' : ' It is not labeled authentic, chef-approved, or kitchen-tested unless a separate record says so.';
+    return `${label}. This recipe was not cooked as a test.${tested}`;
+  }
+  if (item.source === 'chef') {
+    const tested = item.verification === 'kitchen-tested' ? ' Kitchen-tested from a recorded cooking test.' : '';
+    return `Verified chef · ${item.creator}.${tested} A verified credential is not evidence for every culinary tradition.`;
+  }
+  if (item.verification === 'kitchen-tested') return 'Kitchen-tested from a recorded cooking test. The cooking record does not by itself establish a culinary tradition.';
+  if (item.source === 'community') return item.aiAssisted ? `Community recipe by ${item.creator}. AI helped with the edit. ${item.creator || 'The cook'} remains the author.` : `Community recipe by ${item.creator || 'a community cook'}.`;
+  if (item.source === 'personal') return item.aiAssisted ? 'Your private version. AI assistance stays on this copy, and this copy does not replace the original.' : 'Your recipe. It stays in your cookbook until you choose who can see it.';
+  if (item.source === 'historical') return 'Dish name. Open it and Cuisine writes a recipe.';
+  return 'Cuisine recipe.';
+}
+
+export function matchesRecipeSource(recipe, filter) {
+  const asked = String(filter || '').trim();
+  if (!asked) return true;
+  if (asked === 'catalog' || asked === 'cuisine') return recipe.source === 'catalog';
+  if (asked === 'community') return recipe.source === 'community';
+  if (asked === 'generated' || asked === 'ai') return recipe.source === 'generated';
+  if (asked === 'chef') return recipe.source === 'community' && recipe.chefVerified === true;
+  return recipe.source === asked;
+}

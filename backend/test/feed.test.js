@@ -32,6 +32,8 @@ describe('friends feed', () => {
   it('limits a friends post to mutual follows', () => {
     const feed = createFeed({ follows });
     feed.create(ada, { text: 'Egusi tonight.', audience: 'friends' });
+    assert.equal(feed.list({ personId: 'ada', name: 'Ada', username: 'adacooks' }, 'foryou').length, 0);
+    assert.equal(feed.list({ personId: 'ada', name: 'Ada', username: 'adacooks' }, 'following').some((item) => item.text === 'Egusi tonight.'), true);
     assert.equal(feed.list({ personId: 'koa', name: 'Koa', username: 'koacooks' }, 'friends').length, 1);
     assert.equal(feed.list({ personId: 'nia', name: 'Nia', username: 'niacooks' }, 'friends').length, 0);
     assert.equal(feed.list({ personId: 'nia', name: 'Nia', username: 'niacooks' }, 'following').length, 0);
@@ -57,5 +59,84 @@ describe('friends feed', () => {
     feed.report(post.id, { personId: 'koa' });
     assert.equal(feed.list({ personId: 'koa', name: 'Koa', username: 'koacooks' }, 'foryou').length, 0);
     assert.equal(feed.list({}, 'foryou').length, 1);
+  });
+});
+
+describe('video posts', () => {
+  it('accepts an uploaded video path and lists it in the videos lane', () => {
+    const feed = createFeed({ follows });
+    feed.create(ada, { text: 'Folding koki parcels.', audience: 'public', video: { url: '/media/videos/abc12345-ffee.mp4' } });
+    feed.create(ada, { text: 'Just a photo day.', audience: 'public' });
+    const videos = feed.list({}, 'videos');
+    assert.equal(videos.length, 1);
+    assert.equal(videos[0].video.url, '/media/videos/abc12345-ffee.mp4');
+  });
+
+  it('refuses video links that are not uploads, and photos mixed with a video', () => {
+    const feed = createFeed({ follows });
+    assert.throws(() => feed.create(ada, { text: 'Watch', audience: 'public', video: { url: 'https://example.com/a.mp4' } }), /Upload the video first/);
+    assert.throws(() => feed.create(ada, { text: 'Both', audience: 'public', video: { url: '/media/videos/abc12345-ffee.mp4' }, photos: ['data:image/png;base64,AAAA'] }), /not both/);
+  });
+
+  it('keeps a followers-only video out of the public videos lane', () => {
+    const feed = createFeed({ follows });
+    feed.create(ada, { text: 'Only for followers.', audience: 'followers', video: { url: '/media/videos/abc12345-ffee.mp4' } });
+    assert.equal(feed.list({}, 'videos').length, 0);
+  });
+});
+
+describe('single post', () => {
+  it('opens a public post for anyone and hides a private one from others', () => {
+    const feed = createFeed({ follows });
+    const open = feed.create(ada, { text: 'Open pot of egusi.', audience: 'public' });
+    const mine = feed.create(ada, { text: 'Private notes.', audience: 'private' });
+    assert.equal(feed.get(open.id, {}).text, 'Open pot of egusi.');
+    assert.throws(() => feed.get(mine.id, { personId: 'koa', name: 'Koa', username: 'koacooks' }), /not available/);
+    assert.equal(feed.get(mine.id, { personId: 'ada', name: 'Ada', username: 'adacooks' }).text, 'Private notes.');
+  });
+});
+
+describe('videos lane visibility', () => {
+  it('shows a friends-only video to the author and their friends, but not to strangers', () => {
+    const feed = createFeed({ follows });
+    feed.create(ada, { text: 'Friends only clip.', audience: 'friends', video: { url: '/media/videos/abc12345-ffee.mp4' } });
+    assert.equal(feed.list({ personId: 'ada', name: 'Ada', username: 'adacooks' }, 'videos').length, 1);
+    assert.equal(feed.list({ personId: 'koa', name: 'Koa', username: 'koacooks' }, 'videos').length, 1);
+    assert.equal(feed.list({}, 'videos').length, 0);
+  });
+});
+
+describe('post kinds', () => {
+  it('keeps a known kind and treats anything else as a meal', () => {
+    const feed = createFeed({ follows });
+    assert.equal(feed.create(ada, { text: 'How long do you soak egusi?', audience: 'public', kind: 'question' }).kind, 'question');
+    assert.equal(feed.create(ada, { text: 'Jollof tonight', audience: 'public', kind: 'advert' }).kind, 'meal');
+  });
+});
+
+describe('community feed pages', () => {
+  it('reaches posts beyond the former 40-row preview without repeating entries', () => {
+    const feed=createFeed({follows});
+    for(let i=0;i<57;i++)feed.create(ada,{text:`Kitchen meal ${i}`,audience:'public'});
+    const ids=[];let cursor='';
+    do {const result=feed.page({},'foryou',{limit:12,cursor});ids.push(...result.posts.map(post=>post.id));cursor=result.nextCursor||'';}while(cursor);
+    assert.equal(ids.length,57);assert.equal(new Set(ids).size,57);
+  });
+  it('searches and filters before paging while preserving private audiences', () => {
+    const feed=createFeed({follows});
+    for(let i=0;i<45;i++)feed.create(ada,{text:`Dinner ${i}`,audience:'public'});
+    feed.create(ada,{text:'Broth technique',kind:'tip',audience:'public'});
+    feed.create(ada,{text:'Broth private note',kind:'tip',audience:'private'});
+    const page=feed.page({},'foryou',{q:'broth',kind:'tip',limit:12});
+    assert.equal(page.posts.length,1);assert.equal(page.posts[0].text,'Broth technique');
+  });
+  it('rejects a cursor from another search and handles equal timestamps consistently', () => {
+    const feed=createFeed({follows});
+    for(let i=0;i<15;i++)feed.create(ada,{text:'Soup',audience:'public'});
+    feed.posts.forEach(post=>post.createdAt='2026-10-30T12:00:00.000Z');
+    const first=feed.page({},'foryou',{limit:8,q:'Soup'});
+    const second=feed.page({},'foryou',{limit:8,q:'Soup',cursor:first.nextCursor});
+    assert.equal(new Set([...first.posts,...second.posts].map(post=>post.id)).size,15);
+    assert.throws(()=>feed.page({},'foryou',{q:'Rice',cursor:first.nextCursor}),/Refresh the feed/);
   });
 });

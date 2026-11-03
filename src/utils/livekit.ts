@@ -81,33 +81,7 @@ export async function connectToRoom(url: string, token: string): Promise<Room> {
   }
   
   // If we get here, all attempts failed
-  if (isDevelopment) {
-    console.warn('DEV MODE: Using fallback dummy room for development');
-    return createDummyRoomForDevelopment();
-  }
-  
   throw new Error(`Failed to connect to LiveKit after ${MAX_RECONNECT_ATTEMPTS} attempts: ${lastError?.message}`);
-}
-
-/**
- * Creates a dummy room object for development purposes
- * This allows testing the UI without an actual LiveKit server
- */
-function createDummyRoomForDevelopment(): Room {
-  const room = new Room(roomOptions);
-  
-  // Mock successful connection
-  Object.defineProperty(room, 'state', {
-    get: () => ConnectionState.Connected
-  });
-  
-  // Mock methods to prevent errors
-  room.localParticipant = {
-    setCameraEnabled: async () => true,
-    setMicrophoneEnabled: async () => true,
-  } as any;
-  
-  return room;
 }
 
 const setupRoomHandlers = (room: Room) => {

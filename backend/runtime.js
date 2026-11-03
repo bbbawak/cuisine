@@ -1,0 +1,10 @@
+import 'dotenv/config';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { openDatabase } from './database.js';
+import { configureDurableStore } from './durable-store.js';
+const root=path.dirname(fileURLToPath(import.meta.url));
+const enabled=process.env.CUISINE_DATABASE==='1'||(process.env.CUISINE_DATABASE!=='0'&&!['test','e2e'].includes(process.env.NODE_ENV));
+export const database=enabled?await openDatabase({directory:process.env.CUISINE_DB_DIR||path.join(root,'.runtime','database'),connectionString:process.env.DATABASE_URL,importDirectory:process.env.CUISINE_IMPORT_DIR||(fs.existsSync(path.join(root,'.runtime','import-source'))?fs.readFileSync(path.join(root,'.runtime','import-source'),'utf8').trim():root)}):null;
+if(database)configureDurableStore(database,await database.documents());

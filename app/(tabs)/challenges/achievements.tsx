@@ -1,3 +1,4 @@
+import { loadPublishedCatalog } from '@/lib/catalog';
 import React from 'react';
 import { Text, View } from 'react-native';
 import { chefApi } from '@/lib/chefApi';
@@ -13,7 +14,7 @@ export function AchievementsBody() {
       kitchen.memories(),
       kitchen.pantry(),
       kitchen.notes(),
-      chefApi.recipes(),
+      loadPublishedCatalog(),
       chefApi.localRecipes(),
     ]);
     const byId = new Map([...local, ...catalog.recipes].map((recipe) => [recipe.id, recipe]));

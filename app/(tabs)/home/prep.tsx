@@ -1,3 +1,5 @@
+import { useRouter } from 'expo-router';
+import { Button } from '@/kit/Button';
 import React, { useCallback, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { PlanDay } from '@/lib/chefApi';
@@ -29,6 +31,7 @@ function tasksFrom(days: PlanDay[]) {
 
 export default function PrepScreen() {
   const { colors } = useTheme();
+  const router = useRouter();
   const [tasks, setTasks] = useState<Task[]>([]);
   const load = useCallback(async () => {
     const stored = await kitchen.mealPlan() as { days?: PlanDay[] } | null;
@@ -48,7 +51,7 @@ export default function PrepScreen() {
   }
 
   return (
-    <Page title="Meal prep" subtitle="Tasks come from ingredients that show up in more than one dinner. Hands-on minutes are not stored, so these tasks have no invented time.">
+    <Page title="Meal prep" subtitle="Get shared ingredients ready before you start cooking. Check each recipe before preparing ingredients together.">
       <Status loading={loading} empty={!loading && !data?.days ? 'Plan a week first. Prep tasks follow that plan.' : !loading && data?.days && !tasks.length ? 'No ingredient is shared by two dinners in this plan.' : ''}>
         <Text style={{ color: colors.textMuted, lineHeight: 20 }}>{done} of {tasks.length} checked. Cooked food is not scheduled across a week of the fridge.</Text>
         <View style={{ gap: 10 }}>
@@ -59,6 +62,7 @@ export default function PrepScreen() {
           ))}
         </View>
       </Status>
+      {!loading && !data?.days ? <Button label="Open Plan" onPress={() => router.push('/home/meal-plan')} /> : null}
     </Page>
   );
 }

@@ -1,0 +1,10 @@
+import type { Recipe } from '../src/lib/chefApi';
+export type StockRow={name:string;amount:string;unit:string;uncertain?:boolean;expires?:string};
+export type PantryLine={name:string;unit:string;amount:number|null;required:number|null;state:'available'|'missing'|'unknown';text:string};
+export type PantryReview={ready:boolean;group:'ready'|'almost'|'more';label:string;missing:PantryLine[];unknown:PantryLine[];assumed:string[];matched:number;lines:PantryLine[];servings:number|null};
+export type PantryOptions={servings?:number;assumeStaples?:boolean;today?:string};
+export function foodKey(value:unknown):string;
+export function parseQuantity(value:unknown):number;
+export function pantryReadiness(recipe:Pick<Recipe,'ingredients'|'servings'>,inventory?:StockRow[],options?:PantryOptions):PantryReview;
+export function rankPantryRecipes(recipes:Recipe[],inventory:StockRow[],options?:PantryOptions):{recipe:Recipe;readiness:PantryReview}[];
+export function recipeForServings<T extends Pick<Recipe,'ingredients'|'servings'>>(recipe:T,servings:number):T;

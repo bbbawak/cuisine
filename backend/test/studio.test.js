@@ -160,6 +160,11 @@ describe('live studio', () => {
     assert.equal(ada.onStage, false);
     assert.equal(kwame.role, 'cohost');
     assert.equal(kwame.onStage, false);
+    joinSession(store, session.code, { personId: 'ada-room', name: 'Nia', adult: true, conduct: true });
+    invitePerson(store, session.code, 'host-1', 'Nia', 'cohost');
+    assert.equal(session.people.find((item) => item.name === 'Nia').role, 'viewer');
+    acceptInvite(store, session.code, { personId: 'ada-room', name: 'Nia', adult: true, conduct: true });
+    assert.equal(session.people.find((item) => item.name === 'Nia').role, 'cohost');
     assert.equal(mediaGrant(store, session.code, { personId: 'kwame' }).publish, false);
     joinStage(store, session.code, 'kwame');
     assert.equal(mediaGrant(store, session.code, { personId: 'kwame' }).publish, true);
@@ -282,6 +287,16 @@ describe('live studio', () => {
     const watch = mediaGrant(store, session.code, { watch: true, watchId: 'w1' });
     assert.equal(watch.publish, false);
     assert.equal(watch.subscribe, true);
+    assert.equal(watch.name, 'Watcher');
+    const joined = mediaGrant(store, session.code, { personId: 'host-1', watch: true, watchId: 'host-1' });
+    assert.equal(joined.identity, 'host-1');
+    assert.equal(joined.name, 'Ama');
+    assert.equal(joined.publish, true);
+    invitePerson(store, session.code, 'host-1', 'Koa', 'viewer');
+    assert.equal(session.invites.find((item) => item.name === 'Koa').role, 'viewer');
+    assert.throws(() => invitePerson(store, session.code, 'host-1', 'Koa', 'cohost'), /invite to join/);
+    invitePerson(store, session.code, 'host-1', 'Bo', 'cohost');
+    assert.throws(() => invitePerson(store, session.code, 'host-1', 'Bo', 'viewer'), /co-host invite/);
     endSession(store, session.code, 'host-1');
     assert.equal(session.status, 'ended');
     assert.equal(session.recording, false);

@@ -1,3 +1,4 @@
+import { loadPublishedCatalog } from '@/lib/catalog';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useMemo } from 'react';
 import { Text } from 'react-native';
@@ -10,9 +11,9 @@ export default function AuthorScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useTheme();
   const router = useRouter();
-  const load = React.useCallback(() => chefApi.recipes(), []);
+  const load = React.useCallback(() => loadPublishedCatalog(), []);
   const { data, error, loading, reload } = useLoad(load);
-  const name = decodeURIComponent(String(id || 'Cook'));
+  const name = String(id || 'Cook');
   const recipes = useMemo(() => (data?.recipes || []).filter((recipe) => recipe.author === name), [data, name]);
 
   return (

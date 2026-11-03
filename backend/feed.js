@@ -1,3 +1,4 @@
+import { readJsonStore, writeJsonStore } from './durable-store.js';
 import fs from 'fs';
 import path from 'path';
 
@@ -21,7 +22,7 @@ function aboutCooking(text) {
 
 function readFile(file) {
   try {
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const parsed = readJsonStore(file);
     return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
@@ -30,7 +31,7 @@ function readFile(file) {
 
 function samePerson(row, person) {
   if (!person?.id) return false;
-  if (row.hostId && row.hostId === person.id) return true;
+  if (row.hostId) return row.hostId === person.id;
   if (person.username && row.hostUsername && row.hostUsername === person.username) return true;
   if (person.name && row.hostName && row.hostName.trim().toLowerCase() === person.name.trim().toLowerCase()) return true;
   return false;
@@ -55,6 +56,12 @@ export function canSee(post, viewer, rows) {
   return false;
 }
 
+// Videos are uploaded separately and referenced by their server path, never embedded in the post.
+// What a post is about. Older posts without a kind are meals someone cooked.
+export const KINDS = ['meal', 'discussion', 'tip', 'question', 'story'];
+
+export const VIDEO_PATH = /^\/(?:api\/)?media\/videos\/[a-z0-9-]{8,80}\.(mp4|webm|mov)$/;
+
 function present(post, viewer, rows) {
   const author = { id: post.authorId, name: post.authorName, username: post.username };
   return {
@@ -64,6 +71,9 @@ function present(post, viewer, rows) {
     username: post.username,
     text: post.text,
     photos: post.photos || [],
+    video: post.video || null,
+    sourcePost: post.sourcePost || null,
+    kind: KINDS.includes(post.kind) ? post.kind : 'meal',
     recipeId: post.recipeId || '',
     recipeTitle: post.recipeTitle || '',
     audience: post.audience,
@@ -76,6 +86,7 @@ function present(post, viewer, rows) {
       authorId: item.authorId,
       authorName: item.authorName,
       text: item.text,
+      parentId: item.parentId || null,
       createdAt: item.createdAt,
     })),
   };
@@ -94,6 +105,7 @@ export function createFeed({ file, follows: followRows } = {}) {
   const posts = file ? readFile(file) : [];
 
   function save() {
+    if (file && writeJsonStore(file, posts)) return;
     if (!file) return;
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, JSON.stringify(posts, null, 2));
@@ -112,21 +124,38 @@ export function createFeed({ file, follows: followRows } = {}) {
   }
 
   return {
+    videoVisible(mediaPath, input) { const viewer=viewerOf(input); return posts.some(item=>item.video?.url?.replace(/^\/media\//,'/api/media/')===mediaPath&&canSee(item,viewer,rows())); },
     posts,
-    list(input, lane) {
+    list(input, lane, options = {}) {
       const viewer = viewerOf(input);
       const chosen = ['foryou', 'friends', 'following'].includes(lane) ? lane : 'foryou';
+      // The videos lane is every video the viewer may see — public ones, ones shared with them, and their own.
+      const videos = lane === 'videos';
       return posts
-        .filter((post) => laneMatch(post, viewer, rows(), chosen))
-        .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))
-        .slice(0, 40)
+        .filter((post) => (videos ? Boolean(post.video) && canSee(post, viewer, rows()) : laneMatch(post, viewer, rows(), chosen)))
+        .filter(post=>!options.q||`${post.text} ${post.authorName} ${post.username} ${post.recipeTitle}`.toLowerCase().includes(String(options.q).toLowerCase()))
+        .filter(post=>!options.kind||options.kind==='all'||(options.kind==='recipes'?Boolean(post.recipeId):options.kind==='photos'?Boolean(post.photos.length):(post.kind||'meal')===options.kind))
+        .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)) || b.id.localeCompare(a.id))
+        .slice(0, options.all ? undefined : 40)
         .map((post) => present(post, viewer, rows()));
+    },
+    page(input, lane, options = {}) {
+      const limit=Math.max(1,Math.min(40,Math.floor(Number(options.limit)||12)));
+      let after=null;
+      const scope=JSON.stringify([lane||'foryou',options.q||'',options.kind||'']);
+      if(options.cursor){try{const value=JSON.parse(Buffer.from(String(options.cursor),'base64url').toString());if(value.scope!==scope||typeof value.date!=='string'||typeof value.id!=='string')throw Error();after=value;}catch{throw problem(400,'That feed page is no longer available. Refresh the feed.');}}
+      const records=this.list(input,lane,{...options,all:true}).filter(post=>!after||post.createdAt<after.date||(post.createdAt===after.date&&post.id<after.id));
+      const page=records.slice(0,limit);const last=page[page.length-1];const hasMore=records.length>limit;
+      return {posts:page,hasMore,nextCursor:hasMore?Buffer.from(JSON.stringify({scope,date:last.createdAt,id:last.id})).toString('base64url'):null};
     },
     create(author, input) {
       if (!author?.id || !author.username) throw problem(403, 'Create an account from Profile before posting.');
       const text = String(input.text || '').trim().slice(0, 500);
       const photos = (Array.isArray(input.photos) ? input.photos : []).map((item) => String(item || '')).filter(Boolean).slice(0, 3);
-      if (!text && !photos.length) throw problem(400, 'Write what you cooked, or add a photo.');
+      const video = input.video && typeof input.video === 'object' ? { url: String(input.video.url || '') } : null;
+      if (video && !VIDEO_PATH.test(video.url)) throw problem(400, 'Upload the video first, then post it.');
+      if (video && photos.length) throw problem(400, 'A post holds photos or one video, not both.');
+      if (!text && !photos.length && !video) throw problem(400, 'Write what you cooked, or add a photo or video.');
       if (!aboutCooking(text)) throw problem(400, 'Keep the post about the meal. No links, phone numbers, or addresses.');
       if (photos.some((item) => !item.startsWith('data:image/'))) throw problem(400, 'Use a JPEG, PNG, or WebP photo.');
       if (photos.some((item) => item.length > 900000) || photos.join('').length > 2200000) throw problem(400, 'Use smaller photos. Three is the most this post can hold.');
@@ -138,6 +167,9 @@ export function createFeed({ file, follows: followRows } = {}) {
         username: author.username,
         text,
         photos,
+        video,
+        sourcePost: input.sourcePost || null,
+        kind: KINDS.includes(input.kind) ? input.kind : 'meal',
         recipeId: String(input.recipeId || '').trim().slice(0, 80),
         recipeTitle: String(input.recipeTitle || '').trim().slice(0, 80),
         audience,
@@ -147,9 +179,15 @@ export function createFeed({ file, follows: followRows } = {}) {
         reports: [],
       };
       posts.unshift(post);
-      posts.splice(200);
+
       save();
       return present(post, { id: author.id, name: author.name, username: author.username }, rows());
+    },
+    get(id, viewer) {
+      const post = posts.find((item) => item.id === id);
+      const who = viewerOf(viewer);
+      if (!post || !canSee(post, who, rows())) throw problem(404, 'That post is not available.');
+      return present(post, who, rows());
     },
     like(id, viewer) {
       const post = posts.find((item) => item.id === id);
@@ -161,7 +199,7 @@ export function createFeed({ file, follows: followRows } = {}) {
       save();
       return present(post, who, rows());
     },
-    comment(id, viewer, text) {
+    comment(id, viewer, text, parentId) {
       const post = posts.find((item) => item.id === id);
       const who = viewerOf(viewer);
       if (!post || !canSee(post, who, rows())) throw problem(404, 'That post is not available.');
@@ -172,14 +210,17 @@ export function createFeed({ file, follows: followRows } = {}) {
       const last = (post.comments || []).filter((item) => item.authorId === who.id).at(-1);
       if (last && Date.now() - Date.parse(last.createdAt) < 2000) throw problem(429, 'Wait a moment before another comment.');
       post.comments = post.comments || [];
+      const parent=parentId?post.comments.find(item=>item.id===parentId):null;
+      if(parentId&&!parent)throw problem(400,'That comment is unavailable.');
       post.comments.push({
         id: `c-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
         authorId: who.id,
         authorName: who.name.slice(0, 40),
         text: clean,
+        parentId: parent?.parentId || parent?.id || null,
         createdAt: new Date().toISOString(),
       });
-      post.comments = post.comments.slice(-40);
+
       save();
       return present(post, who, rows());
     },

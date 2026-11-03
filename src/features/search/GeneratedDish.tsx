@@ -1,0 +1,185 @@
+import { shouldWriteGeneratedDish } from '../../../shared/generate-dish';
+import { countryOf } from '../../../shared/cuisine';
+import { matchCountry } from '../../../shared/world';
+import { requestJson } from '@/lib/http';
+import { getApiUrl } from '@/utils/api';
+import { useRouter } from 'expo-router';
+import React, { useEffect, useState } from 'react';
+import { Animated, Easing, Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useRecipePhoto } from '@/features/menu/useRecipePhoto';
+import { Icon } from '@/kit/Icon';
+import { Rise } from '@/kit/Motion';
+import { useReduceMotion } from '@/kit/useReduceMotion';
+import { useTheme } from '@/theme/ThemeProvider';
+
+type Draft = {
+  id: string;
+  title: string;
+  privacy?: string;
+  aiAssisted?: boolean;
+  source?: string;
+  servings?: number;
+  minutes?: number;
+  prepMinutes?: number;
+  cookMinutes?: number;
+  difficulty?: string;
+  description?: string;
+  cuisine?: string;
+  equipment?: string[];
+  substitutions?: string[];
+  safetyNotes?: string[];
+  validation?: { label?: string; proof?: string };
+  image?: string;
+  imageLabel?: string;
+  imageSource?: string;
+  ingredients?: { name: string; amount: string; unit: string; note?: string; alternatives?: string[] }[];
+  steps?: string[];
+};
+
+const remembered = new Map<string, Draft>();
+
+export function GeneratedDish({ query, enabled, onState }: { query: string; enabled: boolean; onState?: (state: { writing: boolean; ready: boolean; failed: boolean }) => void }) {
+  const { colors } = useTheme();
+  const router = useRouter();
+  const wide = useWindowDimensions().width >= 900;
+  const asked = query.trim();
+  const write = enabled && shouldWriteGeneratedDish(asked);
+  const [draft, setDraft] = useState<Draft | null>(remembered.get(asked.toLowerCase()) || null);
+  const [phase, setPhase] = useState<'idle' | 'writing' | 'sign-in' | 'error'>('idle');
+  const [note, setNote] = useState('');
+  useEffect(() => {
+    if (!write) { setPhase('idle'); setNote(''); return undefined; }
+    const key = asked.toLowerCase();
+    const saved = remembered.get(key);
+    if (saved) { setDraft(saved); setPhase('idle'); return undefined; }
+    let live = true;
+    const timer = setTimeout(() => {
+      setPhase('writing'); setNote(''); setDraft(null);
+      requestJson<{ recipes: Draft[] }>(`${getApiUrl()}/api/recipes/search`, { method: 'POST', body: JSON.stringify({ q: asked, single: true }) }, 'Could not write the recipe.', 70000).then((body) => {
+        if (!live) return;
+        const recipe = (body.recipes || []).find((item) => item?.id && item.title);
+        if (!recipe) throw new Error('A complete recipe could not be written. Please try again.');
+        remembered.set(key, recipe);
+        setDraft(recipe); setPhase('idle');
+      }).catch((error) => {
+        if (!live) return;
+        const status = (error as { status?: number }).status;
+        if (status === 401) { setPhase('sign-in'); setNote('Sign in and Cuisine will write this recipe for you. It stays a private draft.'); return; }
+        if (status === 409) return;
+        setPhase('error'); setNote(error instanceof Error ? error.message : 'A recipe could not be written.');
+      });
+    }, 0);
+    return () => { live = false; clearTimeout(timer); };
+  }, [asked, write]);
+  const found = draft && draft.title ? draft : remembered.get(asked.toLowerCase()) || null;
+  const { recipe: shown, pending: picturing } = useRecipePhoto(found);
+  useEffect(() => {
+    onState?.({ writing: Boolean(write && !shown && phase !== 'error' && phase !== 'sign-in'), ready: Boolean(write && shown), failed: Boolean(write && !shown && (phase === 'error' || phase === 'sign-in')) });
+    return () => onState?.({ writing: false, ready: false, failed: false });
+  }, [onState, phase, shown, write]);
+  if (!write) return null;
+  const label = shown ? (() => { const word = asked.split(/\s+/)[0] || ''; const place = matchCountry(word) || matchCountry(countryOf(word)); return shown.cuisine || (place && countryOf(word) === place.name ? word[0].toUpperCase() + word.slice(1).toLowerCase() : ''); })() : '';
+  const facts = shown ? [shown.minutes ? `${shown.minutes} min` : '', shown.difficulty || '', shown.servings ? `${shown.servings} servings` : '', label].filter(Boolean) : [];
+  const generatedLabel = shown?.validation?.label || (shown?.aiAssisted || shown?.source === 'generated' ? 'AI-generated · unverified' : 'Recipe in Cuisine');
+  return (
+    <View style={{ gap: 10 }}>
+      {phase === 'writing' && !shown ? <Writing dish={asked} /> : null}
+      {phase === 'sign-in' && !shown ? <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+        <Badge text="AI recipe" />
+        <Text style={[styles.title, { color: colors.text }]}>{asked}</Text>
+        <Text style={[styles.body, { color: colors.textMuted }]}>{note}</Text>
+        <Action label="Sign in to get this recipe" onPress={() => router.push({ pathname: '/sign-in', params: { returnTo: `/explore?q=${encodeURIComponent(asked)}&mode=all` } })} />
+      </View> : null}
+      {phase === 'error' && !shown && note ? <View style={[styles.card, { backgroundColor: colors.errorSoft, borderColor: colors.errorSoft }]}><Text style={[styles.body, { color: colors.error }]}>{note}</Text></View> : null}
+      {shown ? <Rise><View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+        {shown.image ? <View style={styles.photoWrap}><Image accessibilityLabel={shown.imageLabel || `${shown.title}. AI-generated image, not a photograph of this dish.`} source={{ uri: shown.image }} style={styles.photo} /><View style={styles.photoBadge}><Icon name="sparkle" size={12} color="#FFFFFF" /><Text style={styles.photoBadgeText}>AI image</Text></View></View> : picturing ? <PhotoPending /> : null}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><Badge text={generatedLabel} /></View>
+        <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{shown.title}</Text>
+        {facts.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{facts.map((fact) => <View key={fact} style={[styles.fact, { backgroundColor: colors.surfaceSoft }]}><Text style={[styles.factText, { color: colors.text }]}>{fact}</Text></View>)}</View> : null}
+        {shown.description ? <Text style={[styles.body, { color: colors.textMuted }]}>{shown.description}</Text> : null}
+        <View style={[{ gap: 18 }, wide ? { flexDirection: 'row', alignItems: 'flex-start' } : null]}>
+          <View style={[{ gap: 8 }, wide ? { width: 300 } : null]}>
+            <Text style={[styles.section, { color: colors.text }]}>Ingredients</Text>
+            <View style={[styles.list, { borderColor: colors.line }]}>{(shown.ingredients || []).map((item, index) => <View key={`${item.name}:${index}`} style={[styles.ingredient, index ? { borderTopWidth: 1, borderTopColor: colors.line } : null]}>
+              <Text style={[styles.amount, { color: colors.text }]}>{[item.amount, item.unit].filter(Boolean).join(' ')}</Text>
+              <View style={{ flex: 1 }}><Text style={[styles.body, { color: colors.text }]}>{item.name}</Text>{item.note ? <Text style={[styles.small, { color: colors.textMuted }]}>{item.note}</Text> : null}{item.alternatives?.length ? <Text style={[styles.small, { color: colors.textMuted }]}>Or: {item.alternatives.join(' · ')}</Text> : null}</View>
+            </View>)}</View>
+          </View>
+          <View style={{ flex: 1, gap: 8 }}>
+            {(shown.steps || []).length ? <Text style={[styles.section, { color: colors.text }]}>Steps</Text> : null}
+            {(shown.steps || []).map((step, index) => <View key={index} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+              <View style={[styles.stepNo, { backgroundColor: colors.accentSoft }]}><Text style={{ color: colors.accent, fontFamily: 'Fraunces_600SemiBold', fontSize: 14 }}>{index + 1}</Text></View>
+              <Text style={[styles.body, { color: colors.text, flex: 1 }]}>{step}</Text>
+            </View>)}
+          </View>
+        </View>
+        {(shown.safetyNotes || []).length ? <View style={[styles.safety, { backgroundColor: colors.warningSoft }]}><Text style={[styles.small, { color: colors.warning, fontFamily: 'Figtree_700Bold' }]}>Food safety</Text>{(shown.safetyNotes || []).map((line) => <Text key={line} style={[styles.body, { color: colors.text }]}>{line}</Text>)}</View> : null}
+        <Text style={[styles.small, { color: colors.textMuted }]}>{shown.validation?.proof || (shown.aiAssisted || shown.source === 'generated' ? 'AI-generated, unverified. Review the quantities and steps before cooking.' : 'Recipe in Cuisine.')} No photograph: this is a written recipe.</Text>
+        <Action label="Open recipe" name={`Open ${shown.title}`} onPress={() => router.push(`/home/recipe/${shown.id}`)} />
+      </View></Rise> : null}
+    </View>
+  );
+}
+
+function Badge({ text }: { text: string }) {
+  const { colors } = useTheme();
+  return <View style={[styles.badge, { backgroundColor: colors.accentSoft }]}><Icon name="sparkle" size={13} color={colors.accent} /><Text style={[styles.badgeText, { color: colors.accent }]}>{text}</Text></View>;
+}
+
+function Action({ label, name, onPress }: { label: string; name?: string; onPress: () => void }) {
+  const { colors } = useTheme();
+  const reduce = useReduceMotion();
+  const [hot, setHot] = useState(false);
+  return <Pressable accessibilityRole="button" accessibilityLabel={name || label} onPress={onPress} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} style={({ pressed }) => [styles.action, { backgroundColor: colors.accentFill, transform: [{ translateY: hot && !reduce ? -1 : 0 }, { scale: pressed && !reduce ? 0.98 : 1 }], shadowColor: colors.accentFill, shadowOpacity: hot && !reduce ? 0.28 : 0.14, shadowRadius: hot ? 16 : 10, shadowOffset: { width: 0, height: hot ? 8 : 4 } }, reduce ? null : ({ transitionProperty: 'transform, box-shadow', transitionDuration: '160ms' } as object)]}>
+    <Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>{label}</Text>
+    <View style={{ transform: [{ translateX: hot && !reduce ? 3 : 0 }] }}><Icon name="chev" size={16} color={colors.onAccent} /></View>
+  </Pressable>;
+}
+
+function PhotoPending() {
+  const { colors } = useTheme();
+  const reduce = useReduceMotion();
+  const pulse = React.useRef(new Animated.Value(0.6)).current;
+  useEffect(() => { if (reduce) return undefined; const loop = Animated.loop(Animated.sequence([Animated.timing(pulse, { toValue: 1, duration: 800, useNativeDriver: false }), Animated.timing(pulse, { toValue: 0.6, duration: 800, useNativeDriver: false })])); loop.start(); return () => loop.stop(); }, [pulse, reduce]);
+  return <Animated.View accessibilityLabel="Making a picture of this recipe" style={[styles.photoWrap, { backgroundColor: colors.skeleton, opacity: pulse, alignItems: 'center', justifyContent: 'center', gap: 6 }]}><Icon name="image" size={24} color={colors.textMuted} /><Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>Making a picture…</Text></Animated.View>;
+}
+
+// Shown while the recipe is written. The bar sweeps; it does not claim a percentage.
+function Writing({ dish }: { dish: string }) {
+  const { colors } = useTheme();
+  const reduce = useReduceMotion();
+  const sweep = React.useRef(new Animated.Value(0)).current;
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => { const timer = setInterval(() => setSeconds((value) => value + 1), 1000); return () => clearInterval(timer); }, []);
+  useEffect(() => { if (reduce) return undefined; const loop = Animated.loop(Animated.timing(sweep, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.cubic), useNativeDriver: false })); loop.start(); return () => loop.stop(); }, [reduce, sweep]);
+  return <View accessibilityLiveRegion="polite" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+    <Badge text="Writing with AI" />
+    <Text style={[styles.title, { color: colors.text }]}>{dish}</Text>
+    <Text style={[styles.body, { color: colors.textMuted }]}>No published recipe matches yet, so Cuisine is writing one. {seconds}s · usually under a minute.</Text>
+    <View style={[styles.track, { backgroundColor: colors.surfaceSoft }]}>{reduce ? <View style={[styles.bar, { backgroundColor: colors.accent, left: 0, width: '100%', opacity: 0.35 }]} /> : <Animated.View style={[styles.bar, { backgroundColor: colors.accent, left: sweep.interpolate({ inputRange: [0, 1], outputRange: ['-35%', '100%'] }) }]} />}</View>
+  </View>;
+}
+
+const styles = StyleSheet.create({
+  card: { borderRadius: 24, borderWidth: 1, padding: 20, gap: 14, overflow: 'hidden' },
+  photoWrap: { marginTop: -20, marginHorizontal: -20, marginBottom: 2, aspectRatio: 16 / 9, maxHeight: 360, overflow: 'hidden' },
+  photo: { width: '100%', height: '100%' },
+  photoBadge: { position: 'absolute', left: 14, top: 14, flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, backgroundColor: 'rgba(28,40,34,0.72)', paddingHorizontal: 9, paddingVertical: 4 },
+  photoBadgeText: { color: '#FFFFFF', fontFamily: 'Figtree_600SemiBold', fontSize: 11 },
+  badge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+  badgeText: { fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 0.2 },
+  title: { fontFamily: 'Fraunces_600SemiBold', fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
+  section: { fontFamily: 'Fraunces_600SemiBold', fontSize: 19, lineHeight: 24 },
+  body: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 },
+  small: { fontFamily: 'Figtree_500Medium', fontSize: 13, lineHeight: 18 },
+  fact: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  factText: { fontFamily: 'Figtree_600SemiBold', fontSize: 13 },
+  list: { borderWidth: 1, borderRadius: 16, overflow: 'hidden' },
+  ingredient: { flexDirection: 'row', gap: 12, paddingHorizontal: 14, paddingVertical: 10, alignItems: 'flex-start' },
+  amount: { width: 72, fontFamily: 'Figtree_700Bold', fontSize: 14, lineHeight: 22 },
+  stepNo: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginTop: -2 },
+  safety: { borderRadius: 16, padding: 14, gap: 6 },
+  action: { alignSelf: 'flex-start', minHeight: 48, borderRadius: 24, paddingHorizontal: 22, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  track: { height: 6, borderRadius: 3, overflow: 'hidden' },
+  bar: { position: 'absolute', top: 0, bottom: 0, width: '35%', borderRadius: 3 },
+});

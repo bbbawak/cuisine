@@ -1,3 +1,5 @@
+import {suggestText} from '../../../shared/search-text';
+import {searchSuggestions} from '../../../shared/search-suggestions';
 import React, { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { chefApi } from '@/lib/chefApi';
@@ -7,7 +9,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 
 export type SuggestKind = 'food' | 'cuisine' | 'ingredient' | 'any' | 'person';
 
-export const UNITS = ['bag', 'bunch', 'cup', 'g', 'kg', 'l', 'ml', 'pcs', 'piece', 'tbsp', 'tsp'];
+export const UNITS = ['bag', 'bottle', 'bowl', 'bunch', 'can', 'cup', 'g', 'kg', 'l', 'ml', 'pcs', 'piece', 'plate', 'tbsp', 'tsp'];
 
 type Words = { foods: string[]; cuisines: string[]; ingredients: string[] };
 
@@ -92,17 +94,7 @@ function piece(value: string, fill: 'all' | 'word' | 'list') {
   return { head: '', token: value.trim() };
 }
 
-export function matches(options: string[], token: string, min = 2) {
-  const needle = token.trim().toLowerCase();
-  if (needle.length < min) return [];
-  return options
-    .filter((option) => {
-      const text = option.toLowerCase();
-      return text.startsWith(needle) && text !== needle;
-    })
-    .sort((left, right) => left.localeCompare(right))
-    .slice(0, 4);
-}
+export function matches(options:string[],token:string,min=1){return token.trim().length<min?[]:suggestText(options,token,true,6);}
 
 export function Suggestions({
   value,
@@ -123,7 +115,8 @@ export function Suggestions({
   const people = usePeople(kind === 'person' ? token : '');
   const pool = options || (kind === 'person' ? people : words[kind]);
   const shortList = Boolean(options && options.length <= 12);
-  const shown = matches(pool, token, kind === 'person' || shortList ? 1 : 2);
+  const metadata=options||kind==='person'?[]:searchSuggestions(token,[],12).filter(item=>kind==='food'?['dish','recipe'].includes(item.kind):kind==='ingredient'?item.kind==='ingredient':kind==='cuisine'?['country','cuisine','region','tradition'].includes(item.kind):true).map(item=>item.label);
+  const shown=[...new Set([...matches(pool,token,1),...metadata])].slice(0,6);
   if (!shown.length) return null;
   return (
     <View style={{ gap: 4 }}>
@@ -133,7 +126,7 @@ export function Suggestions({
           accessibilityRole="button"
           accessibilityLabel={option}
           onPress={() => onPick(`${head}${option}`)}
-          style={{ minHeight: 40, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 12, backgroundColor: colors.surfaceSoft }}
+          style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 12, backgroundColor: colors.surfaceSoft }}
         >
           <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 15 }}>{option}</Text>
         </Pressable>

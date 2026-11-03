@@ -1,5 +1,9 @@
 import assert from 'assert';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import { createLibrary, visualIdentity } from '../images.js';
+import { chooseImageRequest, imageDollars, releaseImageBudget, renderFoodImage, reserveImageBudget, settleImageBudget } from '../food-image.js';
 
 function dish(overrides) {
   return {
@@ -29,6 +33,14 @@ describe('food photo library', () => {
     assert.equal(second.url, first.url);
     assert.equal(second.id, first.id);
     assert.equal(library.records.length, 1);
+  });
+
+  it('reuses one approved photograph for another recipe of the same dish', () => {
+    const library = createLibrary();
+    library.seed([dish({ image: 'https://images.example/jollof.jpg', credit: 'A cook' })]);
+    const variation = library.attach(dish({ id: 'jollof-spicy', title: 'Spicy Jollof Rice', dish: 'Jollof Rice', cuisine: 'Nigeria', image: '' }));
+    assert.equal(variation.url, 'https://images.example/jollof.jpg');
+    assert.equal(variation.label, 'Representative photograph of this dish');
   });
 
   it('labels a Nigerian jollof photo as a similar dish on Ghanaian jollof', () => {
@@ -168,6 +180,53 @@ describe('food photo library', () => {
     assert.equal(library.attach(recipe).url, 'https://images.example/real-egusi.jpg');
   });
 
+  it('shows a stored generated image and does not call it a photograph', () => {
+    const library = createLibrary();
+    const recipe = dish({ image: '' });
+    const pending = library.attach(recipe);
+    assert.equal(library.acceptGenerated(pending.id, 'https://images.example/generated.jpg', 'gpt-image-1'), null);
+    library.acceptGenerated(pending.id, '/photos/jollof.jpg', 'gpt-image-1');
+    const shown = library.attach(recipe);
+    assert.equal(shown.url, '/photos/jollof.jpg');
+    assert.equal(shown.source, 'generated');
+    assert.match(shown.label, /Not a photograph/);
+    assert.doesNotMatch(shown.label, /Photograph/);
+    library.seed([dish({ image: 'https://images.unsplash.com/photo-1' })]);
+    const kept = library.attach(dish({ image: 'https://images.unsplash.com/photo-1' }));
+    assert.equal(kept.url, '/photos/jollof.jpg');
+    assert.equal(kept.source, 'generated');
+  });
+
+  it('keeps a catalog-stored generated image labeled as generated', () => {
+    const library = createLibrary();
+    library.seed([dish({ image: '/photos/jollof.png', imageSource: 'generated', imageModel: 'gpt-image-1-mini' })]);
+    const shown = library.attach(dish({ image: '/photos/jollof.png', imageSource: 'generated', imageModel: 'gpt-image-1-mini' }));
+    assert.equal(shown.url, '/photos/jollof.png');
+    assert.equal(shown.source, 'generated');
+    assert.match(shown.label, /Not a photograph/);
+  });
+
+  it('keeps a generated image when the same recipe is opened with a different ingredient list', () => {
+    const library = createLibrary();
+    const pending = library.attach(dish({ image: '' }));
+    library.acceptGenerated(pending.id, '/photos/jollof.jpg', 'gpt-image-1-mini');
+    const shown = library.attach(dish({ image: '', ingredients: [{ name: 'Rice', amount: '1', unit: 'cup' }] }));
+    assert.equal(shown.url, '/photos/jollof.jpg');
+    assert.equal(shown.source, 'generated');
+    assert.match(shown.label, /Not a photograph/);
+  });
+
+  it('replaces a stored generated image when a licensed photograph is added', () => {
+    const library = createLibrary();
+    const pending = library.attach(dish({ image: '' }));
+    library.acceptGenerated(pending.id, '/photos/jollof-generated.jpg', 'gpt-image-1');
+    library.seed([dish({ image: '/photos/jollof.jpg', credit: 'Wikimedia Commons, CC BY-SA' })]);
+    const shown = library.attach(dish({ image: '/photos/jollof.jpg' }));
+    assert.equal(shown.url, '/photos/jollof.jpg');
+    assert.equal(shown.source, 'photograph');
+    assert.match(shown.label, /Representative photograph/);
+  });
+
   it('hides a picture stored as a local generated file', () => {
     const library = createLibrary();
     library.seed([dish({ image: '/food/jollof.jpg' })]);
@@ -184,5 +243,58 @@ describe('food photo library', () => {
     assert.equal(result.error, 'failed');
     assert.equal(library.attach(recipe).url, '');
     assert.equal(library.attach(recipe).status, 'review');
+  });
+});
+
+describe('image model choice', () => {
+  it('uses the low-cost model for a new dish and does not switch to a premium model', () => {
+    assert.equal(chooseImageRequest({ title: 'Koki' }).model, 'gpt-image-1-mini');
+    assert.equal(chooseImageRequest({ title: 'Koki', referenceImage: Buffer.from('photo') }).model, 'gpt-image-1-mini');
+    assert.equal(chooseImageRequest({ title: 'Eru' }).quality, 'low');
+    assert.equal(imageDollars({ output_tokens: 1000000, input_tokens: 0 }), 8);
+    assert.equal(imageDollars({}), null);
+  });
+});
+
+describe('image budget', () => {
+  it('allows one image and then stops', () => {
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'budget-')), 'image-budget.json');
+    assert.equal(reserveImageBudget(file, 1).ok, true);
+    assert.equal(reserveImageBudget(file, 1).ok, false);
+    releaseImageBudget(file);
+    assert.equal(reserveImageBudget(file, 1).ok, true);
+    const wider = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'budget-')), 'image-budget.json');
+    assert.equal(reserveImageBudget(wider, 100).limit, 25);
+    settleImageBudget(wider, 0.01);
+    assert.equal(reserveImageBudget(wider, 25).ok, true);
+    const closed = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'budget-')), 'image-budget.json');
+    fs.writeFileSync(closed, JSON.stringify({ spent: 25, limit: 25 }));
+    assert.equal(reserveImageBudget(closed, 25).ok, false);
+  });
+
+  it('rejects a response that is not an image', async () => {
+    const openai = { images: { generate: async () => ({ data: [{ b64_json: Buffer.from('not-an-image-'.repeat(800)).toString('base64') }] }) } };
+    await assert.rejects(() => renderFoodImage(openai, { id: 'oats', title: 'Oatmeal', cuisine: 'Global', ingredients: [], steps: [] }), /no usable image/);
+  });
+});
+
+describe('photo ids', () => {
+  it('gives a new variation of a recipe its own id and repairs duplicates already on disk', async () => {
+    const { createLibrary } = await import('../images.js');
+    const fs = await import('fs');
+    const os = await import('os');
+    const path = await import('path');
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'img-')), 'lib.json');
+    fs.writeFileSync(file, JSON.stringify([
+      { id: 'img-ndole', recipeId: 'ndole', variationId: 'a', url: '/photos/ndole.jpg', status: 'approved' },
+      { id: 'img-ndole', recipeId: 'ndole', variationId: 'b', url: '', status: 'needs-review' },
+    ]));
+    const library = createLibrary({ file });
+    const ids = library.records.map((record) => record.id);
+    assert.equal(new Set(ids).size, ids.length);
+    assert.equal(library.records.length, 2);
+    library.seed([{ id: 'ndole', title: 'Ndole', cuisine: 'Cameroon', ingredients: [{ name: 'Fresh new leaf', amount: '1', unit: 'cup' }], steps: ['Boil until tender.'], image: '' }]);
+    const after = library.records.map((record) => record.id);
+    assert.equal(new Set(after).size, after.length);
   });
 });

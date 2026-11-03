@@ -1,8 +1,10 @@
-import React from 'react';
-import { Text } from 'react-native';
-import { useTheme } from '@/theme/ThemeProvider';
-
-export function WebStage(_props: { token: string; url: string; publish: boolean }) {
-  const { colors } = useTheme();
-  return <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', lineHeight: 20 }}>Open this session in the browser to use the camera. Comments and the recipe still work here.</Text>;
-}
+import React,{useEffect,useRef,useState} from 'react';
+import {Text,View} from 'react-native';
+import {AudioSession,LiveKitRoom,VideoTrack,useTracks,useConnectionState,useLocalParticipant,registerGlobals} from '@livekit/react-native';
+import {Track,ConnectionState} from 'livekit-client';
+import {useTheme} from '@/theme/ThemeProvider';
+import {acquireNativeAudio} from '@/lib/nativeAudioSession';
+import {StageProps} from './stageTypes';
+registerGlobals();
+function NativeTiles({onStateChange}:Pick<StageProps,'onStateChange'>){const tracks=useTracks([Track.Source.Camera]);const connection=useConnectionState();const local=useLocalParticipant();const {colors}=useTheme();useEffect(()=>{onStateChange?.({status:connection===ConnectionState.Connected?'connected':connection===ConnectionState.Reconnecting?'reconnecting':connection===ConnectionState.Disconnected?'disconnected':'connecting',mic:local.isMicrophoneEnabled,camera:local.isCameraEnabled});},[connection,local.isCameraEnabled,local.isMicrophoneEnabled,onStateChange]);return <View style={{gap:10}}><Text accessibilityLiveRegion="polite" style={{color:colors.textMuted}}>{connection===ConnectionState.Connected?(tracks.length?'Live kitchen connected':'Connected · Cameras are off'):connection==='reconnecting'?'Reconnecting to the kitchen…':'Connecting to the kitchen…'}</Text><View style={{flexDirection:'row',flexWrap:'wrap',gap:8,minHeight:220,backgroundColor:'#141C17',padding:8,borderRadius:16}}>{tracks.map(track=><View key={`${track.participant.identity}:${track.source}`} style={{flexGrow:1,minWidth:160,height:220,gap:4}}><VideoTrack trackRef={track} objectFit="contain" style={{height:190,borderRadius:12}}/><Text style={{color:'#FFFFFF'}}>{track.participant.isLocal?'You':track.participant.name||'Cook'}</Text></View>)}</View></View>;}
+export function WebStage({token,url,mic=false,camera=false,onStateChange}:StageProps){const [ready,setReady]=useState(false);const [error,setError]=useState('');const callback=useRef(onStateChange);callback.current=onStateChange;useEffect(()=>{let active=true;let release:(()=>void)|undefined;acquireNativeAudio().then(stop=>{release=stop;if(active)setReady(true);else stop();}).catch(()=>setError('Audio could not start. Check your device permissions.'));return()=>{active=false;release?.();};},[]);return <View style={{gap:8}}>{error?<Text accessibilityLiveRegion="polite">{error}</Text>:null}{ready?<LiveKitRoom serverUrl={url} token={token} connect audio={mic} video={camera} onError={()=>{setError('Live media could not connect. Check your connection and try again.');callback.current?.({status:'error',mic:false,camera:false});}} onMediaDeviceFailure={()=>setError('A camera or microphone could not start. Check your device permissions.')}><NativeTiles onStateChange={onStateChange}/></LiveKitRoom>:<Text>Preparing live audio…</Text>}</View>;}

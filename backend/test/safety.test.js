@@ -68,7 +68,8 @@ describe('food safety', () => {
     const christmas = planOccasion(recipes, { occasion: 'Christmas', guests: 8 });
     const birthday = planOccasion(recipes, { occasion: 'Birthday', guests: 8 });
     assert.deepEqual(christmas.dishes.map((dish) => dish.id), birthday.dishes.map((dish) => dish.id));
-    assert.match(christmas.note, /not resized/);
+    assert.match(christmas.note, /written servings/);
+    for(const dish of christmas.dishes)assert.deepEqual(dish.ingredients,recipes.find(recipe=>recipe.id===dish.id).ingredients.map(item=>({...item,amount:String(item.amount),unit:String(item.unit||'')})));
     assert.match(christmas.note, /budget is not applied/);
     const careful = planOccasion(recipes, { occasion: 'Eid', guests: 4, life: life([{ id: 'peanuts', kind: 'allergy' }]) });
     assert.equal(careful.dishes.some((dish) => dish.id === 'padthai'), false);
