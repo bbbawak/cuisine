@@ -25,6 +25,14 @@ function distance(a, b) {
   return row[b.length];
 }
 
+// A misspelling of the whole name: "jellof" for Jollof, "egussi" for Egusi. Sharing one word
+// ("chicken korma" and "Chicken Tagine") is not a misspelling.
+export function nearSpelling(asked, name) {
+  const a = foldSearch(asked), b = foldSearch(name);
+  if (a.length < 4 || !b || a === b) return false;
+  return distance(a, b) <= (a.length >= 7 ? 2 : 1);
+}
+
 // Deterministic support for common cooking requests, not an unrestricted language model.
 // Explicit filters win; ingredient specificity and negative terms are never discarded.
 export function parseSearchIntent(options = {}) {

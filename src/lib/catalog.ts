@@ -43,7 +43,7 @@ export async function searchPublishedCatalog(options: SearchOptions, page: numbe
   for (const origin of origins) {
     if (signal?.aborted) throw new Error('The search was cancelled.');
     const remote = await requestJson<any>(`${origin}/api/catalog/search?${query}`,{signal},'Could not search recipes.',12000).catch(error => {if(signal?.aborted)throw error;return null;});
-    if (remote?.version === 2) return { ...remote, communityUnavailable: false, writtenCatalog: false } as { recipes: Recipe[]; hasMore: boolean; suggestions: string[]; completions?: string[]; related?: Recipe[]; excluded?: Recipe[]; dishes?: { name: string; recipeId?: string; countries?: string[]; aliases?: string[] }[]; country?: { code: string; name: string } | null; communityUnavailable: boolean; nextCursor?: string | null; writtenCatalog?: boolean };
+    if (remote?.version === 2) return { ...remote, communityUnavailable: false, writtenCatalog: false } as { recipes: Recipe[]; hasMore: boolean; suggestions: string[]; completions?: string[]; related?: Recipe[]; excluded?: Recipe[]; dishes?: { name: string; recipeId?: string; countries?: string[]; aliases?: string[] }[]; country?: { code: string; name: string } | null; communityUnavailable: boolean; nextCursor?: string | null; writtenCatalog?: boolean; corrected?: string; asked?: string };
   }
   if (signal?.aborted) throw new Error('The search was cancelled.');
   try {

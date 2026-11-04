@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { recipes } from '../data.js';
-import { searchCatalog } from '../catalog-search.js';
+import { nearSpelling, searchCatalog } from '../catalog-search.js';
 
 describe('catalog search', () => {
   it('starts populated, deduplicated, and linked to actual recipes', () => {
@@ -119,4 +119,16 @@ describe('catalog search', () => {
     assert.deepEqual(alphabetical.map(r => r.title), alphabetical.map(r => r.title).sort((a,b) => a.localeCompare(b)));
   });
 
+});
+
+describe('spelling correction', () => {
+  it('treats a near spelling of a whole dish name as that dish, and a shared word as a different dish', () => {
+    for (const [asked, name] of [['jellof', 'Jollof'], ['jolof', 'Jollof'], ['egussi', 'Egusi'], ['ndoleh', 'Ndole']]) assert.equal(nearSpelling(asked, name), true, asked);
+    for (const [asked, name] of [['chicken korma', 'Chicken Tagine'], ['sushi', 'Suya'], ['pozole', 'Pozole'], ['pho', 'Pho']]) assert.equal(nearSpelling(asked, name), false, asked);
+  });
+  it('offers Jollof for "jellof", the name the search route then uses', () => {
+    const result = searchCatalog(recipes, { q: 'jellof' });
+    assert.equal(result.recipes.length, 0);
+    assert.ok(result.suggestions.some((name) => nearSpelling('jellof', name) && searchCatalog(recipes, { q: name }).recipes.some((recipe) => recipe.id === 'jollof')));
+  });
 });

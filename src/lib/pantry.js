@@ -1,3 +1,5 @@
+import { convertAmount, sameFood as sameIngredient } from '../../shared/pantry-match.js';
+
 const SPECIFIC = new Set(['paste', 'sauce', 'noodles', 'oil', 'butter', 'powder', 'stock', 'broth', 'cream', 'milk', 'cheese']);
 const FILLER = new Set(['ground', 'fresh', 'dried', 'red', 'green', 'large', 'medium', 'chopped', 'whole', 'white', 'bag', 'of']);
 
@@ -290,24 +292,27 @@ export function deduct(items, uses) {
       notes.push(`${use.name} was left as it is because the amount could not be compared.`);
       return;
     }
-    let remaining = qty * baseOf(unit);
+    // Each batch is drawn down in its own unit: 3 tbsp of oil from a 1 l bottle, 3 cups of rice from a 2 kg bag.
+    const inRow = (row) => { const rowUnit = canonicalUnit(row.unit) || 'piece'; return rowUnit === unit ? qty : convertAmount(qty, unit, rowUnit, row.name); };
+    let remaining = 1;
     const batches = next
-      .filter((row) => sameFood(row.name, use.name) && familyOf(canonicalUnit(row.unit) || 'piece') === familyOf(unit) && Number.isFinite(Number(row.amount)))
+      .filter((row) => (sameFood(row.name, use.name) || sameIngredient(row.name, use.name)) && inRow(row) !== null && Number.isFinite(Number(row.amount)))
       .sort((a, b) => String(a.expires || '9999').localeCompare(String(b.expires || '9999')));
     if (!batches.length) {
       notes.push(`${use.name} is not in My Kitchen.`);
       return;
     }
     batches.forEach((row) => {
-      if (remaining <= 0) return;
-      const rowUnit = canonicalUnit(row.unit) || 'piece';
-      const have = Number(row.amount) * baseOf(rowUnit);
-      const take = Math.min(have, remaining);
-      row.amount = formatQty((have - take) / baseOf(rowUnit));
+      if (remaining <= 1e-9) return;
+      const have = Number(row.amount);
+      const wanted = inRow(row) * remaining;
+      const take = Math.min(have, wanted);
+      // Three decimals, so 3 tbsp from a 1 l bottle is kept as 0.956 l instead of rounding back to 1.
+      row.amount = String(Math.round((have - take) * 1000) / 1000);
       row.updatedAt = new Date().toISOString();
-      remaining -= take;
+      remaining -= wanted > 0 ? remaining * (take / wanted) : 0;
     });
-    if (remaining > 0.05) notes.push(`${use.name} is now at 0. The recipe still listed more.`);
+    if (remaining > 0.02) notes.push(`${use.name} is now at 0. The recipe still listed more.`);
   });
   return { items: next.filter((row) => !Number.isFinite(Number(row.amount)) || Number(row.amount) > 0), notes };
 }
@@ -536,7 +541,7 @@ export function alreadyRecorded(log, key) {
 
 export function proposals(recipe, stock) {
   return (recipe?.ingredients || []).map((item) => {
-    const batches = (stock || []).filter((row) => sameFood(row.name, item.name));
+    const batches = (stock || []).filter((row) => sameFood(row.name, item.name) || sameIngredient(row.name, item.name));
     if (!batches.length) return null;
     const amount = String(item.amount || '').replace(/[^0-9.]/g, '');
     if (!amount) return null;

@@ -1,6 +1,6 @@
 import {searchSuggestions,normalizeSearch} from '../shared/search-suggestions.js';
 import {generateRecipeDraft} from './recipe-draft.js';
-import { rankPantryRecipes, foodKey, pantryReadiness } from '../shared/pantry-match.js';
+import { rankPantryRecipes, foodKey, pantryReadiness, sameFood } from '../shared/pantry-match.js';
 import { LIGHT_MODEL, RECIPE_MODEL, recipeModelOptions } from './openai-models.js';
 import { allergenNotes, applySafeCorrections, assessRecipe, auditRecipes } from '../shared/recipe-quality.js';
 import { identifyDish, retrieveEvidence, sameDish, validateRecipe, validationRecord } from '../shared/recipe-pipeline.js';
@@ -99,7 +99,7 @@ import { blockReason, hasHardConstraint, screenRecipes } from './safety.js';
 import { familyIsThin, freshFamily, mergeFamily, recipeKey } from './family.js';
 import { discoveryPicks } from '../shared/discovery-picks.js';
 import { publishedCatalog, cuisineDirectory } from '../shared/catalog-model.js';
-import { searchCatalog, foldSearch, mergeDishCatalog } from './catalog-search.js';
+import { searchCatalog, foldSearch, mergeDishCatalog, nearSpelling } from './catalog-search.js';
 import { countryCount, countryOf, hasSharedIngredient, sharedFood, spreadCuisines } from './shared.js';
 import { groceryStore, isEdible } from '../src/lib/pantry.js';
 
@@ -183,7 +183,8 @@ if (database) {
     if (!durableHealthy()) return res.status(503).json({error:'Storage is unavailable. Your last change was not confirmed.'});
     const original=res.json.bind(res);
     res.json=(body)=>{(async()=>{
-      await flushDurableStore();
+      // A failed save of the local stores only blocks a change. A search or other read still answers.
+      try{await flushDurableStore();}catch(error){console.error('Could not save local stores:',error?.message||error);if(!['GET','HEAD'].includes(req.method))throw error;}
       if(req.actor&&body&&typeof body==='object'){
         const protect=async(post)=>{
           if(!post?.video?.url||post.audience==='public'||!/^\/(?:api\/)?media\/videos\//.test(String(post.video.url)))return post;
@@ -285,10 +286,19 @@ function present(recipe) {
   });
 }
 
+// A recipe written for a search keeps the words typed, so "butter chicken" is shown as "Butter Chicken".
+const SMALL_WORDS = new Set(['a', 'an', 'and', 'or', 'of', 'the', 'with', 'in', 'on', 'au', 'aux', 'de', 'du', 'des', 'la', 'le', 'e', 'di', 'al', 'alla', 'con']);
+function dishTitle(title) {
+  const text = String(title || '').trim();
+  if (!text || text !== text.toLowerCase()) return text;
+  return text.split(/\s+/).map((word, index) => (index && SMALL_WORDS.has(word) ? word : word.charAt(0).toUpperCase() + word.slice(1))).join(' ');
+}
+
 function withCurrentPhoto(stored) {
   if (!stored || typeof stored !== 'object') return stored;
   // A stored recipe's total is never shown shorter than the times its own steps name.
-  const recipe = Array.isArray(stored.steps) && stored.steps.length ? withTiming(stored) : stored;
+  const timed = Array.isArray(stored.steps) && stored.steps.length ? withTiming(stored) : stored;
+  const recipe = timed.source === 'generated' ? { ...timed, title: dishTitle(timed.title) } : timed;
   const photo = photos.attach(recipe);
   return attachQuality({
     ...recipe,
@@ -616,13 +626,35 @@ app.get('/api/catalog/coverage', async (req, res) => {
     }));
   } catch { res.status(503).json({ error: 'Could not count dishes.' }); }
 });
-app.get('/api/catalog/search', async (req, res) => {
-  if(database){try{const result=await database.search(req.query);const local=searchCatalog(catalog.map(present),req.query);const text=String(req.query.q||'').trim();const stored=text?await database.searchDishes(text,300):await database.dishes();const merged=await attachBrowseNames(withStoredDishes(local, stored, req.query), req.query);result.recipes=(result.recipes||[]).map(withCurrentPhoto);result.completions=local.completions;result.longer=(local.longer||[]).map(withCurrentPhoto);result.excluded=(local.excluded||[]).map(withCurrentPhoto);result.dishes=(merged.dishes||[]).map(withDishPhoto);result.unrecorded=(merged.unrecorded||[]).map(withDishPhoto);if(!result.recipes.length){result.suggestions=local.suggestions;result.related=local.related;}return res.json(result);}catch(error){return res.status(error.status||503).json({error:error.status?error.message:'Could not search recipes.'});}}
+// One catalog search. A misspelled dish ("jellof") is searched again under its nearest known name, and the
+// result says which name was used, so the cook sees Jollof instead of an empty page or a misspelled AI draft.
+async function runCatalogSearch(query) {
+  if(database){const req={query};const result=await database.search(req.query);const local=searchCatalog(catalog.map(present),req.query);const text=String(req.query.q||'').trim();const stored=text?await database.searchDishes(text,300):await database.dishes();const merged=await attachBrowseNames(withStoredDishes(local, stored, req.query), req.query);result.recipes=(result.recipes||[]).map(withCurrentPhoto);result.completions=local.completions;result.longer=(local.longer||[]).map(withCurrentPhoto);result.excluded=(local.excluded||[]).map(withCurrentPhoto);result.dishes=(merged.dishes||[]).map(withDishPhoto);result.unrecorded=(merged.unrecorded||[]).map(withDishPhoto);if(!result.recipes.length){result.suggestions=local.suggestions;result.related=local.related;}return result;}
+  const req = { query };
   const result = searchCatalog(publishedCatalog(catalog.map(present), creatorStore.recipes), req.query);
   const offset = Math.max(0, Math.floor(Number(req.query.offset) || 0));
   const limit = Math.min(50, Math.max(1, Math.floor(Number(req.query.limit) || 12)));
   const recipes = req.query.discover ? discoveryPicks(result.recipes, { limit, seed: String(req.query.discover).slice(0, 100) }) : result.recipes.slice(offset, offset + limit);
-  res.json({ ...result, version: 2, recipes, dishes: (result.dishes || []).map(withDishPhoto), unrecorded: (result.unrecorded || []).map(withDishPhoto), hasMore: !req.query.discover && offset + limit < result.total });
+  return ({ ...result, version: 2, recipes, dishes: (result.dishes || []).map(withDishPhoto), unrecorded: (result.unrecorded || []).map(withDishPhoto), hasMore: !req.query.discover && offset + limit < result.total });
+}
+
+app.get('/api/catalog/search', async (req, res) => {
+  try {
+    // A query in quotes is searched exactly as typed, with no spelling correction.
+    const quoted = /^"[^"]+"$/.test(String(req.query.q || '').trim());
+    const query = quoted ? { ...req.query, q: String(req.query.q).trim().slice(1, -1) } : req.query;
+    let result = await runCatalogSearch(query);
+    const asked = String(query.q || '').trim();
+    if (!quoted && asked && !(result.recipes || []).length && (result.suggestions || []).length) {
+      for (const name of result.suggestions.filter((name) => nearSpelling(asked, name)).slice(0, 2)) {
+        const retry = await runCatalogSearch({ ...req.query, q: name });
+        if ((retry.recipes || []).length) { result = { ...retry, corrected: name, asked }; break; }
+      }
+    }
+    res.json(result);
+  } catch (error) {
+    res.status(error.status || 503).json({ error: error.status ? error.message : 'Could not search recipes.' });
+  }
 });
 
 app.get('/api/discover', (req, res) => {
@@ -639,7 +671,8 @@ function evidenceRecords(q) {
 }
 
 async function storeGenerated(recipe) {
-  const kept = withTiming(keepGenerated([recipe])[0]);
+  const written = keepGenerated([recipe])[0];
+  const kept = withTiming({ ...written, title: dishTitle(written.title) });
   if (database) {
     try { await database.putRecipe({ ...kept, privacy: 'public', aiAssisted: true }, 'generated'); }
     catch (error) { console.error('Could not store generated recipe:', error.message); }
@@ -690,6 +723,12 @@ async function availableDish(asked) {
   if (matchCountry(q) || cuisinePlace(q)) return [];
   const known = dishCards(filterRecipes(catalog, { q })).filter((recipe) => hasIngredients(recipe) && sameDish(q, recipe.title));
   if (known.length) return known;
+  // A misspelling of a written dish ("jellof") opens that dish rather than writing a misspelled copy.
+  const nearest = searchCatalog(catalog.map(present), { q }).suggestions || [];
+  for (const name of nearest.filter((name) => nearSpelling(q, name)).slice(0, 2)) {
+    const near = dishCards(filterRecipes(catalog, { q: name })).filter((recipe) => hasIngredients(recipe) && sameDish(name, recipe.title));
+    if (near.length) return near;
+  }
   const stored = database ? (await database.search({ q, source: 'generated', limit: 4 })).recipes : [];
   const saved = [...savedMatches(q).filter(hasIngredients).map(present), ...stored]
     .filter((recipe) => recipe.aiAssisted && recipe.source === 'generated' && isCookable(recipe) && sameDish(q, recipe.title));
@@ -1687,9 +1726,11 @@ app.post('/api/agent', async (req, res) => {
     : searchCatalog(publishedCatalog(catalog.map(present), creatorStore.recipes), options).recipes).filter((recipe) => !blockReason(recipe, life));
   const getRecipe = async (id) => { const recipe = database ? withCurrentPhoto(await database.recipe(id)) : catalog.map(present).find((item) => item.id === id) || null; return recipe ? { ...recipe, householdConflict: blockReason(recipe, life) || '' } : null; };
   const findCooks = async (q) => searchProfiles(studioStore, q, req.actor?.id || '').filter((cook) => !cook.isPrivate);
+  // A dish with no published recipe is written once, saved, and reused, the same way search does it.
+  const writeRecipe = async (dish) => { const [recipe] = await availableDish(dish); return recipe ? { ...recipe, householdConflict: blockReason(recipe, life) || '' } : null; };
   try {
-    const tools = makeAgentTools({ searchRecipes, getRecipe, pantryReadiness, findCooks, pantry });
-    const result = await runAgent({ openai, model: LIGHT_MODEL, message, history: Array.isArray(req.body?.history) ? req.body.history : [], context: { recipeId: req.body?.context?.recipeId }, tools });
+    const tools = makeAgentTools({ searchRecipes, getRecipe, pantryReadiness, findCooks, writeRecipe, sameFood, pantry });
+    const result = await runAgent({ openai, model: LIGHT_MODEL, message, history: Array.isArray(req.body?.history) ? req.body.history : [], context: { recipeId: req.body?.context?.recipeId }, tools, pantry });
     res.set('Cache-Control', 'no-store').json(result);
   } catch (error) {
     res.status(502).json({ error: 'The assistant could not answer just now. Please try again.' });

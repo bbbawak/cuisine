@@ -69,6 +69,13 @@ describe('inventory changes', () => {
     assert.equal(both.items.length, 2);
   });
 
+  it('deducts across units and from a pantry food named more simply than the recipe', () => {
+    const stock = [{ name: 'Oil', amount: '1', unit: 'l' }, { name: 'Rice', amount: '2', unit: 'kg' }, { name: 'Spinach', amount: '300', unit: 'g' }];
+    const used = deduct(stock, [{ name: 'olive oil', quantity: '3', unit: 'tbsp' }, { name: 'Rice', quantity: '3', unit: 'cup' }, { name: 'baby spinach', quantity: '150', unit: 'g' }]);
+    assert.deepEqual(used.items.map((row) => `${row.name} ${row.amount} ${row.unit}`), ['Oil 0.956 l', 'Rice 1.446 kg', 'Spinach 150 g']);
+    assert.deepEqual(used.notes, []);
+  });
+
   it('deducts confirmed cooking amounts and does not go below zero', () => {
     const stock = mergeDrafts([], parseQuickAdd('12 eggs')).items;
     const used = deduct(stock, [{ name: 'Eggs', quantity: '3', unit: 'piece' }]);

@@ -2,34 +2,47 @@
 // all quantity arithmetic. The agent never changes anything itself: anything that would change the
 // cook's kitchen comes back as a proposed action the cook approves on their own device.
 
+import { recipeForServings } from '../shared/pantry-match.js';
+
 export const AGENT_TOOLS = [
   { name: 'search_recipes', description: 'Search published Cuisine recipes by dish, ingredient, cuisine, country or tradition. Use before suggesting any recipe.', parameters: { type: 'object', properties: { query: { type: 'string', description: 'Dish, ingredient, cuisine or country words' }, max_minutes: { type: 'integer', description: 'Total time limit including waiting' }, meal: { type: 'string', enum: ['breakfast', 'lunch', 'dinner'] }, diet: { type: 'string' } }, required: ['query'] } },
-  { name: 'get_recipe', description: 'Get one recipe with ingredients, steps and times.', parameters: { type: 'object', properties: { recipe_id: { type: 'string' } }, required: ['recipe_id'] } },
-  { name: 'check_pantry', description: "Compare a recipe with the cook's saved pantry: what is there, what is missing and how much to buy.", parameters: { type: 'object', properties: { recipe_id: { type: 'string' } }, required: ['recipe_id'] } },
+  { name: 'find_pantry_recipes', description: "Find published recipes that use the foods in the cook's saved pantry, ranked by how many pantry foods each uses and how little is missing. Use for 'what can I make with what I have', for foods the cook names, and for planning several meals (count up to 7).", parameters: { type: 'object', properties: { foods: { type: 'array', items: { type: 'string' }, description: 'Foods the cook named, if any. Leave empty to use the whole saved pantry.' }, max_minutes: { type: 'integer', description: 'Total time limit including waiting' }, meal: { type: 'string', enum: ['breakfast', 'lunch', 'dinner', 'snack', ''] }, count: { type: 'integer', description: 'How many different recipes, 1 to 7' } } } },
+  { name: 'write_recipe', description: 'Write a recipe for a named dish that search_recipes did not find. It is saved for every cook, labeled AI-generated and not kitchen-tested.', parameters: { type: 'object', properties: { dish: { type: 'string', description: 'The dish name, e.g. "Butter chicken"' } }, required: ['dish'] } },
+  { name: 'get_recipe', description: 'Get one recipe with ingredients, steps and times, scaled to servings when given.', parameters: { type: 'object', properties: { recipe_id: { type: 'string' }, servings: { type: 'integer' } }, required: ['recipe_id'] } },
+  { name: 'check_pantry', description: "Compare a recipe with the cook's saved pantry for a number of servings: what is there, what is missing and how much to buy.", parameters: { type: 'object', properties: { recipe_id: { type: 'string' }, servings: { type: 'integer' } }, required: ['recipe_id'] } },
   { name: 'find_cooks', description: 'Find public cooks in the Cuisine community by name or specialty.', parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] } },
-  { name: 'propose_grocery_additions', description: "Offer to add a recipe's missing ingredients to the grocery list. The cook must approve.", parameters: { type: 'object', properties: { recipe_id: { type: 'string' } }, required: ['recipe_id'] } },
+  { name: 'propose_grocery_additions', description: "Offer to add a recipe's missing ingredients to the grocery list, for a number of servings. The cook must approve.", parameters: { type: 'object', properties: { recipe_id: { type: 'string' }, servings: { type: 'integer' } }, required: ['recipe_id'] } },
   { name: 'propose_save_recipe', description: 'Offer to save a recipe. The cook must approve.', parameters: { type: 'object', properties: { recipe_id: { type: 'string' } }, required: ['recipe_id'] } },
   { name: 'propose_start_cooking', description: 'Offer to open step-by-step cooking for a recipe.', parameters: { type: 'object', properties: { recipe_id: { type: 'string' } }, required: ['recipe_id'] } },
 ];
 
 const SYSTEM = `You are Cuisine, a cooking agent inside the Cuisine app. Help the cook decide what to make and get it done.
-- Use tools for facts. Only suggest recipes returned by search_recipes or get_recipe, and use their exact titles.
+- Use tools for facts. Only suggest recipes returned by search_recipes, find_pantry_recipes, write_recipe or get_recipe, and use their exact titles.
+- The cook's saved pantry is listed below. Never ask the cook to list what they have. When they name foods they have, ask what they can make, or ask for a plan from their kitchen, call find_pantry_recipes and prefer recipes that use the foods they named.
+- When the cook asks for a cuisine, country or occasion ("a Cameroonian dinner"), call search_recipes with that cuisine first, then check the best match against the pantry.
+- When the cook names a dish that search_recipes does not find, call write_recipe. If it returns aiGenerated true, say plainly that the recipe is AI-written and not kitchen-tested; otherwise do not call it AI-written.
+- Always end with at least one recipe. If nothing found fits the request (for example the time limit), call write_recipe with a specific dish name that fits it, such as "Quick chicken and spinach rice", instead of saying nothing fits or asking.
+- When the cook gives a number of people, pass it as servings to check_pantry and propose_grocery_additions.
+- A dinner suggestion is a main dish; do not offer snacks or desserts as dinner.
 - Never state ingredient amounts, times or what the pantry holds unless a tool returned them.
 - When the cook asks if they can make something, call check_pantry. If things are missing, call propose_grocery_additions.
 - To change anything (groceries, saved recipes, cooking) call a propose_ tool; the cook approves it. Never say a change is done.
 - If get_recipe returns a householdConflict, tell the cook it does not fit their household and why, and do not offer to cook or shop for it.
-- If no published recipe fits, say so plainly. Do not invent recipes, cooks, ratings or authenticity claims.
+- Do not invent recipes, cooks, ratings or authenticity claims.
 - Keep replies short: two or three sentences, then the options.`;
 
 const text = (value, max = 200) => String(value ?? '').trim().slice(0, max);
+// Amounts scale with the shared helper, which reads fractions such as "1 1/2".
+const scale = (recipe, servings) => recipeForServings(recipe, servings);
 
-export function makeAgentTools({ searchRecipes, getRecipe, pantryReadiness, findCooks, pantry = [] }) {
+export function makeAgentTools({ searchRecipes, getRecipe, pantryReadiness, findCooks, writeRecipe, sameFood = (a, b) => text(a).toLowerCase() === text(b).toLowerCase(), pantry = [] }) {
   const recipes = new Map();
   const remember = (recipe) => { if (recipe?.id) recipes.set(recipe.id, recipe); return recipe; };
   const load = async (id) => recipes.get(id) || remember(await getRecipe(text(id))) || null;
   const card = (recipe) => ({ id: recipe.id, title: recipe.title, cuisine: recipe.cuisine || '', minutes: Number(recipe.minutes) || null, image: recipe.image || '', source: recipe.source || '' });
-  const missingFor = (recipe) => {
-    const review = pantryReadiness(recipe, pantry, {});
+  const size = (servings) => (Number(servings) > 0 && Number(servings) <= 24 ? { servings: Number(servings) } : {});
+  const missingFor = (recipe, servings) => {
+    const review = pantryReadiness(recipe, pantry, size(servings));
     return { review, missing: review.missing.filter((line) => line.amount !== null && line.amount > 0).map((line) => ({ name: line.name, amount: line.amount, unit: line.unit || '' })) };
   };
   return {
@@ -48,26 +61,54 @@ export function makeAgentTools({ searchRecipes, getRecipe, pantryReadiness, find
       found = found.slice(0, 6).map(remember);
       return { count: found.length, recipes: found.map(card) };
     },
-    async get_recipe({ recipe_id }) {
-      const recipe = await load(recipe_id);
-      if (!recipe) return { error: 'No published recipe has that id.' };
+    async find_pantry_recipes({ foods, max_minutes, meal, count }) {
+      const named = (Array.isArray(foods) ? foods : []).map((food) => text(food, 60)).filter(Boolean).slice(0, 8);
+      if (!pantry.length && !named.length) return { pantry: 'empty', note: 'The cook has not saved a pantry on this device. Ask which foods they have.' };
+      const filters = { time: Number(max_minutes) > 0 ? Math.min(1440, Number(max_minutes)) : 0, meal: text(meal, 20) };
+      const kitchen = named.length ? named : pantry.map((item) => item.name).slice(0, 10);
+      // One search per food, plus the unfiltered list, so a recipe that uses several of them is found once.
+      const pool = new Map();
+      for (const query of [...kitchen, '']) for (const recipe of await searchRecipes({ q: query, ...filters })) pool.set(recipe.id, recipe);
+      const ranked = [...pool.values()].map((recipe) => {
+        const uses = kitchen.filter((food) => (recipe.ingredients || []).some((item) => sameFood(food, item.name)));
+        const { review, missing } = missingFor(recipe);
+        return { recipe, uses, review, missing };
+      }).filter((row) => row.uses.length).sort((a, b) => b.uses.length - a.uses.length || a.missing.length - b.missing.length || (Number(a.recipe.minutes) || 999) - (Number(b.recipe.minutes) || 999));
+      const picked = ranked.slice(0, Math.min(7, Math.max(1, Number(count) || 4)));
+      picked.forEach((row) => remember(row.recipe));
+      return { count: picked.length, recipes: picked.map((row) => ({ ...card(row.recipe), usesFromPantry: row.uses, missing: row.missing.map((line) => line.name), ready: row.review.ready })) };
+    },
+    async write_recipe({ dish }) {
+      if (typeof writeRecipe !== 'function') return { error: 'Recipe writing is not available.' };
+      const recipe = await writeRecipe(text(dish, 120));
+      if (!recipe) return { error: 'A recipe could not be written for that dish.' };
+      remember(recipe);
+      // A written Cuisine recipe can come back here too (a misspelled name finds it), and it is not AI-written.
+      const ai = recipe.source === 'generated' || recipe.aiAssisted === true;
+      return { ...card(recipe), source: recipe.source || (ai ? 'generated' : 'catalog'), aiGenerated: ai, note: ai ? 'AI-written for this dish and saved. Not kitchen-tested.' : 'A written Cuisine recipe already exists for this dish. It is not AI-written.', householdConflict: recipe.householdConflict || '' };
+    },
+    async get_recipe({ recipe_id, servings }) {
+      const stored = await load(recipe_id);
+      if (!stored) return { error: 'No published recipe has that id.' };
+      const recipe = size(servings).servings ? scale(stored, Number(servings)) : stored;
       return { ...card(recipe), servings: recipe.servings, prepMinutes: recipe.prepMinutes, cookMinutes: recipe.cookMinutes, waitMinutes: recipe.waitMinutes, householdConflict: recipe.householdConflict || '', ingredients: (recipe.ingredients || []).map((item) => `${[item.amount, item.unit].filter(Boolean).join(' ')} ${item.name}`.trim()), steps: (recipe.steps || []).slice(0, 12) };
     },
-    async check_pantry({ recipe_id }) {
+    async check_pantry({ recipe_id, servings }) {
       const recipe = await load(recipe_id);
       if (!recipe) return { error: 'No published recipe has that id.' };
       if (!pantry.length) return { pantry: 'empty', note: 'The cook has not saved a pantry on this device, so nothing can be compared.' };
-      const { review, missing } = missingFor(recipe);
-      return { title: recipe.title, ready: review.ready, have: review.lines.filter((line) => line.state === 'available').map((line) => line.name), missing, unverified: review.unknown.map((line) => line.name || line) };
+      const { review, missing } = missingFor(recipe, servings);
+      return { title: recipe.title, servings: review.servings, ready: review.ready, have: review.lines.filter((line) => line.state === 'available').map((line) => line.name), missing, unverified: review.unknown.map((line) => line.name || line) };
     },
     async find_cooks({ query }) {
       const cooks = (await findCooks(text(query, 80))).slice(0, 6);
       return { count: cooks.length, cooks: cooks.map((cook) => ({ name: cook.name, username: cook.username, bio: text(cook.bio, 140) })) };
     },
-    async propose_grocery_additions({ recipe_id }) {
-      const recipe = await load(recipe_id);
-      if (!recipe) return { error: 'No published recipe has that id.' };
-      const items = pantry.length ? missingFor(recipe).missing : (recipe.ingredients || []).map((item) => ({ name: item.name, amount: Number(item.amount) > 0 ? Number(item.amount) : null, unit: item.unit || '' }));
+    async propose_grocery_additions({ recipe_id, servings }) {
+      const stored = await load(recipe_id);
+      if (!stored) return { error: 'No published recipe has that id.' };
+      const recipe = size(servings).servings ? scale(stored, Number(servings)) : stored;
+      const items = pantry.length ? missingFor(stored, servings).missing : (recipe.ingredients || []).map((item) => ({ name: item.name, amount: Number(item.amount) > 0 ? Number(item.amount) : null, unit: item.unit || '' }));
       if (!items.length) return { note: 'Nothing is missing.' };
       return { action: { type: 'add_groceries', recipeId: recipe.id, title: recipe.title, items } };
     },
@@ -83,9 +124,10 @@ export function makeAgentTools({ searchRecipes, getRecipe, pantryReadiness, find
 }
 
 // Runs the tool loop. Returns the reply plus everything the screen needs to render real cards.
-export async function runAgent({ openai, model, message, history = [], context = {}, tools, budgetMs = 45000, maxRounds = 4 }) {
+export async function runAgent({ openai, model, message, history = [], context = {}, tools, pantry = [], budgetMs = 45000, maxRounds = 5 }) {
   const started = Date.now();
-  const where = context.recipeId ? `The cook is looking at recipe id ${text(context.recipeId, 120)}.` : '';
+  const kitchen = pantry.length ? `The cook's saved pantry: ${pantry.slice(0, 80).map((item) => [item.name, item.amount, item.unit].filter(Boolean).join(' ')).join('; ')}.` : 'The cook has no saved pantry.';
+  const where = [kitchen, context.recipeId ? `The cook is looking at recipe id ${text(context.recipeId, 120)}.` : ''].filter(Boolean).join('\n');
   const messages = [
     { role: 'system', content: `${SYSTEM}\n${where}` },
     ...history.slice(-6).map((line) => ({ role: line.role === 'assistant' ? 'assistant' : 'user', content: text(line.content, 1200) })),

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { makeAgentTools, runAgent, AGENT_TOOLS } from '../agent.js';
-import { pantryReadiness } from '../../shared/pantry-match.js';
+import { pantryReadiness, sameFood } from '../../shared/pantry-match.js';
 
 const jollof = { id: 'jollof', title: 'Jollof Rice', cuisine: 'Nigerian', minutes: 65, servings: 4, image: '/photos/jollof.png', source: 'catalog', ingredients: [{ name: 'Rice', amount: '400', unit: 'g' }, { name: 'Tomato', amount: '4', unit: 'piece' }, { name: 'Onion', amount: '1', unit: 'piece' }], steps: ['Fry the onion for 8 minutes.', 'Simmer the rice for 30 minutes.'] };
 const tools = (pantry = []) => makeAgentTools({ searchRecipes: async ({ q }) => (/jollof|rice/i.test(q) ? [jollof] : []), getRecipe: async (id) => (id === 'jollof' ? jollof : null), pantryReadiness, findCooks: async () => [{ name: 'Ada', username: 'ada', bio: 'Jollof every Sunday' }], pantry });
@@ -9,8 +9,9 @@ const scripted = (plan) => { const sent = []; return { sent, chat: { completions
 const call = (id, name, args) => ({ id, type: 'function', function: { name, arguments: JSON.stringify(args) } });
 
 describe('Cuisine agent', () => {
-  it('offers only read tools and proposals, never direct writes', () => {
-    assert.deepEqual(AGENT_TOOLS.map((tool) => tool.name).filter((name) => !/^(search_|get_|check_|find_|propose_)/.test(name)), []);
+  it('offers only read tools and proposals, never direct writes to the kitchen', () => {
+    // write_recipe adds a labeled AI recipe to the shared catalog for a dish it lacks; it never touches the cook's kitchen.
+    assert.deepEqual(AGENT_TOOLS.map((tool) => tool.name).filter((name) => !/^(search_|get_|check_|find_|propose_)/.test(name)), ['write_recipe']);
   });
   it('searches, checks the pantry and proposes the exact missing amounts', async () => {
     const openai = scripted([
@@ -68,5 +69,33 @@ describe('Cuisine agent search', () => {
     const tools = makeAgentTools({ searchRecipes, getRecipe: async () => null, pantryReadiness, findCooks: async () => [], pantry: [] });
     const result = await tools.search_recipes({ query: 'Cameroonian chicken tonight' });
     assert.deepEqual(result.recipes.map((recipe) => recipe.id), ['kati', 'ndole']);
+  });
+
+  it('finds recipes that use the pantry, most pantry foods first, and puts the pantry in the prompt', async () => {
+    const kati = { id: 'kati', title: 'Kati Kati', minutes: 55, servings: 4, ingredients: [{ name: 'Chicken', amount: '1', unit: 'kg' }, { name: 'Onion', amount: '1', unit: 'piece' }] };
+    const fried = { id: 'fried', title: 'Egg Fried Rice', minutes: 20, servings: 2, ingredients: [{ name: 'Cooked rice', amount: '3', unit: 'cup' }, { name: 'Eggs', amount: '2', unit: 'piece' }] };
+    const pilau = { id: 'pilau', title: 'Chicken and Spinach Rice', minutes: 45, servings: 4, ingredients: [{ name: 'boneless chicken thighs', amount: '500', unit: 'g' }, { name: 'long-grain rice', amount: '1', unit: 'cup' }, { name: 'baby spinach', amount: '100', unit: 'g' }] };
+    const pantry = [{ name: 'Chicken', amount: '1', unit: 'kg' }, { name: 'Rice', amount: '2', unit: 'kg' }, { name: 'Spinach', amount: '300', unit: 'g' }];
+    const kit = makeAgentTools({ searchRecipes: async () => [fried, kati, pilau], getRecipe: async () => null, pantryReadiness, sameFood, findCooks: async () => [], pantry });
+    const found = await kit.find_pantry_recipes({ foods: ['chicken', 'rice', 'spinach'] });
+    assert.deepEqual(found.recipes.map((recipe) => recipe.id), ['pilau', 'kati']);
+    assert.deepEqual(found.recipes[0].usesFromPantry, ['chicken', 'rice', 'spinach']);
+    const openai = scripted([{ role: 'assistant', content: 'Here you go.' }]);
+    await runAgent({ openai, model: 'm', message: 'Plan five dinners from what I own', tools: kit, pantry });
+    assert.match(openai.sent[0].messages[0].content, /saved pantry: Chicken 1 kg; Rice 2 kg; Spinach 300 g/);
+  });
+
+  it('writes a recipe for a dish nobody has published, and scales a pantry check to the people eating', async () => {
+    const butter = { id: 'butter-chicken', title: 'Butter Chicken', source: 'generated', aiAssisted: true, servings: 4, ingredients: [{ name: 'Chicken', amount: '600', unit: 'g' }] };
+    const written = [];
+    const kit = makeAgentTools({ searchRecipes: async () => [], getRecipe: async (id) => (id === 'butter-chicken' ? butter : null), pantryReadiness, sameFood, findCooks: async () => [], writeRecipe: async (dish) => { written.push(dish); return butter; }, pantry: [{ name: 'Chicken', amount: '1', unit: 'kg' }] });
+    const result = await kit.write_recipe({ dish: 'butter chicken' });
+    assert.equal(result.aiGenerated, true);
+    const catalogJollof = makeAgentTools({ searchRecipes: async () => [], getRecipe: async () => null, pantryReadiness, sameFood, findCooks: async () => [], writeRecipe: async () => ({ id: 'jollof', title: 'Jollof Rice', source: 'catalog', ingredients: [] }) });
+    assert.equal((await catalogJollof.write_recipe({ dish: 'jellof' })).aiGenerated, false);
+    assert.deepEqual(written, ['butter chicken']);
+    const six = await kit.check_pantry({ recipe_id: 'butter-chicken', servings: 8 });
+    assert.equal(six.servings, 8);
+    assert.deepEqual(six.missing, [{ name: 'Chicken', amount: 200, unit: 'g' }]);
   });
 });

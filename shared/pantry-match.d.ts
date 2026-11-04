@@ -9,3 +9,6 @@ export function pantryReadiness(recipe:Pick<Recipe,'ingredients'|'servings'>,inv
 export function rankPantryRecipes(recipes:Recipe[],inventory:StockRow[],options?:PantryOptions):{recipe:Recipe;readiness:PantryReview}[];
 export function recipeForServings<T extends Pick<Recipe,'ingredients'|'servings'>>(recipe:T,servings:number):T;
 export function pantryCheck(inventory: unknown): 'unchecked' | 'checked' | 'unset';
+export function sameFood(a:unknown,b:unknown):boolean;
+export function baseAmount(amount:unknown,unit:unknown,name:unknown):{family:string;value:number}|null;
+export function convertAmount(amount:unknown,fromUnit:unknown,toUnit:unknown,name:unknown):number|null;

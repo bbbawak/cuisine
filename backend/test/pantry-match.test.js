@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {pantryCheck,pantryReadiness,rankPantryRecipes,recipeForServings} from '../../shared/pantry-match.js';
+import {convertAmount,pantryCheck,pantryReadiness,rankPantryRecipes,recipeForServings,sameFood} from '../../shared/pantry-match.js';
 const recipe={id:'omelette',title:'Egg dish',servings:2,minutes:15,ingredients:[{name:'Eggs',amount:'4',unit:'pcs'}]};
 describe('quantity-verified pantry matching',()=>{
  it('asks for three more eggs instead of declaring a one-egg pantry ready',()=>{const r=pantryReadiness(recipe,[{name:'Egg',amount:'1',unit:'piece'}]);assert.equal(r.ready,false);assert.equal(r.group,'almost');assert.equal(r.missing[0].amount,3);assert.match(r.missing[0].text,/Eggs: 3 more needed/);});
@@ -12,4 +12,16 @@ describe('quantity-verified pantry matching',()=>{
  it('leaves an optional ingredient out of the missing list',()=>{const r=pantryReadiness({...recipe,ingredients:[...recipe.ingredients,{name:'Onion',amount:'1',unit:'pcs',optional:true}]},[{name:'Eggs',amount:'4',unit:'piece'}]);assert.equal(r.ready,true);assert.equal(r.missing.some(line=>line.name==='Onion'),false);});
  it('does not treat an empty pantry as a checked empty kitchen',()=>{assert.equal(pantryCheck(undefined),'unchecked');assert.equal(pantryCheck([]),'unset');assert.equal(pantryCheck([{name:'Eggs',amount:'1',unit:'piece'}]),'checked');});
 
+ it('matches a pantry food to the same food named with cuts, sizes and colours, never to a different product',()=>{
+  for(const [a,b] of [['Chicken','boneless skinless chicken thighs'],['Spinach','baby spinach'],['Rice','long-grain white rice'],['Oil','olive oil'],['Tomato','cherry tomatoes'],['Garlic','garlic cloves']])assert.equal(sameFood(a,b),true,`${a} / ${b}`);
+  for(const [a,b] of [['Chicken','chicken stock'],['Rice','rice noodles'],['Tomato','tomato paste'],['Onion','spring onions'],['Potato','sweet potatoes'],['Peanut','peanut butter'],['Oil','palm oil'],['Rice','cooked rice']])assert.equal(sameFood(a,b),false,`${a} / ${b}`);
+  const r=pantryReadiness({servings:4,ingredients:[{name:'boneless skinless chicken thighs',amount:'500',unit:'g'},{name:'baby spinach',amount:'150',unit:'g'},{name:'chicken stock',amount:'2',unit:'cup'}]},[{name:'Chicken',amount:'1',unit:'kg'},{name:'Spinach',amount:'300',unit:'g'}]);
+  assert.deepEqual(r.lines.map(l=>l.state),['available','available','missing']);
+ });
+ it('compares spoons with litres, and cups of rice with a bag weighed in kilograms',()=>{
+  assert.equal(pantryReadiness({servings:6,ingredients:[{name:'Rice',amount:'3',unit:'cup'},{name:'Oil',amount:'3',unit:'tbsp'}]},[{name:'Rice',amount:'2',unit:'kg'},{name:'Oil',amount:'1',unit:'l'}]).ready,true);
+  assert.equal(pantryReadiness({servings:6,ingredients:[{name:'Rice',amount:'15',unit:'cup'}]},[{name:'Rice',amount:'1',unit:'kg'}]).missing.length,1);
+  assert.ok(Math.abs(convertAmount(3,'tbsp','ml','oil')-44.36)<0.1);
+  assert.equal(convertAmount(2,'cup','g','bitterleaf'),null);
+ });
 });
