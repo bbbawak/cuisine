@@ -3,6 +3,7 @@ import { classifications } from './catalog-model.js';
 import { countryByCode, discover, dishKnowledge, matchCountry } from './world.js';
 import { countryOf, spreadCuisines } from './cuisine.js';
 import { matchesRecipeSource } from './recipe-provenance.js';
+import { fitsDiet, fitsTime } from './recipe-filters.js';
 
 export function foldSearch(value) {
   return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -30,7 +31,42 @@ function distance(a, b) {
 export function nearSpelling(asked, name) {
   const a = foldSearch(asked), b = foldSearch(name);
   if (a.length < 4 || !b || a === b) return false;
-  return distance(a, b) <= (a.length >= 7 ? 2 : 1);
+  const limit = a.length >= 7 ? 2 : 1;
+  if (distance(a, b) <= limit) return true;
+  // "jellof" is one letter from the word "jollof" in "Jollof rice". An exact word is a different search.
+  return b.split(' ').some((word) => word.length >= 5 && word !== a && distance(a, word) <= limit);
+}
+
+const REGION_WORDS = { african: 'Africa', european: 'Europe', asian: 'Asia' };
+
+// Corrects each misspelled word against the names the catalog uses: "jellof roce" becomes "jollof rice",
+// "eupropen" becomes "europe". A word already in the catalog is never changed. Returns '' when nothing changed.
+export function correctQuery(query, recipes = []) {
+  const typed = foldSearch(query).split(' ').filter(Boolean);
+  if (!typed.length) return '';
+  const vocabulary = new Set(Object.keys(REGION_WORDS));
+  for (const recipe of recipes) {
+    const labels = Object.values(classifications(recipe)).flat();
+    for (const text of [recipe.title, recipe.cuisine, ...labels, ...(dishKnowledge(recipe.id)?.names || []), ...(recipe.aliases || []), ...(recipe.ingredients || []).map((item) => item.name)]) {
+      for (const word of foldSearch(text).split(' ')) if (word.length >= 3) vocabulary.add(word);
+    }
+  }
+  const words = [...vocabulary];
+  let changed = false;
+  const fixed = typed.map((word) => {
+    if (word.length < 4 || vocabulary.has(word) || vocabulary.has(stem(word)) || words.some((known) => known.startsWith(word))) return word;
+    const limit = word.length >= 7 ? 2 : 1;
+    let best = '', bestDistance = Infinity;
+    for (const known of words) {
+      if (Math.abs(known.length - word.length) > limit) continue;
+      const d = distance(word, known);
+      if (d < bestDistance || (d === bestDistance && known < best)) { best = known; bestDistance = d; }
+    }
+    if (bestDistance > limit) return word;
+    changed = true;
+    return best;
+  });
+  return changed ? fixed.join(' ') : '';
 }
 
 // Deterministic support for common cooking requests, not an unrestricted language model.
@@ -41,7 +77,9 @@ export function parseSearchIntent(options = {}) {
   const duration = q.match(/\b(?:under|within|less than|up to|in)\s+(\d{1,3})\s*(?:minutes?|mins?)\b/i);
   if (duration && Number(duration[1]) > 0) { if (!(Number(parsed.time) > 0)) parsed.time = Number(duration[1]); q = q.replace(duration[0], ' '); }
   q = q.replace(/^(?:what can (?:i|we) (?:make|cook)(?: with)?|(?:show|find|give) me(?: some)?|i (?:want|need)(?: to cook)?)\s+/i, '');
-  q = q.replace(/\b(?:recipes?|dishes?)\b/gi, ' ').replace(/\b(?:with|and)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+  q = q.replace(/\b(?:recipes?|dishes?|foods?|cuisines?|meals?|cooking|style)\b/gi, ' ').replace(/\b(?:with|and)\b/gi, ' ');
+  // Recipes are labelled with the region ("Africa"), so "African food" searches the region.
+  q = q.replace(/\b(african|european|asian)\b/gi, (word) => REGION_WORDS[word.toLowerCase()]).replace(/\s+/g, ' ').trim();
   parsed.q = q;
   return parsed;
 }
@@ -76,8 +114,8 @@ export function searchCatalog(recipes, options = {}) {
     const required = String(ingredients || '').slice(0, 500).split(',').map((name) => name.trim()).filter(Boolean);
     if (!required.every((name) => words(name).length > 0 && (recipe.ingredients || []).some((item) => words(name).every((token) => words(item.name).includes(token))))) return false;
     if (cuisine && !Object.values(labels).flat().some((name) => foldSearch(name) === foldSearch(cuisine))) return false;
-    if (diet && !(recipe.diet || []).some((name) => foldSearch(name) === foldSearch(diet) || (foldSearch(diet) === 'vegetarian' && foldSearch(name) === 'vegan'))) return false;
-    if (Number(time) > 0 && !(Number(recipe.minutes) > 0 && Number(recipe.minutes) <= Number(time))) return false;
+    if (!fitsDiet(recipe, diet)) return false;
+    if (!fitsTime(recipe, time)) return false;
     if (difficulty && foldSearch(recipe.difficulty) !== foldSearch(difficulty)) return false;
     if (meal && !(recipe.meals || []).includes(meal)) return false;
     return true;
@@ -126,6 +164,13 @@ export function searchCatalog(recipes, options = {}) {
   const related = !ranked.length && !queryIsPlace ? relatedPool.filter((recipe) => !excludedIds.has(recipe.id)).map((recipe) => ({ recipe, hits: distinctive.filter((token) => tokenHits(token, words(recipe.title))).length })).filter((item) => item.hits > 0).sort((a, b) => b.hits - a.hits || a.recipe.title.localeCompare(b.recipe.title)).slice(0, 24).map((item) => item.recipe) : [];
   const ordered = ranked.map((item) => item.recipe);
   const result = !needle && sort !== 'fastest' && sort !== 'alphabetical' ? spreadCuisines(ordered) : ordered;
+  if (!result.length && tokens.length && options.correct !== false) {
+    const fixed = correctQuery(query, available);
+    if (fixed) {
+      const retry = searchCatalog(recipes, { ...options, q: fixed, correct: false });
+      if (retry.total) return { ...retry, corrected: fixed, asked: String(options.q || '').trim() };
+    }
+  }
   const longer = Number(time) > 0 && options.longer !== false ? searchCatalog(recipes, { ...options, time: 0, longer: false, q: String(options.q || '').replace(/\b(?:under|within|less than|up to|in)\s+\d{1,3}\s*(?:minutes?|mins?)\b/gi, ' ') }).recipes.filter((recipe) => Number(recipe.minutes) > Number(time)) : [];
   const poolDishes = scope && queryIsPlace ? scope.dishes : found.dishes;
   const listedDishes = Number(time) > 0 ? [] : poolDishes.filter((dish) => !meal || (dish.meals || []).includes(meal));

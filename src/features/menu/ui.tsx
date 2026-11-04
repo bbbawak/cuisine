@@ -55,18 +55,20 @@ export function Page({
   const showBack = !tabRoot && router.canGoBack();
   const {width:pageWidth}=useWindowDimensions();
   const showProfile=pageWidth<1024&&!path.startsWith('/profile');
+  const backButton = (
+    <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={[styles.round, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+      <View style={{ transform: [{ rotate: '180deg' }] }}>
+        <Icon name="chev" color={colors.text} />
+      </View>
+    </Pressable>
+  );
   return (
     <ScrollView style={{ flex: 1, backgroundColor: Platform.OS === 'web' ? 'transparent' : colors.background }} contentContainerStyle={styles.page}>
       <View style={[styles.column, wide ? styles.columnWide : null]}>
-        {showBack ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={[styles.round, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-            <View style={{ transform: [{ rotate: '180deg' }] }}>
-              <Icon name="chev" color={colors.text} />
-            </View>
-          </Pressable>
-        ) : null}
+        {showBack && bare ? backButton : null}
         {bare ? null : <Rise>
-          <View style={{flexDirection:'row',alignItems:'center',gap:12}}><Text style={[styles.title, { color: colors.text,flex:1 }]}>{title}</Text>{showProfile?<Pressable accessibilityRole="button" accessibilityLabel="Your profile and kitchen" onPress={()=>router.push('/profile')} style={[styles.round,{borderColor:colors.line,backgroundColor:colors.surface}]}><Icon name="user" color={colors.text}/></Pressable>:null}</View>
+          {/* Back, title and profile share one row, so the title does not sit under an empty line. */}
+          <View style={{flexDirection:'row',alignItems:'center',gap:12}}>{showBack ? backButton : null}<Text style={[styles.title, { color: colors.text,flex:1 }]}>{title}</Text>{showProfile?<Pressable accessibilityRole="button" accessibilityLabel="Your profile and kitchen" onPress={()=>router.push('/profile')} style={[styles.round,{borderColor:colors.line,backgroundColor:colors.surface}]}><Icon name="user" color={colors.text}/></Pressable>:null}</View>
           {subtitle ? <Text style={[styles.sub, { color: colors.textMuted, marginTop: 6 }]}>{subtitle}</Text> : null}
         </Rise>}
         {children}
@@ -148,7 +150,7 @@ export function RecipeCard({ recipe, href, wide, span, note, onOpen, detail, sav
   const reduce = useReduceMotion();
   const [lifted, setLifted] = useState(false);
   const [saveHot, setSaveHot] = useState(false);
-  const open = onOpen || (() => recipe.source === 'historical' ? router.push({ pathname: '/cookbook/ai-recipe', params: { q: archiveDishName(recipe) } }) : router.push(href));
+  const open = onOpen || (() => recipe.source === 'historical' ? router.push({ pathname: '/explore', params: { q: archiveDishName(recipe), mode: 'all' } }) : router.push(href));
   const foods = (recipe.ingredients || []).slice(0, 3);
   const ease = reduce ? undefined : ({ transitionProperty: 'transform, box-shadow', transitionDuration: '220ms' } as object);
   return (
@@ -357,9 +359,11 @@ export function Choice({
       accessibilityLabel={selected ? `${label}, selected` : label}
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.chip, { backgroundColor: selected ? colors.accentFill : hovered || pressed ? colors.accentSoft : colors.surface, borderColor: selected ? colors.accentFill : colors.line }]}
+      // Selected reads three ways: pale olive fill, olive border and a check. Solid olive stays for main actions.
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.chip, { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: selected ? colors.accentSoft : hovered || pressed ? colors.surfaceSoft : colors.surface, borderColor: selected ? colors.accent : colors.line, borderWidth: selected ? 1.5 : 1 }]}
     >
-      <Text style={{ flexShrink: 1, textAlign: 'center', color: selected ? colors.onAccent : colors.text, fontFamily: selected ? 'Figtree_600SemiBold' : 'Figtree_500Medium', fontSize: 14 }}>{label}</Text>
+      {selected ? <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 13 }}>✓</Text> : null}
+      <Text style={{ flexShrink: 1, textAlign: 'center', color: colors.text, fontFamily: selected ? 'Figtree_600SemiBold' : 'Figtree_500Medium', fontSize: 14 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -456,7 +460,7 @@ const styles = StyleSheet.create({
   column: { width: '100%', maxWidth: 760, gap: 22 },
   columnWide: { maxWidth: 1180 },
   round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: 'Fraunces_600SemiBold', fontSize: 32, lineHeight: 40, letterSpacing: -0.6 },
+  title: { fontFamily: 'Figtree_700Bold', fontSize: 32, lineHeight: 40, letterSpacing: -0.6 },
   sub: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 },
   body: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 },
   notice: { borderRadius: 18, padding: 16, gap: 12 },
@@ -480,7 +484,7 @@ const styles = StyleSheet.create({
   photoEmpty: { alignItems: 'center', justifyContent: 'center' },
   plate: { width: 64, height: 64, borderRadius: 32, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   railHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
-  railTitle: { fontFamily: 'Fraunces_600SemiBold', fontSize: 21, lineHeight: 26, letterSpacing: -0.3 },
+  railTitle: { fontFamily: 'Figtree_700Bold', fontSize: 21, lineHeight: 26, letterSpacing: -0.3 },
   railPhoto: { width: 168, height: 132, borderRadius: 18, backgroundColor: '#E7EBE7' },
   railName: { fontFamily: 'Figtree_700Bold', fontSize: 15, marginTop: 10 },
   groupTitle: { fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase', marginLeft: 4 },

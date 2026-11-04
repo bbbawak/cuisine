@@ -102,7 +102,7 @@ export default function Onboarding() {
               <View style={styles.stepper}>
                 <Pressable accessibilityRole="button" accessibilityLabel="Fewer people" onPress={() => setServings(Math.max(1, servings - 1))} style={[styles.stepBtn, { borderColor: colors.line, backgroundColor: colors.surface }]}><Text style={[styles.sign, { color: colors.text }]}>−</Text></Pressable>
                 <View style={{ alignItems: 'center', minWidth: 90 }}>
-                  <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 52 }}>{servings}</Text>
+                  <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 52 }}>{servings}</Text>
                   <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold' }}>{servings === 1 ? 'person' : 'people'}</Text>
                 </View>
                 <Pressable accessibilityRole="button" accessibilityLabel="More people" onPress={() => setServings(Math.min(12, servings + 1))} style={[styles.stepBtn, { borderColor: colors.line, backgroundColor: colors.surface }]}><Text style={[styles.sign, { color: colors.text }]}>+</Text></Pressable>
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   body: { padding: 20, paddingTop: 36, alignItems: 'center' },
   column: { width: '100%', maxWidth: 560, gap: 18 },
   mark: { width: 72, height: 72, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: 'Fraunces_600SemiBold', fontSize: 32, lineHeight: 38, letterSpacing: -0.6 },
+  title: { fontFamily: 'Figtree_700Bold', fontSize: 32, lineHeight: 38, letterSpacing: -0.6 },
   sub: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 },
   label: { fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase' },
   promise: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },

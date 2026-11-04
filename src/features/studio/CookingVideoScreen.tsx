@@ -1,3 +1,5 @@
+import { requestJson } from '@/lib/http';
+import { recordingCommand, spokenLabels, labelReview, studioDraft } from '../../../shared/studio-facts';
 import { Icon } from '@/kit/Icon';
 import { Craft, EMPTY_CRAFT, Range, StudioCraft } from '@/features/studio/StudioCraft';
 import { pantryReadiness } from '../../../shared/pantry-match';
@@ -20,7 +22,9 @@ import { Image, Platform, Pressable, Text, TextInput, View } from 'react-native'
 import { recordEvent } from '@/lib/events';
 import { useTheme } from '@/theme/ThemeProvider';
 
-type LocalClip = { id: string; name: string; url: string; file: Blob; duration: number; start: number; end: number; label: string; uploaded?: string };
+type LocalClip = { id: string; name: string; url: string; file: Blob; duration: number; start: number; end: number; label: string; uploaded?: string; kind?: 'video' | 'photo' };
+type SpeechRecognition = { continuous:boolean; interimResults:boolean; onresult:(event:SpeechRecognitionEvent)=>void; start:()=>void; stop:()=>void };
+type SpeechRecognitionEvent = {results:ArrayLike<ArrayLike<{transcript:string}>>};
 type Audience = 'public' | 'followers' | 'private';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -51,7 +55,7 @@ export function CookingVideoScreen() {
   const [selected, setSelected] = useState<string | null>(null);
   const [template, setTemplate] = useState<(typeof STUDIO_TEMPLATES)[number]>('Quick Recipe');
   const [caption, setCaption] = useState('');
-  const [labels, setLabels] = useState<{ kind: string; text: string; start: number; end: number }[]>([]);
+  const [labels, setLabels] = useState<{ kind: string; text: string; start: number; end: number; confirmed?: boolean; source?: string }[]>([]);
   const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [lookup, setLookup] = useState('');
   const [audience, setAudience] = useState<Audience>('public');
@@ -59,14 +63,26 @@ export function CookingVideoScreen() {
   const [status, setStatus] = useState('Camera stays off until you open it.');
   const [busy, setBusy] = useState(false);
   const [recording, setRecording] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [stage, setStage] = useState<'start' | 'record' | 'review'>('start');
   const [cameraOn, setCameraOn] = useState(false);
   const [exported, setExported] = useState('');
   const [preview, setPreview] = useState('');
   const [signedIn, setSignedIn] = useState(false);
+  const [tool, setTool] = useState('Clips');
+  const [handsFree,setHandsFree] = useState(false);
+  const [visualConsent,setVisualConsent] = useState(false);
+  const [questions,setQuestions] = useState<{text:string;answer:string}[]>([]);
+  const [draftNote,setDraftNote] = useState('');
+  const [previousClips,setPreviousClips] = useState<LocalClip[]|null>(null);
+  const originalUrls=useRef(new Set<string>());
+  const photoSeconds=useRef(5);
   const [skipped, setSkipped] = useState<string[]>([]);
   const you = useRef<{ id: string; name: string } | null>(null);
   const stream = useRef<MediaStream | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
+  const recordingRef = useRef(false);
+  const pausedRef = useRef(false);
   const chunks = useRef<Blob[]>([]);
   const clipsRef = useRef<LocalClip[]>([]);
   const camera = useRef<HTMLVideoElement | null>(null);
@@ -78,14 +94,39 @@ export function CookingVideoScreen() {
   const button = { minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, paddingHorizontal: 14, alignItems: 'center' as const, justifyContent: 'center' as const };
 
   useEffect(() => { clipsRef.current = clips; }, [clips]);
+  useEffect(() => { recordingRef.current = recording; }, [recording]);
+  useEffect(() => { pausedRef.current = paused; }, [paused]);
   useEffect(() => () => { stream.current?.getTracks().forEach((track) => track.stop()); clipsRef.current.forEach((clip) => URL.revokeObjectURL(clip.url)); }, []);
   useEffect(() => { studioYou().then(async (person) => { you.current = person?.id ? { id: person.id, name: person.name } : null; setSignedIn(await canUseAccount(person)); }).catch(() => setSignedIn(false)); }, []);
   useEffect(() => { if (!params.recipe) return; chefApi.recipe(String(params.recipe)).then((body) => setRecipe(body.recipe)).catch(() => setStatus('That recipe is not available to attach.')); }, [params.recipe]);
+  useEffect(() => {
+    if (!cameraOn || !handsFree || Platform.OS !== 'web') return undefined;
+    const Ctor = (window as unknown as { SpeechRecognition?: new () => SpeechRecognition; webkitSpeechRecognition?: new () => SpeechRecognition }).SpeechRecognition
+      || (window as unknown as { webkitSpeechRecognition?: new () => SpeechRecognition }).webkitSpeechRecognition;
+    if (!Ctor) return undefined;
+    const heard = new Ctor();
+    heard.continuous = true;
+    heard.interimResults = false;
+    heard.onresult = (event: SpeechRecognitionEvent) => {
+      const said = Array.from(event.results).slice(-1)[0]?.[0]?.transcript.toLowerCase() || '';
+      const action=recordingCommand(said);
+      if(action==='pause')pauseSegment();
+      else if(action==='continue')continueSegment();
+    };
+    try { heard.start(); } catch { setStatus('Voice cues are unavailable here. Use the Pause and Record buttons.'); }
+    return () => { try { heard.stop(); } catch { /* already stopped */ } };
+  }, [cameraOn,handsFree]);
 
   async function addFiles(files: File[]) {
     const next: LocalClip[] = [];
     for (const file of files) {
-      if (!/^video\/(mp4|webm|quicktime)$/.test(file.type)) { setStatus('Use an MP4, MOV, or WebM video.'); continue; }
+      if (/^image\/(jpeg|png|webp)$/.test(file.type)) {
+        if (file.size > 8 * 1024 * 1024) { setStatus(`${file.name} is over 8 MB.`); continue; }
+        const url = URL.createObjectURL(file);
+        next.push({ id: crypto.randomUUID(), name: file.name, url, file, duration: 4, start: 0, end: 4, label: file.name, kind: 'photo' });
+        continue;
+      }
+      if (!/^video\/(mp4|webm|quicktime)$/.test(file.type)) { setStatus('Use an MP4, MOV, or WebM video, or a JPEG, PNG, or WebP photo.'); continue; }
       if (file.size > 60 * 1024 * 1024) { setStatus(`${file.name} is over 60 MB.`); continue; }
       const url = URL.createObjectURL(file);
       const duration = await mediaDuration(url);
@@ -95,15 +136,15 @@ export function CookingVideoScreen() {
     if (next.length) { setClips((current) => [...current, ...next].slice(0, 8)); setStatus(`${next.length} clip${next.length === 1 ? '' : 's'} added.`); }
   }
 
-  function pickFiles() {
+  function pickFiles(accept = 'video/mp4,video/quicktime,video/webm', after?: 'review') {
     if (Platform.OS !== 'web') { setStatus('Upload and recording for a cooking video are in the browser.'); return; }
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = 'video/mp4,video/quicktime,video/webm';
+    input.accept = accept;
     input.multiple = true;
     input.style.display = 'none';
     document.body.appendChild(input);
-    input.onchange = () => { const files = Array.from(input.files || []); input.remove(); void addFiles(files); };
+    input.onchange = () => { const files = Array.from(input.files || []); input.remove(); void addFiles(files).then(() => { if (after) setStage(after); }); };
     input.addEventListener('cancel', () => input.remove(), { once: true });
     input.click();
   }
@@ -121,36 +162,66 @@ export function CookingVideoScreen() {
   }
 
   function startRecord() {
-    if (!stream.current) return;
+    if (!stream.current || recorder.current?.state==='recording') return;
     chunks.current = [];
     const mime = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find((type) => MediaRecorder.isTypeSupported(type));
     try {
       const media = new MediaRecorder(stream.current, mime ? { mimeType: mime } : undefined);
       recorder.current = media;
       media.ondataavailable = (event) => { if (event.data.size) chunks.current.push(event.data); };
-      media.onstop = () => { const blob = new Blob(chunks.current, { type: media.mimeType || 'video/webm' }); const file = new File([blob], `cooking-${Date.now()}.webm`, { type: blob.type || 'video/webm' }); void addFiles([file]); setRecording(false); };
-      media.start(1000);
+      media.onstop = () => { recordingRef.current=false; const blob = new Blob(chunks.current, { type: media.mimeType || 'video/webm' }); const file = new File([blob], `cooking-${Date.now()}.webm`, { type: blob.type || 'video/webm' }); void addFiles([file]); setRecording(false); };
+      media.start(1000); recordingRef.current=true;
       setRecording(true);
-      setStatus('Recording. Stop when this shot is done.');
+      setPaused(false);
+      setStatus('Recording. Say “Cuisine, pause” or tap Pause between steps.');
     } catch {
       setStatus('Recording is not supported in this browser. Upload clips instead.');
     }
   }
 
+  function beep() {
+    if (Platform.OS !== 'web') return;
+    const ctx = new AudioContext();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = 880;
+    gain.gain.value = 0.04;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.12);
+    osc.onended = () => void ctx.close();
+  }
+
   function stopRecord() { if (recorder.current?.state === 'recording') recorder.current.stop(); }
+
+  function pauseSegment() {
+    if (!recordingRef.current) { setPaused(true); setStatus('Paused. Say “Cuisine, continue” or tap Record for the next step. This wait is not recorded.'); beep(); return; }
+    stopRecord();
+    setPaused(true);
+    // Feedback is delayed until the recorder has stopped so it stays out of the segment.
+    setTimeout(beep, 200);
+    setStatus('Paused. The wait stays out of the video. Say “Cuisine, continue” when you are ready.');
+  }
+
+  function continueSegment() {
+    if (recordingRef.current) return;
+    setPaused(false);
+    startRecord();
+  }
 
   function move(index: number, delta: number) {
     const next = index + delta;
     if (next < 0 || next >= clips.length) return;
-    setClips((current) => { const copy = [...current]; [copy[index], copy[next]] = [copy[next], copy[index]]; return copy; });
+    setPreviousClips(clips); setClips((current) => { const copy = [...current]; [copy[index], copy[next]] = [copy[next], copy[index]]; return copy; });
   }
 
   function trim(id: string, field: 'start' | 'end', value: number) {
-    setClips((current) => current.map((clip) => {
+    setPreviousClips(clips); setClips((current) => current.map((clip) => {
       if (clip.id !== id) return clip;
       const start = field === 'start' ? Math.max(0, Math.min(value, clip.end - 0.4)) : clip.start;
       const end = field === 'end' ? Math.min(clip.duration, Math.max(value, clip.start + 0.4)) : clip.end;
-      return { ...clip, start, end };
+      return { ...clip, start, end, ...(clip.kind==='photo'?{uploaded:undefined}:{}) };
     }));
     setExported('');
   }
@@ -158,6 +229,7 @@ export function CookingVideoScreen() {
   function splitSelected() {
     if (!chosen) return;
     try {
+      setPreviousClips(clips);
       const [left, right] = splitClip(chosen, (chosen.start + chosen.end) / 2);
       setClips((current) => current.flatMap((clip) => clip.id === chosen.id ? [{ ...left, id: crypto.randomUUID() }, { ...right, id: crypto.randomUUID(), file: clip.file, url: clip.url }] : [clip]));
       setExported('');
@@ -168,12 +240,12 @@ export function CookingVideoScreen() {
   }
 
   function makeFilm() {
-    if (!recipe) { setStatus('Attach a recipe first. The labels use its written amounts and steps.'); return; }
-    if (!clips.length) { setStatus('Add at least one clip. A photo alone is not turned into a video.'); return; }
-    const cover = recipeCover(recipe.image);
+    if (!recipe && !craft.captions.length) { setTool('Voice'); setStatus('Transcribe your speech or link a recipe before proposing labels. Missing amounts are never guessed.'); return; }
+    if (!clips.length) { setStatus('Add at least one clip. Photos become still-image segments; they do not demonstrate an unrecorded action.'); return; }
+    const cover = ''; // Only creator-selected media belongs in this video.
     const total = clips.reduce((sum, clip) => sum + Math.max(0, clip.end - clip.start), 0) + (cover ? 2.5 : 0);
-    const next = filmLabels(recipe, total);
-    setLabels(next);
+    const next=craft.captions.length?spokenLabels(craft.captions):filmLabels(recipe,total).map(label=>({...label,source:'recipe',confirmed:false}));
+    setLabels(next); setTool('Labels');
     setTemplate('Step-by-Step');
     setExported('');
     setStatus(next.length ? (cover ? 'Review the labels. Render opens on the recipe photo, then your clips, with the written title, amounts, and steps on the picture.' : 'Review the labels. Render writes the written title, amounts, and steps onto your clips.') : 'This recipe has no title, ingredients, or steps to place on the video.');
@@ -192,37 +264,40 @@ export function CookingVideoScreen() {
       const db = await draftDb();
       await new Promise<void>((resolve, reject) => {
         const tx = db.transaction('drafts', 'readwrite');
-        tx.objectStore('drafts').put({ clips: clips.map((clip) => ({ ...clip, url: '' })), recipeId: recipe?.id || '', caption, template, audience }, you.current?.id);
+        tx.objectStore('drafts').put(studioDraft({clips,recipe,caption,template,audience,labels,craft,skipped,questions}), you.current?.id);
         tx.oncomplete = () => { db.close(); resolve(); };
         tx.onerror = () => reject(tx.error);
       });
-      setStatus('Draft saved on this device. It is not published.');
+      setDraftNote('Draft saved on this device. It is not published.');
     } catch {
-      setStatus('The draft could not be saved. Browser storage may be full.');
+      setDraftNote('Draft not saved. Browser storage may be full.');
     }
   }
 
   async function loadDraft() {
     if (Platform.OS !== 'web' || !you.current) { setStatus('Sign in to open a draft saved on this device.'); return; }
+    const draftOwner = you.current.id;
     const db = await draftDb();
     const saved = await new Promise<any>((resolve, reject) => {
       const tx = db.transaction('drafts', 'readonly');
-      const request = tx.objectStore('drafts').get(you.current?.id);
+      const request = tx.objectStore('drafts').get(draftOwner);
       request.onsuccess = () => { db.close(); resolve(request.result); };
       request.onerror = () => reject(request.error);
     });
     if (!saved?.clips?.length) { setStatus('No cooking-video draft is saved on this device.'); return; }
     clipsRef.current.forEach((clip) => URL.revokeObjectURL(clip.url));
     setClips(saved.clips.map((clip: LocalClip) => ({ ...clip, url: URL.createObjectURL(clip.file) })));
+    setQuestions(saved.questions||[]);setLabels(saved.labels||[]);setCraft(saved.craft||EMPTY_CRAFT);setSkipped(saved.skipped||[]);setRecipe(saved.recipe||null);
     setCaption(saved.caption || '');
     setTemplate(STUDIO_TEMPLATES.includes(saved.template) ? saved.template : 'Quick Recipe');
     setAudience(saved.audience || 'public');
+    setStage('review');
     if (saved.recipeId) chefApi.recipe(saved.recipeId).then((body) => setRecipe(body.recipe)).catch(() => undefined);
-    setStatus('Draft restored on this device.');
+    setPreviousClips(null);setStatus('Draft restored on this device.');
   }
 
   async function sendClip(file: Blob) {
-    const endpoint = `${getApiUrl()}/api/media/videos?personId=${encodeURIComponent(you.current?.id || '')}`;
+    const endpoint=/^image\//.test(file.type)?`${getApiUrl()}/api/media/photo-clips?seconds=${photoSeconds.current}`:`${getApiUrl()}/api/media/videos?personId=${encodeURIComponent(you.current?.id || '')}`;
     for (let attempt = 0; attempt < 2; attempt += 1) {
       const token = await getSessionToken(endpoint);
       const response = await fetch(endpoint, { method: 'POST', headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), 'Content-Type': file.type || 'video/webm' }, body: file });
@@ -235,6 +310,11 @@ export function CookingVideoScreen() {
   }
 
   const [craft, setCraft] = useState<Craft>(EMPTY_CRAFT);
+  useEffect(()=>{ if(!clips.length||!you.current||Platform.OS!=='web')return; const timer=setTimeout(()=>void saveDraft(),1000);return()=>clearTimeout(timer); },[clips,caption,template,audience,labels,craft,skipped,recipe,questions]);
+  useEffect(()=>{ setExported('');setPreview(''); },[clips,labels,craft,recipe,caption,template]);
+  useEffect(()=>{clips.forEach(clip=>originalUrls.current.add(clip.url));},[clips]);
+  useEffect(()=>()=>originalUrls.current.forEach(url=>URL.revokeObjectURL(url)),[]);
+
   // Upload each clip once; render and the smart tools both work from the uploaded copies.
   async function uploadClips(): Promise<Range[]> {
     if (!signedIn || !you.current) throw new Error('Sign in before editing with Studio tools.');
@@ -242,9 +322,10 @@ export function CookingVideoScreen() {
     const ranges: Range[] = [];
     for (const clip of clips) {
       setStatus(`Uploading ${clip.name}…`);
+      photoSeconds.current=clip.end-clip.start;
       const url = clip.uploaded || await sendClip(clip.file);
       setClips((current) => current.map((item) => item.id === clip.id ? { ...item, uploaded: url } : item));
-      ranges.push({ url, start: clip.start, end: clip.end });
+      ranges.push({ url, start:clip.kind==='photo'?0:clip.start, end:clip.kind==='photo'?clip.end-clip.start:clip.end });
     }
     return ranges;
   }
@@ -254,14 +335,21 @@ export function CookingVideoScreen() {
     setExported('');
   }
 
+  async function reviewFootage() {
+    if(!visualConsent){setStatus('Confirm sending sampled frames and speech captions first.');return;}
+    if(busy)return;setBusy(true);
+    try {const uploaded=await uploadClips();const result=await requestJson<{questions:string[];note:string}>(`${getApiUrl()}/api/media/label-review`,{method:'POST',body:JSON.stringify({clips:uploaded,captions:craft.captions,consent:true})},'Footage review failed.',120000);setQuestions(result.questions.map(text=>({text,answer:''})));setStatus(result.note);}catch(error){setStatus(error instanceof Error?error.message:'Footage review failed.');}finally{setBusy(false);}
+  }
+
   async function renderVideo() {
     if (!signedIn || !you.current) { setStatus('Sign in before rendering a video.'); return; }
     if (!clips.length || busy) return;
+    if(labels.some(label=>!label.text.trim())||labelReview(labels).length){setTool('Labels');setStatus('Confirm or remove proposed labels before rendering.');return;}
     setBusy(true);
     setExported('');
     try {
       const uploaded = await uploadClips();
-      const plan = normalizeComposition({ clips: uploaded, title: recipe?.title || '', caption, template, steps: recipe?.steps || [], recipeId: recipe?.id || '', labels, cover: recipeCover(recipe?.image), ...craft });
+      const plan = normalizeComposition({ clips: uploaded, title: recipe?.title || '', caption, template, steps: [], recipeId: recipe?.id || '', labels, cover: '', ...craft });
       setStatus('Rendering your vertical video…');
       const created = await feedCall<{ job: { id: string } }>('/media/compositions', { method: 'POST', body: JSON.stringify(plan) });
       for (let attempt = 0; attempt < 60; attempt += 1) {
@@ -269,7 +357,7 @@ export function CookingVideoScreen() {
         if (job.status === 'ready' && job.url) {
           setExported(job.url);
           setPreview(job.previewUrl || job.url);
-          setStatus(job.coverUsed && job.burnedText ? 'Video ready. It opens on the recipe photo, then your clips, with the written labels in the picture. The original sound is kept.' : job.burnedText ? 'Video ready. The written labels are in the picture, and the original sound is kept. The recipe photo stayed in this preview.' : 'Video ready. The original sound is kept. The title stays with the post.');
+          setStatus('Video ready with your selected labels and sound settings. Review the rendered preview before publishing.');
           return;
         }
         if (job.status === 'failed') throw new Error(job.error || 'The video could not be rendered.');
@@ -301,64 +389,74 @@ export function CookingVideoScreen() {
     }
   }
 
-  return <Page wide title="Cuisine Studio" subtitle="Turn your cooking clips into a short recipe video. Link a recipe, add a caption, and post when you are ready.">
-    {/* Before any clip exists the studio opens on a dark vertical canvas with the two ways to start. */}
-    {!clips.length && !cameraOn ? <View style={{ alignSelf: 'center', width: '100%', maxWidth: 420, aspectRatio: 9 / 14, borderRadius: 28, backgroundColor: '#1B141D', padding: 28, justifyContent: 'flex-end', gap: 14, overflow: 'hidden' }}>
-      <View style={{ position: 'absolute', top: 28, left: 28, right: 28, flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ color: 'rgba(255,255,255,0.6)', fontFamily: 'Figtree_600SemiBold', fontSize: 12, letterSpacing: 1.4 }}>9:16 · RECIPE VIDEO</Text><Text style={{ color: 'rgba(255,255,255,0.6)', fontFamily: 'Figtree_600SemiBold', fontSize: 12 }}>0:00</Text></View>
-      <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}><Icon name="camera" size={26} color="#FFFFFF" /></View>
-      <Text style={{ color: '#FFFFFF', fontFamily: 'Fraunces_600SemiBold', fontSize: 28, lineHeight: 34 }}>Start your recipe video</Text>
-      <Text style={{ color: 'rgba(255,255,255,0.75)', fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 }}>Add a few short clips. Cuisine keeps your order, adds your recipe's title and steps, and you choose when to post.</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 4 }}>
-        <Pressable accessibilityRole="button" onPress={pickFiles} style={({ pressed }) => ({ minHeight: 48, borderRadius: 24, paddingHorizontal: 20, backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', gap: 8, opacity: pressed ? 0.9 : 1 })}><Icon name="plus" size={18} color="#1B141D" /><Text style={{ color: '#1B141D', fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Upload clips</Text></Pressable>
-        <Pressable accessibilityRole="button" onPress={openCamera} style={({ pressed }) => ({ minHeight: 48, borderRadius: 24, paddingHorizontal: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.5)', flexDirection: 'row', alignItems: 'center', gap: 8, opacity: pressed ? 0.8 : 1 })}><Icon name="camera" size={18} color="#FFFFFF" /><Text style={{ color: '#FFFFFF', fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Record</Text></Pressable>
-      </View>
-      <Pressable accessibilityRole="button" onPress={loadDraft} style={{ minHeight: 36, justifyContent: 'center' }}><Text style={{ color: 'rgba(255,255,255,0.8)', fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>Open a saved draft</Text></Pressable>
+  const stepLine = recipe?.steps?.[clips.length]?.slice(0, 72) || 'Preparing ingredients';
+  const vague = (recipe?.ingredients || []).filter((item) => /^(oil|stock|pepper|rice)$/i.test(item.name) && !item.note);
+  return <Page wide title="Cuisine Studio" subtitle="Record a step. Pause. Continue. We connect it.">
+    {stage === 'start' ? <View style={{ gap: 14, maxWidth: 520 }}>
+      <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34 }}>Start with the food</Text>
+      <Text style={muted}>The dish name can wait. Camera stays off until you open it. A photo stays a still frame and is not played as a cooking technique.</Text>
+      <Pressable accessibilityRole="button" onPress={() => setStage('record')} style={{ minHeight: 64, borderRadius: 20, backgroundColor: colors.accentFill, justifyContent: 'center', paddingHorizontal: 18 }}><Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>Record a step</Text></Pressable>
+      <Pressable accessibilityRole="button" onPress={() => pickFiles('video/mp4,video/quicktime,video/webm,image/jpeg,image/png,image/webp', 'review')} style={{ minHeight: 64, borderRadius: 20, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, justifyContent: 'center', paddingHorizontal: 18 }}><Text style={{ ...ink, fontSize: 18 }}>Upload video or photos</Text></Pressable>
+      <Pressable accessibilityRole="button" onPress={()=>void loadDraft().catch(()=>setStatus('The saved draft could not be opened.'))} style={{ minHeight: 48, justifyContent: 'center' }}><Text style={{ ...ink, color: colors.accent }}>Open a saved draft</Text></Pressable>
     </View> : null}
-    <Text style={muted}>{status}</Text>
-    {clips.length || cameraOn ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-      <Pressable accessibilityRole="button" onPress={pickFiles} style={[button, { backgroundColor: colors.accentFill }]}><Text style={{ ...ink, color: colors.onAccent }}>Upload clips</Text></Pressable>
-      <Pressable accessibilityRole="button" onPress={openCamera} style={button}><Text style={ink}>Open camera</Text></Pressable>
-      {cameraOn ? <Pressable accessibilityRole="button" onPress={recording ? stopRecord : startRecord} style={button}><Text style={ink}>{recording ? 'Stop recording' : 'Record clip'}</Text></Pressable> : null}
-      <Pressable accessibilityRole="button" onPress={loadDraft} style={button}><Text style={ink}>Open draft</Text></Pressable>
+    {stage === 'record' ? <View style={{ gap: 12, maxWidth: 480 }}>
+      <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>Step {clips.length + 1} · {stepLine}</Text>
+      {paused ? <Text accessibilityLiveRegion="polite" style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Paused</Text> : null}
+      {Platform.OS === 'web' ? <video ref={(node) => { camera.current = node; }} muted playsInline style={{ width: '100%', aspectRatio: '9 / 16', maxHeight: 520, borderRadius: 24, backgroundColor: '#1B1914', objectFit: 'cover' }} /> : <Text style={muted}>Open Cuisine in a browser to record from the camera.</Text>}
+      {!cameraOn ? <Pressable accessibilityRole="button" onPress={openCamera} style={{ minHeight: 56, borderRadius: 28, backgroundColor: colors.accentFill, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 17 }}>Open camera</Text></Pressable> : <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Pressable accessibilityRole="button" onPress={recording ? undefined : continueSegment} style={{ flex: 1, minHeight: 56, borderRadius: 28, backgroundColor: recording ? colors.surfaceSoft : colors.accentFill, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: recording ? colors.textMuted : colors.onAccent, fontFamily: 'Figtree_700Bold' }}>{recording ? '● Recording' : 'Record'}</Text></Pressable>
+        <Pressable accessibilityRole="button" onPress={pauseSegment} style={{ flex: 1, minHeight: 56, borderRadius: 28, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}><Text style={ink}>Pause</Text></Pressable>
+        <Pressable accessibilityRole="button" onPress={() => { if(recording)stopRecord();stream.current?.getTracks().forEach(track=>track.stop());stream.current=null;setCameraOn(false);setHandsFree(false);setStage('review'); }} style={{ flex: 1, minHeight: 56, borderRadius: 28, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}><Text style={ink}>Finish</Text></Pressable>
+      </View>}
+      <Pressable accessibilityRole="checkbox" accessibilityState={{checked:handsFree}} aria-checked={handsFree} onPress={()=>setHandsFree(value=>!value)} style={button}><Text style={ink}>{handsFree?'✓':'○'} Hands-free voice commands</Text></Pressable>
+      <Text style={muted}>Optional voice commands may send audio to your browser’s speech service. Review command words in your clips before export.</Text>
+      <Text style={muted}>Say “Cuisine, pause” between steps and “Cuisine, continue” when you are ready. The buttons do the same thing. A short beep confirms it. The wait is not recorded.</Text>
+      <View style={{ flexDirection: 'row', gap: 8 }}>{clips.map((clip, index) => <Pressable key={clip.id} accessibilityRole="button" accessibilityLabel={`Remove step ${index + 1}`} onPress={() => setClips((current) => current.filter((item) => item.id !== clip.id))} style={{ width: 64, height: 84, borderRadius: 12, overflow: 'hidden', backgroundColor: colors.surfaceSoft, alignItems: 'center', justifyContent: 'center' }}>{clip.kind === 'photo' ? <Image source={{ uri: clip.url }} style={{ width: 64, height: 84 }} /> : <Text style={muted}>{index + 1}</Text>}</Pressable>)}</View>
+    </View> : null}
+    <Text accessibilityLiveRegion="polite" style={muted}>{status}</Text>{draftNote?<Text style={muted}>{draftNote}</Text>:null}
+    {stage === 'review' && (clips.length || cameraOn) ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      <Pressable accessibilityRole="button" onPress={() => pickFiles('video/mp4,video/quicktime,video/webm,image/jpeg,image/png,image/webp')} style={[button, { backgroundColor: colors.accentFill }]}><Text style={{ ...ink, color: colors.onAccent }}>Add clips or photos</Text></Pressable>
+      <Pressable accessibilityRole="button" onPress={() => setStage('record')} style={button}><Text style={ink}>Record another step</Text></Pressable>
       <Pressable accessibilityRole="button" onPress={saveDraft} style={button}><Text style={ink}>Save draft</Text></Pressable>
     </View> : null}
-    {Platform.OS === 'web' ? <video ref={(node) => { camera.current = node; }} muted playsInline style={{ width: cameraOn ? 180 : 0, height: cameraOn ? 320 : 0, borderRadius: 16, backgroundColor: '#101b17', objectFit: 'cover' }} /> : <Text style={muted}>Open Cuisine in a browser to record from the camera.</Text>}
+    {stage === 'review' ? <Text style={muted}>Preview → Fix labels → Choose sound → Publish. Labels use the written recipe or words you type. They are not guessed from the picture.</Text> : null}
+    {stage === 'review' && vague.length ? <View style={{ gap: 4 }}>{vague.map((item) => <Text key={item.name} style={muted}>Confirm this ingredient: {item.name}. The recipe does not say which kind.</Text>)}</View> : null}
+    {stage === 'review' && labels.length ? <Text style={ink}>Review proposed labels. Speech takes priority; no quantities are inferred from pictures.</Text> : null}
+    {/* Later steps appear once there is footage and the cook taps Finish. */}
+    {stage === 'review' && clips.length ? <>
+    {chosen?(chosen.kind==='photo'?<Image source={{uri:chosen.url}} style={{width:'100%',maxWidth:480,height:400,borderRadius:22}} resizeMode="contain" accessibilityLabel="Still photo preview"/>:<Video source={{uri:chosen.url}} style={{width:'100%',maxWidth:480,height:400,borderRadius:22,backgroundColor:'#101b17'}} resizeMode={ResizeMode.CONTAIN} useNativeControls/>):null}
+    <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{['Clips','Labels','Voice','Sound','Style','Recipe','Publish'].map(item=><Pressable key={item} accessibilityRole="button" accessibilityState={{selected:tool===item}} onPress={()=>setTool(item)} style={[button,tool===item?{backgroundColor:colors.accentSoft,borderColor:colors.accent}:null]}><Text style={ink}>{item}</Text></Pressable>)}</View>
+    {tool==='Clips'?<>
+    {previousClips?<Pressable accessibilityRole="button" onPress={()=>{setClips(previousClips);setPreviousClips(null);}} style={button}><Text style={ink}>Undo clip edit</Text></Pressable>:null}
+    <View style={{ gap: 2, marginTop: 10 }}><Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>2. Arrange your clips</Text><Text style={muted}>Put them in cooking order and trim the start and end.</Text></View>
     <Text style={ink}>Clips</Text>
     {clips.map((clip, index) => <View key={clip.id} style={{ gap: 6, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: chosen?.id === clip.id ? colors.accent : colors.line }}>
       <Pressable accessibilityRole="button" onPress={() => setSelected(clip.id)}><Text style={ink}>{index + 1}. {clip.label}</Text><Text style={muted}>{(clip.end - clip.start).toFixed(1)} seconds</Text></Pressable>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Pressable accessibilityRole="button" accessibilityLabel="Move clip earlier" onPress={() => move(index, -1)} style={button}><Text style={ink}>Earlier</Text></Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="Move clip later" onPress={() => move(index, 1)} style={button}><Text style={ink}>Later</Text></Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Remove clip" onPress={() => { setClips((current) => { const rest = current.filter((item) => item.id !== clip.id); if (!rest.some((item) => item.url === clip.url)) URL.revokeObjectURL(clip.url); return rest; }); setExported(''); }} style={button}><Text style={ink}>Remove</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Remove clip" onPress={() => { setPreviousClips(clips); setClips((current) => { const rest = current.filter((item) => item.id !== clip.id);  return rest; }); setExported(''); }} style={button}><Text style={ink}>Remove</Text></Pressable>
       </View>
     </View>)}
     {chosen ? <View style={{ gap: 8 }}>
-      <Text style={ink}>Trim {chosen.label}</Text>
+      <Text style={ink}>{chosen.kind==='photo'?'Photo duration':'Trim'} {chosen.label}</Text>
+      {chosen.kind==='photo'?<View style={{flexDirection:'row',gap:8}}>{[3,5,8,12,20,30].map(seconds=><Pressable key={seconds} accessibilityRole="button" onPress={()=>{setPreviousClips(clips);setClips(current=>current.map(item=>item.id===chosen.id?{...item,start:0,end:seconds,duration:seconds,uploaded:undefined}:item));}} style={button}><Text style={ink}>{seconds}s</Text></Pressable>)}</View>:null}
       <Text style={muted}>Start {chosen.start.toFixed(1)}s · End {chosen.end.toFixed(1)}s</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         <Pressable accessibilityRole="button" onPress={() => trim(chosen.id, 'start', chosen.start + 0.5)} style={button}><Text style={ink}>Later start</Text></Pressable>
         <Pressable accessibilityRole="button" onPress={() => trim(chosen.id, 'end', chosen.end - 0.5)} style={button}><Text style={ink}>Earlier end</Text></Pressable>
         <Pressable accessibilityRole="button" onPress={splitSelected} style={button}><Text style={ink}>Split clip</Text></Pressable>
       </View>
-      <Video key={chosen.url} source={{ uri: chosen.url }} style={{ width: 220, height: 390, borderRadius: 18, backgroundColor: '#101b17' }} resizeMode={ResizeMode.COVER} useNativeControls />
+
     </View> : <Text style={muted}>Upload clips or record the first shot.</Text>}
-    <Text style={ink}>Style</Text>
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{STUDIO_TEMPLATES.map((item) => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: template === item }} onPress={() => { setTemplate(item); setExported(''); }} style={[button, template === item ? { backgroundColor: colors.accentSoft, borderColor: colors.accent } : null]}><Text style={ink}>{item}</Text></Pressable>)}</View>
-    <Text style={muted}>A style changes the title and step text. It does not change the recipe.</Text>
-    <Pressable accessibilityRole="button" onPress={makeFilm} style={[button, { backgroundColor: colors.accentFill }]}><Text style={{ ...ink, color: colors.onAccent }}>Make recipe video</Text></Pressable>
-    <Pressable accessibilityRole="button" onPress={applyAutoEdit} style={button}><Text style={ink}>Auto Edit</Text></Pressable>
-    {recipe?.image ? <View style={{ gap: 6 }}><Image source={{ uri: recipe.image }} style={{ width: 220, height: 280, borderRadius: 18 }} accessibilityLabel={`${recipe.title} cover`} /><Text style={muted}>{recipeCover(recipe.image) ? 'This photo opens the rendered video for 2.5 seconds, then your clips play. A photo by itself is not a video.' : 'This photo stays in the preview. Render uses your clips and the written labels.'}</Text></View> : null}
-    {labels.map((label) => <Text key={`${label.kind}-${label.start}`} style={muted}>{label.start.toFixed(1)}–{label.end.toFixed(1)}s · {label.text}</Text>)}
-    <Text style={ink}>Caption you write</Text>
-    <TextInput value={caption} onChangeText={setCaption} placeholder="A line you want on the video" placeholderTextColor={colors.textMuted} accessibilityLabel="On-screen caption" style={{ minHeight: 48, borderWidth: 1, borderColor: colors.line, borderRadius: 12, paddingHorizontal: 12, color: colors.text }} />
-    <Text style={muted}>This line is the text you type. Captions from speech are in Studio tools below.</Text>
-    <StudioCraft craft={craft} setCraft={(next) => { setCraft(next); setExported(''); }} uploadClips={uploadClips} applyClips={applyClips} script={recipe ? [recipe.title, ...(recipe.steps || []).slice(0, 4)].join('. ') : caption} signedIn={signedIn} onStatus={setStatus} />
+    </>:null}{tool==='Recipe'?<>
+    <View style={{ gap: 2, marginTop: 10 }}><Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>3. Attach a recipe</Text><Text style={muted}>Optional. The first draft uses its written title, amounts and steps.</Text></View>
     <Text style={ink}>Recipe</Text>
     {recipe ? <View style={{ gap: 8 }}>
       <Text style={ink}>{recipe.title}</Text>
       <Text style={muted}>{recipe.cuisine ? `${recipe.cuisine} · ` : ''}{recipe.steps?.length || 0} written steps. The video does not replace this recipe.</Text>
       <Pressable accessibilityRole="button" onPress={() => router.push(`/home/recipe/${recipe.id}`)} style={button}><Text style={ink}>View recipe</Text></Pressable>
-      {shots.map((shot) => <Pressable key={shot.id} accessibilityRole="checkbox" accessibilityState={{ checked: skipped.includes(shot.id) }} onPress={() => setSkipped((current) => current.includes(shot.id) ? current.filter((id) => id !== shot.id) : [...current, shot.id])} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={muted}>{skipped.includes(shot.id) ? 'Skipped' : 'Suggested'} · {shot.prompt}</Text></Pressable>)}
+      {shots.map((shot) => <Pressable key={shot.id} accessibilityRole="checkbox" aria-checked={skipped.includes(shot.id)} accessibilityState={{ checked: skipped.includes(shot.id) }} onPress={() => setSkipped((current) => current.includes(shot.id) ? current.filter((id) => id !== shot.id) : [...current, shot.id])} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={muted}>{skipped.includes(shot.id) ? 'Skipped' : 'Suggested'} · {shot.prompt}</Text></Pressable>)}
       {review ? <Text style={muted}>{inventory.loading ? 'Checking your pantry…' : review.label}</Text> : <Text style={muted}>Pantry amounts appear when a pantry is saved on this device.</Text>}
       {review?.lines.filter((line) => line.state === 'missing').map((line) => <Text key={line.name} style={muted}>{line.text}</Text>)}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -373,13 +471,33 @@ export function CookingVideoScreen() {
       <RecipeLookup query={lookup} onQuery={setLookup} offerCreate={false} actionLabel="Attach" label="Published recipes" onPick={(item) => { setRecipe(item); setLookup(''); chefApi.recipe(item.id).then((body) => setRecipe(body.recipe)).catch(() => undefined); }} />
       <Text style={muted}>A video can be published without a recipe. Attaching one uses the written ingredients and steps.</Text>
     </>}
+    </>:null}{tool==='Style'||tool==='Labels'?<>
+    <View style={{ gap: 2, marginTop: 10 }}><Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>4. Style and first draft</Text><Text style={muted}>Suggest cooking labels from your speech first, or from a linked recipe. Confirm the wording and placement before rendering.</Text></View>
+    <Text style={ink}>Style</Text>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{STUDIO_TEMPLATES.map((item) => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: template === item }} onPress={() => { setTemplate(item); setExported(''); }} style={[button, template === item ? { backgroundColor: colors.accentSoft, borderColor: colors.accent } : null]}><Text style={ink}>{item}</Text></Pressable>)}</View>
+    <Text style={muted}>A style changes the title and step text. It does not change the recipe.</Text>
+    <Pressable accessibilityRole="button" onPress={makeFilm} style={[button, { backgroundColor: colors.accentFill }]}><Text style={{ ...ink, color: colors.onAccent }}>Suggest cooking labels</Text></Pressable>
+    <Pressable accessibilityRole="button" onPress={applyAutoEdit} style={button}><Text style={ink}>Name clips after the recipe steps</Text></Pressable>
+    {recipe?.image ? <View style={{ gap: 6 }}><Image source={{ uri: recipe.image }} style={{ width: 220, height: 280, borderRadius: 18 }} accessibilityLabel={`${recipe.title} cover`} /><Text style={muted}>{'Linked recipe reference image. It is not inserted into your video; use your own photos in the clip strip.'}</Text></View> : null}
+    {tool==='Labels'?<View style={{gap:10}}><Text style={muted}>Speech captions stay verbatim. Proposed cooking labels use your words first; recipe-only suggestions need their timing checked.</Text><Pressable accessibilityRole="checkbox" accessibilityState={{checked:visualConsent}} aria-checked={visualConsent} onPress={()=>setVisualConsent(value=>!value)} style={button}><Text style={ink}>{visualConsent?'✓':'○'} Send sampled frames and speech captions to OpenAI for review</Text></Pressable><Pressable accessibilityRole="button" disabled={busy} onPress={reviewFootage} style={button}><Text style={ink}>{busy?'Reviewing…':'Ask about unclear cooking moments'}</Text></Pressable>{questions.map((question,index)=><View key={index} style={{gap:6}}><Text style={ink}>{question.text}</Text><TextInput accessibilityLabel={`Answer review question ${index+1}`} value={question.answer} onChangeText={answer=>setQuestions(current=>current.map((item,i)=>i===index?{...item,answer}:item))} placeholder="Your answer · leave unknown facts unspecified" placeholderTextColor={colors.textMuted} style={{...button,color:colors.text}}/></View>)}</View>:null}
+    {tool==='Labels'?<Pressable accessibilityRole="button" onPress={()=>{if(labels.length>=8){setStatus('Use up to eight cooking labels.');return;}setLabels(current=>[...current,{kind:'step',text:'',start:0,end:Math.max(.4,Math.min(3,clips.reduce((sum,clip)=>sum+clip.end-clip.start,0))),source:'creator',confirmed:false}]);}} style={button}><Text style={ink}>Add my own cooking label</Text></Pressable>:null}
+    {labels.map((label,index)=><View key={index} style={{gap:8,padding:12,borderWidth:1,borderColor:colors.line,borderRadius:16}}><Text style={muted}>{label.start.toFixed(1)}–{label.end.toFixed(1)}s · {label.source==='speech'?'From your speech':'From recipe · check placement'}</Text><TextInput accessibilityLabel={`Cooking label ${index+1}`} value={label.text} onChangeText={text=>setLabels(current=>current.map((item,i)=>i===index?{...item,text,confirmed:false}:item))} style={{...button,color:colors.text}}/><View style={{flexDirection:'row',gap:8}}>{(['start','end'] as const).map(field=><TextInput key={field} accessibilityLabel={`Cooking label ${index+1} ${field} seconds`} defaultValue={String(label[field])} keyboardType="decimal-pad" onEndEditing={event=>{const value=Number(event.nativeEvent.text);if(!Number.isFinite(value)||value<0||value>180||(field==='start'?value>label.end-.4:value<label.start+.4)){setStatus('Use a label range of at least 0.4 seconds within your video.');return;}setLabels(current=>current.map((item,i)=>i===index?{...item,[field]:value,confirmed:false}:item));}} style={{...button,color:colors.text,minWidth:90}}/>)}</View><Pressable accessibilityRole="checkbox" accessibilityState={{checked:label.confirmed===true}} aria-checked={label.confirmed===true} onPress={()=>setLabels(current=>current.map((item,i)=>i===index?{...item,confirmed:!item.confirmed}:item))} style={button}><Text style={ink}>{label.confirmed?'✓ Confirmed':'Confirm wording and timing'}</Text></Pressable><Pressable accessibilityRole="button" onPress={()=>setLabels(current=>current.filter((_,i)=>i!==index))} style={button}><Text style={ink}>Remove label</Text></Pressable></View>)}
+    </>:null}{tool==='Voice'||tool==='Sound'||tool==='Style'?<>
+    <View style={{ gap: 2, marginTop: 10 }}><Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>5. Captions, voice and music</Text></View>
+    <Text style={ink}>Caption you write</Text>
+    <TextInput value={caption} onChangeText={setCaption} placeholder="A line you want on the video" placeholderTextColor={colors.textMuted} accessibilityLabel="On-screen caption" style={{ minHeight: 48, borderWidth: 1, borderColor: colors.line, borderRadius: 12, paddingHorizontal: 12, color: colors.text }} />
+    <Text style={muted}>This line is the text you type. Captions from speech are in Studio tools below.</Text>
+    <StudioCraft craft={craft} setCraft={(next) => { setCraft(next); setExported(''); }} uploadClips={uploadClips} applyClips={applyClips} script={recipe ? [recipe.title, ...(recipe.steps || []).slice(0, 4)].join('. ') : caption} signedIn={signedIn} panel={tool} onStatus={setStatus} />
+    </>:null}{tool==='Publish'?<>
+    <View style={{ gap: 2, marginTop: 10 }}><Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>6. Preview and publish</Text></View>
     {preview ? <Video source={{ uri: videoSource(preview) }} style={{ width: 220, height: 390, borderRadius: 18, backgroundColor: '#101b17' }} resizeMode={ResizeMode.COVER} useNativeControls /> : null}
-    <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: rights }} onPress={() => setRights((value) => !value)} style={button}><Text style={ink}>{rights ? '✓' : '○'} I made this video or have permission to share it, including its audio.</Text></Pressable>
+    <Pressable accessibilityRole="checkbox" aria-checked={rights} accessibilityState={{ checked: rights }} onPress={() => setRights((value) => !value)} style={button}><Text style={ink}>{rights ? '✓' : '○'} I made this video or have permission to share it, including its audio.</Text></Pressable>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{(['public', 'followers', 'private'] as Audience[]).map((item) => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: audience === item }} onPress={() => setAudience(item)} style={[button, audience === item ? { backgroundColor: colors.accentSoft, borderColor: colors.accent } : null]}><Text style={ink}>{item === 'public' ? 'Public' : item === 'followers' ? 'Followers' : 'Only me'}</Text></Pressable>)}</View>
     <Text style={muted}>{discoverEligible(audience) ? 'A public post can be shown in Discover.' : 'Followers-only and private posts stay out of public Discover.'}</Text>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       <Pressable accessibilityRole="button" disabled={!clips.length || busy} onPress={renderVideo} style={[button, { backgroundColor: colors.accentFill, opacity: clips.length && !busy ? 1 : 0.5 }]}><Text style={{ ...ink, color: colors.onAccent }}>{busy ? 'Working…' : 'Render video'}</Text></Pressable>
-      <Pressable accessibilityRole="button" disabled={!exported || busy} onPress={publish} style={[button, { opacity: exported && !busy ? 1 : 0.5 }]}><Text style={ink}>Publish</Text></Pressable>
+      <Pressable accessibilityRole="button" disabled={!exported || busy} onPress={publish} style={[button, { opacity: exported && !busy ? 1 : 0.5 }]}><Text style={ink}>Publish to Cuisine</Text></Pressable>
     </View>
-  </Page>;
+    </>:null}
+    </> : null}  </Page>;
 }

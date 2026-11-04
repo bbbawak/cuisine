@@ -81,15 +81,15 @@ export function FeedScreen() {
   const [uploading, setUploading] = useState(false);const [uploadStatus,setUploadStatus]=useState('');const [rights,setRights]=useState(false);
   const [attached, setAttached] = useState<{ id: string; title: string } | null>(null);
   const [savedPostIds, setSavedPostIds] = useState<string[]>([]);
-  const params = useLocalSearchParams<{ compose?: string; post?: string; recipe?: string; lane?: string; chef?: string; replyTo?:string }>();
+  const params = useLocalSearchParams<{ compose?: string; post?: string; recipe?: string; lane?: string; chef?: string; people?: string; replyTo?:string }>();
   const [findingPeople, setFindingPeople] = useState(false);
   const [joinCode, setJoinCode] = useState('');
   const [showPast, setShowPast] = useState(false);
   const composeEntry = React.useRef('');
   React.useEffect(() => {
     if (LANES.some((item) => item.id === params.lane)) setLane(params.lane as Lane);
-    if (params.chef) { setLane('following'); setFindingPeople(true); }
-  }, [params.lane, params.chef]);
+    if (params.chef || params.people === '1') { setLane('following'); setFindingPeople(true); }
+  }, [params.lane, params.chef, params.people]);
   const switchLane = (next: Lane) => {
     setLane(next);
     setWriting(false);
@@ -136,15 +136,14 @@ export function FeedScreen() {
     setSavedPostIds(await kitchen.savedPosts());
     const query = `personId=${encodeURIComponent(you.id)}&name=${encodeURIComponent(you.name)}&username=${encodeURIComponent(you.username || '')}`;
     const feedOptions=`&limit=12&q=${encodeURIComponent(debouncedFinder)}&kind=${encodeURIComponent(filter)}`;
-    const [catalogResult, roomsResult, postsResult, followingResult, videosResult, inboxResult] = await Promise.allSettled([
-      loadPublishedCatalog(), studioApi.sessions(you),
+    const [catalogResult, postsResult, followingResult, videosResult, inboxResult] = await Promise.allSettled([
+      loadPublishedCatalog(),
       feedCall<FeedPage>(`/feed?${query}&lane=foryou${feedOptions}`),
       feedCall<FeedPage>(`/feed?${query}&lane=following${feedOptions}`),
       feedCall<FeedPage>(`/feed?${query}&lane=videos${feedOptions}`),
       you.username ? studioApi.inbox(you).then((body) => body.requests || []) : Promise.resolve([]),
     ]);
     const catalog = catalogResult.status === 'fulfilled' ? catalogResult.value.recipes : [];
-    const board = roomsResult.status === 'fulfilled' ? roomsResult.value : null;
     const images: Record<string, { uri: string; label: string }> = {};
     const cuisines: Record<string, string> = {};
     catalog.forEach((recipe) => {
@@ -159,11 +158,14 @@ export function FeedScreen() {
       posts: visible(postsResult.status === 'fulfilled' ? postsResult.value.posts : []),
       followingPosts: visible(followingResult.status === 'fulfilled' ? followingResult.value.posts : []),
       videos: visible(videosResult.status === 'fulfilled' ? videosResult.value.posts : []),
-      sessions: board?.sessions || [],
-      failures: { posts: postsResult.status === 'rejected', following: followingResult.status === 'rejected', videos: videosResult.status === 'rejected', rooms: roomsResult.status === 'rejected', catalog: catalogResult.status === 'rejected', inbox: inboxResult.status === 'rejected' },
+      failures: { posts: postsResult.status === 'rejected', following: followingResult.status === 'rejected', videos: videosResult.status === 'rejected', catalog: catalogResult.status === 'rejected', inbox: inboxResult.status === 'rejected' },
     };
   }, [debouncedFinder,filter]);
-  const { data, error, loading, reload } = useLoad(load);
+  const { data, error, loading, reload: reloadFeed } = useLoad(load);
+  // Live rooms must not wait for unrelated recipe, inbox or post requests.
+  const loadRooms = React.useCallback(async () => studioApi.sessions(await studioYou()), []);
+  const roomData = useLoad(loadRooms);
+  const reload = React.useCallback(() => { reloadFeed(); roomData.reload(); }, [reloadFeed, roomData.reload]);
   const focusedOnce = React.useRef(false);
   useFocusEffect(React.useCallback(() => {
     if (focusedOnce.current) reload();
@@ -434,7 +436,7 @@ export function FeedScreen() {
     if (!needle) return true;
     return `${post.authorName} ${post.username} ${post.text} ${post.recipeTitle}`.toLowerCase().includes(needle);
   });
-  const sessions = data?.sessions || [];
+  const sessions = roomData.data?.sessions || [];
   const liveNow = sessions.filter((item) => item.status === 'live');
   const upcoming = sessions.filter((item) => item.status === 'scheduled');
   const past = sessions.filter((item) => item.status === 'ended');
@@ -471,7 +473,7 @@ export function FeedScreen() {
         </View>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.tabs, { borderBottomColor: colors.line }]}>
-          {LANES.map((item) => (
+          {LANES.filter((item) => item.id !== 'videos' || lane === 'videos').map((item) => (
             <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: lane === item.id }} accessibilityLabel={lane === item.id ? `${item.label}, selected` : item.label} onPress={() => { playClick(); switchLane(item.id); }} style={[styles.tab, lane === item.id && { borderBottomColor: colors.accent }]}>
               <Text style={[styles.laneText, { color: lane === item.id ? colors.text : colors.textMuted }]}>{item.label}</Text>
             </Pressable>
@@ -539,7 +541,7 @@ export function FeedScreen() {
                 <Pressable accessibilityRole="button" accessibilityLabel="Join room" accessibilityState={{ disabled: !joinCode.trim() }} disabled={!joinCode.trim()} onPress={joinRoom} style={[styles.quiet, { opacity: joinCode.trim() ? 1 : 0.5 }]}><Text style={styles.quietText}>Join</Text></Pressable>
               </View>
             </View>
-            <Status loading={loading} loadingLabel="Loading cooking rooms…" error={error || data?.failures.rooms ? "Couldn't load rooms." : ''} onRetry={reload}>
+            <Status loading={roomData.loading} loadingLabel="Loading cooking rooms…" error={roomData.error ? "Cooking rooms could not be reached. This is a connection or service problem, not a count of available rooms. Try again." : ''} onRetry={roomData.reload}>
               {sessions.some((item) => item.status === 'draft' && item.hostId === you?.id && matchesRoom(item)) ? <SessionList title="Your drafts" empty="" items={sessions.filter((item) => item.status === 'draft' && item.hostId === you?.id && matchesRoom(item))} onOpen={(code) => router.push(`/studio/${code}`)} /> : null}
               <SessionList title="Live now" empty={needle ? 'No live rooms match your search.' : 'No live rooms right now.'} items={liveNow.filter(matchesRoom)} onOpen={(code) => router.push(`/studio/${code}`)} />
               {upcoming.filter(matchesRoom).length ? <SessionList title="Coming up" empty="" items={upcoming.filter(matchesRoom)} onOpen={(code) => router.push(`/studio/${code}`)} /> : null}
@@ -748,8 +750,8 @@ function makeStyles(c: ThemeColors) {
   tools:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},tool:{flexDirection:'row',alignItems:'center',gap:7,minHeight:44,paddingHorizontal:3},
   composePrompt:{flexDirection:'row',alignItems:'center',gap:12,paddingHorizontal:16,paddingVertical:8,borderWidth:1,borderColor:c.line,backgroundColor:c.surface,borderRadius:18},promptText:{color:c.textMuted,fontFamily:'Figtree_400Regular',fontSize:15},discoveryLinks:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},discoveryText:{color:c.accent,fontFamily:'Figtree_600SemiBold',fontSize:12},
   postCard:{backgroundColor:c.surface,borderRadius:22,borderWidth:1,borderColor:c.line,overflow:'hidden',gap:14,marginBottom:8},authorName:{color:c.text,fontFamily:'Figtree_700Bold',fontSize:14,lineHeight:20},iconAction:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center'},recipeLink:{flexDirection:'row',gap:12,alignItems:'center',marginHorizontal:16,padding:14,borderRadius:14,backgroundColor:c.surfaceSoft},recipeIcon:{width:40,height:40,borderRadius:12,backgroundColor:c.accentSoft,alignItems:'center',justifyContent:'center'},socialActions:{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:12,paddingBottom:10},socialButton:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,minHeight:44,minWidth:44},socialCount:{color:c.text,fontFamily:'Figtree_600SemiBold',fontSize:12},expanded:{gap:10,backgroundColor:c.surfaceSoft,padding:20,borderTopWidth:1,borderTopColor:c.line},
-  emptyFeed:{alignItems:'center',paddingHorizontal:28,paddingVertical:42,gap:16,borderWidth:1,borderColor:c.line,borderRadius:24,backgroundColor:c.surface},emptyArt:{width:76,height:76,borderRadius:28,backgroundColor:c.accentSoft,alignItems:'center',justifyContent:'center',marginBottom:4},emptyTitle:{color:c.text,fontFamily:'Fraunces_600SemiBold',fontSize:26,lineHeight:33,textAlign:'center',maxWidth:360},emptyBody:{color:c.textMuted,fontFamily:'Figtree_400Regular',fontSize:14,lineHeight:23,textAlign:'center',maxWidth:340},
-  sidebar:{width:300,gap:20,paddingTop:10},sideProfile:{flexDirection:'row',alignItems:'center',gap:12},sidebarDivider:{height:1,backgroundColor:c.line,marginVertical:2},sideEyebrow:{fontFamily:'Figtree_600SemiBold',fontSize:10,letterSpacing:1.8,color:c.textMuted},sideFeature:{borderRadius:22,padding:24,gap:14},sideTitle:{color:c.text,fontFamily:'Fraunces_600SemiBold',fontSize:29,letterSpacing:-.5},sideLink:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:44},sideNav:{flexDirection:'row',alignItems:'center',gap:12,minHeight:70,paddingHorizontal:8},sideFooter:{color:c.textMuted,fontFamily:'Figtree_400Regular',fontSize:11,lineHeight:19,paddingHorizontal:8},
+  emptyFeed:{alignItems:'center',paddingHorizontal:28,paddingVertical:42,gap:16,borderWidth:1,borderColor:c.line,borderRadius:24,backgroundColor:c.surface},emptyArt:{width:76,height:76,borderRadius:28,backgroundColor:c.accentSoft,alignItems:'center',justifyContent:'center',marginBottom:4},emptyTitle:{color:c.text,fontFamily:'Figtree_700Bold',fontSize:26,lineHeight:33,textAlign:'center',maxWidth:360},emptyBody:{color:c.textMuted,fontFamily:'Figtree_400Regular',fontSize:14,lineHeight:23,textAlign:'center',maxWidth:340},
+  sidebar:{width:300,gap:20,paddingTop:10},sideProfile:{flexDirection:'row',alignItems:'center',gap:12},sidebarDivider:{height:1,backgroundColor:c.line,marginVertical:2},sideEyebrow:{fontFamily:'Figtree_600SemiBold',fontSize:10,letterSpacing:1.8,color:c.textMuted},sideFeature:{borderRadius:22,padding:24,gap:14},sideTitle:{color:c.text,fontFamily:'Figtree_700Bold',fontSize:29,letterSpacing:-.5},sideLink:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:44},sideNav:{flexDirection:'row',alignItems:'center',gap:12,minHeight:70,paddingHorizontal:8},sideFooter:{color:c.textMuted,fontFamily:'Figtree_400Regular',fontSize:11,lineHeight:19,paddingHorizontal:8},
   videoTile: { width: '31.5%', aspectRatio: 9 / 16, borderRadius: 16, overflow: 'hidden', backgroundColor: '#17121A', justifyContent: 'flex-end' },
   videoShade: { padding: 8, backgroundColor: 'rgba(0,0,0,0.35)', gap: 2 },
   playBadge: { position: 'absolute', top: '42%', alignSelf: 'center', width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
@@ -765,7 +767,7 @@ function makeStyles(c: ThemeColors) {
   storyRing: { width: 64, height: 64, borderRadius: 32, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   back: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' },
   kicker: { color: c.accentFill, fontFamily: 'Figtree_700Bold', fontSize: 13, letterSpacing: 0.6 },
-  title: { color: c.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 32, lineHeight: 40, letterSpacing: -0.6 },
+  title: { color: c.text, fontFamily: 'Figtree_700Bold', fontSize: 32, lineHeight: 40, letterSpacing: -0.6 },
   sub: { color: c.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 22 },
   lanes: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   lane: { borderRadius: 16, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface, paddingHorizontal: 12, paddingVertical: 8, minHeight: 44, justifyContent: 'center' },

@@ -66,7 +66,7 @@ describe('catalog search', () => {
   it('keeps an empty country honest and offers a useful spelling correction', () => {
     assert.equal(searchCatalog(recipes, { q: 'Chad' }).recipes.length, 0);
     assert.ok(searchCatalog(recipes, { q: 'Chad' }).dishes.some((dish) => dish.name === 'Daraba'));
-    assert.ok(searchCatalog(recipes, { q: 'jolloff' }).suggestions.includes('Jollof'));
+    assert.ok(searchCatalog(recipes, { q: 'jolloff', correct: false }).suggestions.includes('Jollof'));
     assert.equal(searchCatalog(recipes, { q: 'xxzzqq' }).total, 0);
   });
   it('keeps Congo country filters scoped and never falls back to unrelated recipes', () => {
@@ -108,6 +108,17 @@ describe('catalog search', () => {
     assert.deepEqual(lunch.recipes.map((recipe) => recipe.id).sort(), ['chickpeasalad', 'greek', 'miso']);
     assert.equal(lunch.recipes.some((recipe) => !(recipe.meals || []).includes('lunch') || recipe.minutes > 15), false);
     assert.equal(searchCatalog(recipes, { meal: 'breakfast' }).recipes.some((recipe) => recipe.id === 'greek'), false);
+    const vegetarian = searchCatalog(recipes, { diet: 'vegetarian', time: 30 });
+    assert.ok(vegetarian.recipes.some((recipe) => recipe.id === 'tacos'));
+    assert.ok(vegetarian.recipes.some((recipe) => recipe.id === 'aglio'));
+    assert.equal(vegetarian.recipes.some((recipe) => recipe.id === 'miso'), false);
+    assert.equal(vegetarian.recipes.some((recipe) => recipe.minutes > 30), false);
+    assert.equal(vegetarian.recipes.some((recipe) => /chicken|fish|pork|beef/i.test(recipe.ingredients.map((item) => item.name).join(' '))), false);
+    assert.equal(vegetarian.longer.some((recipe) => recipe.id === 'koki'), true);
+    const labeledMeat = { id: 'labeled-chicken', title: 'Chicken stew', cuisine: 'Test', diet: ['Vegetarian'], minutes: 20, ingredients: [{ name: 'Chicken', amount: '1', unit: 'kg' }], steps: ['Simmer the chicken for 15 minutes.'] };
+    assert.equal(searchCatalog([labeledMeat], { diet: 'vegetarian', time: 30 }).total, 0);
+    const slowStep = { id: 'slow-step', title: 'Slow beans', cuisine: 'Test', diet: ['Vegan'], minutes: 20, ingredients: [{ name: 'Beans', amount: '1', unit: 'cup' }], steps: ['Boil the beans for 45 minutes.'] };
+    assert.equal(searchCatalog([slowStep], { diet: 'vegetarian', time: 30 }).total, 0);
     const cameroon = searchCatalog(recipes, { country: 'CM', meal: 'breakfast', time: 30 });
     assert.equal(cameroon.total, 0);
     assert.ok(cameroon.longer.some((recipe) => recipe.id === 'puffpuff' && recipe.minutes > 30));
@@ -123,12 +134,24 @@ describe('catalog search', () => {
 
 describe('spelling correction', () => {
   it('treats a near spelling of a whole dish name as that dish, and a shared word as a different dish', () => {
-    for (const [asked, name] of [['jellof', 'Jollof'], ['jolof', 'Jollof'], ['egussi', 'Egusi'], ['ndoleh', 'Ndole']]) assert.equal(nearSpelling(asked, name), true, asked);
+    for (const [asked, name] of [['jellof', 'Jollof'], ['jellof', 'Jollof rice'], ['jolof', 'Jollof'], ['egussi', 'Egusi'], ['ndoleh', 'Ndole']]) assert.equal(nearSpelling(asked, name), true, asked);
     for (const [asked, name] of [['chicken korma', 'Chicken Tagine'], ['sushi', 'Suya'], ['pozole', 'Pozole'], ['pho', 'Pho']]) assert.equal(nearSpelling(asked, name), false, asked);
   });
   it('offers Jollof for "jellof", the name the search route then uses', () => {
-    const result = searchCatalog(recipes, { q: 'jellof' });
+    const result = searchCatalog(recipes, { q: 'jellof', correct: false });
     assert.equal(result.recipes.length, 0);
     assert.ok(result.suggestions.some((name) => nearSpelling('jellof', name) && searchCatalog(recipes, { q: name }).recipes.some((recipe) => recipe.id === 'jollof')));
+  });
+});
+
+describe('searches people type', () => {
+  it('corrects each misspelled word, reads "food" as filler and a region adjective as the region', () => {
+    const corrected = searchCatalog(recipes, { q: 'jellof roce' });
+    assert.equal(corrected.corrected, 'jollof rice');
+    assert.ok(corrected.recipes.some((recipe) => recipe.id === 'jollof'));
+    assert.ok(searchCatalog(recipes, { q: 'african food' }).total >= 10);
+    assert.ok(searchCatalog(recipes, { q: 'european' }).total >= 1);
+    assert.equal(searchCatalog(recipes, { q: 'eupropen' }).corrected, 'europe');
+    assert.equal(searchCatalog(recipes, { q: 'chicken korma' }).total, 0);
   });
 });

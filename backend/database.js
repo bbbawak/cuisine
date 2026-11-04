@@ -1,3 +1,5 @@
+import { shouldBootstrap, verifyRuntimeTables } from './serverless-startup.js';
+import { ingredientSeedTransaction } from './ingredient-seed.js';
 import {normalizeSearch} from '../shared/search-suggestions.js';
 import { discoverySchedule } from '../shared/discovery-picks.js';
 import fs from 'node:fs';
@@ -5,17 +7,28 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash, randomBytes } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
+import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
+import { createWorldSearch } from './world-search.js';
 import pg from 'pg';
 import { catalogRecord, classifications } from '../shared/catalog-model.js';
 import { foldSearch, searchCatalog, parseSearchIntent, browseCountry } from '../shared/catalog-search.js';
+import { fitsDiet, fitsTime } from '../shared/recipe-filters.js';
 import { spreadCuisines } from '../shared/cuisine.js';
 import { dishKnowledge } from '../shared/world.js';
 
-const tables = ['cuisine_documents','cuisine_metadata','cuisine_recipes','cuisine_dishes','cuisine_facets','cuisine_recipe_facets','cuisine_auth_sessions','cuisine_media_uploads','cuisine_media_tickets','cuisine_limits','cuisine_ingestion_jobs','cuisine_ingestion_errors','cuisine_products','cuisine_recipe_checks'];
+const tables = ['cuisine_documents','cuisine_metadata','cuisine_recipes','cuisine_dishes','cuisine_facets','cuisine_recipe_facets','cuisine_auth_sessions','cuisine_media_uploads','cuisine_media_tickets','cuisine_limits','cuisine_ingestion_jobs','cuisine_ingestion_errors','cuisine_products','cuisine_ingredient_aliases','cuisine_ingredient_cuisines','cuisine_ingredient_nutrition','cuisine_ingredient_substitutions','cuisine_ingredient_sources','cuisine_ingredients','cuisine_retailers','cuisine_recipe_checks','cuisine_events','cuisine_search_terms','cuisine_recipe_dishes'];
 const tablePattern = new RegExp(`(?<![.\\w])(${tables.join('|')})\\b`, 'g');
 const qualify = (sql) => sql.replace(tablePattern, 'cuisine_runtime.$1');
 const schema = `
 create table if not exists cuisine_documents(key text primary key, payload jsonb not null);
+create table if not exists cuisine_search_terms(
+ entity_kind text not null, entity_id text not null, term text not null, normalized text not null, term_kind text not null,
+ primary key(entity_kind, entity_id, normalized)
+);
+create index if not exists cuisine_search_terms_trgm on cuisine_search_terms using gin(normalized gin_trgm_ops);
+create index if not exists cuisine_search_terms_prefix on cuisine_search_terms(normalized text_pattern_ops);
+create table if not exists cuisine_recipe_dishes(recipe_id text not null, dish_id text not null, primary key(recipe_id, dish_id));
+create index if not exists cuisine_recipe_dishes_dish on cuisine_recipe_dishes(dish_id);
 create table if not exists cuisine_metadata(key text primary key, value text not null);
 create table if not exists cuisine_recipes(
  id text primary key, owner_id text not null default '', source text not null,
@@ -67,6 +80,39 @@ create table if not exists cuisine_products(
  sold_in text[] not null default '{}', kcal_100g double precision, protein_100g double precision, carbs_100g double precision, fat_100g double precision,
  source text not null default 'openfoodfacts', license text not null default 'ODbL', source_url text not null default ''
 );
+create table if not exists cuisine_ingredients(
+ id text primary key, name text not null, aisle text not null default '',
+ usda_fdc_id integer, usda_description text not null default '',
+ kcal_100g double precision, protein_100g double precision, carbs_100g double precision, fat_100g double precision,
+ source text not null, license text not null,
+ external_id text not null default '', note text not null default ''
+);
+alter table cuisine_ingredients add column if not exists external_id text not null default '';
+alter table cuisine_ingredients add column if not exists note text not null default '';
+create table if not exists cuisine_ingredient_aliases(
+ ingredient_id text not null, name text not null, kind text not null, primary key(ingredient_id, name)
+);
+create table if not exists cuisine_ingredient_cuisines(
+ ingredient_id text not null, cuisine text not null, primary key(ingredient_id, cuisine)
+);
+create table if not exists cuisine_ingredient_nutrition(
+ ingredient_id text primary key, source text not null, external_id text not null,
+ calories double precision, protein double precision, carbs double precision, fat double precision
+);
+create table if not exists cuisine_ingredient_substitutions(
+ ingredient_id text not null, substitute_id text not null, note text not null default '', primary key(ingredient_id, substitute_id)
+);
+create table if not exists cuisine_ingredient_sources(
+ id text primary key, name text not null, license text not null default '', status text not null, note text not null default ''
+);
+create table if not exists cuisine_retailers(
+ id text primary key, name text not null, status text not null, note text not null
+);
+create table if not exists cuisine_events(
+ id text primary key, type text not null, actor_id text not null default '',
+ entity_type text not null default '', entity_id text not null default '',
+ occurred_at timestamptz not null default now()
+);
 create table if not exists cuisine_recipe_checks(
  recipe_id text primary key, label text not null, confidence text not null, status text not null,
  model text not null default '', evidence jsonb not null default '[]', findings jsonb not null default '[]',
@@ -101,10 +147,12 @@ export async function openDatabase({ directory, connectionString, importDirector
     lockFile=path.join(directory,'cuisine-writer.lock');
     if(fs.existsSync(lockFile)){const pid=Number(fs.readFileSync(lockFile,'utf8'));try{process.kill(pid,0);throw new Error('Another API already owns this database.');}catch(error){if(error.code!=='ESRCH')throw error;fs.unlinkSync(lockFile);}}
     fs.writeFileSync(lockFile,String(process.pid),{flag:'wx',mode:0o600});
-    try{engine = await PGlite.create(directory);}catch(error){fs.unlinkSync(lockFile);throw error;}
+    try{engine = await PGlite.create(directory, { extensions: { pg_trgm } });}catch(error){fs.unlinkSync(lockFile);throw error;}
     query = (text, params = []) => engine.query(qualify(text), params);
     transaction = (work) => engine.transaction((tx)=>work({query:(text,params=[])=>tx.query(qualify(text),params)}));
   }
+  const bootstrap = shouldBootstrap({hosted:Boolean(connectionString),serverless:Boolean(process.env.VERCEL)});
+  if (bootstrap) {
   await query('create schema if not exists cuisine_runtime');
   await query('revoke all on schema cuisine_runtime from public');
   // Move this development installation's earlier tables without rewriting records.
@@ -112,17 +160,89 @@ export async function openDatabase({ directory, connectionString, importDirector
     const legacy=await query('select to_regclass($1) as old, to_regclass($2) as current',[`public.${table}`,`cuisine_runtime.${table}`]);
     if(legacy.rows[0].old&&!legacy.rows[0].current)await query(`alter table public.${table} set schema cuisine_runtime`);
   }
+  // Fuzzy dish search needs pg_trgm. Supabase allows it; PGlite loads it above.
+  await query('create extension if not exists pg_trgm');
   if (connectionString) await query(schema); else await engine.exec(qualify(schema));
   await query(`update cuisine_dishes set search_document = to_tsvector('simple', coalesce(name, '') || ' ' || array_to_string(aliases, ' ')) where search_document is null`);
   await query('revoke all on all tables in schema cuisine_runtime from public');
+  } else { await verifyRuntimeTables(query,tables); }
+  const world = createWorldSearch({ query, transaction });
+  // Search index updates run just after each write, outside its transaction, so a nested write never waits on itself.
+  let indexing = Promise.resolve();
+  const queueIndex = (work) => { indexing = indexing.then(() => new Promise((resolve) => setImmediate(resolve))).then(work).catch((error) => console.error('Search index update failed:', error.message)); return indexing; };
   const db = {
     engine: connectionString ? 'postgresql' : 'postgresql-local', query, transaction,
+    world,
+    searchWorld: (q, options) => indexing.then(() => world.search(q, options)),
+    ensureSearch: () => world.ensure(),
+    settleSearchIndex: () => indexing,
     close: async () => {if(connectionString){if(lease){await lease.query('select pg_advisory_unlock(721462839)');lease.release();}await engine.end();}else{await engine.close();if(lockFile&&fs.existsSync(lockFile))fs.unlinkSync(lockFile);}},
     async consumeLimit(key,limit,seconds){const windowStart=new Date(Math.floor(Date.now()/(seconds*1000))*seconds*1000).toISOString();const row=await query('insert into cuisine_limits values($1,$2,1) on conflict(key,window_start) do update set hits=cuisine_limits.hits+1 where cuisine_limits.hits<$3 returning hits',[key,windowStart,limit]);return row.rows.length>0;},
     async saveDocument(key,payload) { await query('insert into cuisine_documents values($1,$2::jsonb) on conflict(key) do update set payload=excluded.payload',[key,JSON.stringify(payload)]); },
     async documents() { return new Map((await query('select key,payload from cuisine_documents')).rows.map((row)=>[row.key,row.payload])); },
     async dishes() { return (await query('select doc from cuisine_dishes')).rows.map((row) => row.doc); },
     async productCount() { return Number((await query('select count(*)::int as count from cuisine_products')).rows[0].count); },
+    async ingredientCount() { return Number((await query('select count(*)::int as count from cuisine_ingredients')).rows[0].count); },
+    async ingredientCatalogCounts() {
+      const row = (await query(`select
+        (select count(*)::int from cuisine_ingredients) as ingredients,
+        (select count(*)::int from cuisine_ingredient_aliases) as aliases,
+        (select count(*)::int from cuisine_ingredient_cuisines) as cuisines,
+        (select count(*)::int from cuisine_ingredient_nutrition) as nutrition,
+        (select count(*)::int from cuisine_ingredient_substitutions) as substitutions,
+        (select count(*)::int from cuisine_ingredient_sources) as sources`)).rows[0];
+      return {
+        ingredients: Number(row.ingredients),
+        aliases: Number(row.aliases),
+        cuisines: Number(row.cuisines),
+        nutrition: Number(row.nutrition),
+        substitutions: Number(row.substitutions),
+        sources: Number(row.sources),
+      };
+    },
+    async putIngredients(items) {
+      const rows = items.filter((item) => item.id && item.name);
+      if (!rows.length) return;
+      await ingredientSeedTransaction(transaction, Boolean(connectionString), async (tx) => {
+        for (let start = 0; start < rows.length; start += 40) {
+          const batch = rows.slice(start, start + 40);
+          const width = 13;
+          const values = batch.map((_, index) => `(${Array.from({ length: width }, (__, column) => `$${index * width + column + 1}`).join(',')})`).join(',');
+          const params = batch.flatMap((item) => [item.id, item.name, item.aisle || '', item.usdaFdcId || null, item.usdaDescription || '', item.per100g?.calories ?? null, item.per100g?.protein ?? null, item.per100g?.carbs ?? null, item.per100g?.fat ?? null, item.source, item.license, item.externalId || '', item.note || '']);
+          await tx.query(`insert into cuisine_ingredients(id,name,aisle,usda_fdc_id,usda_description,kcal_100g,protein_100g,carbs_100g,fat_100g,source,license,external_id,note) values ${values} on conflict(id) do update set name=excluded.name,aisle=excluded.aisle,usda_fdc_id=excluded.usda_fdc_id,usda_description=excluded.usda_description,kcal_100g=excluded.kcal_100g,protein_100g=excluded.protein_100g,carbs_100g=excluded.carbs_100g,fat_100g=excluded.fat_100g,source=excluded.source,license=excluded.license,external_id=excluded.external_id,note=excluded.note`, params);
+        }
+        await tx.query('delete from cuisine_ingredients where not (id = any($1::text[]))', [rows.map((item) => item.id)]);
+      });
+    },
+    async putEvent(event) {
+      await query('insert into cuisine_events(id,type,actor_id,entity_type,entity_id) values($1,$2,$3,$4,$5) on conflict(id) do nothing', [event.id, event.type, event.actorId, event.entityType, event.entityId]);
+    },
+    async putIngredientCatalog({ aliases = [], cuisines = [], nutrition = [], sources = [] }) {
+      const text = (value, max) => String(value || '').replace(/\u0000/g, '').trim().slice(0, max);
+      await ingredientSeedTransaction(transaction, Boolean(connectionString), async (tx) => {
+        await tx.query('delete from cuisine_ingredient_aliases');
+        await tx.query('delete from cuisine_ingredient_cuisines');
+        await tx.query('delete from cuisine_ingredient_nutrition');
+        for (const source of sources) await tx.query('insert into cuisine_ingredient_sources(id,name,license,status,note) values($1,$2,$3,$4,$5) on conflict(id) do update set name=excluded.name,license=excluded.license,status=excluded.status,note=excluded.note', [source.id, source.name, source.license || '', source.status, source.note || '']);
+        for (let start = 0; start < aliases.length; start += 80) {
+          const batch = aliases.slice(start, start + 80).map((row) => ({ ingredientId: text(row.ingredientId, 80), name: text(row.name, 80), kind: ['same', 'context', 'recorded'].includes(row.kind) ? row.kind : 'recorded' })).filter((row) => row.ingredientId && row.name);
+          if (!batch.length) continue;
+          const values = batch.map((_, index) => `($${index * 3 + 1},$${index * 3 + 2},$${index * 3 + 3})`).join(',');
+          await tx.query(`insert into cuisine_ingredient_aliases(ingredient_id,name,kind) values ${values} on conflict(ingredient_id, name) do update set kind=excluded.kind`, batch.flatMap((row) => [row.ingredientId, row.name, row.kind]));
+        }
+        for (const row of cuisines) await tx.query('insert into cuisine_ingredient_cuisines(ingredient_id,cuisine) values($1,$2) on conflict do nothing', [text(row.ingredientId, 80), text(row.cuisine, 80)]);
+        for (const row of nutrition) await tx.query('insert into cuisine_ingredient_nutrition(ingredient_id,source,external_id,calories,protein,carbs,fat) values($1,$2,$3,$4,$5,$6,$7) on conflict(ingredient_id) do update set source=excluded.source,external_id=excluded.external_id,calories=excluded.calories,protein=excluded.protein,carbs=excluded.carbs,fat=excluded.fat', [row.ingredientId, row.source, row.externalId, row.calories, row.protein, row.carbs, row.fat]);
+      });
+    },
+    async putRetailers(stores) {
+      for (const store of stores) await query('insert into cuisine_retailers(id,name,status,note) values($1,$2,$3,$4) on conflict(id) do update set name=excluded.name,status=excluded.status,note=excluded.note', [store.id, store.name, store.status, store.note]);
+    },
+    async productsLike(word, limit = 40) {
+      const term = String(word || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+      if (term.length < 3) return [];
+      const rows = await query('select code,name,brand,quantity,source_url from cuisine_products where lower(name) like $1 limit $2', [`%${term}%`, Math.min(40, Math.max(1, Number(limit) || 40))]);
+      return rows.rows;
+    },
     async product(code) {
       const row = (await query('select code,name,brand,quantity,categories,allergens,ingredients,sold_in,kcal_100g,protein_100g,carbs_100g,fat_100g,source_url from cuisine_products where code=$1', [code])).rows[0];
       if (!row) return null;
@@ -209,6 +329,7 @@ export async function openDatabase({ directory, connectionString, importDirector
           [next.id, next.name, next.countries || [], next.countryCodes || [], next.meals || [], next.recipeId || '', next.aliases || [], JSON.stringify(next), next.source || 'cuisine', next.sourceId || next.wikidataId || '', next.license || '', next.image || '', next.imageCredit || '', Boolean(next.mealsVerified)]);
         }
       });
+      queueIndex(() => world.indexDishes(dishes));
     },
     async issueSession(accountId) { const token=randomBytes(32).toString('base64url'); await query("insert into cuisine_auth_sessions values($1,$2,now()+interval '30 days')",[hash(token),accountId]); return token; },
     async session(token) { if (!token || token.length>200) return null; return (await query('select account_id from cuisine_auth_sessions where token_hash=$1 and expires_at>now()',[hash(token)])).rows[0]?.account_id || null; },
@@ -233,10 +354,11 @@ export async function openDatabase({ directory, connectionString, importDirector
         for(const[kind,names]of Object.entries(labels))for(const name of names){const key=foldSearch(name);if(!key)continue;await tx.query('insert into cuisine_facets values($1,$2,$3) on conflict(kind,normalized) do nothing',[kind,key,name]);await tx.query('insert into cuisine_recipe_facets values($1,$2,$3) on conflict do nothing',[recipe.id,kind,key]);}
       };
       if(client)await write(client);else await transaction(write);
+      queueIndex(() => world.indexRecipe(document, published));
       return document;
     },
     async recipe(id, allowPrivate=false) {return (await query(`select doc from cuisine_recipes where id=$1 ${allowPrivate?'':'and published'}`,[id])).rows[0]?.doc||null;},
-    async removeRecipe(id) {await query("delete from cuisine_recipes where id=$1 and source='community'",[id]);},
+    async removeRecipe(id) {await query("delete from cuisine_recipes where id=$1 and source='community'",[id]);queueIndex(() => world.removeRecipe(id));},
     async library(viewer, approved=[]) {
       const rows=(await query("select doc from cuisine_recipes where source='community' and (owner_id=$1 or (visibility='followers' and owner_id=any($2::text[]))) order by title_sort,id",[viewer.personId||'',approved])).rows;
       return rows.map((row)=>row.doc);
@@ -280,7 +402,6 @@ export async function openDatabase({ directory, connectionString, importDirector
       if(String(q).trim()&&!terms&&!place)where.push('false');
       if(terms)where.push(`search_document @@ ${param(terms.split(' ').map((word)=>`'${word}':*`).join(' & '))}::tsquery`);
       if(cuisine)where.push(`labels @> ${param([foldSearch(cuisine)])}::text[]`);
-      if(diet)where.push(`diets && ${param(foldSearch(diet)==='vegetarian'?['vegetarian','vegan']:[foldSearch(diet)])}::text[]`);
       if(Number(time)>0)where.push(`minutes>0 and minutes<=${param(Number(time))}`);
       if(difficulty)where.push(`difficulty=${param(foldSearch(difficulty))}`);
       if(meal)where.push(`meals @> ${param([String(meal)])}::text[]`);
@@ -291,8 +412,25 @@ export async function openDatabase({ directory, connectionString, importDirector
         const tokens=normalized(ingredient);if(!tokens){where.push('false');continue;}
         where.push(`exists(select 1 from unnest(ingredient_names) ingredient where to_tsvector('simple',ingredient) @@ ${param(tokens.split(' ').map((word)=>`'${word}':*`).join(' & '))}::tsquery)`);
       }
-      const constraint=where.join(' and ');const constraintValues=[...values];const total=Number((await query(`select count(*)::int as count from cuisine_recipes where ${constraint}`,values)).rows[0].count);
+      const constraint=where.join(' and ');const constraintValues=[...values];
       const limit=Math.min(50,Math.max(1,Math.floor(Number(options.limit)||12)));const offset=Math.max(0,Math.floor(Number(options.offset)||0));
+      // Diet follows the ingredient list, and time follows the written total and any longer step.
+      // A stored diet label does not put meat, fish, or unlabeled stock into a vegetarian result.
+      if(diet||Number(time)>0){
+        const rows=(await query(`select doc from cuisine_recipes where ${constraint} and source<>'historical' order by title_sort,id`,values)).rows;
+        let docs=rows.map((row)=>row.doc).filter((doc)=>fitsDiet(doc,diet)&&fitsTime(doc,time));
+        const needle=foldSearch(q);
+        if(sort==='fastest')docs.sort((a,b)=>(Number(a.minutes)||2147483647)-(Number(b.minutes)||2147483647)||String(a.title).localeCompare(String(b.title)));
+        else if(sort==='alphabetical')docs.sort((a,b)=>String(a.title).localeCompare(String(b.title)));
+        else if(needle)docs.sort((a,b)=>{const score=(recipe)=>foldSearch(recipe.title)===needle?0:foldSearch(recipe.title).startsWith(needle)?1:2;return score(a)-score(b)||String(a.title).localeCompare(String(b.title));});
+        else docs=spreadCuisines(docs);
+        const fingerprint=hash(JSON.stringify({q,cuisine,diet,time,difficulty,meal,source,ingredients,country,sort,mode:'checked-filters'}));
+        let start=offset;
+        if(options.cursor){let cursor;try{cursor=JSON.parse(Buffer.from(String(options.cursor),'base64url').toString());}catch{throw Object.assign(new Error('Invalid search page.'),{status:400});}if(cursor.fingerprint!==fingerprint||!Number.isInteger(cursor.offset)||cursor.offset<0)throw Object.assign(new Error('Search changed. Start from the first page.'),{status:400});start=cursor.offset;}
+        const hasMore=start+limit<docs.length;
+        return {version:2,recipes:docs.slice(start,start+limit),total:docs.length,hasMore,nextCursor:hasMore?Buffer.from(JSON.stringify({fingerprint,offset:start+limit})).toString('base64url'):null,suggestions:[],countries:[],country:place?{code:place.code,name:place.name}:null,dishes:[]};
+      }
+      const total=Number((await query(`select count(*)::int as count from cuisine_recipes where ${constraint}`,values)).rows[0].count);
       if(options.discover){
         const groups=(await query(`select rotation_group,count(*)::int as count from cuisine_recipes where ${constraint} group by rotation_group`,values)).rows;
         const slots=discoverySchedule(groups.map((row)=>row.rotation_group),{limit,seed:String(options.discover)});
@@ -304,7 +442,15 @@ export async function openDatabase({ directory, connectionString, importDirector
       if(!needle && sort!=='fastest' && sort!=='alphabetical' && source!=='historical'){
         const all=await query(`select doc from cuisine_recipes where ${constraint} and source<>'historical' order by title_sort,id`,values);
         const spread=spreadCuisines(all.rows.map((row)=>row.doc));
-        return {version:2,recipes:spread.slice(offset,offset+limit),total:spread.length,hasMore:offset+limit<spread.length,nextCursor:null,suggestions:[],countries:[],country:place?{code:place.code,name:place.name}:null,dishes:[]};
+        const fingerprint=hash(JSON.stringify({q,cuisine,diet,time,difficulty,meal,source,ingredients,country,sort,mode:'spread'}));
+        let start=offset;
+        if(options.cursor){
+          let cursor;try{cursor=JSON.parse(Buffer.from(String(options.cursor),'base64url').toString());}catch{throw Object.assign(new Error('Invalid search page.'),{status:400});}
+          if(cursor.fingerprint!==fingerprint||!Number.isInteger(cursor.offset)||cursor.offset<0)throw Object.assign(new Error('Search changed. Start from the first page.'),{status:400});
+          start=cursor.offset;
+        }
+        const hasMore=start+limit<spread.length;
+        return {version:2,recipes:spread.slice(start,start+limit),total:spread.length,hasMore,nextCursor:hasMore?Buffer.from(JSON.stringify({fingerprint,offset:start+limit})).toString('base64url'):null,suggestions:[],countries:[],country:place?{code:place.code,name:place.name}:null,dishes:[]};
       }
       const titleRank=sort==='fastest'?`case when minutes>0 then minutes else 2147483647 end`:sort==='alphabetical'?'0':needle?`case when title_sort=${param(needle)} then 0 when title_sort like ${param(needle+'%')} then 1 when title_sort like ${param('%'+needle+'%')} then 2 else 3 end`:'0';
       // Relevance first, then how complete the recipe is. Where a recipe came from is never a ranking
@@ -323,15 +469,16 @@ export async function openDatabase({ directory, connectionString, importDirector
     }
   };
   const imported=(await query("select value from cuisine_metadata where key='legacy-import'")).rows.length;
-  if(!imported){
+  if(bootstrap && !imported){
     await transaction(async(tx)=>{
       for(const name of stores){const file=path.join(importDirectory,name);if(!fs.existsSync(file))continue;const payload=JSON.parse(fs.readFileSync(file,'utf8'));await tx.query('insert into cuisine_documents values($1,$2::jsonb) on conflict do nothing',[name,JSON.stringify(payload)]);if(name==='creator-library.json')for(const recipe of payload.recipes||[])await db.putRecipe(recipe,'community',tx);}
       await tx.query("insert into cuisine_metadata values('legacy-import','complete')");
     });
   }
   const recommendations = path.join(importDirectory, 'recommendations.json');
-  if (fs.existsSync(recommendations) && !(await query("select 1 from cuisine_documents where key='recommendations.json'")).rows.length) {
+  if (bootstrap && fs.existsSync(recommendations) && !(await query("select 1 from cuisine_documents where key='recommendations.json'")).rows.length) {
     await query('insert into cuisine_documents values($1,$2::jsonb) on conflict do nothing', ['recommendations.json', JSON.stringify(JSON.parse(fs.readFileSync(recommendations, 'utf8')))]);
   }
+  if (bootstrap) await world.ensure().catch((error) => console.error('Search index could not be built:', error.message));
   return db;
 }

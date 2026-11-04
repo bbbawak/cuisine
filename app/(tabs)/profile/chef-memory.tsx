@@ -24,8 +24,14 @@ export default function ChefMemoryScreen() {
   }, [data, loading, ready]);
 
   async function save() {
-    await kitchen.saveNotes(draft);
-    setMessage('Saved.');
+    // "Saved" only after the note reads back the same from this device.
+    try {
+      await kitchen.saveNotes(draft);
+      const back = await kitchen.notes();
+      setMessage(back === draft ? 'Saved on this device.' : 'The note could not be saved on this device. Please try again.');
+    } catch {
+      setMessage('The note could not be saved on this device. Please try again.');
+    }
   }
 
   return (

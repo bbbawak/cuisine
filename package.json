@@ -12,7 +12,7 @@
     "test:backend": "npm test --prefix backend",
     "test:http": "node scripts/test-http.cjs",
     "test:platform": "node scripts/test-platform.cjs",
-    "build:web": "expo export:web",
+    "build:web": "expo export:web && node scripts/finalize-web.cjs",
     "test:catalog-db": "node scripts/test-catalog-db.cjs",
     "test:library": "node scripts/test-library.cjs",
     "backend": "node backend/start-local.cjs",

@@ -16,7 +16,7 @@ export default function TipsScreen() {
     <Page title="Cooking tips">
       {TIPS.map((tip) => (
         <View key={tip.title} style={{ backgroundColor: colors.accentSoft, borderRadius: 18, padding: 16, gap: 6 }}>
-          <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 20 }}>{tip.title}</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 20 }}>{tip.title}</Text>
           <Text style={{ color: colors.text, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 }}>{tip.body}</Text>
         </View>
       ))}

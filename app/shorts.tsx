@@ -405,11 +405,11 @@ export default function ShortsScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#000' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 8 },
-  centerTitle: { color: INK, fontFamily: 'Fraunces_600SemiBold', fontSize: 24, marginTop: 8 },
+  centerTitle: { color: INK, fontFamily: 'Figtree_700Bold', fontSize: 24, marginTop: 8 },
   centerText: { color: DIM, fontFamily: 'Figtree_500Medium', fontSize: 15, textAlign: 'center', lineHeight: 22 },
   top: { position: 'absolute', top: 0, left: 0, right: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
   topBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
-  topTitle: { color: INK, fontFamily: 'Fraunces_600SemiBold', fontSize: 18 },
+  topTitle: { color: INK, fontFamily: 'Figtree_700Bold', fontSize: 18 },
   playMark: { position: 'absolute', top: '45%', alignSelf: 'center', width: 72, height: 72, borderRadius: 36, backgroundColor: 'rgba(0,0,0,0.4)', alignItems: 'center', justifyContent: 'center' },
   bottom: { position: 'absolute', left: 16, right: 88, bottom: 0, gap: 10 },
   who: { flexDirection: 'row', alignItems: 'center', gap: 10 },

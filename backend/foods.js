@@ -1,11 +1,7 @@
 // Three records stay separate.
 // Ingredients can carry a USDA FoodData Central row when the name is the same food.
 // Dishes stay in the recipe catalog. Packaged products are read from Open Food Facts and are not copied here.
-import { readFileSync } from 'fs';
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
-
-const rows = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'usda-foods.json'), 'utf8'));
+import { USDA_FOODS as rows } from '../shared/usda-foods.js';
 export const USDA_FOOD_COUNT = rows.length;
 
 const ALIASES = {

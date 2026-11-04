@@ -230,7 +230,7 @@ function withCatalogFallback(
 }
 
 export type PlanFood = { name: string; amount: string; unit: string };
-export type PlanDay = { recipeServings?: number; recipeUpdatedAt?: string; day: number; meal?: 'breakfast' | 'lunch' | 'dinner'; id: string; title: string; cuisine: string; minutes: number; prepMinutes?: number; cookMinutes?: number; waitMinutes?: number; waitNote?: string; why: string; check?: string; ingredients?: PlanFood[] };
+export type PlanDay = { cookFor?: number; recipeServings?: number; recipeUpdatedAt?: string; day: number; meal?: 'breakfast' | 'lunch' | 'dinner'; id: string; title: string; cuisine: string; minutes: number; prepMinutes?: number; cookMinutes?: number; waitMinutes?: number; waitNote?: string; why: string; check?: string; ingredients?: PlanFood[] };
 export type PlanProtein = { grams: number | null; note: string };
 
 // A recipe someone wrote into their cookbook has no cuisine, time, or photo unless they gave one,

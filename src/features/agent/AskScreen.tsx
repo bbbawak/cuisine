@@ -1,10 +1,12 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { formatMinutes } from '@/lib/time';
 import React, { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Page } from '@/features/menu/ui';
 import { Icon } from '@/kit/Icon';
 import { Rise } from '@/kit/Motion';
 import { requestJson } from '@/lib/http';
+import { searchPublishedCatalog } from '@/lib/catalog';
 import { kitchen } from '@/lib/kitchen';
 import { getApiUrl } from '@/utils/api';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -28,6 +30,7 @@ export function AskScreen() {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [fallback, setFallback] = useState<Card[]>([]);
   const [done, setDone] = useState<Record<string, string>>({});
   const [signIn, setSignIn] = useState('');
   const asked = useRef(false);
@@ -47,7 +50,9 @@ export function AskScreen() {
     } catch (problem) {
       // Each answer uses the AI service, so asking needs an account; bring the question back after sign-in.
       if ((problem as { status?: number }).status === 401) { setSignIn(message); setTurns((list) => list.slice(0, -1)); return; }
+      setInput(message);
       setError(problem instanceof Error ? problem.message : 'Cuisine could not answer just now.');
+      searchPublishedCatalog({ q: message }, 0, '', 3).then((page) => setFallback((page.recipes || []).slice(0, 3).map((recipe) => ({ id: recipe.id, title: recipe.title, cuisine: recipe.cuisine || '', minutes: recipe.minutes ?? null, image: recipe.image || '' })))).catch(() => setFallback([]));
     } finally { setBusy(false); setTimeout(() => scroller.current?.scrollToEnd({ animated: true }), 50); }
   }
   useEffect(() => { if (!asked.current && params.q) { asked.current = true; void ask(String(params.q)); } }, [params.q]);
@@ -87,7 +92,7 @@ export function AskScreen() {
             {turn.recipes?.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>{turn.recipes.map((recipe) => <Pressable key={recipe.id} accessibilityRole="button" accessibilityLabel={`Open ${recipe.title}`} onPress={() => router.push(`/home/recipe/${recipe.id}`)} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
               {recipe.image ? <Image source={{ uri: recipe.image }} style={styles.cardImage} /> : <View style={[styles.cardImage, { backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }]}><Icon name="leaf" color={colors.accent} /></View>}
               <Text style={[styles.cardTitle, { color: colors.text }]}>{recipe.title}</Text>
-              <Text style={[styles.cardMeta, { color: colors.textMuted, paddingHorizontal: 12 }]}>{[recipe.cuisine, recipe.minutes ? `${recipe.minutes} min` : ''].filter(Boolean).join(' · ')}</Text>
+              <Text style={[styles.cardMeta, { color: colors.textMuted, paddingHorizontal: 12 }]}>{[recipe.cuisine, recipe.minutes ? formatMinutes(recipe.minutes) : ''].filter(Boolean).join(' · ')}</Text>
             </Pressable>)}</ScrollView> : null}
             {turn.cooks?.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{turn.cooks.map((cook) => <Pressable key={cook.username} accessibilityRole="button" onPress={() => router.push(`/studio/chef/${cook.username}`)} style={[styles.starter, { borderColor: colors.line, backgroundColor: colors.surface }]}><Text style={[styles.starterText, { color: colors.text }]}>@{cook.username}</Text></Pressable>)}</View> : null}
             {turn.actions?.map((action) => { const key = `${action.type}:${action.recipeId}`; return <View key={key} style={[styles.action, { backgroundColor: colors.surface, borderColor: colors.line }]}>
@@ -105,7 +110,11 @@ export function AskScreen() {
           <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/sign-in', params: { returnTo: `/home/ask?q=${encodeURIComponent(signIn)}${params.recipe ? `&recipe=${encodeURIComponent(String(params.recipe))}` : ''}` } })} style={({ pressed }) => [styles.approve, { alignSelf: 'flex-start', backgroundColor: colors.accentFill, opacity: pressed ? 0.9 : 1 }]}><Text style={[styles.approveText, { color: colors.onAccent }]}>Sign in</Text></Pressable>
         </View> : null}
         {busy ? <Text style={[styles.sub, { color: colors.textMuted }]}>Looking through recipes and your kitchen…</Text> : null}
-        {error ? <Text accessibilityLiveRegion="polite" style={[styles.sub, { color: colors.error }]}>{error}</Text> : null}
+        {error ? <View style={{ gap: 8 }}>
+          <Text accessibilityLiveRegion="polite" style={[styles.sub, { color: colors.error }]}>{error} Your question is still in the box.</Text>
+          <Pressable accessibilityRole="button" onPress={() => { const again = [...turns].reverse().find((turn) => turn.role === 'user')?.content || input; setTurns((list) => list[list.length - 1]?.role === 'user' ? list.slice(0, -1) : list); void ask(again); }} style={({ pressed }) => [styles.approve, { alignSelf: 'flex-start', backgroundColor: colors.accentFill, opacity: pressed ? 0.9 : 1 }]}><Text style={[styles.approveText, { color: colors.onAccent }]}>Try again</Text></Pressable>
+          {fallback.length ? <View style={{ gap: 6 }}><Text style={[styles.actionTitle, { color: colors.text }]}>Published recipes that match your question</Text>{fallback.map((recipe) => <Pressable key={recipe.id} accessibilityRole="button" onPress={() => router.push(`/home/recipe/${recipe.id}`)} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={[styles.starterText, { color: colors.accent }]}>{recipe.title}{recipe.minutes ? ` · ${formatMinutes(recipe.minutes)}` : ''}</Text></Pressable>)}</View> : null}
+        </View> : null}
       </ScrollView>
       <View style={[styles.composer, { backgroundColor: colors.surface, borderColor: colors.line }]}>
         <TextInput accessibilityLabel="Ask Cuisine" value={input} onChangeText={setInput} onSubmitEditing={() => ask(input)} placeholder="Ask about a dish, your pantry or a cook…" placeholderTextColor={colors.textMuted} style={[styles.input, { color: colors.text }]} />
@@ -119,7 +128,7 @@ export function AskScreen() {
 const styles = StyleSheet.create({
   badge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
   badgeText: { fontFamily: 'Figtree_700Bold', fontSize: 12 },
-  title: { fontFamily: 'Fraunces_600SemiBold', fontSize: 30, lineHeight: 36, letterSpacing: -0.5 },
+  title: { fontFamily: 'Figtree_700Bold', fontSize: 30, lineHeight: 36, letterSpacing: -0.5 },
   sub: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 },
   body: { fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 24 },
   starters: { gap: 8 },

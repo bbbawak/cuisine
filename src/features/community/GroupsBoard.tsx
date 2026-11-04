@@ -9,15 +9,22 @@ import { studioApi, studioYou, StudioYou } from '@/lib/studio';
 import { useTheme } from '@/theme/ThemeProvider';
 import { RecipeLookup } from '@/features/search/RecipeLookup';
 
-type Hit = { name: string; username: string; isPrivate: boolean; youFollow?: boolean; youPending?: boolean };
+type Hit = { name: string; username: string; isPrivate: boolean; youFollow?: boolean; youPending?: boolean; reason?: string };
 
 export function PeopleFinder({ you, initialQuery = '' }: { you?: StudioYou; initialQuery?: string }) {
   const { colors } = useTheme();
   const router = useRouter();
-  const [query, setQuery] = useState(initialQuery);
+  const [query, setQuery] = useState(/^(find|find cooks?|cooks?)$/i.test(initialQuery.trim()) ? '' : initialQuery);
   const [people, setPeople] = useState<Hit[]>([]);
   const [searching, setSearching] = useState(false);
   const [note, setNote] = useState('');
+  // Before anything is typed: real public cooks who have published something, and why they might suit you.
+  const [suggested, setSuggested] = useState<Hit[] | null>(null);
+  React.useEffect(() => {
+    let live = true;
+    studioApi.suggestedCooks(you?.id || '').then((body) => { if (live) setSuggested(body.cooks); }).catch(() => { if (live) setSuggested([]); });
+    return () => { live = false; };
+  }, [you?.id]);
 
   React.useEffect(() => {
     const q = query.trim().replace(/^@/, '');
@@ -49,6 +56,7 @@ export function PeopleFinder({ you, initialQuery = '' }: { you?: StudioYou; init
     try {
       const body = await studioApi.follow(you, person.name, on, person.username);
       setPeople((current) => current.map((item) => item.username === person.username ? { ...item, youFollow: body.status === 'accepted', youPending: body.status === 'pending' } : item));
+      setSuggested((current) => current ? current.map((item) => item.username === person.username ? { ...item, youFollow: body.status === 'accepted', youPending: body.status === 'pending' } : item) : current);
       setNote(!on ? `You unfollowed ${person.name}.` : body.status === 'pending' ? `Request sent to ${person.name}. They approve new follows.` : `You follow ${person.name}.`);
     } catch (err) {
       setNote(err instanceof Error ? err.message : 'Could not update that follow.');
@@ -74,6 +82,14 @@ export function PeopleFinder({ you, initialQuery = '' }: { you?: StudioYou; init
           <PersonRow person={person} mine={person.username === you?.username} onOpen={() => router.push(`/studio/chef/${person.username}`)} onFollow={() => follow(person)} />
         </Rise>
       ))}
+      {query.trim().length < 2 && suggested?.length ? <View style={{ gap: 8 }}>
+        <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Cooks sharing recipes</Text>
+        {suggested.map((person, index) => <Rise key={person.username} index={index}><View style={{ gap: 2 }}>
+          <PersonRow person={person} mine={person.username === you?.username} onOpen={() => router.push(`/studio/chef/${person.username}`)} onFollow={() => follow(person)} />
+          {person.reason ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13, paddingLeft: 4 }}>{person.reason}</Text> : null}
+        </View></Rise>)}
+      </View> : null}
+      {query.trim().length < 2 && suggested && !suggested.length ? <Text style={{ color: colors.textMuted, lineHeight: 21 }}>No public cooks have shared recipes or posts yet. Recipes from the Cuisine kitchen are in Explore while the community grows.</Text> : null}
       {searching ? <Text style={{ color: colors.textMuted }}>Finding cooks…</Text> : null}
       {!searching && !note && query.trim().length >= 2 && !people.length ? <Text style={{ color: colors.textMuted }}>No cooks found. Try another name or username.</Text> : null}
     </View>
@@ -227,7 +243,7 @@ export function GroupsBoard() {
     <View style={{ gap: 12 }}>
       {note ? <Text style={{ color: colors.text }}>{note}</Text> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Text style={{ flex: 1, color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 21 }}>Cooking groups</Text>
+        <Text style={{ flex: 1, color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 21 }}>Cooking groups</Text>
         <Tap accessibilityLabel={creating ? 'Close new group' : 'New group'} onPress={async () => {if(!await canUseAccount(you || null)){router.push('/sign-in');return;}setCreating(value=>!value);}} style={{ backgroundColor: creating ? colors.accentSoft : colors.accentFill, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 8 }}>
           <Text style={{ color: creating ? colors.text : '#fff', fontFamily: 'Figtree_700Bold' }}>{creating ? 'Cancel' : 'New group'}</Text>
         </Tap>

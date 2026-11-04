@@ -36,7 +36,7 @@ export default function StoryScreen() {
             </View>
           ))}
         </View>
-        {query.trim().length >= 2 && !recipes.length ? <RecipeLookup query={query} onQuery={setQuery} onPick={post} actionLabel="Share" label="Recipes" /> : null}
+        {!recipes.length ? <Text style={{ color: colors.textMuted }}>No published recipes match this search. Try another dish, cuisine, or creator.</Text> : null}
         <ResultPager page={page} label="recipes to share" />
       </Status>
     </Page>

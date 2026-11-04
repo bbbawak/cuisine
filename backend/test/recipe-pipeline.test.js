@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { identifyDish, retrieveEvidence, sameDish, validateRecipe } from '../../shared/recipe-pipeline.js';
+import { accuracyCost, identifyDish, moreAccurate, retrieveEvidence, sameDish, validateRecipe } from '../../shared/recipe-pipeline.js';
 
 const soup = {
   title: 'Hearty Chicken Dumpling Soup',
@@ -26,6 +26,14 @@ const soup = {
 };
 
 describe('recipe pipeline', () => {
+  it('keeps the draft with fewer method problems', () => {
+    const unused = validateRecipe({ ...soup, ingredients: [...soup.ingredients, { name: 'Plantain', amount: '2', unit: 'pcs' }] }, { sources: [], note: '' });
+    const clean = validateRecipe(soup, { sources: [], note: '' });
+    assert.equal(accuracyCost(unused) > accuracyCost(clean), true);
+    assert.equal(moreAccurate(unused, clean), clean);
+    assert.equal(moreAccurate(clean, unused), clean);
+  });
+
   it('keeps similarly named dishes apart', () => {
     assert.equal(sameDish('chicken dumpling soup', 'Hearty Chicken Dumpling Soup'), true);
     assert.equal(sameDish('chicken dumpling soup', 'Chicken and dumplings'), false);

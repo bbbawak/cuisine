@@ -33,7 +33,7 @@ export function RecipesScreen(){
     </Status>
   </Page>;
 }
-function Empty({title,body,action,onPress}:{title:string;body:string;action:string;onPress:()=>void}){const {colors}=useTheme();return <View style={{padding:28,gap:15,backgroundColor:colors.surface,borderColor:colors.line,borderWidth:1,borderRadius:24,alignItems:'center'}}><View style={{padding:17,borderRadius:20,backgroundColor:colors.accentSoft}}><Icon name="book" color={colors.accent} size={25}/></View><Text style={{fontFamily:'Fraunces_600SemiBold',fontSize:25,color:colors.text,textAlign:'center'}}>{title}</Text><Text style={{fontFamily:'Figtree_400Regular',fontSize:14,lineHeight:23,color:colors.textMuted,textAlign:'center',maxWidth:400}}>{body}</Text><Button label={action} variant="secondary" onPress={onPress}/></View>;}
+function Empty({title,body,action,onPress}:{title:string;body:string;action:string;onPress:()=>void}){const {colors}=useTheme();return <View style={{padding:28,gap:15,backgroundColor:colors.surface,borderColor:colors.line,borderWidth:1,borderRadius:24,alignItems:'center'}}><View style={{padding:17,borderRadius:20,backgroundColor:colors.accentSoft}}><Icon name="book" color={colors.accent} size={25}/></View><Text style={{fontFamily:'Figtree_700Bold',fontSize:25,color:colors.text,textAlign:'center'}}>{title}</Text><Text style={{fontFamily:'Figtree_400Regular',fontSize:14,lineHeight:23,color:colors.textMuted,textAlign:'center',maxWidth:400}}>{body}</Text><Button label={action} variant="secondary" onPress={onPress}/></View>;}
 
 // Make a collection right where the collections are listed.
 function NewCollection({onMade}:{onMade:()=>void}){

@@ -18,7 +18,7 @@ export default function CameraScreen() {
     setError('');
     try {
       const result = await chefApi.assistant([
-        { role: 'system', content: 'You are Chef Nala. The cook is describing what is in the pan. Give the next step.' },
+        { role: 'user', content: 'Cooking context: I am describing what is in the pan and need the next practical step.' },
         { role: 'user', content: seen.trim() },
       ]);
       setReply(result.reply);

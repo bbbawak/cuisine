@@ -37,6 +37,6 @@ const styles = StyleSheet.create({
   scrim: { flex: 1, backgroundColor: 'rgba(20,24,22,0.4)' },
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '80%', borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 20, paddingTop: 10, gap: 12, alignSelf: 'center', width: '100%', maxWidth: 640 },
   grab: { width: 40, height: 4, borderRadius: 2, alignSelf: 'center' },
-  title: { flex: 1, fontFamily: 'Fraunces_600SemiBold', fontSize: 21 },
+  title: { flex: 1, fontFamily: 'Figtree_700Bold', fontSize: 21 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52, paddingHorizontal: 10, borderRadius: 14 },
 });

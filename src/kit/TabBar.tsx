@@ -9,17 +9,19 @@ import { useTheme } from '@/theme/ThemeProvider';
 
 const ITEMS: { key: string; label: string; href: string; icon: IconName }[] = [
   { key: 'home', label: 'Home', href: '/home', icon: 'home' },
-  { key: 'explore', label: 'Explore', href: '/explore', icon: 'search' },
+  { key: 'discover', label: 'Discover', href: '/home/discover', icon: 'play' },
+  { key: 'cook', label: 'AI Cook', href: '/home/assistant', icon: 'hat' },
   { key: 'plan', label: 'Plan', href: '/home/meal-plan', icon: 'cal' },
-  { key: 'kitchen', label: 'Kitchen', href: '/kitchen', icon: 'basket' },
   { key: 'community', label: 'Community', href: '/challenges/feed', icon: 'users' },
+  { key: 'kitchen', label: 'Kitchen', href: '/kitchen', icon: 'basket' },
 ];
 
 // Which tab a screen belongs to. Cooking mode, recipes and Discover keep the tab they were opened from
 // in spirit: recipes are part of Explore, cooking help and Discover are part of Home.
-const PLAN = ['/home/meal-plan', '/home/prep', '/home/celebration', '/profile/plan', '/profile/life'];
-const KITCHEN = ['/kitchen', '/home/pantry', '/profile/pantry', '/explore/pantry-update', '/home/ingredients', '/home/ingredients-discovery', '/home/results', '/cookbook', '/profile/saved', '/profile/saved-posts', '/studio/library', '/camera'];
-const EXPLORE = ['/explore', '/home/search', '/home/recipe', '/explore/recipe', '/explore/nutrition', '/home/cuisines', '/home/spin', '/home/smoothie', '/home/mystery-box'];
+const PLAN = ['/home/meal-plan', '/home/prep', '/home/celebration', '/profile/plan'];
+const KITCHEN = ['/kitchen', '/home/pantry', '/profile/pantry', '/explore/pantry-update', '/home/ingredients', '/home/ingredients-discovery', '/home/results', '/cookbook', '/profile/saved', '/profile/saved-posts', '/studio/library', '/camera', '/profile/life'];
+const DISCOVER = ['/home/discover', '/shorts', '/explore', '/home/search', '/home/recipe', '/explore/recipe', '/explore/nutrition', '/home/cuisines', '/home/spin', '/home/smoothie', '/home/mystery-box'];
+const COOK = ['/home/assistant'];
 const COMMUNITY = ['/challenges', '/explore/kitchen', '/explore/story', '/live', '/studio', '/shorts'];
 const ELSEWHERE = ['/profile', '/home/notifications', '/sign-in'];
 
@@ -28,9 +30,10 @@ function under(pathname: string, roots: string[]) {
 }
 
 function section(pathname: string) {
+  if (under(pathname, COOK)) return 'cook';
   if (under(pathname, PLAN)) return 'plan';
   if (under(pathname, KITCHEN)) return 'kitchen';
-  if (under(pathname, EXPLORE)) return 'explore';
+  if (under(pathname, DISCOVER)) return 'discover';
   if (under(pathname, COMMUNITY)) return 'community';
   if (under(pathname, ELSEWHERE)) return '';
   return 'home';
@@ -52,7 +55,7 @@ export function TabBar(_props: BottomTabBarProps) {
     const links = ITEMS.map((item) => ({ label: item.label, href: item.href, on: selected(pathname, item.key) }));
     return (
       <View style={[styles.top, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Cuisine home" onPress={() => router.push('/home')} style={styles.brand}><Icon name="hat" color={colors.accent} /><Text style={{ color: colors.accent, fontFamily: 'Fraunces_600SemiBold', fontSize: 22 }}>Cuisine</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Cuisine home" onPress={() => router.push('/home')} style={styles.brand}><Icon name="hat" color={colors.accent} /><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 22 }}>Cuisine</Text></Pressable>
         {links.map((link) => (
           <Pressable key={link.label} accessibilityRole="button" accessibilityState={{ selected: link.on }} accessibilityLabel={link.on ? `${link.label}, selected` : link.label} onPress={() => router.push(link.href)} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({ minHeight: 40, paddingHorizontal: 12, borderRadius: 999, justifyContent: 'center', backgroundColor: link.on ? colors.accentSoft : hovered || pressed ? colors.surfaceSoft : 'transparent' })}>
             <Text style={{ color: link.on ? colors.accent : colors.text, fontFamily: link.on ? 'Figtree_700Bold' : 'Figtree_500Medium', fontSize: 15 }}>{link.label}</Text>

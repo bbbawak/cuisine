@@ -97,7 +97,7 @@ const styles=StyleSheet.create({
  hero:{borderRadius:28,padding:26,gap:12,overflow:'hidden'},
  badge:{alignSelf:'flex-start',flexDirection:'row',alignItems:'center',gap:6,borderRadius:999,paddingHorizontal:12,paddingVertical:6},
  badgeText:{fontFamily:'Figtree_600SemiBold',fontSize:12,letterSpacing:0.3},
- heroTitle:{fontFamily:'Fraunces_600SemiBold',fontSize:34,lineHeight:40,letterSpacing:-0.6},
+ heroTitle:{fontFamily:'Figtree_700Bold',fontSize:34,lineHeight:40,letterSpacing:-0.6},
  heroBody:{fontFamily:'Figtree_400Regular',fontSize:15,lineHeight:22},
  features:{gap:10},
  featuresWide:{flexDirection:'row'},

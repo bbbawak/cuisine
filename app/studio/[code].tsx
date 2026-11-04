@@ -316,7 +316,7 @@ export default function StudioScreen() {
       <Text style={{ color: session?.status === 'live' ? colors.orange : colors.textMuted, fontFamily: 'Figtree_700Bold' }}>
         {session?.status === 'live' ? `LIVE · ${roomAccess(session?.visibility)} · ${watching} watching` : `${session?.status === 'scheduled' ? 'UPCOMING' : 'ENDED'} · ${roomAccess(session?.visibility)}`}
       </Text>
-      <Text style={{ color: colors.text, fontFamily: 'Fraunces_700Bold', fontSize: 28, lineHeight: 36 }}>{session?.title}</Text>
+      <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 36 }}>{session?.title}</Text>
       <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', lineHeight: 20 }}>
         {[session?.hostName, session?.cuisine, session?.language].filter((part) => part && String(part).trim()).join(' · ')}
       </Text>
@@ -518,7 +518,7 @@ export default function StudioScreen() {
             const shown = Number.isFinite(value) ? String(Math.round((value * (servings || base) / base) * 10) / 10) : item.amount;
             const line = `${ready ? 'Ready' : owned ? 'In My Kitchen' : 'Not in My Kitchen'} · ${shown} ${item.unit} ${item.name}`;
             return joined && you ? (
-              <Pressable key={item.name} accessibilityRole="checkbox" accessibilityState={{ checked: ready }} onPress={() => act(() => studioApi.checkIngredient(String(code), you, item.name))}>
+              <Pressable key={item.name} accessibilityRole="checkbox" aria-checked={ready} accessibilityState={{ checked: ready }} onPress={() => act(() => studioApi.checkIngredient(String(code), you, item.name))}>
                 <Text style={{ color: ready ? colors.accent : colors.text, lineHeight: 22 }}>{line}</Text>
               </Pressable>
             ) : <Text key={item.name} style={{ color: colors.text }}>{line}</Text>;
@@ -645,17 +645,17 @@ export default function StudioScreen() {
       <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/challenges'))}><Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold' }}>Back</Text></Pressable>
       {!session ? (message ? (
         <View style={{ gap: 12, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 24, padding: 22, alignItems: 'center' }}>
-          <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 22, textAlign: 'center' }}>This room isn't available</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 22, textAlign: 'center' }}>This room isn't available</Text>
           <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22, textAlign: 'center' }}>{message} Check the code {String(code).toUpperCase()} with the host, or start your own room.</Text>
           <View style={{ width: '100%', gap: 10 }}>
             <Button label="Host a room" onPress={() => router.replace('/studio/host')} />
-            <Button label="See open rooms" variant="secondary" onPress={() => router.replace('/challenges')} />
+            <Button label="See open rooms" variant="secondary" onPress={() => router.replace('/challenges/feed?lane=live')} />
           </View>
         </View>
       ) : <Text style={{ color: colors.textMuted }}>Opening the room…</Text>      ) : session.status === 'ended' ? (
         <View style={{ gap: 14, width: '100%', maxWidth: 520 }}>
           <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_700Bold' }}>Finished</Text>
-          <Text style={{ color: colors.text, fontFamily: 'Fraunces_700Bold', fontSize: 28, lineHeight: 36 }}>{session.title}</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 36 }}>{session.title}</Text>
           <Text style={{ color: colors.textMuted, lineHeight: 20 }}>{[session.hostName, session.cuisine, session.language].filter((part) => part && String(part).trim()).join(' · ')}</Text>
           {recipe ? <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 18 }}>{recipe.title}</Text> : null}
           {recipe ? (
@@ -749,7 +749,7 @@ function Tool({ label, on, onPress, colors }: { label: string; on: boolean; onPr
 
 function Check({ on, label, onPress, colors }: { on: boolean; label: string; onPress: () => void; colors: { text: string; background: string } }) {
   return (
-    <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+    <Pressable accessibilityRole="checkbox" aria-checked={on} accessibilityState={{ checked: on }} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 1, borderColor: colors.text, backgroundColor: on ? colors.text : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
         {on ? <Text style={{ color: colors.background }}>✓</Text> : null}
       </View>

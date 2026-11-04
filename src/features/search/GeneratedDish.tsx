@@ -1,4 +1,5 @@
 import { shouldWriteGeneratedDish } from '../../../shared/generate-dish';
+import { formatMinutes } from '@/lib/time';
 import { countryOf } from '../../../shared/cuisine';
 import { matchCountry } from '../../../shared/world';
 import { requestJson } from '@/lib/http';
@@ -71,7 +72,7 @@ export function GeneratedDish({ query, enabled, onState }: { query: string; enab
     }, 0);
     return () => { live = false; clearTimeout(timer); };
   }, [asked, write]);
-  const found = draft && draft.title ? draft : remembered.get(asked.toLowerCase()) || null;
+  const found = remembered.get(asked.toLowerCase()) || null;
   const { recipe: shown, pending: picturing } = useRecipePhoto(found);
   useEffect(() => {
     onState?.({ writing: Boolean(write && !shown && phase !== 'error' && phase !== 'sign-in'), ready: Boolean(write && shown), failed: Boolean(write && !shown && (phase === 'error' || phase === 'sign-in')) });
@@ -79,7 +80,7 @@ export function GeneratedDish({ query, enabled, onState }: { query: string; enab
   }, [onState, phase, shown, write]);
   if (!write) return null;
   const label = shown ? (() => { const word = asked.split(/\s+/)[0] || ''; const place = matchCountry(word) || matchCountry(countryOf(word)); return shown.cuisine || (place && countryOf(word) === place.name ? word[0].toUpperCase() + word.slice(1).toLowerCase() : ''); })() : '';
-  const facts = shown ? [shown.minutes ? `${shown.minutes} min` : '', shown.difficulty || '', shown.servings ? `${shown.servings} servings` : '', label].filter(Boolean) : [];
+  const facts = shown ? [shown.minutes ? formatMinutes(shown.minutes) : '', shown.difficulty || '', shown.servings ? `${shown.servings} servings` : '', label].filter(Boolean) : [];
   const generatedLabel = shown?.validation?.label || (shown?.aiAssisted || shown?.source === 'generated' ? 'AI-generated · unverified' : 'Recipe in Cuisine');
   return (
     <View style={{ gap: 10 }}>
@@ -108,13 +109,13 @@ export function GeneratedDish({ query, enabled, onState }: { query: string; enab
           <View style={{ flex: 1, gap: 8 }}>
             {(shown.steps || []).length ? <Text style={[styles.section, { color: colors.text }]}>Steps</Text> : null}
             {(shown.steps || []).map((step, index) => <View key={index} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
-              <View style={[styles.stepNo, { backgroundColor: colors.accentSoft }]}><Text style={{ color: colors.accent, fontFamily: 'Fraunces_600SemiBold', fontSize: 14 }}>{index + 1}</Text></View>
+              <View style={[styles.stepNo, { backgroundColor: colors.accentSoft }]}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 14 }}>{index + 1}</Text></View>
               <Text style={[styles.body, { color: colors.text, flex: 1 }]}>{step}</Text>
             </View>)}
           </View>
         </View>
         {(shown.safetyNotes || []).length ? <View style={[styles.safety, { backgroundColor: colors.warningSoft }]}><Text style={[styles.small, { color: colors.warning, fontFamily: 'Figtree_700Bold' }]}>Food safety</Text>{(shown.safetyNotes || []).map((line) => <Text key={line} style={[styles.body, { color: colors.text }]}>{line}</Text>)}</View> : null}
-        <Text style={[styles.small, { color: colors.textMuted }]}>{shown.validation?.proof || (shown.aiAssisted || shown.source === 'generated' ? 'AI-generated, unverified. Review the quantities and steps before cooking.' : 'Recipe in Cuisine.')} No photograph: this is a written recipe.</Text>
+        <Text style={[styles.small, { color: colors.textMuted }]}>{shown.validation?.proof || (shown.aiAssisted || shown.source === 'generated' ? 'AI-generated, unverified. Review the quantities and steps before cooking.' : 'Recipe in Cuisine.')} {shown.image ? 'Image disclosure is shown above.' : 'No photograph: this is a written recipe.'}</Text>
         <Action label="Open recipe" name={`Open ${shown.title}`} onPress={() => router.push(`/home/recipe/${shown.id}`)} />
       </View></Rise> : null}
     </View>
@@ -168,8 +169,8 @@ const styles = StyleSheet.create({
   photoBadgeText: { color: '#FFFFFF', fontFamily: 'Figtree_600SemiBold', fontSize: 11 },
   badge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
   badgeText: { fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 0.2 },
-  title: { fontFamily: 'Fraunces_600SemiBold', fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
-  section: { fontFamily: 'Fraunces_600SemiBold', fontSize: 19, lineHeight: 24 },
+  title: { fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
+  section: { fontFamily: 'Figtree_700Bold', fontSize: 19, lineHeight: 24 },
   body: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 },
   small: { fontFamily: 'Figtree_500Medium', fontSize: 13, lineHeight: 18 },
   fact: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },

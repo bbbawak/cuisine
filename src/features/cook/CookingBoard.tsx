@@ -110,13 +110,13 @@ export function CookingBoard({ tools = true, compactEmpty = false }: { tools?: b
 export function CookingTools({ wide }: { wide: boolean }) {
   const router = useRouter();
   return (
+  // One list in one style. Discover is a tab, so it is not repeated here.
   <View style={[styles.groups, wide ? styles.groupsWide : null]}>
-      <View style={{ flex: wide ? 1 : undefined }}><MenuGroup title="At the stove">
-        <GroupRow icon="bulb" title="Cooking tips" body="Simple habits for better food" onPress={() => router.push('/home/tips')} />
-      </MenuGroup></View>
-      <View style={{ flex: wide ? 1 : undefined }}><MenuGroup title="More inspiration">
+      <View style={{ flex: 1 }}><MenuGroup title="More to try">
         <GroupRow icon="wheel" title="Surprise me" body="Spin for a random meal idea" onPress={() => router.push('/home/spin')} />
         <GroupRow icon="cup" title="Make a smoothie" body="Build a blend from what you have" onPress={() => router.push('/home/smoothie')} />
+        <GroupRow icon="bulb" title="Cooking tips" body="Simple habits for better food" onPress={() => router.push('/home/tips')} />
+        <GroupRow icon="camera" title="Cuisine Studio" body="Turn your cooking clips into a short recipe video" onPress={() => router.push('/studio/create')} />
       </MenuGroup></View>
     </View>
   );
@@ -138,7 +138,7 @@ function HeroButton({ label, name, icon, onPress }: { label: string; name?: stri
 const styles = StyleSheet.create({
   hero: { borderRadius: 24, borderWidth: 1, padding: 22, gap: 8 },
   eyebrow: { fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 0.2 },
-  heroTitle: { fontFamily: 'Fraunces_600SemiBold', fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
+  heroTitle: { fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
   heroBody: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 },
   heroMeta: { fontFamily: 'Figtree_500Medium', fontSize: 14 },
   wait: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
   heroButtonLabel: { fontFamily: 'Figtree_700Bold', fontSize: 15 },
   heroQuiet: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 12 },
   quietLabel: { fontFamily: 'Figtree_600SemiBold', fontSize: 14 },
-  heading: { fontFamily: 'Fraunces_600SemiBold', fontSize: 21, lineHeight: 26, letterSpacing: -0.3 },
+  heading: { fontFamily: 'Figtree_700Bold', fontSize: 21, lineHeight: 26, letterSpacing: -0.3 },
   meal: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, borderWidth: 1 },
   mealTag: { fontFamily: 'Figtree_500Medium', fontSize: 13 },
   mealTitle: { fontFamily: 'Figtree_700Bold', fontSize: 16, lineHeight: 21 },

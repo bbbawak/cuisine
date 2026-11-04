@@ -83,6 +83,16 @@ function baseOf(unit) {
   return BASE[unit] ? BASE[unit][1] : 0;
 }
 
+// "12 eggs", "2 kg rice", "1 piece": counted food reads as a number and the food, not "12 piece Eggs".
+export function amountPhrase(quantity, unit, name) {
+  const amount = formatQty(quantity) || String(quantity || '');
+  const counted = !unit || /^(pcs?|pieces?)$/i.test(String(unit).trim());
+  const food = String(name || '').trim();
+  const plain = food && food === food.replace(/\b\w/g, (c) => c.toUpperCase()) && !/\s/.test(food) ? food.toLowerCase() : food;
+  if (counted) return food ? `${amount} ${plain}` : `${amount} ${Number(amount) === 1 ? 'piece' : 'pieces'}`;
+  return [amount, unit, food].filter(Boolean).join(' ');
+}
+
 export function formatQty(value) {
   const rounded = Math.round(Number(value) * 10) / 10;
   if (!Number.isFinite(rounded)) return '';
@@ -352,12 +362,31 @@ function numberWord(token) {
   return Number.isFinite(value) ? value : null;
 }
 
+// What a "used …" sentence would remove, checked against what My Kitchen records before anything is confirmed.
+function consumeReview(food, stock) {
+  const unit = canonicalUnit(food.unit) || 'piece';
+  const rows = batchesOf(stock, food.name);
+  const recorded = rows.reduce((sum, row) => {
+    const rowUnit = canonicalUnit(row.unit) || 'piece';
+    const amount = Number(row.amount);
+    if (!Number.isFinite(amount)) return sum;
+    const value = rowUnit === unit ? amount : convertAmount(amount, rowUnit, unit, row.name);
+    return value === null ? sum : sum + value;
+  }, 0);
+  const said = amountPhrase(food.quantity, food.unit, food.name);
+  if (rows.length && Number(food.quantity) > recorded + 1e-9) {
+    const have = amountPhrase(recorded, food.unit, food.name);
+    return { short: true, recorded, summary: `Only ${have} ${recorded === 1 ? 'is' : 'are'} recorded in My Kitchen, but you said ${said}. Confirming sets ${food.name.toLowerCase()} to zero. If you have more than My Kitchen shows, say “I actually have …” to correct the amount first.`, confirm: true };
+  }
+  return { summary: `Subtract ${said}.`, confirm: true };
+}
+
 function batchesOf(stock, name) {
   return (stock || []).filter((row) => sameFood(row.name, name));
 }
 
 function describeBatches(rows) {
-  return rows.map((row) => `${row.amount} ${row.unit || 'piece'} in the ${row.location || 'pantry'}`).join(', ');
+  return rows.map((row) => `${amountPhrase(row.amount, row.unit, '')} in the ${row.location || 'pantry'}`).join(', ');
 }
 
 const UNIT_PATTERN = 'bags?|bunche?s?|bottles?|cartons?|cans?|lbs?|pounds?|ounces?|oz|grams?|kg|milliliters?|liters?|litres?|cups?|pieces?|pcs?|teaspoons?|tablespoons?|cloves?|tbsp|tsp|ml|lb|g|l';
@@ -427,7 +456,7 @@ export function parseStatement(text, stock = [], recipes = []) {
     const food = parseFoodAmount(body);
     if (!food) return { type: 'unknown', summary: 'Say the amount you actually have, such as “I actually have 8 eggs.”', confirm: false };
     const rows = batchesOf(stock, food.name);
-    return { type: 'set', ...food, summary: `Set ${food.name} to ${formatQty(food.quantity)} ${food.unit}. This replaces ${rows.length ? describeBatches(rows) : 'what is stored'}, and does not add more.`, confirm: true };
+    return { type: 'set', ...food, summary: `Set ${food.name} to ${amountPhrase(food.quantity, food.unit, '')}. This replaces ${rows.length ? describeBatches(rows) : 'what is stored'}, and does not add more.`, confirm: true };
   }
   if (/^have\s+/.test(lower)) {
     return { type: 'clarify', summary: 'Say “I bought …” to add food, or “I actually have …” to set the amount you have now.', confirm: false };
@@ -436,7 +465,7 @@ export function parseStatement(text, stock = [], recipes = []) {
     const food = parseFoodAmount(lower.replace(/^(?:threw away|thrown away|discarded|tossed)\s+/, ''));
     if (!food) return { type: 'unknown', summary: 'Say what you threw away, and how much.', confirm: false };
     if (/half\s+(?:of\s+)?(?:the|my)\b/.test(lower) && food.unit === 'piece') return fractionAction('discard', food.name, stock);
-    return { type: 'discard', ...food, summary: `Throw away ${formatQty(food.quantity)} ${food.unit} ${food.name}. This is recorded as food waste.`, confirm: true };
+    return { type: 'discard', ...food, summary: `Throw away ${amountPhrase(food.quantity, food.unit, food.name)}. This is recorded as food waste.`, confirm: true };
   }
   const finished = lower.match(/^finished\s+(?:the\s+|my\s+)?(.+)$/);
   if (finished) {
@@ -449,7 +478,7 @@ export function parseStatement(text, stock = [], recipes = []) {
     const rest = lower.replace(/^(?:used|ate|cooked)\s+/, '');
     const food = parseFoodAmount(rest);
     if (food && !/^half\s+(?:of\s+)?(?:the|my)\b/.test(rest)) {
-      return { type: 'consume', ...food, summary: `Subtract ${formatQty(food.quantity)} ${food.unit} ${food.name}.`, confirm: true };
+      return { type: 'consume', ...food, ...consumeReview(food, stock) };
     }
     return fractionAction('consume', rest.replace(/^half\s+(?:of\s+)?(?:the\s+|my\s+)?/, ''), stock);
   }
@@ -457,7 +486,7 @@ export function parseStatement(text, stock = [], recipes = []) {
   if (made) {
     const food = parseFoodAmount(made[1]);
     if (food && /^\d|^(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|half)\b/i.test(made[1])) {
-      return { type: 'consume', ...food, summary: `Subtract ${formatQty(food.quantity)} ${food.unit} ${food.name}.`, confirm: true };
+      return { type: 'consume', ...food, ...consumeReview(food, stock) };
     }
     const people = made[2] ? numberWord(made[2]) : null;
     const recipe = findRecipe(made[1], recipes);
@@ -473,12 +502,12 @@ export function parseStatement(text, stock = [], recipes = []) {
     const sizeNote = food.another && rows[0] && familyOf(canonicalUnit(rows[0].unit)) && familyOf(canonicalUnit(rows[0].unit)) !== familyOf(food.unit)
       ? ` The ${food.unit} is kept as its own amount, because the size of that package is not known.`
       : '';
-    return { type: 'add', ...food, location: where, summary: `Add ${formatQty(food.quantity)} ${food.unit} ${food.name} to the ${where}.${sizeNote}`, confirm: true };
+    return { type: 'add', ...food, location: where, summary: `Add ${amountPhrase(food.quantity, food.unit, food.name)} to the ${where}.${sizeNote}`, confirm: true };
   }
   if (/^(?:used|ate)\b/.test(lower)) {
     const food = parseFoodAmount(lower.replace(/^(?:used|ate)\s+/, ''));
     if (!food) return { type: 'unknown', summary: 'Say what you used and how much.', confirm: false };
-    return { type: 'consume', ...food, summary: `Subtract ${formatQty(food.quantity)} ${food.unit} ${food.name}.`, confirm: true };
+    return { type: 'consume', ...food, ...consumeReview(food, stock) };
   }
   return { type: 'unknown', summary: 'Try “I bought 12 eggs”, “I used 3 eggs”, or “I cooked Jollof Rice for four people.”', confirm: false };
 }

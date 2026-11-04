@@ -5,29 +5,15 @@ import { Recipe } from './chefApi';
 import { studioYou, StudioCard } from './studio';
 import { getSessionToken } from './session';
 import { getApiUrl } from '@/utils/api';
-import { store, unstore } from './sync';
 export type DiscoveryMode='foryou'|'world'|'following'|'trending'|'quick'|'live';
 export const DISCOVERY_MODES: {id:DiscoveryMode;label:string}[]=[{id:'foryou',label:'For you'},{id:'following',label:'Following'},{id:'trending',label:'Trending'},{id:'quick',label:'Quick & easy'},{id:'live',label:'Live'}];
 export type DiscoveryItem={id:string;kind:string;recipe?:Recipe;post?:Post;chef?:{id:string;name:string;username:string;bio?:string};session?:StudioCard;reason:string;tags?:string[];following?:boolean};
 export type DiscoveryProfile={interests:string[];hidden:string[];events:{eventId:string;action:string;itemId:string;tags:string[];seconds?:number;completion?:number;at:number}[];version:number};
 const empty=():DiscoveryProfile=>({interests:[],hidden:[],events:[],version:0});
-const PROFILE='chefbuddy.discoveryProfile';
-async function localProfile():Promise<DiscoveryProfile>{
-  try{
-    const current=await AsyncStorage.getItem(PROFILE);
-    if(current)return JSON.parse(current)||empty();
-    const me=await studioYou();
-    const legacy=await AsyncStorage.getItem(`cuisine.discovery.v1:${me.id}`);
-    if(!legacy)return empty();
-    await store(PROFILE,legacy);
-    await AsyncStorage.removeItem(`cuisine.discovery.v1:${me.id}`);
-    return JSON.parse(legacy)||empty();
-  }catch{return empty();}
-}
 let queue=Promise.resolve();
 let checkedToken='',validUntil=0,sessionValid=false;
-async function context(){const token=await getSessionToken(`${getApiUrl()}/api/discovery/feed`);if(token&&(token!==checkedToken||Date.now()>validUntil)){const status=await feedCall<{synced:boolean}>('/discovery/preferences');sessionValid=status.synced;checkedToken=token;validUntil=Date.now()+30000;}return {signed:Boolean(token&&sessionValid)};}
-export async function discoveryPreferences():Promise<DiscoveryProfile>{const ctx=await context();if(ctx.signed){const body=await feedCall<{profile:DiscoveryProfile}>('/discovery/preferences');return body.profile;}return localProfile();}
+async function context(){const me=await studioYou();const token=await getSessionToken(`${getApiUrl()}/api/discovery/feed`);if(token&&(token!==checkedToken||Date.now()>validUntil)){const status=await feedCall<{synced:boolean}>('/discovery/preferences');sessionValid=status.synced;checkedToken=token;validUntil=Date.now()+30000;}return {key:`cuisine.discovery.v1:${me.id}`,signed:Boolean(token&&sessionValid)};}
+export async function discoveryPreferences():Promise<DiscoveryProfile>{const ctx=await context();if(ctx.signed){const body=await feedCall<{profile:DiscoveryProfile}>('/discovery/preferences');return body.profile;}try{return JSON.parse(await AsyncStorage.getItem(ctx.key)||'null')||empty();}catch{return empty();}}
 export async function discoveryFeed(mode:DiscoveryMode,seed:string,cursor='',format='mixed'){
   await queue;const ctx=await context();const profile=ctx.signed?null:await discoveryPreferences();
   const pantry:string[]=[];for(const item of (await kitchen.pantry()).slice(0,100)){if(encodeURIComponent(JSON.stringify([...pantry,item.name])).length>2400)break;pantry.push(item.name);}
@@ -40,8 +26,8 @@ export function discoveryEvent(item:DiscoveryItem,action:string,seconds=0,durati
     if(ctx.signed){await feedCall('/discovery/events',{method:'POST',body:JSON.stringify(event)});return;}
     const p=await discoveryPreferences();const tags=item.tags||[item.recipe?.cuisine,...(item.recipe?.ingredients||[]).map(i=>i.name)].filter(Boolean) as string[];
     p.events=[...p.events,{...event,tags:tags.map(t=>t.toLowerCase()),at:Date.now(),completion:Math.min(1,seconds/Math.max(1,duration))}].slice(-250);
-    if(action==='hide')p.hidden=[...new Set([...p.hidden,item.id])].slice(-200);p.version++;await store(PROFILE,JSON.stringify(p));
+    if(action==='hide')p.hidden=[...new Set([...p.hidden,item.id])].slice(-200);p.version++;await AsyncStorage.setItem(ctx.key,JSON.stringify(p));
   });queue=task.catch(()=>{});return task;
 }
-export async function setDiscoveryInterests(interests:string[]){await queue;const ctx=await context();if(ctx.signed){await feedCall('/discovery/preferences',{method:'POST',body:JSON.stringify({interests})});return;}const p=await discoveryPreferences();p.interests=interests.slice(0,30);p.version++;await store(PROFILE,JSON.stringify(p));}
-export async function resetDiscovery(){await queue;const ctx=await context();if(ctx.signed)await feedCall('/discovery/reset',{method:'POST',body:'{}'});await unstore(PROFILE);}
+export async function setDiscoveryInterests(interests:string[]){await queue;const ctx=await context();if(ctx.signed){await feedCall('/discovery/preferences',{method:'POST',body:JSON.stringify({interests})});return;}const p=await discoveryPreferences();p.interests=interests.slice(0,30);p.version++;await AsyncStorage.setItem(ctx.key,JSON.stringify(p));}
+export async function resetDiscovery(){await queue;const ctx=await context();if(ctx.signed)await feedCall('/discovery/reset',{method:'POST',body:'{}'});await AsyncStorage.removeItem(ctx.key);}

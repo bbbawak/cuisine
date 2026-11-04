@@ -80,7 +80,7 @@ const DISHES = [
   { name: 'Ndomba', aliases: [], countries: ['CM'], recipeId: '' },
   { name: 'Kondre', aliases: ['Nkondre'], countries: ['CM'], recipeId: '' },
   { name: 'Egusi soup', aliases: ['Egusi', 'Agushie'], kinds: ['Soups'], countries: ['NG', 'CM', 'GH', 'BJ', 'TG'], recipeId: 'egusi' },
-  { name: 'Jollof', aliases: ['Jollof rice'], kinds: ['Rice dishes'], countries: ['NG', 'GH', 'SN', 'GM', 'CM'], recipeId: 'jollof' },
+  { name: 'Jollof', aliases: ['Jollof rice'], kinds: ['Rice dishes'], related: ['Thieboudienne'], countries: ['NG', 'GH', 'SN', 'GM', 'CM'], recipeId: 'jollof' },
   { name: 'Fufu', aliases: ['Foufou'], countries: ['GH', 'NG', 'CM', 'CI'], recipeId: '' },
   { name: 'Njama Njama', aliases: [], countries: ['CM'], recipeId: '' },
   { name: 'Soya', aliases: ['Brochettes'], countries: ['CM'], recipeId: '' },
@@ -149,7 +149,7 @@ const DISHES = [
   { name: 'Shakshuka', aliases: [], countries: ['TN', 'IL', 'PS'], recipeId: 'shakshuka' },
   { name: 'Spaghetti aglio e olio', aliases: ['Aglio e olio'], countries: ['IT'], recipeId: 'aglio' },
   { name: 'Greek salad', aliases: [], countries: ['GR'], recipeId: 'greek' },
-  { name: 'Paella', aliases: [], countries: ['ES'], recipeId: '' },
+  { name: 'Paella', aliases: [], kinds: ['Rice dishes'], countries: ['ES'], recipeId: '' },
   { name: 'Feijoada', aliases: [], countries: ['BR'], recipeId: '' },
   { name: 'Jerk chicken', aliases: [], countries: ['JM'], recipeId: '' },
   { name: 'Black bean tacos', aliases: ['Tacos'], countries: ['MX'], recipeId: 'tacos' },
@@ -160,14 +160,15 @@ const DISHES = [
   { name: 'Ful medames', aliases: ['Ful'], countries: ['EG', 'SD'], recipeId: 'ful' },
   { name: 'Nyama choma', aliases: [], countries: ['KE'], recipeId: '' },
   { name: 'Ugali', aliases: [], countries: ['KE', 'TZ'], recipeId: '' },
-  { name: 'Pilau', aliases: [], countries: ['KE', 'TZ'], recipeId: '' },
+  { name: 'Pilau', aliases: [], kinds: ['Rice dishes'], countries: ['KE', 'TZ'], recipeId: '' },
   { name: 'Ceviche', aliases: [], countries: ['PE'], recipeId: '' },
   { name: 'Empanadas', aliases: [], countries: ['AR'], recipeId: '' },
   { name: 'Asado', aliases: [], countries: ['AR'], recipeId: '' },
   { name: 'Arepas', aliases: [], countries: ['CO', 'VE'], recipeId: '' },
   { name: 'Bandeja paisa', aliases: [], countries: ['CO'], recipeId: '' },
   { name: 'Adobo', aliases: [], countries: ['PH'], recipeId: '' },
-  { name: 'Nasi goreng', aliases: [], countries: ['ID'], recipeId: '' },
+  // Fried-rice classification: Indonesia Travel, 5 Popular Fried Rice Varieties at Jakarta’s Food Stalls.
+  { name: 'Nasi goreng', aliases: [], kinds: ['Rice dishes', 'Fried rice dishes'], countries: ['ID'], recipeId: '' },
   { name: 'Rendang', aliases: [], countries: ['ID', 'MY'], recipeId: '' },
   { name: 'Laksa', aliases: [], countries: ['MY', 'SG'], recipeId: '' },
   { name: 'Pho bo', aliases: [], countries: ['VN'], recipeId: '' },
@@ -182,11 +183,11 @@ const DISHES = [
   { name: 'Hummus', aliases: [], countries: ['LB', 'PS', 'SY', 'IL'], recipeId: '' },
   { name: 'Falafel', aliases: [], countries: ['LB', 'PS', 'IL', 'EG'], recipeId: '' },
   { name: 'Mansaf', aliases: [], countries: ['JO'], recipeId: '' },
-  { name: 'Biryani', aliases: [], countries: ['IN', 'PK', 'BD'], recipeId: '' },
+  { name: 'Biryani', aliases: [], kinds: ['Rice dishes'], countries: ['IN', 'PK', 'BD'], recipeId: '' },
   { name: 'Naan', aliases: [], countries: ['IN', 'PK'], recipeId: '' },
   { name: 'Dal', aliases: [], countries: ['IN', 'NP'], recipeId: '' },
   { name: 'Momos', aliases: [], countries: ['NP', 'CN'], recipeId: '' },
-  { name: 'Kabuli pulao', aliases: [], countries: ['AF'], recipeId: '' },
+  { name: 'Kabuli pulao', aliases: [], kinds: ['Rice dishes'], countries: ['AF'], recipeId: '' },
   { name: 'Tavë kosi', aliases: [], countries: ['AL'], recipeId: '' },
   { name: 'Trinxat', aliases: [], countries: ['AD'], recipeId: '' },
   { name: 'Muamba de galinha', aliases: [], countries: ['AO'], recipeId: '' },
@@ -388,7 +389,7 @@ function presentDish(dish) {
 }
 
 export function dishRecords() {
-  return DISHES.map((dish) => ({ id: fold(dish.name).replace(/ /g, '-'), countryCodes: dish.countries, ...presentDish(dish) }));
+  return DISHES.map((dish) => ({ id: fold(dish.name).replace(/ /g, '-'), countryCodes: dish.countries, kinds: dish.kinds || [], related: dish.related || [], ...presentDish(dish) }));
 }
 
 const REGION_CODES = {

@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Button } from '@/kit/Button';
@@ -23,6 +23,7 @@ const PLACES: { id: 'all' | PantryLocation; label: string }[] = [
 export function PantryScreen() {
   const { colors } = useTheme();
   const params = useLocalSearchParams<{ add?: string }>();
+  const router = useRouter();
   const [place, setPlace] = useState<(typeof PLACES)[number]['id']>('all');
   const [query, setQuery] = useState('');
   const [adding, setAdding] = useState(false);
@@ -51,7 +52,8 @@ export function PantryScreen() {
   React.useEffect(() => {
     if (params.add !== 'shop') return;
     kitchen.shop().then((rows) => {
-      const drafts = rows.filter((row) => row.done).flatMap((row) => parseQuickAdd(`${row.amount} ${row.name}`.trim()).map((item) => ({ ...item, source: 'shop', uncertain: !item.quantity })));
+      // Only bought rows not already moved into My Kitchen, so a reload never offers the same purchase twice.
+      const drafts = rows.filter((row) => row.done && !row.inKitchen).flatMap((row) => parseQuickAdd(`${row.amount} ${row.name}`.trim()).map((item) => ({ ...item, source: 'shop', uncertain: !item.quantity })));
       if (drafts.length) {
         setShopDrafts(drafts);
         setAdding(true);
@@ -62,6 +64,12 @@ export function PantryScreen() {
   async function save(next: PantryItem[], notes: string[], key?: string) {
     const saved = await kitchen.commitPantry(next, 'Added groceries', key);
     if (saved) setStock(next);
+    if (saved && shopDrafts.length) {
+      // The bought rows are now in My Kitchen: mark them, and drop the add=shop instruction from the address.
+      const rows = await kitchen.shop();
+      await kitchen.saveShop(rows.map((row) => row.done ? { ...row, inKitchen: true } : row));
+      router.setParams({ add: '' });
+    }
     setAdding(false);
     setShopDrafts([]);
     setNotice(saved ? (notes[0] || 'Saved to My Kitchen.') : 'This receipt was already added. Nothing was counted twice.');
@@ -157,7 +165,7 @@ export function PantryScreen() {
           <View style={{ gap: 8, borderWidth: 1, borderColor: colors.line, borderRadius: 18, padding: 14, backgroundColor: colors.surface }}>
             <Text style={{ color: colors.text, fontFamily: 'Figtree_500Medium', fontSize: 16, lineHeight: 22 }}>{proposal.summary}</Text>
             {Array.isArray(proposal.lines) ? proposal.lines.map((line: { name: string; quantity: string; unit: string; inKitchen: boolean; checked?: boolean }, index: number) => (
-              <Pressable key={`${line.name}-${index}`} accessibilityRole="checkbox" accessibilityState={{ checked: Boolean(line.checked), disabled: !line.inKitchen }} onPress={() => {
+              <Pressable key={`${line.name}-${index}`} accessibilityRole="checkbox" aria-checked={Boolean(line.checked)} accessibilityState={{ checked: Boolean(line.checked), disabled: !line.inKitchen }} onPress={() => {
                 if (!line.inKitchen) return;
                 setProposal({ ...proposal, lines: proposal.lines.map((item: { checked?: boolean }, place: number) => place === index ? { ...item, checked: !item.checked } : item) });
               }}>
@@ -191,7 +199,7 @@ export function PantryScreen() {
       {!loading && items.length > 0 && shown.length === 0 ? <Text style={{ color: colors.textMuted }}>Nothing in this part of the kitchen matches.</Text> : null}
       {groups.map((group) => (
         <View key={group} style={{ gap: 8 }}>
-          <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 22 }}>{group}</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 22 }}>{group}</Text>
           {shown.filter((item) => foodGroup(item.name) === group).map((item) => (
             <View key={item.id} style={{ gap: 6, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 18, padding: 14 }}>
             <Pressable accessibilityRole="button" accessibilityLabel={`Edit ${item.name}`} onPress={() => setEditing(item)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -241,7 +249,7 @@ function Stat({ value, label }: { value: string; label: string }) {
   const { colors } = useTheme();
   return (
     <View style={{ flex: 1, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 18, padding: 12, gap: 2 }}>
-      <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 28 }}>{value}</Text>
+      <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 28 }}>{value}</Text>
       <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 13 }}>{label}</Text>
     </View>
   );

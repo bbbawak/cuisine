@@ -87,7 +87,7 @@ export async function renderComposition({ clips, destination, title, caption, te
   };
   if (FONT && template !== 'Minimal') {
     const cards = Array.isArray(labels) ? labels.filter((label) => label?.text).slice(0, 8) : [];
-    cards.forEach((label) => draw(plain(label.text, 48), label.kind === 'title' ? 40 : 24, '36', label.kind === 'title' ? '64' : label.kind === 'ingredient' ? 'h-220' : 'h-140', label.start, label.end, labelMotion));
+    cards.forEach((label) => draw(plain(label.text, 48), label.kind === 'title' ? 40 : 24, '36', label.kind === 'title' ? '64' : label.kind === 'ingredient' ? 'h*0.43' : '120', label.start, label.end, labelMotion));
     const heading = cards.length ? '' : plain(title, 40);
     const line = cards.length ? '' : plain(caption, 60);
     if (heading) draw(heading, template === 'Traditional Story' ? 48 : 36, '36', '56', 0, Math.min(3, total), labelMotion);

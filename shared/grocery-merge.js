@@ -25,20 +25,31 @@ function combine(row, addition) {
 }
 
 // additions: [{ name, amount: number | null, unit, id }]. Returns the new list and what changed.
-export function mergeGroceries(current, additions) {
+export function mergeGroceries(current, additions, options = {}) {
   const items = current.map((row) => ({ ...row }));
   const added = [], increased = [], unchanged = [];
   for (const raw of additions) {
     const name = String(raw?.name || '').trim();
     if (!name) continue;
     const addition = { name, amount: Number.isFinite(Number(raw.amount)) && Number(raw.amount) > 0 ? Number(raw.amount) : null, unit: unitOf(raw.unit) };
+    if(options.ensure && addition.amount !== null && UNITS[addition.unit]) {
+      const neededUnit=UNITS[addition.unit];
+      const covered=items.filter(row=>!row.done&&foodKey(row.name)===foodKey(name)).reduce((sum,row)=>{
+        const have=readAmount(row.amount),unit=UNITS[have.unit];
+        return have.amount!==null&&unit&&unit[0]===neededUnit[0]?sum+have.amount*unit[1]/neededUnit[1]:sum;
+      },0);
+      addition.amount=Math.max(0,addition.amount-covered);
+      if(addition.amount<1e-8){unchanged.push(name);continue;}
+    }
     const label = addition.amount === null ? '' : `${tidy(addition.amount)} ${raw.unit || ''}`.trim();
     // Ticked-off rows were already bought and plan rows are kept in step by the plan itself.
     const open = items.filter((row) => !row.done && row.source !== 'plan' && foodKey(row.name) === foodKey(name));
     const merged = open.map((row) => ({ row, amount: combine(row, addition) })).find((item) => item.amount);
     if (merged) { merged.row.amount = merged.amount; increased.push(name); continue; }
     if (open.some((row) => String(row.amount || '').trim() === label)) { unchanged.push(name); continue; }
-    items.push({ id: String(raw.id || `grocery:${foodKey(name)}:${Date.now()}:${items.length}`), name, amount: label, done: false });
+    const requestedId=String(raw.id || `grocery:${foodKey(name)}:${Date.now()}:${items.length}`);
+    const id=items.some(row=>row.id===requestedId)?`${requestedId}:${Date.now()}:${items.length}`:requestedId;
+    items.push({ id, name, amount: label, done: false });
     added.push(name);
   }
   return { items, added, increased, unchanged };

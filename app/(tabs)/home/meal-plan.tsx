@@ -32,10 +32,10 @@ const GOALS: { id: string; label: string; words: string; life: string }[] = [
   { id: 'explore', label: 'Explore world cuisines', words: 'explore', life: 'explore' },
 ];
 const TIMES = [
-  { value: 15, label: 'Under 15 min' },
-  { value: 30, label: 'Under 30 min' },
-  { value: 45, label: 'Under 45 min' },
-  { value: 60, label: 'Under 60 min' },
+  { value: 15, label: '15 min or less' },
+  { value: 30, label: '30 min or less' },
+  { value: 45, label: '45 min or less' },
+  { value: 60, label: '60 min or less' },
   { value: 0, label: 'Flexible' },
 ];
 const CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'XAF', 'NGN', 'GHS', 'KES', 'ZAR', 'INR'];
@@ -103,7 +103,7 @@ export default function MealPlanScreen() {
   const currency = prefs?.currency || 'USD';
   const scaleFor = useCallback((day: PlanDay) => {
     const written = Number(day.recipeServings) || Number(byId.get(day.id)?.servings) || 0;
-    return written ? servings / written : 1;
+    return written ? (Number(day.cookFor) || servings) / written : 1;
   }, [byId, servings]);
 
   async function persist(next: Week, message = '', people = servings) {
@@ -161,7 +161,7 @@ export default function MealPlanScreen() {
         setWeek({ ...week, excluded: result.excluded || [] });
         return;
       }
-      await persist({ start: isoDay(first), days: result.days, bench: result.bench || [], note: result.note, excluded: result.excluded || [], cooked: [] }, `Your ${saved.days}-day plan is ready with ${result.days.length} meals. Review your shopping list for the ingredients.` , saved.servings);
+      await persist({ start: isoDay(first), days: result.days, bench: result.bench || [], note: result.note, excluded: result.excluded || [], cooked: [] }, (() => { const wanted = Number(saved.days) * Math.max(1, (saved.meals || ['dinner']).length); const got = result.days.length; const limits = [saved.diets?.length ? saved.diets.join(', ') : '', saved.maxMinutes ? `${saved.maxMinutes} minutes or less` : '', saved.allergies?.length ? 'your allergies' : ''].filter(Boolean).join(', '); return got >= wanted ? `Your ${saved.days}-day plan is ready with ${got} ${got === 1 ? 'meal' : 'meals'}. Review your shopping list for the ingredients.` : `Partly planned: ${got} of ${wanted} ${wanted === 1 ? 'meal' : 'meals'}. Only ${got === 1 ? 'one published recipe fits' : `${got} published recipes fit`}${limits ? ` ${limits}` : ' your choices'}. Nothing was loosened to fill the rest. Repeat a meal, choose a longer time, or change the diet in Preferences.`; })() , saved.servings);
       setSelected(0);
       setTab('week');
     } catch (error) {
@@ -310,7 +310,7 @@ export default function MealPlanScreen() {
                         <View style={{ flex: 1, gap: 3 }}>
                           <Text style={[styles.slot, { color: colors.accent }]}>{item.label}{done ? ' · cooked ✓' : ''}</Text>
                           <Text numberOfLines={2} style={[styles.mealTitle, { color: colors.text }]}>{entry.title}</Text>
-                          <Text style={[styles.meta, { color: colors.textMuted }]}>{[cardTime(entry), entry.cuisine].filter(Boolean).join(' · ')}</Text>
+                          <Text style={[styles.meta, { color: colors.textMuted }]}>{[cardTime(entry), entry.cuisine, `for ${Number(entry.cookFor) || servings}`].filter(Boolean).join(' · ')}</Text>
                           {(entry.waitMinutes || 0) >= 120 && entry.waitNote ? <Text style={[styles.meta, { color: colors.warning }]}>Start the day before: {entry.waitNote}</Text> : null}
                         </View>
                         </Pressable>
@@ -325,7 +325,7 @@ export default function MealPlanScreen() {
                 <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
                   <View style={styles.stats}>
                     <Stat value={`${days.length}`} label="meals" />
-                    <Stat value={minutes ? (minutes < 60 ? `${minutes} min` : `${Math.round(minutes / 6) / 10} h`) : '–'} label="prep & cooking" />
+                    <Stat value={minutes ? formatMinutes(minutes) : '–'} label="prep & cooking" />
                     <Stat value={`${toBuy}`} label="to buy" />
                   </View>
                   <Text style={[styles.meta, { color: colors.textMuted, lineHeight: 18 }]}>Times include prep. Soaking and resting are shown on each meal but not counted here. Groceries are scaled for {servings} {servings === 1 ? 'person' : 'people'} and skip what's in My Kitchen.</Text>
@@ -344,6 +344,11 @@ export default function MealPlanScreen() {
                 <View style={[styles.heroIcon, { backgroundColor: colors.accentSoft }]}><Icon name="cal" size={28} color={colors.accent} /></View>
                 <Text style={[styles.heroTitle, { color: colors.text }]}>Your week is ready for something delicious.</Text>
                 <Text style={[styles.sub, { color: colors.textMuted, textAlign: 'center' }]}>Build around your household, schedule, and food preferences. Review the ingredients before cooking.</Text>
+                {/* The assumptions a generated week uses, visible and editable before generating. */}
+                <View style={{ width: '100%', padding: 12, borderRadius: 14, backgroundColor: colors.surfaceSoft, gap: 4 }}>
+                  <Text style={[styles.sub, { color: colors.text }]}>{[`For ${servings} ${servings === 1 ? 'person' : 'people'}`, (prefs?.meals || ['dinner']).map((id) => MEALS.find((item) => item.id === id)?.label).join(', '), prefs?.diets.length ? prefs.diets.map((id) => DIETS.find((item) => item[0] === id)?.[1]).join(', ') : 'no diet set', prefs?.allergies.length ? `avoiding ${prefs.allergies.map((id) => ALLERGENS.find((item) => item.id === id)?.label).join(', ')}` : 'no allergies set', TIMES.find((item) => item.value === (prefs?.maxMinutes || 0))?.label || 'any cooking time'].join(' · ')}</Text>
+                  <Pressable accessibilityRole="button" onPress={() => setTab('preferences')} style={{ minHeight: 36, justifyContent: 'center' }}><Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold' }}>Change these</Text></Pressable>
+                </View>
                 <View style={{ width: '100%', gap: 10, marginTop: 6 }}>
                   <Button label={busy ? 'Planning…' : 'Generate my week'} loading={busy} onPress={() => setWizard(true)} />
                   <Button label="Build it myself" variant="secondary" onPress={() => { setSelected(0); setSlot('dinner'); setSheet('pick'); }} />
@@ -412,7 +417,7 @@ function Stat({ value, label }: { value: string; label: string }) {
   const { colors } = useTheme();
   return (
     <View style={{ flex: 1 }}>
-      <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 20 }}>{value}</Text>
+      <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 20 }}>{value}</Text>
       <Text style={[styles.meta, { color: colors.textMuted }]}>{label}</Text>
     </View>
   );
@@ -512,7 +517,7 @@ function Wizard({ visible, initial, onClose, onDone }: { visible: boolean; initi
                 <View style={styles.stepper}>
                   <Pressable accessibilityRole="button" accessibilityLabel="Fewer people" onPress={() => setDraft({ ...draft, servings: Math.max(1, draft.servings - 1) })} style={[styles.stepBtn, { borderColor: colors.line, backgroundColor: colors.surface }]}><Text style={[styles.stepSign, { color: colors.text }]}>−</Text></Pressable>
                   <View style={{ alignItems: 'center', minWidth: 90 }}>
-                    <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 48 }}>{draft.servings}</Text>
+                    <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 48 }}>{draft.servings}</Text>
                     <Text style={[styles.meta, { color: colors.textMuted }]}>{draft.servings === 1 ? 'person' : 'people'}</Text>
                   </View>
                   <Pressable accessibilityRole="button" accessibilityLabel="More people" onPress={() => setDraft({ ...draft, servings: Math.min(12, draft.servings + 1) })} style={[styles.stepBtn, { borderColor: colors.line, backgroundColor: colors.surface }]}><Text style={[styles.stepSign, { color: colors.text }]}>+</Text></Pressable>
@@ -584,7 +589,7 @@ const styles = StyleSheet.create({
   page: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 60, alignItems: 'center' },
   column: { width: '100%', maxWidth: 760, gap: 18 },
   eyebrow: { fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase' },
-  title: { fontFamily: 'Fraunces_600SemiBold', fontSize: 30, lineHeight: 36, letterSpacing: -0.6, marginTop: 4 },
+  title: { fontFamily: 'Figtree_700Bold', fontSize: 30, lineHeight: 36, letterSpacing: -0.6, marginTop: 4 },
   sub: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22, marginTop: 4 },
   label: { fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase' },
   meta: { fontFamily: 'Figtree_500Medium', fontSize: 13 },
@@ -597,7 +602,7 @@ const styles = StyleSheet.create({
   thumb: { width: 76, height: 76, borderRadius: 14 },
   slot: { fontFamily: 'Figtree_700Bold', fontSize: 11, letterSpacing: 0.6, textTransform: 'uppercase' },
   price: { width: 76, height: 36, borderRadius: 10, paddingHorizontal: 10, marginLeft: 10, fontFamily: 'Figtree_600SemiBold', fontSize: 14, textAlign: 'right' },
-  mealTitle: { fontFamily: 'Fraunces_600SemiBold', fontSize: 19, lineHeight: 24 },
+  mealTitle: { fontFamily: 'Figtree_700Bold', fontSize: 19, lineHeight: 24 },
   more: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   reminder: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, padding: 12 },
   empty: { height: 64, flexDirection: 'row', borderRadius: 20, borderWidth: 1.5, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', gap: 6 },
@@ -607,7 +612,7 @@ const styles = StyleSheet.create({
   action: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1 },
   hero: { borderWidth: 1, borderRadius: 24, padding: 22, alignItems: 'center', gap: 10 },
   heroIcon: { width: 64, height: 64, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  heroTitle: { fontFamily: 'Fraunces_600SemiBold', fontSize: 22, lineHeight: 28, textAlign: 'center' },
+  heroTitle: { fontFamily: 'Figtree_700Bold', fontSize: 22, lineHeight: 28, textAlign: 'center' },
   prefRow: { flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: 1, borderRadius: 18, padding: 14 },
   prefIcon: { width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   list: { borderWidth: 1, borderRadius: 18, overflow: 'hidden' },

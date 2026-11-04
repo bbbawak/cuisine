@@ -7,6 +7,7 @@ import { Icon, IconName } from '@/kit/Icon';
 import { Rise } from '@/kit/Motion';
 import { useReduceMotion } from '@/kit/useReduceMotion';
 import { kitchen } from '@/lib/kitchen';
+import { IngredientLink } from '@/features/pantry/IngredientLink';
 import { useTheme } from '@/theme/ThemeProvider';
 
 // Kitchen is everything you own: the pantry, the grocery list and your recipes. Cooking from the
@@ -53,6 +54,10 @@ export function KitchenScreen() {
             <Pressable accessibilityRole="button" onPress={() => router.push('/cookbook/shopping')} style={[styles.more, { borderTopColor: colors.line }]}><Text style={[styles.moreText, { color: colors.accent }]}>{open.length > 6 ? `Open the full list · ${open.length - 6} more` : 'Open the list'}</Text></Pressable>
           </View>
         </Rise> : null}
+        <MenuGroup title="Plan and search">
+          <GroupRow icon="cal" title="Meal plan" body="Place a recipe on a day" onPress={() => router.push('/home/meal-plan')} />
+          <GroupRow icon="search" title="Explore recipes" body="Search dishes, ingredients, and countries" onPress={() => router.push('/explore')} />
+        </MenuGroup>
         <MenuGroup title="Your recipes">
           <GroupRow icon="heart" title="Saved recipes" body={data?.saved ? `${data.saved} saved` : 'Recipes you keep for later'} onPress={() => router.push('/cookbook?section=saved')} />
           <GroupRow icon="pen" title="My recipes" body="Recipes you wrote or adapted" onPress={() => router.push('/cookbook?section=mine')} />
@@ -90,7 +95,7 @@ function Tile({ icon, title, value, body, onPress }: { icon: IconName; title: st
 const styles = StyleSheet.create({
   hero: { borderRadius: 26, padding: 24, gap: 8 },
   eyebrow: { fontFamily: 'Figtree_600SemiBold', fontSize: 13 },
-  heroTitle: { fontFamily: 'Fraunces_600SemiBold', fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
+  heroTitle: { fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
   heroBody: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 },
   heroButton: { minHeight: 48, borderRadius: 24, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', gap: 8 },
   heroButtonText: { fontFamily: 'Figtree_700Bold', fontSize: 15 },
@@ -101,7 +106,7 @@ const styles = StyleSheet.create({
   tile: { flex: 1, borderRadius: 22, borderWidth: 1, padding: 18, gap: 6, shadowColor: '#2A1630', shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
   tileIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   tileTitle: { flex: 1, fontFamily: 'Figtree_700Bold', fontSize: 16 },
-  tileValue: { fontFamily: 'Fraunces_600SemiBold', fontSize: 22, lineHeight: 28, marginTop: 4 },
+  tileValue: { fontFamily: 'Figtree_700Bold', fontSize: 22, lineHeight: 28, marginTop: 4 },
   tileBody: { fontFamily: 'Figtree_400Regular', fontSize: 14, lineHeight: 20 },
   list: { borderRadius: 20, borderWidth: 1, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, minHeight: 48, paddingVertical: 10 },

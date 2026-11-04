@@ -4,7 +4,7 @@ import { PantryReview } from '../../shared/pantry-match';
 // Missing amounts from a pantry check go through the same merge as every other grocery addition.
 export async function addPantryGroceries(recipeId:string,review:PantryReview){
  const additions=review.missing.filter(line=>line.amount!==null&&line.amount>0).map(line=>({id:`pantry-gap:${recipeId}:${line.name}`,name:line.name,amount:line.amount,unit:line.unit||''}));
- const result=mergeGroceries(await kitchen.shop(),additions);
+ const result=mergeGroceries(await kitchen.shop(),additions,{ensure:true});
  if(result.added.length||result.increased.length)await kitchen.saveShop(result.items);
  return `${result.added.length?`Added ${result.added.join(', ')}.`:''}${result.increased.length?` Increased ${result.increased.join(', ')}.`:''}${!result.added.length&&!result.increased.length?'No new items added.':''}${result.unchanged.length?` Already listed: ${result.unchanged.join(', ')}.`:''}${review.unknown.length?' Unverified quantities were not added automatically.':''}`.trim();
 }

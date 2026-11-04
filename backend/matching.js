@@ -90,6 +90,8 @@ function isEssential(title, name) {
 }
 
 export function withRequiredIngredients(recipe) {
+  // Drafts must be validated as written, not silently changed to a generic dish template.
+  if (recipe.aiAssisted || recipe.source === 'generated') return recipe;
   const title = `${recipe.title || ''} ${recipe.id || ''}`;
   const extras = DEFINING.filter((rule) => rule.test.test(title)).flatMap((rule) => rule.items).filter((item) => !alreadyListed(recipe, item.name));
   const simplified = /shakshuka/i.test(title) && !alreadyListed(recipe, 'pepper') && !alreadyListed(recipe, 'cumin');

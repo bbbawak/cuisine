@@ -19,7 +19,7 @@ describe('recipe provenance', () => {
     assert.equal(item.source, 'cuisine');
     assert.equal(item.label, 'Cuisine');
     assert.equal(item.verification, '');
-    assert.equal(recipeSourceLine(recipe), 'Editorial · Cuisine Kitchen');
+    assert.equal(recipeSourceLine(recipe), 'Editorial · Cuisine Kitchen · Not kitchen-tested');
     assert.equal(recipeSourceLine({ id: 'ai', source: 'generated', aiAssisted: true }), 'AI-generated · By Cuisine AI · Not kitchen-tested');
     assert.equal(recipeSourceLine({ id: 'h', source: 'historical', credit: 'Historical public-domain text from Kuchnia polsko-amerykańska (1917). Not a tested modern recipe.' }), 'Imported · Kuchnia polsko-amerykańska (1917)');
     assert.doesNotMatch(recipeDetailNote(recipe), /authentic|kitchen-tested|chef-approved/i);

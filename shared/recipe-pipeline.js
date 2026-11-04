@@ -135,6 +135,20 @@ export function validateRecipe(recipe, evidence = { sources: [], note: '' }) {
   };
 }
 
+const NOT_METHOD = new Set(['image-missing', 'image-generated', 'image-credit', 'duplicate', 'image-shared', 'alias']);
+const COST = { critical: 8, major: 3, review: 1, minor: 0 };
+
+// Lower is more accurate. A missing photograph does not count against the method.
+export function accuracyCost(result) {
+  return (result?.quality?.findings || []).reduce((sum, finding) => sum + (NOT_METHOD.has(finding.code) ? 0 : COST[finding.severity] || 0), 0);
+}
+
+export function moreAccurate(current, next) {
+  if (!next) return current;
+  if (!current) return next;
+  return accuracyCost(next) < accuracyCost(current) ? next : current;
+}
+
 export function validationRecord(result, model = '') {
   return {
     label: result.label,

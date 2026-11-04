@@ -1,5 +1,6 @@
 import { useRouter, useFocusEffect } from 'expo-router';
 import React from 'react';
+import { Icon } from '@/kit/Icon';
 import { Text, View } from 'react-native';
 import { kitchen } from '@/lib/kitchen';
 import { supabaseConfigured } from '@/lib/supabase';
@@ -24,15 +25,15 @@ export default function ProfileScreen() {
   const you = data?.you;
 
   return (
-    <Page title="Your kitchen" subtitle="Your ingredients, recipes, and preferences in one place.">
+    <Page title="Profile" subtitle="Your account, household and preferences.">
       <Status loading={loading} error={error?'Could not load your profile. Please try again.':''} onRetry={reload}>
       <View style={{ backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 26, padding: 18, gap: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: colors.text, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ color: colors.background, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>{you?.name?.slice(0,1).toUpperCase() || 'You'}</Text>
+            {you?.name ? <Text style={{ color: colors.background, fontFamily: 'Figtree_600SemiBold', fontSize: 18 }}>{you.name.slice(0,1).toUpperCase()}</Text> : <Icon name="user" color={colors.background} />}
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 28, letterSpacing: -0.6 }}>{you?.username ? you.name : 'Your kitchen'}</Text>
+            <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 22, letterSpacing: -0.3 }}>{you?.username ? you.name : 'Not signed in'}</Text>
             <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium' }}>{you?.username ? `@${you.username}` : 'Recipes, pantry, and cooking stay on this device.'}</Text>
           </View>
         </View>

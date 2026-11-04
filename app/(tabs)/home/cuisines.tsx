@@ -7,7 +7,7 @@ import { ResultPager } from '@/kit/ResultPager';
 import { loadCuisinePage } from '@/lib/catalog';
 import { useTheme } from '@/theme/ThemeProvider';
 const labelOf = (entry: {kind:string;name:string}) => entry.kind === 'countries' && entry.name === 'Congo' ? 'Republic of the Congo' : entry.name;
-const countsOf = (entry: {kind:string; dishes?: number; recipes?: number}) => entry.kind === 'countries' && typeof entry.dishes === 'number' ? `${entry.dishes} ${entry.dishes === 1 ? 'dish' : 'dishes'} · ${entry.recipes || 0} written ${entry.recipes === 1 ? 'recipe' : 'recipes'}` : '';
+const countsOf = (entry: {kind:string; dishes?: number; recipes?: number}) => entry.kind === 'countries' && typeof entry.dishes === 'number' ? `${entry.dishes} ${entry.dishes === 1 ? 'dish' : 'dishes'} · ${entry.recipes || 0} with a recipe` : '';
 const kinds: Record<string, string> = { cuisines: 'Cuisines', regions: 'Regions', traditions: 'Traditions', countries: 'Countries', styles: 'Cooking styles' };
 export default function CuisinesScreen() {
   const { colors } = useTheme();

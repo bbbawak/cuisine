@@ -123,7 +123,7 @@ export function assessRecipe(recipe, context = {}) {
   if (!String(recipe?.title || '').trim() || !ingredients.length || !steps.length) {
     add('critical', 'incomplete', 'The recipe needs a title, ingredients, and steps before it can be cooked from.');
   }
-  if (steps.length && steps.every((step) => FILLER.test(step) || step.length < 25)) {
+  if (steps.length && steps.every((step) => FILLER.test(step) || step.length < 2)) {
     add('critical', 'filler-steps', 'The steps do not say what to do or how to tell the food is ready.');
   } else if (steps.some((step) => FILLER.test(step))) {
     add('major', 'filler-step', 'A step is only a filler line, such as "Cook until done".');

@@ -38,7 +38,7 @@ export function Button({
       ? colors.accentFill
       : variant === 'destructive'
         ? '#9E2F2A'
-        : colors.surfaceSoft;
+        : colors.surface;
   const color = variant === 'secondary' ? colors.text : variant === 'primary' ? colors.onAccent : colors.onAccent;
 
   return (
@@ -58,6 +58,8 @@ export function Button({
           press.style,
           {
             backgroundColor: off ? colors.skeleton : background,
+            borderWidth: variant === 'secondary' ? 1 : 0,
+            borderColor: colors.line,
             opacity: off ? 0.7 : 1,
             shadowColor: variant === 'primary' && !off && scheme === 'light' ? colors.accentFill : 'transparent',
             shadowOpacity: variant === 'primary' && !off && scheme === 'light' ? 0.16 : 0,

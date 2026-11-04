@@ -19,9 +19,9 @@ export const EMPTY_CRAFT: Craft = { transition: 'fade', labelMotion: 'fade', cap
 
 // Sound, captions, motion and smart editing for Cuisine Studio. Each tool asks the server to measure or
 // create something and shows the result here; the video itself only changes when it is rendered.
-export function StudioCraft({ craft, setCraft, uploadClips, applyClips, script, signedIn, onStatus }: {
+export function StudioCraft({ craft, setCraft, uploadClips, applyClips, script, signedIn, panel, onStatus }: {
   craft: Craft; setCraft: (next: Craft) => void; uploadClips: () => Promise<Range[]>; applyClips: (ranges: Range[]) => void;
-  script: string; signedIn: boolean; onStatus: (text: string) => void;
+  script: string; signedIn: boolean; panel?:string; onStatus: (text: string) => void;
 }) {
   const { colors } = useTheme();
   const [busy, setBusy] = useState('');
@@ -51,12 +51,13 @@ export function StudioCraft({ craft, setCraft, uploadClips, applyClips, script, 
     try { await work(); } catch (error) { onStatus(error instanceof Error ? error.message : 'That did not work. Please try again.'); } finally { setBusy(''); }
   }
 
-  const smart = (mode: 'pauses' | 'highlights') => task(mode, async () => {
+  const smart = (mode: 'pauses' | 'highlights' | 'commands') => task(mode, async () => {
+    if(mode==='commands'&&!consent){onStatus('Confirm audio transcription in Voice first. Nothing was sent.');return;}
     const clips = await uploadClips();
-    const result = await requestJson<{ clips: Range[]; note: string; removedSeconds?: number; seconds?: number }>(`${getApiUrl()}/api/media/smart-edit`, { method: 'POST', body: JSON.stringify({ mode, clips, target: 30 }) }, 'Smart editing did not work.', 120000);
+    const result = await requestJson<{ clips: Range[]; note: string; removedSeconds?: number; seconds?: number }>(`${getApiUrl()}/api/media/${mode==='commands'?'command-cuts':'smart-edit'}`, { method: 'POST', body: JSON.stringify({ mode, clips, target: 30, consent: mode==='commands'&&consent }) }, 'Smart editing did not work.', 120000);
     setPrevious(clips);
     applyClips(result.clips);
-    setSmartNote(mode === 'pauses' ? `${result.removedSeconds ? `${result.removedSeconds} s of pauses removed. ` : ''}${result.note}` : `${result.clips.length} moments, ${result.seconds} s. ${result.note}`);
+    setSmartNote(mode==='commands'?result.note:mode === 'pauses' ? `${result.removedSeconds ? `${result.removedSeconds} s of pauses removed. ` : ''}${result.note}` : `${result.clips.length} moments, ${result.seconds} s. ${result.note}`);
   });
 
   async function toggleRecord() {
@@ -106,21 +107,22 @@ export function StudioCraft({ craft, setCraft, uploadClips, applyClips, script, 
 
   return (
     <View style={{ gap: 18 }}>
-      <Section icon="sparkle" title="Smart edit" note="Cuisine measures your own footage: quiet pauses, or the moments with the most movement.">
+      <Section visible={!panel||panel==='Clips'||panel==='Sound'||panel==='Voice'} icon="sparkle" title="Smart edit" note="Cuisine measures your own footage: quiet pauses, or the moments with the most movement.">
         <Row>
           <Chip label={busy === 'pauses' ? 'Finding pauses…' : 'Cut pauses'} onPress={() => smart('pauses')} />
+          <Chip label={busy==='commands'?'Checking recording cues…':'Remove isolated Cuisine voice cues'} onPress={()=>smart('commands')} />
           <Chip label={busy === 'highlights' ? 'Choosing…' : 'Pick highlights · 30 s'} onPress={() => smart('highlights')} />
           {previous ? <Chip label="Undo smart edit" onPress={() => { applyClips(previous); setPrevious(null); setSmartNote('Your earlier clips are back.'); }} /> : null}
         </Row>
         {smartNote ? <Text style={[styles.note, { color: colors.textMuted }]}>{smartNote}</Text> : null}
       </Section>
 
-      <Section icon="play" title="Motion" note="How clips change and how labels appear.">
+      <Section visible={!panel||panel==='Style'} icon="play" title="Motion" note="How clips change and how labels appear.">
         <Row>{(['none', 'fade', 'slide', 'wipe', 'zoom'] as const).map((item) => <Chip key={item} label={item === 'none' ? 'Cut' : cap(item)} on={craft.transition === item} onPress={() => update({ transition: item })} />)}</Row>
         <Row>{(['fade', 'slide', 'pop', 'none'] as const).map((item) => <Chip key={item} label={item === 'none' ? 'Still labels' : `${cap(item)} labels`} on={craft.labelMotion === item} onPress={() => update({ labelMotion: item })} />)}</Row>
       </Section>
 
-      <Section icon="mic" title="Voice" note="Keep the cooking sound, record yourself, or use a clearly labeled AI voice.">
+      <Section visible={!panel||panel==='Voice'} icon="mic" title="Voice" note="Keep the cooking sound, record yourself, or use a clearly labeled AI voice.">
         <Row>
           <Chip label="Original sound" on={voiceMode === 'original'} onPress={() => { setVoiceMode('original'); update({ narration: null, originalVolume: 1 }); }} />
           <Chip label="My voice-over" on={voiceMode === 'record'} onPress={() => setVoiceMode('record')} />
@@ -139,7 +141,7 @@ export function StudioCraft({ craft, setCraft, uploadClips, applyClips, script, 
         {craft.narration ? <Row>{([['Cooking sound low', 0.35], ['Cooking sound off', 0]] as const).map(([label, value]) => <Chip key={label} label={label} on={craft.originalVolume === value} onPress={() => update({ originalVolume: value })} />)}</Row> : null}
       </Section>
 
-      <Section icon="list" title="Captions" note="Made from what is said in your clips. Check every line before rendering.">
+      <Section visible={!panel||panel==='Voice'} icon="list" title="Captions" note="Made from what is said in your clips. Check every line before rendering.">
         <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: consent }} aria-checked={consent} onPress={() => setConsent(!consent)} style={styles.consent}>
           <View style={[styles.box, { borderColor: consent ? colors.accentFill : colors.line, backgroundColor: consent ? colors.accentFill : 'transparent' }]}>{consent ? <Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold' }}>✓</Text> : null}</View>
           <Text style={[styles.note, { flex: 1, color: colors.text }]}>Send the sound from my clips to OpenAI to transcribe it</Text>
@@ -151,7 +153,7 @@ export function StudioCraft({ craft, setCraft, uploadClips, applyClips, script, 
         </View>)}
       </Section>
 
-      <Section icon="sound" title="Music" note="Only music you made or have the right to use. It plays quietly and dips when someone speaks.">
+      <Section visible={!panel||panel==='Sound'} icon="sound" title="Music" note="Only music you made or have the right to use. It plays quietly and dips when someone speaks.">
         <Row>
           <Chip label={busy === 'music' ? 'Adding…' : craft.music ? 'Change music' : 'Add music you own'} onPress={pickMusic} />
           {craft.music ? <Chip label="Remove music" onPress={() => update({ music: null })} /> : null}
@@ -165,8 +167,9 @@ export function StudioCraft({ craft, setCraft, uploadClips, applyClips, script, 
 
 const cap = (value: string) => value[0].toUpperCase() + value.slice(1);
 
-function Section({ icon, title, note, children }: { icon: IconName; title: string; note: string; children: React.ReactNode }) {
+function Section({ icon, title, note, children, visible=true }: { icon: IconName; title: string; note: string; children: React.ReactNode; visible?:boolean }) {
   const { colors } = useTheme();
+  if(!visible)return null;
   return <View style={[styles.section, { backgroundColor: colors.surface, borderColor: colors.line }]}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><View style={[styles.icon, { backgroundColor: colors.accentSoft }]}><Icon name={icon} size={17} color={colors.accent} /></View><Text style={[styles.title, { color: colors.text }]}>{title}</Text></View>
     <Text style={[styles.note, { color: colors.textMuted }]}>{note}</Text>
@@ -182,7 +185,7 @@ function Chip({ label, on, onPress }: { label: string; on?: boolean; onPress: ()
 const styles = StyleSheet.create({
   section: { borderRadius: 22, borderWidth: 1, padding: 16, gap: 10 },
   icon: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: 'Fraunces_600SemiBold', fontSize: 19 },
+  title: { fontFamily: 'Figtree_700Bold', fontSize: 19 },
   note: { fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 19 },
   chip: { minHeight: 40, borderRadius: 20, borderWidth: 1, paddingHorizontal: 14, justifyContent: 'center' },
   chipText: { fontFamily: 'Figtree_600SemiBold', fontSize: 14 },

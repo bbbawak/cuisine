@@ -1,4 +1,5 @@
 import { blockReason } from './safety.js';
+import { splitIngredientName } from '../shared/ingredient-name.js';
 import { recipeModelOptions } from './openai-models.js';
 import { stepMinutes, timingIssues } from './timing.js';
 
@@ -74,7 +75,8 @@ export function validateRecipeDraft(raw, life) {
   const title = text(raw.title, 80), servings = Number(raw.servings);
   const ingredients = Array.isArray(raw.ingredients) ? raw.ingredients.map((row) => {
     const alternatives = alternativesFor(row, life);
-    return { name: text(row?.name, 100), ...measureOf(row?.amount, row?.unit, row?.note), ...(alternatives.length ? { alternatives } : {}) };
+    const split = splitIngredientName(text(row?.name, 160));
+    return { name: split.name.slice(0, 100), ...measureOf(row?.amount, row?.unit, [split.prep, row?.note].filter(Boolean).join('; ')), ...(alternatives.length ? { alternatives } : {}) };
   }) : [];
   const rows = (Array.isArray(raw.steps) ? raw.steps : []).map(stepFrom).filter((step) => step.text);
   const steps = rows.map((step) => step.text);

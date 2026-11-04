@@ -25,3 +25,5 @@ describe('quantity-verified pantry matching',()=>{
   assert.equal(convertAmount(2,'cup','g','bitterleaf'),null);
  });
 });
+
+describe('ingredient form boundaries',()=>{it('never substitutes explicitly dried food for fresh food',()=>{const recipe={servings:1,ingredients:[{name:'Fresh basil',amount:'20',unit:'g'}]};const result=pantryReadiness(recipe,[{name:'Dried basil',amount:'20',unit:'g'}]);assert.equal(result.ready,false);});});

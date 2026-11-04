@@ -26,7 +26,7 @@ export type PantryLog = { id: string; at: string; label: string; before: PantryI
 // source 'plan' rows are kept in step with the meal plan; planned is the amount the plan last wrote,
 // so a row whose amount no longer matches it was edited by hand and is left alone.
 // price is what the person typed for this line, in their chosen currency; nothing is looked up or estimated.
-export type ShopItem = { id: string; name: string; amount: string; done: boolean; source?: 'plan'; ingredientUnit?:string; planned?: string; price?: number };
+export type ShopItem = { id: string; name: string; amount: string; done: boolean; inKitchen?: boolean; source?: 'plan'; ingredientUnit?:string; planned?: string; price?: number };
 // weekendMinutes null means weekends follow the weeknight limit; 0 means no limit.
 export type PlanPrefs = { servings: number; goals: string[]; diets: string[]; allergies: string[]; maxMinutes: number; weekendMinutes: number | null; flexibleDays?: number[]; craving: string; days: number; meals: ('breakfast' | 'lunch' | 'dinner')[]; currency: string; done: boolean };
 
@@ -54,7 +54,7 @@ export type Tastes = { cuisines: string[]; opened: Record<string, number> };
 export type DishSuggestion = { id: string; name: string; countryCode: string; countryName: string };
 
 export type CookMemory = { id: string; title: string; recipeId: string; when: string };
-export type CookSession = { servings?:number; recipeId: string; title: string; step: number; plan?: import('../../shared/cook-flow').CookPlan };
+export type CookSession = { timer?: import('../../shared/cook-timer').CookTimer | null; timers?: import('../../shared/cook-timer').CookTimer[]; servings?:number; recipeId: string; title: string; step: number; plan?: import('../../shared/cook-flow').CookPlan };
 export type Trust = { adult: boolean; conduct: boolean };
 export type CookbookFolder = { id: string; name: string; ownerId?: string };
 export type FolderRecipe = {
@@ -118,8 +118,8 @@ export const kitchen = {
   saveSavedPosts: (ids: string[]) => store(SAVED_POSTS, JSON.stringify([...new Set(ids)])),
   shop: () => read<ShopItem[]>(SHOP, []),
   saveShop: (items: ShopItem[]) => store(SHOP, JSON.stringify(items)),
-  notes: () => read<string>(NOTES, ''),
-  saveNotes: (text: string) => store(NOTES, text),
+  notes: async () => { const raw = await AsyncStorage.getItem(NOTES); if (!raw) return ''; try { const value = JSON.parse(raw); return typeof value === 'string' ? value : String(raw); } catch { return raw; } },
+  saveNotes: (text: string) => store(NOTES, JSON.stringify(text)),
   blocked: () => read<string[]>(BLOCKS, []),
   block: async (name: string) => {
     const list = await read<string[]>(BLOCKS, []);

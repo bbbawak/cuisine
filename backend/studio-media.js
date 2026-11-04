@@ -1,3 +1,4 @@
+import { recordingCommand } from '../shared/studio-facts.js';
 // Cuisine Studio's sound, captions and smart editing. Everything here either measures the cook's own
 // footage (silence, scene changes) or is created at the cook's request (voice-over upload, AI narration,
 // transcription); nothing is applied to a video until the cook keeps it and renders.
@@ -9,6 +10,18 @@ import path from 'node:path';
 export const AUDIO_URL = /^\/api\/media\/audio\/audio-[a-z0-9-]{8,80}\.(m4a|mp3|webm|wav|ogg)$/;
 
 // What kind of audio a file holds, from its first bytes, so a renamed file cannot pass as audio.
+export function photoKind(bytes) {
+  if (!bytes || bytes.length < 12) return '';
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'jpg';
+  if (bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))) return 'png';
+  if (bytes.subarray(0,4).toString() === 'RIFF' && bytes.subarray(8,12).toString() === 'WEBP') return 'webp';
+  return '';
+}
+export async function photoToVideo(source, destination, seconds) {
+  if (!Number.isFinite(seconds) || seconds < 1 || seconds > 30) throw new Error('Choose a photo duration from 1 to 30 seconds.');
+  await run('ffmpeg', ['-nostdin','-y','-v','error','-loop','1','-i',source,'-f','lavfi','-i','anullsrc=r=44100:cl=stereo','-t',String(seconds),'-vf',"scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2:color=0x101b17,setsar=1",'-r','30','-c:v','libx264','-preset','veryfast','-pix_fmt','yuv420p','-c:a','aac','-shortest','-movflags','+faststart',destination]);
+}
+
 export function audioKind(bytes) {
   if (!bytes || bytes.length < 12) return '';
   const head = bytes.subarray(0, 12);
@@ -96,7 +109,7 @@ export async function detectChanges(file, start, end) {
   return [...err.matchAll(/pts_time:([\d.]+)/g)].map((m) => Number(m[1]) + start);
 }
 
-export function mountStudioMedia(app, { database, directory, express, speak, transcribe }) {
+export function mountStudioMedia(app, { database, directory, express, speak, transcribe, inspect }) {
   const owns = async (url, actor) => Boolean(actor && database && await database.ownsMedia(url, actor.id));
   const fileFor = (url) => path.join(directory, path.basename(url));
   const limit = async (key, count) => !database || await database.consumeLimit(key, count, 3600);
@@ -116,6 +129,46 @@ export function mountStudioMedia(app, { database, directory, express, speak, tra
     return url;
   };
   const fail = (res, error, fallback) => res.status(error.status || 502).json({ error: error.status ? error.message : fallback });
+
+  app.post('/api/media/label-review', async (req,res)=>{
+    if(!req.actor)return res.status(401).json({error:'Sign in to review footage.'});
+    if(req.body?.consent!==true)return res.status(400).json({error:'Confirm sending sampled images and speech captions for review.'});
+    if(!inspect)return res.status(503).json({error:'Visual review is not configured.'});
+    if(!await limit(`studio-review:${req.actor.id}`,8))return res.status(429).json({error:'Your hourly footage review limit has been reached.'});
+    const temp=[];
+    try{
+      const clips=await clipsFrom(req.body.clips,req.actor);const frames=[];
+      for(const clip of clips.slice(0,8)){
+        const target=path.join(directory,`review-${crypto.randomBytes(12).toString('hex')}.jpg`);temp.push(target);
+        await run('ffmpeg',['-nostdin','-y','-v','error','-ss',String((clip.start+clip.end)/2),'-i',fileFor(clip.url),'-frames:v','1','-vf','scale=480:-2',target]);
+        frames.push(`data:image/jpeg;base64,${fs.readFileSync(target).toString('base64')}`);
+      }
+      const captions=Array.isArray(req.body.captions)?req.body.captions.slice(0,60):[];
+      res.json({questions:await inspect(frames,captions),note:'Sampled frames can miss actions. Confirm facts in your own words; no visual quantity is treated as measured.'});
+    }catch(error){fail(res,error,'The footage review could not be completed. Your clips are unchanged.');}
+    finally{for(const file of temp)try{fs.unlinkSync(file);}catch{}}
+  });
+
+  // A still is explicitly converted to a still-image segment; it does not simulate a technique.
+  app.post('/api/media/photo-clips', express.raw({ type: () => true, limit: 8 * 1024 * 1024 }), async (req, res) => {
+    if (!req.actor) return res.status(401).json({ error: 'Sign in to prepare photo clips.' });
+    if (!await limit(`studio-photo:${req.actor.id}`, 20)) return res.status(429).json({ error: 'Your hourly photo preparation limit has been reached.' });
+    const bytes = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+    const kind = photoKind(bytes);
+    const seconds = Number(req.query.seconds || 5);
+    if (!kind || !Number.isFinite(seconds) || seconds < 1 || seconds > 30) return res.status(400).json({ error: 'Use a JPEG, PNG or WebP photo under 8 MB, displayed for 1–30 seconds.' });
+    const id = crypto.randomBytes(12).toString('hex');
+    const source = path.join(directory, `photo-${id}.${kind}`);
+    const destination = path.join(directory, `photo-${id}.mp4`);
+    try {
+      fs.writeFileSync(source, bytes);
+      await photoToVideo(source, destination, seconds);
+      const url = `/api/media/videos/photo-${id}.mp4`;
+      await database.registerMedia(url, req.actor.id);
+      res.json({ url, seconds, mediaKind: 'photo' });
+    } catch (error) { try { fs.unlinkSync(destination); } catch {} fail(res, error, 'That photo could not be prepared.'); }
+    finally { try { fs.unlinkSync(source); } catch {} }
+  });
 
   // A recorded voice-over or a music track the cook has the right to use.
   app.post('/api/media/audio', express.raw({ type: () => true, limit: 15 * 1024 * 1024 }), async (req, res) => {
@@ -161,6 +214,29 @@ export function mountStudioMedia(app, { database, directory, express, speak, tra
       res.json({ captions, note: captions.length ? 'Check every caption before rendering. Transcription can mishear names and amounts.' : 'No speech was found in these clips.' });
     } catch (error) { fail(res, error, 'Captions could not be made from these clips.'); }
     finally { for (const file of temp) try { fs.unlinkSync(file); } catch {} }
+  });
+
+  app.post('/api/media/command-cuts', async (req,res)=>{
+    if(!req.actor)return res.status(401).json({error:'Sign in to remove recording cues.'});
+    if(req.body?.consent!==true)return res.status(400).json({error:'Confirm sending clip audio for transcription.'});
+    if(!transcribe)return res.status(503).json({error:'Speech transcription is not configured.'});
+    if(!await limit(`studio-command-cuts:${req.actor.id}`,8))return res.status(429).json({error:'Your hourly transcription limit has been reached.'});
+    const temp=[];
+    try{
+      const clips=await clipsFrom(req.body.clips,req.actor);const plan=[];let removed=0;
+      for(const clip of clips){
+        const target=path.join(directory,`command-${crypto.randomBytes(12).toString('hex')}.m4a`);temp.push(target);
+        try{await run('ffmpeg',['-nostdin','-y','-v','error','-ss',String(clip.start),'-t',String(clip.end-clip.start),'-i',fileFor(clip.url),'-vn','-ac','1','-ar','16000','-c:a','aac',target]);}catch{plan.push(clip);continue;}
+        const segments=await transcribe(fs.readFileSync(target),'');
+        const cuts=segments.filter(segment=>recordingCommand(segment.text)).map(segment=>[clip.start+Number(segment.start),clip.start+Number(segment.end)]);
+        const ranges=cuts.length?keepRanges(clip.start,clip.end,cuts,{pad:0,minKeep:.4}):[[clip.start,clip.end]];
+        ranges.forEach(([start,end])=>plan.push({url:clip.url,start,end}));removed+=cuts.length;
+      }
+      if(!plan.length)throw Object.assign(new Error('Only recording cues were found. Keep or trim the original clips manually.'),{status:400});
+      if(plan.length>16)throw Object.assign(new Error('Too many cuts for one video. Trim these cues manually.'),{status:400});
+      res.json({clips:plan,note:removed?`${removed} isolated recording cues marked for removal. Review the cuts; mixed speech is kept. Undo restores your original ranges.`:'No isolated recording cues found. Your clips are unchanged.'});
+    }catch(error){fail(res,error,'Recording cues could not be reviewed. Your clips are unchanged.');}
+    finally{for(const file of temp)try{fs.unlinkSync(file);}catch{}}
   });
 
   // Smart edit: cut the pauses, or keep the liveliest moments up to a target length. Returns a proposal.

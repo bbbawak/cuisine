@@ -11,3 +11,4 @@ export function searchCatalog(recipes: Recipe[], options?: { q?: string; country
 export function parseSearchIntent<T extends { q?: string; time?: number | string }>(options: T): T & { q: string; time?: number | string };
 export function browseCountry(query?: string, country?: string): CatalogPlace | null;
 export function nearSpelling(asked: unknown, name: unknown): boolean;
+export function correctQuery(query: unknown, recipes?: unknown[]): string;

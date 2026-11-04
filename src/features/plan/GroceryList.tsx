@@ -22,9 +22,13 @@ export function GroceryList({ items, currency, onChange, onRemove }: { items: Sh
   const [editing,setEditing]=useState<ShopItem|null>(null);const [amount,setAmount]=useState('');const [saving,setSaving]=useState(false);const [editError,setEditError]=useState('');
   if (!items.length) return <Text style={{ color: colors.textMuted }}>Your shopping list is empty. Add an item, or choose meals in Plan.</Text>;
   const toggle = (item: ShopItem) => onChange(items.map((row) => (row.id === item.id ? { ...row, done: !row.done } : row)));
+  // A price is zero or more. A negative or unreadable price is refused and the total does not change.
+  const [priceError, setPriceError] = useState('');
   const price = (item: ShopItem, text: string) => {
     const value = Number(text.replace(',', '.'));
-    onChange(items.map((row) => (row.id === item.id ? { ...row, price: text.trim() && Number.isFinite(value) ? value : undefined } : row)));
+    if (text.trim() && (!Number.isFinite(value) || value < 0)) { setPriceError(`${item.name}: a price must be a number of zero or more.`); return; }
+    setPriceError('');
+    onChange(items.map((row) => (row.id === item.id ? { ...row, price: text.trim() ? value : undefined } : row)));
   };
   const priced = items.filter((item) => typeof item.price === 'number');
   const total = priced.reduce((sum, item) => sum + (item.price || 0), 0);
@@ -34,10 +38,11 @@ export function GroceryList({ items, currency, onChange, onRemove }: { items: Sh
     <View style={{ gap: 16 }}>
       <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line, flexDirection: 'row', alignItems: 'center' }]}>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 20 }}>{left ? `${left} to buy` : 'All bought'}</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 20 }}>{left ? `${left} to buy` : 'All bought'}</Text>
           <Text style={[styles.meta, { color: colors.textMuted, marginTop: 2 }]}>
             {priced.length ? `${money(total, currency)} from your prices · ${priced.length} of ${items.length} priced` : 'Add your own prices to see a total. Kroger, Walmart, and Publix prices are not connected.'}
           </Text>
+          {priceError ? <Text accessibilityLiveRegion="polite" style={[styles.meta, { color: colors.error, marginTop: 2 }]}>{priceError}</Text> : null}
         </View>
         <Pressable accessibilityRole="button" onPress={() => setPricing(!pricing)} style={[styles.action, { borderColor: colors.line, backgroundColor: pricing ? colors.accentSoft : colors.surface }]}>
           <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 13 }}>{pricing ? 'Done' : 'Prices'}</Text>
@@ -50,13 +55,22 @@ export function GroceryList({ items, currency, onChange, onRemove }: { items: Sh
             {rows.map((item, index) => (
               <View key={item.id} style={[styles.shopRow, index ? { borderTopWidth: 1, borderTopColor: colors.line } : null]}>
                 <View style={{ flex: 1, gap: 2 }}>
-                <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: item.done }} accessibilityLabel={`${item.name} ${item.amount}`} onPress={() => toggle(item)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }}>
+                <Pressable accessibilityRole="checkbox" aria-checked={item.done} accessibilityState={{ checked: item.done }} accessibilityLabel={`${item.name} ${item.amount}`} onPress={() => toggle(item)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }}>
                   <View style={[styles.check, { borderColor: item.done ? colors.accentFill : colors.line, backgroundColor: item.done ? colors.accentFill : 'transparent' }]}>
                     {item.done ? <Text style={{ color: colors.onAccent, fontSize: 13, fontFamily: 'Figtree_700Bold' }}>✓</Text> : null}
                   </View>
                   <Text style={{ flex: 1, color: item.done ? colors.textMuted : colors.text, fontFamily: 'Figtree_600SemiBold', textDecorationLine: item.done ? 'line-through' : 'none' }}>{item.name}</Text>
                   <Text style={[styles.meta, { color: colors.textMuted }]}>{item.amount}</Text>
                 </Pressable>
+                {(() => {
+                  // The same food in the same unit from two places: say where each part comes from and the total to buy.
+                  const unitOf = (row: ShopItem) => String(row.amount).replace(/^[\d.,\/\s¼½¾⅓⅔⅛]+/, '').trim().toLowerCase();
+                  const numberOf = (row: ShopItem) => Number(String(row.amount).match(/^\d+(?:[.,]\d+)?/)?.[0]?.replace(',', '.'));
+                  const same = items.filter((row) => !row.done && row.name.trim().toLowerCase() === item.name.trim().toLowerCase() && unitOf(row) === unitOf(item));
+                  if (item.done || same.length < 2 || same[0].id !== item.id) return same.length >= 2 && !item.done ? <Text style={[styles.meta, { color: colors.textMuted, paddingLeft: 34 }]}>{item.source === 'plan' ? 'For your meal plan' : 'Added from a recipe'}</Text> : null;
+                  const total = same.reduce((sum, row) => sum + (numberOf(row) || 0), 0);
+                  return <Text style={[styles.meta, { color: colors.text, paddingLeft: 34 }]}>{`${item.source === 'plan' ? 'For your meal plan' : 'Added from a recipe'} · ${same.length} rows for ${item.name.toLowerCase()} · buy ${total} ${unitOf(item)} in total`}</Text>;
+                })()}
                 <IngredientLink name={item.name} products />
                 </View>
                 {pricing ? (
@@ -71,7 +85,7 @@ export function GroceryList({ items, currency, onChange, onRemove }: { items: Sh
           </View>
         </View>
       ))}
-      <Sheet visible={Boolean(editing)} onClose={()=>{if(!saving)setEditing(null);}} title={`Quantity for ${editing?.name||'item'}`}><View style={{gap:14}}><Text style={{color:colors.textMuted,lineHeight:22}}>Enter the amount you intend to buy, including its unit.</Text><TextInput accessibilityLabel="Shopping quantity" value={amount} onChangeText={setAmount} maxLength={80} placeholder="For example, 3 pieces or 500 g" placeholderTextColor={colors.textMuted} style={{minHeight:50,borderWidth:1,borderColor:colors.line,borderRadius:12,paddingHorizontal:14,color:colors.text,fontFamily:'Figtree_400Regular'}}/>{editError?<Text style={{color:colors.error}}>{editError}</Text>:null}<Button label="Save quantity" loading={saving} disabled={saving} onPress={async()=>{if(!editing||saving)return;setSaving(true);try{const accepted=await onChange(editShoppingQuantity(items,editing.id,amount));if(accepted!==false)setEditing(null);else setEditError('Could not save the quantity. Try again.');}catch{setEditError('Could not save the quantity. Try again.');}finally{setSaving(false);}}}/></View></Sheet>
+      <Sheet visible={Boolean(editing)} onClose={()=>{if(!saving)setEditing(null);}} title={`Quantity for ${editing?.name||'item'}`}><View style={{gap:14}}><Text style={{color:colors.textMuted,lineHeight:22}}>Enter the amount you intend to buy, including its unit.</Text><TextInput accessibilityLabel="Shopping quantity" value={amount} onChangeText={setAmount} maxLength={80} placeholder="For example, 3 pieces or 500 g" placeholderTextColor={colors.textMuted} style={{minHeight:50,borderWidth:1,borderColor:colors.line,borderRadius:12,paddingHorizontal:14,color:colors.text,fontFamily:'Figtree_400Regular'}}/>{editError?<Text style={{color:colors.error}}>{editError}</Text>:null}<Button label="Save quantity" loading={saving} disabled={saving} onPress={async()=>{if(!editing||saving)return;setSaving(true);try{const accepted=await onChange(editShoppingQuantity(items,editing.id,amount));if(accepted!==false)setEditing(null);else setEditError('Could not save the quantity. Try again.');}catch(problem){setEditError(problem instanceof Error&&problem.message?problem.message:'Could not save the quantity. Try again.');}finally{setSaving(false);}}}/></View></Sheet>
     </View>
   );
 }

@@ -151,7 +151,7 @@ export default function HostStudioScreen() {
             {recipePage.items.map((item: Recipe) => {
               const on = recipeId === item.id;
               return (
-                <Pressable key={item.id} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => chooseRecipe(item)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, borderRadius: 16, borderWidth: 1, borderColor: on ? colors.accentFill : colors.line, backgroundColor: on ? colors.accentSoft : colors.surface }}>
+                <Pressable key={item.id} accessibilityRole="radio" aria-checked={on} accessibilityState={{ checked: on }} onPress={() => chooseRecipe(item)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, borderRadius: 16, borderWidth: 1, borderColor: on ? colors.accentFill : colors.line, backgroundColor: on ? colors.accentSoft : colors.surface }}>
                   <DishPhoto small recipe={item} style={{ width: 48, height: 48, borderRadius: 12 }} />
                   <View style={{ flex: 1 }}>
                     <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>{item.title}</Text>
@@ -191,7 +191,7 @@ export default function HostStudioScreen() {
 }
 
 function heading(color: string) {
-  return { color, fontFamily: 'Fraunces_600SemiBold', fontSize: 21, marginTop: 4 } as const;
+  return { color, fontFamily: 'Figtree_700Bold', fontSize: 21, marginTop: 4 } as const;
 }
 
 function Field({ label, value, onChange, placeholder, suggest, fill, options }: { label: string; value: string; onChange: (value: string) => void; placeholder: string; suggest?: 'food' | 'person' | 'any'; fill?: 'all' | 'list'; options?: string[] }) {
@@ -223,7 +223,7 @@ function Chip({ label, on, onPress, disabled }: { label: string; on: boolean; on
 function Check({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
   const { colors } = useTheme();
   return (
-    <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked: on }} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+    <Pressable accessibilityRole="checkbox" accessibilityLabel={label} aria-checked={on} accessibilityState={{ checked: on }} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 1, borderColor: colors.text, backgroundColor: on ? colors.text : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
         {on ? <Text style={{ color: colors.background, fontSize: 14 }}>✓</Text> : null}
       </View>

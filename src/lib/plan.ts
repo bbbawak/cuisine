@@ -55,19 +55,20 @@ export async function scaler() {
   const servingsOf = new Map(catalog.recipes.map((recipe) => [recipe.id, Number(recipe.servings) || 0]));
   return (day: PlanDay) => {
     const written = Number(day.recipeServings) || servingsOf.get(day.id) || 0;
-    return written ? prefs.servings / written : 1;
+    // A meal planned for a chosen number of people keeps it; otherwise the household size is used.
+    return written ? (Number(day.cookFor) || prefs.servings) / written : 1;
   };
 }
 
 // Puts a recipe into one meal of one day of the current plan, replacing what was there,
 // then brings the shopping list in step. Used from the recipe page.
-export async function addToPlan(recipe: Recipe, index: number, meal: Meal) {
+export async function addToPlan(recipe: Recipe, index: number, meal: Meal, cookFor?: number) {
   const week = ((await kitchen.mealPlan()) as Week) || {};
   const days = week.days || [];
   const start = days.length ? week.start || isoDay(startOf(week)) : isoDay(midnight());
   const rest = days.filter((day) => !(day.day === index + 1 && mealOf(day) === meal));
   const cooked = clearMealCompletion(week,index+1,meal).cooked;
-  const next: Week = { ...week, start, cooked, days: [...rest, asDay(recipe, index + 1, meal)].sort((a, b) => a.day - b.day) };
+  const next: Week = { ...week, start, cooked, days: [...rest, { ...asDay(recipe, index + 1, meal), ...(cookFor ? { cookFor } : {}) }].sort((a, b) => a.day - b.day) };
   await kitchen.saveMealPlan(next);
   await syncPlanGroceries(next.days || [], await scaler()).catch(() => null);
   return next;

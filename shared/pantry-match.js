@@ -1,4 +1,5 @@
 // Conservative, deterministic quantity matching shared by discovery and recipe preparation.
+import { scaleStepText } from './step-text.js';
 const aliases={pcs:'piece',pc:'piece',pieces:'piece',grams:'g',gram:'g',kilograms:'kg',kilogram:'kg',cups:'cup',tablespoon:'tbsp',tablespoons:'tbsp',teaspoon:'tsp',teaspoons:'tsp',milliliters:'ml',liters:'l',litres:'l',cloves:'clove',cans:'can',ounces:'oz',pounds:'lb'};
 // Spoons, cups and metric volumes share one family in millilitres, so 3 tbsp of oil compares with 1 l.
 const units={piece:['count',1],g:['mass',1],kg:['mass',1000],oz:['mass',28.349523125],lb:['mass',453.59237],ml:['volume',1],l:['volume',1000],tsp:['volume',4.92892],tbsp:['volume',14.7868],cup:['volume',236.588],clove:['clove',1]};
@@ -14,7 +15,10 @@ const stem=w=>w.length>4&&w.endsWith('oes')?w.slice(0,-2):w.length>3&&w.endsWith
 const tokens=value=>foodKey(value).split(' ').filter(Boolean).map(stem);
 // The same food when one name is the other plus describing words: "Chicken" and "boneless skinless chicken
 // thighs", "Spinach" and "baby spinach", "Rice" and "long-grain white rice". Never "Chicken" and "chicken stock".
-export function sameFood(a,b){const x=tokens(a),y=tokens(b);if(!x.length||!y.length)return false;const [small,large]=x.length<=y.length?[x,y]:[y,x];const core=small.filter(w=>!describing.has(w));if(!core.length||!core.every(w=>large.includes(w)))return false;return large.every(w=>small.includes(w)||describing.has(w));}
+export function sameFood(a,b){
+ const form=value=>{const words=String(value||'').toLowerCase().split(/[^a-z]+/);return words.some(word=>['dried','dry'].includes(word))?'dried':words.includes('fresh')?'fresh':words.some(word=>['canned','tinned'].includes(word))?'canned':words.includes('frozen')?'frozen':'';};
+ const aForm=form(a),bForm=form(b);if(aForm&&bForm&&aForm!==bForm)return false;
+ const x=tokens(a),y=tokens(b);if(!x.length||!y.length)return false;const [small,large]=x.length<=y.length?[x,y]:[y,x];const core=small.filter(w=>!describing.has(w));if(!core.length||!core.every(w=>large.includes(w)))return false;return large.every(w=>small.includes(w)||describing.has(w));}
 // One comparable amount: grams for foods with a known density, else the unit's own family.
 export function baseAmount(amount,unitName,name){const u=unit(unitName),q=typeof amount==='number'?amount:parseQuantity(amount);if(!units[u]||!Number.isFinite(q))return null;const [family,factor]=units[u];const head=tokens(name).at(-1);const grams=density[head];if(grams&&(family==='volume'||family==='mass'))return {family:'mass',value:q*factor*(family==='volume'?grams:1)};return {family,value:q*factor};}
 // Converts an amount between units for the same food, through density where weight meets volume.
@@ -29,9 +33,9 @@ export function pantryReadiness(recipe,inventory=[],options={}){
  const pools=new Map(),unverified=new Set(),keys=[];
  for(const row of inventory){const key=foodKey(row.name),u=unit(row.unit),q=parseQuantity(row.amount);if(!key)continue;if(!keys.includes(key))keys.push(key);const base=baseAmount(q,u,row.name);if(row.uncertain||!base||q<0||row.expires&&(!/^\d{4}-\d{2}-\d{2}$/.test(String(row.expires))||!Number.isFinite(Date.parse(String(row.expires)))||String(row.expires).slice(0,10)<today)){unverified.add(key);continue;}const pool=`${key}::${base.family}`;pools.set(pool,(pools.get(pool)||0)+base.value);}
  // A recipe ingredient draws on the pantry row with the same name, or else one that is the same food.
- const resolve=key=>keys.includes(key)?key:keys.find(have=>sameFood(have,key))||key;
+ const resolve=(key,name)=>keys.includes(key)?key:keys.find(have=>sameFood(inventory.find(row=>foodKey(row.name)===have)?.name||have,name))||key;
  const required=new Map();
- for(const ingredient of recipe.ingredients||[]){if(ingredient.optional)continue;const key=resolve(foodKey(ingredient.name)),u=unit(ingredient.unit),q=parseQuantity(ingredient.amount);const base=Number.isFinite(q)&&q>0&&Number.isFinite(factor)&&factor>0?baseAmount(q*factor,u,ingredient.name):null;const family=base?.family||units[u]?.[0]||`unknown:${u}`;const id=`${key}::${family}`;const old=required.get(id);const amount=base?base.value:NaN;if(old){old.amount+=amount;}else required.set(id,{...ingredient,key,unit:u,amount,family,id});}
+ for(const ingredient of recipe.ingredients||[]){if(ingredient.optional)continue;const key=resolve(foodKey(ingredient.name),ingredient.name),u=unit(ingredient.unit),q=parseQuantity(ingredient.amount);const base=Number.isFinite(q)&&q>0&&Number.isFinite(factor)&&factor>0?baseAmount(q*factor,u,ingredient.name):null;const family=base?.family||units[u]?.[0]||`unknown:${u}`;const id=`${key}::${family}`;const old=required.get(id);const amount=base?base.value:NaN;if(old){old.amount+=amount;}else required.set(id,{...ingredient,key,unit:u,amount,family,id});}
  const lines=[],assumed=[];let matched=0;
  for(const need of required.values()){
   if(options.assumeStaples&&staples.has(need.key)){assumed.push(need.name);continue;}
@@ -51,4 +55,4 @@ export function pantryReadiness(recipe,inventory=[],options={}){
  return {ready,group,label,missing,unknown,assumed,matched,lines,servings:Number(options.servings)||Number(recipe.servings)||null};
 }
 export function rankPantryRecipes(recipes,inventory,options={}){const order={ready:0,almost:1,more:2};return recipes.map(recipe=>({recipe,readiness:pantryReadiness(recipe,inventory,options)})).sort((a,b)=>order[a.readiness.group]-order[b.readiness.group]||(a.readiness.missing.length+a.readiness.unknown.length)-(b.readiness.missing.length+b.readiness.unknown.length)||b.readiness.matched-a.readiness.matched||(Number(a.recipe.minutes)||Infinity)-(Number(b.recipe.minutes)||Infinity)||a.recipe.title.localeCompare(b.recipe.title));}
-export function recipeForServings(recipe,servings){const target=Number(servings),base=Number(recipe.servings);if(!(target>0&&target<=24&&base>0)||target===base)return recipe;return {...recipe,servings:target,ingredients:(recipe.ingredients||[]).map(item=>{const amount=parseQuantity(item.amount);return {...item,amount:Number.isFinite(amount)?String(Number((amount*target/base).toPrecision(8))):item.amount};})};}
+export function recipeForServings(recipe,servings){const target=Number(servings),base=Number(recipe.servings);if(!(target>0&&target<=24&&base>0)||target===base)return recipe;const scale=(value)=>{const amount=parseQuantity(value);return Number.isFinite(amount)?String(Number((amount*target/base).toPrecision(8))):value;};return {...recipe,servings:target,steps:(recipe.steps||[]).map(step=>typeof step==='string'?scaleStepText(step,recipe.ingredients||[],target/base):step),stepsScaled:true,...(Array.isArray(recipe.stepUses)?{stepUses:recipe.stepUses.map(step=>(step||[]).map(use=>use.amount!==undefined&&use.amount!==''?{...use,amount:scale(use.amount)}:use))}:{}),ingredients:(recipe.ingredients||[]).map(item=>{const amount=parseQuantity(item.amount);return {...item,amount:Number.isFinite(amount)?String(Number((amount*target/base).toPrecision(8))):item.amount};})};}

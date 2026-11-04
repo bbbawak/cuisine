@@ -1,3 +1,4 @@
+import { displayQuantity } from '../../shared/quantity-display';
 import { pantryReadiness,foodKey } from '../../shared/pantry-match';
 import { PlanDay, PlanFood } from '@/lib/chefApi';
 import { kitchen, ShopItem, PantryItem } from '@/lib/kitchen';
@@ -49,7 +50,7 @@ export const WHOLE = /^(pcs?|pieces?|cloves?|cans?|tins?|cubes?|bunch(es)?|heads
 // Half an onion can't be bought, so counted items round up to whole ones.
 function label(item: PlanFood) {
   const amount = Number(item.amount);
-  const shown = Number.isFinite(amount) && WHOLE.test(item.unit.trim()) ? String(Math.ceil(amount)) : item.amount;
+  const shown = Number.isFinite(amount) && WHOLE.test(item.unit.trim()) ? String(Math.ceil(amount)) : Number.isFinite(amount) ? displayQuantity(amount, item.unit) : item.amount;
   return [shown, item.unit].filter(Boolean).join(' ');
 }
 
@@ -87,20 +88,8 @@ export async function syncPlanGroceries(plan: PlanDay[], scaleFor: (day: PlanDay
   return { items: next, added, needed: needed.length };
 }
 
-const FRACTIONS: [number, string][] = [[0.25, '¼'], [0.33, '⅓'], [0.5, '½'], [0.67, '⅔'], [0.75, '¾']];
-
-// Scales one written amount for a different number of servings. Counted items stay whole,
-// small kitchen measures read as fractions, and text such as "a pinch" is left as written.
+// Keep the same measured amount in the recipe and guided cooking.
 export function scaleAmount(amount: string, unit: string, factor: number) {
   const value = quantity(amount);
-  if (!Number.isFinite(value) || factor === 1) return amount;
-  const next = value * factor;
-  // A third of an onion or more is worth another whole one.
-  if (WHOLE.test(String(unit || '').trim())) return String(Math.max(1, Math.round(next + 0.2)));
-  const whole = Math.floor(next);
-  const part = next - whole;
-  const near = FRACTIONS.find(([fraction]) => Math.abs(part - fraction) < 0.06);
-  if (/^(cups?|tbsp|tsp|tablespoons?|teaspoons?)$/i.test(String(unit || '').trim()) && near) return `${whole || ''}${near[1]}`;
-  if (part < 0.06) return String(whole);
-  return String(Math.round(next * 10) / 10);
+  return Number.isFinite(value) ? displayQuantity(value * factor, unit) : amount;
 }

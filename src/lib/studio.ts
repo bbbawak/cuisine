@@ -164,6 +164,7 @@ export const studioApi = {
       body: JSON.stringify({ followerId: you.id, followerName: you.name, hostName, hostUsername, on }),
     }),
   people: (q: string, personId = '') => call<{ people: { name: string; username: string; bio: string; isPrivate: boolean; youFollow: boolean; youPending: boolean }[] }>(`/studio/people?q=${encodeURIComponent(q)}&personId=${encodeURIComponent(personId)}`),
+  suggestedCooks: (personId = '') => call<{ cooks: { name: string; username: string; bio: string; isPrivate: boolean; youFollow: boolean; youPending: boolean; reason: string }[] }>(`/studio/suggested-cooks?personId=${encodeURIComponent(personId)}`),
   board: () => call<{ cooks: { name: string; username: string; cooks: number }[] }>('/studio/board'),
   contacts: (you: StudioYou, phones: string[], names: string[]) =>
     call<{ people: { name: string; username: string; bio: string; isPrivate: boolean; youFollow: boolean; youPending: boolean; matchedBy: 'phone' | 'name' }[] }>('/studio/contacts', {

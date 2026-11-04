@@ -155,7 +155,7 @@ export function saveOwnedRecipe(store, input) {
   next.ownerId = who.personId;
   next.ownerName = who.name;
   next.quality = assessRecipe(next);
-  if (next.quality.status === 'blocked') {
+  if (next.privacy !== 'private' && next.quality.status === 'blocked') {
     const reasons = next.quality.findings.filter((finding) => finding.severity === 'critical').map((finding) => finding.message).join(' ');
     throw problem(400, `This recipe is not ready to publish. ${reasons} Nothing was saved.`);
   }

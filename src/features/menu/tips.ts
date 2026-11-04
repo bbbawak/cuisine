@@ -11,6 +11,6 @@ export function tipsFor(recipe: { title?: string; ingredients?: { name?: string 
   const steps = (recipe.steps || []).join(' ');
   if (/\b(pasta|spaghetti|macaroni|penne|fettuccine|noodle)s?\b/.test(blob) && !/rice noodle/.test(blob) && !/salt/i.test(steps)) tips.push(SALT);
   if (/\b(spinach|kale|lettuce)\b/.test(blob) && /\b(fry|saut[eé]|pan)\b/i.test(steps) && !/\b(simmer|stew|do not pat|don't pat)\b/i.test(steps)) tips.push(GREENS);
-  if (/\brice\b/.test(blob) && !/rice noodle/.test(blob) && !/\brest\b/i.test(steps)) tips.push(RICE);
+  if (/\brice\b/.test(blob) && !/\bdrain(?:ed|ing)?\b/i.test(steps) && !/rice noodle/.test(blob) && !/\brest\b/i.test(steps)) tips.push(RICE);
   return tips;
 }

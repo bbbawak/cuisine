@@ -2,6 +2,18 @@ import assert from 'node:assert/strict';
 import { mergeGroceries, readAmount } from '../../shared/grocery-merge.js';
 
 describe('grocery list merging', () => {
+  it('ensures a pantry shortfall without repeatedly adding it or changing plan rows',()=>{
+    const rows=[{id:'planned',name:'Milk',amount:'500 ml',done:false,source:'plan'}];
+    const first=mergeGroceries(rows,[{id:'gap',name:'Milk',amount:1,unit:'l'}],{ensure:true});
+    assert.equal(first.items[0].amount,'500 ml');assert.equal(first.items[1].amount,'0.5 l');
+    const again=mergeGroceries(first.items,[{id:'gap',name:'Milk',amount:1,unit:'l'}],{ensure:true});
+    assert.deepEqual(again.items,first.items);assert.equal(again.increased.length,0);
+  });
+  it('gives replenishment a fresh identity after a previous item was purchased',()=>{
+    const first=mergeGroceries([],[{id:'gap',name:'Eggs',amount:3,unit:'piece'}],{ensure:true});
+    const next=mergeGroceries(first.items.map(row=>({...row,done:true})),[{id:'gap',name:'Eggs',amount:3,unit:'piece'}],{ensure:true});
+    assert.equal(next.items.length,2);assert.notEqual(next.items[0].id,next.items[1].id);
+  });
   it('reads written amounts', () => {
     assert.deepEqual(readAmount('1 1/2 tbsp'), { amount: 1.5, unit: 'tbsp', text: '1 1/2 tbsp' });
     assert.deepEqual(readAmount('2 Onions').amount, 2);

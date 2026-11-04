@@ -1,0 +1,1 @@
+export function stepIngredients(recipe: { ingredients?: { name: string; amount: string; unit?: string }[]; stepUses?: { name: string; amount?: string; unit?: string; rest?: boolean; note?: string }[][] } | null | undefined, index: number): { name: string; amount: string; unit: string; note: string }[];

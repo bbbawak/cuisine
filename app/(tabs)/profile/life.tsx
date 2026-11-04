@@ -103,7 +103,7 @@ export default function LifeScreen() {
       <Text style={{ color: colors.textMuted, lineHeight: 20 }}>This is the total time written on the recipe. Hands-on time is not stored.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {TIMES.map((minutes) => (
-          <Choice key={minutes} label={minutes ? `Under ${minutes} min` : 'Any time'} selected={life.maxMinutes === minutes} onPress={() => commit({ ...life, maxMinutes: minutes })} />
+          <Choice key={minutes} label={minutes ? `${minutes} min or less` : 'Any time'} selected={life.maxMinutes === minutes} onPress={() => commit({ ...life, maxMinutes: minutes })} />
         ))}
       </View>
 
@@ -188,7 +188,8 @@ export default function LifeScreen() {
         ))}
       </View>
       {advice.note ? <Text style={{ color: colors.text, lineHeight: 20 }}>{advice.note}</Text> : null}
-      <Button label="Use this in the meal plan" onPress={() => router.push('/home/meal-plan')} />
+      {/* The household diet becomes the planner's diet, so both pages say the same thing. */}
+      <Button label="Use this in the meal plan" onPress={async () => { const prefs = await kitchen.planPrefs(); await kitchen.savePlanPrefs({ ...prefs, diets: [...life.diets] }); router.push('/home/meal-plan'); }} />
     </Page>
   );
 }

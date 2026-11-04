@@ -53,7 +53,7 @@ export function recipeSourceLine(recipe) {
   const item = recipeProvenance(recipe);
   const tested = item.verification === 'kitchen-tested' ? 'Kitchen-tested' : '';
   if (item.source === 'historical') return ['Imported', String(recipe.credit || recipe.sourceName || 'public-domain cookbook').replace(/^Historical public-domain text from /, '').split('.')[0].trim()].join(' · ');
-  if (item.source === 'cuisine') return ['Editorial', item.creator && item.creator !== 'Cuisine' ? `By ${item.creator}` : 'Cuisine Kitchen', tested].filter(Boolean).join(' · ');
+  if (item.source === 'cuisine') return ['Editorial', item.creator && item.creator !== 'Cuisine' ? `By ${item.creator}` : 'Cuisine Kitchen', tested || 'Not kitchen-tested'].filter(Boolean).join(' · ');
   if (item.source === 'ai') return ['AI-generated', 'By Cuisine AI', tested || 'Not kitchen-tested'].join(' · ');
   const by = item.creator ? `By ${item.creator}` : '';
   return [item.label, by, tested].filter(Boolean).join(' · ');

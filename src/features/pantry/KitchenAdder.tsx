@@ -162,7 +162,7 @@ export function KitchenAdder({ items, onItems, onSaved }: { items: PantryItem[];
   return <View style={{ gap: 10 }}>
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
       <Text style={{ ...ink, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>Add ingredients</Text>
-      <Pressable accessibilityRole="switch" accessibilityState={{ checked: sound }} onPress={() => { const next = !sound; setSound(next); void AsyncStorage.setItem(SOUND_KEY, next ? 'on' : 'off'); }} style={chip}><Text style={ink}>{sound ? 'Sound on' : 'Sound off'}</Text></Pressable>
+      <Pressable accessibilityRole="switch" aria-checked={sound} accessibilityState={{ checked: sound }} onPress={() => { const next = !sound; setSound(next); void AsyncStorage.setItem(SOUND_KEY, next ? 'on' : 'off'); }} style={chip}><Text style={ink}>{sound ? 'Sound on' : 'Sound off'}</Text></Pressable>
     </View>
     <Text style={{ color: colors.textMuted, lineHeight: 20 }}>Where should it go? The suggestion is a starting point.</Text>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -183,7 +183,7 @@ export function KitchenAdder({ items, onItems, onSaved }: { items: PantryItem[];
     {items.length ? <View style={{ flexDirection: 'row', gap: 8 }}>
       {PLACES.map((place) => <View key={place.id} style={{ flex: 1, borderRadius: 16, borderWidth: 1, borderColor: pulse === place.id ? colors.accent : colors.line, backgroundColor: pulse === place.id ? colors.accentSoft : colors.surface, padding: 12 }}>
         <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold' }}>{place.label}</Text>
-        <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 28 }}>{counts[place.id]}</Text>
+        <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 28 }}>{counts[place.id]}</Text>
       </View>)}
     </View> : null}
     {note ? <Text accessibilityLiveRegion="polite" style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', lineHeight: 20 }}>{note}</Text> : null}
