@@ -15,7 +15,7 @@ test('timer survives next/back and refresh',async({page})=>{
  await page.goto('/cook/miso');
  await page.getByRole('button',{name:'Start timer',exact:true}).click();
  await page.getByRole('button',{name:'Next step',exact:true}).click();
- await expect(page.getByText(/Timer for step 1/)).toBeVisible();
+ await expect(page.getByRole('button',{name:/^Timer for step 1:/})).toBeVisible();
  await page.getByRole('button',{name:'Back',exact:true}).click();
  await expect(page.getByRole('button',{name:'Pause',exact:true})).toBeVisible();
  await page.reload();
@@ -25,7 +25,7 @@ test('time-filtered published dish does not request unconstrained generation',as
  let writes=0;await page.route('**/api/recipes/search',async route=>{writes++;await route.fulfill({json:{recipes:[]}});});
  await page.goto('/home/search?q=Jollof%20rice&time=30&mode=all');
  await expect(page.getByRole('button',{name:'Under 30 min, selected',exact:true})).toBeVisible();
- await expect(page.getByText('Searching recipes…')).toHaveCount(0);
+ await expect(page.getByText('No recipe in the current catalog fits 30 minutes.',{exact:true})).toBeVisible();
  await expect(page.getByText(/recipe below was written for this search/)).toHaveCount(0);
  expect(writes).toBe(0);
  await expect(page.getByRole('heading',{name:'Every dish by cuisine',exact:true})).toHaveCount(0);
