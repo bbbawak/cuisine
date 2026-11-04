@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(__dirname,'../web-build');
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+assert.match(html,/<title>ChefBuddy/);
+for(const name of ['description','og:title','og:description','og:image','twitter:card'])assert(html.includes(`"${name}"`),`Missing ${name}`);
+assert.match(html,/<noscript>[\s\S]*<h1>ChefBuddy<\/h1>[\s\S]*Recipe search/);
+assert(!html.includes('Oh no! It looks like JavaScript is not enabled'));
+assert(!html.includes('chefbuddy-qa'),'Preview diagnostic must not be activated in production HTML');
+for(const name of ['social-preview.png','robots.txt','sitemap.xml'])assert(fs.statSync(path.join(root,name)).size>0);
+assert.equal(fs.readFileSync(path.join(root,'social-preview.png')).subarray(1,4).toString(),'PNG');
+console.log('PASS: ChefBuddy title, description, social metadata, honest noscript, PNG share asset, crawler files and no production QA activation.');
