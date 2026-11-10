@@ -180,6 +180,13 @@ export function mountStudioMedia(app, { database, directory, express, speak, tra
     res.json({ url: await save(bytes, kind, req.actor) });
   });
 
+  app.get('/api/media/audio/:name', async(req,res)=>{
+    const url=`/api/media/audio/${String(req.params.name||'')}`;
+    if(!AUDIO_URL.test(url)||!await owns(url,req.actor))return res.status(404).json({error:'That sound is not available.'});
+    const file=fileFor(url);if(!fs.existsSync(file))return res.status(404).json({error:'That sound is not available.'});
+    res.set('Cache-Control','private, no-store');res.sendFile(path.resolve(file));
+  });
+
   // AI narration from the cook's own script, always labeled as a synthetic voice.
   app.post('/api/media/narration', async (req, res) => {
     if (!req.actor) return res.status(401).json({ error: 'Sign in to create narration.' });

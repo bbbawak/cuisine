@@ -308,7 +308,7 @@ export default function StudioScreen() {
   const myStep = Math.min(me?.pace || 0, Math.max(steps.length - 1, 0));
   const mineTimer = me?.timerEndsAt ? Math.max(0, Math.ceil((me.timerEndsAt - now) / 1000)) : 0;
   const canInvite = Boolean(host || (joined && session?.visibility === 'invite' && session?.guestsCanInvite));
-  const cohostOffer = (session?.invites || []).find((item) => item.status === 'invited' && item.role === 'cohost' && item.name.trim().toLowerCase() === (you?.name || '').trim().toLowerCase());
+  const cohostOffer = (session?.invites || []).find((item) => item.status === 'invited' && item.role === 'cohost' && Boolean(item.personId && item.personId === you?.id));
   const watching = session?.here || session?.people.length || 0;
 
   const stage = (
@@ -412,7 +412,7 @@ export default function StudioScreen() {
               {host && person.role !== 'host' ? (
                 <View style={{ flexDirection: 'row', gap: 12 }}>
                   <Pressable accessibilityRole="button" onPress={() => you && act(() => studioApi.reviewStage(String(code), you, person.id, 'remove'))}><Text style={{ color: colors.textMuted }}>Remove from camera</Text></Pressable>
-                  <Pressable accessibilityRole="button" onPress={() => you && act(() => studioApi.block(String(code), you, person.name))}><Text style={{ color: colors.error }}>Block</Text></Pressable>
+                  <Pressable accessibilityRole="button" onPress={() => you && act(() => studioApi.block(String(code), you, person.name, person.id))}><Text style={{ color: colors.error }}>Block</Text></Pressable>
                 </View>
               ) : null}
             </View>

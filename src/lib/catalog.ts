@@ -1,3 +1,4 @@
+import type { buildSearchPlan } from '../../shared/search-plan';
 import type { Recipe } from '@/lib/chefApi';
 import { requestJson } from '@/lib/http';
 import { getApiUrl } from '@/utils/api';
@@ -5,7 +6,7 @@ import { publishedCatalog } from '../../shared/catalog-model';
 
 // Compatibility with the separate library API: discovery includes every public
 // creator recipe, even before the unified server endpoint has been rolled out.
-async function completeCollection(url: string): Promise<{total?:number;named?:number;unrecorded?:any[];recipes: Recipe[]; includesCommunity?: boolean}> {
+async function completeCollection(url: string): Promise<{total?:number;named?:number;unrecorded?:any[];relatedDishes?:{name:string;countries?:string[];recipeId?:string}[];clarifications?:{name:string;label?:string;code?:string;kind?:string}[];geographic?:{kind?:string;name?:string;countryName?:string}|null;recipes: Recipe[]; includesCommunity?: boolean}> {
   const records = new Map<string, Recipe>();
   let cursor = ''; let includesCommunity = false;
   do {
@@ -28,12 +29,14 @@ export async function loadPublishedCatalog(): Promise<{ recipes: Recipe[]; commu
 
 import { searchCatalog, foldSearch } from '../../shared/catalog-search';
 import { sameDish } from '../../shared/recipe-pipeline';
+import { namedCountry } from '../../shared/cuisine';
+import { recipeCountry } from '../../shared/country-recipes';
 import { apiOriginFallbacks, catalogFromWritten } from '../../shared/search-access';
 import { recipes as writtenRecipes } from '../../backend/data.js';
 import { cuisineDirectory, CuisineEntry } from '../../shared/catalog-model';
 import { discoveryPicks } from '../../shared/discovery-picks';
 type SearchOptions = { q?: string; country?: string; sort?: string; cuisine?: string; diet?: string; time?: number; difficulty?: string; meal?: string; source?: string; ingredients?: string };
-export async function searchPublishedCatalog(options: SearchOptions, page: number, seed = '', limit = 12, cursor = '', signal?:AbortSignal): Promise<{total?:number;named?:number;unrecorded?:any[];recipes: Recipe[]; hasMore: boolean; suggestions: string[]; completions?: string[]; related?: Recipe[]; excluded?: Recipe[]; longer?: Recipe[]; dishes?: {name:string;recipeId?:string;countries?:string[];aliases?:string[];source?:string;meals?:string[]}[]; country?: {code:string;name:string}|null; communityUnavailable:boolean; nextCursor?:string|null; writtenCatalog?:boolean;corrected?:string;asked?:string}> {
+export async function searchPublishedCatalog(options: SearchOptions, page: number, seed = '', limit = 12, cursor = '', signal?:AbortSignal): Promise<{plan?:ReturnType<typeof buildSearchPlan>;total?:number;named?:number;unrecorded?:any[];relatedDishes?:{name:string;countries?:string[];recipeId?:string}[];clarifications?:{name:string;label?:string;code?:string;kind?:string}[];geographic?:{kind?:string;name?:string;countryName?:string}|null;recipes: Recipe[]; hasMore: boolean; suggestions: string[]; completions?: string[]; related?: Recipe[]; excluded?: Recipe[]; longer?: Recipe[]; dishes?: {name:string;summary?:string;recipeId?:string;countries?:string[];aliases?:string[];source?:string;meals?:string[]}[]; country?: {code:string;name:string}|null; communityUnavailable:boolean; nextCursor?:string|null; writtenCatalog?:boolean;corrected?:string;asked?:string;ignored?:string[];proposed?:{name:string;summary?:string;cuisine?:string}[];versions?:{name:string;place:string;cuisine:string;summary?:string}[];adaptations?: Recipe[]; notice?: string; alternatives?: (Recipe & { constraintNote?: string })[]}> {
   const pageSize = seed ? 4 : limit;
   const query = new URLSearchParams(Object.entries(options).map(([key, value]) => [key, String(value || '')]));
   query.set('offset', String(page * pageSize)); query.set('limit', String(pageSize));
@@ -43,7 +46,7 @@ export async function searchPublishedCatalog(options: SearchOptions, page: numbe
   const origins = apiOriginFallbacks(pageHost, getApiUrl());
   for (const origin of origins) {
     if (signal?.aborted) throw new Error('The search was cancelled.');
-    const remote = await requestJson<any>(`${origin}/api/catalog/search?${query}`,{signal},'Could not search recipes.',12000).catch(error => {if(signal?.aborted)throw error;return null;});
+    const remote = await requestJson<any>(`${origin}/api/catalog/search?${query}`,{signal},'Could not search recipes.',22000).catch(error => {if(signal?.aborted)throw error;return null;});
     if (remote?.version === 2) return { ...remote, communityUnavailable: false, writtenCatalog: false } as { recipes: Recipe[]; hasMore: boolean; suggestions: string[]; completions?: string[]; related?: Recipe[]; excluded?: Recipe[]; dishes?: { name: string; recipeId?: string; countries?: string[]; aliases?: string[] }[]; country?: { code: string; name: string } | null; communityUnavailable: boolean; nextCursor?: string | null; writtenCatalog?: boolean; corrected?: string; asked?: string };
   }
   if (signal?.aborted) throw new Error('The search was cancelled.');
@@ -62,7 +65,11 @@ export function writtenRecipeFor(query: string) {
   if (!asked) return null;
   const local = catalogFromWritten(writtenRecipes, { q: asked }, 0, 8, searchCatalog);
   const exact = local.recipes.filter((recipe: Recipe) => recipe.id && sameDish(asked, recipe.title));
-  return exact.length === 1 ? exact[0] : null;
+  if (exact.length === 1) return exact[0];
+  const place = namedCountry(asked);
+  if (!place || exact.length < 2) return null;
+  const inPlace = exact.filter((recipe: Recipe) => recipeCountry(recipe) === place);
+  return inPlace.length === 1 ? inPlace[0] : null;
 }
 export async function loadCuisinePage(q = '', kind = '', page = 0, limit = 12) {
   const query = new URLSearchParams({ q, kind, offset: String(page * limit), limit: String(limit) });

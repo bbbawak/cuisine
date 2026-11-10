@@ -5,7 +5,7 @@ import { recipes } from '../data.js';
 const picked = ['Tomato', 'Onion', 'Rice', 'Spinach', 'Chicken', 'Eggs', 'Garlic'];
 
 function find(title) {
-  const recipe = recipes.find((item) => item.title === title);
+  const recipe = recipes.find((item) => item.title === title || item.id === title.toLowerCase());
   assert.ok(recipe, title);
   return matchRecipe(recipe, picked);
 }

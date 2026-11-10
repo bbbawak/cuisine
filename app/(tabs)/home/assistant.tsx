@@ -40,7 +40,7 @@ export function AssistantChat({ title, subtitle }: { title: string; subtitle: st
   const [notice, setNotice] = useState('');
   const asked = useRef(false);
   const sending = useRef(false);
-  const params = useLocalSearchParams<{ q?: string; recipe?: string }>();
+  const params = useLocalSearchParams<{ q?: string; recipe?: string; voice?: string }>();
   const router = useRouter();
 
 
@@ -171,5 +171,7 @@ export function AssistantChat({ title, subtitle }: { title: string; subtitle: st
 }
 
 export default function AssistantScreen() {
-  return <AssistantChat title="Ask Cuisine" subtitle="Ask for a dish, a cuisine, a time limit or what to make with your pantry." />;
+  const params = useLocalSearchParams<{ voice?: string }>();
+  const voice = params.voice === '1';
+  return <AssistantChat title={voice ? 'Ask Cuisine by voice' : 'Ask Cuisine'} subtitle={voice ? 'Ask what to cook. The microphone starts after you allow it.' : 'Ask for a dish, a cuisine, a time limit or what to make with your pantry.'} />;
 }

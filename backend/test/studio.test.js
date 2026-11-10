@@ -18,6 +18,7 @@ import {
   mediaGrant,
   pinQuestion,
   profileFor,
+  removeFollower,
   rateSession,
   reactToComment,
   reportMessage,
@@ -73,6 +74,7 @@ describe('live studio', () => {
     const store = createStudio();
     const session = host(store, { visibility: 'followers', goLive: false, startsAt: new Date(Date.now() + 3600000).toISOString() });
     assert.equal(listSessions(store, { name: 'Ada', personId: 'ada' }).length, 0);
+    saveProfile(store, { personId: 'host-1', name: 'Ama', username: 'ama', bio: '', isPrivate: false });
     followHost(store, { followerId: 'ada', followerName: 'Ada', hostName: 'Ama' }, true);
     assert.equal(listSessions(store, { name: 'Ada', personId: 'ada' })[0].code, session.code);
   });
@@ -152,6 +154,8 @@ describe('live studio', () => {
   it('lets a co-host accept before appearing on camera', () => {
     const store = createStudio();
     const session = host(store);
+    // Invitations belong to existing account IDs, never an unclaimed display name.
+    for (const [personId, name] of [['kwame', 'Kwame'], ['ada', 'Ada']]) saveProfile(store, { personId, name, username: personId, bio: '', isPrivate: false });
     invitePerson(store, session.code, 'host-1', 'Kwame', 'cohost');
     const kwame = acceptInvite(store, session.code, { personId: 'kwame', name: 'Kwame', adult: true, conduct: true });
     invitePerson(store, session.code, 'host-1', 'Ada', 'cohost');
@@ -234,6 +238,7 @@ describe('live studio', () => {
 
   it('tells a follower when a cook goes live or is scheduled', () => {
     const store = createStudio();
+    saveProfile(store, { personId: 'host-1', name: 'Ama', username: 'ama', bio: '', isPrivate: false });
     followHost(store, { followerId: 'ada', followerName: 'Ada', hostName: 'Ama' }, true);
     const live = host(store);
     assert.match(store.notices[0].text, /Ama is live/);
@@ -278,6 +283,15 @@ describe('live studio', () => {
     assert.equal(profileFor(store, 'ama', 'a1').phone, '5550102030');
     followHost(store, { followerId: 'ada', followerName: 'Ada', hostUsername: 'ama' }, false);
     assert.equal(searchProfiles(store, 'ama', 'ada').find((item) => item.username === 'ama').youFollow, false);
+    const bare = createStudio();
+    const followedAccount = followHost(bare, { followerId: 'ada', followerName: 'Ada', hostUsername: 'bishop2626' }, true, [{ id: 'bishop', name: 'Bishop', username: 'bishop2626' }]);
+    assert.equal(followedAccount.status, 'accepted');
+    assert.equal(followedAccount.username, 'bishop2626');
+    assert.equal(profileFor(bare, 'bishop2626', 'ada').youFollow, true);
+    assert.equal(profileFor(bare, 'bishop2626', 'ada').followerCount, 1);
+    assert.equal(profileFor(bare, 'bishop2626', 'bishop').followers[0].name, 'Ada');
+    removeFollower(bare, 'bishop', 'ada');
+    assert.equal(profileFor(bare, 'bishop2626', 'bishop').followerCount, 0);
     assert.equal(matchContacts(store, { phones: ['123'], names: ['Z'] }).length, 0);
   });
 
@@ -292,6 +306,7 @@ describe('live studio', () => {
     assert.equal(joined.identity, 'host-1');
     assert.equal(joined.name, 'Ama');
     assert.equal(joined.publish, true);
+    for (const [personId, name] of [['koa', 'Koa'], ['bo', 'Bo']]) saveProfile(store, { personId, name, username: personId, bio: '', isPrivate: false });
     invitePerson(store, session.code, 'host-1', 'Koa', 'viewer');
     assert.equal(session.invites.find((item) => item.name === 'Koa').role, 'viewer');
     assert.throws(() => invitePerson(store, session.code, 'host-1', 'Koa', 'cohost'), /invite to join/);

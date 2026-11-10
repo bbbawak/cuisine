@@ -1,0 +1,35 @@
+{
+  "summary": {
+    "generated": 5000,
+    "executed": 5000,
+    "passedInvariants": 4999,
+    "defects": 1,
+    "counts": {
+      "verified": 239,
+      "generate": 4564,
+      "choose": 7,
+      "explain": 185,
+      "refuse": 4,
+      "clarify": 0,
+      "pantry": 0,
+      "other": 0,
+      "threw": 0,
+      "contradiction": 1
+    },
+    "ms": {
+      "p50": 243,
+      "p95": 368,
+      "p99": 499,
+      "total": 932138
+    }
+  },
+  "defects": [
+    {
+      "q": "Fish and chips",
+      "category": "exact-dish",
+      "kind": "wrong-dish",
+      "expected": "Fish and chips",
+      "actual": "Oven Fish and Chips (related)"
+    }
+  ]
+}

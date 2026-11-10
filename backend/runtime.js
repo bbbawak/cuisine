@@ -6,5 +6,29 @@ import { openDatabase } from './database.js';
 import { configureDurableStore } from './durable-store.js';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const enabled=process.env.CUISINE_DATABASE==='1'||(process.env.CUISINE_DATABASE!=='0'&&!['test','e2e'].includes(process.env.NODE_ENV));
-export const database=enabled?await openDatabase({directory:process.env.CUISINE_DB_DIR||path.join(root,'.runtime','database'),connectionString:process.env.DATABASE_URL,importDirectory:process.env.CUISINE_IMPORT_DIR||(fs.existsSync(path.join(root,'.runtime','import-source'))?fs.readFileSync(path.join(root,'.runtime','import-source'),'utf8').trim():root)}):null;
-if(database)configureDurableStore(database,await database.documents());
+let database=null;
+let opening=null;
+let users=0;
+function openOptions(){
+  return {directory:process.env.CUISINE_DB_DIR||path.join(root,'.runtime','database'),connectionString:process.env.DATABASE_URL,importDirectory:process.env.CUISINE_IMPORT_DIR||(fs.existsSync(path.join(root,'.runtime','import-source'))?fs.readFileSync(path.join(root,'.runtime','import-source'),'utf8').trim():root)};
+}
+export function retainDatabase(){users+=1;}
+export function releaseDatabase(){
+  users=Math.max(0,users-1);
+  if(users>0||!database||!process.env.VERCEL)return Promise.resolve();
+  const current=database;
+  database=null;
+  opening=null;
+  return current.close().catch((error)=>console.error('Database close failed:',error?.message||error));
+}
+export function ensureDatabase(){
+  if(database)return Promise.resolve(database);
+  if(!enabled)return Promise.resolve(null);
+  if(!opening)opening=openDatabase(openOptions()).then(async(opened)=>{configureDurableStore(opened,await opened.documents());database=opened;return database;}).catch((error)=>{opening=null;throw error;});
+  return opening;
+}
+if(enabled){
+  try{await ensureDatabase();}
+  catch(error){if(!process.env.VERCEL)throw error;console.error('Database did not open:',error?.message||error);}
+}
+export {database};

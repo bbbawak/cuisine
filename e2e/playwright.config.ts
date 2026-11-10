@@ -12,6 +12,8 @@ for (const name of ['image-library.json', 'generated-recipes.json']) {
   if (fs.existsSync(from)) fs.copyFileSync(from, path.join(data, name));
 }
 export const API_PORT = 5577;
+const WEB_PORT = Number(process.env.CUISINE_WEB_PORT || 19006);
+const METRO_PORT = Number(process.env.CUISINE_METRO_PORT || 8081);
 
 export default defineConfig({
   testDir: './tests',
@@ -21,7 +23,7 @@ export default defineConfig({
   workers: 1,
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'report' }]],
   use: {
-    baseURL: 'http://localhost:19006',
+    baseURL: `http://localhost:${WEB_PORT}`,
     ...(process.env.CUISINE_BROWSER_PATH ? { launchOptions: { executablePath: process.env.CUISINE_BROWSER_PATH } } : { channel: 'chrome' }),
     viewport: { width: 390, height: 844 },
     screenshot: 'only-on-failure',
@@ -37,9 +39,9 @@ export default defineConfig({
       timeout: 60_000,
     },
     {
-      command: 'npx expo start --web --port 19006',
+      command: `npx expo start --web --port ${METRO_PORT}`,
       cwd: root,
-      port: 19006,
+      port: WEB_PORT,
       reuseExistingServer: true,
       timeout: 240_000,
     },

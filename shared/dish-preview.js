@@ -1,8 +1,10 @@
 import { searchSuggestions } from './search-suggestions.js';
 // Immediate preview from the curated dish list while the catalog search answers.
 // It uses the same dish records the database indexes. It does not invent dishes.
-import { nearSpelling, foldSearch } from './catalog-search.js';
+import { foldSearch, searchEditDistance } from './catalog-search.js';
 import { cuisinePlace, dishRecords, matchCountry } from './world.js';
+import { exactDishes } from './dish-identity.js';
+import { interpretPlaceQuery } from './food-discovery.js';
 
 const FAMILY = {
   chicken: ['poulet', 'pollo', 'coq'],
@@ -14,30 +16,28 @@ const FAMILY = {
   soup: ['soupe'],
   soupe: ['soup'],
 };
-const MEALS = new Set(['breakfast', 'lunch', 'dinner']);
+const PLACE_FILLER = new Set(['food', 'foods', 'dish', 'dishes', 'recipe', 'recipes', 'meal', 'meals', 'cuisine', 'cuisines', 'from', 'in', 'of', 'the', 'all', 'some']);
 
-function distance(a, b) {
-  let row = Array.from({ length: b.length + 1 }, (_, index) => index);
-  for (let i = 0; i < a.length; i += 1) {
-    const next = [i + 1];
-    for (let j = 0; j < b.length; j += 1) next.push(Math.min(next[j] + 1, row[j + 1] + 1, row[j] + (a[i] === b[j] ? 0 : 1)));
-    row = next;
-  }
-  return row[b.length];
-}
+const MEALS = new Set(['breakfast', 'lunch', 'dinner']);
 
 function forms(token) {
   return [token, ...(FAMILY[token] || [])];
 }
 
-function wordScore(token, word, prefix) {
-  if (forms(token).some((form) => form === word)) return 0;
-  if (prefix && token.length >= 2 && token.length <= 3 && forms(token).some((form) => word.startsWith(form) && word.length > form.length)) return 2;
-  if (token.length >= 4 && forms(token).some((form) => form.length >= 4 && (nearSpelling(form, word) || distance(form, word) <= (form.length >= 7 ? 2 : 1) && Math.abs(form.length - word.length) <= 2))) return 1;
+function wordScore(token, word) {
+  if (token === word) return 0;
+  // Koki is already a dish, so it is not a misspelling of Tavë kosi.
+  if (exactDishes(token).length) return 100;
+  // "gith" suggests Githeri. "ric" suggests rice. A different word that merely shares letters, such as "with", does not.
+  if (token.length >= 3 && word.startsWith(token) && word.length > token.length && !cuisinePlace(word)) return 1;
+  // "arroz" can suggest a rice dish, after dishes whose names actually start with arroz.
+  if (forms(token).some((form) => form === word)) return 5;
+  if (token.length >= 4 && forms(token).some((form) => form.length >= 4 && form[0] === word[0] && Math.abs(form.length - word.length) <= 2 && searchEditDistance(form, word) === 1)) return 1;
+  if (token.length >= 7 && forms(token).some((form) => form.length >= 7 && form.slice(0, 2) === word.slice(0, 2) && searchEditDistance(form, word) === 2)) return 2;
   return 100;
 }
 
-function scoreDish(tokens, dish, prefix) {
+function scoreDish(tokens, dish) {
   const names = [dish.name, ...(dish.aliases || [])];
   let best = 100;
   let label = dish.name;
@@ -52,7 +52,7 @@ function scoreDish(tokens, dish, prefix) {
       let at = -1;
       words.forEach((word, index) => {
         if (used.has(index)) return;
-        const next = wordScore(token, word, prefix);
+        const next = wordScore(token, word);
         if (next < hit) { hit = next; at = index; }
       });
       if (hit === 100) { ok = false; break; }
@@ -61,12 +61,12 @@ function scoreDish(tokens, dish, prefix) {
     }
     if (!ok) continue;
     const extra = words.length > tokens.length ? 4 : 0;
-    const score = cost === 0 && extra === 0 ? 0 : cost === 1 ? 1 : 4 + extra + cost;
+    const score = cost === 0 && extra === 0 ? 0 : cost === 1 ? 1 : cost === 5 && (dish.kinds || []).some((kind) => foldSearch(kind).includes(tokens[0])) ? 11 : 4 + extra + cost;
     if (score < best) { best = score; label = name; }
   }
   if (best === 100 && tokens.length === 1) {
     const kind = (dish.kinds || []).some((item) => forms(tokens[0]).some((form) => foldSearch(item).includes(form)));
-    if (kind) best = 7;
+    if (kind) best = 12;
   }
   return { score: best, label };
 }
@@ -89,39 +89,66 @@ function diversify(ranked, limit) {
   return picked;
 }
 
-export function previewDishes(query, limit = 8) {
+function placeRow(choice) {
+  return { id: `${choice.kind || 'place'}:${choice.code || ''}:${choice.name}`, label: choice.name, kind: choice.kind || 'country', aliases: [], recipeId: '', available: false, score: 2, cuisines: [choice.countryName || choice.label || choice.name].filter(Boolean), minutes: null, image: '', ingredients: [], servings: null };
+}
+
+export function previewDishes(query, limit = 8, recipes = []) {
   const asked = String(query || '').trim().slice(0, 120);
+  const needle = foldSearch(asked);
+  const dishPrefix = needle.length >= 3 && dishRecords().some((dish) =>
+    [dish.name, ...(dish.aliases || [])].some((name) => foldSearch(name).startsWith(needle)));
+  const location = interpretPlaceQuery(asked);
+  const geographic = dishPrefix && (location?.clarify || location?.distance > 0) ? null : location;
+  if (geographic?.clarify) {
+    const suggestions = (geographic.choices || []).slice(0, limit).map(placeRow);
+    return { suggestions, related: [], corrected: '', total: suggestions.length, mealNote: '' };
+  }
   const mealWord = foldSearch(asked).split(' ').find((word) => MEALS.has(word)) || '';
-  const place = matchCountry(asked) || cuisinePlace(asked) || matchCountry(foldSearch(asked).split(' ').find((word) => matchCountry(word) || cuisinePlace(word)) || '');
-  const tokens = foldSearch(asked).split(' ').filter((word) => word && word !== mealWord && !(place && (matchCountry(word) || cuisinePlace(word))));
-  const dishes = dishRecords();
+  const located = geographic && !geographic.clarify ? geographic : null;
+  const place = located?.code ? { code: located.code, name: located.countryName || located.name } : matchCountry(asked) || cuisinePlace(asked) || matchCountry(foldSearch(asked).split(' ').find((word) => matchCountry(word) || cuisinePlace(word)) || '');
+  const placeWords = new Set(foldSearch(`${located?.name || ''} ${located?.countryName || ''}`).split(' ').filter(Boolean));
+  const tokens = foldSearch(asked).split(' ').filter((word) => word && word !== mealWord && !(place && (matchCountry(word) || cuisinePlace(word) || placeWords.has(word) || PLACE_FILLER.has(word))));
+  const dishes = dishRecords().filter((dish) => !place || !tokens.length || (dish.countryCodes || []).includes(place.code));
   if (!asked) return { suggestions: [], related: [], corrected: '', total: 0, mealNote: '' };
   if (place && !tokens.length) {
     const rows = dishes.filter((dish) => (dish.countryCodes || []).includes(place.code));
     const tagged = mealWord ? rows.filter((dish) => (dish.meals || []).includes(mealWord)) : rows;
-    const used = tagged.length ? tagged : rows;
+    const used = tagged;
     const suggestions = used.slice(0, limit).map((dish) => ({
-      id: dish.id, label: dish.name, kind: 'dish', aliases: dish.aliases || [], recipeId: dish.recipeId || '', available: Boolean(dish.recipeId), score: 2, cuisines: dish.countries || [], minutes: null, image: dish.image || '', ingredients: [], servings: null,
+      id: dish.id, label: dish.name, kind: 'dish', aliases: dish.aliases || [], recipeId: dish.countryCodes.length === 1 ? dish.recipeId || '' : '', available: dish.countryCodes.length === 1 && Boolean(dish.recipeId), score: 2, cuisines: dish.countries || [], minutes: null, image: dish.image || '', ingredients: [], servings: null,
     }));
     return { suggestions, related: [], corrected: '', total: used.length, mealNote: mealWord && !tagged.length ? `No ${place.name} dish is recorded as ${mealWord}.` : '' };
   }
+  const allMeals = /^(?:(?:all|every|any)\s+)?meals?$/i.test(asked);
+  if (allMeals || (mealWord && !tokens.length && !place)) {
+    const rows = dishes.filter((dish) => allMeals ? (dish.meals || []).length > 0 : (dish.meals || []).includes(mealWord));
+    const suggestions = rows.slice(0, limit).map((dish) => ({
+      id: dish.id, label: dish.name, kind: 'dish', aliases: dish.aliases || [], recipeId: dish.recipeId || '', available: Boolean(dish.recipeId), score: 2, cuisines: dish.countries || [], minutes: null, image: dish.image || '', ingredients: [], servings: null,
+    }));
+    return { suggestions, related: [], corrected: '', total: rows.length, mealNote: rows.length ? '' : `No dish is recorded as ${mealWord || 'a meal'}.` };
+  }
   if (!tokens.length) return { suggestions: [], related: [], corrected: '', total: 0, mealNote: '' };
-  const prefix = tokens.length === 1 && tokens[0].length <= 3;
   const ranked = [];
   let corrected = '';
   for (const dish of dishes) {
-    const scored = scoreDish(tokens, dish, prefix);
+    const scored = scoreDish(tokens, dish);
     if (scored.score >= 100) continue;
     if (scored.score <= 1 && foldSearch(scored.label) !== tokens.join(' ')) corrected = corrected || scored.label;
+    const recipeId = place && dish.countryCodes.length > 1 ? '' : dish.recipeId || '';
     ranked.push({
-      id: dish.id, label: scored.label, kind: 'dish', aliases: dish.aliases || [], recipeId: dish.recipeId || '', available: Boolean(dish.recipeId), score: scored.score, cuisines: dish.countries || [], minutes: null, image: dish.image || '', ingredients: [], servings: null, related: dish.related || [],
+      id: dish.id, label: scored.label, kind: 'dish', aliases: dish.aliases || [], recipeId, available: Boolean(recipeId), score: scored.score, cuisines: dish.countries || [], minutes: null, image: dish.image || '', ingredients: [], servings: null, related: dish.related || [],
     });
   }
   ranked.sort((a, b) => a.score - b.score || Number(b.available) - Number(a.available) || a.label.localeCompare(b.label));
+  const typed = tokens.join(' ');
+  const leading = ranked.filter((item) => { const label = foldSearch(item.label); return label === typed || label.startsWith(`${typed} `) || label.startsWith(typed); });
+  const others = ranked.filter((item) => !leading.includes(item));
   const exact = ranked.filter((item) => item.score <= 1);
-  const broad = tokens.length === 1 && exact.length === 0;
-  const selected = (broad ? diversify(ranked, limit) : ranked.slice(0, limit)).map(({ related, ...item }) => item);
-  const suggestions = selected.length ? selected : searchSuggestions(asked, [], limit).filter(item => item.kind === 'dish' || item.kind === 'recipe').map(item => ({...item, score:8, minutes:null, image:'', ingredients:[], servings:null}));
+  const broad = tokens.length === 1 && exact.length === 0 && !leading.length;
+  const ordered = leading.length ? [...leading, ...others] : ranked;
+  const selected = (broad ? diversify(ranked, limit) : ordered.slice(0, limit)).map(({ related, ...item }) => item);
+  const suggestions = selected.length ? selected : searchSuggestions(asked, recipes, limit).filter(item => item.kind === 'dish' || item.kind === 'recipe').map(item => ({...item, score:8, minutes:null, image:item.image || '', ingredients:[], servings:null}));
   const lead = exact[0];
   const related = [];
   if (lead) {

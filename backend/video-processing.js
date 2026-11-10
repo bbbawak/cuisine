@@ -83,7 +83,7 @@ export async function renderComposition({ clips, destination, title, caption, te
     const alpha = motion === 'none' ? '' : `:alpha='${fade}'`;
     const xs = motion === 'slide' ? `${x}-(1-min(1,(t-${s0})/0.35))*160` : x;
     const ys = motion === 'pop' ? `${y}+(1-min(1,(t-${s0})/0.25))*40` : y;
-    text.push(`drawtext=fontfile='${FONT}':text='${body}':fontsize=${size}:fontcolor=0xF7F6F2:box=1:boxcolor=0x2A1630@0.62:boxborderw=16:x='${xs}':y='${ys}'${alpha}:enable='between(t,${s0},${s1})'`);
+    text.push(`drawtext=fontfile='${FONT}':text='${body}':fontsize=${size}:fontcolor=0xF7F6F2:box=1:boxcolor=0x252820@0.72:boxborderw=16:x='${xs}':y='${ys}'${alpha}:enable='between(t,${s0},${s1})'`);
   };
   if (FONT && template !== 'Minimal') {
     const cards = Array.isArray(labels) ? labels.filter((label) => label?.text).slice(0, 8) : [];
@@ -130,18 +130,7 @@ export async function renderComposition({ clips, destination, title, caption, te
     sound = 'aout';
   }
   args.push('-filter_complex', filters.join(';'), '-map', `[${video}]`, '-map', `[${sound}]`, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '28', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', destination);
-  try {
-    await runProgram('ffmpeg', args);
-  } catch (error) {
-    if (!burned) throw error;
-    const bare = filters.filter((filter) => !filter.includes('drawtext'));
-    const retry = args.slice();
-    retry[retry.indexOf('-filter_complex') + 1] = bare.join(';');
-    const mapAt = retry.indexOf('-map');
-    retry[mapAt + 1] = '[vout]';
-    await runProgram('ffmpeg', retry);
-    burned = false;
-  }
+  await runProgram('ffmpeg', args);
   return { burnedText: burned, coverUsed: Boolean(photo) };
 }
 export function mountVideoProcessing(app,{database,directory,file,recipeSuggestion}){
@@ -166,8 +155,12 @@ export function mountVideoProcessing(app,{database,directory,file,recipeSuggesti
     }catch(error){job.status='failed';job.error=error.message||'Processing failed.';try{fs.unlinkSync(destination);}catch{}}
     save();
   }
-  function pump(){while(running<2&&queue.length){const job=queue.shift();running++;void run(job).finally(()=>{running--;pump();});}}
-  app.get('/api/media/capabilities',(req,res)=>res.json({provider:'local',processing:available,compositions:available,recipeSuggestions:Boolean(recipeSuggestion),captions:'automatic with review',narration:['voice-over','ai'],music:'your own track',transitions:['none','fade','slide','wipe','zoom'],smartEdit:['pauses','highlights'],maxBytes:60*1024*1024,maxSeconds:180,formats:['mp4','mov','webm'],delivery:'H.264 MP4 with progressive playback; adaptive streaming requires a hosted provider'}));
+  function pump(){while(running<2&&queue.length){const job=queue.shift();running++;void run(job).catch((error) => {
+    job.status = 'failed';
+    job.error = 'The render status could not be saved. Try rendering again.';
+    console.error('Video job persistence failed:', error.code || error.name);
+  }).finally(()=>{running--;pump();});}}
+  app.get('/api/media/capabilities',(req,res)=>res.json({provider:'local',processing:available,compositions:available,recipeSuggestions:Boolean(recipeSuggestion),captions:'automatic with review',narration:['voice-over','ai'],music:'your own track',transitions:['none','fade','slide','wipe','zoom'],smartEdit:['pauses','highlights'],maxBytes:60*1024*1024,maxSeconds:180,formats:['mp4','mov','webm'],photoClips:available,photoFormats:['jpeg','png','webp'],maxPhotoSeconds:30,delivery:'H.264 MP4 with progressive playback; adaptive streaming requires a hosted provider'}));
   app.post('/api/media/jobs',async(req,res)=>{
     if(!req.actor)return res.status(401).json({error:'Sign in before processing a video.'});
     if(!available)return res.status(503).json({error:'Local video processing needs FFmpeg and ffprobe installed on the API host.'});
@@ -185,10 +178,16 @@ export function mountVideoProcessing(app,{database,directory,file,recipeSuggesti
     for(const clip of plan.clips){if(!await database?.ownsMedia(clip.url,req.actor.id)||!fs.existsSync(path.join(directory,path.basename(clip.url))))return res.status(404).json({error:'That upload is not yours.'});}
     for(const sound of [plan.narration,plan.music].filter(Boolean)){if(!await database?.ownsMedia(sound.url,req.actor.id)||!fs.existsSync(path.join(directory,path.basename(sound.url))))return res.status(404).json({error:'That sound is not yours.'});}
     const key=crypto.createHash('sha256').update(JSON.stringify({owner:req.actor.id,plan})).digest('hex').slice(0,24);
-    const existing=Object.values(jobs).find((job)=>job.kind==='composition'&&job.key===key&&job.status!=='failed');
+    const matching = () => Object.values(jobs).find((job) => job.kind === 'composition' && job.key === key && job.status !== 'failed' && (job.status !== 'ready' || fs.existsSync(path.join(directory, path.basename(job.url)))));
+    const existing = matching();
     if(existing)return res.json({job:{id:existing.id,status:existing.status,reused:true}});
     if(Object.values(jobs).filter((job)=>job.ownerId===req.actor.id&&['queued','processing'].includes(job.status)).length>=2)return res.status(429).json({error:'Finish your current videos before rendering another.'});
     if(database&&!await database.consumeLimit(`video-processing:${req.actor.id}`,12,3600))return res.status(429).json({error:'Your hourly video processing limit has been reached.'});
+    const concurrent = matching();
+    if (concurrent) return res.json({ job: { id: concurrent.id, status: concurrent.status, reused: true } });
+    if (Object.values(jobs).filter((job) => job.ownerId === req.actor.id && ['queued', 'processing'].includes(job.status)).length >= 2) {
+      return res.status(429).json({ error: 'Finish your current videos before rendering another.' });
+    }
     const id=crypto.randomBytes(12).toString('hex');
     const job={id,kind:'composition',key,ownerId:req.actor.id,plan,url:`/api/media/videos/processed-${id}.mp4`,status:'queued',createdAt:Date.now()};
     jobs[id]=job;save();queue.push(job);pump();res.json({job:{id,status:job.status}});

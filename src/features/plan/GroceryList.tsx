@@ -1,3 +1,5 @@
+import {useRouter} from 'expo-router';
+import {recipeHref} from '../../../shared/recipe-links';
 import { editShoppingQuantity } from '@/lib/shopping';
 import { Sheet } from '@/kit/Sheet';
 import { Button } from '@/kit/Button';
@@ -18,12 +20,13 @@ function money(value: number, currency: string) {
 
 export function GroceryList({ items, currency, onChange, onRemove }: { items: ShopItem[]; currency: string; onChange: (items: ShopItem[]) => void | boolean | Promise<void | boolean>; onRemove: (id: string) => void }) {
   const { colors } = useTheme();
+  const router=useRouter();
+  const [priceError, setPriceError] = useState('');
   const [pricing, setPricing] = useState(false);
   const [editing,setEditing]=useState<ShopItem|null>(null);const [amount,setAmount]=useState('');const [saving,setSaving]=useState(false);const [editError,setEditError]=useState('');
   if (!items.length) return <Text style={{ color: colors.textMuted }}>Your shopping list is empty. Add an item, or choose meals in Plan.</Text>;
   const toggle = (item: ShopItem) => onChange(items.map((row) => (row.id === item.id ? { ...row, done: !row.done } : row)));
   // A price is zero or more. A negative or unreadable price is refused and the total does not change.
-  const [priceError, setPriceError] = useState('');
   const price = (item: ShopItem, text: string) => {
     const value = Number(text.replace(',', '.'));
     if (text.trim() && (!Number.isFinite(value) || value < 0)) { setPriceError(`${item.name}: a price must be a number of zero or more.`); return; }
@@ -71,6 +74,7 @@ export function GroceryList({ items, currency, onChange, onRemove }: { items: Sh
                   const total = same.reduce((sum, row) => sum + (numberOf(row) || 0), 0);
                   return <Text style={[styles.meta, { color: colors.text, paddingLeft: 34 }]}>{`${item.source === 'plan' ? 'For your meal plan' : 'Added from a recipe'} · ${same.length} rows for ${item.name.toLowerCase()} · buy ${total} ${unitOf(item)} in total`}</Text>;
                 })()}
+                {item.recipeRefs?.map(reference=><Pressable key={reference.id} accessibilityRole="button" accessibilityLabel={`Open source recipe ${reference.title||''}`} onPress={()=>router.push(recipeHref(reference.id) as never)} style={{minHeight:44,justifyContent:'center',paddingLeft:34}}><Text style={{color:colors.accent,fontFamily:'Figtree_600SemiBold',fontSize:13}}>{reference.title||'View source recipe'} →</Text></Pressable>)}
                 <IngredientLink name={item.name} products />
                 </View>
                 {pricing ? (

@@ -1,3 +1,4 @@
+import { postFoodTags, postMatchesSearch } from '../shared/post-food-tags.js';
 import { readJsonStore, writeJsonStore } from './durable-store.js';
 import fs from 'fs';
 import path from 'path';
@@ -38,7 +39,7 @@ function samePerson(row, person) {
 }
 
 function follows(rows, followerId, person) {
-  return (rows || []).some((row) => row.followerId === followerId && row.status === 'accepted' && samePerson(row, person));
+  return (Array.isArray(rows) ? rows : []).some((row) => row && row.followerId === followerId && row.status === 'accepted' && samePerson(row, person));
 }
 
 function mutual(rows, left, right) {
@@ -76,6 +77,10 @@ function present(post, viewer, rows) {
     kind: KINDS.includes(post.kind) ? post.kind : 'meal',
     recipeId: post.recipeId || '',
     recipeTitle: post.recipeTitle || '',
+    meal: ['breakfast', 'lunch', 'dinner'].includes(post.meal) ? post.meal : '',
+    meals: post.meals || (post.meal ? [post.meal] : []),
+    cuisine: post.cuisine || '',
+    minutes: Number(post.minutes) || 0,
     audience: post.audience,
     createdAt: post.createdAt,
     friend: Boolean(viewer.id) && mutual(rows, viewer, author),
@@ -115,6 +120,14 @@ export function createFeed({ file, follows: followRows } = {}) {
     return typeof followRows === 'function' ? followRows() : (followRows || []);
   }
 
+  function reload() {
+    if (!file) return;
+    try {
+      const next = readFile(file);
+      posts.splice(0, posts.length, ...(Array.isArray(next) ? next : []));
+    } catch { /* Keep the posts already loaded when the store cannot be read. */ }
+  }
+
   function viewerOf(input) {
     return {
       id: String(input?.personId || input?.id || '').trim(),
@@ -124,6 +137,7 @@ export function createFeed({ file, follows: followRows } = {}) {
   }
 
   return {
+    reload,
     videoVisible(mediaPath, input) { const viewer=viewerOf(input); return posts.some(item=>item.video?.url?.replace(/^\/media\//,'/api/media/')===mediaPath&&canSee(item,viewer,rows())); },
     posts,
     list(input, lane, options = {}) {
@@ -133,9 +147,9 @@ export function createFeed({ file, follows: followRows } = {}) {
       const videos = lane === 'videos';
       return posts
         .filter((post) => (videos ? Boolean(post.video) && canSee(post, viewer, rows()) : laneMatch(post, viewer, rows(), chosen)))
-        .filter(post=>!options.q||`${post.text} ${post.authorName} ${post.username} ${post.recipeTitle}`.toLowerCase().includes(String(options.q).toLowerCase()))
+        .filter(post=>postMatchesSearch(post,options.q))
         .filter(post=>!options.kind||options.kind==='all'||(options.kind==='recipes'?Boolean(post.recipeId):options.kind==='photos'?Boolean(post.photos.length):(post.kind||'meal')===options.kind))
-        .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)) || b.id.localeCompare(a.id))
+        .sort((a, b) => String(b?.createdAt).localeCompare(String(a?.createdAt)) || String(b?.id).localeCompare(String(a?.id)))
         .slice(0, options.all ? undefined : 40)
         .map((post) => present(post, viewer, rows()));
     },
@@ -172,7 +186,7 @@ export function createFeed({ file, follows: followRows } = {}) {
         kind: KINDS.includes(input.kind) ? input.kind : 'meal',
         recipeId: String(input.recipeId || '').trim().slice(0, 80),
         recipeTitle: String(input.recipeTitle || '').trim().slice(0, 80),
-        audience,
+        ...postFoodTags(input),
         createdAt: new Date().toISOString(),
         likes: [],
         comments: [],

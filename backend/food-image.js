@@ -24,7 +24,7 @@ export function imageDollars(usage) {
 
 export function imagePrompt(recipe) {
   const base = photoPrompt(recipe).replace(/^A genuine photograph/, 'A photorealistic picture');
-  return `${base} No text, letters, logos, or watermarks. Only foods named in the recipe.`.slice(0, 1200);
+  return `${base} No text, letters, logos, or watermarks. Only foods named in the recipe.`;
 }
 
 function kind(bytes) {

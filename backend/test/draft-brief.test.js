@@ -10,5 +10,10 @@ describe('draft brief', () => {
     assert.match(brief, /has not been kitchen-tested/);
     assert.match(brief, /Do not include meat/);
     assert.doesNotMatch(brief, /traditional Cameroonian/i);
+    assert.equal(draftTitle('Tomato soup', { diet: 'vegan' }), 'Tomato soup (vegan)');
+    assert.match(draftBrief('Tomato soup', { diet: 'vegan' }), /do not include meat, poultry, fish, dairy/i);
+    assert.match(draftBrief('sushi', {}), /Salmon Nigiri Sushi/);
+    assert.match(draftBrief('sushi', {}), /not a US regulatory certification/);
+    assert.match(draftBrief('sushi', {}), /substantially clearer/);
   });
 });

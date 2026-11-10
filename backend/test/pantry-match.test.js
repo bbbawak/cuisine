@@ -14,7 +14,7 @@ describe('quantity-verified pantry matching',()=>{
 
  it('matches a pantry food to the same food named with cuts, sizes and colours, never to a different product',()=>{
   for(const [a,b] of [['Chicken','boneless skinless chicken thighs'],['Spinach','baby spinach'],['Rice','long-grain white rice'],['Oil','olive oil'],['Tomato','cherry tomatoes'],['Garlic','garlic cloves']])assert.equal(sameFood(a,b),true,`${a} / ${b}`);
-  for(const [a,b] of [['Chicken','chicken stock'],['Rice','rice noodles'],['Tomato','tomato paste'],['Onion','spring onions'],['Potato','sweet potatoes'],['Peanut','peanut butter'],['Oil','palm oil'],['Rice','cooked rice']])assert.equal(sameFood(a,b),false,`${a} / ${b}`);
+  for(const [a,b] of [['Chicken','chicken stock'],['Rice','rice noodles'],['Tomato','tomato paste'],['Onion','spring onions'],['Potato','sweet potatoes'],['Peanut','peanut butter'],['Oil','palm oil'],['Rice','cooked rice'],['Dried beans','cooked beans'],['Dry rice','cooked rice']])assert.equal(sameFood(a,b),false,`${a} / ${b}`);
   const r=pantryReadiness({servings:4,ingredients:[{name:'boneless skinless chicken thighs',amount:'500',unit:'g'},{name:'baby spinach',amount:'150',unit:'g'},{name:'chicken stock',amount:'2',unit:'cup'}]},[{name:'Chicken',amount:'1',unit:'kg'},{name:'Spinach',amount:'300',unit:'g'}]);
   assert.deepEqual(r.lines.map(l=>l.state),['available','available','missing']);
  });

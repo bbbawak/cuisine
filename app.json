@@ -47,7 +47,7 @@
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "name": "ChefBuddy"
+      "name": "Cuisine"
     },
     "plugins": [
       [

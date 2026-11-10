@@ -1,9 +1,8 @@
 import { shouldWriteGeneratedDish } from '../../../shared/generate-dish';
+import { resolvePublicRecipe, type ResolutionChoice } from '@/lib/resolveRecipe';
 import { formatMinutes } from '@/lib/time';
 import { countryOf } from '../../../shared/cuisine';
 import { matchCountry } from '../../../shared/world';
-import { requestJson } from '@/lib/http';
-import { getApiUrl } from '@/utils/api';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Animated, Easing, Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -23,6 +22,7 @@ type Draft = {
   minutes?: number;
   prepMinutes?: number;
   cookMinutes?: number;
+  waitMinutes?: number;
   difficulty?: string;
   description?: string;
   cuisine?: string;
@@ -33,6 +33,7 @@ type Draft = {
   image?: string;
   imageLabel?: string;
   imageSource?: string;
+  imageCredit?: string;
   ingredients?: { name: string; amount: string; unit: string; note?: string; alternatives?: string[] }[];
   steps?: string[];
 };
@@ -46,42 +47,52 @@ export function GeneratedDish({ query, enabled, onState }: { query: string; enab
   const asked = query.trim();
   const write = enabled && shouldWriteGeneratedDish(asked);
   const [draft, setDraft] = useState<Draft | null>(remembered.get(asked.toLowerCase()) || null);
-  const [phase, setPhase] = useState<'idle' | 'writing' | 'sign-in' | 'error'>('idle');
+  const [phase, setPhase] = useState<'idle' | 'writing' | 'sign-in' | 'error' | 'choose'>('idle');
   const [note, setNote] = useState('');
+  const [choices, setChoices] = useState<ResolutionChoice[]>([]);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!write) { setPhase('idle'); setNote(''); return undefined; }
     const key = asked.toLowerCase();
     const saved = remembered.get(key);
-    if (saved) { setDraft(saved); setPhase('idle'); return undefined; }
+    if (saved && attempt === 0) { setDraft(saved); setPhase('idle'); return undefined; }
     let live = true;
     const timer = setTimeout(() => {
-      setPhase('writing'); setNote(''); setDraft(null);
-      requestJson<{ recipes: Draft[] }>(`${getApiUrl()}/api/recipes/search`, { method: 'POST', body: JSON.stringify({ q: asked, single: true }) }, 'Could not write the recipe.', 70000).then((body) => {
+      setPhase('writing'); setNote(''); setChoices([]); if (attempt) setDraft(null);
+      resolvePublicRecipe(asked).then((result) => {
         if (!live) return;
-        const recipe = (body.recipes || []).find((item) => item?.id && item.title);
-        if (!recipe) throw new Error('A complete recipe could not be written. Please try again.');
-        remembered.set(key, recipe);
-        setDraft(recipe); setPhase('idle');
+        if (result.status === 'needs_clarification') { setPhase('choose'); setChoices(result.clarifications || []); setNote('Choose the dish you meant.'); return; }
+        if (result.status === 'failed' || result.persisted === false) { setPhase('error'); setNote(result.error || 'The recipe could not be prepared.'); return; }
+        const recipe = (result.recipes || []).find((item) => item?.id && item.title) || result.recipe;
+        if (!recipe?.id || !recipe.title) throw new Error(result.error || 'A complete recipe could not be written. Please try again.');
+        remembered.set(key, recipe as Draft);
+        setDraft(recipe as Draft); setPhase('idle');
       }).catch((error) => {
         if (!live) return;
         const status = (error as { status?: number }).status;
         if (status === 401) { setPhase('sign-in'); setNote('Sign in and Cuisine will write this recipe for you. It stays a private draft.'); return; }
-        if (status === 409) return;
         setPhase('error'); setNote(error instanceof Error ? error.message : 'A recipe could not be written.');
       });
     }, 0);
     return () => { live = false; clearTimeout(timer); };
-  }, [asked, write]);
+  }, [asked, attempt, write]);
   const found = remembered.get(asked.toLowerCase()) || null;
   const { recipe: shown, pending: picturing } = useRecipePhoto(found);
+  const opened = React.useRef('');
   useEffect(() => {
-    onState?.({ writing: Boolean(write && !shown && phase !== 'error' && phase !== 'sign-in'), ready: Boolean(write && shown), failed: Boolean(write && !shown && (phase === 'error' || phase === 'sign-in')) });
+    if (!write || !shown?.id || opened.current === shown.id) return undefined;
+    opened.current = shown.id;
+    router.push(`/home/recipe/${shown.id}` as never);
+    return undefined;
+  }, [router, shown?.id, write]);
+  useEffect(() => {
+    onState?.({ writing: Boolean(write && !shown && phase !== 'error' && phase !== 'sign-in' && phase !== 'choose'), ready: Boolean(write && shown), failed: Boolean(write && !shown && (phase === 'error' || phase === 'sign-in')) });
     return () => onState?.({ writing: false, ready: false, failed: false });
   }, [onState, phase, shown, write]);
   if (!write) return null;
   const label = shown ? (() => { const word = asked.split(/\s+/)[0] || ''; const place = matchCountry(word) || matchCountry(countryOf(word)); return shown.cuisine || (place && countryOf(word) === place.name ? word[0].toUpperCase() + word.slice(1).toLowerCase() : ''); })() : '';
-  const facts = shown ? [shown.minutes ? formatMinutes(shown.minutes) : '', shown.difficulty || '', shown.servings ? `${shown.servings} servings` : '', label].filter(Boolean) : [];
-  const generatedLabel = shown?.validation?.label || (shown?.aiAssisted || shown?.source === 'generated' ? 'AI-generated · unverified' : 'Recipe in Cuisine');
+  const facts = shown ? [shown.prepMinutes ? `${formatMinutes(shown.prepMinutes)} prep` : '', shown.cookMinutes ? `${formatMinutes(shown.cookMinutes)} cook` : '', shown.waitMinutes ? `${formatMinutes(shown.waitMinutes)} rest` : '', shown.minutes ? `${formatMinutes(shown.minutes)} total` : '', shown.difficulty || '', shown.servings ? `${shown.servings} servings` : '', label].filter(Boolean) : [];
+  const generatedLabel = shown?.validation?.label || (shown?.aiAssisted || shown?.source === 'generated' ? 'AI-generated · not kitchen-tested' : 'Recipe in Cuisine');
   return (
     <View style={{ gap: 10 }}>
       {phase === 'writing' && !shown ? <Writing dish={asked} /> : null}
@@ -91,9 +102,13 @@ export function GeneratedDish({ query, enabled, onState }: { query: string; enab
         <Text style={[styles.body, { color: colors.textMuted }]}>{note}</Text>
         <Action label="Sign in to get this recipe" onPress={() => router.push({ pathname: '/sign-in', params: { returnTo: `/explore?q=${encodeURIComponent(asked)}&mode=all` } })} />
       </View> : null}
-      {phase === 'error' && !shown && note ? <View style={[styles.card, { backgroundColor: colors.errorSoft, borderColor: colors.errorSoft }]}><Text style={[styles.body, { color: colors.error }]}>{note}</Text></View> : null}
+      {phase === 'choose' && !shown ? <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+        <Text style={[styles.title, { color: colors.text }]}>{note}</Text>
+        {choices.map((choice) => <Action key={choice.label || choice.name} label={choice.label || choice.name} onPress={() => { const raw = String(choice.query || choice.name || choice.label || '').trim(); const gloss = raw.match(/\(([^)]+)\)/); const tail = raw.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean).pop() || ''; const next = (gloss ? `${gloss[1]} ${tail}` : raw).replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim(); if (next) router.push({ pathname: '/home/preparing', params: { q: next } } as never); }} />)}
+      </View> : null}
+      {phase === 'error' && !shown && note ? <View style={[styles.card, { backgroundColor: colors.errorSoft, borderColor: colors.errorSoft }]}><Text style={[styles.body, { color: colors.error }]}>{note}</Text><Action label="Try again" onPress={() => { remembered.delete(asked.toLowerCase()); setAttempt((value) => value + 1); }} /></View> : null}
       {shown ? <Rise><View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-        {shown.image ? <View style={styles.photoWrap}><Image accessibilityLabel={shown.imageLabel || `${shown.title}. AI-generated image, not a photograph of this dish.`} source={{ uri: shown.image }} style={styles.photo} /><View style={styles.photoBadge}><Icon name="sparkle" size={12} color="#FFFFFF" /><Text style={styles.photoBadgeText}>AI image</Text></View></View> : picturing ? <PhotoPending /> : null}
+        {shown.image ? <View style={styles.photoWrap}><Image accessibilityLabel={shown.imageLabel || (shown.imageSource === 'photograph' ? `${shown.title}. Wikimedia Commons photograph of this dish.` : `${shown.title}. AI-generated image, not a photograph of this dish.`)} source={{ uri: shown.image }} style={styles.photo} />{shown.imageSource === 'photograph' ? null : <View style={styles.photoBadge}><Icon name="sparkle" size={12} color="#FFFFFF" /><Text style={styles.photoBadgeText}>AI image</Text></View>}</View> : picturing ? <PhotoPending /> : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><Badge text={generatedLabel} /></View>
         <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{shown.title}</Text>
         {facts.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{facts.map((fact) => <View key={fact} style={[styles.fact, { backgroundColor: colors.surfaceSoft }]}><Text style={[styles.factText, { color: colors.text }]}>{fact}</Text></View>)}</View> : null}
@@ -115,7 +130,8 @@ export function GeneratedDish({ query, enabled, onState }: { query: string; enab
           </View>
         </View>
         {(shown.safetyNotes || []).length ? <View style={[styles.safety, { backgroundColor: colors.warningSoft }]}><Text style={[styles.small, { color: colors.warning, fontFamily: 'Figtree_700Bold' }]}>Food safety</Text>{(shown.safetyNotes || []).map((line) => <Text key={line} style={[styles.body, { color: colors.text }]}>{line}</Text>)}</View> : null}
-        <Text style={[styles.small, { color: colors.textMuted }]}>{shown.validation?.proof || (shown.aiAssisted || shown.source === 'generated' ? 'AI-generated, unverified. Review the quantities and steps before cooking.' : 'Recipe in Cuisine.')} {shown.image ? 'Image disclosure is shown above.' : 'No photograph: this is a written recipe.'}</Text>
+        {shown.image && shown.imageSource === 'photograph' && shown.imageCredit ? <Text style={[styles.small, { color: colors.textMuted }]}>{shown.imageCredit}. This photograph shows the dish. It is not a picture of this exact preparation.</Text> : null}
+        <Text style={[styles.small, { color: colors.textMuted }]}>{[shown.validation?.proof || (shown.aiAssisted || shown.source === 'generated' ? 'AI-generated and not kitchen-tested. Review the quantities and steps before cooking.' : 'Recipe in Cuisine.'), shown.image ? (shown.imageSource === 'photograph' ? '' : 'Image disclosure is shown above.') : 'No photograph: this is a written recipe.'].filter(Boolean).join(' ')}</Text>
         <Action label="Open recipe" name={`Open ${shown.title}`} onPress={() => router.push(`/home/recipe/${shown.id}`)} />
       </View></Rise> : null}
     </View>
@@ -153,10 +169,11 @@ function Writing({ dish }: { dish: string }) {
   const [seconds, setSeconds] = useState(0);
   useEffect(() => { const timer = setInterval(() => setSeconds((value) => value + 1), 1000); return () => clearInterval(timer); }, []);
   useEffect(() => { if (reduce) return undefined; const loop = Animated.loop(Animated.timing(sweep, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.cubic), useNativeDriver: false })); loop.start(); return () => loop.stop(); }, [reduce, sweep]);
+  const name = dish.split(/\s+/).map((word) => word ? word.charAt(0).toUpperCase() + word.slice(1) : word).join(' ');
   return <View accessibilityLiveRegion="polite" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
     <Badge text="Writing with AI" />
-    <Text style={[styles.title, { color: colors.text }]}>{dish}</Text>
-    <Text style={[styles.body, { color: colors.textMuted }]}>No published recipe matches yet, so Cuisine is writing one. {seconds}s · usually under a minute.</Text>
+    <Text style={[styles.title, { color: colors.text }]}>{name}</Text>
+    <Text style={[styles.body, { color: colors.textMuted }]}>Preparing your {name} recipe… {seconds}s</Text>
     <View style={[styles.track, { backgroundColor: colors.surfaceSoft }]}>{reduce ? <View style={[styles.bar, { backgroundColor: colors.accent, left: 0, width: '100%', opacity: 0.35 }]} /> : <Animated.View style={[styles.bar, { backgroundColor: colors.accent, left: sweep.interpolate({ inputRange: [0, 1], outputRange: ['-35%', '100%'] }) }]} />}</View>
   </View>;
 }

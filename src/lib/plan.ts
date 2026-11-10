@@ -1,3 +1,4 @@
+import { mealExperience } from '../../shared/recipe-quality';
 import { clearMealCompletion } from '../../shared/cook-flow';
 import { chefApi, PlanDay, Recipe } from '@/lib/chefApi';
 import { kitchen } from '@/lib/kitchen';
@@ -47,7 +48,8 @@ export function slotKey(day: number, meal: Meal) {
 }
 
 export function asDay(recipe: Recipe, day: number, meal: Meal): PlanDay {
-  return { day, meal, recipeServings: recipe.servings, recipeUpdatedAt: recipe.updatedAt, id: recipe.id, title: recipe.title, cuisine: recipe.cuisine || '', minutes: recipe.minutes || 0, prepMinutes: recipe.prepMinutes, cookMinutes: recipe.cookMinutes, waitMinutes: recipe.waitMinutes, waitNote: recipe.waitNote, why: '', ingredients: (recipe.ingredients || []).map(item => ({ ...item })) };
+  const plate = mealExperience(recipe);
+  return { day, meal, recipeServings: recipe.servings, recipeUpdatedAt: recipe.updatedAt, id: recipe.id, title: recipe.title, cuisine: recipe.cuisine || '', minutes: recipe.minutes || 0, prepMinutes: recipe.prepMinutes, cookMinutes: recipe.cookMinutes, waitMinutes: recipe.waitMinutes, waitNote: recipe.waitNote, why: plate.label, experience: plate.label, ingredients: (recipe.ingredients || []).map(item => ({ ...item })) };
 }
 
 export async function scaler() {

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createAccounts, loginAccount, registerAccount, loadAccounts, saveAccounts } from '../accounts.js';
-import { createSession, createStudio, invitePerson, mediaGrant, saveProfile, searchProfiles } from '../studio.js';
+import { createSession, createStudio, invitePerson, mediaGrant, profileFor, saveProfile, searchProfiles } from '../studio.js';
 
 describe('accounts', () => {
   it('preserves every account when the store grows past 500 records', () => {
@@ -30,6 +30,15 @@ describe('accounts', () => {
     assert.equal(account.password, undefined);
     assert.equal(JSON.stringify(account).includes('beans'), false);
     assert.deepEqual(searchProfiles(studio, 'ada').map((item) => item.username), ['adacooks']);
+    const hidden = { id: 'nia', name: 'Nia', username: 'niacooks', password: 'not-shown' };
+    const found = searchProfiles(createStudio(), '@NiaCooks', '', [hidden]);
+    assert.deepEqual(found.map((item) => item.username), ['niacooks']);
+    assert.equal(profileFor(createStudio(), '@niacooks', '', [hidden]).username, 'niacooks');
+    assert.throws(() => profileFor(createStudio(), 'henryhey', '', [hidden]), /No account uses that username/);
+    assert.equal(JSON.stringify(found).includes('not-shown'), false);
+    const crowd = createStudio();
+    for (let index = 0; index < 40; index += 1) saveProfile(crowd, { personId: `cook-${index}`, name: `Cook ${index}`, username: `cook${String(index).padStart(2, '0')}`, bio: '', isPrivate: false });
+    assert.equal(searchProfiles(crowd, 'cook39')[0].username, 'cook39');
     assert.equal(loginAccount(accounts, { username: 'adacooks', password: 'beans-saturday' }).id, account.id);
     assert.throws(() => loginAccount(accounts, { username: 'adacooks', password: 'wrong-pass' }), /does not match/);
     assert.throws(() => registerAccount(accounts, { name: 'Ada', username: 'adacooks', password: 'another-one' }), /already used/);

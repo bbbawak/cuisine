@@ -1,5 +1,12 @@
 // Shared by the Expo client and Node API. Keep cuisine grouping consistent.
 const COUNTRIES = [
+  ['vietnamese', 'Vietnam'], ['vietnam', 'Vietnam'],
+  ['french', 'France'], ['france', 'France'],
+  ['american', 'United States'], ['united states', 'United States'],
+  ['indonesian', 'Indonesia'], ['indonesia', 'Indonesia'],
+  ['korean', 'South Korea'], ['south korea', 'South Korea'],
+  ['spanish', 'Spain'], ['spain', 'Spain'],
+  ['british', 'United Kingdom'], ['united kingdom', 'United Kingdom'],
   ['chad', 'Chad'],
   ['nigeria', 'Nigeria'],
   ['cameroon', 'Cameroon'],
@@ -40,6 +47,15 @@ export function countryOf(cuisine) {
   const value = String(cuisine || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const hit = COUNTRIES.find(([stem]) => value.includes(stem));
   return hit ? hit[1] : String(cuisine || '').trim();
+}
+
+// A recognized country, or an empty string when the text is a dish name.
+export function namedCountry(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  const folded = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const known = COUNTRIES.some(([stem]) => folded.includes(stem));
+  return known ? countryOf(raw) : '';
 }
 
 export function spreadCuisines(recipes) {

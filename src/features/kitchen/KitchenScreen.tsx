@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
   quietText: { fontFamily: 'Figtree_600SemiBold', fontSize: 14 },
   pair: { gap: 12 },
   pairWide: { flexDirection: 'row' },
-  tile: { flex: 1, borderRadius: 22, borderWidth: 1, padding: 18, gap: 6, shadowColor: '#2A1630', shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
+  tile: { flex: 1, borderRadius: 22, borderWidth: 1, padding: 18, gap: 6, shadowColor: '#1A1D16', shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
   tileIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   tileTitle: { flex: 1, fontFamily: 'Figtree_700Bold', fontSize: 16 },
   tileValue: { fontFamily: 'Figtree_700Bold', fontSize: 22, lineHeight: 28, marginTop: 4 },

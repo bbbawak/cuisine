@@ -8,12 +8,13 @@ import { Icon } from '@/kit/Icon';
 import { readinessOf } from '@/kit/ReadinessBadge';
 import { useTheme } from '@/theme/ThemeProvider';
 import { cardTime } from '@/lib/time';
+import { mealExperience } from '../../../shared/recipe-quality';
 import { rankPantryRecipes } from '../../../shared/pantry-match';
 import { classifications } from '../../../shared/catalog-model';
 import { usePantryInventory } from './usePantryInventory';
 
 // Cooking styles grouped from each recipe's own tags and title words. A grouping for browsing, not a claim.
-const STYLES: { label: string; words: string[] }[] = [
+const STYLES: { label: string; words: string[]; meal?: string }[] = [
   { label: 'Soups and stews', words: ['soup', 'stew', 'eru', 'egusi', 'curry'] },
   { label: 'Rice', words: ['rice', 'jollof', 'congee', 'waakye'] },
   { label: 'Beans and lentils', words: ['beans', 'bean', 'lentils', 'lentil', 'chickpeas', 'chickpea', 'fava', 'ful'] },
@@ -21,13 +22,16 @@ const STYLES: { label: string; words: string[] }[] = [
   { label: 'Fried', words: ['fried', 'fry', 'akara', 'puffpuff', 'plantain'] },
   { label: 'Pasta and noodles', words: ['pasta', 'noodles', 'spaghetti'] },
   { label: 'Salads and no-cook', words: ['salad', 'no-cook'] },
-  { label: 'Breakfast', words: ['porridge', 'oats', 'omelette', 'eggs', 'yogurt'] },
+  { label: 'Breakfast', words: ['porridge', 'oats', 'omelette', 'eggs', 'yogurt'], meal: 'breakfast' },
+  { label: 'Lunch', words: [], meal: 'lunch' },
+  { label: 'Dinner', words: [], meal: 'dinner' },
   { label: 'Quick (30 min or less)', words: [] },
 ];
 const inStyle = (recipe: Recipe, label: string) => {
   const style = STYLES.find((item) => item.label === label);
   if (!style) return true;
-  if (!style.words.length) return Number(recipe.minutes) > 0 && Number(recipe.minutes) <= 30;
+  if (style.meal && (recipe.meals || []).some((meal) => meal === style.meal)) return true;
+  if (!style.words.length) return style.meal ? false : Number(recipe.minutes) > 0 && Number(recipe.minutes) <= 30;
   const words = new Set([...(recipe.tags || []), ...String(recipe.title).toLowerCase().split(/[^a-z-]+/)].map((word) => String(word).toLowerCase()));
   return style.words.some((word) => words.has(word));
 };
@@ -35,9 +39,14 @@ const cuisineOf = (recipe: Recipe) => classifications(recipe).cuisines[0] || rec
 const regionOf = (recipe: Recipe) => classifications(recipe).regions[0] || 'Other';
 
 export function ExploreKitchen() {
+  const { colors } = useTheme();
   const load = useCallback(() => loadPublishedCatalog(), []);
-  const { data } = useLoad(load);
+  const { data, error, reload } = useLoad(load);
   const recipes = useMemo(() => (data?.recipes || []).filter((recipe) => recipe.id && recipe.ingredients?.length && recipe.source !== 'historical'), [data]);
+  if (error) return <View style={{ gap: 12, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
+    <Text style={{ color: colors.error, fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 24 }}>Couldn't load recipes. Check your connection and try again.</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel="Try again" onPress={reload} style={{ minHeight: 44, alignSelf: 'flex-start', justifyContent: 'center' }}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>Try again</Text></Pressable>
+  </View>;
   return <View style={{ gap: 28, width: '100%', maxWidth: 1080, alignSelf: 'center' }}>
     <PantryMatches recipes={recipes} />
     <CuisineBrowser recipes={recipes} />
@@ -158,7 +167,7 @@ function CuisineBrowser({ recipes }: { recipes: Recipe[] }) {
         {list.map((recipe) => <Pressable key={recipe.id} accessibilityRole="button" accessibilityLabel={recipe.title} onPress={() => router.push(`/home/recipe/${recipe.id}`)} style={({ pressed }) => ({ width: card, flexGrow: 1, maxWidth: columns === 2 ? '48.5%' : 260, gap: 6, opacity: pressed ? 0.85 : 1 })}>
           <DishPhoto recipe={recipe} style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: 16 }} />
           <Text numberOfLines={2} style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 15, lineHeight: 20 }}>{recipe.title}</Text>
-          <Text numberOfLines={1} style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 13 }}>{cardTime(recipe)}</Text>
+          <Text numberOfLines={1} style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 13 }}>{[mealExperience(recipe).label, cardTime(recipe)].filter(Boolean).join(' · ')}</Text>
         </Pressable>)}
       </View>
     </View>)}

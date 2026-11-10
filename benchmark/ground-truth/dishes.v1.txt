@@ -1,0 +1,578 @@
+# Cuisine independent benchmark — ground-truth dish identities, v1
+# Written by the benchmark author from general culinary knowledge, NOT derived from Cuisine's catalog, code, or search output.
+# Columns: name | ISO-3166 country codes (comma) | aliases (semicolon; "@xx:" prefix = native-script or language-tagged name) | defining ingredients (semicolon; "-" = not asserted) | tier c=widely known r=regional/rare | wikipedia title ("~" = same as name)
+# Evidence status for every row is "curator-asserted" until benchmark/verify-ground-truth.mjs has checked the Wikipedia pointer. Rows that fail the automatic check are moved to the unverified list and excluded from scoring.
+# --- Africa: West ---
+Jollof rice|NG,GH,SN,GM,SL,LR,CM|jollof;jolof rice;benachin;ceebu jen;wolof rice|rice;tomato;pepper|c|~
+Egusi soup|NG,CM,GH|egusi;egusi stew;ndolé egusi|egusi seeds;palm oil|c|Egusi
+Suya|NG,GH,NE|tsire;beef suya;@ha:tsire|beef;peanut;pepper|c|~
+Moi moi|NG|moin moin;moimoi;steamed bean pudding|black-eyed peas;pepper|c|Moin moin
+Akara|NG,BJ,BR|kosai;acaraje;bean fritters;koose|black-eyed peas|c|~
+Efo riro|NG|efo;spinach stew;vegetable soup yoruba|leafy greens;palm oil|r|~
+Ogbono soup|NG|draw soup;ogbono;apon|ogbono seeds|r|~
+Banga soup|NG|ofe akwu;abenkwan;palm nut soup|palm fruit|r|~
+Amala|NG|amala and ewedu;yam flour swallow|yam flour|r|~
+Ofada rice|NG|ofada stew;ayamase|local rice;peppers|r|~
+Pounded yam|NG,GH|iyan;fufu yam|yam|c|~
+Puff puff|NG,CM,GH|puffpuff;bofrot;beignets soufflés|flour;yeast;sugar|c|Puff puff
+Chin chin|NG,GH|chinchin|flour;sugar|c|~
+Gizdodo|NG|gizzard and plantain|gizzard;plantain|r|~
+Waakye|GH|waachi;rice and beans ghana|rice;black-eyed peas;sorghum leaves|c|~
+Kelewele|GH|spicy fried plantain|plantain;ginger|c|~
+Banku|GH,TG|banku and tilapia;akple|fermented corn dough;cassava dough|r|~
+Red red|GH|red-red;bean stew and fried plantain|black-eyed peas;palm oil;plantain|r|Red red (food)
+Kenkey|GH|komi;kenkey and fish|fermented maize|r|~
+Fufu|GH,NG,CM,CI,LR|foufou;fufu and light soup|cassava;plantain|c|~
+Shito|GH|shitor;black pepper sauce ghana|chili;dried fish;shrimp|r|~
+Light soup|GH|nkrakra;abunuabunu|tomato;pepper;goat meat|r|Light soup
+Thieboudienne|SN,MR,GM|ceebu jën;thieb;thiebou jenn;ceebu jen|fish;rice;tomato|c|Thieboudienne
+Yassa|SN,GM,GN,CI|poulet yassa;chicken yassa;yassa poulet;yassa ganaar|onion;lemon;chicken|c|Yassa
+Mafé|SN,ML,GM|maafe;maffe;peanut stew;tigadèguèna|peanut butter;meat;tomato|c|Maafe
+Domoda|GM|peanut stew gambia;domoda stew|peanut butter;meat;tomato|r|Domoda
+Supakanja|GM|soupou kandia;soupoukandia;okra stew;supa kanja|okra;fish;palm oil|r|Supakanja
+Tapalapa|GM|tapalapa bread;gambian bread|flour;yeast|r|Tapalapa
+Attiéké|CI,BF,GH|attieke;cassava couscous|cassava|c|Attiéké
+Alloco|CI,BF,BJ|aloco;fried plantain with onion tomato sauce|plantain|r|Alloco
+Kedjenou|CI|kédjénou;kedjenou chicken|chicken;tomato;onion|r|Kedjenou
+Foutou banane|CI|foutou;fufu banane|plantain;cassava|r|Foutou
+Garba|CI|garba attieke;tuna attiéké|attieke;tuna|r|Garba (food)
+Tô|BF,ML,NE|to;tuo zaafi;tuo zaafi;millet to|millet;sorghum|r|Tô (food)
+Riz gras|BF,ML,GN,SN|riz gras;fat rice|rice;meat;tomato|r|~
+Cassava leaves|SL,LR,GN|cassava leaf stew;kpoyo;plasas;sakasaka|cassava leaves;palm oil|r|Cassava leaves
+Palm butter soup|LR|palm butter;liberian palm butter|palm nut;meat|r|~
+Poulet DG|CM|poulet directeur général;chicken dg|chicken;plantain|c|Poulet DG
+Ndolé|CM|ndole;ndolé;ndole nuts|bitterleaf;peanut;meat or fish|c|Ndolé
+Eru|CM,NG|okok;eru soup;afang;afang soup|eru leaves;waterleaf;palm oil|c|Eru (food)
+Koki|CM|koki beans;koki corn;gâteau de haricots|black-eyed peas;palm oil|r|Koki
+Mbongo tchobi|CM|mbongo tjobi;black soup cameroon;mbongo chobi|mbongo spice;fish|r|~
+Achu soup|CM|achu;yellow soup;achu and yellow soup|cocoyam;palm oil;limestone|r|Achu
+Ekwang|CM|ekwang cocoyam;cocoyam rolls|cocoyam;palm oil|r|~
+Kati kati|CM|kati-kati;katikati|chicken;corn flour|r|~
+Pepper soup|NG,CM,GH|goat pepper soup;fish pepper soup;nsala soup|pepper soup spice;meat or fish|c|Pepper soup
+Beignets haricots|CM|haricot beignet;beans and beignets|flour;beans|r|~
+Amiwo|BJ|amiwo;red cornmeal|corn flour;tomato;palm oil|r|~
+Akassa|BJ,TG|akasa;ogi akassa|fermented corn|r|~
+Wagashi|BJ|wagasi;fulani cheese|milk|r|~
+Fouti|GN|foutiyé;fouti sauce|-|r|~
+Sadza|ZW|nsima;ugali zimbabwe;isitshwala|maize meal|c|Sadza
+Dovi|ZW|peanut butter stew zimbabwe|peanut butter;chicken|r|~
+Nshima|ZM,MW|nsima;shima|maize meal|c|Nshima
+Ifisashi|ZM|greens in peanut sauce|greens;peanut|r|~
+Biltong|ZA,NA,BW,ZW|dried meat southern africa|beef;vinegar;coriander|c|Biltong
+Bobotie|ZA|bobotjie|minced meat;curry;egg custard|c|Bobotie
+Boerewors|ZA,BW,NA|boerewors roll;farm sausage|beef;pork;coriander|c|Boerewors
+Bunny chow|ZA|bunny;kota|bread;curry|c|Bunny chow
+Chakalaka|ZA|chakalaka relish|tomato;baked beans;carrot;chili|r|Chakalaka
+Pap and vleis|ZA|pap en vleis;pap and wors|maize meal;meat|r|Pap
+Koeksister|ZA|koesister;koeksisters|flour;syrup|r|Koeksister
+Melktert|ZA|milk tart south africa|milk;flour;eggs|r|Milk tart
+Seswaa|BW|sesewa|beef;salt|r|Seswaa
+Kapana|NA|catemba kapana|beef|r|Kapana
+Matapa|MZ|matapa de mandioca|cassava leaves;peanut;coconut milk|r|Matapa
+Frango piri-piri|MZ,PT,AO,ZA|piri piri chicken;peri peri chicken;pili pili chicken|chicken;bird's eye chili|c|Piri piri
+Muamba de galinha|AO|moamba de galinha;muamba;chicken muamba|chicken;palm oil;okra|r|Muamba de galinha
+Funge|AO,CD,CG|fungi;funje|cassava flour|r|Funge
+Calulu|AO,ST|caruru de peixe;calulu de peixe|fish;okra;palm oil|r|Calulu
+Moambe chicken|CD,CG,GA,AO|poulet moambe;poulet à la moambé;moamba chicken;muamba nsusu|chicken;palm nut sauce|c|Poulet à la moambé
+Saka saka|CD,CG|sakasaka;pondu;cassava leaf stew congo|cassava leaves|r|Pondu
+Liboke|CD,CG|liboke de poisson;fish in leaves congo|fish;banana leaf|r|~
+Fumbwa|CD|fumbwa stew;wild spinach congo|gnetum leaves;peanut|r|~
+Poulet nyembwe|GA|nyembwe chicken;nyemb|chicken;palm nut|r|~
+Romazava|MG|romazava brèdes;malagasy beef stew|beef;greens;ginger|r|Romazava
+Ravitoto|MG|ravitoto sy henakisoa;cassava leaf pork madagascar|cassava leaves;pork|r|Ravitoto
+Dholl puri|MU|dhal puri;dal puri mauritius|split peas;flour|r|Dholl puri
+Rougail|MU,RE|rougaille;rougail saucisse|tomato;onion;sausage|r|Rougail
+Matoke|UG,TZ,RW|matooke;steamed green banana|green banana|c|Matoke
+Rolex|UG|ugandan rolex;chapati egg roll|egg;chapati|c|Rolex (food)
+Luwombo|UG|luwombo stew;oluwombo|chicken or beef;banana leaf|r|Luwombo
+Posho|UG,KE,TZ|posho and beans;ugali uganda|maize meal|r|Posho
+Githeri|KE|nyoyo;githeri beans;muthokoi|maize;kidney beans|c|Githeri
+Ugali|KE,TZ,UG,MW|sima;ugali and sukuma|maize meal|c|Ugali
+Nyama choma|KE,TZ,UG|roast goat meat east africa;nyama|goat meat or beef;salt|c|Nyama choma
+Sukuma wiki|KE|sukuma;collard greens kenya|collard greens;tomato;onion|c|Sukuma wiki
+Mukimo|KE|irio;mashed potatoes and greens kenya|potato;maize;peas;pumpkin leaves|r|Mukimo
+Mandazi|KE,TZ,UG|maandazi;mahamri;mandasi|flour;coconut milk;cardamom|c|Mandazi
+Pilau|KE,TZ|pilau rice;pilau kenya;pulao|rice;beef;pilau masala|c|Pilau
+Chapati|KE,TZ,UG,IN|chapatti;kenyan chapati|flour;oil|c|Chapati
+Urojo|TZ|zanzibar mix;urojo soup|-|r|Urojo
+Mishkaki|TZ,KE|mshikaki;skewered beef east africa|beef;marinade|r|Mishkaki
+Zanzibar pizza|TZ|zanzibari pizza;mkate wa nyama|egg;minced meat|r|Zanzibar pizza
+Wali wa nazi|TZ,KE|coconut rice swahili;mchele wa nazi|rice;coconut milk|r|~
+Doro wat|ET,ER|doro wot;doro wet;@am:ዶሮ ወጥ;doro wett|chicken;berbere;egg|c|Doro wat
+Injera|ET,ER|enjera;@am:እንጀራ;taita|teff|c|Injera
+Kitfo|ET|ketfo;@am:ክትፎ;minced raw beef ethiopian|beef;niter kibbeh;mitmita|c|Kitfo
+Shiro wat|ET,ER|shiro;shiro wot;shiro stew|chickpea flour;berbere|c|Shiro (food)
+Misir wat|ET,ER|misir wot;red lentil stew ethiopia;mesir wot|red lentils;berbere|c|Misir wat
+Tibs|ET,ER|tibs;derek tibs;awaze tibs;siga tibs|beef;onion;rosemary|c|Tibs
+Gomen|ET,ER|gomen wat;ethiopian collard greens|collard greens|r|Gomen (food)
+Canjeero|SO,DJ,ET|anjero;lahoh;laxoox;cambaabur|flour;yeast|r|Canjero
+Bariis iskukaris|SO|somali rice;bariis|rice;cumin;cardamom|r|Bariis iskukaris
+Suqaar|SO|suqaar hilib;somali sauteed meat|beef or camel;onion;pepper|r|~
+Ful medames|EG,SD,LY|foul;ful;fūl mudammas;@ar:فول مدمس|fava beans;cumin;lemon|c|Ful medames
+Koshari|EG|kushari;koshary;@ar:كشري|rice;lentils;macaroni;tomato sauce;fried onions|c|Koshari
+Molokhia|EG,SY,TN|mulukhiyah;jew's mallow soup;@ar:ملوخية|jute leaves;garlic;coriander|c|Mulukhiyah
+Ta'ameya|EG|egyptian falafel;taameya;@ar:طعمية|fava beans;herbs|c|Falafel
+Mahshi|EG,SY,LB,TR|mahshi koussa;stuffed vegetables arab;dolma arab|rice;vegetables|c|Mahshi
+Fattah|EG|fatta;fattet|rice;bread;meat;garlic vinegar|r|Fatteh
+Hawawshi|EG|hawawshy|minced meat;baladi bread|r|Hawawshi
+Asida|SD,LY,YE|aseeda;asida sudan|flour;water|r|Asida
+Kisra|SD,SS,TD|kissra;sudanese flatbread|sorghum|r|Kisra
+Tagine|MA,DZ,TN|tajine;chicken tagine;lamb tagine;@ar:طاجين|meat;preserved lemon;olives|c|Tajine
+Couscous|MA,DZ,TN,LY,FR|kuskus;seksu;@ar:كسكس;cuscus|semolina|c|Couscous
+Pastilla|MA|bastilla;b'stilla;bstilla|warqa pastry;pigeon or chicken;almonds;cinnamon|r|Pastilla
+Harira|MA,DZ|harira soup;@ar:حريرة|chickpeas;lentils;tomato|c|Harira
+Zaalouk|MA,DZ|zaalouk salad;eggplant tomato dip morocco|eggplant;tomato;cumin|r|Zaalouk
+Rfissa|MA|trid;rfiza|lentils;fenugreek;chicken;msemen|r|Rfissa
+Tanjia|MA|tangia;tangia marrakchia|beef;preserved lemon;cumin|r|Tanjia
+Chakhchoukha|DZ|chakhchoukha constantinoise;rougag|shredded flatbread;lamb stew|r|Chakhchoukha
+Chorba|DZ,TN,LY|shorba;chorba frik|lamb;frik;tomato|r|Chorba
+Mhajeb|DZ|mahjouba;mahdjouba;m'hadjeb|semolina;tomato;onion|r|Mhajeb
+Brik|TN|brick;tunisian brik;@ar:بريك|warqa pastry;egg;tuna|c|Brik
+Lablabi|TN|lablabi soup|chickpeas;cumin;bread;harissa|r|Lablabi
+Ojja|TN|chakchouka tunisienne;ojja merguez|eggs;tomato;merguez|r|Ojja
+Bazin|LY|libyan bazin|barley flour;lamb;egg|r|Bazin
+# --- Asia: East ---
+Sushi|JP|@ja:寿司;@ja:すし;nigiri sushi;maki|rice;vinegar;fish or vegetables;nori|c|Sushi
+Ramen|JP|@ja:ラーメン;@ja:拉麺;tonkotsu ramen;shoyu ramen|wheat noodles;broth|c|Ramen
+Tempura|JP|@ja:天ぷら;ebi tempura|batter;shrimp or vegetables|c|Tempura
+Okonomiyaki|JP|@ja:お好み焼き;osaka pancake|cabbage;flour;egg|c|Okonomiyaki
+Takoyaki|JP|@ja:たこ焼き;octopus balls|octopus;batter|c|Takoyaki
+Tonkatsu|JP|@ja:とんかつ;pork cutlet japan|pork;panko|c|Tonkatsu
+Miso soup|JP|@ja:味噌汁;misoshiru|miso;dashi;tofu|c|Miso soup
+Onigiri|JP|@ja:おにぎり;rice ball japan;omusubi|rice;nori|c|Onigiri
+Yakitori|JP|@ja:焼き鳥;grilled chicken skewers japan|chicken;tare|c|Yakitori
+Udon|JP|@ja:うどん;kake udon|wheat noodles;dashi|c|Udon
+Chawanmushi|JP|@ja:茶碗蒸し;savory egg custard japan|egg;dashi|r|Chawanmushi
+Katsu curry|JP|@ja:カツカレー;katsukare|pork cutlet;curry roux;rice|c|Katsu curry
+Mapo tofu|CN|@zh:麻婆豆腐;mapo doufu;ma po tofu|tofu;doubanjiang;sichuan pepper|c|Mapo doufu
+Peking duck|CN|@zh:北京烤鸭;beijing roast duck|duck;pancakes;hoisin|c|Peking duck
+Kung pao chicken|CN|@zh:宫保鸡丁;gong bao chicken;kung po chicken|chicken;peanuts;chili|c|Kung Pao chicken
+Jiaozi|CN|@zh:饺子;chinese dumplings;potstickers|flour wrapper;pork or vegetable filling|c|Jiaozi
+Dan dan noodles|CN|@zh:担担面;dandan mian|noodles;chili oil;sichuan pepper;pork|c|Dan dan noodles
+Xiaolongbao|CN|@zh:小笼包;soup dumplings|pork;gelatin broth;wheat wrapper|c|Xiaolongbao
+Char siu|CN,HK|@zh:叉烧;chinese barbecue pork|pork;honey;five spice|c|Char siu
+Congee|CN,HK,TW|@zh:粥;jook;rice porridge china;zhou|rice;water|c|Congee
+Zhajiangmian|CN,KR|@zh:炸酱面;jajangmyeon china|noodles;fermented bean paste;pork|r|Zhajiangmian
+Hot pot|CN|@zh:火锅;huoguo;chongqing hot pot|broth;sliced meats;vegetables|c|Hot pot
+Hainanese chicken rice|SG,MY,CN|@zh:海南鸡饭;chicken rice singapore|chicken;rice;ginger;chili sauce|c|Hainanese chicken rice
+Beef noodle soup|TW,CN|@zh:牛肉面;niu rou mian|beef;noodles|c|Beef noodle soup
+Lu rou fan|TW|@zh:滷肉飯;braised pork rice taiwan|pork belly;soy sauce;rice|r|Lu rou fan
+Gua bao|TW,CN|@zh:割包;pork belly bun|steamed bun;pork belly|c|Gua bao
+Oyster omelette|TW,CN,SG|@zh:蚵仔煎;orh luak;or luak|oysters;egg;starch|r|Oyster omelette
+Egg tart|HK,CN,MO|@zh:蛋挞;dan tat;hong kong egg tart|egg custard;pastry|c|Egg tart
+Kimchi|KR|@ko:김치;kimchee|napa cabbage;gochugaru|c|Kimchi
+Bibimbap|KR|@ko:비빔밥;mixed rice korea|rice;vegetables;gochujang|c|Bibimbap
+Bulgogi|KR|@ko:불고기;korean bbq beef|beef;soy sauce;pear|c|Bulgogi
+Japchae|KR|@ko:잡채;glass noodle stir fry|sweet potato noodles;vegetables|c|Japchae
+Tteokbokki|KR|@ko:떡볶이;topokki;spicy rice cakes|rice cakes;gochujang|c|Tteokbokki
+Kimchi jjigae|KR|@ko:김치찌개;kimchi stew|kimchi;pork;tofu|c|Kimchi-jjigae
+Samgyeopsal|KR|@ko:삼겹살;korean pork belly bbq|pork belly|c|Samgyeopsal
+Naengmyeon|KR,KP|@ko:냉면;korean cold noodles|buckwheat noodles;cold broth|r|Naengmyeon
+Buuz|MN|@mn:бууз;mongolian dumplings|mutton;flour|r|Buuz
+Khuushuur|MN|@mn:хуушуур;mongolian fried meat pastry|mutton;flour|r|Khuushuur
+Tsuivan|MN|@mn:цуйван;mongolian noodle stir fry|noodles;mutton|r|Tsuivan
+# --- Asia: South ---
+Biryani|IN,PK,BD|@hi:बिरयानी;briyani;biriyani;hyderabadi biryani|basmati rice;meat or vegetables;spices|c|Biryani
+Butter chicken|IN|murgh makhani;@hi:बटर चिकन;chicken makhani|chicken;butter;tomato;cream|c|Butter chicken
+Samosa|IN,PK|@hi:समोसा;singara;samosas|potato;pastry;peas|c|Samosa
+Masala dosa|IN|dosa;dosai;@ta:தோசை|rice;urad dal;potato|c|Masala dosa
+Idli|IN,LK|@hi:इडली;idly|rice;urad dal|c|Idli
+Palak paneer|IN|@hi:पालक पनीर;saag paneer|spinach;paneer|c|Palak paneer
+Chana masala|IN,PK|chole;chhole;@hi:छोले;chickpea curry india|chickpeas;tomato;spices|c|Chana masala
+Dal makhani|IN|dal makhni;black lentil dal|black lentils;kidney beans;butter|c|Dal makhani
+Rajma|IN|rajma chawal;@hi:राजमा;kidney bean curry|kidney beans;tomato|c|Rajma
+Pani puri|IN|golgappa;puchka;@hi:पानी पूरी;gol gappe|puri;spiced water;chickpeas|c|Pani puri
+Aloo gobi|IN,PK|@hi:आलू गोभी;potato cauliflower curry|potato;cauliflower|c|Aloo gobi
+Rogan josh|IN,PK|@hi:रोगन जोश;roghan josh|lamb;kashmiri chili|c|Rogan josh
+Vada pav|IN|@hi:वडा पाव;wada pav;mumbai burger|potato fritter;pav|c|Vada pav
+Pav bhaji|IN|@hi:पाव भाजी|mashed vegetables;pav;butter|c|Pav bhaji
+Khichdi|IN,PK,BD|kitchari;khichri;@hi:खिचड़ी;kichadi|rice;lentils|c|Khichdi
+Tandoori chicken|IN,PK|@hi:तंदूरी चिकन;tandoori murgh|chicken;yogurt;tandoori masala|c|Tandoori chicken
+Sambar|IN,LK|@ta:சாம்பார்;sambhar|toor dal;tamarind;vegetables|c|Sambar (dish)
+Poha|IN|@hi:पोहा;flattened rice dish;pohe|flattened rice;onion;turmeric|r|Poha (food)
+Nihari|PK,IN,BD|@ur:نہاری;nehari|beef shank;spices|c|Nihari
+Haleem|PK,IN,BD|@ur:حلیم;daleem;harees pakistan|wheat;lentils;meat|c|Haleem
+Chapli kebab|PK,AF|@ur:چپلی کباب;chapli kabab|minced beef;pomegranate seeds|r|Chapli kebab
+Karahi|PK,IN|chicken karahi;kadai chicken;karahi gosht|chicken;tomato;ginger|c|Karahi
+Shorshe ilish|BD,IN|hilsa in mustard;ilish maacher jhol;ilish bhapa|hilsa fish;mustard|r|~
+Panta bhat|BD,IN|pantabhat;fermented rice bangladesh|cooked rice;water|r|Panta bhat
+Kacchi biryani|BD|kacchi;dhakaiya kacchi|mutton;basmati rice;yogurt|r|Kacchi biryani
+Fuchka|BD,IN|phuchka;pani puri bangladesh|puri;tamarind water|r|Pani puri
+Kottu roti|LK|kottu;koththu roti;@si:කොත්තු|godamba roti;vegetables;egg|c|Kottu
+Hoppers|LK,IN|appa;appam;egg hopper;@si:ආප්ප|rice flour;coconut milk|c|Appam
+Pol sambol|LK|coconut sambol;pol sambola|coconut;chili;lime|r|Pol sambol
+Lamprais|LK|lump rice sri lanka;lampraise|rice;meat curry;banana leaf|r|Lamprais
+Momo|NP,BT,IN|@ne:मोमो;momos;nepali dumplings|flour;minced filling|c|Momo (food)
+Dal bhat|NP,IN,BD|@ne:दाल भात;dal baht;daal bhat|rice;lentils|c|Dal bhat
+Sel roti|NP|@ne:सेल रोटी;selroti|rice flour;sugar|r|Sel roti
+Gundruk|NP|@ne:गुन्द्रुक;fermented leafy greens nepal|fermented greens|r|Gundruk
+Ema datshi|BT|@dz:ཨེ་མ་དར་ཚིའི;bhutanese chili cheese|chili;cheese|r|Ema datshi
+# --- Asia: Southeast ---
+Pad thai|TH|@th:ผัดไทย;phad thai;pad thai noodles|rice noodles;tamarind;egg;peanuts|c|Pad thai
+Tom yum goong|TH|@th:ต้มยำกุ้ง;tom yum;tom yam kung|shrimp;lemongrass;galangal;lime leaves|c|Tom yum
+Thai green curry|TH|@th:แกงเขียวหวาน;gaeng keow wan;green curry|green curry paste;coconut milk|c|Green curry
+Som tam|TH,LA|@th:ส้มตำ;green papaya salad;tam mak hoong;@lo:ຕຳໝາກຫຸ່ງ|green papaya;chili;lime;fish sauce|c|Som tam
+Massaman curry|TH|@th:แกงมัสมั่น|coconut milk;potato;peanuts;beef or chicken|c|Massaman curry
+Pad kra pao|TH|@th:ผัดกะเพรา;pad kaprao;thai basil stir fry|holy basil;chili;minced meat|c|Phat kaphrao
+Khao soi|TH,MM,LA|@th:ข้าวซอย;khao soy;khauk swe|egg noodles;coconut curry|c|Khao soi
+Mango sticky rice|TH,LA|@th:ข้าวเหนียวมะม่วง;khao niao mamuang|glutinous rice;mango;coconut milk|c|Mango sticky rice
+Tom kha gai|TH|@th:ต้มข่าไก่;coconut chicken soup thai|chicken;galangal;coconut milk|c|Tom kha kai
+Larb|LA,TH|laap;lahb;@lo:ລາບ;larp|minced meat;toasted rice;lime;herbs|c|Larb
+Pho|VN|@vi:phở;pho bo;vietnamese noodle soup|rice noodles;beef broth;star anise|c|Phở
+Banh mi|VN|@vi:bánh mì;vietnamese sandwich|baguette;pickled vegetables;pâté|c|Bánh mì
+Goi cuon|VN|@vi:gỏi cuốn;summer rolls;fresh spring rolls|rice paper;shrimp;rice vermicelli|c|Gỏi cuốn
+Bun cha|VN|@vi:bún chả;hanoi grilled pork noodles|grilled pork;rice vermicelli;nuoc cham|c|Bún chả
+Bun bo Hue|VN|@vi:bún bò Huế;hue beef noodle soup|beef;lemongrass;rice noodles|r|Bún bò Huế
+Com tam|VN|@vi:cơm tấm;broken rice vietnam|broken rice;grilled pork chop|r|Cơm tấm
+Banh xeo|VN|@vi:bánh xèo;vietnamese crepe|rice flour;turmeric;shrimp;pork|r|Bánh xèo
+Fish amok|KH|amok trey;@km:អាម៉ុក;cambodian fish curry|fish;kroeung;coconut milk|c|Fish amok
+Lok lak|KH|loc lac;@km:ឡុកឡាក់;cambodian beef stir fry|beef;pepper lime sauce|r|Lok lak
+Kuy teav|KH|kuyteav;@km:គុយទាវ;cambodian noodle soup|rice noodles;pork broth|r|Kuy teav
+Mohinga|MM|@my:မုန့်ဟင်းခါး;burmese fish noodle soup|rice noodles;catfish broth;lemongrass|c|Mohinga
+Lahpet thoke|MM|@my:လက်ဖက်သုပ်;tea leaf salad;laphet thoke|fermented tea leaves;peanuts;sesame|c|Lahpet
+Ohn no khao swe|MM|@my:အုန်းနို့ခေါက်ဆွဲ;burmese coconut chicken noodles|coconut milk;chicken;noodles|r|Ohn no khauk swè
+Nasi lemak|MY,SG,BN|@ms:nasi lemak;coconut rice malaysia|rice;coconut milk;sambal;anchovies|c|Nasi lemak
+Laksa|MY,SG,ID|curry laksa;assam laksa;laksa lemak|rice noodles;coconut curry or tamarind broth|c|Laksa
+Rendang|ID,MY|beef rendang;rendang daging;@id:rendang|beef;coconut milk;lemongrass|c|Rendang
+Char kway teow|MY,SG|@zh:炒粿条;char kuey teow|flat rice noodles;cockles;soy sauce|c|Char kway teow
+Roti canai|MY,SG,ID|roti prata;roti paratha malaysia|flour;ghee|c|Roti canai
+Satay|ID,MY,SG,TH|sate;saté;@id:sate;chicken satay|skewered meat;peanut sauce|c|Satay
+Nasi goreng|ID,MY,SG|indonesian fried rice;@id:nasi goreng|rice;kecap manis;shallots|c|Nasi goreng
+Gado-gado|ID|gado gado;indonesian salad peanut|vegetables;peanut sauce;tofu;egg|c|Gado-gado
+Soto ayam|ID|soto;chicken soto;indonesian chicken soup|chicken;turmeric;lemongrass|c|Soto
+Bakso|ID|baso;indonesian meatball soup|beef meatballs;noodles|c|Bakso
+Pempek|ID|empek-empek;palembang fish cake|fish;tapioca;cuko|r|Pempek
+Rawon|ID|rawon soup|beef;black keluak nuts|r|Rawon
+Gudeg|ID|gudeg jogja;jackfruit stew java|young jackfruit;coconut milk;palm sugar|r|Gudeg
+Chili crab|SG|@zh:辣椒螃蟹;singapore chilli crab|crab;chili tomato sauce|c|Chili crab
+Bak kut teh|SG,MY|@zh:肉骨茶;pork rib tea soup|pork ribs;garlic;pepper|c|Bak kut teh
+Adobo|PH|@tl:adobo;chicken adobo;pork adobo|soy sauce;vinegar;garlic;pepper|c|Adobo
+Sinigang|PH|@tl:sinigang;sour tamarind soup philippines|tamarind;pork or shrimp;vegetables|c|Sinigang
+Lechon|PH,ES,PR|roast pig philippines;lechon baboy|whole pig|c|Lechon
+Pancit|PH|pansit;pancit canton;pancit bihon|noodles;vegetables;meat|c|Pancit
+Kare-kare|PH|karekare;oxtail peanut stew|oxtail;peanut sauce;bagoong|r|Kare-kare
+Lumpia|PH,ID|lumpiang shanghai;filipino spring rolls|wrapper;minced pork|c|Lumpia
+Sisig|PH|@tl:sisig;sizzling sisig|pork face;onion;calamansi|r|Sisig
+Tinola|PH|tinolang manok;chicken tinola|chicken;ginger;green papaya|r|Tinola
+# --- Asia: Central and West ---
+Plov|UZ,TJ,AZ,AF,KG,KZ|osh;pilaf;palov;@uz:palov;@ru:плов|rice;lamb;carrot;cumin|c|Pilaf
+Samsa|UZ,TJ,KZ|samosa uzbek;somsa|pastry;lamb;onion|c|Samsa
+Lagman|UZ,KG,KZ|laghman;@ug:لەغمەن|hand-pulled noodles;lamb;vegetables|c|Laghman
+Beshbarmak|KZ,KG|besh barmak;five fingers dish|boiled horse or lamb;flat noodles|r|Beshbarmak
+Baursak|KZ,KG,UZ|boorsok;bawyrsaq|fried dough|r|Baursak
+Kabuli pulao|AF|qabili palau;kabuli palaw|rice;lamb;carrots;raisins|c|Kabuli palaw
+Mantu|AF,TR,UZ|manti;manty|dumplings;minced meat;yogurt|c|Manti
+Bolani|AF|bolani kachalu|flatbread;potato|r|Bolani
+Ghormeh sabzi|IR|@fa:قورمه سبزی;qormeh sabzi;ghorme sabzi|herbs;kidney beans;lamb;dried limes|c|Ghormeh sabzi
+Fesenjan|IR|@fa:فسنجان;fesenjoon;khoresh fesenjan|pomegranate molasses;walnuts;chicken|c|Fesenjān
+Tahdig|IR|@fa:تهدیگ;tahdeeg;persian crispy rice|rice crust;saffron|c|Tahdig
+Kuku sabzi|IR|@fa:کوکو سبزی;herb frittata persian|herbs;eggs;walnuts|r|Kuku sabzi
+Abgoosht|IR|@fa:آبگوشت;dizi;piti iran|lamb;chickpeas;potato|r|Abgoosht
+Zereshk polo|IR|@fa:زرشک پلو;barberry rice|rice;barberries;saffron;chicken|r|Zereshk polo
+Chelo kabab|IR|@fa:چلو کباب;kabab koobideh with rice|rice;minced lamb or beef|c|Chelow kabab
+Masgouf|IQ|@ar:مسگوف;iraqi grilled carp|carp;tamarind;tomato|r|Masgouf
+Kubba|IQ,SY,LB|kibbeh iraq;kubbah;@ar:كبة|bulgur or rice;minced meat|c|Kibbeh
+Tashreeb|IQ|@ar:تشريب;tharid iraq|bread;lamb stew;tomato|r|Tashreeb
+Doner kebab|TR|döner kebab;doner;@tr:döner;donair|lamb or beef;pita|c|Doner kebab
+Baklava|TR,GR,LB,AZ|baklawa;@tr:baklava;@ar:بقلاوة|phyllo;nuts;syrup|c|Baklava
+Menemen|TR|@tr:menemen;turkish scrambled eggs|eggs;tomato;peppers|c|Menemen
+Lahmacun|TR,AM|@tr:lahmacun;turkish pizza|minced lamb;flatbread|c|Lahmacun
+Iskender kebab|TR|@tr:iskender;bursa kebab|sliced lamb;tomato sauce;yogurt|r|İskender kebap
+Börek|TR,BA,AL,BG|burek;borek;@tr:börek|phyllo;cheese or meat|c|Börek
+Imam bayildi|TR,GR|@tr:imam bayıldı;stuffed eggplant turkey|eggplant;onion;tomato;olive oil|c|İmam bayıldı
+Simit|TR|@tr:simit;turkish sesame bagel|sesame;molasses|c|Simit
+Tabbouleh|LB,SY,JO,PS|tabouleh;tabouli;@ar:تبولة|parsley;bulgur;tomato;lemon|c|Tabbouleh
+Fattoush|LB,SY,JO,PS|fattoosh;@ar:فتوش|pita chips;sumac;vegetables|c|Fattoush
+Manakish|LB,SY,JO,PS|manaqish;manakeesh;@ar:مناقيش|dough;zaatar;oil|c|Manakish
+Muhammara|SY|@ar:محمرة;red pepper walnut dip|red peppers;walnuts;pomegranate molasses|r|Muhammara
+Mansaf|JO,PS|@ar:منسف;jordanian lamb jameed|lamb;jameed;rice|c|Mansaf
+Maqluba|PS,JO,SY,IQ,LB|maklouba;@ar:مقلوبة;upside-down rice|rice;eggplant or cauliflower;meat|c|Maqluba
+Musakhan|PS,JO|@ar:مسخن;mussakhan|chicken;sumac;onions;taboon bread|c|Musakhan
+Knafeh|PS,LB,JO,SY|kunafa;kanafeh;kunafeh;@ar:كنافة|kataifi or semolina;cheese;syrup|c|Knafeh
+Shakshuka|IL,TN,LY,DZ,MA|shakshouka;chakchouka;@he:שקשוקה|eggs;tomato;peppers;cumin|c|Shakshouka
+Sabich|IL|@he:סביח;sabih|pita;fried eggplant;egg;amba|r|Sabich
+Falafel|EG,LB,IL,PS,SY|felafel;@ar:فلافل;@he:פלאפל|chickpeas or fava;herbs|c|Falafel
+Hummus|LB,SY,IL,PS,JO|houmous;hommos;@ar:حمص;@he:חומוס|chickpeas;tahini;lemon;garlic|c|Hummus
+Kabsa|SA,KW,QA,BH,AE|kabsah;machboos;@ar:كبسة;majboos|rice;chicken or lamb;baharat|c|Kabsa
+Jareesh|SA,KW,QA,AE,BH|jarish;@ar:جريش;crushed wheat porridge gulf|crushed wheat;yogurt;meat|r|Jareesh
+Saleeg|SA|@ar:سليق;saliq;white rice milk chicken|rice;milk;chicken|r|Saleeg
+Saltah|YE|@ar:سلتة;saltah yemen|fenugreek froth;stew;rice|r|Saltah
+Mandi|YE,SA|@ar:مندي;madhbi;haneeth|rice;lamb or chicken;tandoor pit|c|Mandi
+Shuwa|OM|@ar:شواء;omani shuwa|lamb;spices;banana leaves;underground oven|r|Shuwa
+Harees|AE,SA,OM,QA,AM|@ar:هريس;haleem arabic;harissa armenian|wheat;meat|c|Harees
+Luqaimat|AE,SA,KW,QA|@ar:لقيمات;lugaimat;loukoumades arab|dough;date syrup|c|Luqaimat
+Khachapuri|GE|@ka:ხაჭაპური;adjarian khachapuri|cheese;bread dough;egg|c|Khachapuri
+Khinkali|GE|@ka:ხინკალი;georgian soup dumplings|minced meat;spiced broth;dough|c|Khinkali
+Pkhali|GE|@ka:ფხალი;phkali|spinach or beet;walnuts|r|Pkhali
+Lobio|GE|@ka:ლობიო;georgian kidney beans|kidney beans;walnuts;coriander|r|Lobio
+Satsivi|GE|@ka:საცივი;georgian walnut sauce chicken|turkey or chicken;walnuts|r|Satsivi
+Khorovats|AM|@hy:խորովածք;armenian barbecue|pork or lamb;grill|c|Khorovats
+Ghapama|AM|@hy:ղափամա;stuffed pumpkin armenia|pumpkin;rice;dried fruit|r|Ghapama
+Qutab|AZ|@az:qutab;gutab;azerbaijani flatbread stuffed|greens or meat;flatbread|r|Qutab
+Dolma|TR,GR,AM,AZ,GE,IQ|dolmades;sarma;tolma;@tr:dolma|vine leaves;rice;herbs|c|Dolma
+# --- Eastern Europe & Russia ---
+Borscht|UA,RU,PL,BY|borsch;@uk:борщ;@ru:борщ;barszcz|beets;cabbage;broth|c|Borscht
+Pelmeni|RU,UA|@ru:пельмени;russian dumplings;vareniki|minced meat;dough|c|Pelmeni
+Varenyky|UA,PL,RU|vareniki;pierogi ukraine;@uk:вареники|dough;potato or cherry|c|Varenyky
+Blini|RU,UA,BY|bliny;@ru:блины;russian pancakes|buckwheat or wheat flour;yeast|c|Blini
+Beef stroganoff|RU|bœuf stroganov;@ru:бефстроганов|beef;sour cream;mushrooms|c|Beef Stroganoff
+Chicken Kyiv|UA|chicken kiev;@uk:котлета по-київськи|chicken breast;garlic butter|c|Chicken Kiev
+Holubtsi|UA,PL|holubtsi;golabki;@uk:голубці;stuffed cabbage rolls|cabbage;rice;minced meat|c|Cabbage roll
+Solyanka|RU,UA|@ru:солянка|pickles;meats;olives|r|Solyanka
+Draniki|BY,UA|@be:дранікі;belarusian potato pancakes;deruny|potato;onion|r|Draniki
+Pierogi|PL,UA|@pl:pierogi;polish dumplings|dough;potato cheese|c|Pierogi
+Bigos|PL|hunter's stew;polish hunters stew|sauerkraut;cabbage;sausage|c|Bigos
+Żurek|PL|zurek;@pl:żurek;sour rye soup|rye sourdough;sausage;egg|r|Żurek
+Kotlet schabowy|PL|polish pork cutlet;schabowy|pork loin;breadcrumbs|r|Kotlet schabowy
+Svíčková|CZ|svickova;@cs:svíčková|beef sirloin;root vegetable cream sauce;bread dumplings|r|Svíčková na smetaně
+Smažený sýr|CZ|smazeny syr;fried cheese czech|cheese;breadcrumbs|r|Fried cheese
+Goulash|HU,CZ,AT|gulyás;@hu:gulyás;gulyas|beef;paprika;onion|c|Goulash
+Lángos|HU,SK,AT|langos;@hu:lángos|fried dough;garlic;sour cream|c|Lángos
+Chicken paprikash|HU|paprikás csirke;@hu:paprikás csirke|chicken;paprika;sour cream|c|Chicken paprikash
+Halászlé|HU|halaszle;fisherman's soup hungary|carp;paprika|r|Halászlé
+Sarmale|RO,MD|@ro:sarmale;romanian cabbage rolls|cabbage;minced meat;rice|c|Sarmale
+Mămăligă|RO,MD|mamaliga;@ro:mămăligă;romanian polenta|cornmeal|c|Mămăligă
+Mici|RO|mititei;@ro:mici;romanian grilled sausage rolls|minced meat;garlic;baking soda|r|Mititei
+Banitsa|BG|banica;@bg:баница|phyllo;feta;eggs|c|Banitsa
+Shopska salad|BG,RS,MK|@bg:шопска салата;shopska|tomato;cucumber;sirene cheese|c|Shopska salad
+Tarator|BG,MK|@bg:таратор;cold cucumber yogurt soup|cucumber;yogurt;walnuts;dill|r|Tarator
+Ćevapi|BA,RS,HR|cevapi;cevapcici;@sr:ћевапи|minced meat;somun|c|Ćevapi
+Pljeskavica|RS,BA|@sr:плескавица;serbian burger|minced meat;onion|r|Pljeskavica
+Sarma|RS,BA,HR,TR|@sr:сарма;sarma cabbage rolls balkan|cabbage;minced meat;rice|c|Sarma (food)
+Gibanica|RS,HR|@sr:гибаница;serbian cheese pie|phyllo;cheese;egg|r|Gibanica
+Burek|BA,AL,MK,RS|@bs:burek;balkan meat pie|phyllo;minced meat|c|Burek
+Tavče gravče|MK|tavche gravche;@mk:тавче гравче;macedonian baked beans|white beans;red pepper|r|Tavče gravče
+Ajvar|MK,RS,HR|@mk:ајвар;roasted pepper relish balkan|roasted red peppers;eggplant|r|Ajvar
+Tavë kosi|AL|tave kosi;albanian baked lamb yogurt|lamb;yogurt;rice;egg|r|Tavë kosi
+Fërgesë|AL,XK|fergese;albanian pepper cheese|peppers;feta;tomato|r|Fërgesë
+Štrukli|HR|strukli;zagorski štrukli|cheese;dough|r|Štrukli
+Crni rižot|HR,ME|black risotto;cuttlefish risotto|cuttlefish ink;rice|r|Black risotto
+Potica|SI|@sl:potica;slovenian nut roll|walnut filling;yeast dough|r|Potica
+Cepelinai|LT|@lt:cepelinai;zeppelins lithuania|potato;minced meat|c|Cepelinai
+Šaltibarščiai|LT|saltibarsciai;cold beet soup lithuania|beets;kefir;cucumber|r|Šaltibarščiai
+Kugelis|LT,BY|@lt:kugelis;potato pudding lithuania|potato;bacon|r|Kugelis
+Rupjmaize|LV|latvian rye bread;@lv:rupjmaize|rye flour|r|Rupjmaize
+Kama|EE|@et:kama;estonian roasted flour mix|roasted barley;rye;peas|r|Kama (food)
+Verivorst|EE|estonian blood sausage|pork blood;barley|r|Verivorst
+# --- Western, Northern, Southern Europe ---
+Spaghetti carbonara|IT|carbonara;@it:carbonara;pasta carbonara|spaghetti;guanciale;egg;pecorino|c|Carbonara
+Lasagne|IT|lasagna;@it:lasagne alla bolognese|pasta sheets;ragù;béchamel|c|Lasagne
+Risotto alla Milanese|IT|risotto milanese;saffron risotto|arborio rice;saffron;parmesan|c|Risotto
+Pizza Margherita|IT|margherita pizza;@it:pizza margherita|dough;tomato;mozzarella;basil|c|Pizza Margherita
+Osso buco|IT|ossobuco;@it:ossobuco alla milanese|veal shank;white wine|c|Ossobuco
+Tiramisu|IT|tiramisù;@it:tiramisù|mascarpone;ladyfingers;espresso|c|Tiramisu
+Cacio e pepe|IT|@it:cacio e pepe;pasta cacio e pepe|pecorino romano;black pepper;pasta|c|Cacio e pepe
+Arancini|IT|arancino;@it:arancini di riso;sicilian rice balls|rice;ragù;mozzarella|c|Arancini
+Ribollita|IT|@it:ribollita;tuscan bread soup|bread;cannellini beans;cavolo nero|r|Ribollita
+Pesto alla Genovese|IT|pesto;genovese pesto;@it:pesto genovese|basil;pine nuts;parmesan;olive oil|c|Pesto
+Minestrone|IT|@it:minestrone;minestrone soup|vegetables;beans;pasta|c|Minestrone
+Coq au vin|FR|@fr:coq au vin;chicken in red wine|chicken;red wine;bacon;mushrooms|c|Coq au vin
+Ratatouille|FR|@fr:ratatouille;ratatouille niçoise|eggplant;zucchini;tomato;peppers|c|Ratatouille
+Boeuf bourguignon|FR|beef bourguignon;@fr:bœuf bourguignon;beef burgundy|beef;red wine;bacon|c|Beef bourguignon
+Bouillabaisse|FR|@fr:bouillabaisse;marseille fish stew|fish;saffron;fennel|c|Bouillabaisse
+Cassoulet|FR|@fr:cassoulet;toulouse cassoulet|white beans;duck confit;sausage|c|Cassoulet
+Quiche Lorraine|FR|quiche;@fr:quiche lorraine|eggs;cream;bacon|c|Quiche
+Crêpes|FR|crepes;@fr:crêpes;french pancakes|flour;eggs;milk|c|Crêpe
+Tarte Tatin|FR|@fr:tarte tatin;upside-down apple tart|apples;butter;sugar;pastry|c|Tarte Tatin
+French onion soup|FR|@fr:soupe à l'oignon;soupe a l'oignon gratinée|onions;beef broth;gruyère;bread|c|French onion soup
+Pot-au-feu|FR|@fr:pot-au-feu;pot au feu|beef;root vegetables|r|Pot-au-feu
+Paella|ES|@es:paella;paella valenciana;paella de marisco|rice;saffron;paprika|c|Paella
+Tortilla española|ES|@es:tortilla española;spanish omelette;tortilla de patatas|potato;eggs;onion|c|Spanish omelette
+Gazpacho|ES,PT|@es:gazpacho;gazpacho andaluz|tomato;cucumber;pepper;bread|c|Gazpacho
+Patatas bravas|ES|@es:patatas bravas;papas bravas|potato;spicy tomato sauce|c|Patatas bravas
+Salmorejo|ES|@es:salmorejo;salmorejo cordobés|tomato;bread;olive oil;garlic|r|Salmorejo
+Fabada asturiana|ES|@es:fabada;asturian bean stew|fabes beans;chorizo;morcilla|r|Fabada asturiana
+Pulpo a la gallega|ES|@es:pulpo a feira;galician octopus|octopus;paprika;olive oil|r|Pulpo a la gallega
+Croquetas|ES|@es:croquetas;spanish croquettes;croquetas de jamón|béchamel;jamón;breadcrumbs|c|Croquette
+Churros|ES,MX,PT|@es:churros;churros con chocolate|choux-like dough;sugar|c|Churro
+Arroz con pollo|ES,PE,CO,CU,PR|@es:arroz con pollo;chicken and rice latin|rice;chicken;sofrito|c|Arroz con pollo
+Bacalhau à Brás|PT|bacalhau a bras;@pt:bacalhau à brás|salt cod;eggs;potato;olives|c|Bacalhau à Brás
+Caldo verde|PT|@pt:caldo verde;portuguese kale soup|kale;potato;chouriço|c|Caldo verde
+Pastel de nata|PT|pasteis de nata;@pt:pastel de nata;portuguese custard tart|custard;puff pastry|c|Pastel de nata
+Francesinha|PT|@pt:francesinha;porto sandwich|steak;ham;linguiça;beer sauce|r|Francesinha
+Feijoada|BR,PT,AO|@pt:feijoada;feijoada completa|black beans;pork;sausage|c|Feijoada
+Cozido à portuguesa|PT|cozido a portuguesa;portuguese boiled dinner|meats;cabbage;chickpeas|r|Cozido à portuguesa
+Moussaka|GR,TR,AL,BG|@el:μουσακάς;mousaka;musaka|eggplant;minced lamb;béchamel|c|Moussaka
+Souvlaki|GR|@el:σουβλάκι;souvlaki pita|pork;pita;tzatziki|c|Souvlaki
+Spanakopita|GR|@el:σπανακόπιτα;greek spinach pie|spinach;feta;phyllo|c|Spanakopita
+Gyros|GR,CY|@el:γύρος;gyro;yiros|sliced meat;pita;tzatziki|c|Gyros
+Tzatziki|GR,CY,TR|@el:τζατζίκι;cacik|yogurt;cucumber;garlic|c|Tzatziki
+Horiatiki|GR|@el:χωριάτικη;greek salad|tomato;cucumber;feta;olives|c|Greek salad
+Avgolemono|GR,CY|@el:αβγολέμονο;egg lemon soup|egg;lemon;chicken broth;rice|c|Avgolemono
+Pastitsio|GR|@el:παστίτσιο;pastichio|pasta;minced meat;béchamel|r|Pastitsio
+Gemista|GR,CY|@el:γεμιστά;stuffed tomatoes and peppers greek|tomato;peppers;rice|r|Gemista
+Halloumi|CY|@el:χαλλούμι;grilled halloumi|cheese|c|Halloumi
+Kleftiko|CY,GR|@el:κλέφτικο;lamb kleftiko|lamb;lemon;oregano|r|Kleftiko
+Sheftalia|CY|shaftalia;@el:σεφταλιά|minced pork;caul fat|r|Sheftalia
+Pastizzi|MT|pastizz;maltese pastry|ricotta or peas;puff pastry|r|Pastizzi
+Stuffat tal-fenek|MT|maltese rabbit stew;fenkata|rabbit;wine;garlic|r|Stuffat tal-fenek
+Sauerbraten|DE|@de:sauerbraten|beef;vinegar marinade|c|Sauerbraten
+Wiener Schnitzel|AT,DE|schnitzel;@de:wiener schnitzel|veal;breadcrumbs|c|Wiener schnitzel
+Currywurst|DE|@de:currywurst;berlin curry sausage|sausage;curry ketchup|c|Currywurst
+Spätzle|DE,AT,CH|spaetzle;@de:spätzle;käsespätzle|egg;flour|c|Spätzle
+Rouladen|DE|@de:rinderrouladen;beef rolls german|beef;bacon;pickles;mustard|r|Rouladen
+Kartoffelsalat|DE,AT|@de:kartoffelsalat;german potato salad|potato;vinegar;bacon or mayonnaise|c|Potato salad
+Schwarzwälder Kirschtorte|DE|black forest cake;@de:schwarzwälder kirschtorte|chocolate cake;cherries;kirsch;cream|c|Black Forest gateau
+Tafelspitz|AT|@de:tafelspitz|boiled beef;horseradish|r|Tafelspitz
+Kaiserschmarrn|AT|@de:kaiserschmarrn;emperor's pancake|flour;eggs;raisins|r|Kaiserschmarrn
+Sachertorte|AT|@de:sachertorte|chocolate;apricot jam|c|Sachertorte
+Apfelstrudel|AT,DE|@de:apfelstrudel;apple strudel|apples;strudel dough|c|Apple strudel
+Fondue|CH|@fr:fondue;cheese fondue;@de:käsefondue|gruyère;emmental;white wine|c|Cheese fondue
+Raclette|CH|@fr:raclette|raclette cheese;potatoes|c|Raclette
+Rösti|CH|rosti;@de:rösti|potato|c|Rösti
+Zürcher Geschnetzeltes|CH|zurich-style veal|veal;cream;mushrooms|r|Zürcher Geschnetzeltes
+Stamppot|NL|@nl:stamppot;hutspot|mashed potato;kale or vegetables;sausage|r|Stamppot
+Bitterballen|NL|@nl:bitterballen|beef ragout;breadcrumbs|c|Bitterballen
+Poffertjes|NL|@nl:poffertjes|buckwheat flour;yeast|c|Poffertjes
+Moules-frites|BE,FR|moules frites;mussels and fries|mussels;fries|c|Moules-frites
+Carbonnade flamande|BE|stoofvlees;flemish beef stew|beef;beer;onions|r|Carbonade flamande
+Waterzooi|BE|@nl:waterzooi;flemish stew|chicken or fish;cream;vegetables|r|Waterzooi
+Fish and chips|GB|chippy dinner;fish & chips|battered fish;fried potatoes|c|Fish and chips
+Shepherd's pie|GB,IE|cottage pie;shepherds pie|minced lamb;mashed potato|c|Shepherd's pie
+Full English breakfast|GB,IE|fry-up;full english|eggs;bacon;sausage;beans;toast|c|Full breakfast
+Yorkshire pudding|GB|yorkshires|flour;eggs;milk|c|Yorkshire pudding
+Beef Wellington|GB|wellington;beef wellington|beef fillet;pastry;mushroom duxelles|c|Beef Wellington
+Cullen skink|GB|scottish smoked haddock soup|smoked haddock;potato;milk|r|Cullen skink
+Haggis|GB|scottish haggis;haggis neeps and tatties|sheep offal;oatmeal;spices|c|Haggis
+Sticky toffee pudding|GB|sticky toffee;date pudding|dates;toffee sauce|c|Sticky toffee pudding
+Irish stew|IE|@ga:stobhach gaelach;irish lamb stew|lamb;potato;onion|c|Irish stew
+Colcannon|IE|@ga:cál ceannann|potato;cabbage or kale|c|Colcannon
+Boxty|IE|@ga:bacstaí;potato pancake ireland|raw and mashed potato|r|Boxty
+Köttbullar|SE|swedish meatballs;@sv:köttbullar|minced meat;breadcrumbs;lingonberry|c|Swedish meatballs
+Gravlax|SE,NO,DK,FI|gravad lax;@sv:gravlax|salmon;dill;salt;sugar|c|Gravlax
+Janssons frestelse|SE|janssons temptation;@sv:janssons frestelse|potato;anchovies;cream|r|Janssons frestelse
+Fårikål|NO|farikal;@no:fårikål;norwegian lamb and cabbage|lamb;cabbage;pepper|c|Fårikål
+Lutefisk|NO,SE,FI|@no:lutefisk;lutfisk|dried whitefish;lye|r|Lutefisk
+Smørrebrød|DK|smorrebrod;@da:smørrebrød;danish open sandwich|rye bread;toppings|c|Smørrebrød
+Frikadeller|DK|@da:frikadeller;danish meatballs|minced pork;onion|r|Frikadeller
+Æbleskiver|DK|aebleskiver;@da:æbleskiver|batter;apple|r|Æbleskiver
+Karjalanpiirakka|FI|karelian pasty;karelian pie;@fi:karjalanpiirakka|rye crust;rice porridge|r|Karelian pasty
+Lohikeitto|FI|salmon soup finland;@fi:lohikeitto|salmon;potato;cream|r|Lohikeitto
+Hákarl|IS|hakarl;fermented shark iceland|greenland shark|r|Hákarl
+Plokkfiskur|IS|plokkfiskur;icelandic fish stew|fish;potato;onion|r|Plokkfiskur
+Kjötsúpa|IS|kjotsupa;icelandic lamb soup|lamb;root vegetables|r|Kjötsúpa
+# --- North America & Caribbean ---
+Tacos al pastor|MX|@es:tacos al pastor;al pastor|pork;achiote;pineapple|c|Tacos al pastor
+Mole poblano|MX|mole;@es:mole poblano|chilies;chocolate;turkey or chicken|c|Mole sauce
+Pozole|MX|posole;@es:pozole|hominy;pork;chilies|c|Pozole
+Chiles en nogada|MX|@es:chiles en nogada|poblano;walnut sauce;pomegranate|r|Chiles en nogada
+Tamales|MX,GT,SV,CO|tamal;@es:tamales|masa;filling;corn husks|c|Tamale
+Enchiladas|MX|@es:enchiladas;enchiladas rojas|tortillas;chili sauce;filling|c|Enchilada
+Guacamole|MX|@es:guacamole;guac|avocado;lime;cilantro|c|Guacamole
+Chilaquiles|MX|@es:chilaquiles|fried tortilla;salsa;egg|c|Chilaquiles
+Birria|MX|@es:birria;birria de res|goat or beef;chilies|c|Birria
+Elote|MX|@es:elote;mexican street corn;esquites|corn;mayonnaise;cotija;chili|c|Elote
+Cochinita pibil|MX|@es:cochinita pibil;pibil|pork;achiote;sour orange|r|Cochinita pibil
+Tlayuda|MX|@es:tlayuda;clayuda|large tortilla;asiento;quesillo|r|Tlayuda
+Gumbo|US|louisiana gumbo;seafood gumbo|okra or filé;roux;sausage|c|Gumbo
+Jambalaya|US|louisiana jambalaya|rice;sausage;holy trinity|c|Jambalaya
+Buffalo wings|US|buffalo chicken wings;hot wings|chicken wings;hot sauce;butter|c|Buffalo wing
+New England clam chowder|US|clam chowder;boston clam chowder|clams;potato;cream;bacon|c|Clam chowder
+Philly cheesesteak|US|philadelphia cheesesteak;cheesesteak|beef;cheese;roll|c|Philadelphia cheesesteak
+Cornbread|US|southern cornbread|cornmeal|c|Cornbread
+Biscuits and gravy|US|sausage gravy and biscuits|biscuits;sausage gravy|r|Biscuits and gravy
+Poutine|CA|@fr:poutine|fries;cheese curds;gravy|c|Poutine
+Butter tart|CA|canadian butter tarts|butter;sugar;egg;pastry|r|Butter tart
+Nanaimo bar|CA|nanaimo bars|chocolate;custard;coconut;graham crumbs|r|Nanaimo bar
+Tourtière|CA|tourtiere;@fr:tourtière;quebec meat pie|minced pork;spices;pastry|r|Tourtière
+Bannock|CA|bannock bread;frybread|flour;fat|r|Bannock (food)
+Poke|US|poke bowl;hawaiian poke|raw fish;soy sauce;sesame|c|Poke (dish)
+Loco moco|US|hawaiian loco moco|rice;hamburger patty;egg;gravy|r|Loco moco
+Kalua pig|US|kalua pork;@haw:kālua|pork;imu oven;salt|r|Kālua
+Ropa vieja|CU,PR,PA|@es:ropa vieja;cuban shredded beef|flank steak;tomato sauce;peppers|c|Ropa vieja
+Moros y cristianos|CU,DO|moros y cristianos;black beans and rice cuba|black beans;rice|c|Moros y Cristianos
+Cubano sandwich|CU,US|cuban sandwich;@es:sándwich cubano|roast pork;ham;swiss;pickles|c|Cuban sandwich
+Picadillo|CU,MX,PR,DO|@es:picadillo|ground beef;olives;raisins;tomato|c|Picadillo
+Jerk chicken|JM|jamaican jerk chicken;jerk|chicken;scotch bonnet;allspice|c|Jamaican jerk
+Ackee and saltfish|JM|ackee and salt fish;national dish of jamaica|ackee;salt cod|c|Ackee and saltfish
+Curry goat|JM,TT|curried goat;goat curry caribbean|goat;curry powder;scotch bonnet|c|Curry goat
+Rice and peas|JM|jamaican rice and peas|rice;kidney beans;coconut milk;thyme|c|Rice and peas
+Escovitch fish|JM|escoveitch fish;jamaican escovitch|fried fish;pickled vegetables|r|Escabeche
+Jamaican patty|JM|beef patty jamaica;patties|pastry;spiced beef|c|Jamaican patty
+Callaloo|JM,TT,HT|calalloo;callaloo soup|amaranth leaves or dasheen;okra;coconut milk|c|Callaloo
+Doubles|TT|trinidad doubles|bara;curried chickpeas|c|Doubles
+Pelau|TT,GY,BB|pilau trinidad;chicken pelau|rice;pigeon peas;chicken;caramelized sugar|c|Pelau
+Bake and shark|TT|shark and bake|fried bread;shark|r|Bake and shark
+Griot|HT|@ht:griyo;@fr:griot;haitian fried pork|pork;citrus;pikliz|c|Griot
+Soup joumou|HT|@ht:soup joumou;haitian pumpkin soup|pumpkin;beef;vegetables|c|Soup joumou
+Pikliz|HT|@ht:pikliz;haitian pickled slaw|cabbage;scotch bonnet;vinegar|r|Pikliz
+Mangú|DO|@es:mangú;mangu;dominican mashed plantain|green plantain;onion|r|Mangú
+La bandera|DO|@es:la bandera dominicana|rice;beans;meat|r|La bandera
+Sancocho|DO,CO,PA,VE,EC|@es:sancocho|meat;root vegetables;plantain|c|Sancocho
+Mofongo|PR,DO|@es:mofongo|fried plantain;garlic;pork rinds|c|Mofongo
+Pernil|PR,DO,CU|@es:pernil;roast pork shoulder latin|pork shoulder;garlic;oregano|c|Pernil
+Arroz con gandules|PR|@es:arroz con gandules|rice;pigeon peas;sofrito|c|Arroz con gandules
+Alcapurria|PR|alcapurrias;@es:alcapurria|green banana;taro;ground beef|r|Alcapurria
+Cou-cou|BB|cou cou and flying fish;coucou|cornmeal;okra;flying fish|r|Cou-cou
+Conch salad|BS|bahamian conch salad|conch;lime;peppers|r|Conch salad
+Pepperpot|GY|guyanese pepperpot|beef;cassareep;cinnamon|r|Pepperpot
+Gallo pinto|NI,CR|@es:gallo pinto|rice;black or red beans|c|Gallo pinto
+Casado|CR|@es:casado;costa rican casado|rice;beans;plantain;meat|r|Casado
+Pupusa|SV,HN|@es:pupusa;pupusas|masa;cheese;beans;chicharrón|c|Pupusa
+Baleada|HN|@es:baleada|flour tortilla;refried beans;cheese;cream|r|Baleada
+Nacatamal|NI|@es:nacatamal|masa;pork;rice;potato|r|Nacatamal
+Pepián|GT|@es:pepián;pepian guatemalan stew|chicken or beef;pumpkin seeds;sesame;chilies|r|Pepián
+Kak'ik|GT|kaqik;@es:kak'ik;mayan turkey soup|turkey;chilies;achiote|r|Kak'ik
+Sancocho panameño|PA|panamanian sancocho|chicken;ñame;culantro|r|Sancocho
+# --- South America ---
+Feijão tropeiro|BR|tropeiro beans;@pt:feijão tropeiro|beans;manioc flour;bacon;collard greens|r|Feijão tropeiro
+Pão de queijo|BR|@pt:pão de queijo;brazilian cheese bread|tapioca starch;cheese|c|Pão de queijo
+Moqueca|BR|@pt:moqueca;moqueca baiana;moqueca capixaba|fish;coconut milk;dendê;peppers|c|Moqueca
+Brigadeiro|BR|@pt:brigadeiro|condensed milk;cocoa;butter|c|Brigadeiro
+Coxinha|BR|@pt:coxinha|shredded chicken;dough;breadcrumbs|c|Coxinha
+Acarajé|BR|acaraje;@pt:acarajé|black-eyed peas;dendê;shrimp|r|Acarajé
+Farofa|BR|@pt:farofa|manioc flour;butter;bacon|c|Farofa
+Vatapá|BR|vatapa;@pt:vatapá|bread;coconut milk;shrimp;peanuts;dendê|r|Vatapá
+Asado|AR,UY,CL,PY|@es:asado;argentine barbecue;parrillada|beef ribs;coarse salt;wood fire|c|Asado
+Empanadas|AR,CL,CO,ES|@es:empanadas;empanada;empanadas argentinas|dough;filling|c|Empanada
+Locro|AR,BO,PE,EC|@es:locro;locro argentino|corn;beans;squash;pork|r|Locro
+Milanesa|AR,UY,IT|@es:milanesa;milanesa napolitana|breaded beef cutlet|c|Milanesa
+Chimichurri|AR,UY|@es:chimichurri|parsley;oregano;garlic;vinegar|c|Chimichurri
+Pastel de choclo|CL|@es:pastel de choclo|corn;beef;onion;egg;olives|c|Pastel de choclo
+Curanto|CL|@es:curanto;curanto en hoyo|shellfish;meats;potatoes|r|Curanto
+Completo|CL|@es:completo;chilean hot dog|hot dog;avocado;tomato;mayonnaise|r|Completo (food)
+Cazuela|CL,BO,PE,EC|@es:cazuela|meat;pumpkin;potato;corn|r|Cazuela
+Ceviche|PE,EC,MX,CL|cebiche;seviche;@es:ceviche;@es:cebiche|raw fish;lime;onion;chili|c|Ceviche
+Lomo saltado|PE|@es:lomo saltado;peruvian beef stir fry|beef;onion;tomato;fries;soy sauce|c|Lomo saltado
+Ají de gallina|PE|aji de gallina;@es:ají de gallina|shredded chicken;ají amarillo;bread;walnuts|c|Ají de gallina
+Anticuchos|PE,BO,CL|@es:anticuchos;beef heart skewers|beef heart;ají panca;vinegar|c|Anticucho
+Causa limeña|PE|causa;@es:causa limeña;causa rellena|yellow potato;lime;ají amarillo|c|Causa (food)
+Papa a la huancaína|PE|@es:papa a la huancaína;huancaina potatoes|potato;ají amarillo;cheese|c|Papa a la huancaína
+Pachamanca|PE|@es:pachamanca|meats;potatoes;hot stones|r|Pachamanca
+Bandeja paisa|CO|@es:bandeja paisa;bandeja montañera|beans;rice;chicharrón;chorizo;egg;plantain;arepa|c|Bandeja paisa
+Ajiaco|CO|@es:ajiaco;ajiaco santafereño|three potatoes;chicken;corn;guascas|c|Ajiaco
+Arepa|CO,VE|@es:arepa;arepas;arepa colombiana|cornmeal|c|Arepa
+Patacones|CO,EC,VE,PA|tostones;@es:patacones|green plantain|c|Tostones
+Pabellón criollo|VE|pabellon criollo;@es:pabellón criollo|shredded beef;black beans;rice;plantain|c|Pabellón criollo
+Hallaca|VE|hallacas;@es:hallaca|masa;stew;olives;banana leaf|r|Hallaca
+Cachapa|VE,CO|@es:cachapa;cachapas|sweet corn;cheese|r|Cachapa
+Tequeños|VE,CO|tequenos;@es:tequeños|cheese;dough|c|Tequeño
+Encebollado|EC|@es:encebollado|albacore;yuca;pickled onion|r|Encebollado
+Llapingachos|EC|@es:llapingachos|potato;cheese|r|Llapingacho
+Fanesca|EC|@es:fanesca|salt cod;beans;grains;squash|r|Fanesca
+Hornado|EC|@es:hornado;hornado ecuatoriano|roast pork;llapingachos;mote|r|Hornado
+Salteñas|BO|saltenas;@es:salteñas|juicy meat stew filling;baked pastry|c|Salteña
+Silpancho|BO|@es:silpancho|breaded beef;rice;potato;egg|r|Silpancho
+Pique macho|BO|@es:pique macho|beef;sausage;fries;peppers|r|Pique macho
+Sopa paraguaya|PY|@es:sopa paraguaya|cornmeal;cheese;onion;eggs|r|Sopa paraguaya
+Chipa|PY,AR,BR|@es:chipa;chipá|cassava starch;cheese|c|Chipá
+Bori bori|PY|@es:bori bori|cornmeal dumplings;chicken broth;cheese|r|Bori bori
+Chivito|UY|@es:chivito;chivito uruguayo|beef;ham;egg;mozzarella|r|Chivito
+Pom|SR|surinamese pom|pomtayer root;chicken;citrus|r|Pom (dish)
+# --- Oceania ---
+Lamington|AU|lamingtons|sponge;chocolate;coconut|c|Lamington
+Pavlova|AU,NZ|pav;pavlova dessert|meringue;cream;fruit|c|Pavlova (cake)
+Damper|AU|damper bread;bush bread australia|flour;water|r|Damper (food)
+Anzac biscuits|AU,NZ|anzac biscuit;anzac cookies|oats;golden syrup;coconut|c|Anzac biscuit
+Australian meat pie|AU,NZ|meat pie australia;aussie pie|minced beef;gravy;pastry|c|Meat pie
+Hangi|NZ|@mi:hāngī;maori earth oven feast|meat;kumara;earth oven|c|Hāngī
+Rewena paraoa|NZ|@mi:rēwena;maori bread;rewena bread|potato starter;flour|r|Rēwena bread
+Whitebait fritters|NZ|whitebait fritter;whitebait patties|whitebait;egg|r|Whitebait
+Kokoda|FJ|fijian ceviche;@fj:kokoda|raw fish;coconut milk;lime|c|Kokoda
+Lovo|FJ|@fj:lovo;fijian earth oven|meats;root crops;earth oven|r|Lovo
+Rourou|FJ|@fj:rourou;taro leaves in coconut milk|taro leaves;coconut milk|r|Rourou
+Palusami|WS,TO,FJ|luau samoa;@sm:palusami;lu pulu|taro leaves;coconut cream|c|Palusami
+Oka|WS,TO,FJ,CK|oka i'a;@sm:oka;ota ika;ika mata|raw fish;coconut milk;lime|c|Oka (food)
+Mumu|PG|@tpi:mumu;papua new guinea earth oven|pork;sweet potato;earth oven|r|Mumu (food)
+Laplap|VU|@bi:lap lap;vanuatu national dish|grated root crop;coconut cream;banana leaf|r|Laplap
+Poisson cru|PF|@fr:poisson cru;tahitian raw fish|raw tuna;coconut milk;lime|c|Poisson cru

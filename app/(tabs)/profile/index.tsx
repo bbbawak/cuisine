@@ -29,8 +29,8 @@ export default function ProfileScreen() {
       <Status loading={loading} error={error?'Could not load your profile. Please try again.':''} onRetry={reload}>
       <View style={{ backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 26, padding: 18, gap: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: colors.text, alignItems: 'center', justifyContent: 'center' }}>
-            {you?.name ? <Text style={{ color: colors.background, fontFamily: 'Figtree_600SemiBold', fontSize: 18 }}>{you.name.slice(0,1).toUpperCase()}</Text> : <Icon name="user" color={colors.background} />}
+          <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+            {you?.name ? <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>{you.name.slice(0,1).toUpperCase()}</Text> : <Icon name="user" color={colors.accent} />}
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 22, letterSpacing: -0.3 }}>{you?.username ? you.name : 'Not signed in'}</Text>

@@ -9,7 +9,15 @@ export function splitIngredientName(name) {
   return prep ? { name: base, prep } : { name: base, prep: '' };
 }
 
+// The app filters by Easy, Medium and Hard; other words an AI draft uses are mapped to those three.
+const LEVELS = { easy: 'Easy', beginner: 'Easy', simple: 'Easy', medium: 'Medium', moderate: 'Medium', intermediate: 'Medium', hard: 'Hard', advanced: 'Hard', difficult: 'Hard', challenging: 'Hard' };
+export function tidyDifficulty(value) {
+  const key = String(value || '').trim().toLowerCase();
+  return LEVELS[key] || String(value || '');
+}
+
 export function tidyIngredients(recipe) {
+  if (recipe && recipe.difficulty && tidyDifficulty(recipe.difficulty) !== recipe.difficulty) recipe = { ...recipe, difficulty: tidyDifficulty(recipe.difficulty) };
   if (!recipe || !Array.isArray(recipe.ingredients)) return recipe;
   let changed = false;
   const ingredients = recipe.ingredients.map((item) => {

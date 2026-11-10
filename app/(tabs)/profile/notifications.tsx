@@ -46,7 +46,7 @@ export function NotificationsBody() {
     <Status loading={loading} error={error ? "Couldn't load notifications." : ''} empty={!loading && !error && notices.length === 0 ? data?.signedOut ? 'Sign in to receive community updates and cooking invitations.' : 'No notifications yet.' : ''} onRetry={reload}>
       <View style={{ gap: 10 }}>
         {notices.map((notice) => (
-          <Pressable key={notice.id} accessibilityRole="button" onPress={() => (notice.postId?router.push(`/challenges/feed?post=${encodeURIComponent(notice.postId)}`):notice.code ? router.push(`/studio/${notice.code}`) : notice.title === 'Follow request' ? router.push('/challenges') : undefined)} style={{ backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 18, padding: 14, gap: 4 }}>
+          <Pressable key={notice.id} accessibilityRole="button" onPress={() => (notice.postId?router.push(`/challenges/feed?post=${encodeURIComponent(notice.postId)}`):notice.code ? router.push(`/studio/${notice.code}`) : notice.title === 'Follow request' ? router.push('/challenges/feed?lane=following') : undefined)} style={{ backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 18, padding: 14, gap: 4 }}>
             <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>{notice.title}</Text>
             <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular' }}>{notice.body}</Text>
             {notice.time ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold', fontSize: 12 }}>{notice.time}</Text> : null}

@@ -13,6 +13,7 @@ import React, { useState } from 'react';
 import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { GroupsBoard, PeopleFinder } from '@/features/community/GroupsBoard';
 import { RecipeLookup } from '@/features/search/RecipeLookup';
+import { BrandBar } from '@/kit/BrandBar';
 import { Status, useLoad } from '@/features/menu/ui';
 import { Rise, Tap } from '@/kit/Motion';
 import { playClick } from '@/kit/click';
@@ -71,8 +72,11 @@ export function FeedScreen() {
   const [freshFollowing,setFreshFollowing]=useState<Post[]|null>(null);
   const { colors } = useTheme();
   const [lane, setLane] = useState<Lane>('foryou');
-  const [writing, setWriting] = useState(false);const [suggesting,setSuggesting]=useState(false);const [aiConsent,setAiConsent]=useState(false);
+  const [writing, setWriting] = useState(false);const [kindsOpen,setKindsOpen]=useState(false);const [suggesting,setSuggesting]=useState(false);const [aiConsent,setAiConsent]=useState(false);
   const [text, setText] = useState('');
+  const [postMeal, setPostMeal] = useState<'' | 'breakfast' | 'lunch' | 'dinner'>('');
+  const [postCuisine, setPostCuisine] = useState('');
+  const [postMinutes, setPostMinutes] = useState('');
   const [recipeName, setRecipeName] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
   const [video, setVideo] = useState('');const [originalVideo,setOriginalVideo]=useState('');const [videoSettings,setVideoSettings]=useState(false);const [trimStart,setTrimStart]=useState('0');const [trimEnd,setTrimEnd]=useState('');const [videoMute,setVideoMute]=useState(false);const [videoLook,setVideoLook]=useState<'natural'|'warm'|'contrast'>('natural');
@@ -273,14 +277,18 @@ export function FeedScreen() {
         setNote('Pick the recipe from the list so the post links to the right one.');
         return;
       }
+      if(postMinutes.trim()&&(!Number.isFinite(Number(postMinutes))||Number(postMinutes)<0||Number(postMinutes)>1440)){setNote('Use a cooking time from 0 to 1440 minutes.');return;}
       const recipeId = attached?.id || '';
       const recipeTitle = attached?.title || '';
       if(video&&!rights){setNote('Confirm you have permission to share this video and its audio.');return;}
       await feedCall('/feed', {
         method: 'POST',
-        body: JSON.stringify({ personId: you.id, text, kind, photos, video: video ? { url: video } : undefined, audience, recipeId, recipeTitle, rightsConfirmed:rights,replyTo:params.replyTo }),
+        body: JSON.stringify({ personId: you.id, text, kind, photos, video: video ? { url: video } : undefined, audience, recipeId, recipeTitle, meal: postMeal, cuisine: postCuisine.trim(), minutes: Number(postMinutes) || 0, rightsConfirmed:rights,replyTo:params.replyTo }),
       });
       setText('');
+      setPostMeal('');
+      setPostCuisine('');
+      setPostMinutes('');
       setRecipeName('');
       setPhotos([]);
       setVideo(''); setVideoPreview('');setRights(false);setUploadStatus('');
@@ -434,7 +442,7 @@ export function FeedScreen() {
     if (filter === 'photos' && !post.photos.length) return false;
     if (['discussion', 'tip', 'question', 'story'].includes(filter) && (post.kind || 'meal') !== filter) return false;
     if (!needle) return true;
-    return `${post.authorName} ${post.username} ${post.text} ${post.recipeTitle}`.toLowerCase().includes(needle);
+    return `${post.authorName} ${post.username} ${post.text} ${post.recipeTitle} ${post.meal || ''} ${post.cuisine || ''}`.toLowerCase().includes(needle);
   });
   const sessions = roomData.data?.sessions || [];
   const liveNow = sessions.filter((item) => item.status === 'live');
@@ -442,7 +450,7 @@ export function FeedScreen() {
   const past = sessions.filter((item) => item.status === 'ended');
   const postLane = lane === 'foryou' || lane === 'following';
   const canPublish = (!video||rights)&&Boolean(data?.signedIn && you?.username && (text.trim() || photos.length || video)) && !busy && !uploading && !loading;
-  const videoPosts = [...(data?.videos||[]),...(extraPosts.videos||[])].filter((post) => !needle || `${post.authorName} ${post.text} ${post.recipeTitle}`.toLowerCase().includes(needle));
+  const videoPosts = [...(data?.videos||[]),...(extraPosts.videos||[])].filter((post) => !needle || `${post.authorName} ${post.text} ${post.recipeTitle} ${post.meal || ''} ${post.cuisine || ''}`.toLowerCase().includes(needle));
   const videoPage = useResultPage(videoPosts, 12, finder);
   const matchesRoom = (item: StudioCard) => !needle || `${item.title} ${item.hostName} ${item.cuisine}`.toLowerCase().includes(needle);
   function joinRoom() {
@@ -452,35 +460,38 @@ export function FeedScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: 'transparent' }]}>
-      <ScrollView ref={scroller} style={{ flex: 1 }} contentContainerStyle={[styles.page, {maxWidth: desktop ? 1060 : 680, flexDirection: desktop ? 'row' : 'column', gap: desktop ? 36 : 18}]}>
+      <ScrollView ref={scroller} style={{ flex: 1 }} contentContainerStyle={[styles.page, {maxWidth: desktop ? 1060 : 680, flexDirection: desktop ? 'row' : 'column', gap: desktop ? 20 : 12}]}>
         <View style={{ flex: 1, minWidth: 0 }}>
         <View style={styles.main}>
-        <View style={[styles.author, { flexWrap: 'wrap', rowGap: 12 }]}>
+        <View style={{ gap: 8 }}>
+        <BrandBar />
+        <View style={[styles.author, { flexWrap: 'wrap', rowGap: 8, backgroundColor: colors.wash, borderRadius: 22, padding: 18 }]}>
           {/* The title keeps its own line on narrow phones instead of breaking mid-word. */}
-          <View style={{ flex: 1, minWidth: 200 }}>
-            <Text style={[styles.title, { color: colors.text }]}>Community</Text>
-            <Text style={[styles.sub, { color: colors.textMuted }]}>Made in kitchens like yours.</Text>
+          <View style={{ flex: 1, minWidth: 200, gap: 4 }}>
+            <Text style={[styles.kicker, { color: colors.lime }]}>COOK BETTER, TOGETHER</Text>
+            <Text accessibilityRole="header" style={[styles.title, { color: colors.washInk }]}>Community</Text>
+            <Text style={[styles.sub, { color: colors.washMuted }]}>Share a dish, swap ideas, and find your people.</Text>
           </View>
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-          <Pressable accessibilityRole="button" accessibilityLabel={writing ? 'Close composer' : 'Create post'} onPress={() => { playClick(); if (!postLane) { switchLane('foryou'); setWriting(true); } else setWriting((value) => !value); }} style={[styles.green, { backgroundColor: colors.accentFill }]}>
-            <Icon name={writing ? 'close' : 'plus'} color="#FFFFFF" size={18}/><Text style={styles.greenText}>{writing ? 'Close' : 'Create'}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={writing ? 'Close composer' : 'Create post'} onPress={() => { playClick(); if (!postLane) { switchLane('foryou'); setWriting(true); } else setWriting((value) => !value); }} style={[styles.green, { backgroundColor: colors.lime }]}>
+            <Icon name={writing ? 'close' : 'plus'} color={colors.wash} size={18}/><Text style={[styles.greenText, { color: colors.wash }]}>{writing ? 'Close' : 'Create'}</Text>
           </Pressable>
           {/* Cuisine Studio makes a cooking video; Create writes a post. */}
-          <Pressable accessibilityRole="button" accessibilityLabel="Open Cuisine Studio to make a cooking video" onPress={() => { playClick(); router.push('/studio/create'); }} style={({ pressed }) => ({ minHeight: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.line, backgroundColor: pressed ? colors.surfaceSoft : colors.surface, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 6 })}>
-            <Icon name="camera" color={colors.text} size={18}/><Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Studio</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Open Cuisine Studio to make a cooking video" onPress={() => { playClick(); router.push('/studio/create'); }} style={({ pressed }) => ({ minHeight: 44, borderRadius: 22, borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)', backgroundColor: pressed ? 'rgba(255,255,255,0.08)' : 'transparent', paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 6 })}>
+            <Icon name="camera" color={colors.washInk} size={18}/><Text style={{ color: colors.washInk, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Studio</Text>
           </Pressable>
           </View>
         </View>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.tabs, { borderBottomColor: colors.line }]}>
+        <ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.tabs, { borderBottomColor: colors.line }]}>
           {LANES.filter((item) => item.id !== 'videos' || lane === 'videos').map((item) => (
-            <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: lane === item.id }} accessibilityLabel={lane === item.id ? `${item.label}, selected` : item.label} onPress={() => { playClick(); switchLane(item.id); }} style={[styles.tab, lane === item.id && { borderBottomColor: colors.accent }]}>
-              <Text style={[styles.laneText, { color: lane === item.id ? colors.text : colors.textMuted }]}>{item.label}</Text>
+            <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: lane === item.id }} accessibilityLabel={lane === item.id ? `${item.label}, selected` : item.label} onPress={() => { playClick(); switchLane(item.id); }} style={({ pressed }) => [styles.tab, { backgroundColor: lane === item.id ? colors.accentFill : pressed ? colors.surfaceSoft : colors.surface, borderColor: lane === item.id ? colors.accentFill : colors.line }]}>
+              <Text style={[styles.laneText, { color: lane === item.id ? colors.onAccent : colors.textMuted }]}>{item.label}</Text>
             </Pressable>
           ))}
         </ScrollView>
         {lane !== 'groups' && !writing ? <View style={styles.tools}><Pressable accessibilityRole="button" accessibilityLabel={searching?'Close community search':'Search community'} onPress={()=>{setSearching(value=>!value);setFinder('');}} style={styles.tool}><Icon name="search" color={colors.textMuted} size={18}/><Text style={styles.meta}>Search {lane==='live'?'rooms':lane==='videos'?'reels':'community'}</Text></Pressable>{postLane?<Pressable accessibilityRole="button" accessibilityLabel="Filter posts" accessibilityState={{expanded:showFilters}} onPress={()=>setShowFilters(value=>!value)} style={styles.tool}><Icon name="filter" size={18} color={colors.textMuted}/><Text style={styles.meta}>{filter==='all'?'Filter':filter}</Text></Pressable>:null}</View>:null}
-        {lane !== 'groups' && !writing && searching ? <View style={{ gap: 10 }}><TextInput value={finder} onChangeText={setFinder} placeholder={lane === 'live' ? 'Search rooms by dish or host' : lane === 'videos' ? 'Search cooking videos' : 'Search posts, cooks, and recipes'} placeholderTextColor={colors.textMuted} accessibilityLabel={lane === 'live' ? 'Search rooms' : lane === 'videos' ? 'Search cooking videos' : 'Search community posts'} style={styles.input} />{finder.trim().length >= 2 ? <RecipeLookup query={finder} onQuery={setFinder} label="Recipes in Cuisine" /> : null}</View> : null}
+        {lane !== 'groups' && !writing && searching ? <View style={{ gap: 10 }}><TextInput value={finder} onChangeText={setFinder} placeholder={lane === 'live' ? 'Search rooms by dish or host' : lane === 'videos' ? 'Search cooking videos' : 'Search posts, @usernames, and recipes'} placeholderTextColor={colors.textMuted} accessibilityLabel={lane === 'live' ? 'Search rooms' : lane === 'videos' ? 'Search cooking videos' : 'Search community posts'} autoCapitalize="none" style={styles.input} />{finder.trim().length >= 2 && lane !== 'live' && lane !== 'videos' ? <PeopleFinder you={you} initialQuery={finder} embedded /> : null}{finder.trim().length >= 2 ? <RecipeLookup query={finder} onQuery={setFinder} label="Recipes in Cuisine" /> : null}</View> : null}
         {postLane && !writing && showFilters ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
             {([['all', 'All posts'], ['recipes', 'Recipes'], ['photos', 'Photos'], ['question', 'Questions'], ['tip', 'Tips'], ['discussion', 'Discussions'], ['story', 'Stories']] as const).map(([id, label]) => (
@@ -502,16 +513,17 @@ export function FeedScreen() {
           </View>
           {findingPeople?<View style={styles.card}><PeopleFinder key={params.chef||'finder'} you={you} initialQuery={params.chef||''}/></View>:null}
         </> : null}
+        </View>
         {lane === 'videos' ? (
           <Status loading={loading} loadingLabel="Loading cooking videos…" error={error || data?.failures.videos ? "Couldn't load videos." : ''} onRetry={reload}>
           <View style={{ gap: 12 }}>
-            <View style={[styles.card, { backgroundColor: '#17121A', borderColor: '#17121A', gap: 10 }]}>
-              <Text style={[styles.cardTitle, { color: '#F2F1EC', fontSize: 22 }]}>Cooking Reels</Text>
-              <Text style={[styles.body, { color: '#D9E5DC' }]}>{(data?.videos || []).length ? 'Swipe through short cooking videos. Tap Cook this to open the recipe without losing your place.' : 'No cooking videos yet. Post a short clip of something you cooked and it shows up here.'}</Text>
+            <View style={[styles.card, { backgroundColor: colors.wash, borderColor: colors.wash, gap: 10 }]}>
+              <Text style={[styles.cardTitle, { color: colors.washInk, fontSize: 22 }]}>Cooking Reels</Text>
+              <Text style={[styles.body, { color: colors.washMuted }]}>{(data?.videos || []).length ? 'Swipe through short cooking videos. Tap Cook this to open the recipe without losing your place.' : 'No cooking videos yet. Post a short clip of something you cooked and it shows up here.'}</Text>
               <View style={styles.actions}>
-                {(data?.videos || []).length ? <Pressable accessibilityRole="button" accessibilityLabel="Watch Cooking Reels" onPress={() => router.push('/shorts')} style={[styles.green, { backgroundColor: '#FAF8F3' }]}><Text style={[styles.greenText, { color: '#5B2A5E' }]}>Watch</Text></Pressable> : null}
-                <Pressable accessibilityRole="button" accessibilityLabel="Post a video" onPress={() => { setWriting(true); setLane('foryou'); addVideo(); }} style={[styles.quiet, { borderColor: '#3A4A42' }]}><Text style={[styles.quietText, { color: '#F2F1EC' }]}>Post a video</Text></Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel="Create a cooking video" onPress={() => router.push('/studio/create')} style={[styles.quiet, { borderColor: '#3A4A42' }]}><Text style={[styles.quietText, { color: '#F2F1EC' }]}>Create a cooking video</Text></Pressable>
+                {(data?.videos || []).length ? <Pressable accessibilityRole="button" accessibilityLabel="Watch Cooking Reels" onPress={() => router.push('/shorts')} style={[styles.green, { backgroundColor: colors.washInk }]}><Text style={[styles.greenText, { color: colors.wash }]}>Watch</Text></Pressable> : null}
+                <Pressable accessibilityRole="button" accessibilityLabel="Post a video" onPress={() => { setWriting(true); setLane('foryou'); addVideo(); }} style={[styles.quiet, { borderColor: colors.washMuted }]}><Text style={[styles.quietText, { color: colors.washInk }]}>Post a video</Text></Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel="Create a cooking video" onPress={() => router.push('/studio/create')} style={[styles.quiet, { borderColor: colors.washMuted }]}><Text style={[styles.quietText, { color: colors.washInk }]}>Create a cooking video</Text></Pressable>
               </View>
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -558,14 +570,27 @@ export function FeedScreen() {
             <Text style={styles.cardTitle}>Share with the community</Text>
             {!data?.signedIn && !loading ? <View style={{ gap: 8 }}><Text style={styles.meta}>Sign in to publish with your profile. You can prepare your post here first.</Text><Pressable accessibilityRole="button" accessibilityLabel="Sign in to post" onPress={() => router.push('/sign-in')} style={styles.quiet}><Text style={styles.quietText}>Sign in</Text></Pressable></View> : null}
             {data?.failures.catalog ? <Text style={styles.meta}>Recipe linking is unavailable right now. You can still share text or a photo.</Text> : null}
-            <View style={styles.lanes}>
+            <TextInput value={text} onChangeText={setText} placeholder="What did you cook, discover, or want to ask?" placeholderTextColor={colors.textMuted} accessibilityLabel="Post text" multiline style={styles.input} />
+            <Pressable accessibilityRole="button" accessibilityState={{ expanded: kindsOpen }} onPress={() => setKindsOpen((value) => !value)} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={styles.action}>{kindsOpen ? 'Hide post type' : `Post type · ${POST_KINDS.find((item) => item.id === kind)?.label || 'Cooked this'}`}</Text></Pressable>
+            {kindsOpen ? <View style={styles.lanes}>
               {POST_KINDS.map((item) => (
                 <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: kind === item.id }} onPress={() => setKind(item.id)} style={[styles.lane, kind === item.id && styles.laneOn]}>
                   <Text style={[styles.laneText, kind === item.id && styles.laneTextOn]}>{item.label}</Text>
                 </Pressable>
               ))}
+            </View> : null}
+            <Text style={styles.label}>Meal, time, and cuisine</Text>{attached?<Text style={styles.meta}>The linked recipe supplies its meal, cooking time and cuisine tags.</Text>:null}
+            <View style={styles.lanes}>
+              {(['breakfast', 'lunch', 'dinner'] as const).map((meal) => (
+                <Pressable key={meal} accessibilityRole="button" accessibilityState={{ selected: postMeal === meal }} onPress={() => setPostMeal(postMeal === meal ? '' : meal)} style={[styles.lane, postMeal === meal && styles.laneOn]}>
+                  <Text style={[styles.laneText, postMeal === meal && styles.laneTextOn, { textTransform: 'capitalize' }]}>{meal}</Text>
+                </Pressable>
+              ))}
             </View>
-            <TextInput value={text} onChangeText={setText} placeholder={POST_KINDS.find((item) => item.id === kind)?.prompt || 'The story of the meal'} placeholderTextColor={colors.textMuted} accessibilityLabel="Post text" multiline style={styles.input} />
+            <View style={styles.row}>
+              <TextInput value={postCuisine} onChangeText={setPostCuisine} placeholder="Cuisine" accessibilityLabel="Cuisine" placeholderTextColor={colors.textMuted} style={[styles.input, { flex: 1 }]} />
+              <TextInput value={postMinutes} onChangeText={setPostMinutes} placeholder="Cooking min" accessibilityLabel="Total cooking minutes" keyboardType="numeric" placeholderTextColor={colors.textMuted} style={[styles.input, { width: 110 }]} />
+            </View>
             {attached ? (
               <View style={[styles.row, { alignItems: 'center' }]}>
                 <Text style={[styles.body, { flex: 1 }]}>Recipe: <Text style={{ fontFamily: 'Figtree_700Bold' }}>{attached.title}</Text></Text>
@@ -573,13 +598,12 @@ export function FeedScreen() {
               </View>
             ) : (
               <>
-                <TextInput value={recipeName} onChangeText={setRecipeName} editable={!data?.failures.catalog} placeholder="Link a recipe (optional)" placeholderTextColor={colors.textMuted} style={styles.input} />
-                {recipeName.trim().length >= 2 && !data?.failures.catalog ? <RecipeLookup query={recipeName} onQuery={setRecipeName} onPick={(item) => { setAttached({ id: item.id, title: item.title }); setRecipeName(item.title); }} actionLabel="Link" label="Link a recipe" offerCreate={false} /> : null}
+                <TextInput value={recipeName} onChangeText={setRecipeName} editable={!data?.failures.catalog} placeholder="Add a recipe (optional)" placeholderTextColor={colors.textMuted} accessibilityLabel="Add a recipe" style={styles.input} />
+                {recipeName.trim().length >= 2 && !data?.failures.catalog ? <RecipeLookup query={recipeName} onQuery={setRecipeName} onPick={(item) => { setAttached({ id: item.id, title: item.title }); setRecipeName(item.title); void chefApi.recipe(item.id).then(({ recipe }) => { if (recipe?.minutes) setPostMinutes(String(recipe.minutes)); if (recipe?.cuisine) setPostCuisine(recipe.cuisine); const meal = (recipe?.meals || []).find((value) => value === 'breakfast' || value === 'lunch' || value === 'dinner'); if (meal) setPostMeal(meal); }).catch(() => undefined); }} actionLabel="Add recipe" label="Add a recipe" offerCreate={false} /> : null}
               </>
             )}
             <View style={styles.row}>
               {photos.map((uri,index) => <View key={`${index}:${uri.slice(-24)}`}><Image source={{uri}} style={styles.thumb}/><Pressable accessibilityRole="button" accessibilityLabel={`Remove photo ${index+1}`} onPress={()=>setPhotos(current=>current.filter((_,at)=>at!==index))} style={{position:'absolute',right:0,top:0,padding:6,borderRadius:14,backgroundColor:colors.surface}}><Icon name="close" size={14} color={colors.text}/></Pressable></View>)}
-              <Pressable accessibilityRole="button" onPress={()=>setVideoSettings(true)}><Text style={styles.action}>Video tools · trim, sound & look</Text></Pressable>
               {video?<Pressable accessibilityRole="button" onPress={()=>setAiConsent(true)}><Text style={styles.action}>Draft a recipe from my video</Text></Pressable>:null}
               {uploading?<Text accessibilityLiveRegion="polite" style={styles.body}>{uploadStatus||'Preparing video…'}</Text>:null}
               {video?<Pressable accessibilityRole="checkbox" accessibilityState={{checked:rights}} {...(Platform.OS==='web'?{'aria-checked':rights}:{})} onPress={()=>setRights(value=>!value)} style={{padding:12,borderWidth:1,borderColor:colors.line,borderRadius:12}}><Text style={styles.body}>{rights?'✓':'○'} I made this video or have permission to share it, including its audio.</Text></Pressable>:null}
@@ -638,6 +662,7 @@ export function FeedScreen() {
                 {post.sourcePost?<Pressable accessibilityRole="button" onPress={()=>router.push(post.sourcePost?.video?`/shorts?start=${post.sourcePost.id}`:`/challenges/feed?post=${post.sourcePost?.id}`)} style={{paddingHorizontal:20,paddingVertical:8}}><Text style={styles.action}>In response to {post.sourcePost.authorName} · View original</Text></Pressable>:null}
                 {post.kind && post.kind !== 'meal' ? <Text style={[styles.meta, { paddingHorizontal:20, color: colors.accent, fontFamily: 'Figtree_700Bold', textTransform: 'uppercase', letterSpacing: 0.6 }]}>{POST_KINDS.find((item) => item.id === post.kind)?.label.replace(/^A /, '')}</Text> : null}
                 {post.text ? <Text style={[styles.body,{paddingHorizontal:20,paddingBottom:4,fontSize:16,lineHeight:25}]}>{post.text}</Text> : null}
+                {post.meal || post.cuisine || post.minutes ? <Text style={[styles.meta, { paddingHorizontal: 20, paddingBottom: 8 }]}>{[post.meal, post.cuisine, post.minutes ? `${post.minutes} min` : ''].filter(Boolean).join(' · ')}</Text> : null}
                 <PostPhotos photos={post.photos} author={post.authorName}/>
                 {post.video ? (
                   <Pressable accessibilityRole="button" accessibilityLabel="Watch this video full screen" onPress={() => router.push(`/shorts?start=${post.id}`)} style={[styles.photo, { overflow: 'hidden', backgroundColor: '#000', aspectRatio: 4 / 5, height: undefined }]}>
@@ -651,7 +676,7 @@ export function FeedScreen() {
                     {dish.label ? <Text style={styles.meta}>{dish.label}</Text> : null}
                   </View>
                 ) : null}
-                {post.recipeId?<Pressable accessibilityRole="button" accessibilityLabel={`Cook ${post.recipeTitle||'this recipe'}`} onPress={()=>router.push(`/explore/recipe/${post.recipeId}`)} style={styles.recipeLink}><View style={styles.recipeIcon}><Icon name="book" size={20} color={colors.accent}/></View><View style={{flex:1,gap:2}}><Text style={styles.authorName}>{post.recipeTitle}</Text><Text style={styles.meta}>{data?.cuisines?.[post.recipeId] ? `${data.cuisines[post.recipeId]} · ` : ''}View ingredients & method</Text></View><Icon name="chev" size={18} color={colors.accent}/></Pressable>:null}
+                {post.recipeId?<Pressable accessibilityRole="button" accessibilityLabel={`Open recipe ${post.recipeTitle||''}`} onPress={()=>router.push(`/home/recipe/${post.recipeId}`)} style={styles.recipeLink}><View style={styles.recipeIcon}><Icon name="book" size={20} color={colors.accent}/></View><View style={{flex:1,gap:2}}><Text style={styles.authorName}>{post.recipeTitle||'Linked recipe'}</Text><Text style={styles.meta}>{data?.cuisines?.[post.recipeId] ? `${data.cuisines[post.recipeId]} · ` : ''}Open recipe</Text></View><Icon name="chev" size={18} color={colors.accent}/></Pressable>:null}
                 <View style={styles.socialActions}>
                   <Pressable accessibilityRole="button" accessibilityLabel={post.liked?'Unlike':'Like'} accessibilityState={{selected:post.liked}} onPress={()=>perform('like:'+post.id,()=>like(post))} style={styles.socialButton}><Icon name="heart" size={24} color={post.liked?'#B75C47':colors.text} strokeWidth={post.liked?2.5:1.7}/>{post.likes>0?<Text style={styles.socialCount}>{post.likes}</Text>:null}</Pressable>
                   <Pressable accessibilityRole="button" accessibilityLabel="Comment" accessibilityState={{expanded:openComments===post.id}} onPress={()=>setOpenComments(openComments===post.id?'':post.id)} style={styles.socialButton}><Icon name="chat" size={23} color={colors.text} strokeWidth={1.7}/>{post.comments.length>0?<Text style={styles.socialCount}>{post.comments.length}</Text>:null}</Pressable>
@@ -748,33 +773,33 @@ function SessionList({ title, empty, items, onOpen }: { title: string; empty: st
 function makeStyles(c: ThemeColors) {
   return StyleSheet.create({
   tools:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},tool:{flexDirection:'row',alignItems:'center',gap:7,minHeight:44,paddingHorizontal:3},
-  composePrompt:{flexDirection:'row',alignItems:'center',gap:12,paddingHorizontal:16,paddingVertical:8,borderWidth:1,borderColor:c.line,backgroundColor:c.surface,borderRadius:18},promptText:{color:c.textMuted,fontFamily:'Figtree_400Regular',fontSize:15},discoveryLinks:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},discoveryText:{color:c.accent,fontFamily:'Figtree_600SemiBold',fontSize:12},
-  postCard:{backgroundColor:c.surface,borderRadius:22,borderWidth:1,borderColor:c.line,overflow:'hidden',gap:14,marginBottom:8},authorName:{color:c.text,fontFamily:'Figtree_700Bold',fontSize:14,lineHeight:20},iconAction:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center'},recipeLink:{flexDirection:'row',gap:12,alignItems:'center',marginHorizontal:16,padding:14,borderRadius:14,backgroundColor:c.surfaceSoft},recipeIcon:{width:40,height:40,borderRadius:12,backgroundColor:c.accentSoft,alignItems:'center',justifyContent:'center'},socialActions:{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:12,paddingBottom:10},socialButton:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,minHeight:44,minWidth:44},socialCount:{color:c.text,fontFamily:'Figtree_600SemiBold',fontSize:12},expanded:{gap:10,backgroundColor:c.surfaceSoft,padding:20,borderTopWidth:1,borderTopColor:c.line},
+  composePrompt:{flexDirection:'row',alignItems:'center',gap:12,paddingHorizontal:14,paddingVertical:4,borderWidth:1,borderColor:c.line,backgroundColor:c.surface,borderRadius:18,shadowColor:c.text,shadowOpacity:0.04,shadowRadius:10,shadowOffset:{width:0,height:3},elevation:1},promptText:{color:c.textMuted,fontFamily:'Figtree_400Regular',fontSize:15},discoveryLinks:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},discoveryText:{color:c.accent,fontFamily:'Figtree_600SemiBold',fontSize:12},
+  postCard:{backgroundColor:c.surface,borderRadius:22,borderWidth:1,borderColor:c.line,overflow:'hidden',gap:10,marginBottom:4,shadowColor:c.text,shadowOpacity:0.06,shadowRadius:16,shadowOffset:{width:0,height:6},elevation:2},authorName:{color:c.text,fontFamily:'Figtree_700Bold',fontSize:14,lineHeight:20},iconAction:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center'},recipeLink:{flexDirection:'row',gap:12,alignItems:'center',marginHorizontal:16,padding:14,borderRadius:14,backgroundColor:c.surfaceSoft},recipeIcon:{width:40,height:40,borderRadius:12,backgroundColor:c.accentSoft,alignItems:'center',justifyContent:'center'},socialActions:{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:12,paddingBottom:10},socialButton:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,minHeight:44,minWidth:44},socialCount:{color:c.text,fontFamily:'Figtree_600SemiBold',fontSize:12},expanded:{gap:10,backgroundColor:c.surfaceSoft,padding:20,borderTopWidth:1,borderTopColor:c.line},
   emptyFeed:{alignItems:'center',paddingHorizontal:28,paddingVertical:42,gap:16,borderWidth:1,borderColor:c.line,borderRadius:24,backgroundColor:c.surface},emptyArt:{width:76,height:76,borderRadius:28,backgroundColor:c.accentSoft,alignItems:'center',justifyContent:'center',marginBottom:4},emptyTitle:{color:c.text,fontFamily:'Figtree_700Bold',fontSize:26,lineHeight:33,textAlign:'center',maxWidth:360},emptyBody:{color:c.textMuted,fontFamily:'Figtree_400Regular',fontSize:14,lineHeight:23,textAlign:'center',maxWidth:340},
   sidebar:{width:300,gap:20,paddingTop:10},sideProfile:{flexDirection:'row',alignItems:'center',gap:12},sidebarDivider:{height:1,backgroundColor:c.line,marginVertical:2},sideEyebrow:{fontFamily:'Figtree_600SemiBold',fontSize:10,letterSpacing:1.8,color:c.textMuted},sideFeature:{borderRadius:22,padding:24,gap:14},sideTitle:{color:c.text,fontFamily:'Figtree_700Bold',fontSize:29,letterSpacing:-.5},sideLink:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:44},sideNav:{flexDirection:'row',alignItems:'center',gap:12,minHeight:70,paddingHorizontal:8},sideFooter:{color:c.textMuted,fontFamily:'Figtree_400Regular',fontSize:11,lineHeight:19,paddingHorizontal:8},
-  videoTile: { width: '31.5%', aspectRatio: 9 / 16, borderRadius: 16, overflow: 'hidden', backgroundColor: '#17121A', justifyContent: 'flex-end' },
+  videoTile: { width: '31.5%', aspectRatio: 9 / 16, borderRadius: 16, overflow: 'hidden', backgroundColor: c.wash, justifyContent: 'flex-end' },
   videoShade: { padding: 8, backgroundColor: 'rgba(0,0,0,0.35)', gap: 2 },
   playBadge: { position: 'absolute', top: '42%', alignSelf: 'center', width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
   screen: { flex: 1, backgroundColor: c.background },
-  page: { padding: 20, paddingBottom: 120, gap: 14, width: '100%', alignSelf: 'center' },
+  page: { padding: 20, paddingTop: 28, paddingBottom: 120, gap: 20, width: '100%', alignSelf: 'center' },
   pageWide: { maxWidth: 820 },
-  main: { flex: 1, gap: 18, minWidth: 0 },
-  tabs: { flexDirection: 'row', gap: 8, borderBottomWidth: 1 },
-  tab: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8, paddingBottom: 10, borderBottomWidth: 2, borderBottomColor: 'transparent' },
+  main: { flex: 1, gap: 12, minWidth: 0 },
+  tabs: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: 4 },
+  tab: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 18, paddingVertical: 10, borderWidth: 1, borderRadius: 999 },
   filterRow: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 8, minHeight: 44, justifyContent: 'center' },
   stories: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   story: { alignItems: 'center', gap: 4, width: 72 },
   storyRing: { width: 64, height: 64, borderRadius: 32, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   back: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' },
-  kicker: { color: c.accentFill, fontFamily: 'Figtree_700Bold', fontSize: 13, letterSpacing: 0.6 },
-  title: { color: c.text, fontFamily: 'Figtree_700Bold', fontSize: 32, lineHeight: 40, letterSpacing: -0.6 },
+  kicker: { color: c.accentFill, fontFamily: 'Figtree_700Bold', fontSize: 11, lineHeight: 20, letterSpacing: 1.5 },
+  title: { color: c.text, fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.5 },
   sub: { color: c.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 22 },
   lanes: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   lane: { borderRadius: 16, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface, paddingHorizontal: 12, paddingVertical: 8, minHeight: 44, justifyContent: 'center' },
   laneOn: { backgroundColor: c.accentFill, borderColor: c.accentFill },
   laneText: { color: c.text, fontFamily: 'Figtree_700Bold', fontSize: 14 },
   laneTextOn: { color: '#FFFFFF' },
-  card: { backgroundColor: c.surface, borderRadius: 20, borderWidth: 1, borderColor: c.line, padding: 20, gap: 14 },
+  card: { backgroundColor: c.surface, borderRadius: 24, borderWidth: 1, borderColor: c.line, padding: 20, gap: 16, shadowColor: '#252820', shadowOpacity: 0.035, shadowRadius: 16, shadowOffset: { width: 0, height: 5 } },
   author: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   avatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: c.accent, fontFamily: 'Figtree_700Bold', fontSize: 18 },

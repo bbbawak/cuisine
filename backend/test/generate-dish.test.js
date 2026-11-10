@@ -11,6 +11,7 @@ describe('generated dish search', () => {
     assert.equal(shouldWriteGeneratedDish('butternut squash soup', { published: true }), false);
     assert.equal(shouldWriteGeneratedDish('Chad', { country: true }), false);
     assert.equal(shouldWriteGeneratedDish('jollof', { excluded: true }), false);
+    assert.equal(shouldWriteGeneratedDish('githeri', { excluded: true, dish: true }), true);
     assert.equal(shouldWriteGeneratedDish('Jollof rice', { filtered: true }), false);
     assert.equal(shouldWriteGeneratedDish('butternut squash soup', { filtered: true }), false);
   });

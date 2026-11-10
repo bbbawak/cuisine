@@ -2,13 +2,16 @@ import {recipeReturn} from '../../shared/recipe-return';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Linking from 'expo-linking';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/kit/Button';
 import { TextField } from '@/kit/Fields';
 import { useToast } from '@/kit/Feedback';
 import { loginAccount, registerAccount } from '@/lib/accounts';
-import { supabase, supabaseConfigured } from '@/lib/supabase';
+import { getSessionToken } from '@/lib/session';
+import { studioYou } from '@/lib/studio';
+import { ensureSupabase, supabaseConfigured } from '@/lib/supabase';
+import { getApiUrl } from '@/utils/api';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 import { type } from '@/theme/typography';
@@ -24,10 +27,20 @@ export default function SignInScreen() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [mode, setMode] = useState<'in' | 'up'>('up');
+  const [mode, setMode] = useState<'in' | 'up'>('in');
+  useEffect(() => {
+    let live = true;
+    studioYou().then(async (you) => {
+      if (!live) return;
+      if (you.username) setUsername(you.username);
+      if (you.username && await getSessionToken(`${getApiUrl()}/api/accounts/login`)) router.replace(destination);
+    }).catch(() => undefined);
+    return () => { live = false; };
+  }, [destination, router]);
 
   const submit = async () => {
-    if (supabase) {
+    const client = supabaseConfigured ? await ensureSupabase() : null;
+    if (client) {
       if (!email.trim() || password.length < 6) {
         toast.error('Enter an email and a password of at least 6 characters.');
         return;
@@ -35,8 +48,8 @@ export default function SignInScreen() {
       setLoading(true);
       const result =
         mode === 'in'
-          ? await supabase.auth.signInWithPassword({ email: email.trim(), password })
-          : await supabase.auth.signUp({ email: email.trim(), password });
+          ? await client.auth.signInWithPassword({ email: email.trim(), password })
+          : await client.auth.signUp({ email: email.trim(), password });
       setLoading(false);
       if (result.error) {
         toast.error(result.error.message, () => submit());
@@ -67,8 +80,9 @@ export default function SignInScreen() {
   };
 
   const oauth = async (provider: 'apple' | 'google') => {
-    if (!supabase) return;
-    const { error } = await supabase.auth.signInWithOAuth({
+    const client = await ensureSupabase();
+    if (!client) return;
+    const { error } = await client.auth.signInWithOAuth({
       provider,
       options: { redirectTo: Linking.createURL('/home') },
     });
@@ -83,10 +97,10 @@ export default function SignInScreen() {
           ? 'Sign in with email, Apple, or Google.'
           : 'Your recipes, your people, your kitchen. Share what you cook and connect with cooks everywhere.'}
       </Text>
-      {supabase ? <TextField label="Email" value={email} onChangeText={setEmail} placeholder="you@example.com" /> : null}
-      {!supabase && mode === 'up' ? <TextField label="Display name" value={name} onChangeText={setName} placeholder="Not your legal name" /> : null}
-      {!supabase ? <TextField label="Username" value={username} onChangeText={setUsername} placeholder="letters and numbers" /> : null}
-      <TextField label="Password" value={password} onChangeText={setPassword} placeholder={supabase ? 'At least 6 characters' : 'At least 8 characters'} secure />
+      {supabaseConfigured ? <TextField label="Email" value={email} onChangeText={setEmail} placeholder="you@example.com" /> : null}
+      {!supabaseConfigured && mode === 'up' ? <TextField label="Display name" value={name} onChangeText={setName} placeholder="Not your legal name" /> : null}
+      {!supabaseConfigured ? <TextField label="Username" value={username} onChangeText={setUsername} placeholder="letters and numbers" /> : null}
+      <TextField label="Password" value={password} onChangeText={setPassword} placeholder={supabaseConfigured ? 'At least 6 characters' : 'At least 8 characters'} secure />
       <Button
         label={loading ? 'Please wait' : mode === 'in' ? 'Sign in' : 'Create account'}
         loading={loading}

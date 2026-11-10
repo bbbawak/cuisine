@@ -32,7 +32,7 @@ export function saveStudio(file, store) {
   fs.writeFileSync(file, JSON.stringify({
     sessions: store.sessions.slice(0, 80),
     follows: store.follows.slice(-500),
-    profiles: (store.profiles || []).slice(-200),
+    profiles: store.profiles || [],
     notices: (store.notices || []).slice(0, 200),
   }));
 }
@@ -65,8 +65,22 @@ function must(store, code) {
   return session;
 }
 
+function blocked(session, personId, name = '') {
+  const id = String(personId || '');
+  if (id && (session.blockedIds || []).includes(id)) return true;
+  const known = (session.people || []).find(item => item.id === id);
+  // Retain old restrictions without resolving an invitation from a display name.
+  return (session.blocks || []).some(value => sameName(value, name) || (known && sameName(value, known.name)));
+}
+
 function member(session, personId) {
+  if (blocked(session, personId)) throw problem(403, 'The host has blocked this account.');
   return session.people.find((item) => item.id === String(personId || ''));
+}
+
+function inviteMatches(invite, personId) {
+  // Name-only legacy invitations must be reissued by the host. Names are not account identifiers.
+  return Boolean(personId && invite.personId && invite.personId === String(personId));
 }
 
 function sameName(a, b) {
@@ -80,10 +94,10 @@ export function phoneDigits(value) {
 }
 
 function followsHost(store, followerName, hostName, followerId = '', hostId = '') {
-  return (store.follows || []).some((row) => {
-    if (row.status !== 'accepted') return false;
-    const person = (followerId && row.followerId === followerId) || sameName(row.followerName, followerName);
-    const host = hostId && row.hostId ? row.hostId === hostId : sameName(row.hostName, hostName);
+  return (Array.isArray(store.follows) ? store.follows : []).some((row) => {
+    if (!row || row.status !== 'accepted') return false;
+    const person = Boolean(followerId && row.followerId === followerId);
+    const host = Boolean(hostId && row.hostId === hostId);
     return person && host;
   });
 }
@@ -127,8 +141,8 @@ function tellFollowers(store, session, kind) {
   });
 }
 
-function invited(session, name) {
-  return (session.invites || []).some((row) => sameName(row.name, name) && row.status !== 'declined');
+function invited(session, personId) {
+  return (session.invites || []).some((row) => inviteMatches(row, personId) && row.status !== 'declined');
 }
 
 function viewerOf(input) {
@@ -139,11 +153,12 @@ function viewerOf(input) {
 }
 
 function canSee(store, session, viewer) {
+  if (viewer && blocked(session, viewer.personId, viewer.name)) return false;
   if (session.visibility === 'public') return true;
   if (!viewer) return false;
   if (session.hostId ? session.hostId === viewer.personId : sameName(session.hostName, viewer.name)) return true;
   if (member(session, viewer.personId)) return true;
-  if (invited(session, viewer.name)) return true;
+  if (invited(session, viewer.personId)) return true;
   if (session.visibility === 'followers' && followsHost(store, viewer.name, session.hostName, viewer.personId, session.hostId)) return true;
   return false;
 }
@@ -205,7 +220,7 @@ export function present(store, code, input) {
     stageRequests: staff
       ? session.stageRequests.filter((item) => item.status === 'pending')
       : session.stageRequests.filter((item) => item.personId === you?.id),
-    invites: staff ? session.invites : (session.invites || []).filter((item) => sameName(item.name, viewer?.name)),
+    invites: staff ? session.invites : (session.invites || []).filter((item) => inviteMatches(item, viewer?.personId)),
     rsvpCount: session.rsvps.length,
     youRsvp: Boolean(viewer && session.rsvps.some((item) => item.personId === viewer.personId)),
     attendance: session.joined.length,
@@ -238,8 +253,8 @@ function cleanGuide(guide) {
 
 export function listSessions(store, input) {
   const viewer = viewerOf(input);
-  return store.sessions
-    .filter((session) => session.status !== 'canceled' && (session.status !== 'draft' || viewer?.personId === session.hostId) && canSee(store, session, viewer))
+  return (Array.isArray(store.sessions) ? store.sessions : [])
+    .filter((session) => session && Array.isArray(session.people) && session.status !== 'canceled' && (session.status !== 'draft' || viewer?.personId === session.hostId) && canSee(store, session, viewer))
     .map(card);
 }
 
@@ -296,6 +311,7 @@ export function createSession(store, input) {
     stageRequests: [],
     rsvps: [],
     blocks: [],
+    blockedIds: [],
     ratings: [],
     reports: [],
     joined: [hostId],
@@ -322,7 +338,7 @@ export function joinSession(store, code, input) {
   if (session.status === 'draft') throw problem(400, 'The host has not published this session.');
   if (session.status === 'ended') throw problem(400, 'This session has ended.');
   const { name, personId } = requireAdult(input);
-  if (session.blocks.some((item) => sameName(item, name))) throw problem(403, 'The host has blocked this display name.');
+  if (blocked(session, personId, name)) throw problem(403, 'The host has blocked this account.');
   const viewer = { personId, name };
   if (!canSee(store, session, viewer) && !sameName(session.hostName, name)) {
     throw problem(403, session.visibility === 'invite' ? 'This session is invite only.' : 'This session is for followers of the host.');
@@ -331,7 +347,7 @@ export function joinSession(store, code, input) {
     throw problem(403, 'This session is not open to you.');
   }
   let you = member(session, personId);
-  const invite = (session.invites || []).find((item) => sameName(item.name, name) && item.status === 'invited');
+  const invite = (session.invites || []).find((item) => inviteMatches(item, personId) && item.status === 'invited');
   if (!you) {
     you = person(personId, name, invite ? invite.role : 'viewer');
     restoreProgress(session, you);
@@ -376,7 +392,7 @@ export function endSession(store, code, personId) {
 function assertChat(session, you, text) {
   if (!you) throw problem(404, 'Join the session before commenting.');
   if (session.chat === false) throw problem(403, 'The host turned comments off.');
-  if (session.blocks.some((item) => sameName(item, you.name))) throw problem(403, 'The host has blocked this display name.');
+  if (blocked(session, you.id, you.name)) throw problem(403, 'The host has blocked this account.');
   const clean = String(text || '').trim();
   if (!clean) throw problem(400, 'Write a comment about the cooking.');
   if (!aboutCooking(clean)) throw problem(400, 'Keep comments about the recipe. No links, phone numbers, or addresses.');
@@ -435,22 +451,19 @@ export function hideMessage(store, code, personId, messageId) {
   return session;
 }
 
-export function blockPerson(store, code, personId, name) {
+export function blockPerson(store, code, personId, name, targetId) {
   const session = must(store, code);
   const you = member(session, personId);
   if (!canModerate(session, you)) throw problem(403, 'Only a host or moderator can block someone.');
-  const target = String(name || '').trim();
-  if (!target || sameName(target, session.hostName)) throw problem(400, 'Choose someone else in the session.');
-  if (!session.blocks.some((item) => sameName(item, target))) session.blocks.push(target);
-  session.people.forEach((item) => {
-    if (sameName(item.name, target)) {
-      item.onStage = false;
-      if (item.role === 'stage') item.role = 'viewer';
-    }
-  });
-  session.comments.forEach((item) => {
-    if (sameName(item.name, target)) item.hidden = true;
-  });
+  const targetName = String(name || '').trim();
+  const targets = session.people.filter(item => targetId ? item.id === String(targetId) : sameName(item.name, targetName));
+  if (targets.length !== 1 || targets[0].id === session.hostId) throw problem(400, 'Choose one account in the session. Duplicate display names need a unique account.');
+  const target = targets[0];
+  session.blockedIds = [...new Set([...(session.blockedIds || []), target.id])];
+  target.onStage = false;
+  if (target.role === 'stage') target.role = 'viewer';
+  session.stageRequests.forEach(item => { if (item.personId === target.id && item.status === 'pending') item.status = 'removed'; });
+  session.comments.forEach(item => { if (item.personId === target.id) item.hidden = true; });
   return session;
 }
 
@@ -535,20 +548,29 @@ export function invitePerson(store, code, personId, name, role) {
   const clean = String(name || '').trim().slice(0, 40);
   if (!clean) throw problem(400, 'Add the display name to invite.');
   const needle = clean.replace(/^@/, '').toLowerCase();
-  const profile = (store.profiles || []).find((item) => sameName(item.name, clean) || item.username === needle);
-  const inviteName = profile?.name || clean;
-  const existing = session.invites.find((item) => sameName(item.name, inviteName) && item.status === 'invited');
+  const exact = (store.profiles || []).find(item => item.username === needle);
+  const candidates = exact ? [exact] : clean.startsWith('@') ? [] : [
+    ...(store.profiles || []).filter(item => sameName(item.name, clean)),
+    ...(session.people || []).filter(item => sameName(item.name, clean)),
+  ];
+  const unique = [...new Map(candidates.map(item => [item.id, item])).values()];
+  if (unique.length !== 1) throw problem(400, 'Choose one existing account by @username. Display names may be shared.');
+  const profile = unique[0];
+  const inviteName = profile.name;
+  if (profile.id === session.hostId) throw problem(400, 'Choose someone else to invite. You already host this session.');
+  if (blocked(session, profile.id, inviteName)) throw problem(403, 'That account is blocked from this session.');
+  const existing = session.invites.find(item => inviteMatches(item, profile.id) && item.status === 'invited');
   if (existing && existing.role !== nextRole) {
     throw problem(400, existing.role === 'cohost'
       ? `${inviteName} already has a co-host invite. An invite to join is separate.`
       : `${inviteName} already has an invite to join. A co-host invite is separate.`);
   }
-  const present = session.people.find((item) => sameName(item.name, inviteName) && item.role !== 'host');
+  const present = session.people.find((item) => item.id === profile.id && item.role !== 'host');
   if (present?.role === 'cohost' && nextRole === 'viewer') {
     throw problem(400, `${inviteName} is a co-host. An invite to join does not change that.`);
   }
   if (!existing) {
-    session.invites.push({ name: inviteName, role: nextRole, status: 'invited', moderate: nextRole === 'moderator' });
+    session.invites.push({ personId: profile.id, name: inviteName, role: nextRole, status: 'invited', moderate: nextRole === 'moderator' });
     const line = nextRole === 'cohost'
       ? `${session.hostName} invited you to co-host ${session.title}.`
       : nextRole === 'moderator'
@@ -562,7 +584,8 @@ export function invitePerson(store, code, personId, name, role) {
 export function acceptInvite(store, code, input) {
   const session = must(store, code);
   const { name, personId } = requireAdult(input);
-  const invite = session.invites.find((item) => sameName(item.name, name) && item.status === 'invited');
+  if (blocked(session, personId, name)) throw problem(403, 'The host has blocked this account.');
+  const invite = session.invites.find((item) => inviteMatches(item, personId) && item.status === 'invited');
   if (!invite) throw problem(403, 'There is no invitation for that display name.');
   invite.status = 'accepted';
   let you = member(session, personId);
@@ -580,8 +603,9 @@ export function acceptInvite(store, code, input) {
 
 export function declineInvite(store, code, input) {
   const session = must(store, code);
-  const { name } = requireAdult(input);
-  const invite = session.invites.find((item) => sameName(item.name, name) && item.status === 'invited');
+  const { name, personId } = requireAdult(input);
+  if (blocked(session, personId, name)) throw problem(403, 'The host has blocked this account.');
+  const invite = session.invites.find((item) => inviteMatches(item, personId) && item.status === 'invited');
   if (!invite) throw problem(404, 'There is no invitation for that display name.');
   invite.status = 'declined';
   return session;
@@ -692,14 +716,24 @@ function hostProfile(store, input) {
   return named[0] || null;
 }
 
-export function followHost(store, input, on) {
+export function followHost(store, input, on, accounts = []) {
   const followerName = String(input.followerName || '').trim().slice(0, 40);
   const followerId = String(input.followerId || '').trim();
-  const profile = hostProfile(store, input);
+  const username = String(input.hostUsername || input.username || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+  let profile = username
+    ? (store.profiles || []).find((item) => item.username === username) || null
+    : hostProfile(store, input);
+  if (!profile && username) {
+    const account = (accounts || []).find((item) => item?.id && String(item.username || '').toLowerCase() === username);
+    if (!account) throw problem(404, 'That chef is not on this server.');
+    saveProfile(store, { personId: account.id, name: String(account.name || account.username).slice(0, 40), username: account.username, bio: '', isPrivate: false });
+    profile = (store.profiles || []).find((item) => item.id === account.id) || null;
+  }
   const hostName = profile?.name || String(input.hostName || '').trim().slice(0, 40);
   if (!followerName || !followerId || !hostName) throw problem(400, 'Add a display name before following.');
   if (profile?.id === followerId || (!profile && sameName(followerName, hostName))) throw problem(400, 'That is your profile.');
-  store.follows = (store.follows || []).filter((row) => {
+  store.follows = (Array.isArray(store.follows) ? store.follows : []).filter((row) => {
+    if (!row) return false;
     if (row.followerId !== followerId) return true;
     if (profile?.id && row.hostId === profile.id) return false;
     if (profile?.username && row.hostUsername === profile.username) return false;
@@ -737,7 +771,7 @@ export function inbox(store, input) {
   const rsvps = [];
   for (const session of store.sessions) {
     for (const invite of session.invites || []) {
-      if (invite.status === 'invited' && sameName(invite.name, viewer.name)) {
+      if (invite.status === 'invited' && inviteMatches(invite, viewer.personId)) {
         invites.push({ code: session.code, title: session.title, from: session.hostName, role: invite.role });
       }
     }
@@ -776,8 +810,8 @@ export function saveProfile(store, input) {
 }
 
 function personCard(store, item, viewerId) {
-  const youFollow = Boolean(viewerId) && (store.follows || []).some((row) => row.followerId === viewerId && row.status === 'accepted' && rowForProfile(row, item));
-  const youPending = Boolean(viewerId) && (store.follows || []).some((row) => row.followerId === viewerId && row.status === 'pending' && rowForProfile(row, item));
+  const youFollow = Boolean(viewerId) && (Array.isArray(store.follows) ? store.follows : []).some((row) => row && row.followerId === viewerId && row.status === 'accepted' && rowForProfile(row, item));
+  const youPending = Boolean(viewerId) && (Array.isArray(store.follows) ? store.follows : []).some((row) => row && row.followerId === viewerId && row.status === 'pending' && rowForProfile(row, item));
   return { name: item.name, username: item.username, bio: item.bio || '', isPrivate: item.isPrivate === true, youFollow, youPending };
 }
 
@@ -797,13 +831,38 @@ export function cookBoard(store) {
     .sort((a, b) => b.cooks - a.cooks || a.name.localeCompare(b.name));
 }
 
-export function searchProfiles(store, query, viewerId = '') {
+function accountCard(account) {
+  const username = String(account?.username || '').trim().toLowerCase();
+  const id = String(account?.id || '').trim();
+  if (!id || !username) return null;
+  return { id, name: String(account.name || username).slice(0, 40), username, bio: '', isPrivate: false };
+}
+
+// Every account with a username can be found. A saved profile keeps its privacy and follow state.
+export function searchProfiles(store, query, viewerId = '', accounts = []) {
   const needle = String(query || '').trim().toLowerCase().replace(/^@/, '');
-  const list = store.profiles || [];
+  const byId = new Map();
+  for (const account of accounts || []) {
+    const card = accountCard(account);
+    if (card) byId.set(card.id, card);
+  }
+  for (const profile of store.profiles || []) {
+    if (profile?.id && profile.username) byId.set(profile.id, profile);
+  }
+  const list = [...byId.values()];
   const matched = needle
-    ? list.filter((item) => item.username.includes(needle) || item.name.toLowerCase().includes(needle))
+    ? list.filter((item) => String(item.username || '').includes(needle) || String(item.name || '').toLowerCase().includes(needle))
     : list;
-  return matched.slice(0, needle ? 24 : 40).map((item) => personCard(store, item, String(viewerId || '')));
+  const rank = (item) => {
+    const username = String(item.username || '');
+    return username === needle ? 0 : username.startsWith(needle) ? 1 : String(item.name || '').toLowerCase() === needle ? 2 : username.includes(needle) ? 3 : 4;
+  };
+  matched.sort((a, b) => rank(a) - rank(b) || String(a.username || '').localeCompare(String(b.username || '')));
+  const limit = needle ? 200 : 40;
+  const page = matched.slice(0, limit);
+  const exact = needle ? matched.find((item) => item.username === needle) : null;
+  if (exact && !page.some((item) => item.id === exact.id)) page.unshift(exact);
+  return page.map((item) => personCard(store, item, String(viewerId || '')));
 }
 
 export function matchContacts(store, input) {
@@ -822,15 +881,23 @@ export function matchContacts(store, input) {
   return [...found.values()].slice(0, 40);
 }
 
-export function profileFor(store, username, viewerId) {
-  const profile = (store.profiles || []).find((item) => item.username === String(username || '').toLowerCase());
-  if (!profile) throw problem(404, 'That chef profile is not on this server.');
-  const followers = store.follows.filter((row) => row.status !== 'pending' && row.status !== 'declined' && rowForProfile(row, profile));
-  const following = store.follows.filter((row) => row.followerId === profile.id && row.status !== 'pending' && row.status !== 'declined');
+export function profileFor(store, username, viewerId, accounts = []) {
+  const wanted = String(username || '').trim().toLowerCase().replace(/^@/, '');
+  const account = (accounts || []).find((item) => String(item?.username || '').toLowerCase() === wanted);
+  const profile = (store.profiles || []).find((item) => item.username === wanted) || (account ? { id: account.id, name: account.name || account.username, username: account.username, bio: '', isPrivate: false } : null);
+  if (!profile) throw problem(404, 'No account uses that username.');
+  const followers = (store.follows || []).filter((row) => row && row.status !== 'pending' && row.status !== 'declined' && rowForProfile(row, profile));
+  const following = (store.follows || []).filter((row) => row && row.followerId === profile.id && row.status !== 'pending' && row.status !== 'declined');
   const sessions = store.sessions.filter((item) => item.hostId === profile.id && item.visibility === 'public' && item.status !== 'draft' && item.status !== 'canceled');
+  const named = (row, idKey, nameKey) => {
+    const id = String(row?.[idKey] || '');
+    const person = (store.profiles || []).find((item) => item.id === id);
+    return { id, name: person?.name || String(row?.[nameKey] || ''), username: person?.username || '' };
+  };
   const youFollow = followers.some((row) => row.followerId === viewerId);
   const youPending = store.follows.some((row) => row.followerId === viewerId && row.status === 'pending' && rowForProfile(row, profile));
   const owner = viewerId === profile.id;
+  const seePeople = owner || youFollow || profile.isPrivate !== true;
   return {
     name: profile.name,
     username: profile.username,
@@ -838,11 +905,23 @@ export function profileFor(store, username, viewerId) {
     isPrivate: profile.isPrivate,
     followerCount: followers.length,
     followingCount: following.length,
+    followers: seePeople ? followers.slice(0, 40).map((row) => named(row, 'followerId', 'followerName')).filter((item) => item.name) : [],
+    following: seePeople ? following.slice(0, 40).map((row) => named(row, 'hostId', 'hostName')).filter((item) => item.name) : [],
     youFollow,
     youPending,
     ...(owner ? { phone: profile.phone || '', notifyLive: profile.notifyLive !== false } : {}),
     sessions: profile.isPrivate && !youFollow && viewerId !== profile.id ? [] : sessions.map(card),
   };
+}
+
+export function removeFollower(store, hostId, followerId) {
+  const profile = (store.profiles || []).find((item) => item.id === String(hostId));
+  if (!profile) throw problem(404, 'Create your chef profile first.');
+  const id = String(followerId || '');
+  const before = (store.follows || []).length;
+  store.follows = (store.follows || []).filter((row) => !(row && row.followerId === id && rowForProfile(row, profile)));
+  if (store.follows.length === before) throw problem(404, 'That person is not following you.');
+  return { removed: true };
 }
 
 export function reviewFollow(store, hostId, followerId, accept) {
@@ -950,7 +1029,7 @@ export function rateSession(store, code, personId, stars, note) {
 export function mediaGrant(store, code, input) {
   const session = must(store, code);
   if (session.status !== 'live') throw problem(400, 'The host has not started this session.');
-  if((session.blocks||[]).some(name=>sameName(name,input.name||session.people.find(p=>p.id===input.personId)?.name)))throw problem(403,'You cannot join media in this session.');
+  if(blocked(session, input.personId || input.watchId, input.name))throw problem(403,'You cannot join media in this session.');
   const you = input.personId ? member(session, input.personId) : null;
   const publish = Boolean(you && you.onStage === true && ['host', 'cohost', 'stage'].includes(you.role));
   // A person already in the room keeps one identity. A new token must not turn the host into a second "Watcher", or the joiner only catches a few frames.

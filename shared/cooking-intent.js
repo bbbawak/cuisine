@@ -1,0 +1,301 @@
+import { exactDishes, recipeMatchKind } from './dish-identity.js';
+import { REQUEST_WORDS } from './world.js';
+import { foodKey, sameFood } from './pantry-match.js';
+
+// A sentence is a cooking request. This does not list dishes. It separates the
+// dish from foods that must be included, foods that must be left out, and limits.
+const FILLER = /^(?:(?:i(?:'|’)?d|i would|we(?:'|’)?d) (?:like|love) to (?:make|cook|try|prepare)|(?:can|could) you (?:give|show|tell) me (?:a |the )?(?:recipe|way)(?: for| to make)?|(?:teach|show) me (?:how )?to (?:make|cook)|(?:i|we) (?:am|are|will be) (?:making|cooking|having)|we(?:'|’)re (?:making|cooking|having)|i(?:'|’)m (?:making|cooking|having)|how (?:do|can) i (?:make|cook)|how to (?:make|cook|prepare)|what can (?:i|we) (?:make|cook)|(?:show|find|give) me(?: some)?|i (?:want|need)(?: to cook)?|something|je veux(?: du| de la| des| d'| cuisiner| faire)?|quiero (?:cocinar|hacer|preparar)|eu quero (?:cozinhar|fazer))\s+/i;
+const UNSAFE = /\b(?:spoiled|rotten|mouldy|moldy|gone off)\b/i;
+const NONFOOD = /\b(?:mechanic|plumber|doctor|weather|mortgage|password|uber)\b/i;
+const SLOW = /\b(?:slow[- ]cook(?:ed|ing)?|overnight|braise[ds]?|confit)\b/i;
+// Cooking methods a cook can ask for. The word lists say how a written recipe shows that method.
+// Gear names are method names anywhere in the request. A bare verb ("grill fish", "how to steam rice") counts only as an
+// instruction, because "roast chicken" and "baked beans" are also dish names.
+export const TECHNIQUE_WORDS = {
+  'air fryer': ['air fryer', 'air-fry', 'air fry', 'air-fried', 'air fried'],
+  'slow cooker': ['slow cooker', 'crockpot', 'crock-pot'],
+  'pressure cooker': ['pressure cooker', 'instant pot'],
+  grill: ['grill', 'barbecue', 'bbq', 'braai'],
+  steam: ['steam'],
+  bake: ['bake', 'baking', 'oven'],
+  roast: ['roast'],
+  braise: ['braise', 'braising'],
+  poach: ['poach'],
+  'deep fry': ['deep fry', 'deep-fry', 'deep fried', 'deep-fried', 'fry'],
+  smoke: ['smoke', 'smoked', 'smoker'],
+};
+const GEAR_TECHNIQUE = [
+  ['air fryer', /\bair[- ]?fr(?:yer|y|ier)\b/i], ['slow cooker', /\b(?:slow cooker|crock[- ]?pot)\b/i], ['pressure cooker', /\b(?:pressure cooker|instant pot)\b/i],
+];
+const VERB_TECHNIQUE = [
+  ['grill', 'grill|barbecue|bbq|braai'], ['steam', 'steam'], ['bake', 'bake'], ['roast', 'roast'], ['braise', 'braise'], ['poach', 'poach'], ['deep fry', 'deep[- ]?fry'], ['smoke', 'smoke'],
+];
+function findTechnique(text) {
+  for (const [name, pattern] of GEAR_TECHNIQUE) { const hit = text.match(pattern); if (hit) return { technique: name, match: hit[0] }; }
+  for (const [name, verbs] of VERB_TECHNIQUE) {
+    const lead = text.match(new RegExp(`^\\s*(?:how (?:to|do i|can i|do you)\\s+)?(${verbs})\\b`, 'i'));
+    if (lead) return { technique: name, match: lead[1] };
+    const inside = text.match(new RegExp(`\\b(?:in|on|with)\\s+(?:an?|the)\\s+(${verbs}|${name === 'bake' ? 'oven' : name === 'grill' ? 'grill' : name})\\b`, 'i'));
+    if (inside) return { technique: name, match: inside[0] };
+  }
+  return null;
+}
+// Gear a cook may not have. A recipe needs the gear when its written method shows the gear or the work it does.
+export const GEAR_RULES = {
+  oven: { ask: /\boven\b/i, needs: /\b(?:oven|bake[ds]?|baking|roast(?:ed|ing)?|broil(?:ed|ing)?)\b/i },
+  stove: { ask: /\b(?:stove|stovetop|stove-top|hob|cooktop|burner)\b/i, needs: /\b(?:stove|stovetop|burner|hob|pan|pot|skillet|saucepan|wok|boil(?:ed|ing)?|fry|fried|frying|saut[eé](?:ed)?|simmer(?:ed|ing)?|sear(?:ed)?|heat)\b/i },
+  microwave: { ask: /\bmicrowave\b/i, needs: /\bmicrowave\b/i },
+  blender: { ask: /\bblender\b/i, needs: /\b(?:blender|blend(?:ed)?|food processor)\b/i },
+  refrigerator: { ask: /\b(?:refrigerator|fridge)\b/i, needs: /\b(?:refrigerat\w*|fridge|chill(?:ed)?)\b/i },
+};
+export function stripTechnique(text) {
+  const found = findTechnique(String(text || ''));
+  return found ? String(text).replace(found.match, ' ').replace(/^\s*how (?:to|do i|can i|do you)\b/i, ' ') : String(text || '');
+}
+export function stripGear(text) {
+  return String(text || '').replace(/\b(?:without|except|hold the|minus|no|with no)\s+(?:an?\s+|the\s+)?([a-z-]+(?:\s[a-z-]+)?)\b/gi, (whole, part) => (Object.values(GEAR_RULES).some((rule) => rule.ask.test(part)) ? ' ' : whole));
+}
+export function recipeNeedsGear(recipe, gear) {
+  const rule = GEAR_RULES[gear];
+  if (!rule) return false;
+  const text = [recipe?.title, ...(recipe?.steps || []).map((step) => (typeof step === 'string' ? step : step?.text || '')), ...(recipe?.equipment || [])].join(' ');
+  return rule.needs.test(text);
+}
+const NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
+const SPICE = /\b(extra spicy|less spicy|not spicy|spicier|mild)\b/i;
+const ANIMAL = { goat: 'goat meat', mutton: 'goat meat' };
+const DIFFERENT_FORM = /\b(?:paste|stock|powder|sauce|oil|noodle|noodles|flour|broth)\b/;
+
+function blank(extra = {}) {
+  return {
+    intent: 'find_or_create_recipe',
+    original: '',
+    dish: '',
+    required: [],
+    excluded: [],
+    excludedGear: [],
+    servings: null,
+    minutes: null,
+    diet: '',
+    spice: '',
+    constrained: false,
+    followUp: false,
+    reason: '',
+    ...extra,
+  };
+}
+
+function tidy(value) {
+  return String(value || '').replace(/\s+/g, ' ').trim();
+}
+
+function splitFoods(phrase) {
+  return tidy(phrase).replace(/\bbut\b/gi, ',').split(/\s*(?:,|&|\+| and )\s*/i).map((part) => tidy(part).replace(/^(?:some|the|a|an)\s+/i, '')).filter((part) => part && part.length < 40 && !/^(?:but|with|and)$/i.test(part)).map((part) => ANIMAL[part.toLowerCase()] || part);
+}
+
+function unique(list) {
+  const seen = new Set();
+  const out = [];
+  for (const item of list) {
+    const key = foodKey(item);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(item);
+  }
+  return out;
+}
+
+function followUpKind(text) {
+  if (!text || text.length > 60 || exactDishes(text).length) return '';
+  if (/^(?:add|plus|also add|and)\s+\S+/i.test(text)) return 'add';
+  if (/^(?:without|no|except|hold the|remove|minus|i don't have|i do not have)\s+\S+/i.test(text)) return 'exclude';
+  if (/^(?:for|make it for)\s+\d{1,2}\b/i.test(text)) return 'servings';
+  if (/^(?:under|in)\s+\d{1,3}\b/i.test(text)) return 'time';
+  if (/^(?:make it\s+)?(?:extra spicy|less spicy|not spicy|spicier|mild|vegan|vegetarian)$/i.test(text.trim())) return 'preference';
+  return '';
+}
+
+function nonsense(text) {
+  const folded = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  if (exactDishes(folded).length) return false;
+  const words = folded.split(/[^a-z]+/).filter(Boolean);
+  if (/[^\x00-\x7F]/u.test(folded) && /\p{L}/u.test(folded)) return false;
+  if (!words.length) return true;
+  return words.every((word) => word.length >= 4 && (/^(?:asdf|qwer|zxcv|hjkl)/.test(word) || !/[aeiou]/.test(word)));
+}
+
+function contradiction(dish, minutes, original) {
+  return Boolean(minutes && minutes < 45 && (SLOW.test(original) || SLOW.test(dish)));
+}
+
+function mergeFollowUp(previous, text) {
+  const next = { ...previous, original: text, followUp: true, constrained: true, intent: 'find_or_create_recipe', reason: '' };
+  const add = text.match(/^(?:add|plus|also add|and)\s+(.+)$/i);
+  if (add) next.required = unique([...(previous.required || []), ...splitFoods(add[1])]);
+  const drop = text.match(/^(?:without|no|except|hold the|remove|minus|i don't have|i do not have)\s+(.+)$/i);
+  if (drop) next.excluded = unique([...(previous.excluded || []), ...splitFoods(drop[1])]);
+  const people = text.match(/^(?:for|make it for)\s+(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/i);
+  if (people) next.servings = Number(people[1]) || NUMBER_WORDS[people[1].toLowerCase()] || null;
+  const time = text.match(/^(?:under|in)\s+(\d{1,3})\b/i);
+  if (time) next.minutes = Number(time[1]);
+  const spice = text.match(SPICE);
+  if (spice) next.spice = spice[1].toLowerCase();
+  const diet = text.match(/\b(vegan|vegetarian)\b/i);
+  if (diet) next.diet = diet[1].toLowerCase();
+  if (contradiction(next.dish, next.minutes, `${next.dish} ${text}`)) {
+    next.intent = 'contradiction';
+    next.reason = `A slow-cooked dish cannot honestly be ready in ${next.minutes} minutes. Choose more time, or a different dish.`;
+  }
+  return next;
+}
+
+// "I'd like to make Bakso tonight" asks for Bakso. This removes only a polite wrapper and time words.
+const POLITE = /^(?:(?:i(?:'|’)?d|i would|we(?:'|’)?d) (?:like|love) to (?:make|cook|try|prepare)|(?:can|could) you (?:give|show|tell) me (?:a |the )?(?:recipe|way)(?: for| to make)?|(?:teach|show) me (?:how )?to (?:make|cook)|(?:i|we) (?:am|are|will be) (?:making|cooking|having)|we(?:'|’)re (?:making|cooking|having)|i(?:'|’)m (?:making|cooking|having)|how to (?:make|cook|prepare))\s+/i;
+export function stripRequestShell(input) {
+  const text = String(input || '').trim();
+  const stripped = text.replace(POLITE, ' ').replace(/\b(?:tonight|today|tomorrow|on (?:sunday|monday|tuesday|wednesday|thursday|friday|saturday)|this weekend)\b/gi, ' ').replace(/,?\s*what do (?:i|we) need\??$/i, ' ').replace(/\s+/g, ' ').trim();
+  const content = stripped.toLowerCase().replace(/[^\p{L}\p{N}' ]/gu, ' ').split(/\s+/).filter((word) => word && !REQUEST_WORDS.has(word));
+  return stripped && content.length && stripped !== text ? stripped : text;
+}
+
+export function interpretCookingRequest(input, previous = null) {
+  const original = tidy(input).slice(0, 160);
+  if (!original) return blank({ intent: 'empty', original, reason: 'Name a dish or the foods you want to cook.' });
+  if (UNSAFE.test(original)) return blank({ intent: 'refuse', original, reason: 'That is not safe to cook. Spoiled food should be thrown away, not cooked.' });
+  const kind = followUpKind(original);
+  if (kind && previous?.dish) return mergeFollowUp(previous, original);
+  // "under 30 min" on its own is a time search. "add chicken" still needs a dish.
+  if (kind && kind !== 'time' && !previous?.dish) return blank({ intent: 'clarify', original, reason: 'Say which dish to change, or put the dish and the foods in one search.' });
+  if (nonsense(original)) return blank({ intent: 'refuse', original, reason: 'That does not look like a dish or a cooking request.' });
+  if (NONFOOD.test(original) && !exactDishes(original).length) return blank({ intent: 'refuse', original, reason: 'That is outside recipe search.' });
+  if (/^(?:what can i (?:cook|make)|what should i (?:cook|make))(?: now)?\??$/i.test(original) || /what(?:'s| is) in my (?:fridge|pantry|kitchen)/i.test(original) || /with what(?:'s| is) in my (?:fridge|pantry|kitchen)/i.test(original)) return blank({ intent: 'pantry', original, reason: 'Comparing the ingredients saved in your pantry. If the pantry is empty, add the foods you have.' });
+  if (/^(?:i (?:do not|don't) know what to (?:eat|cook)|i(?:'m| am) not sure what to (?:eat|cook)|help me decide(?: what to (?:eat|cook))?)\??$/i.test(original)) return blank({ intent: 'undecided', original, reason: 'What do you feel like? Name a country, an ingredient, or how much time you have.' });
+  const have = original.match(/^(?:i (?:only )?have|i've got|we have)\s+(.+?)\??$/i);
+  if (have) return blank({ original, dish: '', required: unique(splitFoods(have[1])), constrained: false });
+
+  let text = original.replace(FILLER, ' ').replace(/\b(?:tonight|today|tomorrow|on (?:sunday|monday|tuesday|wednesday|thursday|friday|saturday)|this weekend)\b/gi, ' ').replace(/,?\s*what do (?:i|we) need\??$/i, ' ');
+  text = text.replace(/\b(?:recipes?|dishes?|foods?|meals?|please|homemade)\b/gi, ' ');
+  const people = text.match(/\b(?:for|serves|feed)\s+(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(?:people|persons|servings|portions)?\b/i);
+  const servings = people ? (Number(people[1]) || NUMBER_WORDS[people[1].toLowerCase()] || null) : null;
+  if (people) text = text.replace(people[0], ' ');
+  const duration = text.match(/\b(?:under|within|less than|up to|in)\s+(\d{1,3})(?:\s*(?:minutes?|mins?|min))?\b/i);
+  const minutes = duration && Number(duration[1]) > 0 && Number(duration[1]) <= 240 ? Number(duration[1]) : null;
+  if (duration) text = text.replace(duration[0], ' ');
+  const dietWord = /(?:\bnot\s+|\bnon[- ])(?:vegan|vegetarian|gluten[- ]?free)\b/i.test(text) ? null : text.match(/\b(vegan|vegetarian|plant[- ]based|meat[- ]?free|meatless)\b/i);
+  const diet = dietWord ? (/plant|vegan/i.test(dietWord[1]) ? 'vegan' : /meat/i.test(dietWord[1]) ? 'vegetarian' : dietWord[1].toLowerCase()) : '';
+  if (dietWord) text = text.replace(dietWord[0], ' ');
+  const spiceWord = text.match(SPICE);
+  const spice = spiceWord ? spiceWord[1].toLowerCase() : '';
+  if (spiceWord) text = text.replace(spiceWord[0], ' ');
+
+  const price = original.match(/\b(?:under|for under|less than|for)\s+\$\s*(\d{1,4})\b/i);
+  if (price) text = text.replace(/\$\s*\d{1,4}/g, ' ').replace(/\b(?:under|for under|less than|for)\s+/gi, ' ');
+  const found = exactDishes(original).length ? null : findTechnique(text);
+  const technique = found ? found.technique : '';
+  if (found) text = text.replace(found.match, ' ').replace(/^\s*how (?:to|do i|can i|do you)\b/i, ' ');
+  const occasionWord = text.match(/\b(christmas|thanksgiving|easter|birthday|ramadan|eid al-fitr|eid al-adha|eid|diwali|lunar new year|chinese new year|new year's eve|new year|hanukkah|passover|halloween|holi|kwanzaa|nowruz|oktoberfest|mardi gras|valentine's day|mother's day|father's day|independence day|wedding)\b/i);
+  const occasion = occasionWord ? occasionWord[1].toLowerCase() : '';
+  if (occasionWord) text = text.replace(occasionWord[0], ' ');
+  const excluded = [];
+  const excludedGear = [];
+  text = text.replace(/\b(?:without|except|hold the|minus|no|with no)\s+(?:an?\s+|the\s+)?([a-z-]+(?:\s[a-z-]+)?)\b/gi, (whole, part) => {
+    const gear = Object.keys(GEAR_RULES).find((name) => GEAR_RULES[name].ask.test(part));
+    if (!gear) return whole;
+    excludedGear.push(gear);
+    return ' ';
+  });
+  text = text.replace(/\b(?:without|except|hold the|minus|no)\s+([^,.;]+)/gi, (_, part) => { excluded.push(...splitFoods(part)); return ' '; });
+  const required = [];
+  // "dinner using onion, tomato, garlic" lists foods the same way "with" does, and the list runs to the end.
+  text = text.replace(/\b(?:using|made with)\s+(.+?)\s*[.;?!]*$/i, (_, part) => { required.push(...splitFoods(part)); return ' '; });
+  text = text.replace(/\bwith\s+([^,.;]+)/gi, (_, part) => { required.push(...splitFoods(part)); return ' '; });
+  const dish = tidy(text.replace(/[,]+/g, ' ').replace(/\b(?:and|with|but)\b/gi, ' '));
+  const foodsIn = unique(required);
+  const foodsOut = unique(excluded);
+  if (contradiction(dish, minutes, original)) {
+    return blank({ intent: 'contradiction', original, dish, required: foodsIn, excluded: foodsOut, minutes, reason: `A slow-cooked dish cannot honestly be ready in ${minutes} minutes. Choose more time, or a different dish.` });
+  }
+  let dishName = dish;
+  let foods = foodsIn;
+  // "beans but no peanuts" asks for beans and leaves peanuts out. A longer dish name stays the dish.
+  if (foodsOut.length && /\bbut\s+(?:no|not|without)\b/i.test(original) && dish && dish.split(' ').length === 1 && !exactDishes(dish).length) {
+    foods = unique([...foods, dish]);
+    dishName = '';
+  }
+  const known = dishName && exactDishes(dishName).length > 0;
+  return blank({
+    original,
+    dish: dishName,
+    required: foods,
+    excluded: foodsOut,
+    excludedGear: [...new Set(excludedGear)],
+    servings,
+    minutes,
+    diet,
+    spice,
+    technique,
+    occasion,
+    price: price ? Number(price[1]) : null,
+    constrained: Boolean(known && (foodsIn.length || foodsOut.length)),
+  });
+}
+
+export function describeCookingRequest(intent) {
+  if (!intent || intent.intent === 'refuse' || intent.intent === 'contradiction' || intent.intent === 'clarify' || intent.intent === 'empty') return '';
+  if (!intent.constrained && !intent.followUp) return intent.original || '';
+  const dish = intent.dish || '';
+  const extra = (intent.required || []).filter((food) => !dish.toLowerCase().includes(String(food).toLowerCase()));
+  let text = dish || extra.join(' and ');
+  if (dish && extra.length) text = `${dish} with ${extra.join(' and ')}`;
+  if (intent.excluded?.length) text += ` without ${intent.excluded.join(' and ')}`;
+  if (intent.diet) text = `${intent.diet} ${text}`;
+  if (intent.spice) text += `, ${intent.spice}`;
+  if (intent.minutes) text += ` under ${intent.minutes} minutes`;
+  if (intent.servings) text += ` for ${intent.servings}`;
+  return tidy(text);
+}
+
+export function recipeHasFood(recipe, food, forms = false) {
+  const wanted = foodKey(food);
+  if (!wanted) return false;
+  return (recipe?.ingredients || []).some((item) => {
+    const name = String(item?.name || item || '');
+    if (!name) return false;
+    if (!forms && (sameFood(name, food) || sameFood(food, name))) return true;
+    if (forms && (sameFood(name, food) || sameFood(food, name))) return true;
+    const have = foodKey(name);
+    if (!have) return false;
+    if (!forms && (DIFFERENT_FORM.test(have) || DIFFERENT_FORM.test(wanted))) return false;
+    const parts = wanted.split(' ').filter((word) => word !== 'meat' && word !== 'paste' && word !== 'sauce');
+    return parts.length > 0 && parts.every((word) => have.split(' ').includes(word));
+  });
+}
+
+export function applyCookingConstraints(result, intent) {
+  if (!result) return result;
+  if (intent?.intent === 'refuse' || intent?.intent === 'contradiction') {
+    return { ...result, recipes: [], total: 0, hasMore: false, notice: intent.reason, alternatives: [] };
+  }
+  if (!intent?.constrained) return result;
+  const recipes = [];
+  const alternatives = [];
+  for (const recipe of result.recipes || []) {
+    const kind = recipeMatchKind(intent.dish, recipe);
+    if (!['exact', 'alias', 'variant', 'regional'].includes(kind)) continue;
+    const missing = intent.required.filter((food) => !recipeHasFood(recipe, food));
+    const blocked = intent.excluded.filter((food) => recipeHasFood(recipe, food, true));
+    if (!missing.length && !blocked.length) recipes.push(recipe);
+    else if (blocked.length) alternatives.push({ ...recipe, constraintNote: `Includes ${blocked.join(', ')}, which this search leaves out.` });
+    else alternatives.push({ ...recipe, constraintNote: `Does not include ${missing.join(', ')}.` });
+  }
+  const notice = !recipes.length && intent.required.length
+    ? `No saved recipe includes ${intent.required.join(' and ')}.`
+    : !recipes.length && intent.excluded.length
+      ? `No saved recipe leaves out ${intent.excluded.join(' and ')}.`
+      : recipes.length && intent.required.length
+        ? `Shown recipes include ${intent.required.join(' and ')}.`
+        : recipes.length && intent.excluded.length
+          ? `Shown recipes leave out ${intent.excluded.join(' and ')}.`
+          : '';
+  return { ...result, recipes, total: recipes.length, hasMore: recipes.length && result.hasMore ? result.hasMore : false, alternatives, notice };
+}

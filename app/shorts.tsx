@@ -320,8 +320,8 @@ export default function ShortsScreen() {
                   {post.text ? <Text style={styles.caption} numberOfLines={4}>{post.text}</Text> : null}
                   {post.recipeId ? (
                     <Pressable accessibilityRole="button" accessibilityLabel={`Cook ${post.recipeTitle}`} onPress={() => openRecipe(post)} style={styles.cook}>
-                      <Icon name="hat" size={18} color="#5B2A5E" />
-                      <Text style={{ color: '#5B2A5E', fontFamily: 'Figtree_700Bold' }}>Cook this · {post.recipeTitle}</Text>
+                      <Icon name="hat" size={18} color="#1B7A32" />
+                      <Text style={{ color: '#1B7A32', fontFamily: 'Figtree_700Bold' }}>Cook this · {post.recipeTitle}</Text>
                     </Pressable>
                   ) : null}
                 </View>
@@ -341,7 +341,7 @@ export default function ShortsScreen() {
 
       <View style={[styles.top, { paddingTop: insets.top + 12 }]} pointerEvents="box-none">
         <Pressable accessibilityRole="button" accessibilityLabel="Close videos" onPress={close} style={styles.topBtn}><Text style={{ color: INK, fontSize: 18, fontFamily: 'Figtree_700Bold' }}>✕</Text></Pressable>
-        <Text style={styles.topTitle}>Cuisine Reels</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon name="leaf" color="#C6D9B9" size={18} /><Text style={styles.topTitle}>cuisine.</Text></View>
         {posts?.length ? (
           <Pressable accessibilityRole="button" accessibilityLabel={muted ? 'Turn sound on' : 'Mute'} onPress={() => setMuted(!muted)} style={styles.topBtn}>
             <Icon name={muted?'muted':'sound'} color={INK} size={21}/>
@@ -388,7 +388,7 @@ export default function ShortsScreen() {
         {current ? (
           <View style={{ gap: 12 }}>
             {current.comments.length ? threadComments(current.comments).map((item) => (
-              <View key={item.id} style={{marginLeft:item.parentId?16:0,gap:4}}><Text style={{ color: '#2A1E2C', lineHeight: 21 }}><Text style={{ fontFamily: 'Figtree_700Bold' }}>{item.authorName} </Text>{item.text}</Text><Pressable accessibilityRole="button" accessibilityLabel={`Reply to ${item.authorName}`} onPress={()=>setReplyTarget({id:item.parentId||item.id,name:item.authorName})}><Text style={{color:'#5B2A5E',fontFamily:'Figtree_600SemiBold'}}>Reply</Text></Pressable></View>
+              <View key={item.id} style={{marginLeft:item.parentId?16:0,gap:4}}><Text style={{ color: '#2A1E2C', lineHeight: 21 }}><Text style={{ fontFamily: 'Figtree_700Bold' }}>{item.authorName} </Text>{item.text}</Text><Pressable accessibilityRole="button" accessibilityLabel={`Reply to ${item.authorName}`} onPress={()=>setReplyTarget({id:item.parentId||item.id,name:item.authorName})}><Text style={{color:'#1B7A32',fontFamily:'Figtree_600SemiBold'}}>Reply</Text></Pressable></View>
             )) : <Text style={{ color: '#68716A' }}>No comments yet. Say what you think of the dish.</Text>}
             {replyTarget?<Pressable accessibilityRole="button" accessibilityLabel="Cancel reply" onPress={()=>setReplyTarget(null)}><Text>Replying to {replyTarget.name} · Cancel</Text></Pressable>:null}
             <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -424,5 +424,5 @@ const styles = StyleSheet.create({
   railLabel: { color: INK, fontFamily: 'Figtree_700Bold', fontSize: 12 },
   toast: { position: 'absolute', alignSelf: 'center', backgroundColor: '#FAF8F3', borderRadius: 14, paddingHorizontal: 16, paddingVertical: 10, maxWidth: 360 },
   input: { flex: 1, height: 44, borderRadius: 14, paddingHorizontal: 14, backgroundColor: '#EDF2EA', color: '#2A1E2C', fontFamily: 'Figtree_500Medium' },
-  send: { height: 44, paddingHorizontal: 16, borderRadius: 14, backgroundColor: '#5B2A5E', alignItems: 'center', justifyContent: 'center' },
+  send: { height: 44, paddingHorizontal: 16, borderRadius: 14, backgroundColor: '#1B7A32', alignItems: 'center', justifyContent: 'center' },
 });

@@ -29,6 +29,13 @@ describe('friends feed', () => {
     assert.equal(feed.list({ personId: 'koa', name: 'Koa', username: 'koacooks' }, 'following').some((item) => item.text === 'Notes for myself.'), false);
   });
 
+  it('shows a followers post when the follow was saved by username', () => {
+    const feed = createFeed({ follows: () => [{ followerId: 'ada', hostName: 'Koa', hostUsername: 'koacooks', status: 'accepted' }] });
+    feed.create(koa, { text: 'Beans on the stove.', audience: 'followers' });
+    assert.equal(feed.list({ personId: 'ada', name: 'Ada', username: 'adacooks' }, 'following').some((item) => item.text === 'Beans on the stove.'), true);
+    assert.equal(feed.list({ personId: 'nia', name: 'Nia', username: 'niacooks' }, 'following').some((item) => item.text === 'Beans on the stove.'), false);
+  });
+
   it('limits a friends post to mutual follows', () => {
     const feed = createFeed({ follows });
     feed.create(ada, { text: 'Egusi tonight.', audience: 'friends' });

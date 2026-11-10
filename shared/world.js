@@ -62,12 +62,27 @@ const ALIASES = {
   SZ: ['Swaziland'],
   TR: ['Turkiye', 'Türkiye'],
   CV: ['Cape Verde'],
+  ST: ['São Tomé', 'Sao Tome', 'São Tomé and Príncipe', 'Sao Tome and Principe'],
   TL: ['East Timor'],
   MK: ['Macedonia'],
   VA: ['Holy See'],
 };
 
+const GAMBIA_FOOD_TABLE = 'https://www.fao.org/fileadmin/templates/food_composition/documents/pdf/Gambia04082011.pdf';
+const GAMBIA_FOOD_GUIDE = 'https://moh.gov.gm/wp-content/uploads/2026/01/Final-Gambia-Food-Based-Dietary-Guidelines-2023-final.pdf';
+const GAMBIA_COOKING = 'https://accessgambia.com/information/food-recipes.html';
+
 const DISHES = [
+  { name: 'Domoda', aliases: ['Tio durango'], countries: ['GM'], kinds: ['Stews and sauces'], related: ['Groundnut soup'], summary: 'A Gambian groundnut sauce or stew, commonly served with rice.', sourceUrl: GAMBIA_FOOD_TABLE },
+  { name: 'Supakanja', aliases: ['Superkanja', 'Supa kanja'], countries: ['GM'], kinds: ['Stews and sauces'], summary: 'A Gambian okra stew.', sourceUrl: GAMBIA_COOKING },
+  { name: 'Mbahal', aliases: [], countries: ['GM'], kinds: ['Rice dishes'], sourceUrl: GAMBIA_COOKING },
+  { name: 'Cheereh', aliases: ['Chere', 'Cherreh'], countries: ['GM'], kinds: ['Grain dishes'], summary: 'Steamed millet served as a staple in The Gambia.', sourceUrl: GAMBIA_FOOD_GUIDE },
+  { name: 'Tapalapa', aliases: [], countries: ['GM'], kinds: ['Breads'], sourceUrl: GAMBIA_FOOD_GUIDE },
+  { name: 'Dempetengo', aliases: ['Dempeteng'], countries: ['GM'], kinds: ['Snacks'], summary: 'A snack made with parched, flaked rice.', sourceUrl: GAMBIA_FOOD_TABLE },
+  { name: 'Findi mono', aliases: ['Ruyi findi'], countries: ['GM'], kinds: ['Porridges'], summary: 'A thin porridge made from findo grain.', sourceUrl: GAMBIA_FOOD_TABLE },
+  { name: 'Churrah gerteh', aliases: ['Tiakere churo'], countries: ['GM'], kinds: ['Porridges'], summary: 'A thick rice and groundnut porridge.', sourceUrl: GAMBIA_FOOD_TABLE },
+  { name: 'Nyangkatang', aliases: ['Nyankantango'], countries: ['GM'], kinds: ['Rice dishes'], summary: 'Rice steamed with groundnuts.', sourceUrl: GAMBIA_FOOD_TABLE },
+  { name: 'Kucha durango', aliases: ['Domoda bissap'], countries: ['GM'], kinds: ['Stews and sauces'], summary: 'A sauce made from sour leaves or sorrel.', sourceUrl: GAMBIA_FOOD_TABLE },
   { name: 'Eru', aliases: [], countries: ['CM'], recipeId: 'eru' },
   { name: 'Ekwang', aliases: [], countries: ['CM'], recipeId: '' },
   { name: 'Ekoki', aliases: ['Koki', 'Koki beans', 'Cornille'], phrases: ['steamed bean pudding', 'steamed black-eyed pea pudding', 'cameroonian steamed beans'], method: 'Steaming', methodWords: ['steam', 'steamed', 'steaming'], kinds: ['Beans', 'Steamed dishes'], countries: ['CM'], recipeId: 'koki' },
@@ -76,7 +91,7 @@ const DISHES = [
   { name: 'Achu', aliases: [], countries: ['CM'], recipeId: '' },
   { name: 'Corn Chaff', aliases: ['Cinrnchaff'], kinds: ['Beans'], countries: ['CM'], recipeId: 'cornchaff' },
   { name: 'Poulet DG', aliases: [], countries: ['CM'], recipeId: '' },
-  { name: 'Mbongo Tchobi', aliases: ['Mbongo', 'Bongo tchobi'], countries: ['CM'], recipeId: 'mbongotchobi' },
+  { name: 'Mbongo Tchobi', aliases: ['Mbongo', 'Bongo tchobi'], phrases: ['black soup', 'black fish stew'], countries: ['CM'], recipeId: 'mbongotchobi' },
   { name: 'Ndomba', aliases: [], countries: ['CM'], recipeId: '' },
   { name: 'Kondre', aliases: ['Nkondre'], countries: ['CM'], recipeId: '' },
   { name: 'Egusi soup', aliases: ['Egusi', 'Agushie'], kinds: ['Soups'], countries: ['NG', 'CM', 'GH', 'BJ', 'TG'], recipeId: 'egusi' },
@@ -118,9 +133,9 @@ const DISHES = [
   { name: 'Waakye', aliases: [], kinds: ['Beans', 'Rice dishes'], countries: ['GH'], recipeId: 'waakye' },
   { name: 'Banku', aliases: [], countries: ['GH'], recipeId: '' },
   { name: 'Kenkey', aliases: [], countries: ['GH'], recipeId: '' },
-  { name: 'Groundnut soup', aliases: ['Peanut soup'], countries: ['GH', 'ML', 'SN', 'GM', 'NG', 'GN'], recipeId: 'groundnut' },
+  { name: 'Groundnut soup', aliases: ['Peanut soup', 'Maafe'], countries: ['GH', 'NG', 'CM', 'SN', 'ML', 'GM', 'GN', 'GW', 'SL', 'LR', 'CI', 'BF', 'BJ', 'TG'], recipeId: 'groundnut' },
   { name: 'Thieboudienne', aliases: ['Ceebu jen'], countries: ['SN'], recipeId: '' },
-  { name: 'Yassa', aliases: [], countries: ['SN'], recipeId: '' },
+  { name: 'Yassa', aliases: ['Chicken Yassa'], countries: ['SN', 'GM'], recipeId: '', sourceUrl: 'https://visitthegambia.com/?page_id=3493' },
   { name: 'Poulet Moambe', aliases: ['Moambe'], countries: ['CG', 'CD'], recipeId: 'moambe' },
   { name: 'Doro wat', aliases: [], countries: ['ET'], recipeId: '' },
   { name: 'Injera', aliases: [], countries: ['ET', 'ER'], recipeId: '' },
@@ -138,15 +153,18 @@ const DISHES = [
   { name: 'Green curry', aliases: [], countries: ['TH'], recipeId: 'curry' },
   { name: 'Tom yum', aliases: [], countries: ['TH'], recipeId: '' },
   { name: 'Chana masala', aliases: [], countries: ['IN'], recipeId: 'chana' },
+  { name: 'Arroz con pollo', aliases: [], countries: ['ES', 'PE', 'CO', 'CU', 'PR'], recipeId: '' },
   { name: 'Dosa', aliases: [], countries: ['IN'], recipeId: '' },
   { name: 'Miso soup', aliases: [], countries: ['JP'], recipeId: 'miso' },
+  { name: 'Sushi', aliases: ['Nigiri', 'Maki'], countries: ['JP'], recipeId: '' },
   { name: 'Ramen', aliases: [], countries: ['JP'], recipeId: '' },
   { name: 'Pho', aliases: [], countries: ['VN'], recipeId: '' },
   { name: 'Bibimbap', aliases: [], countries: ['KR'], recipeId: '' },
   { name: 'Kimchi', aliases: [], countries: ['KR'], recipeId: '' },
+  { name: 'Kimchi fried rice', aliases: [], countries: ['KR'], recipeId: '' },
   { name: 'Chicken tagine', aliases: ['Tagine'], countries: ['MA'], recipeId: 'tagine' },
   { name: 'Couscous', aliases: [], countries: ['MA', 'DZ', 'TN'], recipeId: '' },
-  { name: 'Shakshuka', aliases: [], countries: ['TN', 'IL', 'PS'], recipeId: 'shakshuka' },
+  { name: 'Shakshuka', aliases: [], countries: ['TN', 'IL', 'PS'], recipeId: '' },
   { name: 'Spaghetti aglio e olio', aliases: ['Aglio e olio'], countries: ['IT'], recipeId: 'aglio' },
   { name: 'Greek salad', aliases: [], countries: ['GR'], recipeId: 'greek' },
   { name: 'Paella', aliases: [], kinds: ['Rice dishes'], countries: ['ES'], recipeId: '' },
@@ -154,10 +172,12 @@ const DISHES = [
   { name: 'Jerk chicken', aliases: [], countries: ['JM'], recipeId: '' },
   { name: 'Black bean tacos', aliases: ['Tacos'], countries: ['MX'], recipeId: 'tacos' },
   { name: 'Peking duck', aliases: [], countries: ['CN'], recipeId: '' },
-  { name: 'Dumplings', aliases: ['Jiaozi'], countries: ['CN'], recipeId: '' },
+  { name: 'Dumplings', aliases: [], countries: ['CN'], recipeId: '', broad: true, versions: [{ name: 'Jiaozi', label: 'Chinese dumplings (jiaozi)' }, { name: 'Pierogi', label: 'Pierogi' }, { name: 'Momos', label: 'Momos' }] },
+  { name: 'Jiaozi', aliases: ['Chinese dumplings'], countries: ['CN'], recipeId: '' },
   { name: 'Mapo tofu', aliases: [], countries: ['CN'], recipeId: '' },
   { name: 'Koshari', aliases: ['Koshary'], countries: ['EG'], recipeId: '' },
   { name: 'Ful medames', aliases: ['Ful'], countries: ['EG', 'SD'], recipeId: 'ful' },
+  { name: 'Githeri', aliases: ['Githeri beans', 'Nyoyo'], summary: 'A maize-and-bean dish. Dried maize and dried beans take much longer than precooked or canned ones.', countries: ['KE'], recipeId: '' },
   { name: 'Nyama choma', aliases: [], countries: ['KE'], recipeId: '' },
   { name: 'Ugali', aliases: [], countries: ['KE', 'TZ'], recipeId: '' },
   { name: 'Pilau', aliases: [], kinds: ['Rice dishes'], countries: ['KE', 'TZ'], recipeId: '' },
@@ -313,7 +333,19 @@ const DISHES = [
   { name: 'Umai', aliases: [], countries: ['FM'], recipeId: '' },
   { name: 'Fekei', aliases: [], countries: ['TV'], recipeId: '' },
   { name: 'Pastizzi', aliases: [], countries: ['MT'], recipeId: '' },
+  { name: 'Biscuits and gravy', aliases: ['Biscuits with gravy', 'Gravy and biscuits'], countries: ['US'], recipeId: '', source: 'wikidata', image: 'https://upload.wikimedia.org/wikipedia/commons/8/8d/Biscuits_and_sausage_gravy_%288006401964%29.jpg', imageCredit: 'jeffreyw · CC BY 2.0 · Wikimedia Commons' },
   { name: 'Naengmyeon', aliases: ['Raengmyon'], countries: ['KP', 'KR'], recipeId: '' },
+  { name: 'Gumbo', aliases: [], countries: ['US'], recipeId: '' },
+  { name: 'Mofongo', aliases: [], countries: ['PR'], recipeId: '' },
+  { name: 'Nasi lemak', aliases: [], countries: ['MY'], recipeId: '' },
+  { name: 'Palak paneer', aliases: [], countries: ['IN'], recipeId: '' },
+  { name: 'Shawarma', aliases: [], countries: ['LB', 'SY'], recipeId: '' },
+  { name: "Shepherd's pie", aliases: ['Shepherds pie'], countries: ['GB'], recipeId: '' },
+  { name: 'Bulgogi', aliases: [], countries: ['KR'], recipeId: '' },
+  { name: 'Pozole', aliases: [], countries: ['MX'], recipeId: '' },
+  { name: 'Moqueca', aliases: [], countries: ['BR'], recipeId: '' },
+  { name: 'Okonomiyaki', aliases: [], countries: ['JP'], recipeId: '' },
+  { name: 'Sinigang', aliases: [], countries: ['PH'], recipeId: '' },
 ];
 
 function fold(value) {
@@ -347,14 +379,18 @@ function rankName(name, needle) {
   return 2;
 }
 
+const COUNTRY_BY_CODE = new Map(countries.map((country) => [country.code, country]));
 export function countryByCode(code) {
-  return countries.find((country) => country.code === String(code || '').toUpperCase()) || null;
+  return COUNTRY_BY_CODE.get(String(code || '').toUpperCase()) || null;
 }
 
+// The first country in list order that owns a name wins, as the earlier linear scan did.
+const COUNTRY_BY_NAME = new Map();
+for (const country of countries) for (const name of namesOf(country)) { const key = fold(name); if (!COUNTRY_BY_NAME.has(key)) COUNTRY_BY_NAME.set(key, country); }
 export function matchCountry(value) {
   const needle = fold(value);
   if (!needle) return null;
-  return countries.find((country) => namesOf(country).some((name) => fold(name) === needle)) || null;
+  return COUNTRY_BY_NAME.get(needle) || null;
 }
 
 // Only meals that are part of the dish's known eating pattern are recorded.
@@ -383,34 +419,84 @@ function presentDish(dish) {
     meals: dishMeals(dish),
     mealsVerified: dishMeals(dish).length > 0,
     aliases: dish.aliases || [],
+    summary: dish.summary || '',
     source: dish.source || 'cuisine',
-    ...(photo ? { image: photo.image, imageCredit: photo.credit, imageSource: 'photograph', imageLabel: `${dish.name}. Wikimedia Commons photograph.` } : {}),
+    ...(dish.sourceUrl ? { sourceUrl: dish.sourceUrl } : {}),
+    ...(dish.broad ? { broad: true, versions: dish.versions || [] } : {}),
+    ...(photo ? { image: photo.image, imageCredit: photo.credit, imageSource: 'photograph', imageLabel: `${dish.name}. Wikimedia Commons photograph.` } : dish.image ? { image: dish.image, imageCredit: dish.imageCredit || '', imageSource: 'photograph', imageLabel: `${dish.name}. ${dish.imageCredit || 'Photograph.'}` } : {}),
   };
 }
 
+// The bundled dish table does not change while the process runs, so the records are built once.
+// Records are frozen so a caller that edits one fails loudly instead of changing what every later search sees.
+let DISH_RECORDS = null;
 export function dishRecords() {
-  return DISHES.map((dish) => ({ id: fold(dish.name).replace(/ /g, '-'), countryCodes: dish.countries, kinds: dish.kinds || [], related: dish.related || [], ...presentDish(dish) }));
+  if (!DISH_RECORDS) DISH_RECORDS = DISHES.map((dish) => Object.freeze({ id: fold(dish.name).replace(/ /g, '-'), countryCodes: dish.countries, kinds: dish.kinds || [], related: dish.related || [], ...presentDish(dish) }));
+  return DISH_RECORDS.slice();
+}
+
+// The saved database row can be older than the dish record. The page shows every country on the record.
+export function recordedCountryCodes(dishId) {
+  return dishRecords().find((dish) => dish.id === dishId)?.countryCodes || [];
 }
 
 const REGION_CODES = {
   'central africa': ['CM', 'TD', 'CF', 'CG', 'CD', 'GA', 'GQ', 'ST'],
 };
 
+// Words a cook wraps around a dish name. They do not change which dish is meant.
+export const REQUEST_WORDS = new Set(['a', 'an', 'the', 'of', 'for', 'to', 'with', 'and', 'in', 'on', 'at', 'my', 'me', 'i', 'id', 'd', 'we', 'you', 'is', 'are', 'am', 'do', 'does', 'can', 'could', 'would', 'will', 'should', 'how', 'what', 'need', 'want', 'like', 'love', 'make', 'making', 'cook', 'cooking', 'prepare', 'try', 'teach', 'show', 'give', 'find', 'tell', 'get', 'have', 'having', 'recipe', 'recipes', 'dish', 'dishes', 'food', 'meal', 'please', 'tonight', 'today', 'tomorrow', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'weekend', 'lunch', 'dinner', 'breakfast', 'best', 'easy', 'simple', 'quick', 'authentic', 'traditional', 'homemade', 'classic', 'real', 'good', 'ideas', 'instructions', 'steps', 'ingredients', 'guests', 'people', 'persons', 'servings', 'under', 'minutes', 'mins', 'min', 'hour', 'hours', 'vegan', 'vegetarian', 'spicy', 'mild', 'style', 'version', 'from']);
+
+// A stored dish name inside a longer request names that dish: "pork adobo" and "masala dosa" are Adobo and Dosa.
+// Benchmark iteration 5 tried to require that the other words be request words. That lost 76 correct answers for
+// 3 fixes ("kimchi jjigae" still shows Kimchi), so the rule was reverted.
 function mentions(name, needle) {
   const text = fold(name);
   if (!text || text.length < 4) return false;
   return needle === text || needle.startsWith(`${text} `) || needle.endsWith(` ${text}`) || needle.includes(` ${text} `);
 }
 
+const QUALIFIER = new Set(['soup', 'sauce', 'rice', 'bean', 'beans', 'stew', 'salad', 'bread', 'noodle', 'noodles', 'curry', 'pie', 'cake', 'porridge', 'dish', 'dishes']);
+
+// "jollof" opens Jollof. "couscous" does not open Corn fufu just because one alias is "Couscous de maïs".
+function aliasOpens(alias, needle, dishName) {
+  const text = fold(alias);
+  if (text !== needle && !text.startsWith(`${needle} `)) return false;
+  const own = fold(dishName);
+  if (own.includes(needle)) return true;
+  const rest = text.slice(needle.length).trim().split(' ').filter(Boolean);
+  return rest.length > 0 && rest.every((word) => QUALIFIER.has(word));
+}
+
 function dishMatches(dish, needle) {
   const names = [dish.name, ...(dish.aliases || [])];
-  if (names.some((name) => starts(name, needle) || mentions(name, needle))) return true;
+  const bare = (value) => fold(value).replace(/\band\b/g, ' ').replace(/\s+/g, ' ').trim();
+  const asked = bare(needle);
+  if (names.some((name) => fold(name) === needle || bare(name) === asked || mentions(name, needle))) return true;
+  if (starts(dish.name, needle) || (dish.aliases || []).some((alias) => aliasOpens(alias, needle, dish.name) || (needle.length >= 4 && !fold(alias).includes(' ') && fold(alias).startsWith(needle)))) return true;
   if ((dish.phrases || []).some((phrase) => needle.includes(fold(phrase)))) return true;
   if ((dish.methodWords || []).some((word) => fold(word) === needle)) return true;
   return (dish.kinds || []).some((kind) => {
     const text = fold(kind);
-    return text === needle || (needle.length >= 4 && text.startsWith(needle));
+    return text === needle || (needle.length >= 4 && text.startsWith(needle) && !cuisinePlace(text));
   });
+}
+
+export function mergeBundledDishes(results, query) {
+  const seen = new Set((results || []).map((hit) => fold(hit?.name)));
+  const extra = matchDishes(query).filter((dish) => !seen.has(fold(dish.name))).map((dish) => {
+    const presented = presentDish(dish);
+    const id = fold(dish.name).replace(/ /g, '-');
+    return {
+      kind: 'dish', id: `dish:${id}`, dishId: id, name: presented.name,
+      countries: presented.countries, countryCodes: dish.countries, aliases: presented.aliases || [],
+      image: presented.image || '', imageCredit: presented.imageCredit || '',
+      recipeId: presented.recipeId || '', recipeCount: presented.recipeId ? 1 : 0,
+      minutes: null, recipeSource: presented.recipeId ? 'Cuisine kitchen' : '',
+      ingredients: [], servings: null, matched: fold(query), score: 90,
+    };
+  });
+  return { results: [...(results || []), ...extra], added: extra.length };
 }
 
 export function matchDishes(q) {
@@ -454,7 +540,11 @@ export function discover({ q = '', country = '' } = {}) {
       .sort((a, b) => rankName(a.name, needle) - rankName(b.name, needle) || a.name.localeCompare(b.name))
       .map((item) => ({ code: item.code, name: item.name }))
     : [];
-  if (!chosen && countryHits.length === 1 && needle.length >= 3) {
+  const namesADish = needle && knownDishNames().some((name) => {
+    const folded = fold(name);
+    return folded === needle || folded.startsWith(`${needle} `) || folded.split(' ').includes(needle);
+  });
+  if (!chosen && !namesADish && countryHits.length === 1 && needle.length >= 3) {
     const only = countryHits[0];
     const dishes = DISHES.filter((dish) => dish.countries.includes(only.code)).map(presentDish);
     return { countries: countryHits, dishes, country: only };
@@ -481,7 +571,7 @@ const CUISINE_CODES = {
   cameroonian: 'CM', canadian: 'CA', chilean: 'CL', czech: 'CZ', danish: 'DK', dutch: 'NL', egyptian: 'EG',
   ethiopian: 'ET', filipino: 'PH', finnish: 'FI', french: 'FR', german: 'DE', ghanaian: 'GH', greek: 'GR',
   guatemalan: 'GT', haitian: 'HT', hungarian: 'HU', indian: 'IN', italian: 'IT', jamaican: 'JM', japanese: 'JP',
-  kenyan: 'KE', lebanese: 'LB', mexican: 'MX', moroccan: 'MA', nigerian: 'NG', norwegian: 'NO', peruvian: 'PE',
+  gambian: 'GM', kenyan: 'KE', lebanese: 'LB', mexican: 'MX', moroccan: 'MA', nigerian: 'NG', norwegian: 'NO', peruvian: 'PE',
   polish: 'PL', portuguese: 'PT', russian: 'RU', senegalese: 'SN', spanish: 'ES', swedish: 'SE', thai: 'TH',
   turkish: 'TR', vietnamese: 'VN',
 };
@@ -502,3 +592,11 @@ export function cuisinePlace(value) {
 
 // Dish vocabulary is metadata, never evidence that a cookable recipe exists.
 export function knownDishNames() { return DISHES.flatMap(dish => [dish.name,...(dish.aliases||[])]); }
+
+// Other dishes that share a country. They are related, not extra names for the dish that was asked for.
+export function relatedDishes(name, limit = 6) {
+  const needle = fold(name);
+  const dish = DISHES.find((item) => fold(item.name) === needle || (item.aliases || []).some((alias) => fold(alias) === needle));
+  if (!dish) return [];
+  return DISHES.filter((item) => item !== dish && item.countries.some((code) => dish.countries.includes(code))).slice(0, limit).map(presentDish);
+}

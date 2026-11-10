@@ -5,7 +5,7 @@ import { getApiUrl } from '@/utils/api';
 
 // One entry in worldwide dish search: a canonical dish, a regional version of one, or a recipe with no dish yet.
 export type DishHit = {
-  kind: 'dish' | 'variation' | 'recipe';
+  kind: 'dish' | 'variation' | 'recipe' | 'city' | 'country';
   id: string;
   dishId: string;
   name: string;

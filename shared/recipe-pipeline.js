@@ -115,23 +115,24 @@ export function validateRecipe(recipe, evidence = { sources: [], note: '' }) {
     quantities: dimension(findings, ['amount-missing']),
     instructions: dimension(findings, ['filler-steps', 'filler-step', 'heat-missing', 'doneness-missing']),
     timing: dimension(findings, ['time-mismatch', 'time-missing']),
-    safety: dimension(findings, ['food-safety', 'temperature']),
+    safety: dimension(findings, ['food-safety', 'temperature', 'raw-fish-safety']),
     evidence: evidence.sources?.some((source) => source.kind === 'catalog') ? 'stored-recipe' : evidence.sources?.length ? 'constraint-only' : 'none',
     culture: findings.some((finding) => finding.code === 'authenticity') ? 'review' : 'unchecked',
     pantry: 'not-checked',
   };
   const blocked = quality.status === 'blocked';
-  const methodSource = (evidence.sources || []).some((source) => source.kind === 'catalog');
-  const label = blocked ? '' : methodSource && quality.status === 'pass' ? 'AI-generated, evidence-checked' : 'AI-generated, unverified';
+  const evidenceChecked = scores.evidence === 'stored-recipe' && quality.status === 'pass';
+  const label = blocked ? '' : evidenceChecked ? 'AI-generated, evidence-checked'
+    : quality.status === 'pass' ? 'AI-validated, not kitchen-tested' : 'AI-generated, unverified';
   return {
     recipe: next,
     quality,
     changes,
     scores,
     label,
-    confidence: blocked ? 'blocked' : label.endsWith('evidence-checked') ? 'evidence-checked' : 'unverified',
+    confidence: blocked ? 'blocked' : evidenceChecked ? 'evidence-checked' : quality.status === 'pass' ? 'ai-validated' : 'unverified',
     evidence,
-    proof: 'These checks look at the written recipe. They do not prove it was cooked, and they do not prove a traditional version.',
+    proof: 'These checks assess the written recipe. It is not kitchen-tested and is not a traditional or verified recipe on the strength of these checks.',
   };
 }
 
@@ -141,6 +142,28 @@ const COST = { critical: 8, major: 3, review: 1, minor: 0 };
 // Lower is more accurate. A missing photograph does not count against the method.
 export function accuracyCost(result) {
   return (result?.quality?.findings || []).reduce((sum, finding) => sum + (NOT_METHOD.has(finding.code) ? 0 : COST[finding.severity] || 0), 0);
+}
+
+const RANK = { critical: 3, major: 2, review: 1, minor: 0 };
+
+// The model does not choose the label. A missing defining ingredient keeps the recipe in review.
+export function applyDefiningConstraint(checked, food, met) {
+  if (!food || met) return checked;
+  const findings = [...(checked.quality?.findings || []), {
+    severity: 'major',
+    code: 'defining-ingredient',
+    message: `${food.name} needs ${food.must}.`,
+  }];
+  const worst = findings.reduce((best, finding) => Math.max(best, RANK[finding.severity] || 0), 0);
+  const status = worst >= 3 ? 'blocked' : worst >= 1 ? 'review' : 'pass';
+  const blocked = status === 'blocked';
+  return {
+    ...checked,
+    quality: { ...checked.quality, status, findings },
+    scores: { ...checked.scores, culture: 'review' },
+    label: blocked ? '' : status === 'pass' ? 'AI-validated, not kitchen-tested' : 'AI-generated, needs review',
+    confidence: blocked ? 'blocked' : status === 'pass' ? 'ai-validated' : 'needs-review',
+  };
 }
 
 export function moreAccurate(current, next) {

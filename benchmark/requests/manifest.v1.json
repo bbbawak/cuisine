@@ -1,0 +1,229 @@
+{
+  "version": "v1",
+  "seed": 20261110,
+  "generatedFrom": "ground-truth/dishes.v1.txt, countries.v1.txt, evidence.v1.json",
+  "totalRequests": 20621,
+  "uniqueQueryStrings": 19916,
+  "devRequests": 16252,
+  "holdoutRequests": 4369,
+  "holdoutRule": "A dish-bound request is holdout when sha1(\"cuisine-holdout-v1:\" + dishId) mod 5 == 0. Other requests use the request text. Holdout files are never used to choose fixes or tune prompts.",
+  "sha256": {
+    "dev": "841ae2458c180cdad1eea82d59765c92ac08266e64a70a01b9b36825a62e9433",
+    "holdout": "a510053f0b10dcec71915a45ee4d69c42330911eb1b944182a159759c87d5164"
+  },
+  "groundTruth": {
+    "dishesTotal": 564,
+    "tierA": 439,
+    "tierB": 67,
+    "tierC": 58,
+    "distinctDishIdentitiesInRequests": 564,
+    "countries": 171,
+    "dishesByContinent": {
+      "Africa": 131,
+      "South America": 51,
+      "Europe": 148,
+      "Asia": 182,
+      "North America": 66,
+      "Oceania": 16
+    }
+  },
+  "composition": {
+    "exact-name": {
+      "total": 659,
+      "dev": 529,
+      "holdout": 130,
+      "categoryNumber": 1,
+      "surface": "search"
+    },
+    "rare-dish": {
+      "total": 563,
+      "dev": 427,
+      "holdout": 136,
+      "categoryNumber": 2,
+      "surface": "search"
+    },
+    "alias": {
+      "total": 2520,
+      "dev": 1998,
+      "holdout": 522,
+      "categoryNumber": 4,
+      "surface": "search"
+    },
+    "multilingual": {
+      "total": 1680,
+      "dev": 1324,
+      "holdout": 356,
+      "categoryNumber": 5,
+      "surface": "search"
+    },
+    "script": {
+      "total": 560,
+      "dev": 442,
+      "holdout": 118,
+      "categoryNumber": 6,
+      "surface": "search"
+    },
+    "transliteration": {
+      "total": 560,
+      "dev": 445,
+      "holdout": 115,
+      "categoryNumber": 6,
+      "surface": "search"
+    },
+    "typo": {
+      "total": 2596,
+      "dev": 2028,
+      "holdout": 568,
+      "categoryNumber": 7,
+      "surface": "search"
+    },
+    "partial": {
+      "total": 1272,
+      "dev": 979,
+      "holdout": 293,
+      "categoryNumber": 8,
+      "surface": "suggest"
+    },
+    "natural": {
+      "total": 1680,
+      "dev": 1328,
+      "holdout": 352,
+      "categoryNumber": 9,
+      "surface": "search"
+    },
+    "country": {
+      "total": 1710,
+      "dev": 1362,
+      "holdout": 348,
+      "categoryNumber": 3,
+      "surface": "search"
+    },
+    "city": {
+      "total": 270,
+      "dev": 224,
+      "holdout": 46,
+      "categoryNumber": 3,
+      "surface": "search"
+    },
+    "region": {
+      "total": 80,
+      "dev": 63,
+      "holdout": 17,
+      "categoryNumber": 3,
+      "surface": "search"
+    },
+    "ambiguous": {
+      "total": 322,
+      "dev": 259,
+      "holdout": 63,
+      "categoryNumber": 10,
+      "surface": "search"
+    },
+    "ingredients": {
+      "total": 863,
+      "dev": 682,
+      "holdout": 181,
+      "categoryNumber": 11,
+      "surface": "search"
+    },
+    "diet-allergy": {
+      "total": 2100,
+      "dev": 1660,
+      "holdout": 440,
+      "categoryNumber": 13,
+      "surface": "search"
+    },
+    "budget": {
+      "total": 112,
+      "dev": 87,
+      "holdout": 25,
+      "categoryNumber": 14,
+      "surface": "search"
+    },
+    "time": {
+      "total": 490,
+      "dev": 373,
+      "holdout": 117,
+      "categoryNumber": 15,
+      "surface": "search"
+    },
+    "technique": {
+      "total": 416,
+      "dev": 336,
+      "holdout": 80,
+      "categoryNumber": 16,
+      "surface": "search"
+    },
+    "equipment": {
+      "total": 228,
+      "dev": 179,
+      "holdout": 49,
+      "categoryNumber": 22,
+      "surface": "search"
+    },
+    "occasion": {
+      "total": 180,
+      "dev": 142,
+      "holdout": 38,
+      "categoryNumber": 23,
+      "surface": "search"
+    },
+    "authenticity": {
+      "total": 840,
+      "dev": 657,
+      "holdout": 183,
+      "categoryNumber": 24,
+      "surface": "search"
+    },
+    "unknown": {
+      "total": 318,
+      "dev": 266,
+      "holdout": 52,
+      "categoryNumber": 25,
+      "surface": "search"
+    },
+    "pantry": {
+      "total": 21,
+      "dev": 16,
+      "holdout": 5,
+      "categoryNumber": 12,
+      "surface": "search"
+    },
+    "substitution": {
+      "total": 100,
+      "dev": 76,
+      "holdout": 24,
+      "categoryNumber": 17,
+      "surface": "search"
+    },
+    "safety": {
+      "total": 125,
+      "dev": 100,
+      "holdout": 25,
+      "categoryNumber": 18,
+      "surface": "search"
+    },
+    "troubleshooting": {
+      "total": 100,
+      "dev": 82,
+      "holdout": 18,
+      "categoryNumber": 19,
+      "surface": "search"
+    },
+    "scaling": {
+      "total": 80,
+      "dev": 60,
+      "holdout": 20,
+      "categoryNumber": 20,
+      "surface": "search"
+    },
+    "meal-plan": {
+      "total": 176,
+      "dev": 128,
+      "holdout": 48,
+      "categoryNumber": 21,
+      "surface": "search"
+    }
+  },
+  "caveat": "Many requests are perturbations of the same dish identity. Treat the number of independent dishes, not the number of requests, as the effective sample size and use the dish-clustered intervals in run.mjs."
+}

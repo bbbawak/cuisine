@@ -1,0 +1,172 @@
+# code|name|demonyms and name variants (semicolon)|continent|capital or major city used for city queries (semicolon)
+AE|United Arab Emirates|emirati;uae;emirates|Asia|Dubai;Abu Dhabi
+AF|Afghanistan|afghan|Asia|Kabul;Herat
+AL|Albania|albanian|Europe|Tirana
+AM|Armenia|armenian|Asia|Yerevan
+AO|Angola|angolan|Africa|Luanda
+AR|Argentina|argentine;argentinian|South America|Buenos Aires;Mendoza
+AT|Austria|austrian|Europe|Vienna;Salzburg
+AU|Australia|australian|Oceania|Sydney;Melbourne
+AZ|Azerbaijan|azerbaijani;azeri|Asia|Baku
+BA|Bosnia and Herzegovina|bosnian;herzegovinian;bosnia|Europe|Sarajevo
+BB|Barbados|barbadian;bajan|North America|Bridgetown
+BD|Bangladesh|bangladeshi;bengali|Asia|Dhaka;Chittagong
+BE|Belgium|belgian|Europe|Brussels;Bruges
+BF|Burkina Faso|burkinabe;burkinabè|Africa|Ouagadougou
+BG|Bulgaria|bulgarian|Europe|Sofia
+BH|Bahrain|bahraini|Asia|Manama
+BJ|Benin|beninese|Africa|Cotonou;Porto-Novo
+BN|Brunei|bruneian|Asia|Bandar Seri Begawan
+BO|Bolivia|bolivian|South America|La Paz;Cochabamba
+BR|Brazil|brazilian|South America|Rio de Janeiro;Salvador;São Paulo
+BS|Bahamas|bahamian|North America|Nassau
+BT|Bhutan|bhutanese|Asia|Thimphu
+BW|Botswana|botswanan;motswana|Africa|Gaborone
+BY|Belarus|belarusian|Europe|Minsk
+CA|Canada|canadian|North America|Montreal;Toronto
+CD|Democratic Republic of the Congo|congolese;drc;dr congo|Africa|Kinshasa
+CG|Republic of the Congo|congolese;congo-brazzaville;congo|Africa|Brazzaville
+CH|Switzerland|swiss|Europe|Zurich;Geneva
+CI|Ivory Coast|ivorian;côte d'ivoire;cote d'ivoire;ivory coast|Africa|Abidjan
+CK|Cook Islands|cook islands|Oceania|Rarotonga
+CL|Chile|chilean|South America|Santiago;Valparaíso
+CM|Cameroon|cameroonian;cameroun|Africa|Douala;Yaoundé;Bamenda
+CN|China|chinese|Asia|Beijing;Shanghai;Chengdu;Guangzhou
+CO|Colombia|colombian|South America|Bogotá;Medellín
+CR|Costa Rica|costa rican|North America|San José
+CU|Cuba|cuban|North America|Havana
+CY|Cyprus|cypriot|Europe|Nicosia;Limassol
+CZ|Czech Republic|czech;czechia|Europe|Prague;Brno
+DE|Germany|german|Europe|Berlin;Munich;Hamburg
+DJ|Djibouti|djiboutian|Africa|Djibouti City
+DK|Denmark|danish;dane|Europe|Copenhagen
+DO|Dominican Republic|dominican|North America|Santo Domingo
+DZ|Algeria|algerian|Africa|Algiers;Oran
+EC|Ecuador|ecuadorian;ecuadorean|South America|Quito;Guayaquil
+EE|Estonia|estonian|Europe|Tallinn
+EG|Egypt|egyptian|Africa|Cairo;Alexandria
+ER|Eritrea|eritrean|Africa|Asmara
+ES|Spain|spanish|Europe|Madrid;Barcelona;Seville
+ET|Ethiopia|ethiopian|Africa|Addis Ababa
+FI|Finland|finnish|Europe|Helsinki
+FJ|Fiji|fijian|Oceania|Suva
+FR|France|french|Europe|Paris;Lyon;Marseille
+GA|Gabon|gabonese|Africa|Libreville
+GB|United Kingdom|british;english;scottish;welsh;uk;britain;england;scotland|Europe|London;Edinburgh
+GE|Georgia|georgian|Asia|Tbilisi;Batumi
+GH|Ghana|ghanaian|Africa|Accra;Kumasi
+GM|Gambia|gambian;the gambia|Africa|Banjul;Serekunda
+GN|Guinea|guinean|Africa|Conakry
+GR|Greece|greek|Europe|Athens;Thessaloniki
+GT|Guatemala|guatemalan|North America|Guatemala City;Antigua
+GY|Guyana|guyanese|South America|Georgetown
+HK|Hong Kong|hong kong|Asia|Hong Kong
+HN|Honduras|honduran|North America|Tegucigalpa
+HR|Croatia|croatian|Europe|Zagreb;Split
+HT|Haiti|haitian|North America|Port-au-Prince
+HU|Hungary|hungarian|Europe|Budapest
+ID|Indonesia|indonesian|Asia|Jakarta;Yogyakarta;Padang
+IE|Ireland|irish|Europe|Dublin;Cork
+IL|Israel|israeli|Asia|Tel Aviv;Jerusalem
+IN|India|indian|Asia|Mumbai;Delhi;Hyderabad;Chennai;Kolkata
+IQ|Iraq|iraqi|Asia|Baghdad
+IR|Iran|iranian;persian|Asia|Tehran;Isfahan;Shiraz
+IS|Iceland|icelandic;icelander|Europe|Reykjavik
+IT|Italy|italian|Europe|Rome;Naples;Milan;Bologna
+JM|Jamaica|jamaican|North America|Kingston;Montego Bay
+JO|Jordan|jordanian|Asia|Amman
+JP|Japan|japanese|Asia|Tokyo;Osaka;Kyoto
+KE|Kenya|kenyan|Africa|Nairobi;Mombasa
+KG|Kyrgyzstan|kyrgyz|Asia|Bishkek
+KH|Cambodia|cambodian;khmer|Asia|Phnom Penh;Siem Reap
+KP|North Korea|north korean|Asia|Pyongyang
+KR|South Korea|korean;south korean|Asia|Seoul;Busan
+KW|Kuwait|kuwaiti|Asia|Kuwait City
+KZ|Kazakhstan|kazakh|Asia|Almaty;Astana
+LA|Laos|laotian;lao|Asia|Vientiane;Luang Prabang
+LB|Lebanon|lebanese|Asia|Beirut
+LK|Sri Lanka|sri lankan;sinhalese|Asia|Colombo;Kandy
+LR|Liberia|liberian|Africa|Monrovia
+LT|Lithuania|lithuanian|Europe|Vilnius;Kaunas
+LV|Latvia|latvian|Europe|Riga
+LY|Libya|libyan|Africa|Tripoli
+MA|Morocco|moroccan|Africa|Marrakech;Casablanca;Fez
+MD|Moldova|moldovan|Europe|Chișinău
+ME|Montenegro|montenegrin|Europe|Podgorica
+MG|Madagascar|malagasy|Africa|Antananarivo
+MK|North Macedonia|macedonian|Europe|Skopje
+ML|Mali|malian|Africa|Bamako
+MM|Myanmar|burmese;myanmar|Asia|Yangon;Mandalay
+MN|Mongolia|mongolian|Asia|Ulaanbaatar
+MO|Macau|macanese;macau|Asia|Macau
+MR|Mauritania|mauritanian|Africa|Nouakchott
+MT|Malta|maltese|Europe|Valletta
+MU|Mauritius|mauritian|Africa|Port Louis
+MW|Malawi|malawian|Africa|Lilongwe
+MX|Mexico|mexican|North America|Oaxaca;Mexico City;Puebla
+MY|Malaysia|malaysian|Asia|Kuala Lumpur;Penang
+MZ|Mozambique|mozambican|Africa|Maputo
+NA|Namibia|namibian|Africa|Windhoek
+NE|Niger|nigerien;nigérien|Africa|Niamey
+NG|Nigeria|nigerian|Africa|Lagos;Abuja;Kano
+NI|Nicaragua|nicaraguan|North America|Managua
+NL|Netherlands|dutch;netherlands|Europe|Amsterdam;Rotterdam
+NO|Norway|norwegian|Europe|Oslo;Bergen
+NP|Nepal|nepali;nepalese|Asia|Kathmandu
+NZ|New Zealand|new zealand;kiwi|Oceania|Auckland;Wellington
+OM|Oman|omani|Asia|Muscat
+PA|Panama|panamanian|North America|Panama City
+PE|Peru|peruvian|South America|Lima;Cusco
+PF|French Polynesia|tahitian;french polynesia|Oceania|Papeete
+PG|Papua New Guinea|papua new guinean;png|Oceania|Port Moresby
+PH|Philippines|filipino;philippine|Asia|Manila;Cebu
+PK|Pakistan|pakistani|Asia|Karachi;Lahore
+PL|Poland|polish|Europe|Warsaw;Kraków
+PR|Puerto Rico|puerto rican|North America|San Juan
+PS|Palestine|palestinian|Asia|Ramallah;Nablus
+PT|Portugal|portuguese|Europe|Lisbon;Porto
+PY|Paraguay|paraguayan|South America|Asunción
+QA|Qatar|qatari|Asia|Doha
+RE|Réunion|réunion;reunion;reunionese|Africa|Saint-Denis
+RO|Romania|romanian|Europe|Bucharest;Cluj
+RS|Serbia|serbian|Europe|Belgrade
+RU|Russia|russian|Europe|Moscow;Saint Petersburg
+RW|Rwanda|rwandan|Africa|Kigali
+SA|Saudi Arabia|saudi|Asia|Riyadh;Jeddah
+SD|Sudan|sudanese|Africa|Khartoum
+SE|Sweden|swedish;swede|Europe|Stockholm;Gothenburg
+SG|Singapore|singaporean|Asia|Singapore
+SI|Slovenia|slovenian;slovene|Europe|Ljubljana
+SK|Slovakia|slovak|Europe|Bratislava
+SL|Sierra Leone|sierra leonean|Africa|Freetown
+SN|Senegal|senegalese|Africa|Dakar;Saint-Louis
+SO|Somalia|somali|Africa|Mogadishu;Hargeisa
+SR|Suriname|surinamese|South America|Paramaribo
+SS|South Sudan|south sudanese|Africa|Juba
+ST|São Tomé and Príncipe|são toméan;sao tome|Africa|São Tomé
+SV|El Salvador|salvadoran;salvadorean|North America|San Salvador
+SY|Syria|syrian|Asia|Damascus;Aleppo
+TD|Chad|chadian|Africa|N'Djamena
+TG|Togo|togolese|Africa|Lomé
+TH|Thailand|thai|Asia|Bangkok;Chiang Mai
+TJ|Tajikistan|tajik|Asia|Dushanbe
+TN|Tunisia|tunisian|Africa|Tunis;Sfax
+TO|Tonga|tongan|Oceania|Nukuʻalofa
+TR|Turkey|turkish;türkiye;turkiye|Asia|Istanbul;Gaziantep;Ankara
+TT|Trinidad and Tobago|trinidadian;trinidad;tobagonian|North America|Port of Spain
+TW|Taiwan|taiwanese|Asia|Taipei;Tainan
+TZ|Tanzania|tanzanian|Africa|Dar es Salaam;Zanzibar
+UA|Ukraine|ukrainian|Europe|Kyiv;Lviv;Odesa
+UG|Uganda|ugandan|Africa|Kampala
+US|United States|american;usa;us|North America|New Orleans;Chicago;Honolulu
+UY|Uruguay|uruguayan|South America|Montevideo
+UZ|Uzbekistan|uzbek|Asia|Tashkent;Samarkand
+VE|Venezuela|venezuelan|South America|Caracas;Maracaibo
+VN|Vietnam|vietnamese|Asia|Hanoi;Ho Chi Minh City;Hue
+VU|Vanuatu|ni-vanuatu;vanuatu|Oceania|Port Vila
+WS|Samoa|samoan|Oceania|Apia
+XK|Kosovo|kosovar;kosovan|Europe|Pristina
+YE|Yemen|yemeni|Asia|Sanaa;Aden
+ZA|South Africa|south african|Africa|Cape Town;Johannesburg;Durban
+ZM|Zambia|zambian|Africa|Lusaka
+ZW|Zimbabwe|zimbabwean|Africa|Harare;Bulawayo

@@ -4,11 +4,11 @@ import { getApiUrl } from '@/utils/api';
 export type Audience = 'public' | 'friends' | 'followers' | 'private';
 export type PostKind = 'meal' | 'discussion' | 'tip' | 'question' | 'story';
 export const POST_KINDS: { id: PostKind; label: string; prompt: string }[] = [
-  { id: 'meal', label: 'Something I cooked', prompt: 'The story of the meal' },
-  { id: 'tip', label: 'A tip', prompt: 'A trick that makes this easier' },
-  { id: 'question', label: 'A question', prompt: 'What would you like to ask other cooks?' },
-  { id: 'discussion', label: 'A discussion', prompt: 'Start a conversation about food' },
-  { id: 'story', label: 'A success story', prompt: 'What finally worked for you?' },
+  { id: 'meal', label: 'Cooked this', prompt: 'What did you cook, discover, or want to ask?' },
+  { id: 'tip', label: 'Tip', prompt: 'What did you cook, discover, or want to ask?' },
+  { id: 'question', label: 'Question', prompt: 'What did you cook, discover, or want to ask?' },
+  { id: 'discussion', label: 'Discussion', prompt: 'What did you cook, discover, or want to ask?' },
+  { id: 'story', label: 'Cooking story', prompt: 'What did you cook, discover, or want to ask?' },
 ];
 export type FeedComment = { id: string; authorName: string; text: string; parentId?:string|null; createdAt: string };
 export type Post = {
@@ -22,6 +22,10 @@ export type Post = {
   kind?: PostKind;
   recipeId: string;
   recipeTitle: string;
+  meals?:string[];
+  meal?: '' | 'breakfast' | 'lunch' | 'dinner';
+  cuisine?: string;
+  minutes?: number;
   audience: Audience;
   createdAt: string;
   friend: boolean;

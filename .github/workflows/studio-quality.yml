@@ -1,0 +1,26 @@
+name: Studio quality checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm ci
+      - run: npm ci --prefix backend
+      - run: npm run typecheck
+      - name: Studio media, editing, and authorization
+        working-directory: backend
+        run: ./node_modules/.bin/mocha --require ./test/test-env.js test/studio-media.test.js test/studio-workflow-http.test.js test/studio-edit.test.js test/studio-account-authority.test.js --timeout 60000 --exit

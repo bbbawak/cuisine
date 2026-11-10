@@ -69,8 +69,13 @@ export async function shareLink(title: string, path: string): Promise<string> {
     }
     const nav = navigator as Navigator & { share?: (data: { title: string; url: string }) => Promise<void> };
     if (nav.share) {
-      await nav.share({ title, url });
-      return '';
+      try {
+        await nav.share({ title, url });
+        return '';
+      } catch (error) {
+        const name = error && typeof error === 'object' && 'name' in error ? String((error as { name?: string }).name) : '';
+        if (name === 'AbortError') return '';
+      }
     }
     await nav.clipboard.writeText(url);
     return 'Link copied.';

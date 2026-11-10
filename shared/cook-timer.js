@@ -12,5 +12,10 @@ export function resumeTimer(timer, now = Date.now()) {
 export function extendTimer(timer, seconds, now = Date.now()) {
   if (!timer) return null;
   const remaining = timerSeconds(timer, now) + seconds;
-  return { ...timer, remaining, endsAt: timer.endsAt == null ? null : now + remaining * 1000 };
+  return { ...timer, remaining, alerted: false, endsAt: timer.endsAt == null ? null : now + remaining * 1000 };
+}
+export function resetTimer(timer) {
+  if (!timer) return null;
+  const remaining = Number(timer.duration) || timerSeconds(timer) || timer.remaining;
+  return { ...timer, remaining, endsAt: null, alerted: false };
 }

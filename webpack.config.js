@@ -13,9 +13,21 @@ module.exports = async function (env, argv) {
     }
   }
   if (env.mode === 'production') config.optimization.runtimeChunk = 'single';
+  // Disposable QA builds may avoid disk caches on space-constrained machines.
+  if (process.env.CUISINE_NO_BUILD_CACHE === '1') {
+    config.cache = false;
+    const visit = (rules = []) => { for (const rule of rules) {
+      for (const entry of [rule, ...(Array.isArray(rule.use) ? rule.use : rule.use ? [rule.use] : [])]) {
+        if (entry && typeof entry === 'object' && String(entry.loader || '').includes('babel-loader')) entry.options = { ...(entry.options || {}), cacheDirectory: false };
+      }
+      visit(rule.oneOf); visit(rule.rules);
+    } };
+    visit(config.module?.rules);
+  }
+
   if(process.env.CUISINE_WEB_OUTPUT_DIR){
     config.output.path=require('path').resolve(process.env.CUISINE_WEB_OUTPUT_DIR);
-    for(const plugin of config.plugins||[])if(plugin.constructor?.name==='ExpoHtmlWebpackPlugin'){plugin.options.filename=require('path').join(config.output.path,'index.html');plugin.userOptions.filename=plugin.options.filename;}
+    for(const plugin of config.plugins||[])if(['ExpoHtmlWebpackPlugin', 'HtmlWebpackPlugin'].includes(plugin.constructor?.name)){plugin.options.filename=require('path').join(config.output.path,'index.html');plugin.userOptions.filename=plugin.options.filename;}
   }
   return config;
 };

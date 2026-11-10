@@ -3,8 +3,8 @@
 // so a step that merely names a food without an amount is never given one.
 import { displayQuantity } from './quantity-display.js';
 
-const FRACTION = { '¼': 0.25, '½': 0.5, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125 };
-const NUMBER = '(\\d+\\s*[¼½¾⅓⅔⅛]|\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:\\.\\d+)?|[¼½¾⅓⅔⅛])';
+const FRACTION = { '¼': 0.25, '½': 0.5, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125, '⅜': 0.375, '⅝': 0.625, '⅞': 0.875 };
+const NUMBER = '(\\d+\\s*[¼½¾⅓⅔⅛⅜⅝⅞]|\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:\\.\\d+)?|[¼½¾⅓⅔⅛⅜⅝⅞])';
 const UNIT = '(tsp|teaspoons?|tbsp|tablespoons?|cups?|g|grams?|kg|ml|millilit(?:re|er)s?|l|litres?|liters?|cloves?|pcs|pieces?|cans?|oz|lb)';
 const MENTION = new RegExp(`(^|[^\\w.])${NUMBER}\\s*(?:${UNIT}\\b)?\\s+((?:[A-Za-zÀ-ɏ-]+[,]?\\s+){0,3}[A-Za-zÀ-ɏ-]+)`, 'g');
 const UNIT_FAMILY = (unit) => {
@@ -23,7 +23,7 @@ const UNIT_FAMILY = (unit) => {
 export function readNumber(text) {
   const t = String(text || '').trim();
   let m;
-  if ((m = t.match(/^(\d+)\s*([¼½¾⅓⅔⅛])$/))) return Number(m[1]) + FRACTION[m[2]];
+  if ((m = t.match(/^(\d+)\s*([¼½¾⅓⅔⅛⅜⅝⅞])$/))) return Number(m[1]) + FRACTION[m[2]];
   if (FRACTION[t] !== undefined) return FRACTION[t];
   if ((m = t.match(/^(\d+)\s+(\d+)\/(\d+)$/))) return Number(m[1]) + Number(m[2]) / Number(m[3]);
   if ((m = t.match(/^(\d+)\/(\d+)$/))) return Number(m[1]) / Number(m[2]);
@@ -39,6 +39,7 @@ export function stepMentions(text, ingredients = []) {
   for (const match of source.matchAll(MENTION)) {
     const [, lead, number, unit = '', following] = match;
     const words = following.toLowerCase().split(/[^a-zà-ɏ-]+/).filter(Boolean);
+    if (!unit && /^(?:min|mins|minute|minutes|hour|hours|hr|hrs|second|seconds|sec|secs|c|f|degrees?|cm|mm|inch|inches|days?|nights?|times?|x)$/.test(words[0] || '')) continue;
     const index = ingredients.findIndex((item) => {
       const own = nameWords(item.name);
       if (!own.length) return false;

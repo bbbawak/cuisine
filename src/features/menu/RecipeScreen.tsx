@@ -1,10 +1,14 @@
+import {foodSafetyGuidance} from '../../../shared/food-safety-guidance';
 import { recipeNutrition } from '../../../shared/recipe-nutrition';
-import { CookTimer, timerSeconds, pauseTimer, resumeTimer, extendTimer } from '../../../shared/cook-timer';
+import { CookTimer, timerSeconds, pauseTimer, resumeTimer, extendTimer, resetTimer } from '../../../shared/cook-timer';
+import { stepCues } from '../../../shared/cook-cues';
+import { askTimerNotifications, notifyTimerFinished, previewTimerSound, setTimerSoundEnabled, timerSoundEnabled } from '@/lib/timer-alert';
 import { amountLabel, displayQuantity } from '../../../shared/quantity-display';
 import { stepIngredients } from '../../../shared/step-uses';
 import { scaleStepText } from '../../../shared/step-text';
 import { pantryCheck, pantryReadiness, recipeForServings } from '../../../shared/pantry-match';
-import { recipeDetailNote, recipeSourceLine } from '../../../shared/recipe-provenance';
+import { mealExperience } from '../../../shared/recipe-quality';
+import { provenanceLine, publicationState, recipeDetailNote, recipeSourceLine } from '../../../shared/recipe-provenance';
 import { classifications } from '../../../shared/catalog-model';
 import { LiveVoiceCoach } from '@/features/voice/LiveVoiceCoach';
 import { discoveryEvent } from '@/lib/discovery';
@@ -12,7 +16,7 @@ import { completedPlan, CookPlan, parseCookPlan } from '../../../shared/cook-flo
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { Button } from '@/kit/Button';
 import { Icon, IconName } from '@/kit/Icon';
 import { Sheet, SheetRow } from '@/kit/Sheet';
@@ -47,6 +51,27 @@ function TimeTile({ label, value, tint }: { label: string; value: string; tint?:
   );
 }
 
+const CHECKS: [string, string][] = [
+  ['ingredients', 'Ingredients are listed and used'],
+  ['quantities', 'Amounts are present'],
+  ['instructions', 'Steps name a method'],
+  ['timing', 'Times agree'],
+  ['safety', 'Food-safety rules'],
+  ['culture', 'Regional claims'],
+  ['evidence', 'Stored evidence'],
+];
+
+function checkWord(value: string) {
+  if (value === 'pass') return 'Pass';
+  if (value === 'review') return 'Needs attention';
+  if (value === 'fail') return 'Failed';
+  if (value === 'stored-recipe') return 'Stored Cuisine recipe';
+  if (value === 'constraint-only') return 'Ingredient rule only';
+  if (value === 'none') return 'No stored source';
+  if (value === 'unchecked' || value === 'not-checked') return 'Not checked';
+  return value;
+}
+
 function Chip({ icon, label, onPress, active }: { icon: IconName; label: string; onPress: () => void; active?: boolean }) {
   const { colors } = useTheme();
   return (
@@ -58,7 +83,7 @@ function Chip({ icon, label, onPress, active }: { icon: IconName; label: string;
 }
 
 export function RecipeScreen() {
-  const recipeParams = useLocalSearchParams<{ id: string; have?: string; planStart?: string; planDay?: string; planMeal?: string; ingredients?: string; pantryContext?:string }>();
+  const recipeParams = useLocalSearchParams<{ id: string; have?: string; servings?: string; planStart?: string; planDay?: string; planMeal?: string; ingredients?: string; pantryContext?:string }>();
   const { id, have: haveParam } = recipeParams;
   const have = haveParam ? String(haveParam).split(',').filter(Boolean) : [];
   const { colors } = useTheme();
@@ -81,6 +106,10 @@ export function RecipeScreen() {
   const [shopping, setShopping] = useState(false);
   const [shopBusy, setShopBusy] = useState(false);
   const [shopError, setShopError] = useState('');
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportText, setReportText] = useState('');
+  const [reportNote, setReportNote] = useState('');
+  const [reportBusy, setReportBusy] = useState(false);
   const [meal, setMeal] = useState<Meal>('dinner');
   // Planning asks whose size to cook for when the servings on this page differ from the household's.
   const [household, setHousehold] = useState(0);
@@ -99,13 +128,16 @@ export function RecipeScreen() {
   }, [id]);
 
   useFocusEffect(React.useCallback(()=>{let live=true;Promise.all([kitchen.pantry(),kitchen.discoveryPrefs(),recipeParams.pantryContext?kitchen.ingredientSearch(recipeParams.pantryContext):Promise.resolve(null)]).then(([items,prefs,context])=>{if(live){const pantry=context?.inventory||items;setStock(pantry);setPantryChecked(true);setAssumeStaples(context?.assumeStaples??prefs.assumeStaples);if(recipeParams.pantryContext&&!context)setNote('Your ingredient-search selection expired. Comparing your saved pantry instead.');}}).catch(()=>{if(live)setPantryChecked(true);});return()=>{live=false;};},[recipeParams.pantryContext]));
-  const recipe = useRecipePhoto(data?.recipe).recipe;
+  const pictured = useRecipePhoto(data?.recipe);
+  const recipe = pictured.recipe;
   useEffect(()=>{if(!recipe)return;if(recipe.source==='historical'){let live=true;writePublicRecipe([recipe.title,recipe.cuisine].filter(Boolean).join(', ').slice(0,120)).then((written)=>{if(live)router.replace(`/home/recipe/${written.id}`);}).catch((error)=>{if(live)setNote(error instanceof Error?error.message:'A recipe could not be written.');});return()=>{live=false;};}void discoveryEvent({id:`recipe:${recipe.id}`,kind:'recipe',recipe,reason:''},'recipe_open').catch(()=>{});if(recipeParams.ingredients==='1')setShopping(true);},[recipe?.id]);
   const baseServings = recipe?.servings || 1;
   const [servings, setServings] = useState(0);
   useEffect(() => {
-    if (recipe?.servings) setServings(recipe.servings);
-  }, [recipe?.id, recipe?.servings]);
+    const asked = Math.min(24, Math.max(0, Number(recipeParams.servings) || 0));
+    if (asked) setServings(asked);
+    else if (recipe?.servings) setServings(recipe.servings);
+  }, [recipe?.id, recipe?.servings, recipeParams.servings]);
   const shownServings = servings || baseServings;
   const pantryState = pantryChecked ? pantryCheck(stock) : 'unchecked';
   const pantryConfigured = pantryState === 'checked';
@@ -151,13 +183,13 @@ export function RecipeScreen() {
     // Amounts come from the pantry review when it found a shortfall, otherwise from the scaled recipe.
     const additions = wanted.map((food) => {
       const line = review?.missing.find((row) => row.name === food.name);
-      if (line?.amount != null) return { id: `${item.id}-${food.name}`, name: food.name, amount: line.amount, unit: line.unit || '' };
+      if (line?.amount != null) return { id: `${item.id}-${food.name}`, name: food.name, recipeRefs:[{id:item.id,title:item.title}], amount: line.amount, unit: line.unit || '' };
       const written = readAmount([scaleAmount(food.amount, food.unit, portion), food.unit].filter(Boolean).join(' '));
-      return { id: `${item.id}-${food.name}`, name: food.name, amount: written.amount, unit: written.unit };
+      return { id: `${item.id}-${food.name}`, name: food.name, recipeRefs:[{id:item.id,title:item.title}], amount: written.amount, unit: written.unit };
     });
     const current = await kitchen.shop();
     const result = mergeGroceries(current, additions);
-    if (result.added.length || result.increased.length) await kitchen.saveShop(result.items);
+    if (result.added.length || result.increased.length || result.referencesChanged) await kitchen.saveShop(result.items);
     setListed(true);
     setNote([result.added.length ? `Added ${result.added.join(', ')}.` : '', result.increased.length ? `Increased ${result.increased.join(', ')} on your list.` : '', result.unchanged.length ? `Already on your list: ${result.unchanged.join(', ')}.` : ''].filter(Boolean).join(' '));
   }
@@ -329,15 +361,21 @@ export function RecipeScreen() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Text style={[styles.eyebrow, { color: colors.accent }]}>{[...classifications(recipe).cuisines, recipe.difficulty].filter(Boolean).join(' · ')}</Text>
               </View>
-              <Text style={[styles.title, { color: colors.text, fontSize: wide ? 40 : 32, lineHeight: wide ? 46 : 38 }]}>{recipe.title}</Text>
+              <Text accessibilityRole="header" style={[styles.title, { color: colors.text, fontSize: wide ? 40 : 32, lineHeight: wide ? 46 : 38 }]}>{recipe.title}</Text>
               {recipe.description ? <Text style={[styles.lede, { color: colors.textMuted }]}>{recipe.description}</Text> : null}
-              <Text style={[styles.meta, { color: colors.textMuted }]}>{[recipeSourceLine(recipe), Object.values(classifications(recipe)).slice(1).flat().join(', '), otherNames.length ? `Also called ${otherNames.join(', ')}` : '', recipe.knowledge?.method].filter(Boolean).join(' · ')}</Text>
+              <Text style={[styles.meta, { color: colors.textMuted }]}>{[mealExperience(recipe).label, recipeSourceLine(recipe), Object.values(classifications(recipe)).slice(1).flat().join(', '), otherNames.length ? `Also called ${otherNames.join(', ')}` : '', recipe.knowledge?.method].filter(Boolean).join(' · ')}</Text>
+              <Text style={[styles.meta, { color: colors.textMuted }]}>{provenanceLine(recipe)}</Text>
               {recipe.sourceRecipeId?<View style={{padding:14,borderRadius:14,backgroundColor:colors.accentSoft,gap:5}}><Text style={{color:colors.accent,fontFamily:'Figtree_600SemiBold'}}>Adapted from {recipe.sourceRecipeTitle} · {recipe.sourceRecipeAuthor}</Text><Pressable accessibilityRole="button" onPress={()=>router.push(`/home/recipe/${encodeURIComponent(recipe.sourceRecipeId!)}`)} style={{minHeight:36,justifyContent:'center'}}><Text style={{color:colors.accent,fontSize:13}}>Open original recipe →</Text></Pressable></View>:null}
               {recipe.ownerId===viewerId?<View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}><Chip icon="book" label="Edit my recipe" onPress={()=>router.push(`/cookbook/edit/${recipe.id}`)}/></View>:null}
+              {recipe.cookingNotes?<View style={{gap:8}}><Text style={[styles.meta,{color:colors.textMuted}]}>Cooking notes</Text><Text style={[styles.lede,{color:colors.text}]}>{recipe.cookingNotes}</Text></View>:null}
+              {foodSafetyGuidance(recipe).map(card=><View key={card.title} style={{gap:8,padding:16,borderRadius:16,backgroundColor:colors.surfaceSoft}}><Text accessibilityRole="header" style={[styles.meta,{color:colors.text}]}>{card.title}</Text><Text style={[styles.lede,{color:colors.textMuted}]}>{card.body}</Text><Pressable accessibilityRole="link" onPress={()=>Linking.openURL(card.source)} style={{minHeight:44,justifyContent:'center'}}><Text style={{color:colors.accent}}>Read the food-safety guidance ↗</Text></Pressable></View>)}
               {recipe.originNote ? <View style={{ gap: 8 }}><Text style={[styles.meta, { color: colors.textMuted }]}>{recipe.source === 'community' ? "Cook's note" : 'What this version is'}</Text><Text style={[styles.lede, { color: colors.textMuted }]}>{recipe.originNote}</Text>{(recipe.originSources || []).filter((url) => /^https?:\/\//i.test(url)).map((url, index) => <Pressable accessibilityRole="link" key={url} onPress={() => Linking.openURL(url)} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: colors.accent }}>Read source {index + 1} ↗</Text></Pressable>)}</View> : null}
               {recipe.equipment?.length ? <Text style={[styles.meta, { color: colors.textMuted }]}>Equipment: {recipe.equipment.join(', ')}</Text> : null}
               {family ? <Text style={[styles.meta, { color: colors.accent }]}>{family}</Text> : null}
               {recipe.quality && recipe.quality.status !== 'pass' ? <View style={{ gap: 4 }}><Text style={[styles.meta, { color: colors.text }]}>Needs a culinary check</Text><Text style={[styles.meta, { color: colors.textMuted }]}>These are automated checks. They are not a source, and they do not verify a tradition.</Text>{recipe.quality.findings.filter((finding) => finding.severity !== 'minor').slice(0, 3).map((finding) => <Text key={finding.code} style={[styles.meta, { color: colors.textMuted }]}>{finding.message}</Text>)}</View> : null}
+              {recipe.validation?.scores ? <View style={{ gap: 4 }}><Text style={[styles.meta, { color: colors.text }]}>Recipe checks · {publicationState(recipe) === 'ai-assisted' ? 'AI-assisted' : publicationState(recipe)}</Text>{CHECKS.filter(([key]) => recipe.validation?.scores?.[key]).map(([key, label]) => <Text key={key} style={[styles.meta, { color: colors.textMuted }]}>{label}: {checkWord(String(recipe.validation?.scores?.[key] || ''))}</Text>)}<Text style={[styles.meta, { color: colors.textMuted }]}>A passing check is not a kitchen test and does not verify a tradition.</Text></View> : null}
+              <Pressable accessibilityRole="button" accessibilityLabel="Report an inaccuracy" onPress={() => setReportOpen((open) => !open)} style={{ minHeight: 36, justifyContent: 'center' }}><Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold' }}>Report an inaccuracy</Text></Pressable>
+              {reportOpen ? <View style={{ gap: 8 }}><TextInput accessibilityLabel="What looks wrong" value={reportText} onChangeText={setReportText} placeholder="What looks wrong in this recipe?" placeholderTextColor={colors.textMuted} multiline style={{ minHeight: 72, borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 12, color: colors.text, backgroundColor: colors.surface }} />{reportNote ? <Text style={[styles.meta, { color: colors.textMuted }]}>{reportNote}</Text> : null}<Pressable accessibilityRole="button" accessibilityLabel="Send report" disabled={reportBusy} onPress={() => { const text = reportText.trim(); if (text.length < 8) { setReportNote('Say what looks wrong, in a few words.'); return; } setReportBusy(true); chefApi.reportRecipe(recipe.id, text).then(() => { setReportNote('Saved for review. The recipe text was not changed.'); setReportText(''); }).catch((error) => setReportNote(error instanceof Error ? error.message : 'The report could not be saved.')).finally(() => setReportBusy(false)); }} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>{reportBusy ? 'Sending…' : 'Send report'}</Text></Pressable></View> : null}
             </View>
 
             <View style={styles.tiles}>
@@ -367,7 +405,7 @@ export function RecipeScreen() {
               <View style={{ flex: 1, gap: 4 }}>
                 <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Your pantry</Text>
                 {!pantryChecked ? <Text style={[styles.meta, { color: colors.textMuted }]}>Checking your pantry.</Text> : !pantryConfigured ? <Text style={[styles.meta, { color: colors.textMuted }]}>No pantry is saved on this device, so Cuisine is not marking ingredients as missing.</Text> : review ? <>
-                  <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 15 }}>{review.lines.filter((line) => line.state === 'available').length} of {review.lines.length} ingredients</Text>
+                  <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 15 }}>{review.label}</Text>
                   <Text style={[styles.meta, { color: colors.textMuted }]}>{review.missing.length ? `You need ${review.missing.length} more ${review.missing.length === 1 ? 'ingredient' : 'ingredients'} to make this version of ${recipe.title}.` : `You have the recorded ingredients for this version of ${recipe.title}.`}</Text>
                   {review.unknown.length ? <Text style={[styles.meta, { color: colors.textMuted }]}>Check {review.unknown.length} {review.unknown.length === 1 ? 'quantity' : 'quantities'} before treating {review.unknown.length === 1 ? 'it' : 'them'} as missing.</Text> : null}
                   {gap?.pantry.length ? <Text style={[styles.meta, { color: colors.textMuted }]}>Assumed at home: {gap.pantry.join(', ')}. They stay off the grocery list unless you check them.</Text> : null}
@@ -407,7 +445,7 @@ export function RecipeScreen() {
             {recipe.safetyNotes?.length ? <View style={{ gap: 6, padding: 14, borderRadius: 16, backgroundColor: colors.warningSoft }}><Text style={[styles.meta, { color: colors.warning }]}>Food safety</Text>{recipe.safetyNotes.map((line) => <Text key={line} style={[styles.body, { color: colors.text, fontSize: 15, lineHeight: 22 }]}>{line}</Text>)}</View> : null}
             <Text style={{color:colors.textMuted,lineHeight:22}}>{recipeDetailNote(recipe)}</Text>
             <Text style={[styles.meta, { color: colors.textMuted, fontFamily: 'Figtree_500Medium' }]}>
-              {recipe.image ? `${recipe.imageLabel || 'Photo'}${recipe.imageCredit && recipe.imageSource !== 'generated' ? ` · ${recipe.imageCredit}` : ''}` : 'No photograph is on file yet; a generated picture is never shown as a real photo.'} Calories and protein are not measured for the finished dish.
+              {recipe.image ? `${recipe.imageLabel || 'Photo'}${recipe.imageCredit && recipe.imageSource !== 'generated' ? ` · ${recipe.imageCredit}` : ''}` : pictured.pending ? 'Loading a photograph of this dish. The recipe is ready to read.' : 'No photograph is on file yet; a generated picture is never shown as a real photo.'} Calories and protein are not measured for the finished dish.
             </Text>
           </View>
         </View>
@@ -433,7 +471,6 @@ export function RecipeScreen() {
           <Text style={[styles.meta, { color: colors.textMuted }]}>Customize recipe copies this into your cookbook as a private edit. Sharing it in Community is a separate step, and it is not published for you.</Text>
           <Button label="Customize recipe" variant="secondary" onPress={() => { setMore(false); router.push(`/cookbook/create?source=${encodeURIComponent(recipe.id)}`); }} />
           {recipe.source === 'catalog' || recipe.privacy === 'public' ? <Button label="Share in Community" variant="secondary" onPress={() => { setMore(false); router.push(`/challenges/feed?compose=post&recipe=${encodeURIComponent(recipe.id)}`); }} /> : null}
-          
           <Button label="Use what I have" variant="secondary" onPress={() => { setMore(false); setAdapting(true); }} />
           <Button label="Cook together" variant="secondary" onPress={() => { setMore(false); router.push(`/studio/host?recipe=${recipe.id}`); }} />
           <Button label="Record a cooking video" variant="secondary" onPress={() => { setMore(false); router.push(`/studio/create?recipe=${encodeURIComponent(recipe.id)}`); }} />
@@ -605,6 +642,24 @@ export function CookScreen() {
   const minutes = current ? stepMinutes(current) : null;
   // Only ingredients this step names explicitly. Tomato paste is not tomato, and a splash is not the whole stock.
   const needed = recipe ? stepIngredients(recipe, step) : [];
+  const [soundOn, setSoundOn] = useState(true);
+  const [soundNote, setSoundNote] = useState('');
+  const alertedIds = React.useRef(new Set<string>());
+  const cues = current ? stepCues(current) : [];
+  function patchTimer(id: string, next: CookTimer | null) {
+    setTimers((list) => {
+      const rest = list.filter((item) => (item.id || `${item.step}:${item.cue ?? 0}`) !== id);
+      return next ? [...rest, next].sort((a, b) => a.step - b.step || (a.cue ?? 0) - (b.cue ?? 0)) : rest;
+    });
+  }
+  function beginCue(index: number, cue: { minutes: number; purpose: string }) {
+    if (!recipe) return;
+    const key = `${recipe.id}:${step}:${index}`;
+    alertedIds.current.delete(key);
+    const now = Date.now();
+    patchTimer(key, { id: key, step, cue: index, purpose: cue.purpose, recipeId: recipe.id, recipeTitle: recipe.title, duration: cue.minutes * 60, remaining: cue.minutes * 60, endsAt: now + cue.minutes * 60000, alerted: false });
+  }
+  useEffect(() => { timerSoundEnabled().then(setSoundOn).catch(() => undefined); }, []);
 
   useEffect(() => {
     if (!recipe) return;
@@ -644,12 +699,22 @@ export function CookScreen() {
   }, [anyRunning]);
 
   useEffect(() => {
-    // Any step's timer that reaches zero stops and buzzes, whichever step is on screen.
-    if (timers.some((item) => item.endsAt != null && timerSeconds(item) === 0)) {
-      setTimers((list) => list.map((item) => item.endsAt != null && timerSeconds(item) === 0 ? pauseTimer(item)! : item));
+    const due = timers.filter((item) => item.endsAt != null && timerSeconds(item) === 0 && !item.alerted);
+    if (!due.length) return;
+    setTimers((list) => list.map((item) => due.some((done) => (done.id || done.step) === (item.id || item.step) && done.step === item.step && (done.cue ?? 0) === (item.cue ?? 0)) ? { ...pauseTimer(item)!, alerted: true } : item));
+    for (const item of due) {
+      const key = item.id || `${item.step}:${item.cue ?? 0}`;
+      if (alertedIds.current.has(key)) continue;
+      alertedIds.current.add(key);
       if (Platform.OS === 'web' && typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate?.([200, 100, 200]);
+      if (soundOn) {
+        const heard = previewTimerSound();
+        if (heard === 'blocked') setSoundNote('The browser blocked the sound until you tap Preview sound. The timer still shows Timer finished on this page.');
+      }
+      const notice = notifyTimerFinished(`${item.purpose || 'Timer finished'}`, `${item.recipeTitle || 'This recipe'}. Check that it is ready. Closing the browser stops this alert.`);
+      if (notice === 'denied') setSoundNote('Notifications are off in this browser. The timer still shows Timer finished on this page. Closing the browser stops the alert.');
     }
-  });
+  }, [timers, soundOn]);
 
   async function finishCooking() {
     if (!recipe || completing.current) return;
@@ -765,7 +830,12 @@ export function CookScreen() {
               </View>
             </View>
           ) : null}
-
+          {timers.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {timers.map((item) => { const seconds = timerSeconds(item) ?? 0; const finishedTimer = seconds === 0; return <Pressable key={item.id || `${item.step}:${item.cue ?? 0}`} accessibilityRole="button" accessibilityLabel={`Timer for step ${item.step + 1}: ${item.purpose || 'this step'}. ${finishedTimer ? 'Timer finished' : clock(seconds)}. ${item.recipeTitle || ''}`} onPress={() => setStep(item.step)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: 999, backgroundColor: finishedTimer ? colors.accentFill : colors.surface, borderWidth: 1, borderColor: colors.line }}>
+              <Icon name="clock" size={14} color={finishedTimer ? colors.onAccent : colors.text} />
+              <Text style={{ color: finishedTimer ? colors.onAccent : colors.text, fontFamily: 'Figtree_700Bold', fontSize: 13 }}>{`${item.recipeTitle ? `${item.recipeTitle} · ` : ''}Step ${item.step + 1}${item.purpose ? ` · ${item.purpose}` : ''} · ${finishedTimer ? 'Timer finished' : clock(seconds)}${item.endsAt == null && seconds ? ' · paused' : ''}`}</Text>
+            </Pressable>; })}
+          </View> : null}
           {voiceOpen&&recipe?<View style={{padding:16}}><LiveVoiceCoach context={{recipeId:recipe.id,step}}/></View>:null}
       {done ? (
             <View style={{ alignItems: 'center', gap: 12, paddingTop: 24 }}>
@@ -846,6 +916,37 @@ export function CookScreen() {
                   </View>
                 </View>
               ) : null}
+              {cues.map((cue, index) => {
+                const item = timers.find((timer) => timer.step === step && (timer.cue ?? 0) === index) || null;
+                const seconds = timerSeconds(item);
+                const active = item?.endsAt != null;
+                const span = item?.duration || cue.minutes * 60;
+                const progress = seconds == null ? 0 : Math.min(1, Math.max(0, 1 - seconds / span));
+                const finishedTimer = seconds === 0;
+                return <View key={`${step}:${index}`} style={[styles.timer, { backgroundColor: finishedTimer ? colors.accentFill : colors.surface, borderColor: colors.line }]}>
+                  <Text style={{ color: finishedTimer ? colors.onAccent : colors.textMuted, fontFamily: 'Figtree_600SemiBold' }}>{recipe.title} · Step {step + 1} · {cue.purpose}</Text>
+                  <Text accessibilityRole={finishedTimer ? 'alert' : 'text'} accessibilityLiveRegion={finishedTimer ? 'assertive' : 'none'} style={[styles.timerValue, { color: finishedTimer ? colors.onAccent : colors.text }]}>{seconds == null ? formatMinutes(cue.minutes) : finishedTimer ? 'Timer finished' : clock(seconds)}</Text>
+                  <View style={{ height: 6, borderRadius: 99, backgroundColor: finishedTimer ? 'rgba(255,255,255,0.35)' : colors.surfaceSoft, width: '100%', overflow: 'hidden' }}><View style={{ width: `${Math.round(progress * 100)}%`, height: 6, backgroundColor: finishedTimer ? colors.onAccent : colors.accentFill }} /></View>
+                  <Text style={[styles.meta, { color: finishedTimer ? colors.onAccent : colors.textMuted }]}>{finishedTimer ? cue.check : cue.check}</Text>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
+                    {seconds == null ? <Chip icon="clock" label={index === 0 ? 'Start timer' : `Start ${cue.purpose}`} onPress={() => beginCue(index, cue)} /> : seconds > 0 ? <>
+                      <Chip icon="clock" label={active ? 'Pause' : 'Resume'} onPress={() => item && patchTimer(item.id || `${step}:${index}`, active ? pauseTimer(item) : resumeTimer(item))} />
+                      <Chip icon="plus" label="1 min" onPress={() => item && patchTimer(item.id || `${step}:${index}`, extendTimer(item, 60))} />
+                      <Chip icon="box" label="Reset" onPress={() => item && patchTimer(item.id || `${step}:${index}`, resetTimer(item))} />
+                    </> : <>
+                      <Chip icon="plus" label="1 more minute" onPress={() => item && patchTimer(item.id || `${step}:${index}`, { ...item, remaining: 60, duration: item.duration, endsAt: Date.now() + 60000, alerted: false })} />
+                      <Chip icon="clock" label="Restart" onPress={() => beginCue(index, cue)} />
+                      <Chip icon="close" label="Dismiss" onPress={() => item && patchTimer(item.id || `${step}:${index}`, null)} />
+                    </>}
+                  </View>
+                </View>;
+              })}
+              {cues.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                <Chip icon="mic" label={soundOn ? 'Mute sound' : 'Enable sound'} onPress={() => { const next = !soundOn; setSoundOn(next); void setTimerSoundEnabled(next); setSoundNote(next ? '' : 'Sound is muted. The timer still shows Timer finished on this page.'); }} />
+                <Chip icon="play" label="Preview sound" onPress={() => { const heard = previewTimerSound(); setSoundNote(heard === 'played' ? 'Sound preview played.' : heard === 'blocked' ? 'The browser blocked the sound. Tap the page, then preview again. Closing the browser stops alerts.' : 'This device has no timer sound.'); }} />
+                <Chip icon="bell" label="Timer notifications" onPress={() => { void askTimerNotifications().then((result) => setSoundNote(result === 'granted' ? 'Notifications are allowed while this page is open. Closing the browser stops them.' : result === 'denied' ? 'Notifications are blocked in this browser. The timer still shows Timer finished here.' : 'This browser does not offer timer notifications. The timer still shows Timer finished here.')); }} />
+              </View> : null}
+              {soundNote ? <Text accessibilityLiveRegion="polite" style={{ color: colors.textMuted, lineHeight: 22 }}>{soundNote}</Text> : null}
             </>
           ) : null}
         </View>
@@ -867,10 +968,8 @@ export function CookScreen() {
   );
 }
 
-
-
 export function NutritionScreen() {
-  const { id,servings } = useLocalSearchParams<{ id: string;servings?:string }>();
+  const { id, servings } = useLocalSearchParams<{ id: string; servings?: string }>();
   const { colors } = useTheme();
   const [showReferences,setShowReferences]=useState(false);
   const load = React.useCallback(() => chefApi.recipe(String(id)), [id]);

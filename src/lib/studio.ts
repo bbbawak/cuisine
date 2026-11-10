@@ -51,7 +51,7 @@ export type StudioSession = StudioCard & {
   comments: StudioNote[];
   questions: StudioNote[];
   stageRequests: { personId: string; name: string; status: string }[];
-  invites: { name: string; role: string; status: string }[];
+  invites: { personId?: string; name: string; role: string; status: string }[];
   rsvpCount: number;
   youRsvp: boolean;
   attendance: number;
@@ -127,8 +127,8 @@ export const studioApi = {
     call<{ session: StudioSession }>(`/studio/sessions/${code}/pin`, { method: 'POST', body: JSON.stringify(asYou(you, { questionId })) }),
   hide: (code: string, you: StudioYou, messageId: string) =>
     call<{ session: StudioSession }>(`/studio/sessions/${code}/hide`, { method: 'POST', body: JSON.stringify(asYou(you, { messageId })) }),
-  block: (code: string, you: StudioYou, name: string) =>
-    call<{ session: StudioSession }>(`/studio/sessions/${code}/block`, { method: 'POST', body: JSON.stringify(asYou(you, { name })) }),
+  block: (code: string, you: StudioYou, name: string, targetId?: string) =>
+    call<{ session: StudioSession }>(`/studio/sessions/${code}/block`, { method: 'POST', body: JSON.stringify(asYou(you, { name, targetId })) }),
   requestStage: (code: string, you: StudioYou) =>
     call<{ session: StudioSession }>(`/studio/sessions/${code}/stage/request`, { method: 'POST', body: JSON.stringify(asYou(you)) }),
   reviewStage: (code: string, you: StudioYou, targetId: string, decision: 'approve' | 'decline' | 'remove') =>
@@ -173,7 +173,8 @@ export const studioApi = {
     }),
   inbox: (you: StudioYou) => call<{ invites: { code: string; title: string; from: string; role: string }[]; rsvps: StudioCard[]; notices: { id: string; text: string; code: string; at: number; kind?: string; startsAt?: string; postId?:string }[]; requests: { followerId: string; followerName: string }[] }>(`/studio/inbox?${who(you)}`),
   saveProfile: (body: Record<string, unknown>) => call<{ profile: { username: string; name: string } }>('/studio/profile', { method: 'POST', body: JSON.stringify(body) }),
-  profile: (username: string, you: StudioYou) => call<{ profile: { name: string; username: string; bio: string; isPrivate: boolean; followerCount: number; followingCount: number; youFollow: boolean; youPending: boolean; phone?: string; notifyLive?: boolean; sessions: StudioCard[] } }>(`/studio/profile/${encodeURIComponent(username)}?personId=${encodeURIComponent(you.id)}`),
+  profile: (username: string, you: StudioYou) => call<{ profile: { name: string; username: string; bio: string; isPrivate: boolean; followerCount: number; followingCount: number; followers: { id: string; name: string; username: string }[]; following: { id: string; name: string; username: string }[]; youFollow: boolean; youPending: boolean; phone?: string; notifyLive?: boolean; sessions: StudioCard[] } }>(`/studio/profile/${encodeURIComponent(username)}?personId=${encodeURIComponent(you.id)}`),
+  removeFollower: (you: StudioYou, followerId: string) => call<{ removed: boolean }>('/studio/followers/remove', { method: 'POST', body: JSON.stringify(asYou(you, { followerId })) }),
   reviewFollow: (you: StudioYou, followerId: string, accept: boolean) => call<{ follow: { status: string } }>('/studio/follow/review', { method: 'POST', body: JSON.stringify(asYou(you, { followerId, accept })) }),
   update: (code: string, body: Record<string, unknown>) => call<{ session: StudioSession }>(`/studio/sessions/${code}/update`, { method: 'POST', body: JSON.stringify(body) }),
   cancel: (code: string, you: StudioYou) => call<{ ok: boolean }>(`/studio/sessions/${code}/cancel`, { method: 'POST', body: JSON.stringify(asYou(you)) }),

@@ -16,7 +16,7 @@ export type LibraryRecipe = {
   description: string;
   cuisine: string;
   cuisines?: string[]; countries?: string[]; regions?: string[]; traditions?: string[]; cookingStyles?: string[]; aliases?: string[]; equipment?: string[];
-  originNote?: string; originSources?: string[]; diet?: string[]; meals?: string[]; difficulty?: string;
+  cookingNotes?: string; originNote?: string; originSources?: string[]; diet?: string[]; meals?: string[]; difficulty?: string;
   minutes: number;
   prepMinutes?: number;
   cookMinutes?: number;
@@ -32,7 +32,7 @@ export type LibraryRecipe = {
   cuisinePending?: boolean;
 };
 
-const EXTRA_FIELDS = ['cuisines', 'countries', 'regions', 'traditions', 'cookingStyles', 'aliases', 'equipment', 'diet', 'meals', 'difficulty', 'originNote', 'originSources', 'sourceRecipeId', 'sourceRecipeTitle', 'sourceRecipeAuthor'] as const;
+const EXTRA_FIELDS = ['cuisines', 'countries', 'regions', 'traditions', 'cookingStyles', 'aliases', 'equipment', 'diet', 'meals', 'difficulty', 'cookingNotes', 'originNote', 'originSources', 'sourceRecipeId', 'sourceRecipeTitle', 'sourceRecipeAuthor'] as const;
 function extraMetadata(recipe: Partial<LibraryRecipe>): Partial<LibraryRecipe> {
   return Object.fromEntries(EXTRA_FIELDS.filter((key) => recipe[key] !== undefined).map((key) => [key, recipe[key]]));
 }

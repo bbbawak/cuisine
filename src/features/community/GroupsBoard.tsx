@@ -11,7 +11,7 @@ import { RecipeLookup } from '@/features/search/RecipeLookup';
 
 type Hit = { name: string; username: string; isPrivate: boolean; youFollow?: boolean; youPending?: boolean; reason?: string };
 
-export function PeopleFinder({ you, initialQuery = '' }: { you?: StudioYou; initialQuery?: string }) {
+export function PeopleFinder({ you, initialQuery = '', embedded = false, hideEmpty = false }: { you?: StudioYou; initialQuery?: string; embedded?: boolean; hideEmpty?: boolean }) {
   const { colors } = useTheme();
   const router = useRouter();
   const [query, setQuery] = useState(/^(find|find cooks?|cooks?)$/i.test(initialQuery.trim()) ? '' : initialQuery);
@@ -21,10 +21,14 @@ export function PeopleFinder({ you, initialQuery = '' }: { you?: StudioYou; init
   // Before anything is typed: real public cooks who have published something, and why they might suit you.
   const [suggested, setSuggested] = useState<Hit[] | null>(null);
   React.useEffect(() => {
+    if (embedded) setQuery(initialQuery);
+  }, [embedded, initialQuery]);
+  React.useEffect(() => {
+    if (embedded) return undefined;
     let live = true;
     studioApi.suggestedCooks(you?.id || '').then((body) => { if (live) setSuggested(body.cooks); }).catch(() => { if (live) setSuggested([]); });
     return () => { live = false; };
-  }, [you?.id]);
+  }, [you?.id, embedded]);
 
   React.useEffect(() => {
     const q = query.trim().replace(/^@/, '');
@@ -41,7 +45,7 @@ export function PeopleFinder({ you, initialQuery = '' }: { you?: StudioYou; init
       studioApi.people(q, you?.id || '').then((body) => {
         if (!live) return;
         setPeople(body.people);
-        setNote('');
+        setNote(body.people.length >= 200 ? 'Showing 200 matches. Keep typing the username to narrow them.' : '');
       }).catch(() => { if (live) setNote('People search did not respond.'); }).finally(() => { if (live) setSearching(false); });
     }, 150);
     return () => { live = false; clearTimeout(timer); };
@@ -65,9 +69,9 @@ export function PeopleFinder({ you, initialQuery = '' }: { you?: StudioYou; init
 
   return (
     <View style={{ gap: 10 }}>
-      <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>Find a cook</Text>
-      <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 }}>Search by name or @username. Private profiles approve new followers.</Text>
-      <TextInput
+      {embedded ? null : <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>Find a cook</Text>}
+      {embedded ? null : <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 }}>Every account can be found by name or @username. Private profiles approve new followers.</Text>}
+      {embedded ? null : <TextInput
         value={query}
         onChangeText={setQuery}
         placeholder="Name or @username"
@@ -75,7 +79,7 @@ export function PeopleFinder({ you, initialQuery = '' }: { you?: StudioYou; init
         autoCapitalize="none"
         accessibilityLabel="Search cooks by name or username"
         style={{ color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 12, fontFamily: 'Figtree_500Medium', fontSize: 16, paddingHorizontal: 12, paddingVertical: 10 }}
-      />
+      />}
       {note ? <Text style={{ color: colors.textMuted }}>{note}</Text> : null}
       {people.map((person, index) => (
         <Rise key={person.username} index={index}>
@@ -91,7 +95,7 @@ export function PeopleFinder({ you, initialQuery = '' }: { you?: StudioYou; init
       </View> : null}
       {query.trim().length < 2 && suggested && !suggested.length ? <Text style={{ color: colors.textMuted, lineHeight: 21 }}>No public cooks have shared recipes or posts yet. Recipes from the Cuisine kitchen are in Explore while the community grows.</Text> : null}
       {searching ? <Text style={{ color: colors.textMuted }}>Finding cooks…</Text> : null}
-      {!searching && !note && query.trim().length >= 2 && !people.length ? <Text style={{ color: colors.textMuted }}>No cooks found. Try another name or username.</Text> : null}
+      {!hideEmpty && !searching && !note && query.trim().length >= 2 && !people.length ? <Text style={{ color: colors.textMuted }}>No account uses that name or @{query.trim().replace(/^@/, '')}. A username appears after that person creates an account on this server.</Text> : null}
     </View>
   );
 }

@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Button } from '@/kit/Button';
@@ -34,6 +34,7 @@ export function PantryScreen() {
   const [reading, setReading] = useState(false);
   const applying = React.useRef(false);
   const [shopDrafts, setShopDrafts] = useState<ReturnType<typeof parseQuickAdd>>([]);
+  useFocusEffect(useCallback(() => () => { setAdding(false); setShopDrafts([]); }, []));
   const load = useCallback(() => Promise.all([kitchen.pantry(), kitchen.pantryLog()]), []);
   const { data, loading, reload } = useLoad(load);
   const [stock, setStock] = useState<PantryItem[] | null>(null);

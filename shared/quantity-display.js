@@ -1,6 +1,6 @@
 // Presentation only: never use rounded text for stock arithmetic. Exact amounts stay in the data;
 // every screen (recipe, cooking, pantry, plan, groceries) shows them through this one formatter.
-const FRACTIONS = [[0.125, '⅛'], [0.25, '¼'], [0.5, '½'], [0.75, '¾'], [1 / 3, '⅓'], [2 / 3, '⅔']];
+const FRACTIONS = [[0.125, '⅛'], [0.25, '¼'], [0.375, '⅜'], [0.5, '½'], [0.625, '⅝'], [0.75, '¾'], [0.875, '⅞'], [1 / 3, '⅓'], [2 / 3, '⅔']];
 const COUNTED = /^(pcs?|pieces?|whole|cloves?|eggs?|cans?|tins?|bunch(es)?|heads?|stalks?|sprigs?|slices?|leaves|leaf|fillets?|breasts?|thighs?|drumsticks?|links?|sheets?|bulbs?|knobs?|pinch(es)?|handfuls?)$/i;
 const SPOONS = /^(tsp|teaspoons?|tbsp|tablespoons?|cups?|c)$/i;
 
@@ -25,10 +25,10 @@ export function displayQuantity(value, unit = '') {
     return fraction(rounded, [0.5]);
   }
   if (SPOONS.test(u) || (!u && n < 10)) {
-    const quarters = n < 0.5 && SPOONS.test(u) ? Math.round(n * 8) / 8 : Math.round(n * 4) / 4;
+    const quarters = n < 1 && SPOONS.test(u) ? Math.round(n * 8) / 8 : Math.round(n * 4) / 4;
     const thirds = Math.round(n * 3) / 3;
     const best = Math.abs(thirds - n) < Math.abs(quarters - n) ? thirds : quarters;
-    return fraction(Math.max(SPOONS.test(u) ? 0.125 : 0.25, best), [0.125, 0.25, 0.5, 0.75, 1 / 3, 2 / 3]);
+    return fraction(Math.max(SPOONS.test(u) ? 0.125 : 0.25, best), [0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1 / 3, 2 / 3]);
   }
   if (/^(g|grams?|ml|millilit(re|er)s?)$/i.test(u)) return String(n >= 20 ? Math.round(n / 5) * 5 : Math.max(1, Math.round(n)));
   if (/^(kg|l|litres?|liters?|lb|lbs|pounds?|oz|ounces?)$/i.test(u)) return String(Number((Math.round(n * 20) / 20).toFixed(2)));

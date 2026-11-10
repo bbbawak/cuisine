@@ -1,0 +1,2 @@
+export function recipeHref(id){const value=String(id||'').trim();if(!value||value.length>200||/[\r\n]/.test(value))throw new Error('A saved recipe ID is required.');return `/home/recipe/${encodeURIComponent(value)}`;}
+export function recipeReferences(values=[]){const refs=new Map();for(const value of (Array.isArray(values)?values:[])){const id=String(value?.id||'').trim();if(!id||id.length>200||/[\r\n]/.test(id))continue;refs.set(id,{id,title:String(value.title||'').trim().slice(0,160)});}return [...refs.values()];}

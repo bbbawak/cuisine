@@ -1,16 +1,18 @@
 // Warm cream and olive. White cards on cream for separation; deep olive only for the main action in an area;
 // terracotta as a small accent. Green stays for "ready" and success. The wash is a deep olive, used sparingly.
 export const lightColors = {
-  background: '#FAF8F3',
+  background: '#FDFCF9',
   surface: '#FFFFFF',
-  surfaceSoft: '#F2EFE7',
-  text: '#252820',
-  textMuted: '#62665B',
-  line: '#DADDD2',
-  accent: '#485638',
-  accentFill: '#485638',
+  surfaceSoft: '#F3F1E9',
+  text: '#17211A',
+  textMuted: '#6D756F',
+  line: '#E4E4DC',
+  accent: '#183E2D',
+  accentFill: '#183E2D',
   onAccent: '#FFFFFF',
-  accentSoft: '#E9EEDF',
+  accentSoft: '#E9EFD7',
+  lime: '#B8D64A',
+  olive: '#596B2D',
   success: '#2F6B4F',
   successSoft: '#E3EFE6',
   warning: '#9C482F',
@@ -21,9 +23,9 @@ export const lightColors = {
   error: '#A33A2E',
   errorSoft: '#F8E6E4',
   skeleton: '#ECE9E1',
-  wash: '#2C3326',
+  wash: '#10251B',
   washInk: '#F7F6F2',
-  washMuted: '#D5D8CC',
+  washMuted: '#C9D0C4',
 } as const;
 
 export const darkColors = {
@@ -34,9 +36,11 @@ export const darkColors = {
   textMuted: '#C9CBBF',
   line: '#34382F',
   accent: '#C5D0A8',
-  accentFill: '#66734F',
-  onAccent: '#FFFFFF',
+  accentFill: '#3E4F32',
+  onAccent: '#F7F6F2',
   accentSoft: '#2E3428',
+  lime: '#C6DE6A',
+  olive: '#C5D0A8',
   success: '#9CC9AE',
   successSoft: '#22332B',
   warning: '#E3A285',
@@ -59,6 +63,10 @@ export type ThemeColors = {
 export const space = {
   screen: 22,
   section: 18,
+} as const;
+
+export const elevation = {
+  color: '#1A1D16',
 } as const;
 
 export const radius = {

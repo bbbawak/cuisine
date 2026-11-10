@@ -326,7 +326,7 @@ export function createLibrary({ file } = {}) {
 }
 
 export function photoPrompt(recipe) {
-  const ingredients = (recipe.ingredients || []).map((item) => (typeof item === 'string' ? item : [item.amount, item.unit, item.name].filter(Boolean).join(' '))).join(', ');
-  const steps = (recipe.steps || []).slice(0, 4).join(' ');
-  return `A genuine photograph of a home-cooked ${recipe.dish || recipe.title}. Cuisine: ${recipe.cuisine || 'home cooking'}. Ingredients that must be visible: ${ingredients}. Cooking method: ${recipe.method || 'cooked'}. How it is made: ${steps}. Soft daylight from a window, 50mm lens, natural depth of field, a normal household portion on a real plate, true colors, moisture, and small imperfections. No illustration, no plastic shine, no extra garnish, no steam clouds.`.slice(0, 1000);
+  const brief = JSON.stringify({ title:recipe.title, dish:recipe.dish, cuisine:recipe.cuisine, variant:recipe.variant, servings:recipe.servings, ingredients:(recipe.ingredients||[]).map(item=>typeof item==='string'?item:{name:item.name,amount:item.amount,unit:item.unit,preparation:item.note||''}), method:recipe.steps||[], optionalAccompaniments:recipe.accompaniments||[] });
+  if(brief.length>26000)throw new Error('The full recipe exceeds the image brief limit. Review it before generating; no ingredients or steps were silently removed.');
+  return `Create one photorealistic AI food illustration of the FINISHED recipe below. Infer its appearance from all measured ingredients and all cooking steps, not from its name alone. Warm natural side light; visible food texture; elegant ceramic plate or bowl; forest-green, cream, linen and warm neutral setting. Close-up, natural generous serving. Show only foods actually present in the finished preparation. Salt, flour, broth and raw ingredients do not need to be separately visible. Do not add side dishes or garnishes unless listed as optional accompaniments. No writing, watermark, logos, plastic sheen, extra steam or collage. Recipe: ${brief}`;
 }

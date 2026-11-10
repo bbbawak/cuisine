@@ -1,3 +1,4 @@
+import { mealExperience } from '../shared/recipe-quality.js';
 import { createHash } from 'node:crypto';
 import { readJsonStore, writeJsonStore } from './durable-store.js';
 import fs from 'node:fs';
@@ -46,7 +47,7 @@ export function rankItems(candidates, raw={}, {mode='foryou',seed='',limit=12,ex
     const social=cap(Math.log1p((item.post?.likes||0)+(item.post?.comments?.length||0))/8);
     const age=Math.max(0,Date.now()-Date.parse(item.post?.createdAt||item.recipe?.updatedAt||new Date().toISOString()));const freshness=Math.exp(-age/(30*86400000));
     const jitter=parseInt(createHash('sha256').update(`${seed}:${item.id}`).digest('hex').slice(0,6),16)/0xffffff;
-    const score=mode==='trending'?social*2+freshness*.5+.02*jitter:(mode==='world'?0:WEIGHTS.relevance*relevant)+WEIGHTS.completion*completion+WEIGHTS.cooking*cooking+WEIGHTS.social*social+WEIGHTS.freshness*freshness+(mode!=='world'&&item.following ? .1 : 0)+.04*jitter-(item.chef?.id ? .12 : 0)-(seen.includes(item.id)?.3:0);
+    const basic=item.recipe&&mealExperience(item.recipe).experience==='basic'?0.35:0;const score=mode==='trending'?social*2+freshness*.5+.02*jitter:(mode==='world'?0:WEIGHTS.relevance*relevant)+WEIGHTS.completion*completion+WEIGHTS.cooking*cooking+WEIGHTS.social*social+WEIGHTS.freshness*freshness+(mode!=='world'&&item.following ? .1 : 0)+.04*jitter-basic-(item.chef?.id ? .12 : 0)-(seen.includes(item.id)?.3:0);
     const reason=mode==='following'?'From a cook you follow':mode==='trending'?(social>0?'Popular with cooks this fortnight':'New from the community'):mode==='quick'?'Ready in 30 minutes or less':mode==='live'?'An available Cook Together session':relevant>.15?'Matches your chosen interests or cooking activity':item.chef?'Meet another cook':item.session?'An available Cook Together session':item.post?'A community cook to discover':'Explore a recipe from the available catalog';
     return {...item,tags,reason,score};
   });

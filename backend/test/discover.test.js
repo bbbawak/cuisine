@@ -1,5 +1,5 @@
 import assert from 'assert';
-import { discover, matchDishes } from '../world.js';
+import { discover, dishRecords, matchDishes, mergeBundledDishes, recordedCountryCodes } from '../world.js';
 
 describe('worldwide search', () => {
   it('lists countries from the first letter, including ones with no recipes', () => {
@@ -11,6 +11,13 @@ describe('worldwide search', () => {
     assert.equal(discover({ q: 'kuwait' }).country.name, 'Kuwait');
     assert.ok(discover({ country: 'Chad' }).dishes.some((dish) => dish.name === 'Daraba'));
     assert.equal(discover({ country: 'Chad' }).dishes.every((dish) => dish.recipe === false), true);
+  });
+
+  it('records every West African groundnut soup kitchen, including Cameroon', () => {
+    const dish = dishRecords().find((item) => item.name === 'Groundnut soup');
+    for (const code of ['GH', 'NG', 'CM', 'SN', 'ML', 'GM', 'GN', 'GW', 'SL', 'LR', 'CI', 'BF', 'BJ', 'TG']) assert.ok(dish.countryCodes.includes(code), code);
+    assert.ok(dish.countries.includes('Cameroon'));
+    assert.deepEqual(recordedCountryCodes('groundnut-soup'), dish.countryCodes);
   });
 
   it('finds Côte d\'Ivoire from Ivory and from an unaccented spelling', () => {
@@ -43,5 +50,15 @@ describe('worldwide search', () => {
     assert.ok(beans.includes('waakye'));
     assert.equal(matchDishes('central africa').some((dish) => dish.recipeId === 'koki'), true);
     assert.equal(matchDishes('central africa').some((dish) => dish.recipeId === 'jollof'), true);
+  });
+
+  it('keeps biscuits and gravy available when the database has no gravy dish', () => {
+    const found = mergeBundledDishes([], 'Gravy');
+    assert.equal(found.added, 1);
+    assert.equal(found.results[0].name, 'Biscuits and gravy');
+    assert.equal(found.results[0].recipeId, '');
+    assert.deepEqual(found.results[0].countryCodes, ['US']);
+    const again = mergeBundledDishes([{ name: 'biscuits and gravy' }], 'gravy');
+    assert.equal(again.added, 0);
   });
 });

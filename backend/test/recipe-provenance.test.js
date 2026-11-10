@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { searchCatalog } from '../../shared/catalog-search.js';
-import { documentedKitchenTest, matchesRecipeSource, recipeDetailNote, recipeProvenance, recipeSourceLine } from '../../shared/recipe-provenance.js';
+import { documentedKitchenTest, matchesRecipeSource, publicationState, recipeDetailNote, recipeProvenance, recipeRecord, recipeSourceLine } from '../../shared/recipe-provenance.js';
 import { emptyLibrary, saveOwnedRecipe } from '../creator-library.js';
 
 const cook = { personId: 'cook-1', name: 'Maria' };
@@ -75,6 +75,21 @@ describe('recipe provenance', () => {
     assert.deepEqual(searchCatalog(recipes, { source: 'chef' }).recipes.map((recipe) => recipe.id), ['d']);
     assert.deepEqual(searchCatalog(recipes, { source: 'community' }).recipes.map((recipe) => recipe.id).sort(), ['b', 'd']);
     assert.equal(matchesRecipeSource(recipes[1], 'chef'), false);
+  });
+
+  it('keeps origin, evidence, testing, and publication apart', () => {
+    const generated = recipeRecord({ source: 'generated', aiAssisted: true, privacy: 'public', validation: { confidence: 'ai-validated', sources: [] } });
+    assert.equal(generated.origin, 'ai-generated');
+    assert.equal(generated.evidence, 'unsupported');
+    assert.equal(generated.testing, 'untested');
+    assert.equal(generated.publication, 'published');
+    const backed = recipeRecord({ source: 'generated', aiAssisted: true }, { sources: [{ kind: 'catalog', id: 'jollof' }] });
+    assert.equal(backed.evidence, 'source-backed');
+    assert.equal(backed.testing, 'untested');
+    const record = 'Cooked once in a home kitchen on a recorded date. The sauce thickened and the fish flaked.';
+    assert.equal(recipeRecord({ source: 'community', privacy: 'public', kitchenTest: { documented: true, cookedAt: '2026-11-02', record } }).testing, 'kitchen-tested');
+    assert.equal(recipeRecord({ source: 'generated', privacy: 'public', validation: { confidence: 'blocked' } }).publication, 'blocked');
+    assert.equal(recipeRecord({ source: 'community', privacy: 'private', ownerName: 'Maria' }).publication, 'draft');
   });
 
   it('ignores a cook claiming chef verification on save', () => {

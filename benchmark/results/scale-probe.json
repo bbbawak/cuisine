@@ -1,0 +1,40 @@
+{
+ "measuredAt": "2026-11-10T05:57:34.454Z",
+ "engine": "PGlite (wasm Postgres) with pg_trgm, machine under concurrent benchmark load",
+ "synthetic": true,
+ "note": "Synthetic pseudo-word rows, source=synthetic-scale, verified=false. Index behaviour only. Not verified food knowledge. Not production Postgres.",
+ "results": [
+  {
+   "rows": 250000,
+   "loadSeconds": 4,
+   "typoTrigramP50ms": 20.7,
+   "typoTrigramP95ms": 33.7,
+   "prefixP95ms": 1.1,
+   "keysetPageP95ms": 0.8
+  },
+  {
+   "rows": 500000,
+   "loadSeconds": 4,
+   "typoTrigramP50ms": 42.5,
+   "typoTrigramP95ms": 79.6,
+   "prefixP95ms": 2.4,
+   "keysetPageP95ms": 0.5
+  },
+  {
+   "rows": 750000,
+   "loadSeconds": 4,
+   "typoTrigramP50ms": 65.4,
+   "typoTrigramP95ms": 97.1,
+   "prefixP95ms": 3.5,
+   "keysetPageP95ms": 0.9
+  },
+  {
+   "rows": 1000000,
+   "loadSeconds": 4,
+   "typoTrigramP50ms": 84,
+   "typoTrigramP95ms": 131,
+   "prefixP95ms": 3.3,
+   "keysetPageP95ms": 0.7
+  }
+ ]
+}

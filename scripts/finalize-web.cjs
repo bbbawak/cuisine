@@ -1,3 +1,20 @@
-const fs=require('node:fs'),path=require('node:path');
-const root=path.resolve(__dirname,'..');
-for(const file of ['social-preview.png','robots.txt','sitemap.xml'])fs.copyFileSync(path.join(root,'public',file),path.join(root,'web-build',file));
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const build = process.env.CUISINE_WEB_OUTPUT_DIR ? path.resolve(process.env.CUISINE_WEB_OUTPUT_DIR) : path.join(root, 'web-build');
+for (const file of ['social-preview.png', 'robots.txt', 'sitemap.xml']) fs.copyFileSync(path.join(root, 'public', file), path.join(build, file));
+
+const media = path.join(build, 'static', 'media');
+const faces = fs.existsSync(media) ? fs.readdirSync(media).filter((name) => /^Figtree_.+\.ttf$/.test(name)) : [];
+const fontCss = faces.map((name) => `@font-face{font-family:${name.split('.')[0]};src:url(/static/media/${name}) format('truetype');font-display:swap;font-weight:${name.includes('700') ? 700 : name.includes('600') ? 600 : name.includes('500') ? 500 : 400};font-style:normal}`).join('');
+const preload = faces.map((name) => `<link rel="preload" href="/static/media/${name}" as="font" type="font/ttf" crossorigin>`).join('');
+const shell = `<style>body{background:#FDFCF9;color:#17211A}${fontCss}#cuisine-shell{min-height:100vh;box-sizing:border-box;font-family:Figtree_400Regular,system-ui,sans-serif}#cuisine-shell .hero{background:#10251B;color:#fff;border-bottom-left-radius:28px;border-bottom-right-radius:28px;padding:36px 22px 32px}#cuisine-shell .mark{font-family:Figtree_700Bold,system-ui,sans-serif;font-size:22px;letter-spacing:-.6px}#cuisine-shell .mark i{color:#B8D64A;font-style:normal}#cuisine-shell .eyebrow{margin-top:22px;color:#CADC78;font-family:Figtree_700Bold,system-ui,sans-serif;font-size:12px;letter-spacing:1.2px;text-transform:uppercase}#cuisine-shell h1{margin:12px 0 0;font-family:Figtree_700Bold,system-ui,sans-serif;font-size:36px;line-height:40px;letter-spacing:-1.2px;font-weight:700}#cuisine-shell h1 em{color:#B8D64A;font-style:normal}#cuisine-shell p{margin:10px 0 0;color:rgba(255,255,255,.7);font-size:16px;line-height:24px}#cuisine-shell .search{margin-top:18px;min-height:60px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px;color:#6D756F}#cuisine-shell .search b{background:#183E2D;color:#fff;border-radius:10px;padding:12px 16px;font-family:Figtree_700Bold,system-ui,sans-serif;font-size:14px}#cuisine-shell .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#cuisine-shell .chip{min-height:36px;border-radius:18px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);padding:0 12px;display:flex;align-items:center;color:rgba(255,255,255,.86);font-family:Figtree_600SemiBold,system-ui,sans-serif;font-size:13px}#cuisine-shell nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;background:#fff;border-top:1px solid #E4E4DC;padding:10px 8px calc(10px + env(safe-area-inset-bottom));font-size:12px;color:#6D756F}#cuisine-shell nav b{color:#183E2D;font-weight:700}</style>${preload}<div id="cuisine-shell"><div class="hero"><div class="mark">cuisine<i>.</i></div><div class="eyebrow">Find a meal. Cook with confidence.</div><h1>What are we<br><em>cooking today?</em></h1><p>Find something delicious, anywhere in the world.</p><div class="search"><span>Try “breakfast under 20 min”</span><b>Search</b></div><div class="chips"><span class="chip">Find recipes by ingredient</span><span class="chip">30 min or less</span><span class="chip">Explore countries</span></div></div><nav><b>Home</b><span>Discover</span><span>Plan</span><span>Community</span><span>Kitchen</span></nav></div>`;
+
+const indexPath = path.join(build, 'index.html');
+let html = fs.readFileSync(indexPath, 'utf8');
+html = html.replace(/<div id="cuisine-shell">[\s\S]*?<\/div>\s*(?=<div id="root">|<script|<\/body>)/, '');
+if (!html.includes('id="cuisine-shell"')) html = html.replace('<div id="root"></div>', `<div id="root">${shell}</div>`);
+html = html.replace(/<title>[^<]*<\/title>/, '<title>Cuisine — Find a meal. Cook with confidence.</title>');
+html = html.replace(/(property="og:title" content=")[^"]+(")/, '$1Cuisine — Find a meal. Cook with confidence.$2');
+html = html.replace(/(name="twitter:title" content=")[^"]+(")/, '$1Cuisine — Find a meal. Cook with confidence.$2');
+fs.writeFileSync(indexPath, html);

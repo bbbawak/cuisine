@@ -22,6 +22,7 @@ export default function Onboarding() {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [picked, setPicked] = useState<string[]>([]);
+  const [explore, setExplore] = useState<string[]>([]);
   const [diets, setDiets] = useState<string[]>([]);
   const [allergies, setAllergies] = useState<string[]>([]);
   const [servings, setServings] = useState(2);

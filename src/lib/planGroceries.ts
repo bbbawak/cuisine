@@ -1,5 +1,6 @@
+import {recipeReferences} from '../../shared/recipe-links';
 import { displayQuantity } from '../../shared/quantity-display';
-import { pantryReadiness,foodKey } from '../../shared/pantry-match';
+import { pantryReadiness,foodKey,parseQuantity } from '../../shared/pantry-match';
 import { PlanDay, PlanFood } from '@/lib/chefApi';
 import { kitchen, ShopItem, PantryItem } from '@/lib/kitchen';
 
@@ -26,12 +27,7 @@ export function inKitchen(name: string, pantry: string[]) {
 
 // "2", "1.5", "1/2" and "1 1/2" scale; anything else ("a pinch") is kept as written.
 export function quantity(value: string) {
-  const text = String(value || '').trim();
-  const mixed = text.match(/^(\d+)\s+(\d+)\/(\d+)$/);
-  if (mixed) return Number(mixed[1]) + Number(mixed[2]) / Number(mixed[3]);
-  const fraction = text.match(/^(\d+)\/(\d+)$/);
-  if (fraction) return Number(fraction[1]) / Number(fraction[2]);
-  return /^\d+(\.\d+)?$/.test(text) ? Number(text) : NaN;
+  return parseQuantity(value);
 }
 
 function tidy(value: number) {
@@ -60,6 +56,7 @@ export async function syncPlanGroceries(plan: PlanDay[], scaleFor: (day: PlanDay
   const [current, pantryItems,preferences] = await Promise.all([kitchen.shop(), kitchen.pantry(),kitchen.discoveryPrefs()]);
   const needed = neededFoods(plan, pantryItems, scaleFor,preferences.assumeStaples);
   const keyOf=(name:string,unit:string)=>`${foodKey(name)}|${unit}`;
+  const refsFor=(name:string)=>recipeReferences(plan.filter(day=>(day.ingredients||[]).some(food=>foodKey(food.name)===foodKey(name))).map(day=>({id:day.id,title:day.title})));
   const wanted = new Map(needed.map(item=>[keyOf(item.name,item.unit),item]));
   const manualNames=new Set(current.filter(row=>row.source!=='plan'||row.done||row.amount!==row.planned).map(row=>foodKey(row.name)));
   const inferredUnit=(row:ShopItem)=>row.ingredientUnit||String(row.planned||row.amount).trim().split(/\s+/).pop()?.replace(/^[\d./]+/,'')||'';
@@ -76,13 +73,13 @@ export async function syncPlanGroceries(plan: PlanDay[], scaleFor: (day: PlanDay
       next.push(row);
       return;
     }
-    if (need) next.push({ ...row, ingredientUnit:need.unit, amount: label(need), planned: label(need) });
+    if (need) next.push({ ...row, recipeRefs:refsFor(need.name), ingredientUnit:need.unit, amount: label(need), planned: label(need) });
   });
   const stamp = Date.now();
   needed.forEach((item, index) => {
     if (seen.has(keyOf(item.name,item.unit))||manualNames.has(foodKey(item.name))) return;
     added += 1;
-    next.push({ id: `plan-${stamp}-${index}-${item.name}-${item.unit}`, name: item.name, amount: label(item), planned: label(item), done: false, ingredientUnit:item.unit, source: 'plan' });
+    next.push({ id: `plan-${stamp}-${index}-${item.name}-${item.unit}`, name: item.name, amount: label(item), planned: label(item), done: false, ingredientUnit:item.unit, recipeRefs:refsFor(item.name), source: 'plan' });
   });
   await kitchen.saveShop(next);
   return { items: next, added, needed: needed.length };

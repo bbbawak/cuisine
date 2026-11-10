@@ -1,7 +1,9 @@
-import { shouldBootstrap, verifyRuntimeTables } from './serverless-startup.js';
+import { ensureAdditiveTables, shouldBootstrap, verifyRuntimeTables } from './serverless-startup.js';
+import { tidyDifficulty } from '../shared/ingredient-name.js';
 import { ingredientSeedTransaction } from './ingredient-seed.js';
 import {normalizeSearch} from '../shared/search-suggestions.js';
 import { discoverySchedule } from '../shared/discovery-picks.js';
+import { hostname } from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,9 +18,14 @@ import { fitsDiet, fitsTime } from '../shared/recipe-filters.js';
 import { spreadCuisines } from '../shared/cuisine.js';
 import { dishKnowledge } from '../shared/world.js';
 
-const tables = ['cuisine_documents','cuisine_metadata','cuisine_recipes','cuisine_dishes','cuisine_facets','cuisine_recipe_facets','cuisine_auth_sessions','cuisine_media_uploads','cuisine_media_tickets','cuisine_limits','cuisine_ingestion_jobs','cuisine_ingestion_errors','cuisine_products','cuisine_ingredient_aliases','cuisine_ingredient_cuisines','cuisine_ingredient_nutrition','cuisine_ingredient_substitutions','cuisine_ingredient_sources','cuisine_ingredients','cuisine_retailers','cuisine_recipe_checks','cuisine_events','cuisine_search_terms','cuisine_recipe_dishes'];
+const tables = ['cuisine_documents','cuisine_metadata','cuisine_recipes','cuisine_dishes','cuisine_facets','cuisine_recipe_facets','cuisine_auth_sessions','cuisine_media_uploads','cuisine_media_tickets','cuisine_limits','cuisine_ingestion_jobs','cuisine_ingestion_errors','cuisine_products','cuisine_ingredient_aliases','cuisine_ingredient_cuisines','cuisine_ingredient_nutrition','cuisine_ingredient_substitutions','cuisine_ingredient_sources','cuisine_ingredients','cuisine_retailers','cuisine_recipe_checks','cuisine_events','cuisine_recipe_memory','cuisine_generation_jobs','cuisine_search_terms','cuisine_recipe_dishes'];
 const tablePattern = new RegExp(`(?<![.\\w])(${tables.join('|')})\\b`, 'g');
 const qualify = (sql) => sql.replace(tablePattern, 'cuisine_runtime.$1');
+function processAlive(pid) {
+  if (!pid) return false;
+  try { process.kill(Number(pid), 0); return true; }
+  catch { return false; }
+}
 const schema = `
 create table if not exists cuisine_documents(key text primary key, payload jsonb not null);
 create table if not exists cuisine_search_terms(
@@ -113,6 +120,21 @@ create table if not exists cuisine_events(
  entity_type text not null default '', entity_id text not null default '',
  occurred_at timestamptz not null default now()
 );
+alter table cuisine_events add column if not exists note text not null default '';
+create table if not exists cuisine_recipe_memory(
+ cache_key text primary key, recipe_id text not null default '', status text not null default 'ready', updated_at timestamptz not null default now()
+);
+create table if not exists cuisine_generation_jobs(
+ cache_key text primary key, status text not null, recipe_id text not null default '', claimed_at timestamptz not null default now()
+);
+alter table cuisine_generation_jobs add column if not exists detail text not null default '';
+alter table cuisine_generation_jobs add column if not exists job_id text not null default '';
+alter table cuisine_generation_jobs add column if not exists attempt integer not null default 0;
+alter table cuisine_generation_jobs add column if not exists query text not null default '';
+alter table cuisine_generation_jobs add column if not exists payload text not null default '';
+alter table cuisine_generation_jobs add column if not exists owner_id text not null default '';
+alter table cuisine_generation_jobs add column if not exists host text not null default '';
+alter table cuisine_generation_jobs add column if not exists pid integer not null default 0;
 create table if not exists cuisine_recipe_checks(
  recipe_id text primary key, label text not null, confidence text not null, status text not null,
  model text not null default '', evidence jsonb not null default '[]', findings jsonb not null default '[]',
@@ -133,7 +155,10 @@ export async function openDatabase({ directory, connectionString, importDirector
     const serverless = Boolean(process.env.VERCEL);
     const caFile = path.join(path.dirname(fileURLToPath(import.meta.url)), 'supabase-ca.pem');
     const ssl = local ? false : {rejectUnauthorized:true, ...(fs.existsSync(caFile) ? {ca:fs.readFileSync(caFile)} : {})};
-    engine = new pg.Pool({ connectionString: address.toString(), ssl, max: serverless ? 1 : 10, connectionTimeoutMillis:10000 });
+    // Community opens several signed-in requests together. One connection makes the later
+    // session checks time out and look like a signed-out user.
+    // Supabase session mode allows 15 clients for the whole project. Each Vercel instance keeps one and releases it when the request is done.
+    engine = new pg.Pool({ connectionString: address.toString(), ssl, max: serverless ? 1 : 10, connectionTimeoutMillis: 8000, idleTimeoutMillis: serverless ? 1000 : 10000, allowExitOnIdle: Boolean(serverless) });
     // A long-lived lock fits one local API. Serverless instances come and go, so they share the hosted database.
     if (!serverless) {
       lease=await engine.connect();
@@ -151,7 +176,15 @@ export async function openDatabase({ directory, connectionString, importDirector
     query = (text, params = []) => engine.query(qualify(text), params);
     transaction = (work) => engine.transaction((tx)=>work({query:(text,params=[])=>tx.query(qualify(text),params)}));
   }
+  const closeEngine = async () => {
+    if (connectionString && engine) await engine.end().catch(() => {});
+    else if (engine) {
+      try { await engine.close(); } catch { /* the lock removal below still has to run */ }
+      if (lockFile && fs.existsSync(lockFile)) fs.unlinkSync(lockFile);
+    }
+  };
   const bootstrap = shouldBootstrap({hosted:Boolean(connectionString),serverless:Boolean(process.env.VERCEL)});
+  try {
   if (bootstrap) {
   await query('create schema if not exists cuisine_runtime');
   await query('revoke all on schema cuisine_runtime from public');
@@ -165,7 +198,11 @@ export async function openDatabase({ directory, connectionString, importDirector
   if (connectionString) await query(schema); else await engine.exec(qualify(schema));
   await query(`update cuisine_dishes set search_document = to_tsvector('simple', coalesce(name, '') || ' ' || array_to_string(aliases, ' ')) where search_document is null`);
   await query('revoke all on all tables in schema cuisine_runtime from public');
-  } else { await verifyRuntimeTables(query,tables); }
+  } else { await ensureAdditiveTables(query); await verifyRuntimeTables(query,tables); }
+  } catch (error) {
+    await closeEngine();
+    throw error;
+  }
   const world = createWorldSearch({ query, transaction });
   // Search index updates run just after each write, outside its transaction, so a nested write never waits on itself.
   let indexing = Promise.resolve();
@@ -181,6 +218,11 @@ export async function openDatabase({ directory, connectionString, importDirector
     async saveDocument(key,payload) { await query('insert into cuisine_documents values($1,$2::jsonb) on conflict(key) do update set payload=excluded.payload',[key,JSON.stringify(payload)]); },
     async documents() { return new Map((await query('select key,payload from cuisine_documents')).rows.map((row)=>[row.key,row.payload])); },
     async dishes() { return (await query('select doc from cuisine_dishes')).rows.map((row) => row.doc); },
+    async homePicks(limit = 24) {
+      const cap = Math.min(48, Math.max(1, Math.floor(Number(limit) || 48)));
+      const rows = await query("select doc from cuisine_recipes where published and source <> 'historical' and jsonb_array_length(coalesce(doc->'steps','[]'::jsonb)) >= 1 and jsonb_array_length(coalesce(doc->'ingredients','[]'::jsonb)) >= 1 and coalesce(doc->'ingredients'->0->>'amount','') <> '' order by title_sort, id limit $1", [cap]);
+      return rows.rows.map((row) => row.doc);
+    },
     async productCount() { return Number((await query('select count(*)::int as count from cuisine_products')).rows[0].count); },
     async ingredientCount() { return Number((await query('select count(*)::int as count from cuisine_ingredients')).rows[0].count); },
     async ingredientCatalogCounts() {
@@ -214,8 +256,67 @@ export async function openDatabase({ directory, connectionString, importDirector
         await tx.query('delete from cuisine_ingredients where not (id = any($1::text[]))', [rows.map((item) => item.id)]);
       });
     },
+    async recipeMemory(key) {
+      return (await query('select recipe_id, status from cuisine_recipe_memory where cache_key=$1', [String(key || '').slice(0, 200)])).rows[0] || null;
+    },
+    async rememberRecipe(key, recipeId, status = 'ready') {
+      await query(`insert into cuisine_recipe_memory(cache_key, recipe_id, status, updated_at) values($1,$2,$3,now())
+        on conflict(cache_key) do update set recipe_id=excluded.recipe_id, status=excluded.status, updated_at=now()`,
+      [String(key || '').slice(0, 200), String(recipeId || '').slice(0, 120), status === 'failed' ? 'failed' : 'ready']);
+    },
+    async enqueueGeneration(key, record = {}) {
+      const id = String(key || '').slice(0, 200);
+      const jobId = String(record.jobId || '').slice(0, 80);
+      const queryText = String(record.query || '').slice(0, 300);
+      const payload = String(record.payload || '').slice(0, 4000);
+      const ownerId = String(record.ownerId || '').slice(0, 80);
+      const inserted = await query(`insert into cuisine_generation_jobs(cache_key, status, recipe_id, claimed_at, job_id, query, payload, owner_id) values($1,'queued','',now(),$2,$3,$4,$5) on conflict(cache_key) do nothing returning cache_key`, [id, jobId, queryText, payload, ownerId]);
+      if (inserted.rows.length) return { state: 'queued' };
+      const job = (await query('select status, recipe_id, detail, claimed_at, attempt, host, pid from cuisine_generation_jobs where cache_key=$1', [id])).rows[0];
+      if (job?.status === 'ready' && job.recipe_id) return { state: 'ready', recipeId: job.recipe_id };
+      const age = job?.claimed_at ? Date.now() - new Date(job.claimed_at).getTime() : 15000;
+      const dead = job?.host === hostname() && Number(job?.pid) > 0 && !processAlive(job.pid);
+      if (job?.status === 'claimed' && age < 15000 && !dead) return { state: 'running' };
+      if (Number(job?.attempt || 0) >= 3) return { state: 'failed', detail: job?.detail || '', attempt: Number(job.attempt || 0) };
+      await query(`update cuisine_generation_jobs set status='queued', job_id=case when $2='' then job_id else $2 end, query=case when $3='' then query else $3 end, payload=case when $4='' then payload else $4 end, owner_id=case when $5='' then owner_id else $5 end, claimed_at=now(), pid=0 where cache_key=$1 and status<>'ready'`, [id, jobId, queryText, payload, ownerId]);
+      return { state: 'queued' };
+    },
+    async claimGeneration(key) {
+      const id = String(key || '').slice(0, 200);
+      const inserted = await query(`insert into cuisine_generation_jobs(cache_key, status, recipe_id, claimed_at, attempt, host, pid) values($1,'claimed','',now(),1,$2,$3) on conflict(cache_key) do nothing returning cache_key`, [id, hostname(), process.pid]);
+      if (inserted.rows.length) return 'claimed';
+      const job = (await query('select status, recipe_id, claimed_at, attempt, host, pid, detail from cuisine_generation_jobs where cache_key=$1', [id])).rows[0];
+      if (job?.status === 'ready' && job.recipe_id) return { ready: job.recipe_id };
+      const age = job?.claimed_at ? Date.now() - new Date(job.claimed_at).getTime() : 15000;
+      const dead = job?.host === hostname() && Number(job?.pid) > 0 && !processAlive(job.pid);
+      const stale = job?.status === 'queued' || job?.status === 'failed' || age >= 15000 || dead;
+      if (!stale) return 'wait';
+      if (Number(job?.attempt || 0) >= 3) return { failed: true, detail: job?.detail || 'The recipe service took too long. Try again.' };
+      const took = await query(`update cuisine_generation_jobs set status='claimed', recipe_id='', claimed_at=now(), attempt=attempt+1, host=$2, pid=$3
+        where cache_key=$1 and status<>'ready' and attempt<3 and (status in ('queued','failed') or claimed_at < now() - interval '15 seconds' or (host=$2 and pid=$4)) returning cache_key`, [id, hostname(), process.pid, Number(job?.pid) || 0]);
+      return took.rows.length ? 'claimed' : 'wait';
+    },
+    async renewGeneration(key) {
+      await query(`update cuisine_generation_jobs set claimed_at=now() where cache_key=$1 and status='claimed' and host=$2 and pid=$3`, [String(key || '').slice(0, 200), hostname(), process.pid]);
+    },
+    async finishGeneration(key, recipeId) {
+      await query(`insert into cuisine_generation_jobs(cache_key, status, recipe_id, claimed_at) values($1,'ready',$2,now())
+        on conflict(cache_key) do update set status='ready', recipe_id=excluded.recipe_id, detail='', pid=0, claimed_at=now()`,
+      [String(key || '').slice(0, 200), String(recipeId || '').slice(0, 120)]);
+    },
+    async failGeneration(key, detail = '') {
+      await query(`update cuisine_generation_jobs set status='failed', recipe_id='', detail=$2, claimed_at=now(), pid=0 where cache_key=$1 and status<>'ready' and (pid=0 or (host=$3 and pid=$4))`, [String(key || '').slice(0, 200), String(detail || '').slice(0, 500), hostname(), process.pid]);
+    },
+    async generationJob(key) {
+      const id = String(key || '').slice(0, 200);
+      return (await query(`select cache_key, status, recipe_id, detail, claimed_at, attempt, query, payload, job_id, owner_id, host, pid from cuisine_generation_jobs where cache_key=$1 or job_id=$1 order by claimed_at desc limit 1`, [id])).rows[0] || null;
+    },
+    async recoverableGenerations() {
+      const rows = await query(`select cache_key as key, status, recipe_id as "recipeId", detail, query, payload, job_id as "jobId", attempt, host, pid, extract(epoch from claimed_at)*1000 as "claimedAt" from cuisine_generation_jobs where attempt < 3 and ((status='queued' and claimed_at < now() - interval '2 seconds') or (status='claimed' and claimed_at < now() - interval '15 seconds') or (status='claimed' and host=$1 and pid<>0 and pid<>$2))`, [hostname(), process.pid]);
+      return rows.rows.filter((row) => row.status !== 'claimed' || Date.now() - Number(row.claimedAt) >= 15000 || (row.host === hostname() && !processAlive(row.pid)));
+    },
     async putEvent(event) {
-      await query('insert into cuisine_events(id,type,actor_id,entity_type,entity_id) values($1,$2,$3,$4,$5) on conflict(id) do nothing', [event.id, event.type, event.actorId, event.entityType, event.entityId]);
+      await query('insert into cuisine_events(id,type,actor_id,entity_type,entity_id,note) values($1,$2,$3,$4,$5,$6) on conflict(id) do nothing', [event.id, event.type, event.actorId, event.entityType, event.entityId, String(event.note || '').slice(0, 500)]);
     },
     async putIngredientCatalog({ aliases = [], cuisines = [], nutrition = [], sources = [] }) {
       const text = (value, max) => String(value || '').replace(/\u0000/g, '').trim().slice(0, max);
@@ -348,7 +449,7 @@ export async function openDatabase({ directory, connectionString, importDirector
         const updated=await tx.query(`insert into cuisine_recipes(id,owner_id,source,visibility,published,doc,title_sort,search_text,labels,diets,meals,difficulty,minutes,rotation_group,content_hash,ingredient_names)
           values($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
           on conflict(id) do update set owner_id=excluded.owner_id,source=excluded.source,visibility=excluded.visibility,published=excluded.published,doc=excluded.doc,title_sort=excluded.title_sort,search_text=excluded.search_text,labels=excluded.labels,diets=excluded.diets,meals=excluded.meals,difficulty=excluded.difficulty,minutes=excluded.minutes,rotation_group=excluded.rotation_group,content_hash=excluded.content_hash,ingredient_names=excluded.ingredient_names where cuisine_recipes.content_hash<>excluded.content_hash returning id`,
-          [recipe.id,recipe.ownerId||'',source,input.privacy||'public',published,JSON.stringify(document),foldSearch(recipe.title),text,Object.values(labels).flat().map(foldSearch),recipe.diet.map(foldSearch),recipe.meals||[],foldSearch(recipe.difficulty),recipe.minutes,foldSearch(labels.regions[0]||recipe.cuisine||'unclassified'),contentHash,recipe.ingredients.map((item)=>normalized(item.name))]);
+          [recipe.id,recipe.ownerId||'',source,input.privacy||'public',published,JSON.stringify(document),foldSearch(recipe.title),text,Object.values(labels).flat().map(foldSearch),recipe.diet.map(foldSearch),recipe.meals||[],foldSearch(tidyDifficulty(recipe.difficulty)),recipe.minutes,foldSearch(labels.regions[0]||recipe.cuisine||'unclassified'),contentHash,recipe.ingredients.map((item)=>normalized(item.name))]);
         if(!updated.rows.length)return;
         await tx.query('delete from cuisine_recipe_facets where recipe_id=$1',[recipe.id]);
         for(const[kind,names]of Object.entries(labels))for(const name of names){const key=foldSearch(name);if(!key)continue;await tx.query('insert into cuisine_facets values($1,$2,$3) on conflict(kind,normalized) do nothing',[kind,key,name]);await tx.query('insert into cuisine_recipe_facets values($1,$2,$3) on conflict do nothing',[recipe.id,kind,key]);}
@@ -393,7 +494,8 @@ export async function openDatabase({ directory, connectionString, importDirector
     },
     async search(options={}) {
       options = parseSearchIntent(options);
-      const {q='',cuisine='',diet='',time=0,difficulty='',meal='',source='',ingredients='',country='',sort='relevance'}=options;
+      if (options.unsupportedConstraints.length) return { ...searchCatalog([], options), hasMore: false, version: 2 };
+      const {q='',cuisine='',diet='',diets=[],time=0,difficulty='',meal='',source='',ingredients='',country='',sort='relevance'}=options;
       const values=[];const param=(value)=>{values.push(value);return `$${values.length}`;}; const where=['published'];
       const place=browseCountry(q, country);
       if(country&&!place)return {recipes:[],total:0,suggestions:[],hasMore:false,version:2};
@@ -408,6 +510,9 @@ export async function openDatabase({ directory, connectionString, importDirector
       if(source==='generated'||source==='ai')where.push(`source='generated'`);
       else if(source==='chef')where.push(`source='community' and doc->>'chefVerified'='true'`);
       else if(source)where.push(`source=${param(String(source))}`);
+      // Archive names and drafts without amounts stay out of ordinary recipe results.
+      // They remain available through the historical name directory.
+      if(source!=='historical')where.push(`source<>'historical' and jsonb_array_length(coalesce(doc->'steps','[]'::jsonb))>=1 and jsonb_array_length(coalesce(doc->'ingredients','[]'::jsonb))>=1 and coalesce(doc->'ingredients'->0->>'amount','')<>''`);
       for(const ingredient of String(ingredients).split(',').map((item)=>item.trim()).filter(Boolean)) {
         const tokens=normalized(ingredient);if(!tokens){where.push('false');continue;}
         where.push(`exists(select 1 from unnest(ingredient_names) ingredient where to_tsvector('simple',ingredient) @@ ${param(tokens.split(' ').map((word)=>`'${word}':*`).join(' & '))}::tsquery)`);
@@ -416,15 +521,15 @@ export async function openDatabase({ directory, connectionString, importDirector
       const limit=Math.min(50,Math.max(1,Math.floor(Number(options.limit)||12)));const offset=Math.max(0,Math.floor(Number(options.offset)||0));
       // Diet follows the ingredient list, and time follows the written total and any longer step.
       // A stored diet label does not put meat, fish, or unlabeled stock into a vegetarian result.
-      if(diet||Number(time)>0){
+      if(diet||diets.length||Number(time)>0){
         const rows=(await query(`select doc from cuisine_recipes where ${constraint} and source<>'historical' order by title_sort,id`,values)).rows;
-        let docs=rows.map((row)=>row.doc).filter((doc)=>fitsDiet(doc,diet)&&fitsTime(doc,time));
+        let docs=rows.map((row)=>row.doc).filter((doc)=>fitsDiet(doc,diet)&&diets.every(value=>fitsDiet(doc,value))&&fitsTime(doc,time));
         const needle=foldSearch(q);
         if(sort==='fastest')docs.sort((a,b)=>(Number(a.minutes)||2147483647)-(Number(b.minutes)||2147483647)||String(a.title).localeCompare(String(b.title)));
         else if(sort==='alphabetical')docs.sort((a,b)=>String(a.title).localeCompare(String(b.title)));
         else if(needle)docs.sort((a,b)=>{const score=(recipe)=>foldSearch(recipe.title)===needle?0:foldSearch(recipe.title).startsWith(needle)?1:2;return score(a)-score(b)||String(a.title).localeCompare(String(b.title));});
         else docs=spreadCuisines(docs);
-        const fingerprint=hash(JSON.stringify({q,cuisine,diet,time,difficulty,meal,source,ingredients,country,sort,mode:'checked-filters'}));
+        const fingerprint=hash(JSON.stringify({q,cuisine,diet,diets,time,difficulty,meal,source,ingredients,country,sort,mode:'checked-filters'}));
         let start=offset;
         if(options.cursor){let cursor;try{cursor=JSON.parse(Buffer.from(String(options.cursor),'base64url').toString());}catch{throw Object.assign(new Error('Invalid search page.'),{status:400});}if(cursor.fingerprint!==fingerprint||!Number.isInteger(cursor.offset)||cursor.offset<0)throw Object.assign(new Error('Search changed. Start from the first page.'),{status:400});start=cursor.offset;}
         const hasMore=start+limit<docs.length;
@@ -456,7 +561,9 @@ export async function openDatabase({ directory, connectionString, importDirector
       // Relevance first, then how complete the recipe is. Where a recipe came from is never a ranking
       // advantage by itself; archive dish names without a written method sort after real recipes.
       const quality=`(case when source='historical' then 3 when jsonb_array_length(coalesce(doc->'ingredients','[]'::jsonb))>=3 and jsonb_array_length(coalesce(doc->'steps','[]'::jsonb))>=3 and minutes>0 then 0 when jsonb_array_length(coalesce(doc->'steps','[]'::jsonb))>=2 then 1 else 2 end)`;
-      const rank=sort==='fastest'||sort==='alphabetical'?titleRank:`(${titleRank})*3+${quality}*2`;
+      // A published catalog recipe outranks an AI draft of the same search. Origin is still labeled on the card.
+      const catalogFirst=sort==='fastest'||sort==='alphabetical'?'0':`case when source='generated' then 4 else 0 end`;
+      const rank=sort==='fastest'||sort==='alphabetical'?titleRank:`(${titleRank})*3+${quality}*2+${catalogFirst}`;
       const fingerprint=hash(JSON.stringify({q,cuisine,diet,time,difficulty,meal,source,ingredients,country,sort}));
       if(options.cursor){let cursor;try{cursor=JSON.parse(Buffer.from(String(options.cursor),'base64url').toString());}catch{throw Object.assign(new Error('Invalid search page.'),{status:400});}if(cursor.fingerprint!==fingerprint||!Number.isInteger(cursor.rank)||typeof cursor.title!=='string'||typeof cursor.id!=='string')throw Object.assign(new Error('Search changed. Start from the first page.'),{status:400});where.push(`(${rank},title_sort,id)>(${param(cursor.rank)},${param(cursor.title)},${param(cursor.id)})`);}
       const rows=(await query(`select doc,title_sort,id,${rank} as rank from cuisine_recipes where ${where.join(' and ')} order by rank,title_sort,id ${options.cursor?'':`offset ${param(offset)}`} limit ${param(limit+1)}`,values)).rows;
@@ -479,6 +586,8 @@ export async function openDatabase({ directory, connectionString, importDirector
   if (bootstrap && fs.existsSync(recommendations) && !(await query("select 1 from cuisine_documents where key='recommendations.json'")).rows.length) {
     await query('insert into cuisine_documents values($1,$2::jsonb) on conflict do nothing', ['recommendations.json', JSON.stringify(JSON.parse(fs.readFileSync(recommendations, 'utf8')))]);
   }
+  // Difficulty words outside Easy/Medium/Hard ("Moderate" from AI drafts) are stored as the filter's own values.
+  await query("update cuisine_recipes set difficulty = case when difficulty in ('moderate','intermediate') then 'medium' when difficulty in ('beginner','simple') then 'easy' else 'hard' end where difficulty in ('moderate','intermediate','beginner','simple','advanced','difficult','challenging')").catch(() => undefined);
   if (bootstrap) await world.ensure().catch((error) => console.error('Search index could not be built:', error.message));
   return db;
 }

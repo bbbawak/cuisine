@@ -22,8 +22,10 @@ export type Ingredient = {
 };
 export type Nutrition = { calories: number; protein: number; carbs: number; fat: number };
 export type Recipe = {
+  cookingNotes?: string;
   aiAssisted?:boolean; substitutions?:string[]; safetyNotes?:string[];
-  validation?: { label?: string; confidence?: string; proof?: string; evidenceNote?: string };
+  validation?: { label?: string; confidence?: string; proof?: string; evidenceNote?: string; scores?: Record<string, string> };
+  record?: { origin?: string; evidence?: string; testing?: string; publication?: string };
   source?: string; ownerName?: string; ownerId?: string; privacy?: 'private'|'followers'|'public'; sourceRestricted?: boolean; sourceRecipeId?: string; sourceRecipeTitle?: string; sourceRecipeAuthor?: string;
   cuisines?: string[]; countries?: string[]; regions?: string[]; traditions?: string[]; cookingStyles?: string[]; aliases?: string[];
   originNote?: string; originSources?: string[]; equipment?: string[]; updatedAt?: string;
@@ -230,7 +232,7 @@ function withCatalogFallback(
 }
 
 export type PlanFood = { name: string; amount: string; unit: string };
-export type PlanDay = { cookFor?: number; recipeServings?: number; recipeUpdatedAt?: string; day: number; meal?: 'breakfast' | 'lunch' | 'dinner'; id: string; title: string; cuisine: string; minutes: number; prepMinutes?: number; cookMinutes?: number; waitMinutes?: number; waitNote?: string; why: string; check?: string; ingredients?: PlanFood[] };
+export type PlanDay = { cookFor?: number; recipeServings?: number; recipeUpdatedAt?: string; day: number; meal?: 'breakfast' | 'lunch' | 'dinner'; id: string; title: string; cuisine: string; minutes: number; prepMinutes?: number; cookMinutes?: number; waitMinutes?: number; waitNote?: string; why: string; experience?: string; check?: string; ingredients?: PlanFood[] };
 export type PlanProtein = { grams: number | null; note: string };
 
 // A recipe someone wrote into their cookbook has no cuisine, time, or photo unless they gave one,
@@ -280,12 +282,15 @@ export const chefApi = {
       recipes: withIngredients(rememberRecipes(body.recipes || [])),
       dish: body.dish || q,
     })),
+  reportRecipe: (id: string, note: string) => call<{ received: boolean; changed: boolean }>(
+    `/recipes/${encodeURIComponent(id)}/report`,
+    { method: 'POST', body: JSON.stringify({ note }) },
+  ),
   recipe: async (id: string) => {
     const known = remembered.get(id);
     if (known && known.source !== 'community' && !known.ownerId) return { recipe: known };
     try {
-      const body = await call<{ recipe: Recipe }>(`/recipes/${id}`);
-      rememberRecipes([body.recipe]);
+      const body = await call<{ recipe: Recipe }>(`/recipes/${encodeURIComponent(id)}`);
       return body;
     } catch (error) {
       try {

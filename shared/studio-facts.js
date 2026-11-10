@@ -18,6 +18,6 @@ export function spokenLabels(captions = []) {
 export function labelReview(labels = []) {
   return labels.map((label, index) => ({label,index})).filter(({label}) => label.confirmed !== true);
 }
-export function studioDraft({ clips, recipe, caption, template, audience, labels, craft, skipped, title, questions }) {
-  return { version: 2, clips: clips.map(clip => ({...clip,url:''})), recipeId: recipe?.id || '', recipe: recipe || null, caption, template, audience, labels, craft, skipped, title, questions, savedAt: new Date().toISOString() };
+export function studioDraft({ clips, recipe, caption, template, audience, labels, craft, skipped, title, questions, foodTags }) {
+  return { version: 2, clips: clips.map(clip => ({...clip,url:''})), recipeId: recipe?.id || '', recipe: recipe || null, caption, template, audience, labels, craft, skipped, title, questions, foodTags, savedAt: new Date().toISOString() };
 }

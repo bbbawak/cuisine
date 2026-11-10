@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Icon, IconName } from '@/kit/Icon';
 import { requestJson } from '@/lib/http';
@@ -14,27 +14,31 @@ export type Craft = {
   narration: { url: string; synthetic: boolean } | null;
   music: { url: string; volume: number } | null;
   originalVolume: number;
+  narrationScript?:string;
 };
 export const EMPTY_CRAFT: Craft = { transition: 'fade', labelMotion: 'fade', captions: [], narration: null, music: null, originalVolume: 1 };
 
 // Sound, captions, motion and smart editing for Cuisine Studio. Each tool asks the server to measure or
 // create something and shows the result here; the video itself only changes when it is rendered.
 export function StudioCraft({ craft, setCraft, uploadClips, applyClips, script, signedIn, panel, onStatus }: {
-  craft: Craft; setCraft: (next: Craft) => void; uploadClips: () => Promise<Range[]>; applyClips: (ranges: Range[]) => void;
+  craft: Craft; setCraft: React.Dispatch<React.SetStateAction<Craft>>; uploadClips: () => Promise<Range[]>; applyClips: (ranges: Range[]) => void;
   script: string; signedIn: boolean; panel?:string; onStatus: (text: string) => void;
 }) {
   const { colors } = useTheme();
   const [busy, setBusy] = useState('');
   const [voiceMode, setVoiceMode] = useState<'original' | 'record' | 'ai'>(craft.narration ? (craft.narration.synthetic ? 'ai' : 'record') : 'original');
-  const [aiScript, setAiScript] = useState(script);
+  const [aiScript, setAiScript] = useState(craft.narrationScript||script);
+  const [scriptApproved,setScriptApproved]=useState(false);
+  const [audioPreview,setAudioPreview]=useState('');
+  const audioPreviewRef=useRef('');
+  useEffect(()=>()=>{if(audioPreviewRef.current)URL.revokeObjectURL(audioPreviewRef.current);if(recorder.current){recorder.current.onstop=null;if(recorder.current.state!=='inactive')recorder.current.stop();recorder.current.stream.getTracks().forEach(track=>track.stop());}},[]);
   const [voice, setVoice] = useState('nova');
   const [consent, setConsent] = useState(false);
   const [recording, setRecording] = useState(false);
   const [smartNote, setSmartNote] = useState('');
-  const [previous, setPrevious] = useState<Range[] | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
-  const update = (patch: Partial<Craft>) => setCraft({ ...craft, ...patch });
+  const update = (patch: Partial<Craft>) => setCraft((current) => ({ ...current, ...patch }));
   const needAccount = () => { if (signedIn) return false; onStatus('Sign in to use Studio sound, captions and smart editing.'); return true; };
 
   async function sendAudio(blob: Blob) {
@@ -55,7 +59,6 @@ export function StudioCraft({ craft, setCraft, uploadClips, applyClips, script, 
     if(mode==='commands'&&!consent){onStatus('Confirm audio transcription in Voice first. Nothing was sent.');return;}
     const clips = await uploadClips();
     const result = await requestJson<{ clips: Range[]; note: string; removedSeconds?: number; seconds?: number }>(`${getApiUrl()}/api/media/${mode==='commands'?'command-cuts':'smart-edit'}`, { method: 'POST', body: JSON.stringify({ mode, clips, target: 30, consent: mode==='commands'&&consent }) }, 'Smart editing did not work.', 120000);
-    setPrevious(clips);
     applyClips(result.clips);
     setSmartNote(mode==='commands'?result.note:mode === 'pauses' ? `${result.removedSeconds ? `${result.removedSeconds} s of pauses removed. ` : ''}${result.note}` : `${result.clips.length} moments, ${result.seconds} s. ${result.note}`);
   });
@@ -82,6 +85,7 @@ export function StudioCraft({ craft, setCraft, uploadClips, applyClips, script, 
   }
 
   const narrate = () => task('ai', async () => {
+    if(!scriptApproved||!aiScript.trim()){onStatus('Review and approve your narration script first. Nothing was sent.');return;}
     const result = await requestJson<{ url: string }>(`${getApiUrl()}/api/media/narration`, { method: 'POST', body: JSON.stringify({ script: aiScript, voice }) }, 'The AI voice could not be created.', 60000);
     update({ narration: { url: result.url, synthetic: true }, originalVolume: Math.min(craft.originalVolume, 0.35) });
     onStatus('AI narration ready. The video will show an "AI voice" label.');
@@ -90,9 +94,16 @@ export function StudioCraft({ craft, setCraft, uploadClips, applyClips, script, 
   const transcribe = () => task('captions', async () => {
     if (!consent) { onStatus('Tick the consent box first. Nothing was sent.'); return; }
     const clips = await uploadClips();
-    const result = await requestJson<{ captions: Craft['captions']; note: string }>(`${getApiUrl()}/api/media/captions`, { method: 'POST', body: JSON.stringify({ clips, consent: true, transitionSeconds: craft.transition === 'none' ? 0 : 0.5 }) }, 'Captions could not be made.', 120000);
+    const result = await requestJson<{ captions: Craft['captions']; note: string }>(`${getApiUrl()}/api/media/captions`, { method: 'POST', body: JSON.stringify({ clips, consent: true, transitionSeconds: craft.transition === 'none' || clips.length<2 ? 0 : Math.min(0.5,...clips.map(clip=>(clip.end-clip.start)/3)) }) }, 'Captions could not be made.', 120000);
     update({ captions: result.captions });
     onStatus(result.note);
+  });
+
+  const listen = ()=>task('preview',async()=>{
+    if(!craft.narration)return;const endpoint=`${getApiUrl()}${craft.narration.url}`;const token=await getSessionToken(endpoint);
+    const response=await fetch(endpoint,{headers:token?{Authorization:`Bearer ${token}`}:{}});
+    if(!response.ok)throw new Error('This narration preview is unavailable. Your saved video settings are unchanged.');
+    const url=URL.createObjectURL(await response.blob());if(audioPreviewRef.current)URL.revokeObjectURL(audioPreviewRef.current);audioPreviewRef.current=url;setAudioPreview(url);
   });
 
   function pickMusic() {
@@ -101,7 +112,7 @@ export function StudioCraft({ craft, setCraft, uploadClips, applyClips, script, 
     const input = document.createElement('input');
     input.type = 'file'; input.accept = 'audio/*'; input.style.display = 'none';
     document.body.appendChild(input);
-    input.onchange = () => { const file = input.files?.[0]; input.remove(); if (file) void task('music', async () => { if (file.size > 15 * 1024 * 1024) throw new Error('Use a music file under 15 MB.'); const url = await sendAudio(file); update({ music: { url, volume: 0.22 } }); onStatus(`${file.name} added under your video.`); }); };
+    input.onchange = () => { const file = input.files?.[0]; input.remove(); if (file) void task('music', async () => { if (file.size > 15 * 1024 * 1024) throw new Error('Use a music file under 15 MB.'); const url = await sendAudio(file); update({ music: { url, volume: 0.22 } }); onStatus(`${file.name} is saved on this project. It is not mixed into the video on this host.`); }); };
     input.click();
   }
 
@@ -110,9 +121,8 @@ export function StudioCraft({ craft, setCraft, uploadClips, applyClips, script, 
       <Section visible={!panel||panel==='Clips'||panel==='Sound'||panel==='Voice'} icon="sparkle" title="Smart edit" note="Cuisine measures your own footage: quiet pauses, or the moments with the most movement.">
         <Row>
           <Chip label={busy === 'pauses' ? 'Finding pauses…' : 'Cut pauses'} onPress={() => smart('pauses')} />
-          <Chip label={busy==='commands'?'Checking recording cues…':'Remove isolated Cuisine voice cues'} onPress={()=>smart('commands')} />
+          <Chip label="Cuisine pause stays in the clip" onPress={() => setSmartNote('Cuisine pause and continue stay in the clip. Those words are not cut on this host.')} />
           <Chip label={busy === 'highlights' ? 'Choosing…' : 'Pick highlights · 30 s'} onPress={() => smart('highlights')} />
-          {previous ? <Chip label="Undo smart edit" onPress={() => { applyClips(previous); setPrevious(null); setSmartNote('Your earlier clips are back.'); }} /> : null}
         </Row>
         {smartNote ? <Text style={[styles.note, { color: colors.textMuted }]}>{smartNote}</Text> : null}
       </Section>
@@ -122,7 +132,7 @@ export function StudioCraft({ craft, setCraft, uploadClips, applyClips, script, 
         <Row>{(['fade', 'slide', 'pop', 'none'] as const).map((item) => <Chip key={item} label={item === 'none' ? 'Still labels' : `${cap(item)} labels`} on={craft.labelMotion === item} onPress={() => update({ labelMotion: item })} />)}</Row>
       </Section>
 
-      <Section visible={!panel||panel==='Voice'} icon="mic" title="Voice" note="Keep the cooking sound, record yourself, or use a clearly labeled AI voice.">
+      <Section visible={!panel||panel==='Voice'} icon="mic" title="Voice" note="Keep the cooking sound, or record yourself. AI narration is not available on this host.">
         <Row>
           <Chip label="Original sound" on={voiceMode === 'original'} onPress={() => { setVoiceMode('original'); update({ narration: null, originalVolume: 1 }); }} />
           <Chip label="My voice-over" on={voiceMode === 'record'} onPress={() => setVoiceMode('record')} />
@@ -132,16 +142,12 @@ export function StudioCraft({ craft, setCraft, uploadClips, applyClips, script, 
           <Chip label={recording ? 'Stop recording' : craft.narration && !craft.narration.synthetic ? 'Record again' : 'Record voice-over'} on={recording} onPress={toggleRecord} />
           {craft.narration && !craft.narration.synthetic ? <Text style={[styles.note, { color: colors.success }]}>Voice-over saved</Text> : null}
         </Row> : null}
-        {voiceMode === 'ai' ? <View style={{ gap: 8 }}>
-          <TextInput accessibilityLabel="Narration script" multiline value={aiScript} onChangeText={setAiScript} placeholder="What the voice should say" placeholderTextColor={colors.textMuted} style={[styles.input, { minHeight: 96, color: colors.text, borderColor: colors.line, backgroundColor: colors.surface }]} />
-          <Row>{['nova', 'alloy', 'sage', 'verse'].map((item) => <Chip key={item} label={cap(item)} on={voice === item} onPress={() => setVoice(item)} />)}</Row>
-          <Row><Chip label={busy === 'ai' ? 'Creating voice…' : craft.narration?.synthetic ? 'Create again' : 'Create AI voice'} onPress={narrate} />{craft.narration?.synthetic ? <Text style={[styles.note, { color: colors.success }]}>AI narration ready</Text> : null}</Row>
-          <Text style={[styles.note, { color: colors.textMuted }]}>A synthetic voice reads your script. The finished video carries an "AI voice" label.</Text>
-        </View> : null}
+        {voiceMode === 'ai' ? <Text style={[styles.note, { color: colors.textMuted }]}>AI narration is not available on this host. No synthetic voice is created.</Text> : null}
+        {craft.narration?<><Chip label="Listen to narration" onPress={listen}/>{audioPreview&&Platform.OS==='web'?<audio controls src={audioPreview}/>:null}</>:null}
         {craft.narration ? <Row>{([['Cooking sound low', 0.35], ['Cooking sound off', 0]] as const).map(([label, value]) => <Chip key={label} label={label} on={craft.originalVolume === value} onPress={() => update({ originalVolume: value })} />)}</Row> : null}
       </Section>
 
-      <Section visible={!panel||panel==='Voice'} icon="list" title="Captions" note="Made from what is said in your clips. Check every line before rendering.">
+      <Section visible={!panel||panel==='Voice'} icon="list" title="Captions" note="Captions are made only when transcription is available. Check every line. This host may not be able to transcribe.">
         <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: consent }} aria-checked={consent} onPress={() => setConsent(!consent)} style={styles.consent}>
           <View style={[styles.box, { borderColor: consent ? colors.accentFill : colors.line, backgroundColor: consent ? colors.accentFill : 'transparent' }]}>{consent ? <Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold' }}>✓</Text> : null}</View>
           <Text style={[styles.note, { flex: 1, color: colors.text }]}>Send the sound from my clips to OpenAI to transcribe it</Text>
@@ -153,7 +159,7 @@ export function StudioCraft({ craft, setCraft, uploadClips, applyClips, script, 
         </View>)}
       </Section>
 
-      <Section visible={!panel||panel==='Sound'} icon="sound" title="Music" note="Only music you made or have the right to use. It plays quietly and dips when someone speaks.">
+      <Section visible={!panel||panel==='Sound'} icon="sound" title="Music" note="Only music you made or have the right to use. A track is saved on the project. This host does not mix it under the video or make it quieter during speech.">
         <Row>
           <Chip label={busy === 'music' ? 'Adding…' : craft.music ? 'Change music' : 'Add music you own'} onPress={pickMusic} />
           {craft.music ? <Chip label="Remove music" onPress={() => update({ music: null })} /> : null}

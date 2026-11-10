@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createClient, Session, SupabaseClient } from '@supabase/supabase-js';
+import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
@@ -7,16 +7,32 @@ const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
 export const supabaseConfigured = Boolean(url && anonKey && !url.includes('your-project'));
 
-export const supabase: SupabaseClient | null = supabaseConfigured
-  ? createClient(url as string, anonKey as string, {
-      auth: {
-        storage: AsyncStorage,
-        autoRefreshToken: true,
-        persistSession: true,
-        detectSessionInUrl: false,
-      },
-    })
-  : null;
+// The client library stays out of the homepage bundle. It loads only when a hosted project is configured.
+export let supabase: SupabaseClient | null = null;
+let opening: Promise<SupabaseClient | null> | null = null;
+
+export function activeSupabase() {
+  return supabase;
+}
+
+export function ensureSupabase() {
+  if (!supabaseConfigured) return Promise.resolve(null);
+  if (supabase) return Promise.resolve(supabase);
+  if (!opening) {
+    opening = import('@supabase/supabase-js').then(({ createClient }) => {
+      supabase = createClient(url as string, anonKey as string, {
+        auth: {
+          storage: AsyncStorage,
+          autoRefreshToken: true,
+          persistSession: true,
+          detectSessionInUrl: false,
+        },
+      });
+      return supabase;
+    });
+  }
+  return opening;
+}
 
 type AuthValue = {
   configured: boolean;
@@ -31,26 +47,31 @@ const AuthContext = createContext<AuthValue>({
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [ready, setReady] = useState(!supabase);
+  const [ready, setReady] = useState(!supabaseConfigured);
   const [session, setSession] = useState<Session | null>(null);
 
   useEffect(() => {
-    if (!supabase) {
-      setReady(true);
-      return;
-    }
     let active = true;
-    supabase.auth.getSession().then(({ data }) => {
+    let unsubscribe: () => void = () => {};
+    ensureSupabase().then((client) => {
       if (!active) return;
-      setSession(data.session);
-      setReady(true);
-    });
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => {
-      setSession(next);
-    });
+      if (!client) {
+        setReady(true);
+        return;
+      }
+      client.auth.getSession().then(({ data }) => {
+        if (!active) return;
+        setSession(data.session);
+        setReady(true);
+      });
+      const { data } = client.auth.onAuthStateChange((_event, next) => {
+        setSession(next);
+      });
+      unsubscribe = () => data.subscription.unsubscribe();
+    }).catch(() => { if (active) setReady(true); });
     return () => {
       active = false;
-      data.subscription.unsubscribe();
+      unsubscribe();
     };
   }, []);
 

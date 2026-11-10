@@ -1,0 +1,1319 @@
+{
+  "partial": true,
+  "attempted": 44,
+  "completed": 36,
+  "rejected": 8,
+  "usage": {
+    "calls": 63,
+    "prompt": 62782,
+    "completion": 105510,
+    "dollars": 1.8965599999999998
+  },
+  "rows": [
+    {
+      "query": "arroz con pollo",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 28050,
+      "key": "v2|arroz con pollo||||",
+      "title": "Arroz con pollo — One-Pot Chicken and Rice",
+      "cuisine": "Latin America; tomato-based household variation",
+      "servings": 4,
+      "minutes": 70,
+      "ingredients": 14,
+      "steps": 6,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "nasi lemak",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 70287,
+      "key": "v2|nasi lemak||||",
+      "title": "Nasi Lemak with Sambal Ikan Bilis",
+      "cuisine": "Malaysia",
+      "servings": 4,
+      "minutes": 65,
+      "ingredients": 20,
+      "steps": 6,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "review",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      },
+      "resumed": true
+    },
+    {
+      "query": "palak paneer",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 23837,
+      "key": "v2|palak paneer||||",
+      "title": "Palak Paneer",
+      "cuisine": "North India",
+      "servings": 4,
+      "minutes": 45,
+      "ingredients": 15,
+      "steps": 6,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "exact",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": []
+      },
+      "resumed": true
+    },
+    {
+      "query": "shawarma",
+      "category": "missing",
+      "path": "generate",
+      "generated": false,
+      "error": "Every required ingredient needs a positive quantity and a step reference.",
+      "categoryError": "validation",
+      "ms": 41586
+    },
+    {
+      "query": "shepherd pie",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 27656,
+      "key": "v2|shepherd pie||||",
+      "title": "Shepherd’s Pie with Lamb and Mashed Potato",
+      "cuisine": "British and Irish",
+      "servings": 4,
+      "minutes": 89,
+      "ingredients": 16,
+      "steps": 8,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "review",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "bulgogi",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 24034,
+      "key": "v2|bulgogi||||",
+      "title": "Bulgogi — Korean Marinated Beef",
+      "cuisine": "Korea",
+      "servings": 4,
+      "minutes": 65,
+      "ingredients": 11,
+      "steps": 4,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "pozole",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 29815,
+      "key": "v2|pozole||||",
+      "title": "Pozole rojo with pork",
+      "cuisine": "Mexico; red pork variation",
+      "servings": 4,
+      "minutes": 135,
+      "ingredients": 12,
+      "steps": 7,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "moqueca",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 30399,
+      "key": "v2|moqueca||||",
+      "title": "Moqueca Baiana — Brazilian Fish Stew",
+      "cuisine": "Bahia, Brazil",
+      "servings": 4,
+      "minutes": 45,
+      "ingredients": 12,
+      "steps": 5,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "review",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "okonomiyaki",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 35450,
+      "key": "v2|okonomiyaki||||",
+      "title": "Osaka-Style Okonomiyaki",
+      "cuisine": "Japan; Osaka-style preparation",
+      "servings": 4,
+      "minutes": 41,
+      "ingredients": 13,
+      "steps": 5,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "review",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "sinigang",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 34012,
+      "key": "v2|sinigang||||",
+      "title": "Sinigang na Baboy — Pork and Tamarind Soup",
+      "cuisine": "Philippines",
+      "servings": 4,
+      "minutes": 95,
+      "ingredients": 11,
+      "steps": 5,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "githeri",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 20945,
+      "key": "v2|githeri||||",
+      "title": "Githeri with Onion and Tomato",
+      "cuisine": "Kenya; associated especially with Kikuyu cooking",
+      "servings": 4,
+      "minutes": 50,
+      "ingredients": 9,
+      "steps": 5,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "review",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      },
+      "resumed": true
+    },
+    {
+      "query": "tavë kosi",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 28310,
+      "key": "v2|tave kosi||||",
+      "title": "Tavë kosi — Albanian lamb and yogurt bake",
+      "cuisine": "Albania",
+      "servings": 4,
+      "minutes": 150,
+      "ingredients": 9,
+      "steps": 8,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "review",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      },
+      "resumed": true
+    },
+    {
+      "query": "domoda",
+      "category": "missing",
+      "path": "verified",
+      "generated": false,
+      "recipes": [
+        "Groundnut Soup"
+      ]
+    },
+    {
+      "query": "thieboudienne",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 80084,
+      "key": "v2|thieboudienne||||",
+      "title": "Thiéboudienne: Senegalese Fish and Rice",
+      "cuisine": "Senegal",
+      "servings": 4,
+      "minutes": 125,
+      "ingredients": 17,
+      "steps": 8,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      },
+      "resumed": true
+    },
+    {
+      "query": "jollof rice from Gambia",
+      "category": "missing",
+      "path": "generate",
+      "generated": false,
+      "error": "The requested region was changed. The draft does not match the requested dish.",
+      "categoryError": "validation",
+      "ms": 69331
+    },
+    {
+      "query": "feijoada",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 33599,
+      "key": "v2|feijoada||||",
+      "title": "Brazilian Feijoada with Black Beans and Pork",
+      "cuisine": "Brazil",
+      "servings": 4,
+      "minutes": 130,
+      "ingredients": 10,
+      "steps": 6,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "ceviche",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 30832,
+      "key": "v2|ceviche||||",
+      "title": "Peruvian-Style Fish Ceviche",
+      "cuisine": "Peru",
+      "servings": 4,
+      "minutes": 30,
+      "ingredients": 6,
+      "steps": 4,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "review",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "arepas",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 27955,
+      "key": "v2|arepas||||",
+      "title": "Venezuelan-Style Griddled Arepas",
+      "cuisine": "Venezuela",
+      "servings": 4,
+      "minutes": 39,
+      "ingredients": 4,
+      "steps": 4,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "pupusas",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 26186,
+      "key": "v2|pupusas||||",
+      "title": "Pupusas with Cheese and Refried Beans",
+      "cuisine": "El Salvador",
+      "servings": 4,
+      "minutes": 55,
+      "ingredients": 6,
+      "steps": 6,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "review",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "empanadas",
+      "category": "missing",
+      "path": "generate",
+      "generated": false,
+      "error": "The draft is a different dish from the one requested. The draft does not match the requested dish.",
+      "categoryError": "validation",
+      "ms": 29892
+    },
+    {
+      "query": "pad kra pao",
+      "category": "missing",
+      "path": "verified",
+      "generated": false,
+      "recipes": [
+        "Pad Kra Pao Chicken"
+      ]
+    },
+    {
+      "query": "tom yum",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 53028,
+      "key": "v2|tom yum||||",
+      "title": "Tom Yum — Thai Clear-Broth Shrimp Soup",
+      "cuisine": "Thailand",
+      "servings": 4,
+      "minutes": 37,
+      "ingredients": 11,
+      "steps": 5,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "laksa",
+      "category": "missing",
+      "path": "generate",
+      "generated": false,
+      "error": "Every required ingredient needs a positive quantity and a step reference.",
+      "categoryError": "validation",
+      "ms": 37063
+    },
+    {
+      "query": "rendang",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 53239,
+      "key": "v2|rendang||||",
+      "title": "Beef Rendang",
+      "cuisine": "Minangkabau, West Sumatra, Indonesia",
+      "servings": 4,
+      "minutes": 225,
+      "ingredients": 14,
+      "steps": 5,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "variant",
+        "quality": "review",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": []
+      },
+      "resumed": true
+    },
+    {
+      "query": "satay",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 33877,
+      "key": "v2|satay||||",
+      "title": "Chicken Satay — Indonesian-Style Sate Ayam",
+      "cuisine": "Indonesia",
+      "servings": 4,
+      "minutes": 65,
+      "ingredients": 10,
+      "steps": 5,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "pho",
+      "category": "missing",
+      "path": "explain",
+      "generated": false,
+      "recipes": []
+    },
+    {
+      "query": "banh mi",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 39840,
+      "key": "v2|banh mi||||",
+      "title": "Bánh mì thịt nướng — Vietnamese Grilled Pork Sandwiches",
+      "cuisine": "Vietnam",
+      "servings": 4,
+      "minutes": 67,
+      "ingredients": 17,
+      "steps": 6,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "review",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "bibimbap",
+      "category": "missing",
+      "path": "verified",
+      "generated": false,
+      "recipes": [
+        "Vegetable Bibimbap"
+      ]
+    },
+    {
+      "query": "kimchi jjigae",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 51603,
+      "key": "v2|kimchi jjigae||||",
+      "title": "Kimchi Jjigae with Pork and Tofu",
+      "cuisine": "Korea",
+      "servings": 4,
+      "minutes": 57,
+      "ingredients": 12,
+      "steps": 5,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "variant",
+        "quality": "review",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": []
+      },
+      "resumed": true
+    },
+    {
+      "query": "miso ramen",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 26885,
+      "key": "v2|miso ramen||||",
+      "title": "Home-style miso ramen with pork and vegetables",
+      "cuisine": "Japan",
+      "servings": 4,
+      "minutes": 45,
+      "ingredients": 13,
+      "steps": 6,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "variant",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": []
+      },
+      "resumed": true
+    },
+    {
+      "query": "onigiri",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 24762,
+      "key": "v2|onigiri||||",
+      "title": "Onigiri — Japanese Rice Balls",
+      "cuisine": "Japan",
+      "servings": 4,
+      "minutes": 79,
+      "ingredients": 5,
+      "steps": 6,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "okro soup",
+      "category": "missing",
+      "path": "generate",
+      "generated": false,
+      "error": "Choose a version of this dish.",
+      "categoryError": "clarification",
+      "ms": 34656
+    },
+    {
+      "query": "fufu and light soup",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 36551,
+      "key": "v2|fufu light soup||||",
+      "title": "Fufu and Light Soup with Chicken",
+      "cuisine": "Ghana",
+      "servings": 4,
+      "minutes": 75,
+      "ingredients": 10,
+      "steps": 6,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "variant",
+        "quality": "review",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": []
+      }
+    },
+    {
+      "query": "waakye stew",
+      "category": "missing",
+      "path": "verified",
+      "generated": false,
+      "recipes": [
+        "Waakye"
+      ]
+    },
+    {
+      "query": "kelewele",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 44820,
+      "key": "v2|kelewele||||",
+      "title": "Ghanaian Kelewele",
+      "cuisine": "Ghana",
+      "servings": 4,
+      "minutes": 49,
+      "ingredients": 6,
+      "steps": 4,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "regional",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": []
+      },
+      "resumed": true
+    },
+    {
+      "query": "shito",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 55865,
+      "key": "v2|shito||||",
+      "title": "Shito — Ghanaian Dark Pepper Sauce",
+      "cuisine": "Ghana",
+      "servings": 4,
+      "minutes": 65,
+      "ingredients": 9,
+      "steps": 5,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "egusi with spinach",
+      "category": "missing",
+      "path": "verified",
+      "generated": false,
+      "recipes": [
+        "Egusi Soup"
+      ]
+    },
+    {
+      "query": "suya",
+      "category": "missing",
+      "path": "verified",
+      "generated": false,
+      "recipes": [
+        "Beef Suya"
+      ]
+    },
+    {
+      "query": "kilishi",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 37164,
+      "key": "v2|kilishi||||",
+      "title": "Kilishi — Groundnut-Spiced Dried Beef",
+      "cuisine": "Northern Nigeria and the wider Sahel",
+      "servings": 4,
+      "minutes": 290,
+      "ingredients": 10,
+      "steps": 6,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "review",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "tuwo shinkafa",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 23536,
+      "key": "v2|tuwo shinkafa||||",
+      "title": "Tuwo Shinkafa — Soft Rice Swallow",
+      "cuisine": "Northern Nigeria; Hausa cuisine",
+      "servings": 4,
+      "minutes": 65,
+      "ingredients": 2,
+      "steps": 5,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "review",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      },
+      "resumed": true
+    },
+    {
+      "query": "miyan kuka",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 48898,
+      "key": "v2|miyan kuka||||",
+      "title": "Miyan Kuka with Beef and Dried Fish",
+      "cuisine": "Northern Nigeria; Hausa cuisine",
+      "servings": 4,
+      "minutes": 95,
+      "ingredients": 10,
+      "steps": 4,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      },
+      "resumed": true
+    },
+    {
+      "query": "doro wat",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 29617,
+      "key": "v2|doro wat||||",
+      "title": "Doro Wat — Ethiopian Chicken Stew",
+      "cuisine": "Ethiopia",
+      "servings": 4,
+      "minutes": 132,
+      "ingredients": 10,
+      "steps": 8,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "review",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "injera",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 33004,
+      "key": "v2|injera||||",
+      "title": "Injera — Fermented Teff Flatbread",
+      "cuisine": "Ethiopia and Eritrea",
+      "servings": 4,
+      "minutes": 3060,
+      "ingredients": 2,
+      "steps": 7,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "review",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "tibs",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 27335,
+      "key": "v2|tibs||||",
+      "title": "Tibs — Ethiopian Beef with Onion and Green Pepper",
+      "cuisine": "Ethiopia",
+      "servings": 4,
+      "minutes": 36,
+      "ingredients": 13,
+      "steps": 4,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "review",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "bunny chow",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 31032,
+      "key": "v2|bunny chow||||",
+      "title": "Bunny Chow with Durban-Style Bean Curry",
+      "cuisine": "Durban, South Africa",
+      "servings": 4,
+      "minutes": 70,
+      "ingredients": 14,
+      "steps": 7,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "review",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "bobotie",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 25189,
+      "key": "v2|bobotie||||",
+      "title": "Bobotie with Savoury Egg Custard",
+      "cuisine": "South Africa",
+      "servings": 4,
+      "minutes": 85,
+      "ingredients": 15,
+      "steps": 6,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "chakalaka",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 39778,
+      "key": "v2|chakalaka||||",
+      "title": "Chakalaka — South African Vegetable and Bean Relish",
+      "cuisine": "South Africa",
+      "servings": 4,
+      "minutes": 47,
+      "ingredients": 11,
+      "steps": 6,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "review",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "pap and wors",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 25259,
+      "key": "v2|pap wors||||",
+      "title": "Pap and Wors with Tomato-and-Onion Gravy",
+      "cuisine": "Southern Africa, especially South Africa",
+      "servings": 4,
+      "minutes": 55,
+      "ingredients": 8,
+      "steps": 6,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "review",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "ugali and sukuma wiki",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 48679,
+      "key": "v2|ugali sukuma wiki||||",
+      "title": "Ugali and Sukuma Wiki",
+      "cuisine": "East Africa, especially Kenya",
+      "servings": 4,
+      "minutes": 42,
+      "ingredients": 7,
+      "steps": 4,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "exact",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": []
+      }
+    },
+    {
+      "query": "nyama choma",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 26144,
+      "key": "v2|nyama choma||||",
+      "title": "Nyama choma — Charcoal-Grilled Goat",
+      "cuisine": "East Africa, especially Kenya and Tanzania",
+      "servings": 4,
+      "minutes": 55,
+      "ingredients": 4,
+      "steps": 5,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "matoke",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 25588,
+      "key": "v2|matoke||||",
+      "title": "Matoke — Ugandan Steamed and Mashed Green Bananas",
+      "cuisine": "Uganda",
+      "servings": 4,
+      "minutes": 85,
+      "ingredients": 3,
+      "steps": 5,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "pilau",
+      "category": "missing",
+      "path": "generate",
+      "generated": false,
+      "error": "Choose a version of this dish.",
+      "categoryError": "clarification",
+      "ms": 11265
+    },
+    {
+      "query": "mandazi",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 21789,
+      "key": "v2|mandazi||||",
+      "title": "Mandazi — East African Fried Dough",
+      "cuisine": "East Africa",
+      "servings": 4,
+      "minutes": 60,
+      "ingredients": 8,
+      "steps": 5,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "chapati",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 23728,
+      "key": "v2|chapati||||",
+      "title": "Chapati — Whole-Wheat Griddle Flatbread",
+      "cuisine": "South Asia",
+      "servings": 4,
+      "minutes": 55,
+      "ingredients": 4,
+      "steps": 5,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "iroyan",
+      "category": "missing",
+      "path": "generate",
+      "generated": false,
+      "error": "Choose a version of this dish.",
+      "categoryError": "clarification",
+      "ms": 12299
+    },
+    {
+      "query": "alloco",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 18590,
+      "key": "v2|alloco||||",
+      "title": "Alloco — Ivorian Fried Ripe Plantains",
+      "cuisine": "Côte d’Ivoire",
+      "servings": 4,
+      "minutes": 40,
+      "ingredients": 3,
+      "steps": 4,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "kedjenou",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 28202,
+      "key": "v2|kedjenou||||",
+      "title": "Kedjenou — Ivorian Chicken Stew",
+      "cuisine": "Côte d’Ivoire",
+      "servings": 4,
+      "minutes": 85,
+      "ingredients": 11,
+      "steps": 5,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "review",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "yassa poulet",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 26713,
+      "key": "v2|yassa poulet||||",
+      "title": "Yassa poulet — Senegalese Chicken with Onions and Lemon",
+      "cuisine": "Senegal",
+      "servings": 4,
+      "minutes": 170,
+      "ingredients": 11,
+      "steps": 5,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "mafe",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 25867,
+      "key": "v2|mafe||||",
+      "title": "Mafé — Beef and Groundnut Stew",
+      "cuisine": "West Africa, especially Senegal and Mali",
+      "servings": 4,
+      "minutes": 127,
+      "ingredients": 13,
+      "steps": 6,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "thiebou yapp",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 30548,
+      "key": "v2|thiebou yapp||||",
+      "title": "Thiebou yapp — Senegalese Rice with Meat",
+      "cuisine": "Senegal",
+      "servings": 4,
+      "minutes": 142,
+      "ingredients": 12,
+      "steps": 7,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    },
+    {
+      "query": "calulu",
+      "category": "missing",
+      "path": "generate",
+      "generated": false,
+      "error": "Fresh sweet potato leaves or spinach is listed and never used.",
+      "categoryError": "validation",
+      "ms": 30723
+    },
+    {
+      "query": "muamba de galinha",
+      "category": "missing",
+      "path": "generate",
+      "generated": true,
+      "ms": 24448,
+      "key": "v2|muamba de galinha||||",
+      "title": "Muamba de galinha — Angolan chicken with red palm oil and okra",
+      "cuisine": "Angola",
+      "servings": 4,
+      "minutes": 95,
+      "ingredients": 11,
+      "steps": 6,
+      "verification": "not-kitchen-tested",
+      "judge": {
+        "identity": "related",
+        "quality": "pass",
+        "experience": "developed",
+        "labeled": false,
+        "schema": [],
+        "findings": [
+          "identity:related"
+        ]
+      }
+    }
+  ]
+}

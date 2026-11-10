@@ -26,7 +26,7 @@ export type PantryLog = { id: string; at: string; label: string; before: PantryI
 // source 'plan' rows are kept in step with the meal plan; planned is the amount the plan last wrote,
 // so a row whose amount no longer matches it was edited by hand and is left alone.
 // price is what the person typed for this line, in their chosen currency; nothing is looked up or estimated.
-export type ShopItem = { id: string; name: string; amount: string; done: boolean; inKitchen?: boolean; source?: 'plan'; ingredientUnit?:string; planned?: string; price?: number };
+export type ShopItem = { id: string; name: string; amount: string; done: boolean; inKitchen?: boolean; source?: 'plan'; ingredientUnit?:string; planned?: string; price?: number; recipeRefs?: {id:string;title?:string}[] };
 // weekendMinutes null means weekends follow the weeknight limit; 0 means no limit.
 export type PlanPrefs = { servings: number; goals: string[]; diets: string[]; allergies: string[]; maxMinutes: number; weekendMinutes: number | null; flexibleDays?: number[]; craving: string; days: number; meals: ('breakfast' | 'lunch' | 'dinner')[]; currency: string; done: boolean };
 
@@ -50,7 +50,7 @@ const PREP = 'chefbuddy.prep';
 const TASTES = 'chefbuddy.tastes';
 const SUGGEST = 'chefbuddy.dishSuggestions';
 
-export type Tastes = { cuisines: string[]; opened: Record<string, number> };
+export type Tastes = { cuisines: string[]; explore?: string[]; opened: Record<string, number> };
 export type DishSuggestion = { id: string; name: string; countryCode: string; countryName: string };
 
 export type CookMemory = { id: string; title: string; recipeId: string; when: string };

@@ -12,6 +12,10 @@ export function readJsonStore(file) {
   if (value === undefined) throw new Error('Store does not exist');
   return structuredClone(value);
 }
+export function rememberDocument(key, value) {
+  if (!database || value == null) return;
+  documents.set(String(key), structuredClone(value));
+}
 export function writeJsonStore(file, value) {
   if (!database) return false;
   if (failed) throw new Error('Database persistence is unavailable.');

@@ -109,6 +109,7 @@ function recipeFrom(input, current) {
     ownerName: current?.ownerName,
     title,
     description: writtenText(input.description, 280, 'Description'),
+    cookingNotes: writtenText(input.cookingNotes ?? current?.cookingNotes, 4000, 'Cooking notes'),
     cuisine: writtenText(input.cuisine, 100, 'Cuisine'),
     cuisines: list('cuisines'), countries: list('countries'), regions: list('regions'), traditions: list('traditions'), cookingStyles: list('cookingStyles'), aliases: list('aliases'), equipment: list('equipment'),
     diet, meals: list('meals').filter((meal) => ['breakfast', 'lunch', 'dinner'].includes(meal)),

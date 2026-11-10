@@ -1,3 +1,4 @@
+import {recipeReferences} from './recipe-links.js';
 // One way to add foods to the grocery list, used by recipes, pantry gaps and anything else.
 // A food already on the list gains the new amount instead of being skipped or listed twice.
 import { foodKey, parseQuantity } from './pantry-match.js';
@@ -10,7 +11,7 @@ const tidy = (value) => String(Number(Number(value).toPrecision(6)));
 // "1 1/2 tbsp" -> { amount: 1.5, unit: 'tbsp' }. Anything else is kept as written text.
 export function readAmount(text) {
   const written = String(text || '').trim();
-  const match = written.match(/^(\d+(?:\.\d+)?(?:\s+\d+\/\d+)?|\d+\/\d+|[½¼¾])\s*(.*)$/);
+  const match = written.match(/^(\d+\s+\d+\/\d+|\d+\s*[¼½¾⅓⅔⅛⅜⅝⅞]|\d+\/\d+|\d+(?:\.\d+)?|[¼½¾⅓⅔⅛⅜⅝⅞])(?:\s+|(?=[A-Za-z])|$)(.*)$/);
   if (!match) return { amount: null, unit: '', text: written };
   const amount = parseQuantity(match[1]);
   return Number.isFinite(amount) ? { amount, unit: unitOf(match[2]), text: written } : { amount: null, unit: '', text: written };
@@ -28,6 +29,8 @@ function combine(row, addition) {
 export function mergeGroceries(current, additions, options = {}) {
   const items = current.map((row) => ({ ...row }));
   const added = [], increased = [], unchanged = [];
+  let referencesChanged=false;
+  const attach=(row,refs)=>{if(!refs?.length)return;const joined=recipeReferences([...(row.recipeRefs||[]),...refs]);if(JSON.stringify(joined)!==JSON.stringify(row.recipeRefs||[])){row.recipeRefs=joined;referencesChanged=true;}};
   for (const raw of additions) {
     const name = String(raw?.name || '').trim();
     if (!name) continue;
@@ -39,18 +42,18 @@ export function mergeGroceries(current, additions, options = {}) {
         return have.amount!==null&&unit&&unit[0]===neededUnit[0]?sum+have.amount*unit[1]/neededUnit[1]:sum;
       },0);
       addition.amount=Math.max(0,addition.amount-covered);
-      if(addition.amount<1e-8){unchanged.push(name);continue;}
+      if(addition.amount<1e-8){for(const row of items.filter(row=>!row.done&&foodKey(row.name)===foodKey(name)))attach(row,raw.recipeRefs);unchanged.push(name);continue;}
     }
     const label = addition.amount === null ? '' : `${tidy(addition.amount)} ${raw.unit || ''}`.trim();
     // Ticked-off rows were already bought and plan rows are kept in step by the plan itself.
     const open = items.filter((row) => !row.done && row.source !== 'plan' && foodKey(row.name) === foodKey(name));
     const merged = open.map((row) => ({ row, amount: combine(row, addition) })).find((item) => item.amount);
-    if (merged) { merged.row.amount = merged.amount; increased.push(name); continue; }
-    if (open.some((row) => String(row.amount || '').trim() === label)) { unchanged.push(name); continue; }
+    if (merged) { merged.row.amount = merged.amount; attach(merged.row,raw.recipeRefs); increased.push(name); continue; }
+    const existing=open.find(row=>String(row.amount||'').trim()===label);if(existing){attach(existing,raw.recipeRefs);unchanged.push(name);continue;}
     const requestedId=String(raw.id || `grocery:${foodKey(name)}:${Date.now()}:${items.length}`);
     const id=items.some(row=>row.id===requestedId)?`${requestedId}:${Date.now()}:${items.length}`:requestedId;
-    items.push({ id, name, amount: label, done: false });
+    const row={id,name,amount:label,done:false};attach(row,raw.recipeRefs);items.push(row);
     added.push(name);
   }
-  return { items, added, increased, unchanged };
+  return { items, added, increased, unchanged, referencesChanged };
 }

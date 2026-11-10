@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { accuracyCost, identifyDish, moreAccurate, retrieveEvidence, sameDish, validateRecipe } from '../../shared/recipe-pipeline.js';
+import { accuracyCost, applyDefiningConstraint, identifyDish, moreAccurate, retrieveEvidence, sameDish, validateRecipe } from '../../shared/recipe-pipeline.js';
 
 const soup = {
   title: 'Hearty Chicken Dumpling Soup',
@@ -21,7 +21,7 @@ const soup = {
   steps: [
     'Warm a pot over medium heat. Add the chopped onion and carrot and cook for about 4 minutes, until the onion is soft.',
     'Add the chicken and the broth. Simmer for about 20 minutes, until the chicken is firm.',
-    'Stir the flour with a little broth, drop spoonfuls into the pot, cover, and cook for about 10 minutes, until the dumplings are fluffy.',
+    'Stir the flour with a little broth, drop spoonfuls into the pot, cover, and cook for about 10 minutes, until the dumplings are fluffy. Taste and add the salt.',
   ],
 };
 
@@ -52,9 +52,9 @@ describe('recipe pipeline', () => {
   it('uses a stored food constraint without calling it a tested method', () => {
     const evidence = retrieveEvidence('egusi soup', [{ kind: 'shared-food', name: 'Egusi', names: ['egusi'], must: 'ground egusi seeds', note: 'Several West African kitchens.' }]);
     assert.equal(evidence.sources[0].kind, 'shared-food');
-    const result = validateRecipe({ ...soup, title: 'Egusi soup', ingredients: [...soup.ingredients, { name: 'egusi seeds', amount: '200', unit: 'g' }], steps: [...soup.steps, 'Stir in the egusi seeds and simmer for about 8 minutes, until the soup thickens.'] }, evidence);
+    const result = validateRecipe({ ...soup, title: 'Egusi soup', cookMinutes: 45, minutes: 60, ingredients: [...soup.ingredients, { name: 'egusi seeds', amount: '200', unit: 'g' }], steps: [...soup.steps, 'Stir in the egusi seeds and simmer for about 8 minutes, until the soup thickens.'] }, evidence);
     assert.equal(result.scores.evidence, 'constraint-only');
-    assert.equal(result.label, 'AI-generated, unverified');
+    assert.equal(result.label, 'AI-validated, not kitchen-tested');
   });
 
   it('blocks unsafe poultry and does not rewrite the steps', () => {
@@ -71,9 +71,10 @@ describe('recipe pipeline', () => {
     const result = validateRecipe(soup, { sources: [], note: '' });
     assert.equal(result.recipe.steps.join('|'), before);
     assert.match(result.recipe.safetyNotes.join(' '), /74°C \/ 165°F/);
-    assert.equal(result.confidence, 'unverified');
+    assert.equal(result.confidence, 'ai-validated');
     assert.equal(result.scores.pantry, 'not-checked');
-    assert.match(result.proof, /do not prove it was cooked/);
+    assert.match(result.proof, /not kitchen-tested/);
+    assert.match(result.proof, /not a traditional or verified/);
   });
 
   it('labels a generated copy of a stored recipe only when that recipe was retrieved', () => {
@@ -101,6 +102,16 @@ describe('recipe pipeline', () => {
     assert.equal(result.scores.evidence, 'stored-recipe');
     assert.equal(result.label, 'AI-generated, evidence-checked');
     assert.equal(result.confidence, 'evidence-checked');
+  });
+
+  it('keeps a missing defining ingredient out of the validated label', () => {
+    const checked = validateRecipe(soup, { sources: [], note: '' });
+    const held = applyDefiningConstraint(checked, { name: 'Jollof', must: 'rice, tomato paste, pepper, and stock' }, false);
+    assert.equal(held.confidence, 'needs-review');
+    assert.equal(held.label, 'AI-generated, needs review');
+    assert.equal(held.scores.culture, 'review');
+    assert.equal(held.quality.findings.some((finding) => finding.code === 'defining-ingredient'), true);
+    assert.equal(applyDefiningConstraint(checked, { name: 'Jollof', must: 'rice' }, true), checked);
   });
 
   it('rejects a filler method', () => {

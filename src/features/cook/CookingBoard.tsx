@@ -17,7 +17,7 @@ const mealName = (meal: string) => meal.replace(/^./, (value) => value.toUpperCa
 
 // Cook owns execution. Scheduling, shopping and preparing ahead stay in Plan.
 // tools={false} shows only today's cooking; the screen hosting it places the cooking help itself.
-export function CookingBoard({ tools = true, compactEmpty = false }: { tools?: boolean; compactEmpty?: boolean } = {}) {
+export function CookingBoard({ tools = true, compactEmpty = false, hideEmpty = false }: { tools?: boolean; compactEmpty?: boolean; hideEmpty?: boolean } = {}) {
   const router = useRouter();
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
@@ -71,7 +71,7 @@ export function CookingBoard({ tools = true, compactEmpty = false }: { tools?: b
           {cardTime(next) ? <Text style={[styles.heroMeta, { color: colors.textMuted }]}>{cardTime(next)}</Text> : null}
           {next.waitNote ? <View style={styles.wait}><Icon name="clock" size={16} color={colors.text} /><Text style={[styles.waitNote, { color: colors.text }]}>{next.waitNote}</Text></View> : null}
           <View style={styles.heroActions}><HeroButton label="Cook" name={`Cook ${next.title}`} icon="play" onPress={() => router.push(cookHref(next.id, { start: data!.week.start, day: next.day, meal: mealOf(next) }))} /></View>
-        </View></Rise> : data && compactEmpty ? <Pressable accessibilityRole="button" accessibilityLabel={`${allCooked ? "Today's meals are done" : 'Nothing planned for today'}. Open your plan`} onPress={() => router.push('/home/meal-plan')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: pressed ? colors.surfaceSoft : colors.surface })}>
+        </View></Rise> : data && hideEmpty ? null : data && compactEmpty ? <Pressable accessibilityRole="button" accessibilityLabel={`${allCooked ? "Today's meals are done" : 'Nothing planned for today'}. Open your plan`} onPress={() => router.push('/home/meal-plan')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: pressed ? colors.surfaceSoft : colors.surface })}>
           <Icon name="cal" size={18} color={colors.accent} />
           <View style={{ flex: 1 }}><Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>{allCooked ? "Today's meals are done" : 'Nothing planned for today'}</Text><Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18 }}>{upcoming ? `Next: ${upcoming.entry.title}, ${upcomingDay}` : allCooked ? 'Everything planned for today is cooked.' : 'Plan your week'}</Text></View>
           <Icon name="chev" size={18} color={colors.textMuted} />
@@ -84,7 +84,7 @@ export function CookingBoard({ tools = true, compactEmpty = false }: { tools?: b
           <Text style={[styles.heading, { color: colors.text }]}>{session ? 'Also today' : 'Later today'}</Text>
           {later.map((entry) => entry && <View key={`${entry.day}:${mealOf(entry)}`} style={[styles.meal, { backgroundColor: colors.surface, borderColor: colors.line }]}>
             <View style={{ flex: 1, gap: 3 }}>
-              <Text style={[styles.mealTag, { color: colors.textMuted }]}>{[mealName(mealOf(entry)), cardTime(entry)].filter(Boolean).join(' · ')}</Text>
+              <Text style={[styles.mealTag, { color: colors.textMuted }]}>{[mealName(mealOf(entry)), entry.experience, cardTime(entry)].filter(Boolean).join(' · ')}</Text>
               <Text style={[styles.mealTitle, { color: colors.text }]}>{entry.title}</Text>
               {entry.waitNote ? <Text style={[styles.mealNote, { color: colors.warning }]}>{entry.waitNote}</Text> : null}
             </View>

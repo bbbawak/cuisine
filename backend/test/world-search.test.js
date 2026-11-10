@@ -22,6 +22,29 @@ describe('worldwide dish search', function () {
 
   const search = (q) => db.searchWorld(q, { limit: 8 });
 
+  it('finds sourced Gambian dishes across pages without substituting another country’s recipe', async () => {
+    const ids = new Set();
+    let offset = 0;
+    let cursor;
+    do {
+      const page = await db.searchWorld('food from Gambia', { limit: 5, offset });
+      assert.equal(page.place.code, 'GM');
+      for (const result of page.results) {
+        assert.ok(result.countryCodes.includes('GM'), result.name);
+        assert.ok(!ids.has(result.id), result.id);
+        if (result.dishId === 'jollof') assert.equal(result.recipeId, '');
+        ids.add(result.id);
+      }
+      cursor = page.nextCursor;
+      offset += page.results.length;
+    } while (cursor);
+    assert.ok(ids.size >= 10);
+    const found = await search('Tio durango');
+    assert.equal(found.results[0].name, 'Domoda');
+    assert.equal(found.results[0].recipeId, '');
+    assert.match((await db.world.dish(found.results[0].dishId)).sourceUrl, /^https:\/\/www\.fao\.org\//);
+  });
+
   it('corrects jellof rice and keeps a different rice dish related', async () => {
     const found = await search('jellof rice');
     assert.match(found.didYouMean, /jollof/i);
@@ -89,6 +112,17 @@ describe('worldwide dish search', function () {
     const absent = await search('zzzzqanonexistentdish');
     assert.equal(absent.results.length, 0);
   });
+  it('completes partial dish names after spelling correction and within a country', async () => {
+    for (const [query, expected] of [
+      ['jolof ric', 'Jollof'],
+      ['chicken tag', 'Chicken tagine'],
+      ['Cameroon poulet d', 'Poulet DG'],
+    ]) {
+      const result = await search(query);
+      assert.equal(result.results[0]?.name.toLowerCase(), expected.toLowerCase(), query);
+    }
+  });
+
   it('paginates a country directory without duplicate records', async () => {
     const first = await db.searchWorld('Cameroon', {limit:2});
     const second = await db.searchWorld('Cameroon', {limit:2,offset:2});
@@ -97,6 +131,25 @@ describe('worldwide dish search', function () {
     assert.ok(second.results.length);
     assert.ok(!second.results.some(item=>first.results.some(previous=>previous.id===item.id)));
   });
+  it('paginates beyond the former 1,000-dish country cap', async () => {
+    await db.query(`insert into cuisine_dishes (id, name, countries, country_codes, meals, doc)
+      select 'synthetic-gm-' || n, 'Synthetic dish ' || n, array['Gambia'], array['GM'],
+        '{}'::text[], '{}'::jsonb from generate_series(1, 1005) n`);
+    try {
+      const first = await db.searchWorld('Gambia', { limit: 5, offset: 1000 });
+      const next = await db.searchWorld('Gambia', { limit: 5, offset: 1005 });
+      assert.ok(first.total >= 1005);
+      assert.equal(first.results.length, 5);
+      assert.ok(first.nextCursor);
+      assert.equal(next.total, first.total);
+      assert.ok(next.results.length);
+      assert.ok(next.results.every(item => item.countryCodes.includes('GM')));
+      assert.ok(next.results.every(item => !first.results.some(previous => previous.id === item.id)));
+    } finally {
+      await db.query("delete from cuisine_dishes where id like 'synthetic-gm-%'");
+    }
+  });
+
   it('loads canonical regional choices and keeps missing-country recipe IDs empty', async () => {
     const dish = await db.world.dish('jollof');
     assert.ok(dish.regional.find(item=>item.code==='NG').recipeIds.includes('jollof'));

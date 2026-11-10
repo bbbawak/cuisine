@@ -1,5 +1,45 @@
 // One identity for every recipe. Kitchen-tested is a status. It does not replace who wrote the recipe.
 
+// The server chooses this. A passing check, a cook's claim, and an AI label cannot become verified.
+export function publicationState(recipe = {}) {
+  if (documentedKitchenTest(recipe.kitchenTest)) return 'kitchen-tested';
+  if (recipe.validation?.confidence === 'blocked' || recipe.quality?.status === 'blocked') return 'blocked';
+  const source = String(recipe.source || '');
+  if (source === 'generated' || (recipe.aiAssisted && source !== 'community' && source !== 'historical')) return 'ai-assisted';
+  if (source === 'community') return 'community';
+  if (source === 'historical') return 'historical';
+  return 'editorial';
+}
+
+// Origin, evidence, testing, and publication stay separate. A passing check fills none of them by itself.
+export function recipeRecord(recipe = {}, evidence = {}) {
+  const sources = evidence.sources || recipe.validation?.sources || [];
+  const kitchen = documentedKitchenTest(recipe.kitchenTest);
+  const blocked = recipe.validation?.confidence === 'blocked' || recipe.quality?.status === 'blocked';
+  const generated = recipe.source === 'generated' || recipe.aiAssisted === true;
+  const community = recipe.source === 'community';
+  let origin = 'editorial';
+  if (recipe.source === 'historical') origin = 'licensed-source';
+  else if (community && recipe.aiAssisted) origin = 'ai-adapted';
+  else if (community) origin = 'community';
+  else if (generated) origin = 'ai-generated';
+  return {
+    origin,
+    evidence: sources.some((source) => source.kind === 'catalog') ? 'source-backed' : 'unsupported',
+    testing: kitchen ? 'kitchen-tested' : 'untested',
+    publication: blocked ? 'blocked' : recipe.privacy === 'private' ? 'draft' : 'published',
+  };
+}
+
+export function provenanceLine(recipe = {}) {
+  const item = recipeProvenance(recipe);
+  if (publicationState(recipe) === 'blocked') return 'Blocked';
+  const by = ['community', 'personal', 'chef'].includes(item.source)
+    ? (item.creator ? `By ${item.creator}` : 'Community recipe')
+    : item.source === 'historical' ? 'Imported recipe' : 'By Cuisine';
+  return [by, item.aiAssisted ? 'AI-assisted' : '', item.verification === 'kitchen-tested' ? 'Kitchen-tested' : 'Not kitchen-tested'].filter(Boolean).join(' · ');
+}
+
 export function documentedKitchenTest(test) {
   if (!test || test.documented !== true) return false;
   const cooked = Date.parse(String(test.cookedAt || ''));
@@ -10,7 +50,7 @@ export function documentedKitchenTest(test) {
 export function recipeProvenance(recipe = {}) {
   const stored = String(recipe.source || '');
   const community = stored === 'community';
-  const generated = stored === 'generated';
+  const generated = stored === 'generated' || (recipe.aiAssisted === true && stored !== 'historical' && stored !== 'community');
   const chef = community && recipe.chefVerified === true;
   const personal = community && recipe.privacy === 'private';
   const creator = community
@@ -54,7 +94,7 @@ export function recipeSourceLine(recipe) {
   const tested = item.verification === 'kitchen-tested' ? 'Kitchen-tested' : '';
   if (item.source === 'historical') return ['Imported', String(recipe.credit || recipe.sourceName || 'public-domain cookbook').replace(/^Historical public-domain text from /, '').split('.')[0].trim()].join(' · ');
   if (item.source === 'cuisine') return ['Editorial', item.creator && item.creator !== 'Cuisine' ? `By ${item.creator}` : 'Cuisine Kitchen', tested || 'Not kitchen-tested'].filter(Boolean).join(' · ');
-  if (item.source === 'ai') return ['AI-generated', 'By Cuisine AI', tested || 'Not kitchen-tested'].join(' · ');
+  if (item.source === 'ai') return tested ? ['AI-assisted', 'By Cuisine AI', tested].join(' · ') : [recipe.validation?.label || 'AI-generated', 'By Cuisine AI', recipe.validation?.label ? '' : 'Not kitchen-tested'].filter(Boolean).join(' · ');
   const by = item.creator ? `By ${item.creator}` : '';
   return [item.label, by, tested].filter(Boolean).join(' · ');
 }
@@ -62,9 +102,9 @@ export function recipeSourceLine(recipe) {
 export function recipeDetailNote(recipe) {
   const item = recipeProvenance(recipe);
   if (item.source === 'ai') {
-    const label = recipe.validation?.label || 'AI-generated, unverified';
-    const tested = item.verification === 'kitchen-tested' ? ' A recorded cooking test is on file.' : ' It is not labeled authentic, chef-approved, or kitchen-tested unless a separate record says so.';
-    return `${label}. This recipe was not cooked as a test.${tested}`;
+    if (item.verification === 'kitchen-tested') return 'AI-assisted recipe. A documented cooking test is on file. That test does not establish cultural authenticity.';
+    const label = recipe.validation?.label || 'AI-generated, not kitchen-tested';
+    return `${label}. This recipe was not cooked as a test. Automated checks do not establish authenticity or chef approval.`;
   }
   if (item.source === 'chef') {
     const tested = item.verification === 'kitchen-tested' ? ' Kitchen-tested from a recorded cooking test.' : '';
@@ -80,7 +120,7 @@ export function recipeDetailNote(recipe) {
 export function matchesRecipeSource(recipe, filter) {
   const asked = String(filter || '').trim();
   if (!asked) return true;
-  if (asked === 'catalog' || asked === 'cuisine') return recipe.source === 'catalog';
+  if (asked === 'catalog' || asked === 'cuisine') return !recipe.source || recipe.source === 'catalog' || recipe.source === 'cuisine';
   if (asked === 'community') return recipe.source === 'community';
   if (asked === 'generated' || asked === 'ai') return recipe.source === 'generated';
   if (asked === 'chef') return recipe.source === 'community' && recipe.chefVerified === true;

@@ -1,3 +1,4 @@
+import { canPlanAsDinner, mealExperience } from '../shared/recipe-quality.js';
 import { cuisineName } from './matching.js';
 import { withTiming } from './timing.js';
 import { goalWords, namedProtein, proteinAdvice, screenRecipes } from './safety.js';
@@ -104,6 +105,8 @@ function conflicts(recipe, bans) {
 
 function card(recipe, day, goals, preferences, matched, check) {
   const time = withTiming(recipe);
+  const plate = mealExperience(recipe);
+  const why = reason(recipe, goals, preferences, matched);
   return {
     day,
     recipeServings: recipe.servings,
@@ -116,7 +119,8 @@ function card(recipe, day, goals, preferences, matched, check) {
     cookMinutes: time.cookMinutes,
     waitMinutes: time.waitMinutes,
     waitNote: time.waitNote || '',
-    why: reason(recipe, goals, preferences, matched),
+    experience: plate.label,
+    why: plate.label ? `${plate.label}. ${why}` : why,
     check: check || '',
     ingredients: measured(recipe).map((item) => ({
       name: String(item.name),
@@ -246,7 +250,10 @@ export function planMeals(recipes, input = {}) {
   const scored = ready
     .map((recipe) => ({ recipe, score: scoreRecipe(recipe, goals.toLowerCase(), preferences.toLowerCase()) }))
     .sort((a, b) => b.score - a.score || String(a.recipe.title).localeCompare(String(b.recipe.title)));
-  const ranked = meals.includes('dinner') ? scored.filter((item) => servesMeal(item.recipe, 'dinner')) : [];
+  const dinnerCandidates = ready.filter((recipe) => servesMeal(recipe, 'dinner'));
+  const polished = dinnerCandidates.filter((recipe) => canPlanAsDinner(recipe, preferences));
+  const dinnerIds = new Set((polished.length ? polished : dinnerCandidates).map((recipe) => recipe.id));
+  const ranked = meals.includes('dinner') ? scored.filter((item) => dinnerIds.has(item.recipe.id)) : [];
   const check = /unknown/i.test(screened.note)
     ? 'Ingredient names did not match the saved allergens. Cross-contact, shared equipment, and manufacturing are unknown.'
     : '';

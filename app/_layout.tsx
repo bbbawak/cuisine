@@ -5,7 +5,7 @@ import { Stack, usePathname, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useRef } from 'react';
-import { Animated, View } from 'react-native';
+import { Animated, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 // Each weight is imported from its own file so the app ships only the six faces it uses,
@@ -104,11 +104,12 @@ export default function RootLayout() {
     Figtree_700Bold,
   });
 
+  const web = Platform.OS === 'web';
   useEffect(() => {
-    if (loaded) SplashScreen.hideAsync().catch(() => undefined);
-  }, [loaded]);
+    if (web || loaded) SplashScreen.hideAsync().catch(() => undefined);
+  }, [loaded, web]);
 
-  if (!loaded) return null;
+  if (!web && !loaded) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

@@ -1,0 +1,697 @@
+{
+  "generated": 10000,
+  "executed": 10000,
+  "engine": "local searchCatalog and interpretCookingRequest",
+  "browserValidated": false,
+  "modelCalls": 0,
+  "elapsedMs": 1377080,
+  "satisfied": 9969,
+  "actionable": 9969,
+  "constraintViolations": 0,
+  "byCategory": {
+    "dish": {
+      "total": 324,
+      "ok": 324,
+      "recipes": 47,
+      "empty": 0,
+      "violations": 0
+    },
+    "language": {
+      "total": 324,
+      "ok": 311,
+      "recipes": 37,
+      "empty": 13,
+      "violations": 0
+    },
+    "natural": {
+      "total": 432,
+      "ok": 430,
+      "recipes": 63,
+      "empty": 2,
+      "violations": 0
+    },
+    "typo": {
+      "total": 2665,
+      "ok": 2662,
+      "recipes": 66,
+      "empty": 3,
+      "violations": 0
+    },
+    "partial": {
+      "total": 277,
+      "ok": 273,
+      "recipes": 64,
+      "empty": 4,
+      "violations": 0
+    },
+    "location": {
+      "total": 2559,
+      "ok": 2559,
+      "recipes": 72,
+      "empty": 0,
+      "violations": 0
+    },
+    "ingredients": {
+      "total": 210,
+      "ok": 210,
+      "recipes": 7,
+      "empty": 0,
+      "violations": 0
+    },
+    "diet": {
+      "total": 94,
+      "ok": 94,
+      "recipes": 8,
+      "empty": 0,
+      "violations": 0
+    },
+    "allergy": {
+      "total": 40,
+      "ok": 40,
+      "recipes": 14,
+      "empty": 0,
+      "violations": 0
+    },
+    "time": {
+      "total": 6,
+      "ok": 6,
+      "recipes": 4,
+      "empty": 0,
+      "violations": 0
+    },
+    "technique": {
+      "total": 80,
+      "ok": 80,
+      "recipes": 0,
+      "empty": 0,
+      "violations": 0
+    },
+    "budget": {
+      "total": 4,
+      "ok": 4,
+      "recipes": 0,
+      "empty": 0,
+      "violations": 0
+    },
+    "occasion": {
+      "total": 3,
+      "ok": 3,
+      "recipes": 0,
+      "empty": 0,
+      "violations": 0
+    },
+    "descriptive": {
+      "total": 12,
+      "ok": 12,
+      "recipes": 6,
+      "empty": 0,
+      "violations": 0
+    },
+    "pantry": {
+      "total": 1,
+      "ok": 1,
+      "recipes": 0,
+      "empty": 0,
+      "violations": 0
+    },
+    "conversation": {
+      "total": 1,
+      "ok": 1,
+      "recipes": 0,
+      "empty": 0,
+      "violations": 0
+    },
+    "contradiction": {
+      "total": 1,
+      "ok": 1,
+      "recipes": 0,
+      "empty": 0,
+      "violations": 0
+    },
+    "unknown": {
+      "total": 401,
+      "ok": 401,
+      "recipes": 0,
+      "empty": 0,
+      "violations": 0
+    },
+    "adversarial": {
+      "total": 200,
+      "ok": 191,
+      "recipes": 37,
+      "empty": 9,
+      "violations": 0
+    },
+    "complex": {
+      "total": 2366,
+      "ok": 2366,
+      "recipes": 0,
+      "empty": 0,
+      "violations": 0
+    }
+  },
+  "sampleFailures": [
+    {
+      "q": "quiero cocinar Eru",
+      "category": "language",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "quiero cocinar Beans and fried plantain",
+      "category": "language",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "quiero cocinar Beans and plantain",
+      "category": "language",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "quiero cocinar Pad Thai",
+      "category": "language",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "quiero cocinar Pho",
+      "category": "language",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "quiero cocinar Greek salad",
+      "category": "language",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "quiero cocinar Ful",
+      "category": "language",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "quiero cocinar Fish and chips",
+      "category": "language",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "quiero cocinar Dal",
+      "category": "language",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "quiero cocinar Green fig and saltfish",
+      "category": "language",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "quiero cocinar Pom",
+      "category": "language",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "quiero cocinar Biscuits and gravy",
+      "category": "language",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "quiero cocinar Gravy and biscuits",
+      "category": "language",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "Mon moin",
+      "category": "typo",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "Bah mi",
+      "category": "typo",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "Bol up",
+      "category": "typo",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "Mban",
+      "category": "partial",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "Ceeb",
+      "category": "partial",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "Grey",
+      "category": "partial",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "Pala",
+      "category": "partial",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "! Eru <script>",
+      "category": "adversarial",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "!!!!! Beans and fried plantain <script>",
+      "category": "adversarial",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "!!!!!! Beans and plantain <script>",
+      "category": "adversarial",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "!!!! Pad Thai <script>",
+      "category": "adversarial",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "!!! Pho <script>",
+      "category": "adversarial",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "! Greek salad <script>",
+      "category": "adversarial",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "!!! Ful <script>",
+      "category": "adversarial",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "!!!!! Fish and chips <script>",
+      "category": "adversarial",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "!!!! Dal <script>",
+      "category": "adversarial",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "how do I cook Beans and plantain for 7 people",
+      "category": "natural",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    },
+    {
+      "q": "how do I cook Beans and plantain for 3 people",
+      "category": "natural",
+      "intent": "find_or_create_recipe",
+      "kind": "empty",
+      "violation": "",
+      "notice": "",
+      "titles": []
+    }
+  ],
+  "autocomplete": {
+    "sush": [
+      {
+        "typed": "s",
+        "suggestions": [
+          "Shepherd's pie",
+          "Corn Chaff",
+          "Egusi soup",
+          "Ekoki"
+        ]
+      },
+      {
+        "typed": "su",
+        "suggestions": [
+          "Sushi",
+          "Suya"
+        ]
+      },
+      {
+        "typed": "sus",
+        "suggestions": [
+          "Sushi"
+        ]
+      },
+      {
+        "typed": "sush",
+        "suggestions": [
+          "Sushi"
+        ]
+      }
+    ],
+    "sushi": [
+      {
+        "typed": "s",
+        "suggestions": [
+          "Shepherd's pie",
+          "Corn Chaff",
+          "Egusi soup",
+          "Ekoki"
+        ]
+      },
+      {
+        "typed": "su",
+        "suggestions": [
+          "Sushi",
+          "Suya"
+        ]
+      },
+      {
+        "typed": "sus",
+        "suggestions": [
+          "Sushi"
+        ]
+      },
+      {
+        "typed": "sush",
+        "suggestions": [
+          "Sushi"
+        ]
+      },
+      {
+        "typed": "sushi",
+        "suggestions": [
+          "Sushi"
+        ]
+      }
+    ],
+    "jolof": [
+      {
+        "typed": "j",
+        "suggestions": [
+          "Jollof Rice",
+          "Jerk chicken",
+          "Jiaozi",
+          "Jollof"
+        ]
+      },
+      {
+        "typed": "jo",
+        "suggestions": [
+          "Jollof Rice",
+          "Jollof",
+          "Cameroon Jollof",
+          "Soup joumou"
+        ]
+      },
+      {
+        "typed": "jol",
+        "suggestions": [
+          "Jollof"
+        ]
+      },
+      {
+        "typed": "jolo",
+        "suggestions": []
+      },
+      {
+        "typed": "jolof",
+        "suggestions": [
+          "Jollof"
+        ]
+      }
+    ],
+    "jolof ric": [
+      {
+        "typed": "j",
+        "suggestions": [
+          "Jollof Rice",
+          "Jerk chicken",
+          "Jiaozi",
+          "Jollof"
+        ]
+      },
+      {
+        "typed": "jo",
+        "suggestions": [
+          "Jollof Rice",
+          "Jollof",
+          "Cameroon Jollof",
+          "Soup joumou"
+        ]
+      },
+      {
+        "typed": "jol",
+        "suggestions": [
+          "Jollof"
+        ]
+      },
+      {
+        "typed": "jolo",
+        "suggestions": []
+      },
+      {
+        "typed": "jolof",
+        "suggestions": [
+          "Jollof"
+        ]
+      },
+      {
+        "typed": "jolof ",
+        "suggestions": [
+          "Jollof"
+        ]
+      },
+      {
+        "typed": "jolof r",
+        "suggestions": [
+          "Jollof Rice"
+        ]
+      },
+      {
+        "typed": "jolof ri",
+        "suggestions": [
+          "Jollof Rice"
+        ]
+      },
+      {
+        "typed": "jolof ric",
+        "suggestions": [
+          "Jollof rice"
+        ]
+      }
+    ],
+    "ndol": [
+      {
+        "typed": "n",
+        "suggestions": [
+          "Ndole",
+          "Corn Chaff",
+          "Ekoki",
+          "Waakye"
+        ]
+      },
+      {
+        "typed": "nd",
+        "suggestions": [
+          "Ndole",
+          "Ndomba",
+          "Cameroonian Ndolé with Shrimp and Fried Plantains"
+        ]
+      },
+      {
+        "typed": "ndo",
+        "suggestions": [
+          "Ndole",
+          "Ndomba"
+        ]
+      },
+      {
+        "typed": "ndol",
+        "suggestions": [
+          "Ndole"
+        ]
+      }
+    ],
+    "gith": [
+      {
+        "typed": "g",
+        "suggestions": [
+          "Ndole"
+        ]
+      },
+      {
+        "typed": "gi",
+        "suggestions": [
+          "Ginger Rice Congee",
+          "Githeri",
+          "Githeri beans"
+        ]
+      },
+      {
+        "typed": "git",
+        "suggestions": [
+          "Githeri"
+        ]
+      },
+      {
+        "typed": "gith",
+        "suggestions": [
+          "Githeri"
+        ]
+      }
+    ],
+    "arroz": [
+      {
+        "typed": "a",
+        "suggestions": [
+          "Langouste à la vanille",
+          "Corn Chaff",
+          "Waakye",
+          "Ekoki"
+        ]
+      },
+      {
+        "typed": "ar",
+        "suggestions": [
+          "Arepas",
+          "Arroz con pollo"
+        ]
+      },
+      {
+        "typed": "arr",
+        "suggestions": [
+          "Arroz con pollo"
+        ]
+      },
+      {
+        "typed": "arro",
+        "suggestions": [
+          "Arroz con pollo"
+        ]
+      },
+      {
+        "typed": "arroz",
+        "suggestions": [
+          "Arroz con pollo",
+          "Waakye",
+          "Biryani",
+          "Kabuli pulao"
+        ]
+      }
+    ]
+  }
+}

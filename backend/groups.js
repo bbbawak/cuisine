@@ -64,7 +64,16 @@ export function createGroups({ file } = {}) {
     return (group.members || []).some((item) => item.personId === personId && item.status === 'accepted');
   }
 
+  function reload() {
+    if (!file) return;
+    try {
+      const next = readFile(file);
+      groups.splice(0, groups.length, ...(Array.isArray(next) ? next : []));
+    } catch { /* Keep the groups already loaded when the store cannot be read. */ }
+  }
+
   return {
+    reload,
     groups,
     list(personId, query = '') {
       const id = String(personId || '');

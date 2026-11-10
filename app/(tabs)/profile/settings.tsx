@@ -3,7 +3,7 @@ import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Button } from '@/kit/Button';
 import { SegmentedControl } from '@/kit/Fields';
-import { supabase } from '@/lib/supabase';
+import { ensureSupabase } from '@/lib/supabase';
 import { signOutStudio, studioYou } from '@/lib/studio';
 import { ThemeChoice, useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
@@ -39,7 +39,7 @@ export default function SettingsScreen() {
             label="Sign out"
             variant="destructive"
             onPress={async () => {
-              await supabase?.auth.signOut();
+              await (await ensureSupabase())?.auth.signOut();
               await signOutStudio();
               setUsername('');
               router.replace('/sign-in');

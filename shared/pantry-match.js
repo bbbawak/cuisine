@@ -6,7 +6,7 @@ const units={piece:['count',1],g:['mass',1],kg:['mass',1000],oz:['mass',28.34952
 // Grams per millilitre for dry and liquid staples that recipes measure by volume and kitchens store by weight.
 const density={rice:0.78,flour:0.53,sugar:0.85,salt:1.2,oil:0.92,butter:0.96,water:1,stock:1,broth:1,milk:1.03,oat:0.38,lentil:0.8,bean:0.76,pea:0.76,couscous:0.73,quinoa:0.72,semolina:0.7,garri:0.6,honey:1.42,yogurt:1.03,cornmeal:0.6};
 const staples=new Set(['salt','water','oil','vegetable oil','cooking oil']);
-export function foodKey(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!['fresh','chopped','sliced','whole'].includes(w)).map(w=>({eggs:'egg',tomatoes:'tomato',potatoes:'potato',onions:'onion',carrots:'carrot',bananas:'banana',cloves:'clove',beans:'bean',peas:'pea'}[w]||w)).join(' ');}
+export function foodKey(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!['fresh','chopped','sliced','whole'].includes(w)).map(w=>({eggs:'egg',tomatoes:'tomato',potatoes:'potato',onions:'onion',carrots:'carrot',bananas:'banana',cloves:'clove',beans:'bean',peas:'pea',peanuts:'peanut'}[w]||w)).join(' ');}
 // Words that describe a cut, size, colour or preparation without making it a different food. "Spring",
 // "sweet", "paste", "stock" and "noodles" are absent on purpose: spring onion, sweet potato, tomato paste,
 // chicken stock and rice noodles are not the onion, potato, tomato, chicken or rice in a pantry.
@@ -16,14 +16,14 @@ const tokens=value=>foodKey(value).split(' ').filter(Boolean).map(stem);
 // The same food when one name is the other plus describing words: "Chicken" and "boneless skinless chicken
 // thighs", "Spinach" and "baby spinach", "Rice" and "long-grain white rice". Never "Chicken" and "chicken stock".
 export function sameFood(a,b){
- const form=value=>{const words=String(value||'').toLowerCase().split(/[^a-z]+/);return words.some(word=>['dried','dry'].includes(word))?'dried':words.includes('fresh')?'fresh':words.some(word=>['canned','tinned'].includes(word))?'canned':words.includes('frozen')?'frozen':'';};
+ const form=value=>{const words=String(value||'').toLowerCase().split(/[^a-z]+/);return words.some(word=>['cooked','boiled','precooked'].includes(word))?'cooked':words.some(word=>['dried','dry'].includes(word))?'dried':words.includes('fresh')?'fresh':words.some(word=>['canned','tinned'].includes(word))?'canned':words.includes('frozen')?'frozen':'';};
  const aForm=form(a),bForm=form(b);if(aForm&&bForm&&aForm!==bForm)return false;
  const x=tokens(a),y=tokens(b);if(!x.length||!y.length)return false;const [small,large]=x.length<=y.length?[x,y]:[y,x];const core=small.filter(w=>!describing.has(w));if(!core.length||!core.every(w=>large.includes(w)))return false;return large.every(w=>small.includes(w)||describing.has(w));}
 // One comparable amount: grams for foods with a known density, else the unit's own family.
 export function baseAmount(amount,unitName,name){const u=unit(unitName),q=typeof amount==='number'?amount:parseQuantity(amount);if(!units[u]||!Number.isFinite(q))return null;const [family,factor]=units[u];const head=tokens(name).at(-1);const grams=density[head];if(grams&&(family==='volume'||family==='mass'))return {family:'mass',value:q*factor*(family==='volume'?grams:1)};return {family,value:q*factor};}
 // Converts an amount between units for the same food, through density where weight meets volume.
 export function convertAmount(amount,fromUnit,toUnit,name){const from=baseAmount(amount,fromUnit,name),to=baseAmount(1,toUnit,name);if(!from||!to||from.family!==to.family||!to.value)return null;return from.value/to.value;}
-export function parseQuantity(value){const t=String(value??'').trim().replace(/½/g,' 1/2').replace(/¼/g,' 1/4').replace(/¾/g,' 3/4').trim();let m;if((m=t.match(/^(\d+)\s+(\d+)\/(\d+)$/)))return Number(m[3])?Number(m[1])+Number(m[2])/Number(m[3]):NaN;if((m=t.match(/^(\d+)\/(\d+)$/)))return Number(m[2])?Number(m[1])/Number(m[2]):NaN;return /^\d+(?:\.\d+)?$/.test(t)?Number(t):NaN;}
+export function parseQuantity(value){const t=String(value??'').trim().replace(/[¼½¾⅓⅔⅛⅜⅝⅞]/g,char=>' '+({'¼':'1/4','½':'1/2','¾':'3/4','⅓':'1/3','⅔':'2/3','⅛':'1/8','⅜':'3/8','⅝':'5/8','⅞':'7/8'}[char])).trim();let m;if((m=t.match(/^(\d+)\s+(\d+)\/(\d+)$/)))return Number(m[3])?Number(m[1])+Number(m[2])/Number(m[3]):NaN;if((m=t.match(/^(\d+)\/(\d+)$/)))return Number(m[2])?Number(m[1])/Number(m[2]):NaN;return /^\d+(?:\.\d+)?$/.test(t)?Number(t):NaN;}
 function unit(value){const key=String(value||'').trim().toLowerCase();return aliases[key]||key;}
 const tidy=n=>String(Number(Number(n).toPrecision(8)));
 export function pantryCheck(inventory){if(!Array.isArray(inventory))return 'unchecked';return inventory.length?'checked':'unset';}
@@ -50,9 +50,18 @@ export function pantryReadiness(recipe,inventory=[],options={}){
  const missing=lines.filter(line=>line.state==='missing'),unknown=lines.filter(line=>line.state==='unknown');
  const count=missing.length+unknown.length;
  const ready=required.size>0&&count===0;
- const group=ready?'ready':count<=2?'almost':'more';
- const label=ready?(assumed.length?'Ready · staples assumed':'You have everything'):unknown.length?`Check ${unknown.length} ${unknown.length===1?'quantity':'quantities'}${missing.length?` · ${missing.length} missing`:''}`:`Missing ${missing.length} ${missing.length===1?'ingredient':'ingredients'}`;
+ const group=ready?'ready':missing.length<=2?'almost':'more';
+ const join=(names)=>names.length<=1?names[0]||'':names.length===2?`${names[0]} and ${names[1]}`:`${names.slice(0,-1).join(', ')}, and ${names.at(-1)}`;
+ const have=lines.filter(line=>line.state==='available').map(line=>line.name);
+ const checks=unknown.map(line=>line.required==null?line.name:`${tidy(line.required)}${line.unit==='piece'?'':` ${line.unit}`} ${line.name}`.replace(/\s+/g,' ').trim());
+ const size=Number(options.servings)||Number(recipe.servings)||null;
+ const bits=[];
+ if(have.length)bits.push(`You have ${join(have)}.`);
+ if(missing.length)bits.push(`Add ${join(missing.map(line=>line.name))}.`);
+ if(checks.length)bits.push(`Check that you have ${join(checks)}${size?` for ${size} ${size===1?'serving':'servings'}`:''}.`);
+ if(assumed.length)bits.push('Salt, oil, and water are assumed.');
+ const label=bits.join(' ')||(ready?'You have everything for this recipe.':'This recipe lists no ingredients to compare.');
  return {ready,group,label,missing,unknown,assumed,matched,lines,servings:Number(options.servings)||Number(recipe.servings)||null};
 }
-export function rankPantryRecipes(recipes,inventory,options={}){const order={ready:0,almost:1,more:2};return recipes.map(recipe=>({recipe,readiness:pantryReadiness(recipe,inventory,options)})).sort((a,b)=>order[a.readiness.group]-order[b.readiness.group]||(a.readiness.missing.length+a.readiness.unknown.length)-(b.readiness.missing.length+b.readiness.unknown.length)||b.readiness.matched-a.readiness.matched||(Number(a.recipe.minutes)||Infinity)-(Number(b.recipe.minutes)||Infinity)||a.recipe.title.localeCompare(b.recipe.title));}
+export function rankPantryRecipes(recipes,inventory,options={}){const order={ready:0,almost:1,more:2};const have=(r)=>r.lines.filter(line=>line.state!=='missing').length;return recipes.map(recipe=>({recipe,readiness:pantryReadiness(recipe,inventory,options)})).filter(item=>!(inventory||[]).length||options.includeUnrelated||item.readiness.matched>0||item.readiness.lines.some(line=>line.state!=='missing'&&!(item.readiness.assumed||[]).includes(line.name))).sort((a,b)=>order[a.readiness.group]-order[b.readiness.group]||a.readiness.missing.length-b.readiness.missing.length||have(b.readiness)-have(a.readiness)||a.readiness.unknown.length-b.readiness.unknown.length||(Number(a.recipe.minutes)||Infinity)-(Number(b.recipe.minutes)||Infinity)||a.recipe.title.localeCompare(b.recipe.title));}
 export function recipeForServings(recipe,servings){const target=Number(servings),base=Number(recipe.servings);if(!(target>0&&target<=24&&base>0)||target===base)return recipe;const scale=(value)=>{const amount=parseQuantity(value);return Number.isFinite(amount)?String(Number((amount*target/base).toPrecision(8))):value;};return {...recipe,servings:target,steps:(recipe.steps||[]).map(step=>typeof step==='string'?scaleStepText(step,recipe.ingredients||[],target/base):step),stepsScaled:true,...(Array.isArray(recipe.stepUses)?{stepUses:recipe.stepUses.map(step=>(step||[]).map(use=>use.amount!==undefined&&use.amount!==''?{...use,amount:scale(use.amount)}:use))}:{}),ingredients:(recipe.ingredients||[]).map(item=>{const amount=parseQuantity(item.amount);return {...item,amount:Number.isFinite(amount)?String(Number((amount*target/base).toPrecision(8))):item.amount};})};}

@@ -16,6 +16,7 @@ export default function MyChefProfile() {
   const [phone, setPhone] = useState('');
   const [notifyLive, setNotify] = useState(true);
   const [message, setMessage] = useState('');
+  const [counts, setCounts] = useState<{ followers: number; following: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const load = React.useCallback(async () => studioYou(), []);
   const { data, error, loading, reload } = useLoad(load);

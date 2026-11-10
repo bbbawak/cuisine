@@ -1,7 +1,7 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius } from '@/theme/tokens';
+import { elevation, radius } from '@/theme/tokens';
 import { type } from '@/theme/typography';
 import { formatMinutes } from '@/lib/time';
 
@@ -13,9 +13,9 @@ export function Card({ children }: { children: React.ReactNode }) {
         styles.card,
         {
           backgroundColor: colors.surface,
-          borderWidth: scheme === 'dark' ? 1 : 0,
+          borderWidth: 1,
           borderColor: colors.line,
-          shadowOpacity: scheme === 'light' ? 0.08 : 0,
+          shadowOpacity: scheme === 'light' ? 0.035 : 0,
         },
       ]}
     >
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: radius.card,
     overflow: 'hidden',
-    shadowColor: '#2A1630',
+    shadowColor: elevation.color,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 8 },
   },
@@ -83,5 +83,5 @@ const styles = StyleSheet.create({
   row: { width: '100%' },
   photo: { height: 140, width: '100%' },
   photoRow: { height: 96 },
-  copy: { padding: 14, gap: 6 },
+  copy: { padding: 20, gap: 8 },
 });

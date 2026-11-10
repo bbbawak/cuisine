@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabase';
+import { activeSupabase, ensureSupabase } from '@/lib/supabase';
 
 // Kitchen data that follows a person between devices. Device-only state (sign-in, the cooking
 // step on screen, onboarding) stays local.
@@ -82,12 +82,14 @@ export async function unstore(key: string) {
   const next = dirty.filter((item) => item !== key);
   await AsyncStorage.multiSet([[STAMPS, JSON.stringify(stamps)], [DIRTY, JSON.stringify(next)]]);
   emit({ pending: next.length });
+  const supabase = activeSupabase();
   if (!userId || !supabase) return;
   const { error } = await supabase.from('kitchen_state').delete().eq('user_id', userId).eq('key', key);
   if (error) emit({ error: 'Changes are saved on this device and will sync when the connection is back.' });
 }
 
 function schedule() {
+  const supabase = activeSupabase();
   if (!userId || !supabase) return;
   if (timer) clearTimeout(timer);
   timer = setTimeout(() => {
@@ -96,6 +98,7 @@ function schedule() {
 }
 
 async function push() {
+  const supabase = activeSupabase();
   if (!userId || !supabase) return;
   const [dirty, stamps] = await Promise.all([readJson<string[]>(DIRTY, []), readJson<Record<string, string>>(STAMPS, {})]);
   if (!dirty.length) return;
@@ -126,6 +129,7 @@ async function push() {
 
 // Pulls what the server has, keeps whichever copy of each key is newer, and pushes the rest.
 async function pull() {
+  const supabase = activeSupabase();
   if (!userId || !supabase) return;
   const { data, error } = await supabase.from('kitchen_state').select('key, value, updated_at');
   if (error) {
@@ -163,9 +167,10 @@ async function pull() {
 // Called when the signed-in person changes. Signing out leaves the local copy in place.
 export async function startSync(nextUser: string | null) {
   userId = nextUser || '';
+  await ensureSupabase();
+  userId = nextUser || '';
   const last = (await AsyncStorage.getItem(LAST)) || '';
-  emit({ on: Boolean(userId && supabase), last });
-  if (!userId || !supabase) return;
+  emit({ on: Boolean(userId && activeSupabase()), last });
   try {
     await pull();
   } catch {
