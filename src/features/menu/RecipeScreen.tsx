@@ -622,7 +622,7 @@ export function CookScreen() {
     const rest = list.filter((item) => item.step !== step);
     return value ? [...rest, { ...value, step }].sort((a, b) => a.step - b.step) : rest;
   });
-  const [, tick] = useState(0);
+  const [clockTick, tick] = useState(0);
   const left = timerSeconds(timerState);
   const running = timerState?.endsAt != null;
   const anyRunning = timers.some((item) => item.endsAt != null);
@@ -714,7 +714,8 @@ export function CookScreen() {
       const notice = notifyTimerFinished(`${item.purpose || 'Timer finished'}`, `${item.recipeTitle || 'This recipe'}. Check that it is ready. Closing the browser stops this alert.`);
       if (notice === 'denied') setSoundNote('Notifications are off in this browser. The timer still shows Timer finished on this page. Closing the browser stops the alert.');
     }
-  }, [timers, soundOn]);
+  // A timer ends with the passing of time, not with a change to the timer list, so every clock tick checks again.
+  }, [timers, soundOn, clockTick]);
 
   async function finishCooking() {
     if (!recipe || completing.current) return;

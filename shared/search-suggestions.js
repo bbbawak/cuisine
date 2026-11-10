@@ -27,7 +27,12 @@ export function suggestionIndex(recipes=[]){
 }
 export function searchSuggestions(query,recipes=[],limit=8){
  const q=normalizeSearch(query).slice(0,120);if(!q)return [];
- const score=(name,kind)=>{const n=normalizeSearch(name);if(n===q)return 0;const words=n.split(' ');if(n.startsWith(q)&&(kind==='country'||q.includes(' ')||!(cuisinePlace(words[0])&&words[0].startsWith(q)&&words[0]!==q)))return 1;if(words.some(w=>w.startsWith(q)&&!cuisinePlace(w)))return 3;const tokens=q.split(' ').filter(Boolean);const close=(token,word)=>!exactDishes(token).length&&token.length>=4&&word[0]===token[0]&&Math.abs(word.length-token.length)<=2&&distance(token,word)===1;if(tokens.length&&tokens.every(token=>words.some(word=>(word.startsWith(token)&&!cuisinePlace(word))||close(token,word))))return 4;return 100;};
+ const tokens=q.split(' ').filter(Boolean);
+ // These depend on the query, not on the row, so they are worked out once instead of for every name.
+ const knownToken=new Map(tokens.map(token=>[token,exactDishes(token).length>0]));
+ const placeWord=new Map();const isPlace=(word)=>{let hit=placeWord.get(word);if(hit===undefined){hit=Boolean(cuisinePlace(word));placeWord.set(word,hit);}return hit;};
+ const close=(token,word)=>!knownToken.get(token)&&token.length>=4&&word[0]===token[0]&&Math.abs(word.length-token.length)<=2&&distance(token,word)===1;
+ const score=(name,kind)=>{const n=normalizeSearch(name);if(n===q)return 0;const words=n.split(' ');if(n.startsWith(q)&&(kind==='country'||q.includes(' ')||!(isPlace(words[0])&&words[0].startsWith(q)&&words[0]!==q)))return 1;if(words.some(w=>w.startsWith(q)&&!isPlace(w)))return 3;if(tokens.length&&tokens.every(token=>words.some(word=>(word.startsWith(token)&&!isPlace(word))||close(token,word))))return 4;return 100;};
  const ranked=suggestionIndex(recipes).map(item=>({...item,score:Math.min(...[item.label,...item.aliases].map((name)=>score(name,item.kind)))})).filter(item=>item.score<100).sort((a,b)=>a.score-b.score||Number(b.available)-Number(a.available)||({recipe:0,dish:1,ingredient:2,cuisine:3,tradition:4,region:5,country:6}[a.kind]??7)-({recipe:0,dish:1,ingredient:2,cuisine:3,tradition:4,region:5,country:6}[b.kind]??7)||a.label.localeCompare(b.label));
  const seen=new Set();return ranked.filter(item=>{const key=normalizeSearch(item.label);if(seen.has(key))return false;seen.add(key);return true;}).slice(0,Math.min(12,limit));
 }

@@ -1,0 +1,38 @@
+reading 364 of 564 pages (200 from checkpoint)
+batch retry 1 (network), waiting 3s
+batch retry 2 (network), waiting 6s
+batch retry 3 (network), waiting 9s
+batch retry 4 (network), waiting 12s
+batch retry 5 (network), waiting 15s
+batch retry 6 (network), waiting 18s
+batch retry 7 (network), waiting 21s
+batch retry 1 (429), waiting 45s
+{
+  "complete": true,
+  "dishes": 564,
+  "storedRecords": 564,
+  "liveRead": 564,
+  "missingEvidence": 0,
+  "notRead": 0,
+  "tally": {
+    "verified-A": 389,
+    "verified-B-identity-only": 47,
+    "no-usable-evidence": 58,
+    "manual-review": 70
+  },
+  "flagKinds": {
+    "shared-page": 27,
+    "page text has no food vocabulary": 9,
+    "identity-unconfirmed": 18,
+    "ambiguous-country-word": 21
+  },
+  "byStoredTier": {
+    "A/verified-A": 389,
+    "B/verified-B-identity-only": 47,
+    "C/no-usable-evidence": 58,
+    "A/manual-review": 50,
+    "B/manual-review": 20
+  },
+  "generatedAt": "2026-11-10T19:07:16.803Z",
+  "evidenceCheckedAt": "2026-11-10T18:59:44.733Z"
+}

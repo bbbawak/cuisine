@@ -5,6 +5,7 @@ const STOP = new Set(['fresh', 'dried', 'smoked', 'ground', 'chopped', 'sliced',
 const STAPLES = new Set(['salt', 'water', 'oil', 'pepper']);
 const LEXICON = ['chicken', 'beef', 'pork', 'lamb', 'goat', 'fish', 'shrimp', 'prawn', 'crayfish', 'onion', 'garlic', 'tomato', 'rice', 'bean', 'egg', 'milk', 'cheese', 'butter', 'palm', 'egusi', 'stock', 'plantain', 'peanut', 'ginger', 'carrot', 'potato', 'yam', 'spinach', 'bitterleaf', 'waterleaf', 'eru', 'flour', 'sugar', 'honey', 'yogurt', 'cream', 'coconut', 'lime', 'lemon', 'vinegar', 'soy', 'tofu', 'noodle', 'pasta', 'bread', 'corn', 'millet', 'cassava', 'snail', 'tilapia', 'catfish', 'salmon', 'tuna', 'sausage', 'bacon', 'turkey', 'duck', 'stockfish', 'aubergine', 'eggplant', 'mushroom', 'cabbage'];
 const MEAT = /\b(chicken|beef|pork|lamb|goat|fish|shrimp|prawn|crayfish|stockfish|anchovy|bacon|ham|sausage|turkey|duck|meat|tilapia|catfish|salmon|tuna)\b/i;
+const GLUTEN = /\b(wheat|flour|bread ?crumbs?|breadcrumbs?|bread|pasta|spaghetti|macaroni|couscous|barley|rye|seitan|soy sauce|noodles?)\b/i;
 const DAIRY = /\b(cheese|yogurt|cream|ghee)\b|\b(?<!coconut )milk\b|\b(?<!peanut )(?<!cocoa )(?<!shea )butter\b/i;
 const FILLER = /^(prep the ingredients|cook until done|serve and enjoy|mix everything( together)?|serve it hot)\.?$/i;
 const BASIC_LABEL = /\b(simplified|basic variation|minimalist|two-ingredient|minimal plate|shorter version)\b/i;
@@ -437,6 +438,21 @@ export function assessRecipe(recipe, context = {}) {
     add('critical', 'diet', 'The vegan label does not match the ingredients.');
   } else if (diets.includes('vegetarian') && MEAT.test(foods)) {
     add('critical', 'diet', 'The vegetarian label does not match the ingredients.');
+  }
+  // A name is a diet claim too. "Vegan Eru Delight" with ground crayfish stays a vegan claim after the label is dropped.
+  const titleText = String(recipe?.title || '');
+  const claimed = (word) => new RegExp(`\\b${word}\\b`, 'i').test(titleText);
+  const listedFoods = ingredients.map((item) => String(item?.name || '')).join(' ; ');
+  if (claimed('vegan') && (MEAT.test(listedFoods) || DAIRY.test(listedFoods) || /\beggs?\b|\bhoney\b|\bgelatin\b/i.test(listedFoods))) {
+    add('critical', 'diet-title', 'The title says vegan but an ingredient is not vegan.');
+  } else if (claimed('vegetarian') && MEAT.test(listedFoods)) {
+    add('critical', 'diet-title', 'The title says vegetarian but an ingredient is meat or fish.');
+  }
+  if (/\bgluten[- ]free\b/i.test(titleText) && GLUTEN.test(listedFoods.replace(/\b(gluten[- ]free|rice|corn|almond|coconut|chickpea|buckwheat|tapioca|potato)\s+(flour|pasta|noodles?|bread|breadcrumbs?)\b/gi, ''))) {
+    add('critical', 'diet-title', 'The title says gluten-free but an ingredient contains gluten.');
+  }
+  if (/\bnut[- ]free\b/i.test(titleText) && /\b(peanuts?|almonds?|cashews?|walnuts?|pecans?|hazelnuts?|pistachios?|groundnuts?|peanut butter)\b/i.test(listedFoods)) {
+    add('critical', 'diet-title', 'The title says nut-free but an ingredient is a nut or peanut.');
   }
 
   const deniesClaim = (sentence) => /\b(not a claim|not the only|not every|one way|one home|variation|some kitchens|some pots|home cook)\b/i.test(sentence) || /\bnot\b[^.]{0,40}\b(authentic|traditional|original)\b/i.test(sentence);

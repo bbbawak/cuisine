@@ -7,3 +7,5 @@ process.env.OPENAI_API_KEY = 'test-api-key';
 process.env.ELEVENLABS_API_KEY = 'test-api-key';
 process.env.LIVEKIT_API_KEY = 'test-api-key';
 process.env.LIVEKIT_API_SECRET = 'test-secret'; 
+// Tests do not reach public culinary APIs. Evidence tests pass their own fetch.
+process.env.CUISINE_EXTERNAL_EVIDENCE = '0';

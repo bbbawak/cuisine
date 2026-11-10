@@ -14,6 +14,7 @@ import { rankPantryRecipes, foodKey, pantryReadiness, sameFood } from '../shared
 import { LIGHT_MODEL, RECIPE_MODEL, recipeModelOptions } from './openai-models.js';
 import { allergenNotes, applySafeCorrections, assessRecipe, auditRecipes, mealExperience } from '../shared/recipe-quality.js';
 import { accuracyCost, applyDefiningConstraint, identifyDish, retrieveEvidence, sameDish, validateRecipe, validationRecord } from '../shared/recipe-pipeline.js';
+import { assessEvidence, checkAgainstEvidence, gatherExternalEvidence, namesDish, tierLabel } from '../shared/external-evidence.js';
 import { recipeRequest, recipeFitsRequest, rememberFlight } from '../shared/recipe-memory.js';
 import { applyCookingConstraints, interpretCookingRequest, recipeHasFood, stripRequestShell } from '../shared/cooking-intent.js';
 import { buildSearchPlan } from '../shared/search-plan.js';
@@ -665,7 +666,7 @@ app.get('/api/catalog/cuisines', async (req, res) => {
     const offset = Math.max(0, Number(req.query.offset) || 0);
     const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 12));
     if (kind === 'countries' || kind === '') {
-      const counts = new Map((database ? (await database.coverage()).rows : []).map((row) => [row.code, row]));
+      const counts = new Map((database ? (await cachedCoverage()).rows : []).map((row) => [row.code, row]));
       const countries = countryDirectory().filter((country) => !q || foldSearch(country.name).includes(q)).map((country) => {
         const row = counts.get(country.code) || {};
         return { key: `countries:${country.code.toLowerCase()}`, kind: 'countries', name: country.name, code: country.code, dishes: Number(row.dishes) || 0, recipes: Number(row.with_recipe) || 0, recipeIds: [] };
@@ -858,9 +859,28 @@ app.get('/api/catalog/sources', async (req, res) => {
     });
   } catch { res.status(503).json({ error: 'Could not read recipe sources.' }); }
 });
+// Coverage counts every stored dish. On production it took 12 to 16 seconds per call, so one answer is shared for five
+// minutes, and concurrent callers wait for the same query instead of each running it.
+const COVERAGE_TTL_MS = 5 * 60 * 1000;
+let coverageMemo = { at: 0, value: null, pending: null };
+async function cachedCoverage() {
+  if (!database) return { rows: [], totals: {} };
+  if (coverageMemo.value && Date.now() - coverageMemo.at < COVERAGE_TTL_MS) return coverageMemo.value;
+  if (!coverageMemo.pending) {
+    coverageMemo.pending = database.coverage().then((value) => { coverageMemo = { at: Date.now(), value, pending: null }; return value; }, (error) => { coverageMemo.pending = null; throw error; });
+    coverageMemo.pending.catch(() => {}); // a refresh nobody is waiting for must not become an unhandled rejection
+  }
+  return coverageMemo.value && Date.now() - coverageMemo.at < COVERAGE_TTL_MS * 4 ? coverageMemo.value : coverageMemo.pending;
+}
+
+// An uptime monitor needs one cheap call that does not touch the dish tables.
+app.get('/api/health', (req, res) => {
+  res.json({ ok: true, database: Boolean(database), uptimeSeconds: Math.round(process.uptime()), checkedAt: new Date().toISOString() });
+});
+
 app.get('/api/catalog/coverage', async (req, res) => {
   try {
-    const measured = database ? await database.coverage() : { rows: [], totals: {} };
+    const measured = await cachedCoverage();
     const totals = measured.totals || {};
     res.json(countryCoverage(countryDirectory(), measured.rows, {
       dishes: totals.dishes,
@@ -1043,7 +1063,14 @@ async function worldSearch(req, res, { limit, offset }) {
   const exact = /^"[^"]+"$/.test(q.trim());
   try {
     const asked = exact ? q.trim().slice(1, -1) : q;
-    const found = await database.searchWorld(asked, { limit, offset, exact });
+    let found = await database.searchWorld(asked, { limit, offset, exact });
+    // "tapa lapa" is one dish name written with a space. It counts only when the joined spelling names a dish exactly.
+    if (!exact && !offset && !found.total && !found.results?.length && /^[\p{L}]{3,} [\p{L}]{3,}$/u.test(asked.trim())) {
+      const joined = asked.trim().replace(/ /g, '');
+      const retry = await database.searchWorld(joined, { limit, offset, exact });
+      const same = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (retry.results?.[0] && [retry.results[0].name, ...(retry.results[0].aliases || [])].some((name) => same(name) === same(joined))) found = retry;
+    }
     const merged = offset || found.total || found.place
       ? { results: found.results, added: 0 }
       : mergeBundledDishes(found.results, asked);
@@ -1198,13 +1225,26 @@ function draftOptions(raw) {
   };
 }
 
+// Outside evidence is read before the model is asked. A catalog recipe already has stored evidence, so it is skipped.
+// A failing source never stops the draft. The tier tells the cook how much stands behind it.
+async function externalEvidenceFor(q, evidence, options = {}) {
+  const stored = evidence.sources.some((source) => source.kind === 'catalog');
+  if (stored || options.skipExternalEvidence || process.env.CUISINE_EXTERNAL_EVIDENCE === '0') {
+    return { gathered: { sources: [], adapters: [] }, assessment: assessEvidence(q, { sources: [], adapters: [], storedVerified: false, dishRecord: evidence.sources[0] || null }) };
+  }
+  const gathered = await gatherExternalEvidence(q, { timeoutMs: 4000 });
+  return { gathered, assessment: assessEvidence(q, { ...gathered, dishRecord: evidence.sources.find((source) => source.kind === 'shared-food') || null }) };
+}
+
 async function writeChecked(q, options = {}) {
   const started = Date.now();
   const identity = identifyDish(q);
   const evidence = retrieveEvidence(q, evidenceRecords(q));
   const food = sharedFood(q);
   const chosen = draftOptions(options);
+  const { gathered, assessment } = await externalEvidenceFor(q, evidence, options);
   const request = {
+    externalEvidence: gathered.sources.filter((source) => namesDish(q, source)).map((source) => ({ from: source.adapter, title: source.title, aliases: source.claims.aliases.slice(0, 8), origin: source.claims.countries, ingredients: source.claims.ingredients.slice(0, 20), about: source.claims.description })),
     query: q,
     originalQuery: String(options.originalQuery || q).slice(0, 120),
     canonicalDishId: classifyDish(q).dish?.id || '',
@@ -1237,6 +1277,8 @@ async function writeChecked(q, options = {}) {
       const draft = await askStructuredRecipe(openai, request, { timeoutMs: Math.min(55000, remaining), repair });
       const judged = withDefiningFood(validateRecipe(draft, evidence), food);
       if (!checked || accuracyCost(judged) < accuracyCost(checked)) checked = judged;
+      const mismatch = attempt === 0 ? checkAgainstEvidence(judged.recipe, assessment) : [];
+      if (mismatch.length) { repair = mismatch.join(' '); continue; }
       const serious = checked.confidence === 'blocked' || checked.quality.findings.some((finding) => ['critical', 'major'].includes(finding.severity));
       if (!serious) break;
       repair = checked.quality.findings
@@ -1268,6 +1310,12 @@ async function writeChecked(q, options = {}) {
   if (chosen.diet === 'vegan') recipe.diet = ['Vegan'];
   if (chosen.diet === 'vegetarian') recipe.diet = ['Vegetarian'];
   recipe.record = recipeRecord(recipe, checked.evidence);
+  if (assessment.tier !== 'verified') {
+    recipe.evidenceTier = assessment.tier;
+    recipe.evidenceNote = tierLabel(assessment.tier, assessment);
+    recipe.evidenceCitations = assessment.citations;
+    recipe.validation = { ...recipe.validation, label: recipe.evidenceNote };
+  }
   recipe.memoryKey = recipeRequest(q, { ...chosen, required: request.required, excluded: request.excluded }).key;
   recipe.id = 'recipe-' + crypto.createHash('sha256').update(recipe.memoryKey).digest('hex').slice(0, 24);
   if (chosen.place) {

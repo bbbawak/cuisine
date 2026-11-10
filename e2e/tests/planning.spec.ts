@@ -54,8 +54,9 @@ test('a weekday limit keeps weekday dinners short and puts longer ones on the we
   await page.goto('/home/meal-plan');
   await page.getByText('Generate my week', { exact: true }).first().click();
   for (let step = 0; step < 3; step += 1) await page.getByText('Continue').click();
-  await page.getByText('Under 30 min').first().click();
-  await page.getByText('Flexible').last().click();
+  await page.getByText('30 min or less', { exact: true }).first().click();
+  // The second group is "Days with a different limit" (Saturday and Sunday by default).
+  await page.getByText('Flexible', { exact: true }).last().click();
   await page.getByText('Continue').click();
   await page.getByText('Generate my week').last().click();
   await expect(page.getByText(/plan is ready/)).toBeVisible();

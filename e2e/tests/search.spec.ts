@@ -25,17 +25,25 @@ test('search handles ingredients, misspellings and a fast query change', async (
   await page.goto('/home/search');
   const input = page.getByLabel('Search dishes, ingredients, cuisines, or countries', { exact: true });
   await input.fill('jolloff');
-  await page.getByRole('button', { name: 'Try Jollof', exact: true }).click();
+  // A misspelling offers the right dish, and Enter opens that dish instead of an empty result.
+  await expect(page.getByRole('button', { name: 'Put Jollof in the search box' }).first()).toBeVisible();
   await input.press('Enter');
-  await expect(page.getByTestId('recipe-results').getByRole('button')).toHaveCount(1);
+  await expect(page).toHaveURL(/\/home\/dish\/jollof/);
+  await expect(page.getByRole('button', { name: 'Open Jollof Rice', exact: false }).first()).toBeVisible();
+  await page.goto('/home/search');
   await input.fill('tomatoes');
   await input.press('Enter');
-  await expect(page.getByText('Jollof Rice', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Recipes for .tomatoes./ })).toBeVisible();
+  // The screen shows 12 results a page, so the ingredient match itself is checked on the API the screen uses.
+  const found = await page.request.get('http://localhost:5577/api/catalog/search?q=tomatoes&limit=200');
+  const names = ((await found.json()).recipes as { title: string }[]).map((recipe) => recipe.title);
+  expect(names).toContain('Jollof Rice');
   await input.fill('Cameroon');
   await input.fill('miso');
-  await expect(page.getByText('Miso Soup', { exact: true })).toBeVisible();
+  await expect(page.getByText('Miso Soup', { exact: true }).first()).toBeVisible();
   await input.press('Enter');
-  await expect(page.getByTestId('recipe-results').getByRole('button')).toHaveCount(1);
+  await expect(page.getByText('Miso Soup', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('Cameroon Jollof', { exact: true })).toHaveCount(0);
 });
 
 test('a search failure offers retry instead of an empty catalog', async ({ page }) => {
@@ -63,10 +71,11 @@ test('large result sets stay bounded and changing the query resets the page', as
   await page.goto('/home/search');
   await page.getByLabel('Search dishes, ingredients, cuisines, or countries', { exact: true }).fill('test dish');
   await page.getByLabel('Search dishes, ingredients, cuisines, or countries', { exact: true }).press('Enter');
-  const cards = page.getByTestId('recipe-results').getByRole('button');
+  // Each card holds the recipe plus its own save and cook buttons, so count the titles.
+  const cards = page.getByTestId('recipe-results').getByText(/^Test dish \d{3}$/);
   await expect(cards).toHaveCount(12);
   await expect(page.getByText('Test dish 000', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Next recipes', exact: true }).click();
+  await page.getByRole('button', { name: 'Next recipe results', exact: true }).click();
   await expect(cards).toHaveCount(12);
   await expect(page.getByText('Test dish 000', { exact: true })).toHaveCount(0);
   await expect(page.getByText('Page 2', { exact: true })).toBeVisible();
@@ -88,39 +97,36 @@ test('discovery has no regional default shortlist', async ({ page }) => {
 
 test('combined filters remain active while the search changes', async ({ page }) => {
   await page.goto('/explore');
-  await page.getByRole('button', { name: /Under 30 minutes/ }).click();
-  await page.getByRole('button', { name: 'Filters', exact: true }).click();
-  await page.getByRole('button', { name: 'vegetarian', exact: true }).click();
+  await page.getByRole('button', { name: '30 min or less', exact: true }).click();
+  await page.getByRole('button', { name: 'Vegetarian', exact: true }).click();
   await page.getByLabel('Search dishes, ingredients, cuisines, or countries').fill('beans');
-  await expect(page.getByRole('button', { name: 'Under 30 minutes ×, selected', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'vegetarian ×, selected', exact: true })).toBeVisible();
-  await expect(page.getByText('Black Bean Tacos', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '30 min or less, selected', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Vegetarian, selected', exact: true })).toBeVisible();
+  await expect(page.getByText('Black Bean Tacos', { exact: true }).first()).toBeVisible();
 });
 
 test('cuisine directory is searchable and leads to the published catalog', async ({ page }) => {
-  await page.goto('/explore');
-  await page.getByRole('button', { name: 'Browse all cuisines →', exact: true }).click();
+  await page.goto('/home/cuisines');
   await page.getByLabel('Search cuisines, regions, and traditions').fill('Japanese');
-  await page.getByRole('button', { name: 'Explore Japanese, Cuisines', exact: true }).click();
-  await expect(page.getByText('Miso Soup', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Japanese ×, selected', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /^Explore Japanese, Cuisines/ }).click();
+  await expect(page.getByText('Miso Soup', { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Remove Japanese', exact: true })).toBeVisible();
 });
-
 
 test('search suggestions lead to the full results instead of repeating the grid', async ({ page }) => {
   await page.goto('/explore');
   await page.getByLabel('Search dishes, ingredients, cuisines, or countries').fill('rice');
-  await expect(page.getByText('Matching recipes', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^View all \d+ matching dishes$/ })).toBeVisible();
   await expect(page.getByTestId('recipe-results')).toHaveCount(0);
-  await page.getByRole('button', { name: 'See all results →', exact: true }).click();
-  await expect(page.getByTestId('recipe-results')).toBeVisible();
+  await page.getByRole('button', { name: /^View all \d+ matching dishes$/ }).click();
+  await expect(page.getByText('Dishes for “rice”', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Jollof\./ })).toBeVisible();
 });
 
-test('filter entry uses the same catalog and empty results name the constraints', async ({ page }) => {
-  await page.goto('/home/filters');
-  await expect(page.getByLabel('Ingredients to include')).toBeVisible();
-  await page.getByLabel('Ingredients to include').fill('imaginary test ingredient');
-  await expect(page.getByText(/No published recipes match ingredients: imaginary test ingredient/)).toBeVisible();
-  await page.getByRole('button', { name: 'Remove filters, keep my search', exact: true }).click();
-  await expect(page.getByTestId('recipe-results')).toBeVisible();
+test('an ingredient filter that matches nothing names the constraint and can be cleared', async ({ page }) => {
+  await page.goto('/explore?ingredients=imaginary%20test%20ingredient');
+  await expect(page.getByText('No exact match yet.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Remove imaginary test ingredient', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Clear all and browse recipes', exact: true }).click();
+  await expect(page.getByText('Every dish by cuisine', { exact: true })).toBeVisible();
 });

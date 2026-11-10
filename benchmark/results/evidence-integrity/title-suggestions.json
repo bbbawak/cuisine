@@ -1,0 +1,1598 @@
+{
+ "amala": {
+  "name": "Amala",
+  "asserted": [
+   "NG"
+  ],
+  "previous": "Amala",
+  "candidates": [
+   {
+    "title": "Amala (food)",
+    "countryConfirmed": [
+     "NG"
+    ],
+    "named": "amala",
+    "firstSentence": "Àmàlà is a staple okele or swallow food originating from and popularized by the Yoruba ethnic group of southwestern Nigeria and other parts of Yorubaland."
+   },
+   {
+    "title": "Abula (soup)",
+    "countryConfirmed": [],
+    "named": "amala",
+    "firstSentence": "Àbùlà is a dish that originated from Yoruba people from Yorubaland."
+   }
+  ]
+ },
+ "puff-puff": {
+  "name": "Puff puff",
+  "asserted": [
+   "NG",
+   "CM",
+   "GH"
+  ],
+  "previous": "Puff puff",
+  "candidates": [
+   {
+    "title": "Puff-puff",
+    "countryConfirmed": [
+     "NG"
+    ],
+    "named": "puff puff",
+    "firstSentence": "Puff-puff is a traditional snack made of fried dough and eaten across West and Central Africa."
+   },
+   {
+    "title": "Mandazi",
+    "countryConfirmed": [
+     "NG",
+     "GH"
+    ],
+    "named": "puff puff",
+    "firstSentence": "Mandazi is a form of fried bread that originated on the Swahili coast of East Africa."
+   }
+  ]
+ },
+ "banku": {
+  "name": "Banku",
+  "asserted": [
+   "GH",
+   "TG"
+  ],
+  "previous": "Banku",
+  "candidates": [
+   {
+    "title": "Ugali",
+    "countryConfirmed": [
+     "GH",
+     "TG"
+    ],
+    "named": "akple",
+    "firstSentence": "Ugali, also known as posho, nsima, papa, pap, bogobe, sadza, isitshwala, akume, amawe, ewokple, akple, and other names, is a type of corn meal made from maize or corn or mahindi flour in several African countries: Kenya,"
+   },
+   {
+    "title": "Cou-cou",
+    "countryConfirmed": [
+     "GH"
+    ],
+    "named": "banku",
+    "firstSentence": "Cou-cou, coo-coo , or fungee , makes up part of the national dishes of Antigua and Barbuda, Barbados, British Virgin Islands and the U.S."
+   },
+   {
+    "title": "Banku (dish)",
+    "countryConfirmed": [
+     "GH"
+    ],
+    "named": "banku",
+    "firstSentence": "In Ghanaian cuisine, banku and akple are staple dishes made of a slightly fermented cooked mixture of maize and cassava doughs formed into single-serving balls."
+   },
+   {
+    "title": "Plakali",
+    "countryConfirmed": [
+     "GH"
+    ],
+    "named": "banku",
+    "firstSentence": "Plakali is a staple food mainly prepared by the Ahanta and Nzema peoples of the Western region of Ghana and Akan people of Ivory Coast ."
+   },
+   {
+    "title": "Funge",
+    "countryConfirmed": [
+     "GH"
+    ],
+    "named": "banku",
+    "firstSentence": "Funge or fúngi or mfundi is a traditional African swallow made of cassava flour whisked into boiling water."
+   },
+   {
+    "title": "Swallow (food)",
+    "countryConfirmed": [],
+    "named": "banku",
+    "firstSentence": "Swallows are a category of dough-like African staple foods made of cooked starchy vegetables and/or grains."
+   }
+  ]
+ },
+ "red-red": {
+  "name": "Red red",
+  "asserted": [
+   "GH"
+  ],
+  "previous": "Red red (food)",
+  "candidates": [
+   {
+    "title": "Red Rooster",
+    "countryConfirmed": [],
+    "named": "red red",
+    "firstSentence": "Red Rooster is an Australian fast food chain."
+   },
+   {
+    "title": "Red red",
+    "countryConfirmed": [
+     "GH"
+    ],
+    "named": "red red",
+    "firstSentence": "Red red is a Ghanaian dish composed of black-eyed peas, cooked in palm oil or other vegetable oil with plantain."
+   }
+  ]
+ },
+ "supakanja": {
+  "name": "Supakanja",
+  "asserted": [
+   "GM"
+  ],
+  "previous": "Supakanja",
+  "candidates": []
+ },
+ "garba": {
+  "name": "Garba",
+  "asserted": [
+   "CI"
+  ],
+  "previous": "Garba (food)",
+  "candidates": []
+ },
+ "to": {
+  "name": "Tô",
+  "asserted": [
+   "BF",
+   "ML",
+   "NE"
+  ],
+  "previous": "Tô (food)",
+  "candidates": []
+ },
+ "cassava-leaves": {
+  "name": "Cassava leaves",
+  "asserted": [
+   "SL",
+   "LR",
+   "GN"
+  ],
+  "previous": "Cassava leaves",
+  "candidates": [
+   {
+    "title": "Cassava-based dishes",
+    "countryConfirmed": [],
+    "named": "cassava leaves",
+    "firstSentence": "Many cassava-based dishes are consumed in the regions where cassava is cultivated."
+   }
+  ]
+ },
+ "palm-butter-soup": {
+  "name": "Palm butter soup",
+  "asserted": [
+   "LR"
+  ],
+  "previous": "Palm butter soup",
+  "candidates": []
+ },
+ "poulet-dg": {
+  "name": "Poulet DG",
+  "asserted": [
+   "CM"
+  ],
+  "previous": "Poulet DG",
+  "candidates": []
+ },
+ "eru": {
+  "name": "Eru",
+  "asserted": [
+   "CM",
+   "NG"
+  ],
+  "previous": "Eru (food)",
+  "candidates": [
+   {
+    "title": "Eru (soup)",
+    "countryConfirmed": [
+     "CM"
+    ],
+    "named": "eru",
+    "firstSentence": "Eru is a vegetable from Cameroon."
+   }
+  ]
+ },
+ "koki": {
+  "name": "Koki",
+  "asserted": [
+   "CM"
+  ],
+  "previous": "Koki",
+  "candidates": [
+   {
+    "title": "Koki Ando",
+    "countryConfirmed": [],
+    "named": "koki",
+    "firstSentence": "Koki Ando is the son of Momofuku Ando, Japanese inventor of Taiwanese descent who created Top Ramen and Cup Noodles."
+   },
+   {
+    "title": "Koki (food)",
+    "countryConfirmed": [
+     "CM"
+    ],
+    "named": "koki",
+    "firstSentence": "Koki, also known as cowpea cake or black-eyed pea cake, is a Cameroonian dish originating from the Mbo people in the department of Moungo, of the Bazou and Bafang peoples in the Southwest Region, as well as the Makaa, Ba"
+   }
+  ]
+ },
+ "mbongo-tchobi": {
+  "name": "Mbongo tchobi",
+  "asserted": [
+   "CM"
+  ],
+  "previous": "Mbongo tchobi",
+  "candidates": [
+   {
+    "title": "Mbongo Tchobi",
+    "countryConfirmed": [
+     "CM"
+    ],
+    "named": "mbongo tchobi",
+    "firstSentence": "Mbongo Tchobi is an African cuisine commonly made by the Bassa people of Cameroon."
+   }
+  ]
+ },
+ "kati-kati": {
+  "name": "Kati kati",
+  "asserted": [
+   "CM"
+  ],
+  "previous": "Kati kati",
+  "candidates": []
+ },
+ "beignets-haricots": {
+  "name": "Beignets haricots",
+  "asserted": [
+   "CM"
+  ],
+  "previous": "Beignets haricots",
+  "candidates": []
+ },
+ "fouti": {
+  "name": "Fouti",
+  "asserted": [
+   "GN"
+  ],
+  "previous": "Fouti",
+  "candidates": []
+ },
+ "pap-and-vleis": {
+  "name": "Pap and vleis",
+  "asserted": [
+   "ZA"
+  ],
+  "previous": "Pap",
+  "candidates": []
+ },
+ "kapana": {
+  "name": "Kapana",
+  "asserted": [
+   "NA"
+  ],
+  "previous": "Kapana",
+  "candidates": []
+ },
+ "moambe-chicken": {
+  "name": "Moambe chicken",
+  "asserted": [
+   "CD",
+   "CG",
+   "GA",
+   "AO"
+  ],
+  "previous": "Poulet à la moambé",
+  "candidates": [
+   {
+    "title": "Moambe",
+    "countryConfirmed": [],
+    "named": "moambe chicken",
+    "firstSentence": "Palm butter or palm cream, frequently known as moambe, mwambe or nyembwe, is an ingredient made from the pericarp of palm nuts, the fruit of the African oil palm tree."
+   },
+   {
+    "title": "Moambe chicken",
+    "countryConfirmed": [
+     "CD",
+     "CG",
+     "AO"
+    ],
+    "named": "moambe chicken",
+    "firstSentence": "Moambe chicken is a savory chicken dish popular in Central Africa and considered the national dish of Angola, the Republic of the Congo, and the Democratic Republic of the Congo."
+   }
+  ]
+ },
+ "saka-saka": {
+  "name": "Saka saka",
+  "asserted": [
+   "CD",
+   "CG"
+  ],
+  "previous": "Pondu",
+  "candidates": [
+   {
+    "title": "Saka saka",
+    "countryConfirmed": [],
+    "named": "saka saka",
+    "firstSentence": "Saka saka is a dish from Central Africa, West Africa, and the Comoros made from cassava leaves that are pounded and then boiled."
+   }
+  ]
+ },
+ "liboke": {
+  "name": "Liboke",
+  "asserted": [
+   "CD",
+   "CG"
+  ],
+  "previous": "Liboke",
+  "candidates": []
+ },
+ "fumbwa": {
+  "name": "Fumbwa",
+  "asserted": [
+   "CD"
+  ],
+  "previous": "Fumbwa",
+  "candidates": []
+ },
+ "poulet-nyembwe": {
+  "name": "Poulet nyembwe",
+  "asserted": [
+   "GA"
+  ],
+  "previous": "Poulet nyembwe",
+  "candidates": [
+   {
+    "title": "Moambe",
+    "countryConfirmed": [],
+    "named": "nyemb",
+    "firstSentence": "Palm butter or palm cream, frequently known as moambe, mwambe or nyembwe, is an ingredient made from the pericarp of palm nuts, the fruit of the African oil palm tree."
+   }
+  ]
+ },
+ "dholl-puri": {
+  "name": "Dholl puri",
+  "asserted": [
+   "MU"
+  ],
+  "previous": "Dholl puri",
+  "candidates": [
+   {
+    "title": "Dal puri",
+    "countryConfirmed": [
+     "MU"
+    ],
+    "named": "dholl puri",
+    "firstSentence": "Dal puri is a type of flatbread filled with dal originating in South Asian cuisine, with variants eaten in regions with Indian diasporas."
+   }
+  ]
+ },
+ "urojo": {
+  "name": "Urojo",
+  "asserted": [
+   "TZ"
+  ],
+  "previous": "Urojo",
+  "candidates": []
+ },
+ "mishkaki": {
+  "name": "Mishkaki",
+  "asserted": [
+   "TZ",
+   "KE"
+  ],
+  "previous": "Mishkaki",
+  "candidates": [
+   {
+    "title": "Comorian cuisine",
+    "countryConfirmed": [
+     "TZ",
+     "KE"
+    ],
+    "named": "mishkaki",
+    "firstSentence": "Comorian cuisine refers not only to dishes from the independent Indian Ocean nation of the Comoros but also those of the French overseas department of Mayotte in the same archipelago."
+   }
+  ]
+ },
+ "zanzibar-pizza": {
+  "name": "Zanzibar pizza",
+  "asserted": [
+   "TZ"
+  ],
+  "previous": "Zanzibar pizza",
+  "candidates": []
+ },
+ "wali-wa-nazi": {
+  "name": "Wali wa nazi",
+  "asserted": [
+   "TZ",
+   "KE"
+  ],
+  "previous": "Wali wa nazi",
+  "candidates": []
+ },
+ "misir-wat": {
+  "name": "Misir wat",
+  "asserted": [
+   "ET",
+   "ER"
+  ],
+  "previous": "Misir wat",
+  "candidates": []
+ },
+ "gomen": {
+  "name": "Gomen",
+  "asserted": [
+   "ET",
+   "ER"
+  ],
+  "previous": "Gomen (food)",
+  "candidates": [
+   {
+    "title": "Kitfo",
+    "countryConfirmed": [
+     "ET"
+    ],
+    "named": "gomen",
+    "firstSentence": "Kitfo is an Ethiopian traditional dish that originated among the Gurage people."
+   },
+   {
+    "title": "Kocho (food)",
+    "countryConfirmed": [
+     "ET"
+    ],
+    "named": "gomen",
+    "firstSentence": "Kocho is a bread-like fermented food made from chopped and grated ensete pulp."
+   }
+  ]
+ },
+ "canjeero": {
+  "name": "Canjeero",
+  "asserted": [
+   "SO",
+   "DJ",
+   "ET"
+  ],
+  "previous": "Canjero",
+  "candidates": [
+   {
+    "title": "Lahoh",
+    "countryConfirmed": [
+     "SO",
+     "DJ",
+     "ET"
+    ],
+    "named": "canjeero",
+    "firstSentence": "Lahoh is a spongy, flat pancake-like bread."
+   },
+   {
+    "title": "Oodkac",
+    "countryConfirmed": [
+     "SO",
+     "DJ",
+     "ET"
+    ],
+    "named": "canjeero",
+    "firstSentence": "Muqmad or oodkac is a Somali dish consisting of preserved meat."
+   }
+  ]
+ },
+ "mhajeb": {
+  "name": "Mhajeb",
+  "asserted": [
+   "DZ"
+  ],
+  "previous": "Mhajeb",
+  "candidates": []
+ },
+ "ojja": {
+  "name": "Ojja",
+  "asserted": [
+   "TN"
+  ],
+  "previous": "Ojja",
+  "candidates": []
+ },
+ "bazin": {
+  "name": "Bazin",
+  "asserted": [
+   "LY"
+  ],
+  "previous": "Bazin",
+  "candidates": [
+   {
+    "title": "Libyan cuisine",
+    "countryConfirmed": [
+     "LY"
+    ],
+    "named": "bazin",
+    "firstSentence": "Libyan cuisine is a diverse culinary tradition shaped by Amazigh, Arab, Ottoman, and Mediterranean influences, reflecting both the country's geography and its historical interactions with neighboring cultures."
+   },
+   {
+    "title": "Bazin (bread)",
+    "countryConfirmed": [
+     "LY"
+    ],
+    "named": "bazin",
+    "firstSentence": "Bazin alternatively recognized as Bazeen, Bézine or Bazine is an unleavened bread in the cuisine of Libya prepared with barley, water and salt."
+   }
+  ]
+ },
+ "poha": {
+  "name": "Poha",
+  "asserted": [
+   "IN"
+  ],
+  "previous": "Poha (food)",
+  "candidates": [
+   {
+    "title": "Makka Poha",
+    "countryConfirmed": [
+     "IN"
+    ],
+    "named": "poha",
+    "firstSentence": "Makka poha or Makai poha is part of Indian Gujarati cuisine."
+   },
+   {
+    "title": "Indori poha",
+    "countryConfirmed": [
+     "IN"
+    ],
+    "named": "poha",
+    "firstSentence": "Indori poha is a flattened rice snack that is likely to have originated in the Indian metropolis of Indore."
+   }
+  ]
+ },
+ "ohn-no-khao-swe": {
+  "name": "Ohn no khao swe",
+  "asserted": [
+   "MM"
+  ],
+  "previous": "Ohn no khauk swè",
+  "candidates": [
+   {
+    "title": "Khow suey",
+    "countryConfirmed": [
+     "MM"
+    ],
+    "named": "ohn no khao swe",
+    "firstSentence": "Khausa or khow suey is a South Asian noodle soup derived from the Burmese dish ohn no khao swè."
+   },
+   {
+    "title": "Ohn no khao swè",
+    "countryConfirmed": [
+     "MM"
+    ],
+    "named": "ohn no khao swe",
+    "firstSentence": "Ohn no khao swè is a Burmese dish consisting of wheat noodles in a curried chicken and coconut milk broth thickened with gram flour ."
+   },
+   {
+    "title": "Khao soi",
+    "countryConfirmed": [
+     "MM"
+    ],
+    "named": "ohn no khao swe",
+    "firstSentence": "Khao soi or khao soy is a dish served in Northern Thailand."
+   }
+  ]
+ },
+ "soto-ayam": {
+  "name": "Soto ayam",
+  "asserted": [
+   "ID"
+  ],
+  "previous": "Soto",
+  "candidates": [
+   {
+    "title": "Soto ayam",
+    "countryConfirmed": [
+     "ID"
+    ],
+    "named": "soto ayam",
+    "firstSentence": "Soto ayam is a traditional Indonesian dish with ingredients such as chicken, lontong, noodles, and rice vermicelli."
+   },
+   {
+    "title": "Soto mi",
+    "countryConfirmed": [
+     "ID"
+    ],
+    "named": "soto",
+    "firstSentence": "Soto mie, Soto mi, or Mee soto is a spicy Indonesian noodle soup dish commonly found in Indonesia, Malaysia, and Singapore."
+   },
+   {
+    "title": "Soto (food)",
+    "countryConfirmed": [
+     "ID"
+    ],
+    "named": "soto",
+    "firstSentence": "Soto is a traditional Indonesian soup mainly composed of broth, meat , and vegetables."
+   }
+  ]
+ },
+ "samsa": {
+  "name": "Samsa",
+  "asserted": [
+   "UZ",
+   "TJ",
+   "KZ"
+  ],
+  "previous": "Samsa",
+  "candidates": [
+   {
+    "title": "Samosa",
+    "countryConfirmed": [],
+    "named": "samsa",
+    "firstSentence": "A samosa or shingara is a fried Indian subcontinent turnover with a savoury filling that mostly consists of vegetables like spiced potatoes, onions, and peas, but can include cheese such as paneer, meat or even fish."
+   },
+   {
+    "title": "Samsa (food)",
+    "countryConfirmed": [
+     "UZ",
+     "TJ",
+     "KZ"
+    ],
+    "named": "samsa",
+    "firstSentence": "Samsa is a savoury pastry in Central Asian cuisines."
+   }
+  ]
+ },
+ "lagman": {
+  "name": "Lagman",
+  "asserted": [
+   "UZ",
+   "KG",
+   "KZ"
+  ],
+  "previous": "Laghman",
+  "candidates": [
+   {
+    "title": "Laghman (food)",
+    "countryConfirmed": [
+     "UZ",
+     "KG",
+     "KZ"
+    ],
+    "named": "lagman",
+    "firstSentence": "Laghman , also spelled lagman, is a dish of meat, vegetables and pulled noodles from Uyghur cuisine."
+   }
+  ]
+ },
+ "mantu": {
+  "name": "Mantu",
+  "asserted": [
+   "AF",
+   "TR",
+   "UZ"
+  ],
+  "previous": "Manti",
+  "candidates": [
+   {
+    "title": "Manti (food)",
+    "countryConfirmed": [
+     "TR"
+    ],
+    "named": "manti",
+    "firstSentence": "Manti is a type of dumpling found in Turkish, Uyghur, and Central Asian cuisines, but also found in West Asia, Caucasus, and the Balkans."
+   },
+   {
+    "title": "Aushak",
+    "countryConfirmed": [
+     "AF"
+    ],
+    "named": "mantu",
+    "firstSentence": "Aushak or ashak is an Afghan dish made of pasta dumplings filled with chives, with a tomato sauce, topped with yogurt and dried mint."
+   }
+  ]
+ },
+ "kuku-sabzi": {
+  "name": "Kuku sabzi",
+  "asserted": [
+   "IR"
+  ],
+  "previous": "Kuku sabzi",
+  "candidates": []
+ },
+ "tashreeb": {
+  "name": "Tashreeb",
+  "asserted": [
+   "IQ"
+  ],
+  "previous": "Tashreeb",
+  "candidates": [
+   {
+    "title": "Tharid",
+    "countryConfirmed": [],
+    "named": "tashreeb",
+    "firstSentence": "Tharid also known as thareed, trid, fareed, tashrib, tashreeb or taghrib is a bread soup that originates from Mecca, Saudi Arabia, an Arab cuisine also found in many other Arab countries."
+   }
+  ]
+ },
+ "jareesh": {
+  "name": "Jareesh",
+  "asserted": [
+   "SA",
+   "KW",
+   "QA",
+   "AE",
+   "BH"
+  ],
+  "previous": "Jareesh",
+  "candidates": [
+   {
+    "title": "Harees",
+    "countryConfirmed": [
+     "BH"
+    ],
+    "named": "jareesh",
+    "firstSentence": "Harees, haresa, hareesa, arizah, harise, jarish, jareesh, , harisa , or korkot is a dish of boiled, cracked, or coarsely-ground cracked wheat or bulgur, mixed with meat, spices, and butter."
+   }
+  ]
+ },
+ "mandi": {
+  "name": "Mandi",
+  "asserted": [
+   "YE",
+   "SA"
+  ],
+  "previous": "Mandi",
+  "candidates": [
+   {
+    "title": "Mandi (food)",
+    "countryConfirmed": [
+     "YE"
+    ],
+    "named": "mandi",
+    "firstSentence": "Mandi is a traditional Arab dish with regional variations across the Arab world."
+   }
+  ]
+ },
+ "shuwa": {
+  "name": "Shuwa",
+  "asserted": [
+   "OM"
+  ],
+  "previous": "Shuwa",
+  "candidates": [
+   {
+    "title": "Cameroonian cuisine",
+    "countryConfirmed": [],
+    "named": "shuwa",
+    "firstSentence": "Cameroonian cuisine is one of the most varied in Africa due to Cameroon's location on the crossroads between the north, west, and center of the continent; the diversity in ethnicity with mixture ranging from Bantus, Bami"
+   }
+  ]
+ },
+ "crni-rizot": {
+  "name": "Crni rižot",
+  "asserted": [
+   "HR",
+   "ME"
+  ],
+  "previous": "Black risotto",
+  "candidates": []
+ },
+ "stuffat-tal-fenek": {
+  "name": "Stuffat tal-fenek",
+  "asserted": [
+   "MT"
+  ],
+  "previous": "Stuffat tal-fenek",
+  "candidates": [
+   {
+    "title": "Maltese cuisine",
+    "countryConfirmed": [
+     "MT"
+    ],
+    "named": "stuffat tal fenek",
+    "firstSentence": "Maltese cuisine reflects Maltese history, showing strong Italian influences, as well as influences from Spanish, French, Provençal and other Mediterranean cuisines, with some later British culinary influence."
+   },
+   {
+    "title": "Rabbit stew",
+    "countryConfirmed": [
+     "MT"
+    ],
+    "named": "stuffat tal fenek",
+    "firstSentence": "Rabbit stew, also referred to as hare stew when hare is used, is a stew prepared using rabbit meat as a main ingredient."
+   },
+   {
+    "title": "Stuffat tal-Fenek",
+    "countryConfirmed": [
+     "MT"
+    ],
+    "named": "stuffat tal fenek",
+    "firstSentence": "Stuffat tal-Fenek is a type of rabbit stew in Maltese cuisine."
+   }
+  ]
+ },
+ "plokkfiskur": {
+  "name": "Plokkfiskur",
+  "asserted": [
+   "IS"
+  ],
+  "previous": "Plokkfiskur",
+  "candidates": []
+ },
+ "kjotsupa": {
+  "name": "Kjötsúpa",
+  "asserted": [
+   "IS"
+  ],
+  "previous": "Kjötsúpa",
+  "candidates": []
+ },
+ "bannock": {
+  "name": "Bannock",
+  "asserted": [
+   "CA"
+  ],
+  "previous": "Bannock (food)",
+  "candidates": [
+   {
+    "title": "Canadian cuisine",
+    "countryConfirmed": [
+     "CA"
+    ],
+    "named": "bannock",
+    "firstSentence": "Canadian cuisine consists of the cooking traditions and practices of Canada, with regional variances around the country."
+   },
+   {
+    "title": "Bannock (British and Irish food)",
+    "countryConfirmed": [],
+    "named": "bannock",
+    "firstSentence": "A bannock is a variety of flatbread cooked from flour, typically round, which is common in Scotland and other areas in Britain and Ireland, as well as variants among indigenous peoples in North America."
+   },
+   {
+    "title": "Bannock (Indigenous American food)",
+    "countryConfirmed": [
+     "CA"
+    ],
+    "named": "bannock",
+    "firstSentence": "Bannock, skaan , Indian bread, alatiq, or frybread is a flatbread produced by the Indigenous peoples of the Americas now found throughout North America, including Inuit in Canada and Alaska, other Alaska Natives, the Fir"
+   }
+  ]
+ },
+ "doubles": {
+  "name": "Doubles",
+  "asserted": [
+   "TT"
+  ],
+  "previous": "Doubles",
+  "candidates": [
+   {
+    "title": "Aloo pie",
+    "countryConfirmed": [
+     "TT"
+    ],
+    "named": "doubles",
+    "firstSentence": "An aloo pie is a Caribbean fast food dish common in Trinidad and Tobago and is of Indo-Trinidadian origin."
+   },
+   {
+    "title": "Doubles (food)",
+    "countryConfirmed": [
+     "TT"
+    ],
+    "named": "doubles",
+    "firstSentence": "Doubles is a common street food originating in Trinidad and Tobago and is of Indo-Trinidadian origin."
+   },
+   {
+    "title": "Chole bhature",
+    "countryConfirmed": [
+     "TT"
+    ],
+    "named": "doubles",
+    "firstSentence": "Chole bhature is a dish pairing chickpea curry with bhatura, a deep-fried flatbread."
+   },
+   {
+    "title": "Vada (food)",
+    "countryConfirmed": [],
+    "named": "doubles",
+    "firstSentence": "Vada is a category of savoury fried snacks native to India."
+   }
+  ]
+ },
+ "conch-salad": {
+  "name": "Conch salad",
+  "asserted": [
+   "BS"
+  ],
+  "previous": "Conch salad",
+  "candidates": []
+ },
+ "pepperpot": {
+  "name": "Pepperpot",
+  "asserted": [
+   "GY"
+  ],
+  "previous": "Pepperpot",
+  "candidates": [
+   {
+    "title": "Guyanese pepperpot",
+    "countryConfirmed": [
+     "GY"
+    ],
+    "named": "pepperpot",
+    "firstSentence": "Guyanese pepperpot is the Guyanese variation of pepperpot, a slow-cooked stew found in several parts of the Caribbean and mainland Americas.."
+   },
+   {
+    "title": "Cassareep",
+    "countryConfirmed": [
+     "GY"
+    ],
+    "named": "pepperpot",
+    "firstSentence": "Cassareep is a seasoning made from cassava root, often with additional spices, which is used as a base for many sauces and especially in Guyanese pepperpot."
+   },
+   {
+    "title": "Jamaican pepperpot soup",
+    "countryConfirmed": [],
+    "named": "pepperpot",
+    "firstSentence": "Jamaican pepperpot soup or Jamaican pepperpot is a Jamaican soup of Amerindian origin."
+   }
+  ]
+ },
+ "completo": {
+  "name": "Completo",
+  "asserted": [
+   "CL"
+  ],
+  "previous": "Completo (food)",
+  "candidates": [
+   {
+    "title": "Dominó (Chile)",
+    "countryConfirmed": [
+     "CL"
+    ],
+    "named": "completo",
+    "firstSentence": "Dominó is a Chilean chain of fuente de soda restaurants, a type of establishment specializing in Chilean-style fast food."
+   }
+  ]
+ },
+ "causa-limena": {
+  "name": "Causa limeña",
+  "asserted": [
+   "PE"
+  ],
+  "previous": "Causa (food)",
+  "candidates": []
+ },
+ "bori-bori": {
+  "name": "Bori bori",
+  "asserted": [
+   "PY"
+  ],
+  "previous": "Bori bori",
+  "candidates": []
+ },
+ "oka": {
+  "name": "Oka",
+  "asserted": [
+   "WS",
+   "TO",
+   "FJ",
+   "CK"
+  ],
+  "previous": "Oka (food)",
+  "candidates": [
+   {
+    "title": "Oka cheese",
+    "countryConfirmed": [],
+    "named": "oka",
+    "firstSentence": "Oka is a semi-soft washed rind cheese that was originally manufactured by Trappist monks located in Oka, Quebec, Canada."
+   },
+   {
+    "title": "'Ota 'ika",
+    "countryConfirmed": [
+     "WS",
+     "TO"
+    ],
+    "named": "ota ika",
+    "firstSentence": "ʻOta ʻika is a Oceanian dish consisting of raw fish marinated in citrus juice and coconut milk."
+   }
+  ]
+ },
+ "mumu": {
+  "name": "Mumu",
+  "asserted": [
+   "PG"
+  ],
+  "previous": "Mumu (food)",
+  "candidates": [
+   {
+    "title": "Papua New Guinean cuisine",
+    "countryConfirmed": [
+     "PG"
+    ],
+    "named": "mumu",
+    "firstSentence": "The cuisine of Papua New Guinea comprises the traditional varied foods found in the eastern part of the New Guinea island."
+   }
+  ]
+ },
+ "yassa": {
+  "name": "Yassa",
+  "asserted": [
+   "SN",
+   "GM",
+   "GN",
+   "CI"
+  ],
+  "previous": "Yassa",
+  "candidates": [
+   {
+    "title": "Yassa (food)",
+    "countryConfirmed": [
+     "SN"
+    ],
+    "named": "yassa",
+    "firstSentence": "Yassa is a spicy dish prepared with onions, lemon or mustard and marinated poultry, fish, or lamb."
+   },
+   {
+    "title": "Domoda",
+    "countryConfirmed": [
+     "SN",
+     "GM",
+     "GN"
+    ],
+    "named": "yassa",
+    "firstSentence": "Domoda is a Senegalese dish."
+   },
+   {
+    "title": "Caldou",
+    "countryConfirmed": [
+     "SN"
+    ],
+    "named": "yassa",
+    "firstSentence": "Caldou, also spelled kaldou, is a traditional dish from Senegal, particularly associated with the coastal regions."
+   }
+  ]
+ },
+ "tapalapa": {
+  "name": "Tapalapa",
+  "asserted": [
+   "GM"
+  ],
+  "previous": "Tapalapa",
+  "candidates": [
+   {
+    "title": "Tapalapa (bread)",
+    "countryConfirmed": [
+     "GM"
+    ],
+    "named": "tapalapa",
+    "firstSentence": "Tapalapa is a traditional West African bread originating in Senegal based on the French baguette, though it is slightly smaller, and baked in a large, traditional wood-burning oven made of mud brick."
+   }
+  ]
+ },
+ "alloco": {
+  "name": "Alloco",
+  "asserted": [
+   "CI",
+   "BF",
+   "BJ"
+  ],
+  "previous": "Alloco",
+  "candidates": []
+ },
+ "foutou-banane": {
+  "name": "Foutou banane",
+  "asserted": [
+   "CI"
+  ],
+  "previous": "Foutou",
+  "candidates": []
+ },
+ "achu-soup": {
+  "name": "Achu soup",
+  "asserted": [
+   "CM"
+  ],
+  "previous": "Achu",
+  "candidates": [
+   {
+    "title": "Achu (soup)",
+    "countryConfirmed": [
+     "CM"
+    ],
+    "named": "achu soup",
+    "firstSentence": "Achu soup is a yellow soup that is a traditional food in Cameroon."
+   }
+  ]
+ },
+ "akassa": {
+  "name": "Akassa",
+  "asserted": [
+   "BJ",
+   "TG"
+  ],
+  "previous": "Akassa",
+  "candidates": [
+   {
+    "title": "Akpan (dessert)",
+    "countryConfirmed": [
+     "BJ",
+     "TG"
+    ],
+    "named": "akassa",
+    "firstSentence": "Akpan, also known as akassa, is a fermented maize yogurt."
+   }
+  ]
+ },
+ "dovi": {
+  "name": "Dovi",
+  "asserted": [
+   "ZW"
+  ],
+  "previous": "Dovi",
+  "candidates": []
+ },
+ "frango-piri-piri": {
+  "name": "Frango piri-piri",
+  "asserted": [
+   "MZ",
+   "PT",
+   "AO",
+   "ZA"
+  ],
+  "previous": "Piri piri",
+  "candidates": [
+   {
+    "title": "Cafreal",
+    "countryConfirmed": [
+     "MZ",
+     "PT"
+    ],
+    "named": "piri piri chicken",
+    "firstSentence": "Frango à Cafreal is a poultry preparation consumed widely in the Indian state of Goa, formerly part of Portuguese India."
+   }
+  ]
+ },
+ "doro-wat": {
+  "name": "Doro wat",
+  "asserted": [
+   "ET",
+   "ER"
+  ],
+  "previous": "Doro wat",
+  "candidates": []
+ },
+ "tibs": {
+  "name": "Tibs",
+  "asserted": [
+   "ET",
+   "ER"
+  ],
+  "previous": "Tibs",
+  "candidates": []
+ },
+ "ta-ameya": {
+  "name": "Ta'ameya",
+  "asserted": [
+   "EG"
+  ],
+  "previous": "Falafel",
+  "candidates": [
+   {
+    "title": "Ta'ameya",
+    "countryConfirmed": [
+     "EG"
+    ],
+    "named": "ta ameya",
+    "firstSentence": "Ta'ameya is an Egyptian fried fritter made from fava beans and herbs."
+   }
+  ]
+ },
+ "mahshi": {
+  "name": "Mahshi",
+  "asserted": [
+   "EG",
+   "SY",
+   "LB",
+   "TR"
+  ],
+  "previous": "Mahshi",
+  "candidates": [
+   {
+    "title": "Stuffed squash",
+    "countryConfirmed": [
+     "EG"
+    ],
+    "named": "mahshi",
+    "firstSentence": "Stuffed squash, courgette, marrow, zucchini or mahshi kusa is a dish common in Egypt, the Levant and the Balkans."
+   },
+   {
+    "title": "Sheikh al-mahshi",
+    "countryConfirmed": [
+     "EG",
+     "SY",
+     "LB"
+    ],
+    "named": "mahshi",
+    "firstSentence": "Sheikh al-mahshi , sheikh el mahshi or shexmahshi is a popular dish in the Middle East consisting of zucchini stuffed with minced lamb meat and nuts, bathed in a yogurt sauce or tomato sauce ."
+   },
+   {
+    "title": "Hamam mahshi",
+    "countryConfirmed": [
+     "EG"
+    ],
+    "named": "mahshi",
+    "firstSentence": "Hamam mahshi is a traditional Egyptian dish comprising pigeons stuffed with a seasoned mixture of grains, herbs, and spices."
+   }
+  ]
+ },
+ "tanjia": {
+  "name": "Tanjia",
+  "asserted": [
+   "MA"
+  ],
+  "previous": "Tanjia",
+  "candidates": []
+ },
+ "lu-rou-fan": {
+  "name": "Lu rou fan",
+  "asserted": [
+   "TW"
+  ],
+  "previous": "Lu rou fan",
+  "candidates": []
+ },
+ "karahi": {
+  "name": "Karahi",
+  "asserted": [
+   "PK",
+   "IN"
+  ],
+  "previous": "Karahi",
+  "candidates": [
+   {
+    "title": "Chicken karahi",
+    "countryConfirmed": [
+     "PK",
+     "IN"
+    ],
+    "named": "karahi",
+    "firstSentence": "Chicken karahi, or chicken kadahi, is a chicken dish from South Asia."
+   }
+  ]
+ },
+ "kacchi-biryani": {
+  "name": "Kacchi biryani",
+  "asserted": [
+   "BD"
+  ],
+  "previous": "Kacchi biryani",
+  "candidates": []
+ },
+ "menemen": {
+  "name": "Menemen",
+  "asserted": [
+   "TR"
+  ],
+  "previous": "Menemen",
+  "candidates": [
+   {
+    "title": "Menemen (food)",
+    "countryConfirmed": [
+     "TR"
+    ],
+    "named": "menemen",
+    "firstSentence": "Menemen is a popular traditional Turkish dish that includes eggs, tomato, green peppers, and spices such as ground black and red pepper cooked in olive oil."
+   },
+   {
+    "title": "Strapatsada",
+    "countryConfirmed": [],
+    "named": "menemen",
+    "firstSentence": "Strapatsada is a popular dish in many regions of Greece, especially the Ionian Islands, due to the availability and low cost of its ingredients ."
+   }
+  ]
+ },
+ "luqaimat": {
+  "name": "Luqaimat",
+  "asserted": [
+   "AE",
+   "SA",
+   "KW",
+   "QA"
+  ],
+  "previous": "Luqaimat",
+  "candidates": []
+ },
+ "holubtsi": {
+  "name": "Holubtsi",
+  "asserted": [
+   "UA",
+   "PL"
+  ],
+  "previous": "Cabbage roll",
+  "candidates": [
+   {
+    "title": "Ukrainian cuisine",
+    "countryConfirmed": [
+     "UA"
+    ],
+    "named": "holubtsi",
+    "firstSentence": "Ukrainian cuisine is the collection of the various cooking traditions of the people of Ukraine, one of the largest and most populous European countries."
+   },
+   {
+    "title": "Gołąbki",
+    "countryConfirmed": [
+     "PL"
+    ],
+    "named": "golabki",
+    "firstSentence": "Gołąbki is the Polish name of a dish popular in cuisines of Central and Eastern Europe, made from boiled cabbage leaves wrapped around a filling of minced pork or beef, chopped onions, and rice or other carbohydrates suc"
+   }
+  ]
+ },
+ "draniki": {
+  "name": "Draniki",
+  "asserted": [
+   "BY",
+   "UA"
+  ],
+  "previous": "Draniki",
+  "candidates": []
+ },
+ "smazeny-syr": {
+  "name": "Smažený sýr",
+  "asserted": [
+   "CZ"
+  ],
+  "previous": "Fried cheese",
+  "candidates": [
+   {
+    "title": "Smažený sýr",
+    "countryConfirmed": [
+     "CZ"
+    ],
+    "named": "smazeny syr",
+    "firstSentence": "Smažený sýr or vyprážaný syr – both meaning \"fried cheese\" – is a Czech and Slovak cheese-based dish that is widely consumed in both countries of the former state of Czechoslovakia."
+   }
+  ]
+ },
+ "sarmale": {
+  "name": "Sarmale",
+  "asserted": [
+   "RO",
+   "MD"
+  ],
+  "previous": "Sarmale",
+  "candidates": []
+ },
+ "verivorst": {
+  "name": "Verivorst",
+  "asserted": [
+   "EE"
+  ],
+  "previous": "Verivorst",
+  "candidates": []
+ },
+ "spanakopita": {
+  "name": "Spanakopita",
+  "asserted": [
+   "GR"
+  ],
+  "previous": "Spanakopita",
+  "candidates": []
+ },
+ "gemista": {
+  "name": "Gemista",
+  "asserted": [
+   "GR",
+   "CY"
+  ],
+  "previous": "Gemista",
+  "candidates": []
+ },
+ "kartoffelsalat": {
+  "name": "Kartoffelsalat",
+  "asserted": [
+   "DE",
+   "AT"
+  ],
+  "previous": "Potato salad",
+  "candidates": []
+ },
+ "kottbullar": {
+  "name": "Köttbullar",
+  "asserted": [
+   "SE"
+  ],
+  "previous": "Swedish meatballs",
+  "candidates": [
+   {
+    "title": "Gunnar Dafgård AB",
+    "countryConfirmed": [
+     "SE"
+    ],
+    "named": "swedish meatballs",
+    "firstSentence": "Gunnar Dafgård AB was founded 1937 by Gunnar Dafgård and is Sweden's largest private food producer with an annual revenue of more than US$300 million."
+   }
+  ]
+ },
+ "kalua-pig": {
+  "name": "Kalua pig",
+  "asserted": [
+   "US"
+  ],
+  "previous": "Kālua",
+  "candidates": []
+ },
+ "moros-y-cristianos": {
+  "name": "Moros y cristianos",
+  "asserted": [
+   "CU",
+   "DO"
+  ],
+  "previous": "Moros y Cristianos",
+  "candidates": [
+   {
+    "title": "Moros y Cristianos (dish)",
+    "countryConfirmed": [
+     "CU"
+    ],
+    "named": "moros y cristianos",
+    "firstSentence": "Moros y Cristianos is a Cuban dish served in homes and restaurants."
+   }
+  ]
+ },
+ "escovitch-fish": {
+  "name": "Escovitch fish",
+  "asserted": [
+   "JM"
+  ],
+  "previous": "Escabeche",
+  "candidates": [
+   {
+    "title": "Festival (food)",
+    "countryConfirmed": [
+     "JM"
+    ],
+    "named": "escovitch fish",
+    "firstSentence": "Festival or Jamaican festival is a type of deep-fried bread, typical of Jamaican cuisine, Despite its slightly sweet taste, it is served as a side dish with escovitch fish, seafood or jerk chicken, as well as a breakfast"
+   }
+  ]
+ },
+ "griot": {
+  "name": "Griot",
+  "asserted": [
+   "HT"
+  ],
+  "previous": "Griot",
+  "candidates": [
+   {
+    "title": "Pikliz",
+    "countryConfirmed": [
+     "HT"
+    ],
+    "named": "griot",
+    "firstSentence": "Pikliz is a pickled condiment in Haitian cuisine."
+   },
+   {
+    "title": "Griot (food)",
+    "countryConfirmed": [
+     "HT"
+    ],
+    "named": "griot",
+    "firstSentence": "Griot is a dish in Haitian cuisine."
+   }
+  ]
+ },
+ "la-bandera": {
+  "name": "La bandera",
+  "asserted": [
+   "DO"
+  ],
+  "previous": "La bandera",
+  "candidates": []
+ },
+ "sancocho-panameno": {
+  "name": "Sancocho panameño",
+  "asserted": [
+   "PA"
+  ],
+  "previous": "Sancocho",
+  "candidates": []
+ },
+ "asado": {
+  "name": "Asado",
+  "asserted": [
+   "AR",
+   "UY",
+   "CL",
+   "PY"
+  ],
+  "previous": "Asado",
+  "candidates": [
+   {
+    "title": "Argentine cuisine",
+    "countryConfirmed": [
+     "AR"
+    ],
+    "named": "asado",
+    "firstSentence": "Argentine cuisine blends elements from the Indigenous peoples of Argentina who focused on ingredients such as humita, potatoes, cassava, peppers, tomatoes, beans, and yerba mate, and from Spanish cuisine brought during t"
+   },
+   {
+    "title": "Philippine asado",
+    "countryConfirmed": [],
+    "named": "asado",
+    "firstSentence": "Philippine asado refers to two different Filipino braised meat dishes."
+   }
+  ]
+ },
+ "australian-meat-pie": {
+  "name": "Australian meat pie",
+  "asserted": [
+   "AU",
+   "NZ"
+  ],
+  "previous": "Meat pie",
+  "candidates": [
+   {
+    "title": "Meat pie (Australia and New Zealand)",
+    "countryConfirmed": [
+     "AU",
+     "NZ"
+    ],
+    "named": "meat pie australia",
+    "firstSentence": "In Australia and New Zealand, a meat pie is a handheld meat pie containing diced or minced meat and gravy, sometimes with other ingredients, in a piecrust."
+   }
+  ]
+ },
+ "whitebait-fritters": {
+  "name": "Whitebait fritters",
+  "asserted": [
+   "NZ"
+  ],
+  "previous": "Whitebait",
+  "candidates": []
+ },
+ "kokoda": {
+  "name": "Kokoda",
+  "asserted": [
+   "FJ"
+  ],
+  "previous": "Kokoda",
+  "candidates": []
+ },
+ "lovo": {
+  "name": "Lovo",
+  "asserted": [
+   "FJ"
+  ],
+  "previous": "Lovo",
+  "candidates": [
+   {
+    "title": "Fijian cuisine",
+    "countryConfirmed": [
+     "FJ"
+    ],
+    "named": "lovo",
+    "firstSentence": "Fijian cuisine has long consisted of primarily foraged and farm-grown food."
+   }
+  ]
+ },
+ "poisson-cru": {
+  "name": "Poisson cru",
+  "asserted": [
+   "PF"
+  ],
+  "previous": "Poisson cru",
+  "candidates": [
+   {
+    "title": "Lomi-lomi salmon",
+    "countryConfirmed": [],
+    "named": "poisson cru",
+    "firstSentence": "Lomi-lomi salmon is a side dish in Hawaiian cuisine containing salted salmon, onions, and tomatoes."
+   }
+  ]
+ }
+}

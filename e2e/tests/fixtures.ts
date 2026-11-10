@@ -6,7 +6,8 @@ const API = 'http://localhost:5577';
 // skip first-run onboarding unless a test asks for it, and fail on any uncaught page error.
 export const test = base.extend<{ pageErrors: string[]; onboarded: boolean }>({
   onboarded: [true, { option: true }],
-  pageErrors: async ({ page, onboarded }, use) => {
+  // Automatic: every test gets the isolated backend routing, skips first-run onboarding unless asked, and fails on page errors.
+  pageErrors: [async ({ page, onboarded }, use) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(String(error)));
     page.on('console', (message) => {
@@ -19,7 +20,7 @@ export const test = base.extend<{ pageErrors: string[]; onboarded: boolean }>({
     if (onboarded) await page.addInitScript(() => localStorage.setItem('chefbuddy.onboarded', '1'));
     await use(errors);
     expect(errors, 'uncaught page errors or React warnings').toEqual([]);
-  },
+  }, { auto: true }],
 });
 
 export { expect };
@@ -29,9 +30,14 @@ export async function signUp(page: Page, name = 'Test Cook') {
   const username = `e2e${Date.now().toString(36)}${counter++}`;
   const response = await page.request.post(`${API}/api/accounts/register`, { data: { name, username, password: 'kitchen-test-123' } });
   expect(response.ok()).toBeTruthy();
-  const { account } = await response.json();
-  await page.addInitScript((you) => localStorage.setItem('chefbuddy.studioYou', JSON.stringify(you)), { id: account.id, name: account.name, username: account.username });
-  return account as { id: string; name: string; username: string };
+  const { account, sessionToken } = await response.json();
+  expect(sessionToken, 'registering returns a session token').toBeTruthy();
+  // The app only counts a person as signed in when a session token is saved for this API origin.
+  await page.addInitScript(({ you, session }) => {
+    localStorage.setItem('chefbuddy.studioYou', JSON.stringify(you));
+    localStorage.setItem('cuisine.api.session', JSON.stringify(session));
+  }, { you: { id: account.id, name: account.name, username: account.username }, session: { origin: API, token: sessionToken } });
+  return { ...account, sessionToken } as { id: string; name: string; username: string; sessionToken: string };
 }
 
 export async function stored<T>(page: Page, key: string): Promise<T> {

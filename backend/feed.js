@@ -187,6 +187,7 @@ export function createFeed({ file, follows: followRows } = {}) {
         recipeId: String(input.recipeId || '').trim().slice(0, 80),
         recipeTitle: String(input.recipeTitle || '').trim().slice(0, 80),
         ...postFoodTags(input),
+        audience,
         createdAt: new Date().toISOString(),
         likes: [],
         comments: [],

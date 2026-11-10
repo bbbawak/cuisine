@@ -75,7 +75,9 @@ const GAMBIA_COOKING = 'https://accessgambia.com/information/food-recipes.html';
 const DISHES = [
   { name: 'Domoda', aliases: ['Tio durango'], countries: ['GM'], kinds: ['Stews and sauces'], related: ['Groundnut soup'], summary: 'A Gambian groundnut sauce or stew, commonly served with rice.', sourceUrl: GAMBIA_FOOD_TABLE },
   { name: 'Supakanja', aliases: ['Superkanja', 'Supa kanja'], countries: ['GM'], kinds: ['Stews and sauces'], summary: 'A Gambian okra stew.', sourceUrl: GAMBIA_COOKING },
-  { name: 'Mbahal', aliases: [], countries: ['GM'], kinds: ['Rice dishes'], sourceUrl: GAMBIA_COOKING },
+  { name: 'Mbahal', aliases: [], countries: ['GM'], kinds: ['Rice dishes'], summary: 'Rice mixed with grated peanuts and dried fish such as bonga.', sourceUrl: GAMBIA_COOKING },
+  { name: 'Benachin', aliases: [], countries: ['GM'], kinds: ['Rice dishes'], related: ['Jollof'], summary: 'The Gambian name for jollof rice.', sourceUrl: GAMBIA_COOKING },
+  { name: 'Plasas', aliases: [], countries: ['GM'], kinds: ['Stews and sauces'], summary: 'A Gambian leaf stew made with spinach or cassava leaves.', sourceUrl: GAMBIA_COOKING },
   { name: 'Cheereh', aliases: ['Chere', 'Cherreh'], countries: ['GM'], kinds: ['Grain dishes'], summary: 'Steamed millet served as a staple in The Gambia.', sourceUrl: GAMBIA_FOOD_GUIDE },
   { name: 'Tapalapa', aliases: [], countries: ['GM'], kinds: ['Breads'], sourceUrl: GAMBIA_FOOD_GUIDE },
   { name: 'Dempetengo', aliases: ['Dempeteng'], countries: ['GM'], kinds: ['Snacks'], summary: 'A snack made with parched, flaked rice.', sourceUrl: GAMBIA_FOOD_TABLE },
@@ -156,7 +158,8 @@ const DISHES = [
   { name: 'Arroz con pollo', aliases: [], countries: ['ES', 'PE', 'CO', 'CU', 'PR'], recipeId: '' },
   { name: 'Dosa', aliases: [], countries: ['IN'], recipeId: '' },
   { name: 'Miso soup', aliases: [], countries: ['JP'], recipeId: 'miso' },
-  { name: 'Sushi', aliases: ['Nigiri', 'Maki'], countries: ['JP'], recipeId: '' },
+  // Sushi is a broad food. Nigiri and Maki are styles of it, not other names for it, so they are not aliases.
+  { name: 'Sushi', aliases: [], countries: ['JP'], recipeId: '', broad: true },
   { name: 'Ramen', aliases: [], countries: ['JP'], recipeId: '' },
   { name: 'Pho', aliases: [], countries: ['VN'], recipeId: '' },
   { name: 'Bibimbap', aliases: [], countries: ['KR'], recipeId: '' },
@@ -390,7 +393,8 @@ for (const country of countries) for (const name of namesOf(country)) { const ke
 export function matchCountry(value) {
   const needle = fold(value);
   if (!needle) return null;
-  return COUNTRY_BY_NAME.get(needle) || null;
+  // "the Gambia", "the Netherlands", "the Philippines": the article is part of how the country is written, not of its name.
+  return COUNTRY_BY_NAME.get(needle) || (needle.startsWith('the ') ? COUNTRY_BY_NAME.get(needle.slice(4)) : null) || null;
 }
 
 // Only meals that are part of the dish's known eating pattern are recorded.
@@ -431,7 +435,7 @@ function presentDish(dish) {
 // Records are frozen so a caller that edits one fails loudly instead of changing what every later search sees.
 let DISH_RECORDS = null;
 export function dishRecords() {
-  if (!DISH_RECORDS) DISH_RECORDS = DISHES.map((dish) => Object.freeze({ id: fold(dish.name).replace(/ /g, '-'), countryCodes: dish.countries, kinds: dish.kinds || [], related: dish.related || [], ...presentDish(dish) }));
+  if (!DISH_RECORDS) DISH_RECORDS = DISHES.map((dish) => Object.freeze({ id: fold(dish.name).replace(/ /g, '-'), countryCodes: dish.countries, kinds: dish.kinds || [], related: dish.related || [], broad: Boolean(dish.broad), ...presentDish(dish) }));
   return DISH_RECORDS.slice();
 }
 

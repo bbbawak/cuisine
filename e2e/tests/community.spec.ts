@@ -17,15 +17,17 @@ test('a video post links a catalog recipe, plays in Cooking Reels, and keeps its
   await signUp(page, 'Ada Video');
   await page.goto('/challenges/feed');
   await page.getByLabel('Create post').click();
-  await page.getByPlaceholder('The story of the meal').fill('Folding koki parcels');
-  await page.getByPlaceholder('Link a recipe (optional)').fill('Koki');
+  await page.getByLabel('Post text').fill('Folding koki parcels');
+  await page.getByLabel('Add a recipe').fill('Koki');
   await page.getByRole('button', { name: 'Post' }).last().click();
   await expect(page.getByText('Pick the recipe from the list')).toBeVisible();
-  await page.getByLabel('Link Koki').first().click();
+  await page.getByLabel('Add recipe Koki', { exact: true }).first().click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByLabel('Add a video').click();
   await (await chooser).setFiles(clip());
   await expect(page.getByText('Video ready')).toBeVisible({ timeout: 30_000 });
+  // Posting a video asks the cook to confirm they have the rights to it.
+  await page.getByRole('checkbox').click();
   await page.getByRole('button', { name: 'Post' }).last().click();
   await expect(page.getByText('Your video is in Cooking Reels')).toBeVisible();
 
@@ -44,26 +46,30 @@ test('a video post links a catalog recipe, plays in Cooking Reels, and keeps its
   await page.getByRole('button', { name: 'Like · 0', exact: true }).first().click();
   await expect(page.getByRole('button', { name: 'Unlike · 1', exact: true }).first()).toBeVisible();
   await page.getByLabel('Save').first().click();
-  expect((await stored<string[]>(page, 'chefbuddy.savedPosts')).length).toBe(1);
+  await expect.poll(async () => ((await stored<string[]>(page, 'chefbuddy.savedPosts')) || []).length).toBe(1);
   await page.goto('/profile/saved');
-  await expect(page.getByText('Saved posts and videos')).toBeVisible();
+  await page.getByRole('button', { name: 'Saved posts & reels' }).click();
+  // The saved reel is listed under the recipe it links, with its cook's handle.
+  await expect(page.getByRole('button', { name: 'Koki', exact: true })).toBeVisible();
+  await expect(page.getByText(/^@e2e/)).toBeVisible();
 });
 
 test('the server refuses fake videos and recipes that are not in the catalog', async ({ page }) => {
   const you = await signUp(page, 'Ada Rules');
   const api = 'http://localhost:5577';
-  const fake = await page.request.post(`${api}/api/media/videos?personId=${you.id}`, { data: Buffer.from('not a video'), headers: { 'Content-Type': 'video/mp4' } });
+  const auth = { Authorization: `Bearer ${you.sessionToken}` };
+  const fake = await page.request.post(`${api}/api/media/videos?personId=${you.id}`, { data: Buffer.from('not a video'), headers: { 'Content-Type': 'video/mp4', ...auth } });
   expect(fake.status()).toBe(400);
-  const post = await page.request.post(`${api}/api/feed`, { data: { personId: you.id, text: 'Lunch', audience: 'public', recipeId: 'not-a-recipe' } });
+  const post = await page.request.post(`${api}/api/feed`, { data: { personId: you.id, text: 'Lunch', audience: 'public', recipeId: 'not-a-recipe' }, headers: auth });
   expect(post.status()).toBe(400);
-  const spoof = await page.request.post(`${api}/api/feed`, { data: { personId: you.id, text: 'Lunch today', audience: 'public', recipeId: 'egusi', recipeTitle: 'Something else' } });
+  const spoof = await page.request.post(`${api}/api/feed`, { data: { personId: you.id, text: 'Lunch today', audience: 'public', recipeId: 'egusi', recipeTitle: 'Something else' }, headers: auth });
   expect((await spoof.json()).post.recipeTitle).toBe('Egusi Soup');
 });
 
 test('a bad room code explains itself and offers a way forward', async ({ page }) => {
-  await page.goto('/challenges');
+  await page.goto('/challenges/feed?lane=live');
   await page.getByLabel('Room code').fill('zzzz99');
-  await page.getByText('Join', { exact: true }).click();
+  await page.getByRole('button', { name: 'Join room', exact: true }).click();
   await expect(page).toHaveURL(/studio\/ZZZZ99/);
   await expect(page.getByText("This room isn't available")).toBeVisible();
   await page.getByRole('button', { name: 'Host a room' }).click();

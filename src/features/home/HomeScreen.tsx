@@ -7,6 +7,7 @@ import { RecipeSlideshow } from './RecipeSlideshow';
 import { submittedDishHit } from '../../../shared/dish-suggestions';
 import { exactDishes } from '../../../shared/dish-identity';
 import { cookingQuery } from '@/lib/cookingSession';
+import { needsOnboarding } from '@/lib/onboarding';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
@@ -53,6 +54,12 @@ export function HomeScreen() {
   const { colors } = useTheme();
   const [life, setLife] = useState<Awaited<ReturnType<typeof kitchen.life>> | null>(null);
   const [preferred, setPreferred] = useState<string[]>([]);
+  // A first-time visitor is offered four short questions once. The screen can be skipped, and skipping is remembered.
+  useEffect(() => {
+    let live = true;
+    needsOnboarding().then((first) => { if (live && first) router.replace('/onboarding'); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [router]);
   useEffect(() => {
     let live = true;
     kitchen.life().then((value) => { if (live) setLife(value); }).catch(() => undefined);

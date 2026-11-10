@@ -495,7 +495,7 @@ export function FeedScreen() {
         {postLane && !writing && showFilters ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
             {([['all', 'All posts'], ['recipes', 'Recipes'], ['photos', 'Photos'], ['question', 'Questions'], ['tip', 'Tips'], ['discussion', 'Discussions'], ['story', 'Stories']] as const).map(([id, label]) => (
-              <Pressable key={id} accessibilityRole="button" accessibilityState={{ selected: filter === id }} onPress={() => setFilter(id)} style={[styles.lane, filter === id && styles.laneOn]}>
+              <Pressable key={id} accessibilityRole="button" accessibilityState={{ selected: filter === id }} aria-pressed={filter === id} onPress={() => setFilter(id)} style={[styles.lane, filter === id && styles.laneOn]}>
                 <Text style={[styles.laneText, filter === id && styles.laneTextOn]}>{label}</Text>
               </Pressable>
             ))}

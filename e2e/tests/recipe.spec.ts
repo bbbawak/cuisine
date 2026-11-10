@@ -10,19 +10,21 @@ test('recipe times include the overnight soak and the plan blocks a same-day soa
   await expect(today).toBeDisabled();
 });
 
-test('servings scale amounts as kitchen fractions and whole items', async ({ page }) => {
+test('servings scale amounts as kitchen fractions and counted foods keep their halves', async ({ page }) => {
   await page.goto('/home/recipe/cornchaff');
   await page.getByLabel('More servings').click();
   await page.getByLabel('More servings').click();
   await expect(page.getByLabel('2⅔ cup Dried corn')).toBeVisible();
-  await expect(page.getByLabel('1 pcs Onion')).toHaveCount(0);
-  await expect(page.getByLabel('2 pcs Onion')).toBeVisible();
+  // Counted food reads as the food ("1½ Onion"), never as "1 pcs Onion".
+  await expect(page.getByLabel(/pcs Onion/)).toHaveCount(0);
+  await expect(page.getByLabel('1½ Onion', { exact: true })).toBeVisible();
 });
 
 test('cooking mode offers a timer for the time a step names and remembers the step', async ({ page }) => {
   await page.goto('/cook/koki');
-  await expect(page.getByText('Start timer')).toBeVisible();
-  await expect(page.getByText('2 h', { exact: true })).toBeVisible();
+  // The step shows its timer in the step and again in the check card. Both start the same timer.
+  await expect(page.getByText('Start timer').first()).toBeVisible();
+  await expect(page.getByText('2 h', { exact: true }).first()).toBeVisible();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByText('Step 2 of 5')).toBeVisible();
   const session = await stored<{ recipeId: string; step: number }>(page, 'chefbuddy.cook');

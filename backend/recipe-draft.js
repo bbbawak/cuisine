@@ -107,6 +107,7 @@ Return JSON only:
 "steps":[{"text":string,"minutes":integer,"phase":"prep"|"cook"|"wait"}],
 "substitutions":[string],"safetyNotes":[string]}
 Accuracy rules:
+- "externalEvidence" lists names, origin and ingredients that outside sources give for this dish. Use them to identify the dish, to pick the version cooked in the stated origin, and to keep its defining ingredients. Never copy a source's wording. Do not call the recipe authentic or traditional.
 - If countries are given, draft the version cooked there and use ingredients sold there. Use the aliases to identify the dish. If the dish is ambiguous, return {"status":"needs_clarification","clarifications":[{"name":"the dish","note":"how it differs"}]}. Do not substitute a different dish.
 - List ingredients in the order they are used. "amount" is only the number and "unit" only the unit (g, ml, tbsp, cloves); put preparation and familiar measures in "note" (for example "peeled; about 2 medium"). Every ingredient must be named in a step.
 - Every step states how long it takes in its text ("about 8 minutes", "1 hour") and the same number in "minutes". Name the heat level and the sign that it is done (colour, texture, internal temperature). Say when to season and taste.

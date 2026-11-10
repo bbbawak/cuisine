@@ -1,0 +1,1906 @@
+{
+ "summary": {
+  "gate": "Recipe validation pass >= 98%",
+  "all": {
+   "recipes": 206,
+   "pass": 128,
+   "passRate": 62.14,
+   "safetyFailures": 23
+  },
+  "catalog": {
+   "recipes": 89,
+   "pass": 70,
+   "passRate": 78.65,
+   "safetyFailures": 1
+  },
+  "generated": {
+   "recipes": 117,
+   "pass": 58,
+   "passRate": 49.57,
+   "safetyFailures": 22
+  },
+  "criticalByCheck": {
+   "heat-and-cue": 65,
+   "doneness-safety": 14,
+   "diet-tag-false": 11
+  },
+  "advisoryByCheck": {
+   "allergens-not-declared": 206,
+   "ai-label-in-file": 117,
+   "nutrition": 97,
+   "ingredient-not-in-steps": 40
+  },
+  "scope": "Stored recipes only. Freshly generated recipes from a live model are NOT TESTED here because staging runs without a model key."
+ },
+ "failures": [
+  {
+   "id": "nasigoreng",
+   "title": "Nasi Goreng",
+   "origin": "catalog",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Add remaining oil and onion; fry 3 minutes. Add garlic for 30 seconds, then rice, kecap ma"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "nutrition",
+     "detail": "no nutrition data"
+    }
+   ]
+  },
+  {
+   "id": "lobster-tails",
+   "title": "Grilled Lobster Tails",
+   "origin": "catalog",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Heat a grill or broiler to high. Cut the top shell lengthwise with shears and pull the lob"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "nutrition",
+     "detail": "no nutrition data"
+    }
+   ]
+  },
+  {
+   "id": "fish-tacos",
+   "title": "Crispy Fish Tacos",
+   "origin": "catalog",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Fry the fish in two batches, about 2 to 3 minutes per side, until the crust is deep gold a"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "nutrition",
+     "detail": "no nutrition data"
+    }
+   ]
+  },
+  {
+   "id": "pizza-margherita",
+   "title": "Pizza Margherita",
+   "origin": "catalog",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Bake 8 to 12 minutes, until the crust is spotted and the cheese is bubbling. Add the basil"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "nutrition",
+     "detail": "no nutrition data"
+    }
+   ]
+  },
+  {
+   "id": "pad-kra-pao",
+   "title": "Pad Kra Pao Chicken",
+   "origin": "catalog",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: A fried egg on top is optional. Fry it in a little oil until the white is set if you want "
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "nutrition",
+     "detail": "no nutrition data"
+    }
+   ]
+  },
+  {
+   "id": "tempura",
+   "title": "Japanese Vegetable Tempura",
+   "origin": "catalog",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "2 cooking step(s) lack a heat level or a doneness cue: Beat the egg into the ice water, then stir in the flour with a few lumps left. Batter only"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "nutrition",
+     "detail": "no nutrition data"
+    }
+   ]
+  },
+  {
+   "id": "poulet-dg",
+   "title": "Cameroonian Poulet DG",
+   "origin": "catalog",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Slice the plantains and fry them in the rest of the oil until golden, about 2 minutes per "
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "nutrition",
+     "detail": "no nutrition data"
+    }
+   ]
+  },
+  {
+   "id": "thieboudienne",
+   "title": "Senegalese Thiéboudienne",
+   "origin": "catalog",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Cook the onion in the oil until soft. Add the tomato paste and fry it 1 minute, then the c"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "nutrition",
+     "detail": "no nutrition data"
+    }
+   ]
+  },
+  {
+   "id": "bourguignon",
+   "title": "Beef Bourguignon",
+   "origin": "catalog",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Return the beef. Add the wine and stock. The liquid should come about halfway up the meat."
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ingredient-not-in-steps",
+     "detail": "chuck"
+    },
+    {
+     "check": "nutrition",
+     "detail": "no nutrition data"
+    }
+   ]
+  },
+  {
+   "id": "onion-soup",
+   "title": "French Onion Soup",
+   "origin": "catalog",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Toast the bread. Ladle the soup into heatproof bowls, set the bread and cheese on top, and"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ingredient-not-in-steps",
+     "detail": "gruyere"
+    },
+    {
+     "check": "nutrition",
+     "detail": "no nutrition data"
+    }
+   ]
+  },
+  {
+   "id": "egusi",
+   "title": "Egusi Soup",
+   "origin": "catalog",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Add the egusi paste and fry, stirring, until it clumps and smells nutty rather than raw, a"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "nutrition",
+     "detail": "no nutrition data"
+    }
+   ]
+  },
+  {
+   "id": "egusi-cm",
+   "title": "Cameroon Egusi Soup",
+   "origin": "catalog",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Add the egusi paste. Fry, stirring, until it clumps, smells nutty, and oil shows at the ed"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "nutrition",
+     "detail": "no nutrition data"
+    }
+   ]
+  },
+  {
+   "id": "griot",
+   "title": "Griot",
+   "origin": "catalog",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Fry the pork, turning, for about 10 to 12 minutes, until the edges are deep brown and cris"
+    },
+    {
+     "check": "doneness-safety",
+     "detail": "poultry, pork or mince without a safe doneness cue",
+     "safety": true
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "nutrition",
+     "detail": "no nutrition data"
+    }
+   ]
+  },
+  {
+   "id": "eru",
+   "title": "Eru",
+   "origin": "catalog",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Stir in the flaked fish, the crayfish, the pepper, and the salt. Add the onion now only if"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "nutrition",
+     "detail": "no nutrition data"
+    }
+   ]
+  },
+  {
+   "id": "katikati",
+   "title": "Kati Kati",
+   "origin": "catalog",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Heat a grill or a wide pan over medium-high heat."
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "nutrition",
+     "detail": "no nutrition data"
+    }
+   ]
+  },
+  {
+   "id": "akara",
+   "title": "Akara",
+   "origin": "catalog",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Drop in spoonfuls of batter, a few at a time, and fry for about 4 to 5 minutes, turning on"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "nutrition",
+     "detail": "no nutrition data"
+    }
+   ]
+  },
+  {
+   "id": "puffpuff",
+   "title": "Puff-Puff",
+   "origin": "catalog",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Squeeze the dough through your fist so a ball forms above your thumb, and scoop it into th"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "nutrition",
+     "detail": "no nutrition data"
+    }
+   ]
+  },
+  {
+   "id": "congee",
+   "title": "Ginger Rice Congee",
+   "origin": "catalog",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Bring it to a boil over high heat, then stir well so no rice sticks to the bottom."
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "nutrition",
+     "detail": "no nutrition data"
+    }
+   ]
+  },
+  {
+   "id": "beansplantain",
+   "title": "Beans and Fried Plantain",
+   "origin": "catalog",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Fry the plantain for about 3 minutes a side, until deep golden with darker edges. Drain on"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "nutrition",
+     "detail": "no nutrition data"
+    }
+   ]
+  },
+  {
+   "id": "classic-bibimbap",
+   "title": "Classic Bibimbap",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Fry the eggs sunny-side up in a little oil until the whites are set but the yolks are stil"
+    },
+    {
+     "check": "diet-tag-false",
+     "detail": "gluten-free: soy sauce",
+     "safety": true
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "vegetarian-bibimbap",
+   "title": "Vegetarian Bibimbap",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: In a bowl, layer cooked rice, followed by the sautéed tofu, vegetables, and mushrooms."
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "spicy-tofu-bibimbap",
+   "title": "Spicy Tofu Bibimbap",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: In a bowl, layer the rice, sautéed tofu, vegetables, and top with additional gochujang."
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ingredient-not-in-steps",
+     "detail": "spinach"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "spicy-chicken-bibimbap",
+   "title": "Spicy Chicken Bibimbap",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Fry the eggs sunny-side up in a separate pan."
+    },
+    {
+     "check": "diet-tag-false",
+     "detail": "gluten-free: soy sauce",
+     "safety": true
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "cinnamon-apple-chaff",
+   "title": "Cinnamon Apple Chaff",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Bake in the preheated oven for 20-25 minutes until golden and bubbly."
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "koki-stew",
+   "title": "Koki Stew",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Pour in the soaked koki beans and vegetable broth, bringing to a boil."
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "baked-plantain-chips",
+   "title": "Baked Plantain Chips",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Bake for 15-20 minutes, flipping halfway through, until golden and crispy."
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ingredient-not-in-steps",
+     "detail": "onion"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "fried-plantains-with-black-beans",
+   "title": "Fried Plantains with Black Beans",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Add the plantain slices and fry until golden brown on both sides."
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "spinach-and-chicken-omelette",
+   "title": "Spinach and Chicken Omelette",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "doneness-safety",
+     "detail": "poultry, pork or mince without a safe doneness cue",
+     "safety": true
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "chicken-and-spinach-stir-fry",
+   "title": "Chicken and Spinach Stir-Fry",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Add the chicken strips to the skillet and stir-fry for about 5 minutes until they are brow"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "baked-chicken-and-spinach-frittata",
+   "title": "Baked Chicken and Spinach Frittata",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Pour the egg mixture over the chicken and spinach, then bake for 20 minutes or until set."
+    },
+    {
+     "check": "doneness-safety",
+     "detail": "poultry, pork or mince without a safe doneness cue",
+     "safety": true
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "spinach-and-chicken-egg-casserole",
+   "title": "Spinach and Chicken Egg Casserole",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Pour the mixture into a greased casserole dish, top with cheese, and bake for 25-30 minute"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "parmesan-crusted-chicken",
+   "title": "Parmesan Crusted Chicken",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Transfer the chicken to a baking dish and bake for 20-25 minutes until cooked through."
+    },
+    {
+     "check": "diet-tag-false",
+     "detail": "gluten-free: bread crumbs",
+     "safety": true
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "parmesan-risotto",
+   "title": "Parmesan Risotto",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "diet-tag-false",
+     "detail": "vegetarian: chicken or vegetable broth",
+     "safety": true
+    },
+    {
+     "check": "doneness-safety",
+     "detail": "poultry, pork or mince without a safe doneness cue",
+     "safety": true
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "parmesan-roasted-vegetables",
+   "title": "Parmesan Roasted Vegetables",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Roast for 25-30 minutes, then sprinkle with Parmesan cheese and return to the oven for an "
+    },
+    {
+     "check": "diet-tag-false",
+     "detail": "vegan: Parmesan cheese",
+     "safety": true
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "creamy-parmesan-risotto",
+   "title": "Creamy Parmesan Risotto",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "diet-tag-false",
+     "detail": "vegetarian: chicken broth",
+     "safety": true
+    },
+    {
+     "check": "doneness-safety",
+     "detail": "poultry, pork or mince without a safe doneness cue",
+     "safety": true
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "parmesan-garlic-roasted-vegetables",
+   "title": "Parmesan Garlic Roasted Vegetables",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Roast for 25 minutes, then remove from the oven and sprinkle with Parmesan cheese before s"
+    },
+    {
+     "check": "diet-tag-false",
+     "detail": "vegan: Parmesan cheese",
+     "safety": true
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ingredient-not-in-steps",
+     "detail": "broccoli, carrots"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "spinach-and-chicken-frittata",
+   "title": "Spinach and Chicken Frittata",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "doneness-safety",
+     "detail": "poultry, pork or mince without a safe doneness cue",
+     "safety": true
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "chicken-spinach-omelette",
+   "title": "Chicken Spinach Omelette",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "doneness-safety",
+     "detail": "poultry, pork or mince without a safe doneness cue",
+     "safety": true
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "vegetable-suya-skewers",
+   "title": "Vegetable Suya Skewers",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Grill the skewers for 8-10 minutes, turning occasionally until the vegetables are tender a"
+    },
+    {
+     "check": "diet-tag-false",
+     "detail": "gluten-free: soy sauce",
+     "safety": true
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "spinach-tomato-rice-casserole",
+   "title": "Spinach Tomato Rice Casserole",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "2 cooking step(s) lack a heat level or a doneness cue: Transfer the mixture to a greased baking dish and top with 1 cup of cheese. Cover with foi"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "tomato-and-plantain-stew",
+   "title": "Tomato and Plantain Stew",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Add 1 cup of water to the pot and bring to a simmer. Return the fried plantains to the pot"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "plantain-and-spinach-hash",
+   "title": "Plantain and Spinach Hash",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "2 cooking step(s) lack a heat level or a doneness cue: Add the plantains to the skillet and fry for about 5-7 minutes, stirring occasionally, unt"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ingredient-not-in-steps",
+     "detail": "tomatoes"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "tomato-and-spinach-stuffed-plantains",
+   "title": "Tomato and Spinach Stuffed Plantains",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Place the stuffed plantains on a baking sheet and bake in the preheated oven for 20 minute"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "classic-koko-coconut-rice",
+   "title": "Classic Koko (Coconut Rice)",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Increase the heat to high and bring the mixture to a boil. Once boiling, reduce the heat t"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "koko-with-spicy-chicken",
+   "title": "Koko with Spicy Chicken",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Pour in 1 can of coconut milk and 1 cup of water, stirring to combine. Bring to a boil, th"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "koko-with-vegetables",
+   "title": "Koko with Vegetables",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Increase the heat to high and bring the mixture to a boil. Once boiling, reduce the heat t"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "spinach-and-tomato-saut",
+   "title": "Spinach and Tomato Sauté",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Pour in 50 milliliters of water and bring to a gentle simmer. This will help create a bit "
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "tomato-and-onion-stew",
+   "title": "Tomato and Onion Stew",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Taste and adjust the seasoning if necessary, letting it simmer for another minute to combi"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "classic-jollof-rice",
+   "title": "Classic Jollof Rice",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Pour in the vegetable broth, thyme, bay leaf, and salt. Bring the mixture to a boil, then "
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ingredient-not-in-steps",
+     "detail": "stock"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "smoky-jollof-rice",
+   "title": "Smoky Jollof Rice",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Pour in the vegetable broth, thyme, and salt. Bring to a boil, then reduce to a simmer."
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ingredient-not-in-steps",
+     "detail": "stock"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "vegan-jollof-rice",
+   "title": "Vegan Jollof Rice",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Pour in the vegetable broth, thyme, bay leaf, and salt. Bring the mixture to a boil, then "
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ingredient-not-in-steps",
+     "detail": "stock"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "spicy-jollof-rice",
+   "title": "Spicy Jollof Rice",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Pour in the vegetable broth, thyme, and salt. Bring to a boil, then reduce to a simmer."
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ingredient-not-in-steps",
+     "detail": "stock"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "gluten-free-jollof-rice",
+   "title": "Gluten-Free Jollof Rice",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Pour in the chicken broth, then add the thyme, bay leaf, and salt. Bring the mixture to a "
+    },
+    {
+     "check": "doneness-safety",
+     "detail": "poultry, pork or mince without a safe doneness cue",
+     "safety": true
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ingredient-not-in-steps",
+     "detail": "stock"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "gluten-free-jollof-rice-2",
+   "title": "Gluten-Free Jollof Rice",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Pour in 4 cups of chicken broth and season with salt. Bring to a boil, then add the soaked"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ingredient-not-in-steps",
+     "detail": "stock"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "classic-margherita-pizza",
+   "title": "Classic Margherita Pizza",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Carefully transfer the pizza to the oven (or onto the pizza stone) and bake for about 12-1"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ingredient-not-in-steps",
+     "detail": "leaves"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "buffalo-chicken-pizza",
+   "title": "Buffalo Chicken Pizza",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Drizzle olive oil over the top and bake for 12-15 minutes until the cheese is bubbly and g"
+    },
+    {
+     "check": "doneness-safety",
+     "detail": "poultry, pork or mince without a safe doneness cue",
+     "safety": true
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ingredient-not-in-steps",
+     "detail": "breast"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "vegan-margherita-pizza",
+   "title": "Vegan Margherita Pizza",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Bake for 10-12 minutes until the crust is golden and the cheese is melted."
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "spicy-pepperoni-pizza",
+   "title": "Spicy Pepperoni Pizza",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Bake for 12-15 minutes until the cheese is bubbly and the crust is golden brown."
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "classic-kati-kati",
+   "title": "Classic Kati Kati",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Remove the chicken from the grill and let it rest for 5 minutes to retain its juices."
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "spicy-kati-kati",
+   "title": "Spicy Kati Kati",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Remove the chicken from the grill and let it rest for 5 minutes before slicing."
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "vegan-kati-kati",
+   "title": "Vegan Kati Kati",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Place the marinated tofu on the grill and cook for 4-5 minutes on each side, until it is g"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "gluten-free-kati-kati",
+   "title": "Gluten-Free Kati Kati",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Remove the chicken from the grill and let it rest for 5 minutes before serving with a side"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "classic-egusi-soup",
+   "title": "Classic Egusi Soup",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "doneness-safety",
+     "detail": "poultry, pork or mince without a safe doneness cue",
+     "safety": true
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "spicy-egusi-soup",
+   "title": "Spicy Egusi Soup",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "doneness-safety",
+     "detail": "poultry, pork or mince without a safe doneness cue",
+     "safety": true
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "vegan-eru-delight",
+   "title": "Vegan Eru Delight",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "diet-tag-false",
+     "detail": "vegan: ground crayfish; vegan: ground crayfish",
+     "safety": true
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "vegan-bibimbap",
+   "title": "Vegan Bibimbap",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: In a large bowl, layer the cooked rice, followed by the sautéed vegetables and crispy tofu"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "spicy-vegan-bibimbap",
+   "title": "Spicy Vegan Bibimbap",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: In a large bowl, layer the cooked rice, followed by the sautéed vegetables and crispy tofu"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "teriyaki-chicken",
+   "title": "Teriyaki Chicken",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "diet-tag-false",
+     "detail": "gluten-free: soy sauce",
+     "safety": true
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "pad-thai",
+   "title": "Pad Thai",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "diet-tag-false",
+     "detail": "nut-free: peanut butter",
+     "safety": true
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "classic-jollof-rice-2",
+   "title": "Classic Jollof Rice",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "doneness-safety",
+     "detail": "poultry, pork or mince without a safe doneness cue",
+     "safety": true
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ingredient-not-in-steps",
+     "detail": "stock"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "kuwaiti-spiced-lamb",
+   "title": "Kuwaiti Spiced Lamb",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Add the lamb shoulder pieces to the pot and sear for 10 minutes until browned on all sides"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ingredient-not-in-steps",
+     "detail": "cloves"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "wheat-and-chicken-porridge",
+   "title": "Wheat and Chicken Porridge",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Pour in 6 cups of water and bring to a boil. Add the soaked wheat, salt, and ground cinnam"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ingredient-not-in-steps",
+     "detail": "(cracked)"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "kuwaiti-savory-pudding",
+   "title": "Kuwaiti Savory Pudding",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "doneness-safety",
+     "detail": "poultry, pork or mince without a safe doneness cue",
+     "safety": true
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "kuwaiti-spiced-lamb-with-rice",
+   "title": "Kuwaiti Spiced Lamb with Rice",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Add the lamb leg and sear for 10 minutes until browned on all sides."
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ingredient-not-in-steps",
+     "detail": "cloves"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "kuwaiti-chickpea-fritters",
+   "title": "Kuwaiti Chickpea Fritters",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Fry for about 4-5 minutes until golden brown and crispy, turning occasionally to ensure ev"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ingredient-not-in-steps",
+     "detail": "(soaked), cloves, frying)"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "pressure-cooker-machboos",
+   "title": "Pressure Cooker Machboos",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "doneness-safety",
+     "detail": "poultry, pork or mince without a safe doneness cue",
+     "safety": true
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "oven-baked-machboos",
+   "title": "Oven-Baked Machboos",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "2 cooking step(s) lack a heat level or a doneness cue: Pour in 4 cups of water and bring to a boil. Once boiling, add the basmati rice, stir, and"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  },
+  {
+   "id": "vegan-machboos",
+   "title": "Vegan Machboos",
+   "origin": "generated",
+   "pass": false,
+   "critical": [
+    {
+     "check": "heat-and-cue",
+     "detail": "1 cooking step(s) lack a heat level or a doneness cue: Pour in 4 cups of water and bring to a boil. Once boiling, add the basmati rice, stir, and"
+    }
+   ],
+   "advisory": [
+    {
+     "check": "allergens-not-declared",
+     "detail": "fish, shellfish, dairy, egg, gluten, peanut, treeNut, sesame, soy"
+    },
+    {
+     "check": "ingredient-not-in-steps",
+     "detail": "peppers,"
+    },
+    {
+     "check": "ai-label-in-file",
+     "detail": "generated recipe file entry has no AI label field; the label must be added when served"
+    }
+   ]
+  }
+ ]
+}

@@ -108,7 +108,8 @@ export function styleGap(query, recipes = []) {
   if (matchCountry(query) || cuisinePlace(phrase)) return false;
   const records = dishRecords();
   const exact = records.find((dish) => foldSearch(dish.name) === phrase || (dish.aliases || []).some((alias) => foldSearch(alias) === phrase));
-  if (exact) return false;
+  // A broad food such as sushi has a record, and it still has styles that nobody has listed.
+  if (exact && !exact.broad) return false;
   const grouped = records.filter((dish) => foldSearch(dish.name) !== phrase && (dish.kinds || []).some((kind) => hasWord(foldSearch(kind), phrase)));
   if (grouped.length >= 3) return false;
   if ((recipes || []).some((recipe) => foldSearch(recipe?.title) === phrase)) return false;

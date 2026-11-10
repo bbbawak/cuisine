@@ -50,7 +50,8 @@ export function unstoredDishSuggestion(query, data, loading = false) {
   const exact = stored.some((item) => foldSearch(item.name) === asked || (item.aliases || []).some((alias) => foldSearch(alias) === asked));
   if (exact) return null;
   const head = asked.slice(0, 4);
-  const named = stored.flatMap((item) => [item.name, ...(item.aliases || [])]).map((item) => foldSearch(item));
+  // "Ramen burrito" is a different dish that contains the word. It does not stand in for the dish that was typed.
+  const named = stored.flatMap((item) => [item.name, ...(item.aliases || [])]).map((item) => foldSearch(item)).filter((item) => !(item !== asked && item.split(' ').includes(asked)));
   const words = asked.split(' ').filter((word) => word.length >= 4);
   if ((head.length >= 4 && named.some((item) => item.startsWith(head) || item.split(' ').some((part) => part.startsWith(head)))) || words.some((word) => named.some((item) => nearSpelling(word, item) || item.startsWith(word)))) return null;
   const heard = interpretCookingRequest(name);

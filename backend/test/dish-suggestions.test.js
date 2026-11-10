@@ -20,13 +20,15 @@ describe('shared predictive search presentation', () => {
   });
   it('offers the typed dish when the catalog has no match', () => {
     const empty = { results: [], regional: [], related: [] };
-    assert.equal(unstoredDishSuggestion('sushi', empty, false).name, 'sushi');
-    const hit = unstoredDishSuggestion('ramen', empty, false);
-    assert.equal(hit.name, 'ramen');
+    assert.equal(unstoredDishSuggestion('bakso', empty, false).name, 'bakso');
+    const hit = unstoredDishSuggestion('tteokbokki', empty, false);
+    assert.equal(hit.name, 'tteokbokki');
     assert.equal(hit.recipeSource, 'AI-assisted');
-    assert.equal(unstoredDishSuggestion('ramen', empty, true), null);
-    assert.equal(unstoredDishSuggestion('ramen', { results: [{ id: 'bowl', name: 'Ramen burrito' }] }, false).name, 'ramen');
-    assert.equal(unstoredDishSuggestion('ramen', { results: [{ id: 'ramen', name: 'Ramen' }] }, false), null);
+    assert.equal(unstoredDishSuggestion('tteokbokki', empty, true), null);
+    assert.equal(unstoredDishSuggestion('tteokbokki', { results: [{ id: 'bowl', name: 'Tteokbokki burrito' }] }, false).name, 'tteokbokki');
+    assert.equal(unstoredDishSuggestion('tteokbokki', { results: [{ id: 'tteokbokki', name: 'Tteokbokki' }] }, false), null);
     assert.equal(unstoredDishSuggestion('Japan', empty, false), null);
+    // Sushi and ramen are recorded dishes, so the page opens the record instead of offering to write them.
+    assert.equal(unstoredDishSuggestion('ramen', empty, false), null);
   });
 });

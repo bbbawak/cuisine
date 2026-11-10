@@ -32,7 +32,7 @@ describe('dish discovery', () => {
     assert.equal(styleGap('jollof'), false);
     assert.equal(styleGap('rice'), false);
     assert.equal(styleGap('salmon nigiri', recipes), false);
-    assert.equal(unstoredDishSuggestion('sushi', { results: [], regional: [], related: [] }, false).name, 'sushi');
+    assert.equal(unstoredDishSuggestion('bakso', { results: [], regional: [], related: [] }, false).name, 'bakso');
   });
 
   it('uses recorded countries and kinds, and does not treat biryani as a type of jollof', () => {

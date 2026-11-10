@@ -1,0 +1,270 @@
+{
+  "base": "http://127.0.0.1:5612",
+  "startedAt": "2026-11-10T19:36:38.733Z",
+  "rounds": 5,
+  "note": "one client process, read-only GETs, isolated API without a model key",
+  "levels": [
+    {
+      "concurrency": 10,
+      "requests": 50,
+      "seconds": 6.6,
+      "throughputPerSecond": 7.6,
+      "overall": {
+        "n": 50,
+        "errors": 0,
+        "errorRate": 0,
+        "p50": 414.1,
+        "p95": 1291.6,
+        "p99": 1505.9,
+        "max": 1505.9
+      },
+      "byKind": {
+        "cachedSearch": {
+          "n": 20,
+          "errors": 0,
+          "errorRate": 0,
+          "p50": 290.7,
+          "p95": 1294.9,
+          "p99": 1505.9,
+          "max": 1505.9
+        },
+        "suggest": {
+          "n": 10,
+          "errors": 0,
+          "errorRate": 0,
+          "p50": 256.6,
+          "p95": 298.1,
+          "p99": 298.1,
+          "max": 298.1
+        },
+        "typoSearch": {
+          "n": 5,
+          "errors": 0,
+          "errorRate": 0,
+          "p50": 389.5,
+          "p95": 431.5,
+          "p99": 431.5,
+          "max": 431.5
+        },
+        "phraseSearch": {
+          "n": 5,
+          "errors": 0,
+          "errorRate": 0,
+          "p50": 656.7,
+          "p95": 697.4,
+          "p99": 697.4,
+          "max": 697.4
+        },
+        "uncachedSearch": {
+          "n": 10,
+          "errors": 0,
+          "errorRate": 0,
+          "p50": 949.4,
+          "p95": 1236.4,
+          "p99": 1236.4,
+          "max": 1236.4
+        }
+      },
+      "statuses": {
+        "200": 50
+      }
+    },
+    {
+      "concurrency": 50,
+      "requests": 250,
+      "seconds": 29.4,
+      "throughputPerSecond": 8.5,
+      "overall": {
+        "n": 250,
+        "errors": 0,
+        "errorRate": 0,
+        "p50": 2953.6,
+        "p95": 5538.3,
+        "p99": 5974.9,
+        "max": 6099.6
+      },
+      "byKind": {
+        "cachedSearch": {
+          "n": 100,
+          "errors": 0,
+          "errorRate": 0,
+          "p50": 2758.1,
+          "p95": 5688.2,
+          "p99": 6079.3,
+          "max": 6099.6
+        },
+        "suggest": {
+          "n": 50,
+          "errors": 0,
+          "errorRate": 0,
+          "p50": 2819.1,
+          "p95": 4773.5,
+          "p99": 5453.6,
+          "max": 5453.6
+        },
+        "typoSearch": {
+          "n": 25,
+          "errors": 0,
+          "errorRate": 0,
+          "p50": 3002.4,
+          "p95": 5031.5,
+          "p99": 5687.9,
+          "max": 5687.9
+        },
+        "phraseSearch": {
+          "n": 25,
+          "errors": 0,
+          "errorRate": 0,
+          "p50": 3242.5,
+          "p95": 5295.4,
+          "p99": 5974.9,
+          "max": 5974.9
+        },
+        "uncachedSearch": {
+          "n": 50,
+          "errors": 0,
+          "errorRate": 0,
+          "p50": 3187.3,
+          "p95": 5740,
+          "p99": 5866.1,
+          "max": 5866.1
+        }
+      },
+      "statuses": {
+        "200": 250
+      }
+    },
+    {
+      "concurrency": 100,
+      "requests": 500,
+      "seconds": 57.3,
+      "throughputPerSecond": 8.7,
+      "overall": {
+        "n": 500,
+        "errors": 0,
+        "errorRate": 0,
+        "p50": 6031.9,
+        "p95": 10868.9,
+        "p99": 11378.5,
+        "max": 11593.2
+      },
+      "byKind": {
+        "cachedSearch": {
+          "n": 200,
+          "errors": 0,
+          "errorRate": 0,
+          "p50": 6045.3,
+          "p95": 10863.2,
+          "p99": 11351.8,
+          "max": 11550.7
+        },
+        "suggest": {
+          "n": 100,
+          "errors": 0,
+          "errorRate": 0,
+          "p50": 5616.9,
+          "p95": 10788.7,
+          "p99": 11121.9,
+          "max": 11122.4
+        },
+        "typoSearch": {
+          "n": 50,
+          "errors": 0,
+          "errorRate": 0,
+          "p50": 5875.5,
+          "p95": 10942.3,
+          "p99": 11378.5,
+          "max": 11378.5
+        },
+        "phraseSearch": {
+          "n": 50,
+          "errors": 0,
+          "errorRate": 0,
+          "p50": 5968.9,
+          "p95": 10963.1,
+          "p99": 11399.2,
+          "max": 11399.2
+        },
+        "uncachedSearch": {
+          "n": 100,
+          "errors": 0,
+          "errorRate": 0,
+          "p50": 6305.2,
+          "p95": 11236.2,
+          "p99": 11509.1,
+          "max": 11593.2
+        }
+      },
+      "statuses": {
+        "200": 500
+      }
+    },
+    {
+      "concurrency": 300,
+      "requests": 1500,
+      "seconds": 104.6,
+      "throughputPerSecond": 14.3,
+      "overall": {
+        "n": 1500,
+        "errors": 607,
+        "errorRate": 40.47,
+        "p50": 7821.2,
+        "p95": 19146.7,
+        "p99": 20607.3,
+        "max": 21264.3
+      },
+      "byKind": {
+        "cachedSearch": {
+          "n": 600,
+          "errors": 250,
+          "errorRate": 41.67,
+          "p50": 7821,
+          "p95": 18791.7,
+          "p99": 20281.2,
+          "max": 20863.6
+        },
+        "suggest": {
+          "n": 300,
+          "errors": 123,
+          "errorRate": 41,
+          "p50": 7820.9,
+          "p95": 19128.1,
+          "p99": 20678.8,
+          "max": 20810.3
+        },
+        "typoSearch": {
+          "n": 150,
+          "errors": 59,
+          "errorRate": 39.33,
+          "p50": 7821.5,
+          "p95": 19864,
+          "p99": 21108,
+          "max": 21264.3
+        },
+        "phraseSearch": {
+          "n": 150,
+          "errors": 58,
+          "errorRate": 38.67,
+          "p50": 7821.5,
+          "p95": 19606,
+          "p99": 20850.7,
+          "max": 21132.7
+        },
+        "uncachedSearch": {
+          "n": 300,
+          "errors": 117,
+          "errorRate": 39,
+          "p50": 7821.8,
+          "p95": 19160.9,
+          "p99": 20557.4,
+          "max": 21111.7
+        }
+      },
+      "statuses": {
+        "200": 893,
+        "TypeError": 607
+      }
+    }
+  ],
+  "finishedAt": "2026-11-10T19:39:56.540Z"
+}

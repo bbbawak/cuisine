@@ -1,0 +1,16 @@
+batch retry 1 (429), waiting 45s
+batch retry 1 (429), waiting 45s
+batch retry 1 (429), waiting 45s
+{
+  "complete": true,
+  "dishes": 564,
+  "checked": 564,
+  "tally": {
+    "source-checked": 456,
+    "page-exists-country-unconfirmed": 48,
+    "not-found": 30,
+    "identity-unconfirmed": 19,
+    "wrong-page": 8,
+    "disambiguation": 3
+  }
+}
