@@ -49,7 +49,7 @@ A single request on an idle server: 20 ms for a known dish, 98 to 136 ms for a f
 
 ## Search benchmark latency
 
-From `benchmark/run.mjs`, concurrency 2, single local instance: dev p50 433 ms, p95 869 ms, p99 1,141 ms; holdout p50 409 ms, p95 933 ms, p99 1,149 ms. That run overlapped with other jobs. Before the earlier fixes the same benchmark had p50 4,577 ms.
+From `benchmark/run.mjs`, single local instance. Sample run (concurrency 2, overlapping other jobs): dev p50 433 ms, p95 869 ms, p99 1,141 ms. **Full dev run (16,252 requests, concurrency 6): p50 711 ms, p95 1,888 ms, p99 2,356 ms.** The diet-allergy re-run after the exclusion fix (dev, 1,660 requests): p50 656 ms, p95 1,660 ms, p99 2,041 ms. These runs share the laptop with other work, so they are not a load test. The full-run figure supersedes the sample's.
 
 ## Cost model (estimate, not a measurement)
 

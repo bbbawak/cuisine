@@ -75,7 +75,7 @@ import { suggestVideoRecipe } from './video-recipe.js';
 import { mountVideoProcessing } from './video-processing.js';
 import { mountDiscovery } from './discovery-routes.js';
 import { registerGazetteer } from '../shared/food-discovery.js';
-import { cityNotice, regionResult } from '../shared/catalog-search.js';
+import { cityNotice, parseSearchIntent, regionResult } from '../shared/catalog-search.js';
 import { createGroups } from './groups.js';
 import {
   acceptInvite,
@@ -919,11 +919,18 @@ async function runCatalogSearch(query) {
   if (heard.constrained && heard.dish) query = { ...query, q: heard.dish, cookingResolved: true, diet: heard.diet || query.diet || '', time: heard.minutes || query.time || '' };
   const deliver = (result) => {
     const constrained = heard.constrained ? applyCookingConstraints(result, heard) : result;
-    if (!(heard.diet || heard.minutes) || !Array.isArray(constrained.recipes)) return withPlan(constrained);
-    const recipes = constrained.recipes.filter((recipe) => fitsDiet(recipe, heard.diet) && fitsTime(recipe, heard.minutes));
+    // Last check on every path: a stored or generated recipe that breaks a diet, an allergen or a time limit named in
+    // the words of the search is not shown, whichever route found it.
+    const diets = [...new Set([heard.diet, query.diet, ...(parseSearchIntent({ q: originalQuery }).diets || [])].filter(Boolean))];
+    const leftOut = heard.excluded || [];
+    if (!(diets.length || leftOut.length || heard.minutes) || !Array.isArray(constrained.recipes)) return withPlan(constrained);
+    const recipes = constrained.recipes.filter((recipe) => diets.every((diet) => fitsDiet(recipe, diet)) && fitsTime(recipe, heard.minutes) && !leftOut.some((food) => recipeHasFood(recipe, food, true)));
     if (!recipes.length) return withPlan({ ...constrained, recipes, total: 0, notice: 'No saved recipe meets every part of this search. No constraint was dropped to fill this list.' });
-    if (recipes.length === constrained.recipes.length) return withPlan(constrained);
-    return withPlan({ ...constrained, recipes, total: recipes.length });
+    // A named dish listed beside the recipes is the traditional dish, which may not meet the diet that was asked for.
+    const dishNote = diets.length && (constrained.dishes || []).length && !constrained.notice ? `The recipes shown meet ${diets.join(' and ')}. A dish listed with them is the traditional dish, which may not.` : '';
+    const noted = dishNote ? { ...constrained, notice: dishNote } : constrained;
+    if (recipes.length === constrained.recipes.length) return withPlan(noted);
+    return withPlan({ ...noted, recipes, total: recipes.length });
   };
   const reading = searchCatalog(catalog.map(presentCached), query);
   if (reading.geographic?.kind === 'region') {
@@ -933,7 +940,11 @@ async function runCatalogSearch(query) {
     return deliver(guardSearchResult(query.q, { ...region, version: 2, hasMore: false, dishes: region.dishes.map(withDishPhoto) }));
   }
   if (reading.clarifications?.length || reading.unsupportedConstraints?.length) return deliver(guardSearchResult(reading.corrected || query.q, { ...reading, version: 2, hasMore: false }));
-  if (reading.geographic?.code && String(query.q || '').trim()) query = { ...query, q: '', country: reading.geographic.code, placeResolved: true };
+  // A place is read as a filter, but the words around it ("without dairy", "gluten free", "vegetarian") are kept so the
+  // stored recipes are filtered by them too. Blanking the whole query used to drop those limits without a word.
+  const keepsLimits = heard.excluded?.length || heard.required?.length || heard.diet || heard.minutes
+    || /\b(?:vegan|vegetarian|pescatarian|plant[- ]based|meatless|meat[- ]?free|coeliac|celiac)\b|\b(?:gluten|dairy|lactose|nut|peanut|tree[- ]?nut|egg|shellfish|fish|soy|sesame)[- ]?free\b/i.test(String(query.q || ''));
+  if (reading.geographic?.code && String(query.q || '').trim() && !keepsLimits) query = { ...query, q: '', country: reading.geographic.code, placeResolved: true };
   const preview = reading.geographic ? reading : searchCatalog(catalog.map(presentCached), query);
   if (preview.ignored?.length && preview.focused) query = { ...query, q: preview.focused, country: query.country || preview.country?.code || '' };
   if(database){const req={query};const result=await database.search(req.query);const local=searchCatalog([...catalog.map(presentCached),...[...generatedRecipes.values()].map(presentCached)],req.query);result.ignored=preview.ignored||[];const text=String(req.query.q||'').trim();const stored=text?await database.searchDishes(text,300):await database.dishes();const merged=await attachBrowseNames(withStoredDishes(local, stored, req.query), req.query);const seen=new Set((result.recipes||[]).map((recipe)=>recipe.id));const synonymMatches=(local.recipes||[]).filter((recipe)=>!seen.has(recipe.id));result.recipes=[...(result.recipes||[]),...synonymMatches].map(withCurrentPhoto);if(synonymMatches.length)result.total=Math.max(Number(result.total)||0,result.recipes.length);const localIds=new Set((local.recipes||[]).map((recipe)=>recipe.id));if(local.notice)result.notice=local.notice;if(!local.recipes.length&&local.notice){result.recipes=[];result.total=0;}else if(localIds.size&&(local.country||heard.excluded?.length||heard.excludedGear?.length||heard.technique||heard.diet||heard.minutes||heard.required?.length)){result.recipes=result.recipes.filter((recipe)=>localIds.has(recipe.id));for(const recipe of local.recipes){if(!result.recipes.some((item)=>item.id===recipe.id))result.recipes.push(withCurrentPhoto(recipe));}result.total=result.recipes.length;}if(local.corrected){result.corrected=result.corrected||local.corrected;result.asked=result.asked||local.asked||text;}result.completions=local.completions;result.longer=(local.longer||[]).map(withCurrentPhoto);result.excluded=(local.excluded||[]).map(withCurrentPhoto);result.dishes=(merged.dishes||[]).map(withDishPhoto);result.unrecorded=(merged.unrecorded||[]).map(withDishPhoto);if(!result.recipes.length){result.suggestions=local.suggestions;result.related=local.related;}result.relatedDishes=local.relatedDishes||[];result.geographic=local.geographic||preview.geographic||null;if(!result.notice&&cityNotice(result.geographic))result.notice=cityNotice(result.geographic);result.clarifications=local.clarifications||[];return deliver(guardSearchResult(result.corrected || query.q, result));}

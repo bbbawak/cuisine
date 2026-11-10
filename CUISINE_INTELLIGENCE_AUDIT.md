@@ -24,6 +24,7 @@ Date 2026-11-10. Written after the work, from what I read and ran. Where I did n
 | 3 | Known-dish precision 86% (87.1% now) against a 99% target; coverage about 30% | P1 | **Open.** Needs generation to resolve dishes the index lacks. |
 | 4 | "the Gambia", "the Netherlands", "the Philippines" did not resolve as countries | P2 | Fixed, 6 tests |
 | 5 | Title says "Vegan" but ingredients contain crayfish or cheese, and the gate said `pass` | P1 | Fixed in the gate (2 stored recipes now flagged). The 2 recipes are untouched. |
+| 5b | Dietary exclusions ("without dairy", "no shellfish", "gluten free" with a place) returned dishes that break the limit: 15 of 1,660 constraint requests on dev, 11 of 440 on holdout in the full run | P0 | **Fixed in tree**, dev 0 of 1,660 after the fix, holdout 1 of 440 (sealed, not inspected). **Production still has it.** |
 | 6 | 11 stored recipes carry a false diet tag, 14 poultry or meat recipes lack a doneness cue, 65 have a step with no heat or doneness cue | P1 | **Open** for stored recipes. The app hides the false tags when presenting. |
 | 7 | `/api/catalog/coverage` took 12 to 16 s on production, no `/api/health` | P2 | Fixed in the tree (5 minute shared result, health endpoint). Production not re-measured. |
 | 8 | Search throughput about 8 to 9 per second per process, no response cache | P2 | **Open**, see performance report |

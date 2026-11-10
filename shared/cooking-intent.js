@@ -1,6 +1,7 @@
 import { exactDishes, recipeMatchKind } from './dish-identity.js';
 import { REQUEST_WORDS } from './world.js';
 import { foodKey, sameFood } from './pantry-match.js';
+import { fitsDiet } from './recipe-filters.js';
 
 // A sentence is a cooking request. This does not list dishes. It separates the
 // dish from foods that must be included, foods that must be left out, and limits.
@@ -255,9 +256,15 @@ export function describeCookingRequest(intent) {
   return tidy(text);
 }
 
+// "without dairy" and "no shellfish" name a group of foods, not one ingredient. The group is read with the same
+// ingredient-and-method check that the allergy filters use, so "French dishes without dairy" drops the quiche.
+const FOOD_GROUPS = { dairy: 'dairy-free', lactose: 'dairy-free', shellfish: 'shellfish-free', seafood: 'fish-free', fish: 'fish-free', nuts: 'nut-free', nut: 'nut-free', 'tree nuts': 'tree-nut-free', 'tree nut': 'tree-nut-free', peanuts: 'peanut-free', peanut: 'peanut-free', eggs: 'egg-free', egg: 'egg-free', soy: 'soy-free', sesame: 'sesame-free', gluten: 'gluten-free', wheat: 'gluten-free' };
+
 export function recipeHasFood(recipe, food, forms = false) {
   const wanted = foodKey(food);
   if (!wanted) return false;
+  const group = FOOD_GROUPS[String(food || '').trim().toLowerCase()];
+  if (group && (recipe?.ingredients || []).length) return !fitsDiet(recipe, group);
   return (recipe?.ingredients || []).some((item) => {
     const name = String(item?.name || item || '');
     if (!name) return false;

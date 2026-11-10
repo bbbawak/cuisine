@@ -45,6 +45,7 @@ I changed the expected text in stale specs. I did not remove an assertion's purp
 |---|---|
 | New user onboarding | Tested (1 test). Not tested: the four questions' effect on Home beyond allergies. |
 | Homepage discovery | Only through the route sweep and `search` discovery tests. The homepage redesign is **not implemented**, so there is nothing new to test. |
+| Recipe saving | **No dedicated spec.** Adding a recipe to the plan is tested; saving to a collection is not. |
 | Pantry management | **No spec.** Only unit tests in `backend/test` and `src/lib`. |
 | Grocery list | Tested through planning and recipe specs. |
 | Creator profiles, follow and unfollow | **No spec.** |
@@ -54,7 +55,7 @@ I changed the expected text in stale specs. I did not remove an assertion's purp
 | Returning-user session | Covered only by the timer reload test. No dedicated spec. |
 | Real timer notification and sound | **Not tested.** Needs a real device or browser permission. |
 | Production | **Not tested.** No browser test was run against production. |
-| `phase2-journey.spec.ts` | Written, **not run**: it generates recipes and needs a model key. |
+| `phase2-journey.spec.ts` | Needs a model key (it generates Khachapuri). In the last phone-project run after the exclusion fix, the whole phone project ran including it: **199 passed, 2 failed**. The 2 failures are this spec's phone and desktop tests, which stop at "The recipe service is not configured" because staging has no key. That matches the earlier "not run" status, but I did not re-run them against the pre-fix code to prove it. They are **NOT TESTED**, not passed. |
 
 ## Known UX defect, not fixed
 

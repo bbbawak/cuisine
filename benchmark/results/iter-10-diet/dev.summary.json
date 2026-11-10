@@ -1,0 +1,92 @@
+{
+  "label": "iter-10-diet",
+  "split": "dev",
+  "base": "http://localhost:5614",
+  "requests": 1660,
+  "scored": 1660,
+  "notRun": 0,
+  "unscored": 0,
+  "elapsedSeconds": 220,
+  "concurrency": 6,
+  "gates": {
+    "knownDishPrecisionAt1": {
+      "definition": "correct top result / queries that returned a top result, exact names + aliases + rare dishes, tier A/B",
+      "value": null,
+      "ci95Dish": null,
+      "n": 0,
+      "target": ">=99"
+    },
+    "knownDishCoverageAt1": {
+      "definition": "correct top result / all such queries (includes dishes the index does not hold)",
+      "value": null,
+      "ci95Dish": null,
+      "n": 0
+    },
+    "wrongDishRate": {
+      "definition": "queries whose top result is a different dish / all exact-name, alias and rare-dish queries",
+      "value": null,
+      "confirmedWrongAgainstGroundTruth": null,
+      "n": 0,
+      "target": "<0.1"
+    },
+    "typoRecallAt10": {
+      "definition": "dish appears within first 10 results or hints / typo queries",
+      "value": null,
+      "ci95Dish": null,
+      "n": 0,
+      "target": ">=95"
+    },
+    "typoPrecisionAt1": {
+      "value": null,
+      "n": 0
+    },
+    "countryDishAccuracy": {
+      "definition": "correct top result for \"<dish> from <right country>\" and nationality-qualified dish queries",
+      "value": null,
+      "n": 0,
+      "target": ">=98"
+    },
+    "countryRecognition": {
+      "value": null,
+      "n": 0
+    },
+    "countryBrowseRecallKnownDishes": {
+      "definition": "ground-truth dishes found after following every page of \"food from <country>\"",
+      "value": null,
+      "n": 0
+    },
+    "countryBrowseInconsistentPagination": {
+      "definition": "reported total differs from the number of dishes actually listed across pages",
+      "value": 0,
+      "n": 0
+    },
+    "hardConstraintViolations": {
+      "definition": "recipes shown that break a stated diet, allergy, time or required ingredient, or a conflicting dish shown with no notice",
+      "value": 0,
+      "requestsWithViolation": 0,
+      "n": 1660,
+      "target": "0"
+    },
+    "searchLatencyMs": {
+      "p50": 656.2,
+      "p95": 1659.9,
+      "p99": 2040.6,
+      "note": "single local instance, concurrency 6; not the specified staging load"
+    }
+  },
+  "byCategory": {
+    "diet-allergy": {
+      "total": 1660,
+      "pass": 1605,
+      "fail": 55,
+      "unscored": 0,
+      "notRun": 0,
+      "verdicts": {
+        "explained-empty": 1226,
+        "compliant": 379,
+        "silent-empty": 55
+      },
+      "passRate": 96.69
+    }
+  }
+}

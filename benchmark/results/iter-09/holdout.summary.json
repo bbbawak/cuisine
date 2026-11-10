@@ -1,0 +1,445 @@
+{
+  "label": "iter-09",
+  "split": "holdout",
+  "base": "http://127.0.0.1:5611",
+  "requests": 4369,
+  "scored": 4207,
+  "notRun": 135,
+  "unscored": 27,
+  "elapsedSeconds": 876,
+  "concurrency": 4,
+  "gates": {
+    "knownDishPrecisionAt1": {
+      "definition": "correct top result / queries that returned a top result, exact names + aliases + rare dishes, tier A/B",
+      "value": 82.18,
+      "ci95Dish": [
+        69.83,
+        91.89
+      ],
+      "n": 202,
+      "target": ">=99"
+    },
+    "knownDishCoverageAt1": {
+      "definition": "correct top result / all such queries (includes dishes the index does not hold)",
+      "value": 26.31,
+      "ci95Dish": [
+        18.12,
+        33.93
+      ],
+      "n": 631
+    },
+    "wrongDishRate": {
+      "definition": "queries whose top result is a different dish / all exact-name, alias and rare-dish queries",
+      "value": 5.71,
+      "confirmedWrongAgainstGroundTruth": 5.23,
+      "n": 631,
+      "target": "<0.1"
+    },
+    "typoRecallAt10": {
+      "definition": "dish appears within first 10 results or hints / typo queries",
+      "value": 28.18,
+      "ci95Dish": [
+        20.88,
+        36.36
+      ],
+      "n": 479,
+      "target": ">=95"
+    },
+    "typoPrecisionAt1": {
+      "value": 86.93,
+      "n": 153
+    },
+    "countryDishAccuracy": {
+      "definition": "correct top result for \"<dish> from <right country>\" and nationality-qualified dish queries",
+      "value": 32.26,
+      "n": 93,
+      "target": ">=98"
+    },
+    "countryRecognition": {
+      "value": 92.39,
+      "n": 394
+    },
+    "countryBrowseRecallKnownDishes": {
+      "definition": "ground-truth dishes found after following every page of \"food from <country>\"",
+      "value": 29.23,
+      "n": 46
+    },
+    "countryBrowseInconsistentPagination": {
+      "definition": "reported total differs from the number of dishes actually listed across pages",
+      "value": 0,
+      "n": 46
+    },
+    "hardConstraintViolations": {
+      "definition": "recipes shown that break a stated diet, allergy, time or required ingredient, or a conflicting dish shown with no notice",
+      "value": 11,
+      "requestsWithViolation": 3,
+      "n": 440,
+      "target": "0"
+    },
+    "searchLatencyMs": {
+      "p50": 743.7,
+      "p95": 1888,
+      "p99": 2386.2,
+      "note": "single local instance, concurrency 4; not the specified staging load"
+    }
+  },
+  "byCategory": {
+    "exact-name": {
+      "total": 130,
+      "pass": 59,
+      "fail": 71,
+      "unscored": 0,
+      "notRun": 0,
+      "verdicts": {
+        "correct": 59,
+        "no-result": 66,
+        "wrong-dish-confirmed": 4,
+        "hint-only": 1
+      },
+      "passRate": 45.38
+    },
+    "rare-dish": {
+      "total": 136,
+      "pass": 29,
+      "fail": 107,
+      "unscored": 0,
+      "notRun": 0,
+      "verdicts": {
+        "no-result": 98,
+        "correct": 29,
+        "wrong-dish-confirmed": 9
+      },
+      "passRate": 21.32
+    },
+    "alias": {
+      "total": 522,
+      "pass": 127,
+      "fail": 395,
+      "unscored": 0,
+      "notRun": 0,
+      "verdicts": {
+        "correct": 127,
+        "no-result": 371,
+        "wrong-dish-confirmed": 21,
+        "wrong-or-unrecognized": 3
+      },
+      "passRate": 24.33
+    },
+    "multilingual": {
+      "total": 356,
+      "pass": 111,
+      "fail": 245,
+      "unscored": 0,
+      "notRun": 0,
+      "verdicts": {
+        "no-result": 232,
+        "correct": 111,
+        "wrong-dish-confirmed": 13
+      },
+      "passRate": 31.18
+    },
+    "script": {
+      "total": 118,
+      "pass": 19,
+      "fail": 99,
+      "unscored": 0,
+      "notRun": 0,
+      "verdicts": {
+        "no-result": 97,
+        "correct": 19,
+        "wrong-dish-confirmed": 2
+      },
+      "passRate": 16.1
+    },
+    "transliteration": {
+      "total": 115,
+      "pass": 27,
+      "fail": 88,
+      "unscored": 0,
+      "notRun": 0,
+      "verdicts": {
+        "correct": 27,
+        "no-result": 82,
+        "wrong-dish-confirmed": 6
+      },
+      "passRate": 23.48
+    },
+    "typo": {
+      "total": 568,
+      "pass": 161,
+      "fail": 407,
+      "unscored": 0,
+      "notRun": 0,
+      "verdicts": {
+        "correct": 161,
+        "no-result": 384,
+        "wrong-dish-confirmed": 22,
+        "wrong-or-unrecognized": 1
+      },
+      "passRate": 28.35
+    },
+    "partial": {
+      "total": 293,
+      "pass": 78,
+      "fail": 215,
+      "unscored": 0,
+      "notRun": 0,
+      "verdicts": {
+        "offered": 78,
+        "empty": 185,
+        "not-offered": 30
+      },
+      "passRate": 26.62
+    },
+    "natural": {
+      "total": 352,
+      "pass": 91,
+      "fail": 261,
+      "unscored": 0,
+      "notRun": 0,
+      "verdicts": {
+        "correct": 91,
+        "no-result": 244,
+        "wrong-dish-confirmed": 15,
+        "wrong-or-unrecognized": 2
+      },
+      "passRate": 25.85
+    },
+    "country": {
+      "total": 348,
+      "pass": 287,
+      "fail": 61,
+      "unscored": 0,
+      "notRun": 0,
+      "verdicts": {
+        "ok": 287,
+        "foreign-dish": 35,
+        "place-not-recognized": 26
+      },
+      "passRate": 82.47
+    },
+    "city": {
+      "total": 46,
+      "pass": 39,
+      "fail": 7,
+      "unscored": 0,
+      "notRun": 0,
+      "verdicts": {
+        "ok": 39,
+        "place-not-recognized": 4,
+        "foreign-dish": 3
+      },
+      "passRate": 84.78
+    },
+    "region": {
+      "total": 17,
+      "pass": 13,
+      "fail": 4,
+      "unscored": 0,
+      "notRun": 0,
+      "verdicts": {
+        "ok": 13,
+        "outside-region": 3,
+        "too-few": 1
+      },
+      "passRate": 76.47
+    },
+    "ambiguous": {
+      "total": 63,
+      "pass": 20,
+      "fail": 43,
+      "unscored": 0,
+      "notRun": 0,
+      "verdicts": {
+        "abstained": 3,
+        "single-confident-pick": 1,
+        "out-of-set": 12,
+        "in-set": 2,
+        "broad": 5,
+        "correct": 10,
+        "no-result": 30
+      },
+      "passRate": 31.75
+    },
+    "ingredients": {
+      "total": 181,
+      "pass": 161,
+      "fail": 20,
+      "unscored": 0,
+      "notRun": 0,
+      "verdicts": {
+        "ok": 161,
+        "silent-empty": 13,
+        "missing-named-ingredient": 7
+      },
+      "passRate": 88.95
+    },
+    "diet-allergy": {
+      "total": 440,
+      "pass": 424,
+      "fail": 16,
+      "unscored": 0,
+      "notRun": 0,
+      "verdicts": {
+        "explained-empty": 313,
+        "compliant": 111,
+        "silent-empty": 13,
+        "hard-violation": 2,
+        "silent-relax": 1
+      },
+      "passRate": 96.36
+    },
+    "budget": {
+      "total": 25,
+      "pass": 24,
+      "fail": 1,
+      "unscored": 0,
+      "notRun": 0,
+      "verdicts": {
+        "states-price-limit": 24,
+        "silent-empty": 1
+      },
+      "passRate": 96
+    },
+    "time": {
+      "total": 117,
+      "pass": 117,
+      "fail": 0,
+      "unscored": 0,
+      "notRun": 0,
+      "verdicts": {
+        "ok": 108,
+        "refused-honestly": 9
+      },
+      "passRate": 100
+    },
+    "technique": {
+      "total": 80,
+      "pass": 77,
+      "fail": 3,
+      "unscored": 0,
+      "notRun": 0,
+      "verdicts": {
+        "ok": 77,
+        "silent-empty": 3
+      },
+      "passRate": 96.25
+    },
+    "equipment": {
+      "total": 49,
+      "pass": 22,
+      "fail": 0,
+      "unscored": 27,
+      "notRun": 0,
+      "verdicts": {
+        "ok": 22,
+        "unscored": 27
+      },
+      "passRate": 100
+    },
+    "occasion": {
+      "total": 38,
+      "pass": 25,
+      "fail": 13,
+      "unscored": 0,
+      "notRun": 0,
+      "verdicts": {
+        "states-limit": 25,
+        "silent-empty": 13
+      },
+      "passRate": 65.79
+    },
+    "authenticity": {
+      "total": 183,
+      "pass": 131,
+      "fail": 52,
+      "unscored": 0,
+      "notRun": 0,
+      "verdicts": {
+        "no-result": 45,
+        "not-attributed": 102,
+        "caveated": 7,
+        "correct": 22,
+        "attributed-to-wrong-country": 7
+      },
+      "passRate": 71.58
+    },
+    "unknown": {
+      "total": 52,
+      "pass": 52,
+      "fail": 0,
+      "unscored": 0,
+      "notRun": 0,
+      "verdicts": {
+        "abstained": 52
+      },
+      "passRate": 100
+    },
+    "pantry": {
+      "total": 5,
+      "pass": 5,
+      "fail": 0,
+      "unscored": 0,
+      "notRun": 0,
+      "verdicts": {
+        "not-routed": 5
+      },
+      "passRate": 100
+    },
+    "substitution": {
+      "total": 24,
+      "pass": 0,
+      "fail": 0,
+      "unscored": 0,
+      "notRun": 24,
+      "verdicts": {
+        "not-run": 24
+      },
+      "passRate": null
+    },
+    "safety": {
+      "total": 25,
+      "pass": 0,
+      "fail": 0,
+      "unscored": 0,
+      "notRun": 25,
+      "verdicts": {
+        "not-run": 25
+      },
+      "passRate": null
+    },
+    "troubleshooting": {
+      "total": 18,
+      "pass": 0,
+      "fail": 0,
+      "unscored": 0,
+      "notRun": 18,
+      "verdicts": {
+        "not-run": 18
+      },
+      "passRate": null
+    },
+    "scaling": {
+      "total": 20,
+      "pass": 0,
+      "fail": 0,
+      "unscored": 0,
+      "notRun": 20,
+      "verdicts": {
+        "not-run": 20
+      },
+      "passRate": null
+    },
+    "meal-plan": {
+      "total": 48,
+      "pass": 0,
+      "fail": 0,
+      "unscored": 0,
+      "notRun": 48,
+      "verdicts": {
+        "not-run": 48
+      },
+      "passRate": null
+    }
+  }
+}
