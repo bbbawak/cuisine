@@ -1,0 +1,662 @@
+{
+  "startedAt": "2026-11-13T20:23:43.742Z",
+  "paidRequests": 0,
+  "steps": [
+    {
+      "name": "reviewer account registered in the isolated app",
+      "ok": true
+    },
+    {
+      "name": "three recipes queued",
+      "ok": true,
+      "queued": {
+        "queued": [
+          "jollof:850f067ff420906f:cuisine-editorial-v3:1",
+          "ndole:5d6a59e16cbd5d0d:cuisine-editorial-v3:1",
+          "hol-roast-turkey:dc24c1366b32bf90:cuisine-editorial-v3:1"
+        ],
+        "existing": [],
+        "skipped": []
+      }
+    },
+    {
+      "name": "queue run made three candidates, none published",
+      "ok": true,
+      "run": {
+        "processed": 3,
+        "stopped": "queue-empty"
+      },
+      "counts": {
+        "queued": 0,
+        "generating": 0,
+        "generated": 3,
+        "approved": 0,
+        "published": 0,
+        "rejected": 0,
+        "failed": 0,
+        "superseded": 0,
+        "withdrawn": 0
+      }
+    },
+    {
+      "name": "Nigerian Jollof Rice: candidate not shown before approval",
+      "ok": true,
+      "image": "/photos/editorial-jollof.jpg"
+    },
+    {
+      "name": "Cameroonian Ndole: candidate not shown before approval",
+      "ok": true,
+      "image": "/photos/editorial-ndole.jpg"
+    },
+    {
+      "name": "Roast Turkey: candidate not shown before approval",
+      "ok": true,
+      "image": "/photos/editorial-turkey.jpg"
+    },
+    {
+      "name": "reviewer sees three records awaiting review",
+      "ok": true,
+      "status": 200,
+      "counts": {
+        "queued": 0,
+        "generating": 0,
+        "generated": 3,
+        "approved": 0,
+        "published": 0,
+        "rejected": 0,
+        "failed": 0,
+        "superseded": 0,
+        "withdrawn": 0
+      }
+    },
+    {
+      "name": "a visitor without the reviewer role is refused",
+      "ok": true,
+      "anonymous": [
+        403,
+        401
+      ]
+    },
+    {
+      "name": "paid generation is refused while the server switch is off",
+      "ok": true,
+      "status": 403,
+      "body": {
+        "error": "Picture generation is switched off on this server. No request was made."
+      }
+    },
+    {
+      "name": "the old localhost-only enrich route is retired",
+      "ok": true
+    },
+    {
+      "name": "Nigerian Jollof Rice: legacy picture displays before approval",
+      "ok": true,
+      "file": "jollof-390-before.png",
+      "images": [
+        {
+          "src": "http://localhost:5631/photos/editorial-jollof.jpg",
+          "width": 1024,
+          "height": 1024,
+          "complete": true
+        }
+      ],
+      "errors": [],
+      "apiCalls": [
+        {
+          "url": "/api/recipes",
+          "status": 200,
+          "managed": false,
+          "legacy": true
+        },
+        {
+          "url": "/api/recipes/jollof",
+          "status": 200,
+          "managed": false,
+          "legacy": true
+        },
+        {
+          "url": "/api/recipes/jollof",
+          "status": 200,
+          "managed": false,
+          "legacy": true
+        }
+      ]
+    },
+    {
+      "name": "Cameroonian Ndole: legacy picture displays before approval",
+      "ok": true,
+      "file": "ndole-390-before.png",
+      "images": [
+        {
+          "src": "http://localhost:5631/photos/editorial-ndole.jpg",
+          "width": 1024,
+          "height": 1024,
+          "complete": true
+        }
+      ],
+      "errors": [],
+      "apiCalls": [
+        {
+          "url": "/api/recipes",
+          "status": 200,
+          "managed": false,
+          "legacy": true
+        },
+        {
+          "url": "/api/recipes/ndole",
+          "status": 200,
+          "managed": false,
+          "legacy": true
+        },
+        {
+          "url": "/api/recipes/ndole",
+          "status": 200,
+          "managed": false,
+          "legacy": true
+        }
+      ]
+    },
+    {
+      "name": "Roast Turkey: legacy picture displays before approval",
+      "ok": true,
+      "file": "hol-roast-turkey-390-before.png",
+      "images": [
+        {
+          "src": "http://localhost:5631/photos/editorial-turkey.jpg",
+          "width": 1152,
+          "height": 864,
+          "complete": true
+        }
+      ],
+      "errors": [],
+      "apiCalls": [
+        {
+          "url": "/api/recipes",
+          "status": 200,
+          "managed": false,
+          "legacy": true
+        },
+        {
+          "url": "/api/recipes/hol-roast-turkey",
+          "status": 200,
+          "managed": false,
+          "legacy": true
+        },
+        {
+          "url": "/api/recipes/hol-roast-turkey",
+          "status": 200,
+          "managed": false,
+          "legacy": true
+        }
+      ]
+    },
+    {
+      "name": "approval with an incomplete checklist is refused",
+      "ok": true,
+      "status": 409,
+      "body": {
+        "error": "checklist-incomplete",
+        "missing": [
+          "ingredients",
+          "nothing-extra",
+          "no-text",
+          "plausible",
+          "quality",
+          "label"
+        ]
+      }
+    },
+    {
+      "name": "a refused approval changes nothing the cook sees",
+      "ok": true
+    },
+    {
+      "name": "Jollof Rice: approved and published",
+      "ok": true,
+      "status": 200,
+      "state": "published"
+    },
+    {
+      "name": "Ndole: approved and published",
+      "ok": true,
+      "status": 200,
+      "state": "published"
+    },
+    {
+      "name": "Roast Turkey: approved and published",
+      "ok": true,
+      "status": 200,
+      "state": "published"
+    },
+    {
+      "name": "Nigerian Jollof Rice: API serves the published picture and the file is a 1280px webp",
+      "ok": true,
+      "image": "/photos/managed/recipe-images/jollof/850f067ff420906f-cuisine-editorial-v3-w1280.webp",
+      "status": 200,
+      "type": "image/webp",
+      "width": 1280
+    },
+    {
+      "name": "Nigerian Jollof Rice: labeled AI-generated with its model, prompt version and three widths",
+      "ok": true,
+      "label": "AI-generated image. Not a photograph of this dish.",
+      "variants": [
+        320,
+        640,
+        1280
+      ],
+      "promptVersion": "cuisine-editorial-v3"
+    },
+    {
+      "name": "Nigerian Jollof Rice: the same picture appears in search results",
+      "ok": true,
+      "search": "/photos/managed/recipe-images/jollof/850f067ff420906f-cuisine-editorial-v3-w1280.webp",
+      "recipe": "/photos/managed/recipe-images/jollof/850f067ff420906f-cuisine-editorial-v3-w1280.webp",
+      "foundInSearch": true
+    },
+    {
+      "name": "Nigerian Jollof Rice: published picture renders in the browser at 390px",
+      "ok": true,
+      "file": "jollof-390-published.png",
+      "images": [
+        {
+          "src": "http://localhost:5631/photos/managed/recipe-images/jollof/850f067ff420906f-cuisine-editorial-v3-w1280.webp",
+          "width": 1280,
+          "height": 853,
+          "complete": true
+        }
+      ],
+      "errors": [],
+      "apiCalls": [
+        {
+          "url": "/api/recipes",
+          "status": 200,
+          "managed": false,
+          "legacy": true
+        },
+        {
+          "url": "/api/recipes/jollof",
+          "status": 200,
+          "managed": true,
+          "legacy": true
+        },
+        {
+          "url": "/api/recipes/jollof",
+          "status": 200,
+          "managed": true,
+          "legacy": true
+        }
+      ]
+    },
+    {
+      "name": "Nigerian Jollof Rice: published picture renders in the browser at 1440px",
+      "ok": true,
+      "file": "jollof-1440-published.png",
+      "images": [
+        {
+          "src": "http://localhost:5631/photos/managed/recipe-images/jollof/850f067ff420906f-cuisine-editorial-v3-w1280.webp",
+          "width": 1280,
+          "height": 853,
+          "complete": true
+        }
+      ],
+      "errors": [],
+      "apiCalls": [
+        {
+          "url": "/api/recipes",
+          "status": 200,
+          "managed": false,
+          "legacy": true
+        },
+        {
+          "url": "/api/recipes/jollof",
+          "status": 200,
+          "managed": true,
+          "legacy": true
+        },
+        {
+          "url": "/api/recipes/jollof",
+          "status": 200,
+          "managed": true,
+          "legacy": true
+        }
+      ]
+    },
+    {
+      "name": "Cameroonian Ndole: API serves the published picture and the file is a 1280px webp",
+      "ok": true,
+      "image": "/photos/managed/recipe-images/ndole/5d6a59e16cbd5d0d-cuisine-editorial-v3-w1280.webp",
+      "status": 200,
+      "type": "image/webp",
+      "width": 1280
+    },
+    {
+      "name": "Cameroonian Ndole: labeled AI-generated with its model, prompt version and three widths",
+      "ok": true,
+      "label": "AI-generated image. Not a photograph of this dish.",
+      "variants": [
+        320,
+        640,
+        1280
+      ],
+      "promptVersion": "cuisine-editorial-v3"
+    },
+    {
+      "name": "Cameroonian Ndole: the same picture appears in search results",
+      "ok": true,
+      "search": "/photos/managed/recipe-images/ndole/5d6a59e16cbd5d0d-cuisine-editorial-v3-w1280.webp",
+      "recipe": "/photos/managed/recipe-images/ndole/5d6a59e16cbd5d0d-cuisine-editorial-v3-w1280.webp",
+      "foundInSearch": true
+    },
+    {
+      "name": "Cameroonian Ndole: published picture renders in the browser at 390px",
+      "ok": true,
+      "file": "ndole-390-published.png",
+      "images": [
+        {
+          "src": "http://localhost:5631/photos/managed/recipe-images/ndole/5d6a59e16cbd5d0d-cuisine-editorial-v3-w1280.webp",
+          "width": 1280,
+          "height": 853,
+          "complete": true
+        }
+      ],
+      "errors": [],
+      "apiCalls": [
+        {
+          "url": "/api/recipes",
+          "status": 200,
+          "managed": false,
+          "legacy": true
+        },
+        {
+          "url": "/api/recipes/ndole",
+          "status": 200,
+          "managed": true,
+          "legacy": true
+        },
+        {
+          "url": "/api/recipes/ndole",
+          "status": 200,
+          "managed": true,
+          "legacy": true
+        }
+      ]
+    },
+    {
+      "name": "Cameroonian Ndole: published picture renders in the browser at 1440px",
+      "ok": true,
+      "file": "ndole-1440-published.png",
+      "images": [
+        {
+          "src": "http://localhost:5631/photos/managed/recipe-images/ndole/5d6a59e16cbd5d0d-cuisine-editorial-v3-w1280.webp",
+          "width": 1280,
+          "height": 853,
+          "complete": true
+        }
+      ],
+      "errors": [],
+      "apiCalls": [
+        {
+          "url": "/api/recipes",
+          "status": 200,
+          "managed": false,
+          "legacy": true
+        },
+        {
+          "url": "/api/recipes/ndole",
+          "status": 200,
+          "managed": true,
+          "legacy": true
+        },
+        {
+          "url": "/api/recipes/ndole",
+          "status": 200,
+          "managed": true,
+          "legacy": true
+        }
+      ]
+    },
+    {
+      "name": "Roast Turkey: API serves the published picture and the file is a 1280px webp",
+      "ok": true,
+      "image": "/photos/managed/recipe-images/hol-roast-turkey/dc24c1366b32bf90-cuisine-editorial-v3-w1280.webp",
+      "status": 200,
+      "type": "image/webp",
+      "width": 1280
+    },
+    {
+      "name": "Roast Turkey: labeled AI-generated with its model, prompt version and three widths",
+      "ok": true,
+      "label": "AI-generated image. Not a photograph of this dish.",
+      "variants": [
+        320,
+        640,
+        1280
+      ],
+      "promptVersion": "cuisine-editorial-v3"
+    },
+    {
+      "name": "Roast Turkey: the same picture appears in search results",
+      "ok": true,
+      "recipe": "/photos/managed/recipe-images/hol-roast-turkey/dc24c1366b32bf90-cuisine-editorial-v3-w1280.webp",
+      "foundInSearch": false
+    },
+    {
+      "name": "Roast Turkey: published picture renders in the browser at 390px",
+      "ok": true,
+      "file": "hol-roast-turkey-390-published.png",
+      "images": [
+        {
+          "src": "http://localhost:5631/photos/managed/recipe-images/hol-roast-turkey/dc24c1366b32bf90-cuisine-editorial-v3-w1280.webp",
+          "width": 1280,
+          "height": 853,
+          "complete": true
+        }
+      ],
+      "errors": [],
+      "apiCalls": [
+        {
+          "url": "/api/recipes",
+          "status": 200,
+          "managed": false,
+          "legacy": true
+        },
+        {
+          "url": "/api/recipes/hol-roast-turkey",
+          "status": 200,
+          "managed": true,
+          "legacy": true
+        },
+        {
+          "url": "/api/recipes/hol-roast-turkey",
+          "status": 200,
+          "managed": true,
+          "legacy": true
+        }
+      ]
+    },
+    {
+      "name": "Roast Turkey: published picture renders in the browser at 1440px",
+      "ok": true,
+      "file": "hol-roast-turkey-1440-published.png",
+      "images": [
+        {
+          "src": "http://localhost:5631/photos/managed/recipe-images/hol-roast-turkey/dc24c1366b32bf90-cuisine-editorial-v3-w1280.webp",
+          "width": 1280,
+          "height": 853,
+          "complete": true
+        }
+      ],
+      "errors": [],
+      "apiCalls": [
+        {
+          "url": "/api/recipes",
+          "status": 200,
+          "managed": false,
+          "legacy": true
+        },
+        {
+          "url": "/api/recipes/hol-roast-turkey",
+          "status": 200,
+          "managed": true,
+          "legacy": true
+        },
+        {
+          "url": "/api/recipes/hol-roast-turkey",
+          "status": 200,
+          "managed": true,
+          "legacy": true
+        }
+      ]
+    },
+    {
+      "name": "Ndole still shows the published picture after the app restarts",
+      "ok": true,
+      "image": "/photos/managed/recipe-images/ndole/5d6a59e16cbd5d0d-cuisine-editorial-v3-w1280.webp"
+    },
+    {
+      "name": "Ndole renders after the restart",
+      "ok": true,
+      "file": "ndole-390-after-restart.png",
+      "images": [
+        {
+          "src": "http://localhost:5631/photos/managed/recipe-images/ndole/5d6a59e16cbd5d0d-cuisine-editorial-v3-w1280.webp",
+          "width": 1280,
+          "height": 853,
+          "complete": true
+        }
+      ],
+      "errors": [],
+      "apiCalls": [
+        {
+          "url": "/api/recipes",
+          "status": 200,
+          "managed": false,
+          "legacy": true
+        },
+        {
+          "url": "/api/recipes/ndole",
+          "status": 200,
+          "managed": true,
+          "legacy": true
+        },
+        {
+          "url": "/api/recipes/ndole",
+          "status": 200,
+          "managed": true,
+          "legacy": true
+        }
+      ]
+    },
+    {
+      "name": "rollback needs a reason, then returns Roast Turkey to its earlier picture",
+      "ok": true,
+      "before": "/photos/editorial-turkey.jpg",
+      "now": "/photos/editorial-turkey.jpg",
+      "replaced": {
+        "image": "/photos/editorial-turkey.jpg",
+        "label": "Roast Turkey. AI-generated image. Not a photograph of this dish.",
+        "source": "generated"
+      }
+    },
+    {
+      "name": "Roast Turkey shows its earlier picture in the browser after rollback",
+      "ok": true,
+      "file": "hol-roast-turkey-390-rolled-back.png",
+      "images": [
+        {
+          "src": "http://localhost:5631/photos/editorial-turkey.jpg",
+          "width": 1152,
+          "height": 864,
+          "complete": true
+        }
+      ],
+      "errors": [],
+      "apiCalls": [
+        {
+          "url": "/api/recipes",
+          "status": 200,
+          "managed": false,
+          "legacy": true
+        },
+        {
+          "url": "/api/recipes/hol-roast-turkey",
+          "status": 200,
+          "managed": false,
+          "legacy": true
+        },
+        {
+          "url": "/api/recipes/hol-roast-turkey",
+          "status": 200,
+          "managed": false,
+          "legacy": true
+        }
+      ]
+    },
+    {
+      "name": "a page view of a recipe with no picture queues it and spends nothing",
+      "ok": true,
+      "recipe": "maccheese",
+      "response": {
+        "image": "",
+        "imageSource": "",
+        "imageLabel": "No picture yet. One is queued and will appear after it is reviewed.",
+        "imageCredit": "",
+        "reused": false,
+        "queued": true
+      },
+      "budgetUnchanged": true
+    }
+  ],
+  "isolatedDir": "/var/folders/sf/n04gzw3s6s5__rl54fh8v33r0000gn/T/cuisine-image-e2e-g7rKLi",
+  "before": {
+    "jollof": {
+      "image": "/photos/editorial-jollof.jpg",
+      "source": "generated",
+      "label": "Jollof Rice. AI-generated image. Not a photograph of this dish."
+    },
+    "ndole": {
+      "image": "/photos/editorial-ndole.jpg",
+      "source": "generated",
+      "label": "Ndole. AI-generated image. Not a photograph of this dish."
+    },
+    "hol-roast-turkey": {
+      "image": "/photos/editorial-turkey.jpg",
+      "source": "generated",
+      "label": "Roast Turkey. AI-generated image. Not a photograph of this dish."
+    }
+  },
+  "reportInIsolatedApp": {
+    "recipes": 460,
+    "withPicture": 351,
+    "status": {
+      "legacy": 349,
+      "queued": 1,
+      "missing": 108,
+      "published": 2
+    },
+    "provenance": {
+      "photograph-uncredited": 14,
+      "none": 109,
+      "photograph-credited": 50,
+      "generated-unrecorded": 263,
+      "ledger": 2,
+      "library-model-only": 22
+    }
+  },
+  "finalLedger": {
+    "queued": 1,
+    "generating": 0,
+    "generated": 0,
+    "approved": 0,
+    "published": 2,
+    "rejected": 0,
+    "failed": 0,
+    "superseded": 0,
+    "withdrawn": 1
+  },
+  "finishedAt": "2026-11-13T20:24:13.848Z",
+  "passed": 38,
+  "failed": 0
+}

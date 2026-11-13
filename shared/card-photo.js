@@ -2,10 +2,19 @@
 const COMMONS_WIDTHS = [120, 250, 330, 500, 960, 1280];
 
 // Card photos ask Wikimedia for a size near the slot. A 248px card does not download a 1280px file.
+// Pictures made by the image pipeline come in three widths with the width in the file name (`-w320.webp`,
+// `-w640.webp`, `-w1280.webp`). A slot gets the smallest file that is still sharp at twice its width.
+const MANAGED_WIDTHS = [320, 640, 1280];
+const MANAGED_NAME = /-w(?:320|640|1280)\.webp(\?.*)?$/;
+
 export function cardPhoto(uri, cssWidth = 480) {
   const source = String(uri || '');
   if (!source) return source;
   const wanted = Math.min(1280, Math.max(120, Math.round((Number(cssWidth) || 480) * 2)));
+  if (MANAGED_NAME.test(source)) {
+    const width = MANAGED_WIDTHS.find((size) => size >= wanted) || 1280;
+    return source.replace(MANAGED_NAME, (_, query = '') => `-w${width}.webp${query}`);
+  }
   const px = COMMONS_WIDTHS.find((size) => size >= wanted) || 1280;
   let url;
   try { url = new URL(source); } catch { return source; }

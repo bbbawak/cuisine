@@ -39,3 +39,22 @@ export async function uploadPhoto(bytes, id, ext, { settings = storageSettings()
   }
   return `${settings.publicBase}${name}`;
 }
+
+// A picture at a fixed path, so a repeated job writes the same object instead of a new one. Used by the image
+// pipeline: the path names the recipe, its content fingerprint, the prompt version and the variant.
+export async function uploadObject(bytes, objectPath, contentType, { settings = storageSettings(), fetcher = fetch, upsert = true } = {}) {
+  if (!settings) throw Object.assign(new Error('Photo storage is not connected.'), { status: 503 });
+  if (!bytes || !bytes.length) throw new Error('There is no picture to store.');
+  if (!/^[a-z0-9][a-z0-9/_.-]{2,200}$/i.test(objectPath) || objectPath.includes('..') || objectPath.includes('//')) throw new Error('That storage path is not allowed.');
+  if (!Object.values(TYPES).includes(contentType)) throw new Error('That picture type is not allowed.');
+  const response = await fetcher(`${settings.url}/storage/v1/object/${settings.bucket}/${objectPath}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${settings.key}`, apikey: settings.key, 'Content-Type': contentType, 'Cache-Control': '31536000', 'x-upsert': upsert ? 'true' : 'false' },
+    body: bytes,
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '');
+    throw Object.assign(new Error(`Photo storage refused the picture (${response.status}). ${detail.slice(0, 160)}`.trim()), { status: 502 });
+  }
+  return `${settings.publicBase}${objectPath}`;
+}

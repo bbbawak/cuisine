@@ -1,5 +1,5 @@
 import { planMeals, planOccasion } from '../../backend/planner';
-import { loadPublishedCatalog } from '@/lib/catalog';
+import { loadPublishedCatalog, writtenRecipeById } from '@/lib/catalog';
 import { requestJson } from '@/lib/http';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApiUrl } from '@/utils/api';
@@ -23,6 +23,7 @@ export type Ingredient = {
 export type Nutrition = { calories: number; protein: number; carbs: number; fat: number };
 export type Recipe = {
   cookingNotes?: string;
+  storageGuidance?: string[];
   aiAssisted?:boolean; substitutions?:string[]; safetyNotes?:string[];
   validation?: { label?: string; confidence?: string; proof?: string; evidenceNote?: string; scores?: Record<string, string> };
   record?: { origin?: string; evidence?: string; testing?: string; publication?: string };
@@ -140,6 +141,20 @@ async function readGenerated() {
     return Array.isArray(parsed) ? parsed.filter((recipe) => recipe?.id && !CATALOG.has(recipe.id) && recipe.source !== 'community' && !recipe.ownerId) : [];
   } catch {
     return [] as Recipe[];
+  }
+}
+
+const PICTURE_FIELDS = ['image', 'imageId', 'imageSource', 'imageStatus', 'imageLevel', 'imageLabel', 'imageCredit', 'imageModel', 'imageVariants', 'imageWidth', 'imageHeight', 'imagePromptVersion', 'imageRecordId'] as const;
+async function withServerPicture(known: Recipe): Promise<Recipe> {
+  try {
+    const body = await call<{ recipe?: Record<string, unknown> }>(`/recipes/${encodeURIComponent(known.id)}`);
+    const fresh = body?.recipe;
+    if (!fresh || typeof fresh.image !== 'string' || !fresh.image) return known;
+    const picture: Record<string, unknown> = {};
+    for (const field of PICTURE_FIELDS) if (fresh[field] !== undefined) picture[field] = fresh[field];
+    return { ...known, ...picture } as Recipe;
+  } catch {
+    return known;
   }
 }
 
@@ -287,8 +302,15 @@ export const chefApi = {
     { method: 'POST', body: JSON.stringify({ note }) },
   ),
   recipe: async (id: string) => {
-    const known = remembered.get(id);
-    if (known && known.source !== 'community' && !known.ownerId) return { recipe: known };
+    const known = remembered.get(id) || writtenRecipeById(id);
+    if (known && known.source !== 'community' && !known.ownerId) {
+      // The written copy ships inside the app, so its picture is only the one it was built with. The server holds
+      // the picture that was approved since, and the recipe shows that one. If the server cannot be reached the
+      // written copy is shown as it was.
+      const shown = await withServerPicture(known);
+      remembered.set(shown.id, shown);
+      return { recipe: shown };
+    }
     try {
       const body = await call<{ recipe: Recipe }>(`/recipes/${encodeURIComponent(id)}`);
       return body;

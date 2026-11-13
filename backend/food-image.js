@@ -1,15 +1,16 @@
 import fs from 'fs';
 import path from 'path';
-import { photoPrompt } from './images.js';
+import { artDirection, IMAGE_SIZE } from '../shared/image-art-direction.js';
 
-export const IMAGE_EVERYDAY = 'gpt-image-1-mini';
+export const IMAGE_EVERYDAY = 'gpt-image-2.6-sunburst';
+export const IMAGE_QUALITY = 'xhigh';
 export const IMAGE_MONTHLY_DOLLARS = 25;
 
 export function chooseImageRequest() {
   return {
     model: IMAGE_EVERYDAY,
-    quality: 'low',
-    size: '1024x1024',
+    quality: IMAGE_QUALITY,
+    size: IMAGE_SIZE,
     edit: false,
   };
 }
@@ -19,12 +20,13 @@ export function imageDollars(usage) {
   const output = Number(usage.output_tokens ?? usage.completion_tokens ?? 0);
   const input = Number(usage.input_tokens ?? usage.prompt_tokens ?? 0);
   if (!Number.isFinite(output) || !Number.isFinite(input) || output < 0 || input < 0 || (output === 0 && input === 0)) return null;
-  return (output * 8 + input * 2) / 1_000_000;
+  // Sunburst image output is $30 per million tokens. The text prompt is $5 per million.
+  return (output * 30 + input * 5) / 1_000_000;
 }
 
+// The picture brief. The version and hash travel with every stored image so a picture can be traced to its words.
 export function imagePrompt(recipe) {
-  const base = photoPrompt(recipe).replace(/^A genuine photograph/, 'A photorealistic picture');
-  return `${base} No text, letters, logos, or watermarks. Only foods named in the recipe.`;
+  return artDirection(recipe).prompt;
 }
 
 function kind(bytes) {
@@ -42,19 +44,22 @@ async function imageBytes(item) {
   return Buffer.from(await response.arrayBuffer());
 }
 
-export async function renderFoodImage(openai, recipe, { compact = false } = {}) {
+export async function renderFoodImage(openai, recipe, { compact = false, format = '' } = {}) {
   const spec = chooseImageRequest(recipe);
-  // Stored pictures are WebP at 80% quality, around a tenth of the PNG size.
-  const format = compact ? { output_format: 'webp', output_compression: 80 } : {};
-  const prompt = imagePrompt(recipe);
+  const output = format === 'png' || format === 'jpeg' || format === 'webp' ? format : compact ? 'webp' : '';
+  const stored = output === 'webp' || output === 'jpeg'
+    ? { output_format: output, output_compression: 95 }
+    : output === 'png' ? { output_format: 'png' } : {};
+  const direction = artDirection(recipe);
+  const prompt = direction.prompt;
   try {
     const response = spec.edit
       ? await openai.images.edit({ model: spec.model, image: recipe.referenceImage, prompt, size: spec.size, quality: spec.quality, n: 1 })
-      : await openai.images.generate({ model: spec.model, prompt, size: spec.size, quality: spec.quality, n: 1, ...format });
+      : await openai.images.generate({ model: spec.model, prompt, size: spec.size, quality: spec.quality, n: 1, ...stored });
     const bytes = await imageBytes(response.data?.[0]);
     const ext = bytes ? kind(bytes) : '';
     if (!bytes || bytes.length < 8000 || !ext) throw new Error('The image service returned no usable image.');
-    return { bytes, model: spec.model, ext, usage: response.usage || null };
+    return { bytes, model: spec.model, ext, usage: response.usage || null, promptVersion: direction.promptVersion, promptHash: direction.promptHash, size: spec.size, quality: spec.quality };
   } catch (error) {
     if (error.message === 'The image service returned no usable image.') throw error;
     const status = Number(error?.status || 0);
