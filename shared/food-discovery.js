@@ -76,15 +76,23 @@ function bestCity(text) {
   return rival ? { ambiguous: [ranked[0], rival] } : ranked[0];
 }
 
-// "Turkey" is a country and the bird. A bare word is the food, as in "roast turkey" and "turkey". The country is still found
-// by "Turkish", "Turkey food", "dishes from Turkey" and "Türkiye".
+// "Turkey" is a country and the bird. In a search the bird is the default: "turkey", "turkey recipes", "turkey food" and
+// "roast turkey" are food. The country is reached by naming it as a place ("dishes from Turkey", "food in Turkey", "Turkey
+// cuisine"), by the adjective ("Turkish food"), or as "Türkiye".
 const PLACE_IS_ALSO_FOOD = new Set(['turkey']);
+const COUNTRY_CUE = /\b(?:from|in|of|across|around)\s+(?:the\s+country\s+of\s+)?turkey\b|\bturkey\s+(?:cuisine|cooking|street food|country)\b/i;
 
-// True for a bare word that is a place and a food. Callers read it as the food unless the cook framed it as a place.
-export const bareFoodWord = (text) => PLACE_IS_ALSO_FOOD.has(fold(text));
+// True for a single word like "turkey" inside a longer request that does not frame it as a place ("roast turkey", "turkey recipes").
+export const placeWordIsFood = (word, request) => PLACE_IS_ALSO_FOOD.has(fold(word)) && !COUNTRY_CUE.test(fold(request));
 
-function placeOf(text, { shelled = false } = {}) {
-  if (!shelled && PLACE_IS_ALSO_FOOD.has(fold(text))) return null;
+// True when the whole request is only that word, read as the food. Callers read it as the food unless the cook framed it as a place.
+export const bareFoodWord = (text) => {
+  const { text: core } = placeWords(String(text || ''));
+  return PLACE_IS_ALSO_FOOD.has(fold(core)) && !COUNTRY_CUE.test(fold(text));
+};
+
+function placeOf(text, { shelled = false, raw = '' } = {}) {
+  if (PLACE_IS_ALSO_FOOD.has(fold(text)) && !COUNTRY_CUE.test(fold(raw || text))) return null;
   const exact = matchCountry(text);
   const country = exact || (fold(text).split(' ').length === 1 ? cuisinePlace(text) : null);
   if (country) return { kind: 'country', name: country.name, code: country.code, distance: 0 };
@@ -147,7 +155,7 @@ export function interpretPlaceQuery(value) {
   const raw = String(value || '').trim();
   if (!raw) return null;
   const { text, shelled } = placeWords(raw);
-  const exact = placeOf(text, { shelled });
+  const exact = placeOf(text, { shelled, raw });
   if (exact?.clarify) return { clarify: true, asked: raw, choices: exact.choices };
   if (exact) return { ...exact, clarify: false, asked: raw };
   const dishes = knownDishNames();
@@ -157,7 +165,7 @@ export function interpretPlaceQuery(value) {
     return folded === asked || (asked.length >= 4 && folded.startsWith(asked)) || folded.split(' ').includes(asked);
   })) return null;
   // A typo of such a word ('turey') is the food too.
-  if (!shelled && [...PLACE_IS_ALSO_FOOD].some((word) => distance(asked, word) <= 1)) return null;
+  if ([...PLACE_IS_ALSO_FOOD].some((word) => distance(asked, word) <= 1) && !COUNTRY_CUE.test(fold(raw))) return null;
   const near = nearPlaces(text);
   if (!near.length) return null;
   const lead = near[0].distance;

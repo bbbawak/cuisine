@@ -10,7 +10,7 @@ const ids = (found) => found.recipes.map((recipe) => recipe.id);
 describe('a word that is both a place and a food', () => {
   it('reads "turkey" and "roast turkey" as the bird, not as the country', () => {
     assert.equal(interpretPlaceQuery('turkey'), null);
-    for (const q of ['turkey', 'Turkey', 'roast turkey']) {
+    for (const q of ['turkey', 'Turkey', 'turkey recipes', 'turkey food', 'turkey dishes', 'roast turkey']) {
       const found = find(q);
       assert.equal(found.country, null, `${q} is not a country browse`);
       assert.ok(ids(found).length, q);
@@ -21,7 +21,7 @@ describe('a word that is both a place and a food', () => {
   });
 
   it('still reaches the country when the cook asks for the country', () => {
-    for (const q of ['Turkish food', 'turkey food', 'dishes from Turkey', 'turkish']) {
+    for (const q of ['Turkish food', 'Turkey cuisine', 'dishes from Turkey', 'food in Turkey', 'recipes from Turkey', 'turkish']) {
       const found = find(q);
       assert.equal(found.country?.code, 'TR', q);
     }

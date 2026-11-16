@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-16T03:19:08.997Z",
+  "at": "2026-11-16T04:25:25.227Z",
   "basis": "Measured in this checkout with scripts/quality-report.mjs. The query corpus is hand-written (benchmark/corpus/queries.json) and checked by rules, not by a person. Synthetic recall is derived from the catalog's own titles and says so.",
   "gates": {
     "No hard-filter violation in the corpus or the whole-catalog sweep": true,
@@ -90,8 +90,8 @@
   ],
   "latency": {
     "measuredOn": "in-process search over the bundled catalog, this machine",
-    "p50Ms": 106.1,
-    "p95Ms": 3440.1
+    "p50Ms": 93.4,
+    "p95Ms": 1147.7
   },
   "hardFilters": {
     "vegetarianResults": 224,
@@ -125,19 +125,14 @@
   },
   "pictures": {
     "recipes": 405,
-    "withPicture": 322,
-    "withheldBecauseWrongDish": 9,
+    "withPicture": 319,
+    "withheldBecauseWrongDish": 12,
     "withoutPicture": 74,
-    "fileNameNamesTheDish": 322,
+    "fileNameNamesTheDish": 319,
     "mismatched": [],
     "unverifiedByName": [],
     "sharedFiles": 0,
-    "provenanceUnrecorded": [
-      "cornchaff",
-      "koki",
-      "eru",
-      "katikati"
-    ],
+    "provenanceUnrecorded": [],
     "visionPass": {
       "model": "gpt-4o-mini",
       "calls": 311,

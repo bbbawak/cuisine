@@ -25,7 +25,9 @@ export function baseAmount(amount,unitName,name){const u=unit(unitName),q=typeof
 export function convertAmount(amount,fromUnit,toUnit,name){const from=baseAmount(amount,fromUnit,name),to=baseAmount(1,toUnit,name);if(!from||!to||from.family!==to.family||!to.value)return null;return from.value/to.value;}
 export function parseQuantity(value){const t=String(value??'').trim().replace(/[¼½¾⅓⅔⅛⅜⅝⅞]/g,char=>' '+({'¼':'1/4','½':'1/2','¾':'3/4','⅓':'1/3','⅔':'2/3','⅛':'1/8','⅜':'3/8','⅝':'5/8','⅞':'7/8'}[char])).trim();let m;if((m=t.match(/^(\d+)\s+(\d+)\/(\d+)$/)))return Number(m[3])?Number(m[1])+Number(m[2])/Number(m[3]):NaN;if((m=t.match(/^(\d+)\/(\d+)$/)))return Number(m[2])?Number(m[1])/Number(m[2]):NaN;return /^\d+(?:\.\d+)?$/.test(t)?Number(t):NaN;}
 function unit(value){const key=String(value||'').trim().toLowerCase();return aliases[key]||key;}
-const tidy=n=>String(Number(Number(n).toPrecision(8)));
+// Amounts read like a kitchen: 0.5 and 2.25 stay, 1.3333333 becomes "1 1/3", 0.66666667 becomes "2/3", and long decimals round to two places.
+const FRACTIONS=[[1/8,'1/8'],[1/4,'1/4'],[1/3,'1/3'],[3/8,'3/8'],[1/2,'1/2'],[5/8,'5/8'],[2/3,'2/3'],[3/4,'3/4'],[7/8,'7/8']];
+const tidy=n=>{const v=Number(n);if(!Number.isFinite(v))return String(n);const plain=String(Number(v.toPrecision(8)));if(plain.length<=4||v>=10)return v>=10?String(Math.round(v*10)/10):plain;const whole=Math.floor(v+1e-6),rest=v-whole;const near=FRACTIONS.find(([value])=>Math.abs(value-rest)<0.01);if(near)return whole?`${whole} ${near[1]}`:near[1];if(rest<0.01)return String(whole);if(1-rest<0.01)return String(whole+1);return String(Math.round(v*100)/100);};
 export function pantryCheck(inventory){if(!Array.isArray(inventory))return 'unchecked';return inventory.length?'checked':'unset';}
 export function pantryReadiness(recipe,inventory=[],options={}){
  const factor=options.servings?Number(options.servings)/Number(recipe.servings):1;

@@ -1,7 +1,7 @@
 import { normalizeSearch } from './search-suggestions.js';
 import { classifications } from './catalog-model.js';
 import { REQUEST_WORDS, countryByCode, cuisinePlace, discover, dishKnowledge, dishRecords, knownDishNames, matchCountry, relatedDishes } from './world.js';
-import { interpretPlaceQuery, interpretRegionQuery, bareFoodWord } from './food-discovery.js';
+import { interpretPlaceQuery, interpretRegionQuery, bareFoodWord, placeWordIsFood } from './food-discovery.js';
 import { countryOf, spreadCuisines } from './cuisine.js';
 import { matchesRecipeSource } from './recipe-provenance.js';
 import { canonicalAvoid, canonicalDiet, filtersActive, fitsDiet, fitsFilters, fitsTime, listOf, recipeFilters } from './recipe-filters.js';
@@ -381,7 +381,7 @@ function searchCatalogBody(recipes, options = {}) {
         return folded === asked || (askedWords.length > 1 && askedWords.every((part) => folded.split(' ').includes(part)));
       });
       const words = String(options.q || '').split(/\s+/).filter(Boolean);
-      const word = !namesADish && words.length > 1 ? words.find((item) => item.length >= 4 && cuisinePlace(item) && !exactDishes(item).length) : '';
+      const word = !namesADish && words.length > 1 ? words.find((item) => item.length >= 4 && cuisinePlace(item) && !exactDishes(item).length && !placeWordIsFood(item, options.q || '')) : '';
       const place = word ? cuisinePlace(word) : null;
       if (place?.code) return searchCatalogBody(recipes, { ...options, country: place.code, q: words.filter((item) => item !== word).join(' '), placeWordResolved: true });
     }

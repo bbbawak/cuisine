@@ -66,9 +66,13 @@ export function identityVerdict(recipe, all = []) {
 export function provenanceProblems(recipe) {
   if (!recipe.image) return [];
   const problems = [];
-  const source = String(recipe.imageSource || '');
+  // A credit counts as a source only when it names who made the picture or which Commons file it is, and the licence.
+  // "Wikimedia Commons, CC BY-SA" names neither, so nobody can check it or credit the photographer.
+  const credit = String(recipe.credit || recipe.imageCredit || '');
+  const specificCredit = /\b(?:CC0|CC BY|public domain)/i.test(credit) && (/\bFile:/i.test(credit) || credit.split(/[,·]/).filter((part) => part.trim()).length >= 3);
+  const source = String(recipe.imageSource || (specificCredit ? 'photograph' : ''));
   if (!source) problems.push('The picture has no source recorded.');
-  if (source === 'photograph' && !recipe.imageCredit) problems.push('The photograph has no credit.');
+  if (source === 'photograph' && !specificCredit) problems.push('The photograph has no credit.');
   if (source === 'photograph' && /^https?:/i.test(recipe.image) && !recipe.imageLicense) problems.push('The photograph hosted elsewhere has no licence recorded.');
   if (source === 'generated' && recipe.imageCredit) problems.push('A generated picture carries a photographer credit.');
   return problems;

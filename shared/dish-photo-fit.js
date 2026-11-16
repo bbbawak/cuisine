@@ -11,4 +11,8 @@ export const unpicturedRecipes = new Set([
   'egusi-cm',
   // Reviewed 2026-11-15: raw eggs, an onion and a bowl of grain beside a green crumbly mix. An ingredient arrangement, not a finished soup.
   'egusi',
+  // Credited only as "Wikimedia Commons, CC BY-SA": no photographer, no file, no page. Withheld until the source is found or the picture is replaced.
+  'cornchaff',
+  'eru',
+  'katikati',
 ]);

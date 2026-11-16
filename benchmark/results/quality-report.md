@@ -1,6 +1,6 @@
 # Cuisine Quality Report
 
-Generated 2026-11-16T03:30:17.678Z. Measured in this checkout with scripts/quality-report.mjs. The query corpus is hand-written (benchmark/corpus/queries.json) and checked by rules, not by a person. Synthetic recall is derived from the catalog's own titles and says so.
+Generated 2026-11-16T04:21:51.732Z. Measured in this checkout with scripts/quality-report.mjs. The query corpus is hand-written (benchmark/corpus/queries.json) and checked by rules, not by a person. Synthetic recall is derived from the catalog's own titles and says so.
 
 ## Release gates
 - PASS  No hard-filter violation in the corpus or the whole-catalog sweep
@@ -38,9 +38,9 @@ Generated 2026-11-16T03:30:17.678Z. Measured in this checkout with scripts/quali
 - Time limits 15/30/45/60: 0 violations
 
 ## Pictures
-- 322 recipes show a picture; 9 are withheld because the picture showed a different dish; 74 have none and show a labelled placeholder
-- File names naming the dish: 322; mismatched: 0; shared files: 0
-- Source not recorded for 4 (cornchaff, koki, eru, katikati)
+- 319 recipes show a picture; 12 are withheld because the picture showed a different dish; 74 have none and show a labelled placeholder
+- File names naming the dish: 319; mismatched: 0; shared files: 0
+- Source not recorded for 0 ()
 - Vision pass (gpt-4o-mini, 311 pictures, about $0.1866): 21 doubted, 21 reviewed by a person
 
 ## Recipe completeness
@@ -51,7 +51,7 @@ Generated 2026-11-16T03:30:17.678Z. Measured in this checkout with scripts/quali
 - 403 recipes listed; 55 cuisines represented. This counts written recipes in this checkout. It says nothing about how many dishes exist, and no figure here is a claim of national coverage.
 
 ## Speed
-- Search over the bundle: median 15.6 ms, 95th percentile 124 ms (in-process search over the bundled catalog, this machine)
+- Search over the bundle: median 16.5 ms, 95th percentile 128.6 ms (in-process search over the bundled catalog, this machine)
 
 ## Live
 - not measured (pass --live <url>)

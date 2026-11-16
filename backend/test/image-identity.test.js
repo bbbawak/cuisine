@@ -59,10 +59,17 @@ describe('picture identity release gate', () => {
     assert.deepEqual([...byHash.values()].filter((ids) => ids.length > 1), []);
   });
 
-  it('records where every picture came from, except four early photographs that are pinned and listed', () => {
+  it('records where every shown picture came from; pictures with only a generic credit are withheld', () => {
     const unrecorded = recipes.filter((recipe) => !unpicturedRecipes.has(recipe.id) && provenanceProblems(recipe).length).map((recipe) => recipe.id).sort();
-    // These four starter photographs have no recorded source or credit. They must be re-sourced or replaced, and nothing may join this list.
-    assert.deepEqual(unrecorded, ['cornchaff', 'eru', 'katikati', 'koki']);
+    assert.deepEqual(unrecorded, []);
+    // Credited only as "Wikimedia Commons, CC BY-SA" (no photographer, file or page). Withheld until the source is found or the picture replaced.
+    for (const id of ['cornchaff', 'eru', 'katikati']) {
+      assert.ok(provenanceProblems(recipes.find((recipe) => recipe.id === id)).length > 0, `${id} has no usable credit`);
+      assert.ok(unpicturedRecipes.has(id), `${id} is withheld`);
+    }
+    // Koki names its photographer, licence and Commons file, so it stays.
+    assert.deepEqual(provenanceProblems(recipes.find((recipe) => recipe.id === 'koki')), []);
+    assert.equal(unpicturedRecipes.has('koki'), false);
   });
 
   it('gives the new goat dishes no picture at all rather than another dish\'s', () => {
