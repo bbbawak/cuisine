@@ -47,6 +47,64 @@ export function seasonFor(now = new Date()) {
   return null;
 }
 
+// Every celebration with a collection of its own. A date is shown only when the calendar fixes it; the rest say which
+// calendar they follow, so the page never states a date it cannot prove.
+const CELEBRATIONS = [
+  { menu: 'Thanksgiving', date: (y) => nthWeekday(y, 10, 4, 4) },
+  { menu: 'Christmas', date: (y) => new Date(Date.UTC(y, 11, 25)) },
+  { menu: 'Kwanzaa', date: (y) => new Date(Date.UTC(y, 11, 26)) },
+  { menu: "New Year's", date: (y) => new Date(Date.UTC(y, 0, 1)) },
+  { menu: "Valentine's Day", date: (y) => new Date(Date.UTC(y, 1, 14)) },
+  { menu: 'Mardi Gras', date: (y) => new Date(easterOf(y).getTime() - 47 * DAY) },
+  { menu: "St. Patrick's Day", date: (y) => new Date(Date.UTC(y, 2, 17)) },
+  { menu: 'Easter', date: easterOf },
+  { menu: 'Cinco de Mayo', date: (y) => new Date(Date.UTC(y, 4, 5)) },
+  { menu: "Father's Day", date: (y) => nthWeekday(y, 5, 0, 3) },
+  { menu: 'Juneteenth', date: (y) => new Date(Date.UTC(y, 5, 19)) },
+  { menu: 'Fourth of July', date: (y) => new Date(Date.UTC(y, 6, 4)) },
+  { menu: 'Halloween', date: (y) => new Date(Date.UTC(y, 9, 31)) },
+  { menu: 'Lunar New Year', note: 'Follows the lunar calendar' },
+  { menu: 'Ramadan', note: 'Follows the lunar calendar' },
+  { menu: 'Iftar', note: 'Evenings during Ramadan' },
+  { menu: 'Suhoor', note: 'Before dawn during Ramadan' },
+  { menu: 'Eid', note: 'Follows the lunar calendar' },
+  { menu: 'Diwali', note: 'Follows the lunar calendar' },
+  { menu: 'Hanukkah', note: 'Follows the Hebrew calendar' },
+  { menu: 'Passover', note: 'Follows the Hebrew calendar' },
+  { menu: 'Nowruz', note: 'At the spring equinox' },
+  { menu: 'Oktoberfest', note: 'Late September to early October' },
+  { menu: 'Super Bowl', note: 'Early February' },
+];
+const SEASONS = ['Spring meals', 'Summer meals', 'Harvest cooking', 'Winter meals', 'Warming meals'];
+const slugOf = (title) => title.toLowerCase().replace(/ /g, '-');
+
+// Dated celebrations come first, soonest first, each at its next occurrence; the rest follow in a steady order.
+export function celebrationsFor(now, occasion, shown = new Set()) {
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const covers = new Set(shown);
+  const cards = [];
+  for (const item of CELEBRATIONS) {
+    const menu = occasion(item.menu);
+    const first = (menu.recipes || []).find((recipe) => recipe?.image && !covers.has(recipe.id)) || (menu.recipes || []).find((recipe) => recipe?.image);
+    if (!menu.total || !first) continue;
+    covers.add(first.id);
+    let days = null; let when = item.note || '';
+    if (item.date) {
+      const year = now.getUTCFullYear();
+      const next = [item.date(year), item.date(year + 1)].map((date) => ({ date, days: Math.round((date.getTime() - today) / DAY) })).find((entry) => entry.days >= 0);
+      days = next.days;
+      when = days === 0 ? `Today · ${label(next.date)}` : `${label(next.date)} · ${days} ${days === 1 ? 'day' : 'days'} to go`;
+    }
+    cards.push({ id: slugOf(item.menu), title: item.menu, total: menu.total, when, days, card: cardOf(first) });
+  }
+  const dated = cards.filter((card) => card.days != null).sort((a, b) => a.days - b.days);
+  return [...dated, ...cards.filter((card) => card.days == null)];
+}
+
+export function seasonsFor(occasion) {
+  return SEASONS.map((title) => ({ id: slugOf(title), title, total: occasion(title).total })).filter((season) => season.total > 0);
+}
+
 export function dayPartOf(hour) {
   const h = Number.isFinite(Number(hour)) ? Math.floor(Number(hour)) : 18;
   if (h >= 4 && h < 11) return 'breakfast';
@@ -259,6 +317,8 @@ export async function buildHomeFeed({ now = new Date(), hour, country = '', sear
     hero: heroCards(recipes, now),
     shelves,
     season: seasonal,
+    celebrations: celebrationsFor(now, occasion),
+    seasons: seasonsFor(occasion),
     world,
     kitchens,
     cook: shelves[0]?.items[0] || null,

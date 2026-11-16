@@ -4,7 +4,7 @@ import React, { useCallback, useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { CookingBoard } from '@/features/cook/CookingBoard';
 import { HomeHero } from '@/features/home/HomeHero';
-import { CommunityLinks, CookAlongside, Heading, HomeWays, RealKitchens, Saved, Shelf, WorldShelf } from '@/features/home/HomeShelves';
+import { CelebrationsShelf, CommunityLinks, CookAlongside, Heading, HomeWays, RealKitchens, Saved, Shelf, WorldShelf } from '@/features/home/HomeShelves';
 import { RailSkeleton, DishPhoto, useLoad, warmPhoto } from '@/features/menu/ui';
 import { useFocusEffect } from '@react-navigation/native';
 import { kitchen } from '@/lib/kitchen';
@@ -55,6 +55,7 @@ export function HomeScreen() {
         </View> : null}
         {first ? <Rise index={0}><Shelf shelf={first} /></Rise> : null}
         {season ? <Rise index={1}><Shelf shelf={season} /></Rise> : null}
+        {feed?.celebrations?.length ? <Rise index={1}><CelebrationsShelf celebrations={feed.celebrations} seasons={feed.seasons || []} skip={season ? decodeURIComponent(season.href.split('collection=')[1] || '') : undefined} /></Rise> : null}
         {rest.slice(0, 1).map((shelf) => <Rise key={shelf.id} index={1}><Shelf shelf={shelf} /></Rise>)}
         {feed ? <Rise index={2}><WorldShelf world={feed.world} countries={feed.totals.countries} dishes={feed.totals.dishes} /></Rise> : null}
         {rest.slice(1).map((shelf) => <Rise key={shelf.id} index={2}><Shelf shelf={shelf} /></Rise>)}

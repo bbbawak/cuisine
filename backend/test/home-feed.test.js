@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { buildHomeFeed, cardOf, countryOfTheDay, countriesWithRecipes, dayPartOf, easterOf, exploreHref, heroCards, HERO_IDS, hookOf, nthWeekday, seasonFor, worldCards } from '../home-feed.js';
+import { buildHomeFeed, cardOf, celebrationsFor, seasonsFor, countryOfTheDay, countriesWithRecipes, dayPartOf, easterOf, exploreHref, heroCards, HERO_IDS, hookOf, nthWeekday, seasonFor, worldCards } from '../home-feed.js';
 
 // Fixtures only: a small catalog and a search that counts it the way Explore would.
 const dish = (id, cuisine, extra = {}) => ({ id, title: id.replace(/-/g, ' '), cuisine, image: `/photos/${id}.jpg`, imageSource: 'generated', minutes: 30, meals: ['dinner'], description: 'A pot of beans simmered slowly. One way to make it, not kitchen-tested.', ...extra });
@@ -82,6 +82,31 @@ describe('home feed', () => {
     assert.match(drinks.href, /q=drinks/);
     assert.ok(!feed.shelves.some((shelf) => ['no-oven', 'fast'].includes(shelf.id)), 'the quick-meal shelves fold into "made easy"');
     assert.ok(feed.shelves.length <= 5, 'no more than five dish shelves, plus the season and the world');
+  });
+
+  it('lists every celebration with a menu, dated ones first and soonest first, and never dates a lunar festival', () => {
+    const menu = (title) => ({ total: 5, recipes: [{ id: `${title}-1`, title: `${title} dish`, image: `/photos/${title}.jpg`, cuisine: 'American', minutes: 30 }] });
+    const celebrations = celebrationsFor(new Date('2026-11-16T12:00:00Z'), menu);
+    const titles = celebrations.map((item) => item.title);
+    assert.ok(titles.length >= 20, 'the home page lists the whole calendar, not one holiday');
+    assert.deepEqual(titles.slice(0, 4), ['Thanksgiving', 'Christmas', 'Kwanzaa', "New Year's"]);
+    assert.equal(celebrations[0].days, 10);
+    assert.match(celebrations[0].when, /^November 26 · 10 days to go$/);
+    const days = celebrations.filter((item) => item.days != null).map((item) => item.days);
+    assert.deepEqual(days, [...days].sort((a, b) => a - b), 'dated celebrations are in calendar order');
+    const lunar = celebrations.filter((item) => ['Diwali', 'Eid', 'Ramadan', 'Lunar New Year', 'Hanukkah', 'Passover'].includes(item.title));
+    assert.equal(lunar.length, 6);
+    for (const item of lunar) { assert.equal(item.days, null); assert.match(item.when, /calendar$/); assert.ok(!/\d/.test(item.when), `${item.title} carries no date`); }
+    assert.ok(celebrations.indexOf(lunar[0]) > celebrations.findIndex((item) => item.title === 'Halloween'), 'undated celebrations follow the dated ones');
+    assert.equal(new Set(celebrations.map((item) => item.card.id)).size, celebrations.length, 'each card has its own picture');
+    const spring = celebrationsFor(new Date('2027-01-30T12:00:00Z'), menu).find((item) => item.title === 'Mardi Gras');
+    assert.equal(spring.when, 'February 9 · 10 days to go', 'Mardi Gras is 47 days before Easter');
+    assert.deepEqual(celebrationsFor(new Date('2026-11-16T12:00:00Z'), () => ({ total: 0, recipes: [] })), [], 'a celebration without a menu is not listed');
+  });
+
+  it('offers the seasons that have a collection', () => {
+    const seasons = seasonsFor((title) => ({ total: title === 'Warming meals' ? 0 : 7 }));
+    assert.deepEqual(seasons.map((item) => item.id), ['spring-meals', 'summer-meals', 'harvest-cooking', 'winter-meals']);
   });
 
   it('hides a shelf that has nothing to show', async () => {

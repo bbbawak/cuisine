@@ -62,7 +62,11 @@ export function createCookSessions(db, { now = () => Date.now() } = {}) {
     // One row per cook and recipe, so two devices cannot start two sessions for the same dish. A write must name the version it
     // started from: if the other device saved first, this one is told (409) and nothing is overwritten.
     async put(accountId, recipeId, raw, baseVersion) {
-      const clean = cleanSession(raw, { recipeId, now: now() });
+      // One clock for the whole write: the stamp, the purge cutoff and the cleaned session all read the same `now`, so the order and
+      // the 30-day purge cannot disagree with each other (the database's own now() once did, under a test clock).
+      const at = now();
+      const stamp = new Date(at).toISOString();
+      const clean = cleanSession(raw, { recipeId, now: at });
       if (!clean.ok) return { status: 400, error: clean.error };
       const base = int(baseVersion, 0, 1e9, -1);
       if (base < 0) return { status: 400, error: 'Send the version this session started from, or 0 for a new one.' };
@@ -73,11 +77,11 @@ export function createCookSessions(db, { now = () => Date.now() } = {}) {
           const count = Number((await query('select count(*)::int as n from cuisine_cook_sessions where account_id=$1', [accountId])).rows[0].n);
           if (count >= SESSION_LIMITS.perAccount) await query('delete from cuisine_cook_sessions where account_id=$1 and recipe_id=(select recipe_id from cuisine_cook_sessions where account_id=$1 order by updated_at asc limit 1)', [accountId]);
           const payload = clean.session;
-          const made = (await query('insert into cuisine_cook_sessions(account_id,recipe_id,session_id,status,payload,version,updated_at) values($1,$2,$3,$4,$5::jsonb,1,now()) on conflict(account_id,recipe_id) do nothing returning payload,version,status,updated_at', [accountId, recipeId, payload.sessionId, payload.status, JSON.stringify(payload)])).rows[0];
+          const made = (await query('insert into cuisine_cook_sessions(account_id,recipe_id,session_id,status,payload,version,updated_at) values($1,$2,$3,$4,$5::jsonb,1,$6::timestamptz) on conflict(account_id,recipe_id) do nothing returning payload,version,status,updated_at', [accountId, recipeId, payload.sessionId, payload.status, JSON.stringify(payload), stamp])).rows[0];
           return made ? { status: 200, session: row(made) } : { status: 409, error: 'This cook was started on another device.' };
         }
         const payload = { ...clean.session, sessionId: current.payload.sessionId, startedAt: current.payload.startedAt };
-        const saved = (await query('update cuisine_cook_sessions set status=$3,payload=$4::jsonb,version=version+1,updated_at=now() where account_id=$1 and recipe_id=$2 and version=$5 returning payload,version,status,updated_at', [accountId, recipeId, payload.status, JSON.stringify(payload), base])).rows[0];
+        const saved = (await query('update cuisine_cook_sessions set status=$3,payload=$4::jsonb,version=version+1,updated_at=$6::timestamptz where account_id=$1 and recipe_id=$2 and version=$5 returning payload,version,status,updated_at', [accountId, recipeId, payload.status, JSON.stringify(payload), base, stamp])).rows[0];
         return saved ? { status: 200, session: row(saved) } : { status: 409, error: 'This cook was changed on another device.' };
       });
     },

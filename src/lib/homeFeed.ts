@@ -8,6 +8,8 @@ export type HomeCard = {
 };
 export type HomeShelf = { id: string; kicker: string; title: string; note: string; total: number; unit: string; href: string; params?: Record<string, string | number>; items: HomeCard[] };
 export type HomeWorld = { code: string; name: string; region: string; recipes: number; dishes: number; examples: string[]; image: HomeCard; href: string };
+export type HomeCelebration = { id: string; title: string; total: number; when: string; days: number | null; card: HomeCard };
+export type HomeSeason = { id: string; title: string; total: number };
 export type HomeClip = { id: string; title: string; author: string; username: string; poster: string; recipeId: string };
 export type HomeFeed = {
   version: number; generatedAt: string; dayPart: 'breakfast' | 'lunch' | 'dinner';
@@ -15,6 +17,8 @@ export type HomeFeed = {
   hero: HomeCard[];
   shelves: HomeShelf[];
   season: (HomeShelf & { kicker: string }) | null;
+  celebrations?: HomeCelebration[];
+  seasons?: HomeSeason[];
   world: HomeWorld[];
   kitchens: { clips: HomeClip[]; recipes: { total: number; items: HomeCard[] } };
   cook: HomeCard | null;

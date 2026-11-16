@@ -5,7 +5,7 @@ import { DishPhoto } from '@/features/menu/ui';
 import { Icon } from '@/kit/Icon';
 import { Rise } from '@/kit/Motion';
 import { useReduceMotion } from '@/kit/useReduceMotion';
-import { HomeCard, HomeClip, HomeFeed, HomeShelf, HomeWorld, cardLine, cardRecipe, dishPath } from '@/lib/homeFeed';
+import { HomeCard, HomeCelebration, HomeClip, HomeFeed, HomeSeason, HomeShelf, HomeWorld, cardLine, cardRecipe, dishPath } from '@/lib/homeFeed';
 import { kitchen } from '@/lib/kitchen';
 import { cardTime } from '@/lib/time';
 import { recipes as written } from '../../../backend/data.js';
@@ -102,6 +102,37 @@ export function Shelf({ shelf }: { shelf: HomeShelf }) {
       {shelf.items.map((item, index) => <Rise key={item.id} index={Math.min(index, 5)}><DishCard card={item} width={card} /></Rise>)}
       {more ? <SeeAll shelf={shelf} height={Math.round(card * 0.78)} /> : null}
     </ScrollView>
+  </View>;
+}
+
+// The calendar: every celebration that has a menu, soonest first, then the seasons. The one already shown as the festival shelf is left out of the rail.
+export function CelebrationsShelf({ celebrations, seasons, skip }: { celebrations: HomeCelebration[]; seasons: HomeSeason[]; skip?: string }) {
+  const router = useRouter();
+  const { colors } = useTheme();
+  const { width } = useWindowDimensions();
+  const card = width >= 900 ? 232 : 192;
+  const shown = celebrations.filter((item) => item.id !== skip);
+  if (!shown.length) return null;
+  const open = (collection: string) => router.push({ pathname: '/home/occasions', params: { collection } } as never);
+  return <View style={{ gap: 14 }}>
+    <Heading kicker="Seasons & celebrations" title="Cook for the calendar" note="Holidays and feasts from around the world, each with a full menu." count={celebrations.length} unit="celebrations" href="/home/occasions" more="All celebrations" />
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 16, paddingRight: 8 }}>
+      {shown.map((item) => <Pressable key={item.id} accessibilityRole="link" accessibilityLabel={`${item.title}. ${item.when}. ${item.total} recipes`} onPress={() => open(item.id)} style={{ width: card, gap: 6 }}>
+        <View style={{ borderRadius: 18, overflow: 'hidden' }}>
+          <DishPhoto decorative recipe={cardRecipe(item.card)} style={{ width: card, height: Math.round(card * 0.78), borderRadius: 18 }} />
+          <View pointerEvents="none" style={styles.placeShade} />
+          <Text style={[styles.placeName, { fontSize: 20 }]}>{item.title}</Text>
+        </View>
+        <Text numberOfLines={1} style={[styles.line, { color: colors.accent }]}>{item.when}</Text>
+        <Text style={[styles.hook, { color: colors.textMuted }]}>{item.total} recipes</Text>
+      </Pressable>)}
+    </ScrollView>
+    {seasons.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+      <Text style={[styles.line, { color: colors.textMuted, marginRight: 4 }]}>By season</Text>
+      {seasons.map((season) => <Pressable key={season.id} accessibilityRole="link" accessibilityLabel={`${season.title}. ${season.total} recipes`} onPress={() => open(season.id)} style={[styles.seasonChip, { backgroundColor: colors.accentSoft }]}>
+        <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>{season.title}</Text>
+      </Pressable>)}
+    </View> : null}
   </View>;
 }
 
@@ -238,6 +269,7 @@ const styles = StyleSheet.create({
   dish: { fontFamily: 'Figtree_700Bold', fontSize: 17, lineHeight: 22, marginTop: 6 },
   line: { fontFamily: 'Figtree_600SemiBold', fontSize: 13 },
   hook: { fontFamily: 'Figtree_400Regular', fontSize: 14, lineHeight: 19 },
+  seasonChip: { minHeight: 44, borderRadius: 999, paddingHorizontal: 16, justifyContent: 'center' },
   way: { minHeight: 96, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, gap: 4, justifyContent: 'center' },
   wayLabel: { fontFamily: 'Figtree_700Bold', fontSize: 16, lineHeight: 21 },
   wayLine: { fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18 },
