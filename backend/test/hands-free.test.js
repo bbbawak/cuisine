@@ -245,6 +245,15 @@ describe('hands-free decisions', () => {
     assert.match(guided.say, /Ask Chef mode/);
   });
 
+  it('offers live voice for an open question without switching anything or touching the microphone', () => {
+    const asked = say('how do I fold the dough', { state: initialVoiceState({ mode: 'ask' }) });
+    assert.match(asked.say, /Nothing has switched/);
+    assert.match(asked.say, /asks before it listens/);
+    assert.deepEqual(asked.effects.map((effect) => effect.type), ['coach']);
+    // Only the screen can open live voice; the command layer never turns the microphone off or on for a question.
+    assert.ok(!asked.effects.some((effect) => ['mic.off', 'goto', 'finish'].includes(effect.type)));
+  });
+
   it('does not make up a substitute', () => {
     const missing = say("I don't have tomato paste");
     assert.match(missing.say, /will not guess/);

@@ -1,6 +1,6 @@
 # Cuisine Quality Report
 
-Generated 2026-11-16T04:25:25.227Z. Measured in this checkout with scripts/quality-report.mjs. The query corpus is hand-written (benchmark/corpus/queries.json) and checked by rules, not by a person. Synthetic recall is derived from the catalog's own titles and says so.
+Generated 2026-11-16T05:39:48.441Z. Measured in this checkout with scripts/quality-report.mjs. The query corpus is hand-written (benchmark/corpus/queries.json) and checked by rules, not by a person. Synthetic recall is derived from the catalog's own titles and says so.
 
 ## Release gates
 - PASS  No hard-filter violation in the corpus or the whole-catalog sweep
@@ -51,7 +51,7 @@ Generated 2026-11-16T04:25:25.227Z. Measured in this checkout with scripts/quali
 - 403 recipes listed; 55 cuisines represented. This counts written recipes in this checkout. It says nothing about how many dishes exist, and no figure here is a claim of national coverage.
 
 ## Speed
-- Search over the bundle: median 93.4 ms, 95th percentile 1147.7 ms (in-process search over the bundled catalog, this machine)
+- Search over the bundle: median 66.2 ms, 95th percentile 430.1 ms (in-process search over the bundled catalog, this machine)
 
 ## Live
 - not measured (pass --live <url>)

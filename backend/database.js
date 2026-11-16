@@ -4,12 +4,35 @@ import { ingredientSeedTransaction } from './ingredient-seed.js';
 import {normalizeSearch} from '../shared/search-suggestions.js';
 import { discoverySchedule } from '../shared/discovery-picks.js';
 import { hostname } from 'node:os';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash, randomBytes } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
+
+// A request can ask to be measured: every database call made while its trace is active is counted and timed.
+export const queryTrace = new AsyncLocalStorage();
+function traced(run) {
+  return async (text, params = []) => {
+    const store = queryTrace.getStore();
+    if (!store) return run(text, params);
+    const start = performance.now();
+    let result;
+    try { result = await run(text, params); return result; }
+    finally {
+      const ms = performance.now() - start;
+      store.queries += 1; store.ms += ms;
+      // Size is only measured when tracing is switched on, because it serializes the rows.
+      const rows = result?.rows?.length || 0;
+      const bytes = process.env.CUISINE_SEARCH_TRACE && rows ? JSON.stringify(result.rows).length : 0;
+      store.bytes = (store.bytes || 0) + bytes;
+      store.log.push({ ms: Math.round(ms), rows, kb: Math.round(bytes / 1024), sql: String(text).replace(/\s+/g, ' ').slice(0, 90) });
+    }
+  };
+}
+
 import { createWorldSearch } from './world-search.js';
 import pg from 'pg';
 import { catalogRecord, classifications } from '../shared/catalog-model.js';
@@ -182,7 +205,7 @@ export async function openDatabase({ directory, connectionString, importDirector
       const locked=await lease.query('select pg_try_advisory_lock(721462839) as locked');
       if(!locked.rows[0].locked){lease.release();await engine.end();throw new Error('Another API already owns this database.');}
     }
-    query = (text, params = []) => engine.query(qualify(text), params);
+    query = traced((text, params = []) => engine.query(qualify(text), params));
     transaction = async (work) => { const client=await engine.connect(); try { await client.query('begin'); const value=await work({query:(text,params=[])=>client.query(qualify(text),params)}); await client.query('commit'); return value; } catch(error) { await client.query('rollback'); throw error; } finally {client.release();} };
   } else {
     fs.mkdirSync(directory,{recursive:true,mode:0o700});
@@ -190,7 +213,7 @@ export async function openDatabase({ directory, connectionString, importDirector
     if(fs.existsSync(lockFile)){const pid=Number(fs.readFileSync(lockFile,'utf8'));try{process.kill(pid,0);throw new Error('Another API already owns this database.');}catch(error){if(error.code!=='ESRCH')throw error;fs.unlinkSync(lockFile);}}
     fs.writeFileSync(lockFile,String(process.pid),{flag:'wx',mode:0o600});
     try{engine = await PGlite.create(directory, { extensions: { pg_trgm } });}catch(error){fs.unlinkSync(lockFile);throw error;}
-    query = (text, params = []) => engine.query(qualify(text), params);
+    query = traced((text, params = []) => engine.query(qualify(text), params));
     transaction = (work) => engine.transaction((tx)=>work({query:(text,params=[])=>tx.query(qualify(text),params)}));
   }
   const closeEngine = async () => {

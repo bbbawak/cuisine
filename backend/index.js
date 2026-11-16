@@ -15,7 +15,7 @@ import { regionalLabel, regionalQuery, regionalView, versionTitle } from '../sha
 import { buildHomeFeed, cardOf, dayPartOf } from './home-feed.js';
 import { CONTINENTS, atlasContinent, atlasContinents } from '../shared/food-atlas.js';
 import { occasionMenus } from '../shared/occasion-menus.js';
-import { proposeStyles } from './style-proposals.js';
+import { proposeStyles, stylesWithin } from './style-proposals.js';
 import {generateRecipeDraft} from './recipe-draft.js';
 import { rankPantryRecipes, foodKey, pantryReadiness, sameFood } from '../shared/pantry-match.js';
 import { LIGHT_MODEL, RECIPE_MODEL, recipeModelOptions } from './openai-models.js';
@@ -57,6 +57,7 @@ import { ingredientAliases, ingredientCuisines, ingredientLine, ingredientNutrit
 import { isCookPlan, proposeCook, readCookRequest } from '../shared/cook-agent.js';
 import { cuisineEvent } from '../shared/cuisine-events.js';
 import { database, ensureDatabase, retainDatabase, releaseDatabase } from './runtime.js';
+import { queryTrace } from './database.js';
 import { claimJob, enqueueJob, failJob, finishJob, jobNeedsResume, readJob, recoverableJobs, useJobDatabase, watchJob } from './job-store.js';
 if (database) useJobDatabase(database);
 import { durableHealthy, flushDurableStore, readJsonStore, rememberDocument, writeJsonStore } from './durable-store.js';
@@ -1001,12 +1002,18 @@ app.get('/api/catalog/coverage', async (req, res) => {
 });
 // Presenting a recipe attaches photos and ingredient facts. One search reads the whole catalog several times,
 // so each presented recipe is reused for a short time. A photo or recipe change shows up after the window.
+// Presenting all ~550 recipes costs about 0.7 s on a cold instance. A photo or recipe publication clears the cache at once (see the resets
+// below), so the window only has to bound anything those resets do not see.
+const PRESENT_WINDOW_MS = Number(process.env.CUISINE_PRESENT_WINDOW_MS) || 10 * 60_000;
 let presentedRecipes = new WeakMap();
 function presentCached(recipe) {
   const hit = presentedRecipes.get(recipe);
   const now = Date.now();
-  if (hit && now - hit.at < 20_000) return hit.value;
+  if (hit && now - hit.at < PRESENT_WINDOW_MS) return hit.value;
+  const store = queryTrace.getStore();
+  const began = store ? performance.now() : 0;
   const value = present(recipe);
+  if (store) { store.present = (store.present || 0) + performance.now() - began; store.presented = (store.presented || 0) + 1; }
   presentedRecipes.set(recipe, { at: now, value });
   return value;
 }
@@ -1014,6 +1021,7 @@ function presentCached(recipe) {
 // result says which name was used, so the cook sees Jollof instead of an empty page or a misspelled AI draft.
 async function runCatalogSearch(query) {
   const originalQuery = String(query?.q || '');
+  const originalRequestQuery = query;
   const withPlan = (result) => ({ ...result, plan: result?.plan || buildSearchPlan(originalQuery, result) });
   const heard = interpretCookingRequest(originalQuery);
   // "shrmp scampi" has a word with no vowel, but it is one letter from a dish name, so it is a typo and not gibberish.
@@ -1054,7 +1062,9 @@ async function runCatalogSearch(query) {
     if (recipes.length === constrained.recipes.length) return withPlan(noted);
     return withPlan({ ...noted, recipes, total: recipes.length });
   };
+  mark('run-start');
   const reading = searchCatalog(catalog.map(presentCached), query);
+  mark('reading');
   if (reading.geographic?.kind === 'region') {
     // Stored dishes from the database join the built-in ones, so the regional sample reflects what Cuisine really holds.
     const stored = database ? await database.dishes().catch(() => []) : [];
@@ -1067,13 +1077,15 @@ async function runCatalogSearch(query) {
   const keepsLimits = heard.excluded?.length || heard.required?.length || heard.diet || heard.minutes
     || /\b(?:vegan|vegetarian|pescatarian|plant[- ]based|meatless|meat[- ]?free|coeliac|celiac)\b|\b(?:gluten|dairy|lactose|nut|peanut|tree[- ]?nut|egg|shellfish|fish|soy|sesame)[- ]?free\b/i.test(String(query.q || ''));
   if (reading.geographic?.code && String(query.q || '').trim() && !keepsLimits) query = { ...query, q: '', country: reading.geographic.code, placeResolved: true };
-  const preview = reading.geographic ? reading : searchCatalog(catalog.map(presentCached), query);
+  // The same search over the same catalog gives the same answer, so it is not run a second time when the query was not rewritten above.
+  const preview = (reading.geographic || query === originalRequestQuery) ? reading : searchCatalog(catalog.map(presentCached), query);
+  mark('preview');
   if (preview.inspiration === 'thanksgiving') {
     const photos = (preview.recipes || []).map(withCurrentPhoto);
     return deliver(guardSearchResult(query.q, { ...preview, version: 2, recipes: photos, dishes: [], unrecorded: [], hasMore: false }));
   }
   if (preview.ignored?.length && preview.focused) query = { ...query, q: preview.focused, country: query.country || preview.country?.code || '' };
-  if(database){const req={query};const result=await database.search({...req.query,offset:0,limit:1000,cursor:'',all:true});result.truncated=Boolean(result.hasMore);const local=searchCatalog([...catalog.map(presentCached),...[...generatedRecipes.values()].map(presentCached)],req.query);if(local.inspiration==='thanksgiving'){const photos=(local.recipes||[]).map(withCurrentPhoto);return deliver(guardSearchResult(query.q,{...local,version:2,recipes:photos,dishes:[],unrecorded:[],hasMore:false,notice:local.notice}));}result.ignored=preview.ignored||[];const text=String(req.query.q||'').trim();const stored=text?await database.searchDishes(text,300):await database.dishes();const merged=await attachBrowseNames(withStoredDishes(local, stored, req.query), req.query);const seen=new Set((result.recipes||[]).map((recipe)=>recipe.id));const synonymMatches=text?(local.recipes||[]).filter((recipe)=>!seen.has(recipe.id)):bundledBrowseExtras([...catalog.map(presentCached),...[...generatedRecipes.values()].map(presentCached)],req.query,seen);result.recipes=[...(result.recipes||[]),...synonymMatches].map(withCurrentPhoto);{/* A recipe whose own name is what was typed leads, whichever store ranked it lower. */const typed=new Set([foldSearch(text),foldSearch(originalQuery)]);const named=text?[...(local.recipes||[]),...(result.recipes||[])].filter((recipe)=>[recipe.title,...(recipe.aliases||[])].some((name)=>typed.has(foldSearch(String(name).replace(/\([^)]*\)/g,' '))))).map((recipe)=>recipe.id):[];if(named.length){const lead=new Set(named);result.recipes=[...result.recipes.filter((recipe)=>lead.has(recipe.id)),...result.recipes.filter((recipe)=>!lead.has(recipe.id))];}}if(synonymMatches.length)result.total=Math.max(Number(result.total)||0,result.recipes.length);const localIds=new Set((local.recipes||[]).map((recipe)=>recipe.id));if(local.notice)result.notice=local.notice;if(!local.recipes.length&&local.notice){const kept=titlesMatchingDishWords(query.q,result.recipes||[]);result.recipes=kept.map(withCurrentPhoto);result.total=kept.length;if(kept.length)result.notice='Saved AI-assisted draft. Not kitchen-tested, and not a traditional menu.';}else if(localIds.size&&(local.country||heard.excluded?.length||heard.excludedGear?.length||heard.technique||heard.diet||heard.minutes||heard.required?.length)){const dbOnly=(result.recipes||[]).filter((recipe)=>!localIds.has(recipe.id));const dbFit=new Set(dbOnly.length?(searchCatalog(dbOnly,req.query).recipes||[]).map((recipe)=>recipe.id):[]);result.recipes=result.recipes.filter((recipe)=>localIds.has(recipe.id)||dbFit.has(recipe.id));for(const recipe of local.recipes){if(!result.recipes.some((item)=>item.id===recipe.id))result.recipes.push(withCurrentPhoto(recipe));}result.total=result.recipes.length;}if(local.corrected){/* the catalog reading matches typed words against dish names; the stored-recipe correction can bend a word into a different dish ("frech" to "fresh") */result.corrected=local.corrected;result.asked=result.asked||local.asked||text;}const catalogLead=(local.recipes||[]).find((recipe)=>recipe.source!=='generated');const askedName=String(query.q||'').trim().toLowerCase();const leadTitle=String(catalogLead?.title||'').toLowerCase();if(catalogLead&&askedName&&(leadTitle===askedName||leadTitle.startsWith(`${askedName} `)||askedName.startsWith(`${leadTitle} `))){result.recipes=(result.recipes||[]).filter((recipe)=>recipe.source!=='generated'||String(recipe.cuisine||'').toLowerCase()===String(catalogLead.cuisine||'').toLowerCase());result.total=result.recipes.length;}result.completions=local.completions;if(local.adaptations?.length&&!(result.adaptations||[]).length)result.adaptations=local.adaptations.map(withCurrentPhoto);result.longer=(local.longer||[]).map(withCurrentPhoto);result.excluded=(local.excluded||[]).map(withCurrentPhoto);result.dishes=(merged.dishes||[]).map(withDishPhoto);result.unrecorded=(merged.unrecorded||[]).map(withDishPhoto);if(!result.recipes.length){result.suggestions=local.suggestions;result.related=local.related;}result.relatedDishes=local.relatedDishes||[];result.geographic=local.geographic||preview.geographic||null;if(!result.notice&&cityNotice(result.geographic))result.notice=cityNotice(result.geographic);result.clarifications=local.clarifications||[];const holidayMeals=new Map(holidayRecipes.map((recipe)=>[recipe.id,{meals:recipe.meals,course:recipe.course}]));const beforeMeals=(result.recipes||[]).length;result.recipes=(result.recipes||[]).map((recipe)=>{const current=holidayMeals.get(recipe.id);return current?{...recipe,meals:current.meals,course:current.course}:recipe;});const spoken = parseSearchIntent({ q: originalQuery, meal: query.meal || '' });
+  if(database){const req={query};/* the dish lookup does not depend on the recipe search, so both go to the database together */const storedAhead=(()=>{const t=String(req.query.q||'').trim();const work=t?database.searchDishes(t,300):database.dishes();work.catch(()=>undefined);return work;})();const result=await database.search({...req.query,offset:0,limit:1000,cursor:'',all:true});mark('db-search');result.truncated=Boolean(result.hasMore);const local=searchCatalog([...catalog.map(presentCached),...[...generatedRecipes.values()].map(presentCached)],req.query);mark('local');if(local.inspiration==='thanksgiving'){const photos=(local.recipes||[]).map(withCurrentPhoto);return deliver(guardSearchResult(query.q,{...local,version:2,recipes:photos,dishes:[],unrecorded:[],hasMore:false,notice:local.notice}));}result.ignored=preview.ignored||[];const text=String(req.query.q||'').trim();const stored=await storedAhead;mark('dishes');const merged=await attachBrowseNames(withStoredDishes(local, stored, req.query), req.query);mark('browse-names');const seen=new Set((result.recipes||[]).map((recipe)=>recipe.id));const synonymMatches=text?(local.recipes||[]).filter((recipe)=>!seen.has(recipe.id)):bundledBrowseExtras([...catalog.map(presentCached),...[...generatedRecipes.values()].map(presentCached)],req.query,seen);result.recipes=[...(result.recipes||[]),...synonymMatches].map(withCurrentPhoto);{/* A recipe whose own name is what was typed leads, whichever store ranked it lower. */const typed=new Set([foldSearch(text),foldSearch(originalQuery)]);const named=text?[...(local.recipes||[]),...(result.recipes||[])].filter((recipe)=>[recipe.title,...(recipe.aliases||[])].some((name)=>typed.has(foldSearch(String(name).replace(/\([^)]*\)/g,' '))))).map((recipe)=>recipe.id):[];if(named.length){const lead=new Set(named);result.recipes=[...result.recipes.filter((recipe)=>lead.has(recipe.id)),...result.recipes.filter((recipe)=>!lead.has(recipe.id))];}}{/* One food word: the catalog reading puts dishes that are that food first, then other mains, then sauces and sides. The stored order must not undo that. */const oneWord=text.replace(/\b(?:recipes?|dishes|meals?|food|foods|ideas)\b/gi,' ').split(/\s+/).filter(Boolean).length===1;if(oneWord&&(local.recipes||[]).length>1){const order=new Map(local.recipes.map((recipe,index)=>[recipe.id,index]));result.recipes=[...result.recipes].sort((x,y)=>(order.has(x.id)?order.get(x.id):1e6)-(order.has(y.id)?order.get(y.id):1e6));}}if(synonymMatches.length)result.total=Math.max(Number(result.total)||0,result.recipes.length);const localIds=new Set((local.recipes||[]).map((recipe)=>recipe.id));if(local.notice)result.notice=local.notice;if(!local.recipes.length&&local.notice){const kept=titlesMatchingDishWords(query.q,result.recipes||[]);result.recipes=kept.map(withCurrentPhoto);result.total=kept.length;if(kept.length)result.notice='Saved AI-assisted draft. Not kitchen-tested, and not a traditional menu.';}else if(localIds.size&&(local.country||heard.excluded?.length||heard.excludedGear?.length||heard.technique||heard.diet||heard.minutes||heard.required?.length)){const dbOnly=(result.recipes||[]).filter((recipe)=>!localIds.has(recipe.id));const dbFit=new Set(dbOnly.length?(searchCatalog(dbOnly,req.query).recipes||[]).map((recipe)=>recipe.id):[]);result.recipes=result.recipes.filter((recipe)=>localIds.has(recipe.id)||dbFit.has(recipe.id));for(const recipe of local.recipes){if(!result.recipes.some((item)=>item.id===recipe.id))result.recipes.push(withCurrentPhoto(recipe));}result.total=result.recipes.length;}if(local.corrected){/* the catalog reading matches typed words against dish names; the stored-recipe correction can bend a word into a different dish ("frech" to "fresh") */result.corrected=local.corrected;result.asked=result.asked||local.asked||text;}const catalogLead=(local.recipes||[]).find((recipe)=>recipe.source!=='generated');const askedName=String(query.q||'').trim().toLowerCase();const leadTitle=String(catalogLead?.title||'').toLowerCase();if(catalogLead&&askedName&&(leadTitle===askedName||leadTitle.startsWith(`${askedName} `)||askedName.startsWith(`${leadTitle} `))){result.recipes=(result.recipes||[]).filter((recipe)=>recipe.source!=='generated'||String(recipe.cuisine||'').toLowerCase()===String(catalogLead.cuisine||'').toLowerCase());result.total=result.recipes.length;}result.completions=local.completions;if(local.adaptations?.length&&!(result.adaptations||[]).length)result.adaptations=local.adaptations.map(withCurrentPhoto);result.longer=(local.longer||[]).map(withCurrentPhoto);result.excluded=(local.excluded||[]).map(withCurrentPhoto);result.dishes=(merged.dishes||[]).map(withDishPhoto);result.unrecorded=(merged.unrecorded||[]).map(withDishPhoto);if(!result.recipes.length){result.suggestions=local.suggestions;result.related=local.related;}result.relatedDishes=local.relatedDishes||[];result.geographic=local.geographic||preview.geographic||null;if(!result.notice&&cityNotice(result.geographic))result.notice=cityNotice(result.geographic);result.clarifications=local.clarifications||[];const holidayMeals=new Map(holidayRecipes.map((recipe)=>[recipe.id,{meals:recipe.meals,course:recipe.course}]));const beforeMeals=(result.recipes||[]).length;result.recipes=(result.recipes||[]).map((recipe)=>{const current=holidayMeals.get(recipe.id);return current?{...recipe,meals:current.meals,course:current.course}:recipe;});const spoken = parseSearchIntent({ q: originalQuery, meal: query.meal || '' });
 const spokenMeal = spoken.meal;
 if(query.meal||spokenMeal){const askedMeal=String(query.meal||spokenMeal);const allowed=new Set([...(local.recipes||[]),...(result.recipes||[])].filter((recipe)=>!isSideOrSweet(recipe.title)&&(recipe.meals||[]).includes(askedMeal)).map((recipe)=>recipe.id));if(!String(spoken.q||'').trim()){const offset=Math.max(0,Math.floor(Number(query.offset)||0));const limit=Math.min(50,Math.max(1,Math.floor(Number(query.limit)||12)));const mealIds=new Set();const meals=[...(local.recipes||[]),...(result.recipes||[])].filter((recipe)=>allowed.has(recipe.id)&&!mealIds.has(recipe.id)&&mealIds.add(recipe.id));result.recipes=meals.map(withCurrentPhoto);result.total=meals.length;}else{result.recipes=(result.recipes||[]).filter((recipe)=>allowed.has(recipe.id)).map(withCurrentPhoto);result.total=result.recipes.length;}}return paginate(deliver(guardSearchResult(result.corrected || query.q, result)));}
   const req = { query };
@@ -1271,12 +1283,31 @@ app.get('/api/catalog/regional', async (req, res) => {
   }
 });
 
-app.get('/api/catalog/search', async (req, res) => {
+// Every search reports how long it took and how many database calls it made (Server-Timing), so a slow search can be traced.
+const mark = (name) => { const store = queryTrace.getStore(); if (store?.marks) store.marks.push(`${name}:${Math.round(performance.now() - store.t0)}`); };
+function measured(handler) {
+  return (req, res) => {
+    const trace = { queries: 0, ms: 0, log: [], marks: [], t0: performance.now() };
+    const started = performance.now();
+    const send = res.json.bind(res);
+    res.json = (body) => {
+      if (!res.headersSent) {
+        res.set('Server-Timing', `db;dur=${Math.round(trace.ms)};desc="${trace.queries} queries", present;dur=${Math.round(trace.present || 0)};desc="${trace.presented || 0} recipes", total;dur=${Math.round(performance.now() - started)}`);
+        if (process.env.CUISINE_SEARCH_TRACE) console.log(JSON.stringify({ q: req.query.q, total: Math.round(performance.now() - started), marks: trace.marks.join(' '), db: Math.round(trace.ms), present: Math.round(trace.present || 0), presented: trace.presented || 0, queries: trace.queries, kb: Math.round((trace.bytes || 0) / 1024), slow: trace.log.sort((a, b) => b.ms - a.ms).slice(0, 4) }));
+      }
+      return send(body);
+    };
+    return queryTrace.run(trace, () => handler(req, res));
+  };
+}
+app.get('/api/catalog/search', measured(async (req, res) => {
   try {
     // A query in quotes is searched exactly as typed, with no spelling correction.
     const quoted = /^"[^"]+"$/.test(String(req.query.q || '').trim());
     const query = quoted ? { ...req.query, q: String(req.query.q).trim().slice(1, -1) } : req.query;
+    mark('start');
     let result = await runCatalogSearch(query);
+    mark('searched');
     if (result.unsupportedConstraints?.length || result.inspiration === 'thanksgiving') return res.json(result);
     const asked = String(query.q || '').trim();
     const written = (recipes) => (recipes || []).filter((recipe) => recipe.source !== 'generated' && recipe.source !== 'historical');
@@ -1284,10 +1315,10 @@ app.get('/api/catalog/search', async (req, res) => {
     const keepEmpty = heardLimits.diet || heardLimits.excluded?.length || heardLimits.minutes || heardLimits.price || heardLimits.occasion || heardLimits.technique;
     // A search that already corrected itself to a dish by name ("frech onion soup") is not bent again by the word-by-word corrector.
     if (!quoted && asked && !written(result.recipes).length && !keepEmpty && !(result.corrected && (result.recipes || []).length)) {
-      const localNames = (searchCatalog(catalog.map(present), { q: asked }).suggestions || []);
+      const localNames = (searchCatalog(catalog.map(presentCached), { q: asked }).suggestions || []);
       const names = [...new Set([...(result.suggestions || []), ...localNames])];
       // Word-by-word correction first ("jellof roce" → "jollof rice", "eupropen" → "europe"), then whole names.
-      const fixed = correctQuery(asked, catalog.map(present));
+      const fixed = correctQuery(asked, catalog.map(presentCached));
       for (const name of [...(fixed ? [fixed] : []), ...names.filter((name) => nearSpelling(asked, name)).slice(0, 2)]) {
         const retry = await runCatalogSearch({ ...req.query, q: name });
         const catalogRecipes = written(retry.recipes);
@@ -1298,7 +1329,7 @@ app.get('/api/catalog/search', async (req, res) => {
     const plainDish = request.intent === 'find_or_create_recipe' && !request.price && !request.occasion && !request.technique && !request.excluded?.length && !request.diet && !request.minutes;
     const firstPage = !(Math.floor(Number(query.offset) || 0) > 0);
     if (!quoted && firstPage && plainDish && styleGap(asked, result.recipes) && process.env.OPENAI_API_KEY && !query.country && !query.diet && !query.avoid && !query.creator && !query.ai && !query.tested && !query.meal && !Number(query.time)) {
-      try { result.proposed = await proposeStyles(openai, asked); }
+      try { const offered = await stylesWithin(openai, asked, { store: database }); result.proposed = offered.styles; if (offered.pending) result.proposedPending = true; }
       catch (error) { console.error('Style proposal failed:', error.message); result.proposed = []; }
       const linked = [];
       for (const style of result.proposed || []) {
@@ -1317,13 +1348,15 @@ app.get('/api/catalog/search', async (req, res) => {
       try { result.regional = await regionalPayload(asked, query, { start: true }); }
       catch (error) { console.error('Regional versions failed:', error.message); result.regional = null; }
     }
+    mark('styled');
     if (result.recipes?.length) { try { result.recipes = await regionalLabels(result.recipes); } catch { /* labels are additive */ } }
+    mark('labelled');
     if (result.excluded?.length) { try { result.excluded = await regionalLabels(result.excluded); } catch { /* labels are additive */ } }
     res.json(result);
   } catch (error) {
     res.status(error.status || 503).json({ error: error.status ? error.message : 'Could not search recipes.' });
   }
-});
+}));
 
 // Worldwide dish search: one engine for the dropdown, the full results page and dish pages.
 // A small per-address budget keeps typing fast for people and slow for scrapers, without a database write per key.
@@ -1823,7 +1856,7 @@ async function availableDish(asked, options = {}) {
   const known = dishCards(filterRecipes(catalog, { q: dishPart })).filter((recipe) => hasIngredients(recipe) && sameDish(dishPart, recipe.title) && fromPlace(recipe) && recipeFitsRequest(recipe,request) && accepts(recipe));
   if (known.length) return known;
   // A misspelling of a written dish ("jellof") opens that dish rather than writing a misspelled copy.
-  const nearest = searchCatalog(catalog.map(present), { q }).suggestions || [];
+  const nearest = searchCatalog(catalog.map(presentCached), { q }).suggestions || [];
   for (const name of nearest.filter((name) => nearSpelling(q, name)).slice(0, 2)) {
     const near = dishCards(filterRecipes(catalog, { q: name })).filter((recipe) => hasIngredients(recipe) && sameDish(name, recipe.title) && fromPlace(recipe) && recipeFitsRequest(recipe,request) && accepts(recipe));
     if (near.length) return near;

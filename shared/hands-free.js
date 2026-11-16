@@ -461,8 +461,8 @@ function run(command, next, ctx, conf, confirmed) {
       const subs = (ctx.substitutions || []).filter((line) => normalize(line).includes(normalize(args.item).replace(/s$/, '')));
       const named = matchItem(ctx.ingredients || [], args.item);
       if (subs.length) return reply(`${speakable(subs[0], 300)} Check that it suits any diet or allergy you have.`, []);
-      if (!named.length) return reply(`${args.item} is not in this recipe. Tap Start live voice below to ask Chef Nala what to use.`, [{ type: 'coach', question: `I do not have ${args.item}. What can I use?` }]);
-      return reply(`The recipe does not list a swap for ${args.item}. I will not guess. Tap Start live voice below to ask Chef Nala.`, [{ type: 'coach', question: `I do not have ${args.item} for this recipe. What can I use instead?` }]);
+      if (!named.length) return reply(`${args.item} is not in this recipe. Choose “Open live voice” if you want to ask Chef Nala what to use.`, [{ type: 'coach', question: `I do not have ${args.item}. What can I use?` }]);
+      return reply(`The recipe does not list a swap for ${args.item}. I will not guess. Choose “Open live voice” if you want to ask Chef Nala.`, [{ type: 'coach', question: `I do not have ${args.item} for this recipe. What can I use instead?` }]);
     }
     case 'technique': {
       const stepText = ctx.steps?.[ctx.step] || '';
@@ -508,7 +508,7 @@ function run(command, next, ctx, conf, confirmed) {
       return reply(DONENESS_LINE, []);
     case 'ask':
       if (next.mode !== 'ask') return reply('Questions need Ask Chef mode. Switch to it on the screen, or say a cooking command.', []);
-      return reply('I am switching to Chef Nala. Tap Start live voice below and ask there. My own listening is off until you turn it back on.', [{ type: 'coach', question: args.question }]);
+      return reply('Open questions are answered by Chef Nala live voice. Nothing has switched and your microphone setting is unchanged. Choose “Open live voice” when you want it; it asks before it listens.', [{ type: 'coach', question: args.question }]);
     case 'help':
       return reply(HELP_LINE, []);
     case 'micOff':

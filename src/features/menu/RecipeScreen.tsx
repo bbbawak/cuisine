@@ -1114,6 +1114,22 @@ export function CookScreen() {
     );
   }
 
+  const chefOpen = (handsFreeOpen || voiceOpen) && !done;
+  // With the chef panel open on a short screen the step text needs the room: the big photo and the text-size row wait until it closes.
+  const tight = chefOpen && windowHeight < 900;
+  const panelHeight = Math.max(200, Math.min(380, Math.round(windowHeight * 0.45)));
+  const voiceCoach = voiceOpen && recipe ? <LiveVoiceCoach context={{ recipeId: recipe.id, step }} cooking={{
+            // Live voice may move a step or start a timer when the cook asks. It never finishes the cook, and a timer does not watch the stove.
+            advance: (direction) => {
+              const target = direction === 'next' ? step + 1 : step - 1;
+              if (target < 0) return { ok: false, error: 'This is already the first step. Nothing was changed.' };
+              if (target >= steps.length) return { ok: false, error: 'This is the last step. The cook can finish from the screen. Nothing was changed.' };
+              setStep(target);
+              return { ok: true, step: target + 1, total: steps.length, text: steps[target] };
+            },
+            timer: (seconds, label) => { addManualTimer(seconds, label); return { ok: true, seconds, label: label || 'Timer' }; },
+          }} /> : null;
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <View style={styles.cookTop}>
@@ -1132,7 +1148,7 @@ export function CookScreen() {
       <View accessibilityRole="progressbar" accessibilityLabel={`Step ${done ? steps.length : step + 1} of ${steps.length}`} accessibilityValue={{ min: 0, max: steps.length, now: done ? steps.length : step + 1 }} style={[styles.progress, { backgroundColor: colors.surfaceSoft }]}>
         <View style={[styles.progressFill, { backgroundColor: colors.accentFill, width: `${steps.length ? Math.round(((done ? steps.length : step + 1) / steps.length) * 100) : 0}%` }]} />
       </View>
-      {!done ? <View style={{ paddingHorizontal: 20, paddingTop: 10, gap: 8 }}>
+      {!done && !tight ? <View style={{ paddingHorizontal: 20, paddingTop: 10, gap: 8 }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
           <Pressable accessibilityRole="button" accessibilityState={{ expanded: overview }} onPress={() => setOverview((open) => !open)} style={{ minHeight: 44, justifyContent: 'center', paddingRight: 8 }}>
             <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>{overview ? 'Hide all steps' : 'All steps'}</Text>
@@ -1273,7 +1289,7 @@ export function CookScreen() {
             </View>
           ) : current ? (
             <>
-              <View style={[styles.stepPhoto, { backgroundColor: colors.surfaceSoft }]}><DishPhoto recipe={recipe} style={[styles.stepPhoto, { marginHorizontal: 0, marginTop: 0 }]} /></View>
+              {tight ? null : <View style={[styles.stepPhoto, { backgroundColor: colors.surfaceSoft }]}><DishPhoto recipe={recipe} style={[styles.stepPhoto, { marginHorizontal: 0, marginTop: 0 }]} /></View>}
               <View style={[styles.stepBadge, { backgroundColor: colors.accentFill }]}><Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 17 }}>{step + 1}</Text></View>
               <Text accessibilityRole="header" style={[styles.stepText, { color: colors.text, fontSize: stepFont, lineHeight: Math.round(stepFont * 1.3) }]}>{addOtherAmounts(addOtherTemperature(scaleStepText(current, recipe.ingredients || [], 1), unitSystem), unitSystem)}</Text>
               {(() => {
@@ -1408,9 +1424,8 @@ export function CookScreen() {
         </View>
       </ScrollView>
 
-      {(handsFreeOpen || voiceOpen) && !done ? <View style={{ maxHeight: Math.round(windowHeight * 0.5), borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.background }}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 12, gap: 10 }}>
-          {handsFreeOpen ? <>
+      {(handsFreeOpen || voiceOpen) && !done ? <View style={{ maxHeight: panelHeight, flexShrink: 1, minHeight: 0, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.background }}>
+        {handsFreeOpen ? <View style={{ padding: 8, flexShrink: 1, minHeight: 0 }}>
             <HandsFree
               steps={shownSteps}
               step={step}
@@ -1426,24 +1441,14 @@ export function CookScreen() {
               onFinish={() => { void finishCooking(); }}
               onCoach={() => { setVoiceOpen(true); }}
               onClose={() => setHandsFreeOpen(false)}
-            />
-            <PhotoHelp title={recipe.title} stepText={steps[step] || ''} />
-            <Pressable accessibilityRole="button" accessibilityState={{ expanded: voiceOpen }} onPress={() => setVoiceOpen((value) => !value)} style={{ minHeight: 44, justifyContent: 'center' }}>
-              <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold' }}>{voiceOpen ? 'Hide Chef Nala live voice' : 'Talk with Chef Nala live voice instead'}</Text>
-            </Pressable>
-          </> : null}
-          {voiceOpen && recipe ? <LiveVoiceCoach context={{ recipeId: recipe.id, step }} cooking={{
-            // Live voice may move a step or start a timer when the cook asks. It never finishes the cook, and a timer does not watch the stove.
-            advance: (direction) => {
-              const target = direction === 'next' ? step + 1 : step - 1;
-              if (target < 0) return { ok: false, error: 'This is already the first step. Nothing was changed.' };
-              if (target >= steps.length) return { ok: false, error: 'This is the last step. The cook can finish from the screen. Nothing was changed.' };
-              setStep(target);
-              return { ok: true, step: target + 1, total: steps.length, text: steps[target] };
-            },
-            timer: (seconds, label) => { addManualTimer(seconds, label); return { ok: true, seconds, label: label || 'Timer' }; },
-          }} /> : null}
-        </ScrollView>
+            >
+              <PhotoHelp title={recipe.title} stepText={steps[step] || ''} />
+              <Pressable accessibilityRole="button" accessibilityState={{ expanded: voiceOpen }} onPress={() => setVoiceOpen((value) => !value)} style={{ minHeight: 44, justifyContent: 'center' }}>
+                <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold' }}>{voiceOpen ? 'Hide Chef Nala live voice' : 'Open Chef Nala live voice (asks before listening)'}</Text>
+              </Pressable>
+              {voiceCoach}
+            </HandsFree>
+        </View> : <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 12, gap: 10 }}>{voiceCoach}</ScrollView>}
       </View> : null}
       {!done ? (
         <View style={[styles.dock, { position: 'relative', backgroundColor: colors.background, borderTopColor: colors.line }]}>

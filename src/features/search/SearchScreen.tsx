@@ -89,6 +89,14 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
     return { ...result, requestKey: `${settled}:${index}` };
   }, [settled, index]);
   const { data, loading, error, reload } = useLoad(load);
+  // Styles for a new food are written in the background. The first answer says so, and the page asks once more.
+  const askedAgain = React.useRef('');
+  useEffect(() => {
+    if (!data?.proposedPending || askedAgain.current === pageKey) return undefined;
+    askedAgain.current = pageKey;
+    const timer = setTimeout(reload, 3500);
+    return () => clearTimeout(timer);
+  }, [data, pageKey, reload]);
   // Allergies, intolerances, diets and dislikes saved in Food and lifestyle are hard filters on results.
   const [life, setLife] = useState<Life | null>(null);
   useFocusEffect(useCallback(() => { reload(); let live = true; kitchen.saved().then((ids) => { if (live) setSavedIds(ids); }).catch(() => undefined); kitchen.life().then((value) => { if (live) setLife(value); }).catch(() => undefined); return () => { live = false; }; }, [reload]));

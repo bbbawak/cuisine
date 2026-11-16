@@ -13,6 +13,8 @@ import { thanksgivingInspiration } from './holiday-inspiration.js';
 const DRAFT_SKIP = new Set(['thanksgiving', 'christmas', 'easter', 'holiday', 'holidays', 'dishes', 'recipes', 'menu', 'menus', 'food', 'foods']);
 
 // A saved draft stays findable. "thanksgiving persimmon salad" still matches the salad that was written earlier.
+const PLAIN_METHODS = new Set(['roast', 'roasted', 'grilled', 'baked', 'fried', 'boiled', 'steamed', 'smoked', 'braised', 'stewed', 'poached', 'seared', 'whole']);
+
 export function titlesMatchingDishWords(query, recipes = []) {
   const keepWords = String(query || '').toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length > 3 && !DRAFT_SKIP.has(word));
   return recipes.filter((recipe) => keepWords.length && keepWords.every((word) => String(recipe?.title || '').toLowerCase().includes(word)));
@@ -520,8 +522,17 @@ function searchCatalogBody(recipes, options = {}) {
     // Among equally good matches, the title that uses more of the words asked comes first ("pepper with goat meat" opens Peppered Goat Meat before Goat Pepper Soup).
     const titleWords = words(recipe.title);
     const titleHits = askedWords.filter((asked) => titleWords.some((word) => word === asked || word.startsWith(asked))).length;
-    return { recipe, matches, score, titleHits };
-  }).filter((item) => item.matches).sort((a, b) => (sort === 'fastest' ? (Number(a.recipe.minutes) || Infinity) - (Number(b.recipe.minutes) || Infinity) : sort === 'alphabetical' ? 0 : a.score - b.score || b.titleHits - a.titleHits) || a.recipe.title.localeCompare(b.recipe.title));
+    // A bare food ("turkey", "chicken") asks for dishes that are that food, then other mains, then sauces, sides and sweets made from it.
+    // Roast Turkey is the food itself; Turkey Gravy only starts with the same word.
+    const single = tokens.length === 1 && knownIngredientWords.has(tokens[0]) && !exactDish;
+    const lastWord = titleWords[titleWords.length - 1] || '';
+    const isFood = single && (lastWord === tokens[0] || lastWord === `${tokens[0]}s` || `${lastWord}s` === tokens[0]);
+    const sidelined = isSideOrSweet(recipe.title) || recipe.course === 'side' || recipe.meals?.[0] === 'side';
+    // "Roast Turkey" is the plain dish: one cooking word and the food. It leads the dishes that are the food in a longer or flavoured form.
+    const plain = isFood && titleWords.length === 2 && PLAIN_METHODS.has(titleWords[0]);
+    const subject = !single ? 0 : plain ? 0 : isFood ? 1 : sidelined ? 3 : 2;
+    return { recipe, matches, score, titleHits, subject };
+  }).filter((item) => item.matches).sort((a, b) => (sort === 'fastest' ? (Number(a.recipe.minutes) || Infinity) - (Number(b.recipe.minutes) || Infinity) : sort === 'alphabetical' ? 0 : Math.min(a.score, 2) - Math.min(b.score, 2) || a.subject - b.subject || a.score - b.score || b.titleHits - a.titleHits) || a.recipe.title.localeCompare(b.recipe.title));
   const catalogCuisine = ranked.find((item) => item.recipe.source !== 'generated' && (foldSearch(item.recipe.title) === needle || foldSearch(item.recipe.title).startsWith(`${needle} `) || (needle && needle.startsWith(`${foldSearch(item.recipe.title)} `))))?.recipe.cuisine;
   if (catalogCuisine && !chosen) ranked = ranked.filter((item) => item.recipe.source !== 'generated' || foldSearch(item.recipe.cuisine) === foldSearch(catalogCuisine));
   if (options.technique) {

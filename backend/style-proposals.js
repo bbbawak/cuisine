@@ -15,7 +15,11 @@ function cleanStyle(style, query) {
   };
 }
 
-export function clearStyleCache() { cache.clear(); }
+export function clearStyleCache() { cache.clear(); inflight.clear(); failed.clear(); }
+
+const inflight = new Map();
+const failed = new Map();
+const STORE_PREFIX = 'style-proposals:';
 
 // One small-model call per food name, then the list is reused. A failure leaves search on stored records.
 export async function proposeStyles(openai, query) {
@@ -52,4 +56,31 @@ If you are not sure of real styles, return {"styles":[]}.`,
   }).slice(0, 8);
   cache.set(key, styles);
   return styles;
+}
+
+// Search must not wait for a language model. A food that already has styles (in memory or saved in the database) answers at once.
+// A new food starts the proposal in the background, saves it so no other instance pays for it again, and the search says it is pending.
+// A failure is remembered for five minutes so a broken key or a slow model is not retried on every keystroke.
+export async function stylesWithin(openai, query, { store = null, waitMs = 120 } = {}) {
+  const asked = String(query || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  const key = foldSearch(asked);
+  if (!key || !openai) return { styles: [], pending: false };
+  if (cache.has(key)) return { styles: cache.get(key), pending: false };
+  if (failed.has(key) && Date.now() - failed.get(key) < 5 * 60_000) return { styles: [], pending: false };
+  if (!inflight.has(key)) {
+    const work = (async () => {
+      try {
+        const saved = store?.document ? await store.document(`${STORE_PREFIX}${key}`).catch(() => null) : null;
+        if (saved && Array.isArray(saved.styles)) { cache.set(key, saved.styles); return saved.styles; }
+        const styles = await proposeStyles(openai, asked);
+        if (store?.saveDocument) await store.saveDocument(`${STORE_PREFIX}${key}`, { styles, at: new Date().toISOString() }).catch(() => undefined);
+        return styles;
+      } catch { failed.set(key, Date.now()); return null; }
+      finally { inflight.delete(key); }
+    })();
+    inflight.set(key, work);
+  }
+  const quick = await Promise.race([inflight.get(key) || Promise.resolve(cache.get(key) || null), new Promise((resolve) => setTimeout(() => resolve('late'), waitMs))]);
+  if (Array.isArray(quick)) return { styles: quick, pending: false };
+  return { styles: [], pending: quick === 'late' };
 }

@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-16T04:25:25.227Z",
+  "at": "2026-11-16T05:39:48.441Z",
   "basis": "Measured in this checkout with scripts/quality-report.mjs. The query corpus is hand-written (benchmark/corpus/queries.json) and checked by rules, not by a person. Synthetic recall is derived from the catalog's own titles and says so.",
   "gates": {
     "No hard-filter violation in the corpus or the whole-catalog sweep": true,
@@ -90,8 +90,8 @@
   ],
   "latency": {
     "measuredOn": "in-process search over the bundled catalog, this machine",
-    "p50Ms": 93.4,
-    "p95Ms": 1147.7
+    "p50Ms": 66.2,
+    "p95Ms": 430.1
   },
   "hardFilters": {
     "vegetarianResults": 224,
