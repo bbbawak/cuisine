@@ -1,0 +1,1016 @@
+{
+ "generatedAt": "2026-11-16T07:11:13.286Z",
+ "source": "source_leads.csv",
+ "associations": 9336,
+ "distinctUrls": 8342,
+ "distinctDomains": 2649,
+ "urlsAppearingInSeveralCountries": 301,
+ "byKind": {
+  "PDF document": 1477,
+  "book retail listing": 220,
+  "reference / catalogue entry": 1537,
+  "other website (unclassified)": 4494,
+  "social / video": 444,
+  "institution / academic": 170
+ },
+ "bySearchType": {
+  "Cookbook search": 4572,
+  "Recipe search": 4764
+ },
+ "byStatus": {
+  "Search-discovered; relevance and recipe accuracy unreviewed": 9336
+ },
+ "byImageStatus": {
+  "Not collected": 9336
+ },
+ "byReusePermission": {
+  "Not established": 9336
+ },
+ "recipeLikeUrls": 1222,
+ "listingLikeUrls": 234,
+ "domainsWithOneUrl": 1984,
+ "top30Domains": [
+  {
+   "domain": "en.wikipedia.org",
+   "urls": 1087,
+   "countries": 192,
+   "kinds": [
+    "reference / catalogue entry"
+   ]
+  },
+  {
+   "domain": "world.food",
+   "urls": 525,
+   "countries": 134,
+   "kinds": [
+    "other website (unclassified)"
+   ]
+  },
+  {
+   "domain": "reddit.com",
+   "urls": 391,
+   "countries": 113,
+   "kinds": [
+    "social / video"
+   ]
+  },
+  {
+   "domain": "recettesafricaines.com",
+   "urls": 245,
+   "countries": 29,
+   "kinds": [
+    "other website (unclassified)"
+   ]
+  },
+  {
+   "domain": "books.google.com",
+   "urls": 244,
+   "countries": 119,
+   "kinds": [
+    "reference / catalogue entry"
+   ]
+  },
+  {
+   "domain": "copperapp.app",
+   "urls": 132,
+   "countries": 103,
+   "kinds": [
+    "other website (unclassified)"
+   ]
+  },
+  {
+   "domain": "nationaldishrecipes.com",
+   "urls": 131,
+   "countries": 69,
+   "kinds": [
+    "other website (unclassified)"
+   ]
+  },
+  {
+   "domain": "fabulousfusionfood.com",
+   "urls": 104,
+   "countries": 55,
+   "kinds": [
+    "other website (unclassified)"
+   ]
+  },
+  {
+   "domain": "foodandwine.com",
+   "urls": 90,
+   "countries": 73,
+   "kinds": [
+    "other website (unclassified)"
+   ]
+  },
+  {
+   "domain": "theguardian.com",
+   "urls": 84,
+   "countries": 72,
+   "kinds": [
+    "other website (unclassified)"
+   ]
+  },
+  {
+   "domain": "fr.wikipedia.org",
+   "urls": 78,
+   "countries": 57,
+   "kinds": [
+    "reference / catalogue entry"
+   ]
+  },
+  {
+   "domain": "bookshop.org",
+   "urls": 74,
+   "countries": 54,
+   "kinds": [
+    "book retail listing"
+   ]
+  },
+  {
+   "domain": "stevensbooks.com",
+   "urls": 60,
+   "countries": 52,
+   "kinds": [
+    "other website (unclassified)"
+   ]
+  },
+  {
+   "domain": "bonappetit.com",
+   "urls": 55,
+   "countries": 54,
+   "kinds": [
+    "other website (unclassified)"
+   ]
+  },
+  {
+   "domain": "youtube.com",
+   "urls": 48,
+   "countries": 35,
+   "kinds": [
+    "social / video"
+   ]
+  },
+  {
+   "domain": "abebooks.com",
+   "urls": 47,
+   "countries": 32,
+   "kinds": [
+    "book retail listing"
+   ]
+  },
+  {
+   "domain": "apnews.com",
+   "urls": 47,
+   "countries": 38,
+   "kinds": [
+    "other website (unclassified)"
+   ]
+  },
+  {
+   "domain": "simonandschuster.com",
+   "urls": 45,
+   "countries": 37,
+   "kinds": [
+    "other website (unclassified)"
+   ]
+  },
+  {
+   "domain": "phaidon.com",
+   "urls": 39,
+   "countries": 22,
+   "kinds": [
+    "other website (unclassified)",
+    "PDF document"
+   ]
+  },
+  {
+   "domain": "savoryliferecipes.com",
+   "urls": 37,
+   "countries": 22,
+   "kinds": [
+    "other website (unclassified)"
+   ]
+  },
+  {
+   "domain": "epicurious.com",
+   "urls": 35,
+   "countries": 33,
+   "kinds": [
+    "other website (unclassified)"
+   ]
+  },
+  {
+   "domain": "allrecipes.com",
+   "urls": 34,
+   "countries": 33,
+   "kinds": [
+    "other website (unclassified)"
+   ]
+  },
+  {
+   "domain": "196flavors.com",
+   "urls": 34,
+   "countries": 31,
+   "kinds": [
+    "other website (unclassified)"
+   ]
+  },
+  {
+   "domain": "es.wikipedia.org",
+   "urls": 32,
+   "countries": 20,
+   "kinds": [
+    "reference / catalogue entry"
+   ]
+  },
+  {
+   "domain": "cntraveler.com",
+   "urls": 31,
+   "countries": 38,
+   "kinds": [
+    "other website (unclassified)"
+   ]
+  },
+  {
+   "domain": "newyorker.com",
+   "urls": 29,
+   "countries": 29,
+   "kinds": [
+    "other website (unclassified)"
+   ]
+  },
+  {
+   "domain": "pageturnercookbooks.com",
+   "urls": 29,
+   "countries": 26,
+   "kinds": [
+    "other website (unclassified)"
+   ]
+  },
+  {
+   "domain": "penguinrandomhouse.com",
+   "urls": 29,
+   "countries": 23,
+   "kinds": [
+    "other website (unclassified)"
+   ]
+  },
+  {
+   "domain": "marymartin.com",
+   "urls": 28,
+   "countries": 18,
+   "kinds": [
+    "PDF document",
+    "other website (unclassified)"
+   ]
+  },
+  {
+   "domain": "vogue.com",
+   "urls": 26,
+   "countries": 29,
+   "kinds": [
+    "other website (unclassified)"
+   ]
+  }
+ ],
+ "countriesCovered": 199,
+ "reviewedFullRecipes": 1,
+ "imagesCollected": 0,
+ "thinnestCountries": [
+  {
+   "region": "Asia",
+   "country": "Thailand",
+   "cookbook": 10,
+   "recipe": 3,
+   "reviewed": 0,
+   "images": 0,
+   "total": 13
+  },
+  {
+   "region": "Africa",
+   "country": "Mozambique",
+   "cookbook": 9,
+   "recipe": 8,
+   "reviewed": 0,
+   "images": 0,
+   "total": 17
+  },
+  {
+   "region": "Europe",
+   "country": "France",
+   "cookbook": 10,
+   "recipe": 9,
+   "reviewed": 0,
+   "images": 0,
+   "total": 19
+  },
+  {
+   "region": "Europe",
+   "country": "Italy",
+   "cookbook": 18,
+   "recipe": 4,
+   "reviewed": 0,
+   "images": 0,
+   "total": 22
+  },
+  {
+   "region": "Europe",
+   "country": "Hungary",
+   "cookbook": 18,
+   "recipe": 5,
+   "reviewed": 0,
+   "images": 0,
+   "total": 23
+  },
+  {
+   "region": "Europe",
+   "country": "United Kingdom",
+   "cookbook": 20,
+   "recipe": 4,
+   "reviewed": 0,
+   "images": 0,
+   "total": 24
+  },
+  {
+   "region": "Asia",
+   "country": "Taiwan",
+   "cookbook": 19,
+   "recipe": 6,
+   "reviewed": 0,
+   "images": 0,
+   "total": 25
+  },
+  {
+   "region": "Americas",
+   "country": "Cuba",
+   "cookbook": 18,
+   "recipe": 8,
+   "reviewed": 0,
+   "images": 0,
+   "total": 26
+  },
+  {
+   "region": "Americas",
+   "country": "Mexico",
+   "cookbook": 20,
+   "recipe": 6,
+   "reviewed": 0,
+   "images": 0,
+   "total": 26
+  },
+  {
+   "region": "Americas",
+   "country": "Saint Kitts and Nevis",
+   "cookbook": 20,
+   "recipe": 6,
+   "reviewed": 0,
+   "images": 0,
+   "total": 26
+  },
+  {
+   "region": "Americas",
+   "country": "Brazil",
+   "cookbook": 20,
+   "recipe": 7,
+   "reviewed": 0,
+   "images": 0,
+   "total": 27
+  },
+  {
+   "region": "Africa",
+   "country": "Equatorial Guinea",
+   "cookbook": 14,
+   "recipe": 14,
+   "reviewed": 0,
+   "images": 0,
+   "total": 28
+  }
+ ],
+ "robots": [
+  {
+   "domain": "en.wikipedia.org",
+   "urls": 1087,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "world.food",
+   "urls": 525,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [
+    "gptbot",
+    "ccbot",
+    "claudebot",
+    "anthropic-ai",
+    "google-extended",
+    "bytespider"
+   ],
+   "crawlDelay": null
+  },
+  {
+   "domain": "reddit.com",
+   "urls": 391,
+   "status": "200",
+   "disallowAll": true,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "recettesafricaines.com",
+   "urls": 245,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "books.google.com",
+   "urls": 244,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "copperapp.app",
+   "urls": 132,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "nationaldishrecipes.com",
+   "urls": 131,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [
+    "gptbot",
+    "ccbot",
+    "claudebot",
+    "anthropic-ai",
+    "google-extended",
+    "bytespider"
+   ],
+   "crawlDelay": null
+  },
+  {
+   "domain": "fabulousfusionfood.com",
+   "urls": 104,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "foodandwine.com",
+   "urls": 90,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [
+    "ccbot",
+    "claudebot",
+    "anthropic-ai",
+    "google-extended",
+    "perplexitybot",
+    "bytespider"
+   ],
+   "crawlDelay": null
+  },
+  {
+   "domain": "theguardian.com",
+   "urls": 84,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [
+    "ccbot",
+    "claudebot",
+    "anthropic-ai",
+    "perplexitybot",
+    "bytespider"
+   ],
+   "crawlDelay": null
+  },
+  {
+   "domain": "fr.wikipedia.org",
+   "urls": 78,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "bookshop.org",
+   "urls": 74,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [
+    "gptbot",
+    "ccbot",
+    "claudebot",
+    "google-extended",
+    "perplexitybot",
+    "bytespider"
+   ],
+   "crawlDelay": null
+  },
+  {
+   "domain": "stevensbooks.com",
+   "urls": 60,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [
+    "gptbot",
+    "ccbot",
+    "claudebot",
+    "anthropic-ai",
+    "google-extended",
+    "bytespider"
+   ],
+   "crawlDelay": null
+  },
+  {
+   "domain": "bonappetit.com",
+   "urls": 55,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [
+    "ccbot",
+    "claudebot",
+    "google-extended",
+    "perplexitybot",
+    "bytespider"
+   ],
+   "crawlDelay": null
+  },
+  {
+   "domain": "youtube.com",
+   "urls": 48,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "abebooks.com",
+   "urls": 47,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "apnews.com",
+   "urls": 47,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [
+    "gptbot",
+    "ccbot",
+    "claudebot",
+    "anthropic-ai",
+    "perplexitybot"
+   ],
+   "crawlDelay": null
+  },
+  {
+   "domain": "simonandschuster.com",
+   "urls": 45,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "phaidon.com",
+   "urls": 39,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "savoryliferecipes.com",
+   "urls": 37,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "epicurious.com",
+   "urls": 35,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [
+    "ccbot",
+    "claudebot",
+    "google-extended",
+    "perplexitybot",
+    "bytespider"
+   ],
+   "crawlDelay": null
+  },
+  {
+   "domain": "allrecipes.com",
+   "urls": 34,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [
+    "ccbot",
+    "claudebot",
+    "anthropic-ai",
+    "google-extended",
+    "perplexitybot",
+    "bytespider"
+   ],
+   "crawlDelay": null
+  },
+  {
+   "domain": "196flavors.com",
+   "urls": 34,
+   "status": "200",
+   "disallowAll": true,
+   "blocksAIBots": [],
+   "crawlDelay": "120"
+  },
+  {
+   "domain": "es.wikipedia.org",
+   "urls": 32,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "cntraveler.com",
+   "urls": 31,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [
+    "ccbot",
+    "claudebot",
+    "google-extended",
+    "perplexitybot",
+    "bytespider"
+   ],
+   "crawlDelay": null
+  },
+  {
+   "domain": "newyorker.com",
+   "urls": 29,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [
+    "ccbot",
+    "claudebot",
+    "google-extended",
+    "perplexitybot",
+    "bytespider"
+   ],
+   "crawlDelay": null
+  },
+  {
+   "domain": "pageturnercookbooks.com",
+   "urls": 29,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": "30"
+  },
+  {
+   "domain": "penguinrandomhouse.com",
+   "urls": 29,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "marymartin.com",
+   "urls": 28,
+   "status": "unreachable (TypeError)",
+   "disallowAll": null,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "vogue.com",
+   "urls": 26,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [
+    "ccbot",
+    "claudebot",
+    "google-extended",
+    "perplexitybot",
+    "bytespider"
+   ],
+   "crawlDelay": null
+  },
+  {
+   "domain": "spintheglobeofficial.com",
+   "urls": 26,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "seriouseats.com",
+   "urls": 25,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [
+    "ccbot",
+    "claudebot",
+    "anthropic-ai",
+    "google-extended",
+    "perplexitybot",
+    "bytespider"
+   ],
+   "crawlDelay": null
+  },
+  {
+   "domain": "app.ckbk.com",
+   "urls": 25,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "static1.squarespace.com",
+   "urls": 25,
+   "status": "404",
+   "disallowAll": null,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "goodreads.com",
+   "urls": 24,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [
+    "gptbot",
+    "ccbot"
+   ],
+   "crawlDelay": null
+  },
+  {
+   "domain": "kitchentomytable.com",
+   "urls": 23,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "scribd.com",
+   "urls": 23,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [
+    "ccbot",
+    "claudebot",
+    "bytespider"
+   ],
+   "crawlDelay": null
+  },
+  {
+   "domain": "bloomsbury.com",
+   "urls": 20,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [
+    "gptbot"
+   ],
+   "crawlDelay": null
+  },
+  {
+   "domain": "washingtonpost.com",
+   "urls": 19,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [
+    "ccbot",
+    "claudebot",
+    "anthropic-ai",
+    "perplexitybot",
+    "bytespider"
+   ],
+   "crawlDelay": null
+  },
+  {
+   "domain": "kitchenartsandletters.com",
+   "urls": 18,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "elpais.com",
+   "urls": 18,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [
+    "ccbot",
+    "claudebot",
+    "perplexitybot",
+    "bytespider"
+   ],
+   "crawlDelay": null
+  },
+  {
+   "domain": "tuttlepublishing.com",
+   "urls": 18,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "kitchenpause.com",
+   "urls": 17,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "rizzoliusa.com",
+   "urls": 17,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "books.apple.com",
+   "urls": 16,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "academia.edu",
+   "urls": 15,
+   "status": "200",
+   "disallowAll": true,
+   "blocksAIBots": [
+    "gptbot",
+    "google-extended"
+   ],
+   "crawlDelay": null
+  },
+  {
+   "domain": "thriftbooks.com",
+   "urls": 15,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "business.walmart.com",
+   "urls": 15,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "interlinkbooks.com",
+   "urls": 15,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [
+    "gptbot",
+    "ccbot",
+    "claudebot",
+    "anthropic-ai",
+    "google-extended",
+    "bytespider"
+   ],
+   "crawlDelay": null
+  },
+  {
+   "domain": "ft.com",
+   "urls": 14,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [
+    "ccbot",
+    "claudebot",
+    "anthropic-ai",
+    "google-extended",
+    "perplexitybot",
+    "bytespider"
+   ],
+   "crawlDelay": "1"
+  },
+  {
+   "domain": "eatyourbooks.com",
+   "urls": 14,
+   "status": "429",
+   "disallowAll": null,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "lemonde.fr",
+   "urls": 12,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [
+    "ccbot",
+    "claudebot",
+    "anthropic-ai",
+    "google-extended",
+    "bytespider"
+   ],
+   "crawlDelay": null
+  },
+  {
+   "domain": "bakukitchen.com",
+   "urls": 12,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [
+    "ccbot",
+    "anthropic-ai",
+    "google-extended"
+   ],
+   "crawlDelay": null
+  },
+  {
+   "domain": "fao.org",
+   "urls": 12,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "play.google.com",
+   "urls": 12,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "visitandorra.com",
+   "urls": 12,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "my-gambia.com",
+   "urls": 11,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "thespruceeats.com",
+   "urls": 11,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [
+    "ccbot",
+    "claudebot",
+    "anthropic-ai",
+    "google-extended",
+    "perplexitybot",
+    "bytespider"
+   ],
+   "crawlDelay": null
+  },
+  {
+   "domain": "penguinrandomhouseretail.com",
+   "urls": 11,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  },
+  {
+   "domain": "publishing.hardiegrant.com",
+   "urls": 11,
+   "status": "200",
+   "disallowAll": false,
+   "blocksAIBots": [],
+   "crawlDelay": null
+  }
+ ]
+}

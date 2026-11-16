@@ -6,8 +6,29 @@ import { platedByTitle, platedPhoto } from './plated-photos.js';
 import { unpicturedRecipes } from './dish-photo-fit.js';
 import { verifiedPhoto } from './verified-photos.js';
 import { referencePlate } from './reference-plates.js';
+import { DISH_PHOTOS } from './dish-photos.js';
 
+// The author and licence for a Commons file, by file name. A thumbnail URL and the original share the name.
+const commonsFile = (url) => { const match = /\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?]+)/.exec(String(url || '')); if (!match) return ''; try { return decodeURIComponent(match[1]).toLowerCase(); } catch { return match[1].toLowerCase(); } };
+const CREDIT_BY_FILE = (() => {
+  const index = new Map();
+  for (const entry of Object.values(DISH_PHOTOS)) { const key = commonsFile(entry.image) || commonsFile(entry.file); if (key && entry.credit && !index.has(key)) index.set(key, entry.credit); }
+  return index;
+})();
+
+// A photograph from Commons is shown with the credit its licence requires (CC BY and CC BY-SA require the author's name).
+// Several routes return the stored photo without it, so the credit is recovered here from the recipe's own record or the Commons table.
 export function preferLicensedPhoto(recipe, photo) {
+  const chosen = choosePhoto(recipe, photo);
+  if (!chosen || chosen.source !== 'photograph' || !chosen.url || chosen.attribution) return chosen;
+  const file = commonsFile(chosen.url);
+  if (!file) return chosen;
+  const own = commonsFile(recipe.image) === file ? recipe.imageCredit || recipe.credit : '';
+  const credit = own || CREDIT_BY_FILE.get(file) || '';
+  return credit ? { ...chosen, attribution: credit } : chosen;
+}
+
+function choosePhoto(recipe, photo) {
   if (photo?.source === 'upload' && photo.url) return photo;
   // A photograph checked against its Commons page beats a render or an old file that did not look like the dish.
   const verified = verifiedPhoto(recipe.id);
