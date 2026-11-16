@@ -1,4 +1,5 @@
 import { postFoodTags } from '../shared/post-food-tags.js';
+import { CHEF_PERSONA, isSeriousTalk } from '../shared/chef-voice.js';
 import { isLiveMember, liveLobby } from './live-access.js';
 import { CURATED_SYNC_VERSION, curatedDishes, needsCuratedSync, startupSyncAllowed } from './catalog-sync.js';
 import { bundledBrowseExtras } from './browse-merge.js';
@@ -3282,16 +3283,17 @@ app.post('/api/agent', async (req, res) => {
 app.post('/api/assistant/message', async (req, res) => {
   let messages;
   try { messages = assistantMessages(req.body?.messages); } catch(error) { return res.status(400).json({error:error.message}); }
+  const serious = isSeriousTalk(messages[messages.length - 1]?.content);
   if(!process.env.OPENAI_API_KEY)return res.status(503).json({error:'The assistant is unavailable. Your question has not been answered; please retry or search published recipes.'});
   try {
     const response = await openai.chat.completions.create({
       model: LIGHT_MODEL,
       messages: [
-        { role: 'system', content: 'You are ChefBuddy, a calm home-cooking assistant. Answer the cook in front of you with the next useful action: heat, time, doneness, and what to do if something looks wrong. Stay on the current step. Do not invent a whole new recipe unless they ask for one. Do not estimate calories, protein, or other nutrition grams, and do not offer to calculate them. Keep it to a short paragraph.' },
+        { role: 'system', content: CHEF_PERSONA + (serious ? ' The latest message is a safety question: no jokes at all in this reply.' : '') },
         ...(Array.isArray(messages) ? messages.slice(-8) : []),
       ],
-      max_tokens: 400,
-      temperature: 0.4,
+      max_tokens: 260,
+      temperature: serious ? 0.2 : 0.7,
     });
     res.json({ reply: response.choices[0].message.content });
   } catch (error) {

@@ -3,7 +3,10 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, Vi
 import { Icon, IconName } from '@/kit/Icon';
 import { useTheme } from '@/theme/ThemeProvider';
 
-export function Sheet({ visible, onClose, title, children, placement='bottom' }: {placement?:'bottom'|'side'; visible: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
+export function Sheet({ visible, onClose, title, children, placement='bottom', footer, scrollKey }: {placement?:'bottom'|'side'; visible: boolean; onClose: () => void; title: string; children: React.ReactNode; footer?: React.ReactNode; scrollKey?: number }) {
+  // A chat keeps its message box in `footer`, below the scrolling messages, and `scrollKey` brings the newest message into view.
+  const scroller = React.useRef<ScrollView>(null);
+  React.useEffect(() => { if (scrollKey !== undefined) { const timer = setTimeout(() => scroller.current?.scrollToEnd({ animated: true }), 60); return () => clearTimeout(timer); } return undefined; }, [scrollKey]);
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const useSideSheet = placement === 'side' && width >= 640;
@@ -16,7 +19,8 @@ export function Sheet({ visible, onClose, title, children, placement='bottom' }:
           <Text numberOfLines={1} style={[styles.title, { color: colors.text }]}>{title}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} hitSlop={10} style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: colors.textMuted, fontFamily: 'Figtree_700Bold' }}>Done</Text></Pressable>
         </View>
-        <ScrollView contentContainerStyle={{ gap: 4, paddingBottom: 24 }}>{children}</ScrollView>
+        <ScrollView ref={scroller} style={footer ? { flexShrink: 1 } : undefined} contentContainerStyle={{ gap: 4, paddingBottom: footer ? 8 : 24 }}>{children}</ScrollView>
+        {footer ? <View style={{ paddingBottom: 18, gap: 8 }}>{footer}</View> : null}
       </View>
     </Modal>
   );

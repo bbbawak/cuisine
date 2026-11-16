@@ -150,3 +150,12 @@ Alignment, measured with DOM rectangles in frames at 320, 375, 390, 768 and 1280
 - Not covered: every other route, and 375 and 768 px beyond Home and recipe.
 
 AI Chef mic: the microphone in the Home, Explore and country search boxes now opens the AI Chef panel and starts voice typing from the same tap; it used to open a page that needed a second tap. In the automated browser the speech service returned an error, so the panel showed "The microphone did not catch that. Try again or type." Real speech was NOT tested. Typing a request and tapping Send was tested and returns results.
+
+### AI Chef as a conversation (16 November 2026)
+
+The AI Chef panel is now a chat: bubbles, a fixed message box with a mic, Send, a "Read replies aloud" switch and "New chat". The persona is in `shared/chef-voice.js` (friendly, short, at most one light joke per reply, a next action with heat, time and a doneness cue). Safety questions (fire, burns, allergy, choking, raw chicken, spoiled food) drop the jokes, use a low temperature, and give a fixed calm answer when the chat cannot be reached.
+
+Tested: `chef-voice.test.js` (6 tests); in the browser, signed out, a dish name returns catalog results, "my pan is on fire" returns the serious line, and a cooking question gets a sign-in line plus a "Search recipes for ..." button instead of a bogus recipe search. With the chat reply mocked in the page, the history sent to `/api/assistant/message` carries all earlier turns and the reply renders as a bubble. Layout rectangles at 320, 375, 390, 768 and 1280 px showed no off-screen or overlapping controls and no sideways scroll.
+
+Not tested: a real reply from the language model for a signed-in user (the model call was not run), real speech input and read-aloud (the automated browser has no usable microphone), the Playwright suite, and a visual check at 768 px (the automated tab was hidden, so the slide-in animation did not run there; the footer sat at its final position).
+Backend suite on 16 November after this change: 1001 passing and 2 failing, then 10 failing on a rerun, all in database suites with a file-system error. The disk had 175 MB free at that moment, so these are environmental until the suite passes on a disk with space.
