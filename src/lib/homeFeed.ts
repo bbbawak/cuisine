@@ -31,10 +31,36 @@ export function cardRecipe(card: HomeCard): Recipe {
 
 export const dishPath = (card: { id: string }) => `/home/recipe/${card.id}`;
 
+// The front page only changes with the part of the day, so every visitor in the same part asks for the same address
+// and the host can answer it from memory instead of building the page again.
+const partHour = (hour: number) => (hour >= 4 && hour < 11 ? 8 : hour >= 11 && hour < 16 ? 13 : 19);
+const REMEMBERED = 'cuisine.home.feed.v2';
+const REMEMBER_FOR = 24 * 60 * 60 * 1000;
+const storage = () => { try { return typeof window !== 'undefined' ? window.localStorage : null; } catch { return null; } };
+
+// The last front page this browser loaded, so a returning visitor sees food at once while the new one loads.
+export function rememberedHomeFeed(): HomeFeed | null {
+  try {
+    const raw = storage()?.getItem(REMEMBERED);
+    if (!raw) return null;
+    const saved = JSON.parse(raw) as { at: number; feed: HomeFeed };
+    return saved?.feed?.version === 1 && Date.now() - saved.at < REMEMBER_FOR ? saved.feed : null;
+  } catch { return null; }
+}
+
 export async function loadHomeFeed(country = ''): Promise<HomeFeed> {
-  const params = new URLSearchParams({ hour: String(new Date().getHours()) });
+  const params = new URLSearchParams({ hour: String(partHour(new Date().getHours())) });
   if (country) params.set('country', country);
-  return requestJson<HomeFeed>(`${getApiUrl()}/api/home/feed?${params.toString()}`, {}, 'The front page could not load.', 20000);
+  const path = `/api/home/feed?${params.toString()}`;
+  // The page started this request before the app code arrived. It is used once, and only for the same address on the same host.
+  const early = typeof window !== 'undefined' ? (window as unknown as { __homeFeed?: { url: string; promise: Promise<HomeFeed> } }) : null;
+  const started = early?.__homeFeed;
+  if (early) delete early.__homeFeed;
+  let feed: HomeFeed | null = null;
+  if (started && started.url === path && getApiUrl() === window.location.origin) feed = await started.promise.catch(() => null);
+  if (!feed || feed.version !== 1) feed = await requestJson<HomeFeed>(`${getApiUrl()}${path}`, {}, 'The front page could not load.', 20000);
+  try { storage()?.setItem(REMEMBERED, JSON.stringify({ at: Date.now(), feed })); } catch { /* storage is full or off */ }
+  return feed;
 }
 
 // What a cook sees on a card: the time only when it is written, the origin only when it is known.

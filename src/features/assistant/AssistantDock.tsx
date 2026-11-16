@@ -1,7 +1,6 @@
 import { usePathname, useRouter } from 'expo-router';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SEARCH_IDEAS } from '@/features/home/HomeSearch';
 import { DishPhoto } from '@/features/menu/ui';
 import { Icon } from '@/kit/Icon';
@@ -9,6 +8,7 @@ import { Sheet } from '@/kit/Sheet';
 import { cookingQuery } from '@/lib/cookingSession';
 import { requestJson } from '@/lib/http';
 import { cardTime } from '@/lib/time';
+import { onAssistantRequest } from '@/features/assistant/openAssistant';
 import type { Recipe } from '@/lib/chefApi';
 import { getApiUrl } from '@/utils/api';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -17,6 +17,13 @@ type Found = {
   total?: number; recipes?: Recipe[]; alternatives?: Recipe[]; notice?: string; ignored?: string[];
   dishes?: { name: string; countries?: string[]; recipeId?: string }[];
   plan?: { fallback?: { kind?: string; reason?: string; label?: string } };
+};
+type SpeechListener = {
+  lang: string; interimResults: boolean; maxAlternatives: number; continuous: boolean;
+  start: () => void; stop: () => void; abort?: () => void;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript?: string }>> }) => void) | null;
+  onerror: ((event: { error?: string }) => void) | null;
+  onend: (() => void) | null;
 };
 type Answer = { asked: string; found: Found; foods: string[] };
 
@@ -33,15 +40,49 @@ export function AssistantDock() {
   const router = useRouter();
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [answer, setAnswer] = useState<Answer | null>(null);
   const latest = useRef(0);
+  const [hearing, setHearing] = useState(false);
+  const [heardNote, setHeardNote] = useState('');
+  const recognizer = useRef<{ stop: () => void; abort?: () => void } | null>(null);
+  const askRef = useRef<(value?: string) => Promise<void>>(async () => undefined);
+  const stopListening = () => { try { recognizer.current?.abort?.(); recognizer.current?.stop(); } catch { /* already stopped */ } recognizer.current = null; setHearing(false); };
+  // Voice typing: what the cook says is written into the box and searched. It starts from the tap that asked for it,
+  // because a browser only lets the microphone open from a tap.
+  const listen = () => {
+    if (hearing) { stopListening(); return; }
+    setHeardNote('');
+    const scope = (Platform.OS === 'web' ? window : null) as unknown as { SpeechRecognition?: new () => SpeechListener; webkitSpeechRecognition?: new () => SpeechListener } | null;
+    const Ctor = scope?.SpeechRecognition || scope?.webkitSpeechRecognition;
+    if (!Ctor) { setHeardNote('This browser cannot hear you. Type what you want to cook instead.'); return; }
+    const heard = new Ctor();
+    heard.lang = 'en-US'; heard.interimResults = true; heard.maxAlternatives = 1; heard.continuous = false;
+    let said = '';
+    heard.onresult = (event) => {
+      said = Array.from(event.results).map((part) => part[0]?.transcript || '').join(' ').trim();
+      if (said) setText(said);
+    };
+    heard.onerror = (event) => {
+      const kind = event?.error || '';
+      setHeardNote(kind === 'not-allowed' || kind === 'service-not-allowed' ? 'The microphone is blocked. Allow it in the browser’s site settings, or type instead.' : kind === 'no-speech' ? 'I did not hear anything. Tap the microphone and try again.' : kind === 'network' ? 'Voice typing could not reach the speech service. Check your connection, or type instead.' : kind === 'aborted' ? '' : kind === 'audio-capture' ? 'No microphone was found. Type what you want to cook instead.' : 'The microphone did not catch that. Try again or type.');
+    };
+    heard.onend = () => { recognizer.current = null; setHearing(false); if (said) void askRef.current(said); };
+    try { recognizer.current = heard; heard.start(); setHearing(true); } catch { recognizer.current = null; setHeardNote('The microphone could not start. Type what you want to cook instead.'); }
+  };
+  const listenRef = useRef(listen); listenRef.current = listen;
+  useEffect(() => onAssistantRequest((request) => {
+    setOpen(true);
+    if (typeof request.text === 'string') setText(request.text);
+    setAnswer(null); setError('');
+    if (request.listen) listenRef.current();
+  }), []);
+  useEffect(() => () => { try { recognizer.current?.abort?.(); } catch { /* gone */ } }, []);
+  useEffect(() => { if (!open && hearing) stopListening(); }, [open]);
   if (HIDDEN.some((root) => pathname === root || pathname.startsWith(`${root}/`))) return null;
-  const wide = width >= 1024;
 
   const go = (href: string) => { setOpen(false); router.push(href as never); };
   const ask = async (value = text) => {
@@ -49,7 +90,7 @@ export function AssistantDock() {
     if (!asked || busy) return;
     if (HELP.test(asked)) { go(`/home/assistant?q=${encodeURIComponent(asked)}`); return; }
     const id = ++latest.current;
-    setBusy(true); setError(''); setAnswer(null);
+    setBusy(true); setError(''); setAnswer(null); setHeardNote('');
     try {
       const heard = cookingQuery(asked);
       const foods = heard.required && !heard.dish && !heard.diet && !heard.minutes ? (heard.required as string[]) : [];
@@ -60,6 +101,7 @@ export function AssistantDock() {
     } finally { if (id === latest.current) setBusy(false); }
   };
 
+  askRef.current = ask;
   const total = Number(answer?.found.total) || 0;
   const shown = (answer?.found.recipes || []).slice(0, 4);
   const near = (answer?.found.alternatives || []).slice(0, 4);
@@ -77,18 +119,16 @@ export function AssistantDock() {
   const action = (label: string, onPress: () => void, primary = false) => <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[styles.action, primary ? { backgroundColor: colors.accentFill } : { borderWidth: 1, borderColor: colors.line }]}><Text style={{ color: primary ? colors.onAccent : colors.text, fontFamily: 'Figtree_700Bold', fontSize: 14 }}>{label}</Text></Pressable>;
 
   return <>
-    <Pressable accessibilityRole="button" accessibilityLabel="Ask Cuisine" onPress={() => setOpen(true)} style={[styles.pill, Platform.OS === 'web' ? ({ position: 'fixed' } as object) : null, { backgroundColor: colors.accentFill, bottom: wide ? 24 : 78 + Math.max(insets.bottom - 8, 0), right: wide ? 28 : 14 }]}>
-      <Icon name="sparkle" size={18} color={colors.lime} />
-      <Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Ask Cuisine</Text>
-    </Pressable>
     <Sheet visible={open} onClose={() => setOpen(false)} title="Ask Cuisine" placement="side">
       <View style={{ gap: 14 }}>
         <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 }}>Say what you want to cook, what you have, or what went wrong.</Text>
         <View style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.line }]}>
           <TextInput value={text} onChangeText={setText} onSubmitEditing={() => { void ask(); }} autoFocus={Platform.OS === 'web'} placeholder="Pepper soup with goat" placeholderTextColor={colors.textMuted} accessibilityLabel="Ask Cuisine" returnKeyType="search" maxLength={160} style={[styles.input, { color: colors.text, outlineStyle: 'none' } as object]} />
-          <Pressable accessibilityRole="button" accessibilityLabel="Talk to Cuisine" onPress={() => go(`/home/assistant?voice=1${text.trim() ? `&q=${encodeURIComponent(text.trim())}` : ''}`)} style={[styles.round, { backgroundColor: colors.accentSoft }]}><Icon name="mic" size={18} color={colors.accent} /></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={hearing ? 'Stop listening' : 'Talk to Cuisine'} accessibilityState={{ selected: hearing }} onPress={listen} style={[styles.round, { backgroundColor: hearing ? colors.accentFill : colors.accentSoft }]}><Icon name="mic" size={18} color={hearing ? colors.onAccent : colors.accent} /></Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Send" onPress={() => { void ask(); }} style={[styles.round, { backgroundColor: colors.accentFill }]}><Icon name="arrowRight" size={18} color={colors.onAccent} /></Pressable>
         </View>
+        {hearing ? <Text accessibilityLiveRegion="polite" style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 14 }}>Listening… say a dish, a time, or what you have.</Text> : null}
+        {heardNote && !hearing ? <Text accessibilityLiveRegion="polite" style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 14, lineHeight: 20 }}>{heardNote}</Text> : null}
         {busy ? <Text accessibilityLiveRegion="polite" style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 14 }}>Looking through the kitchen…</Text> : null}
         {error ? <View style={{ gap: 8 }}><Text accessibilityLiveRegion="polite" style={{ color: colors.error, fontFamily: 'Figtree_500Medium', fontSize: 14 }}>{error}</Text>{action('Try again', () => { void ask(); })}</View> : null}
         {!answer && !busy && !error ? <View style={{ gap: 4 }}>
@@ -125,7 +165,6 @@ export function AssistantDock() {
 }
 
 const styles = StyleSheet.create({
-  pill: { position: 'absolute', zIndex: 60, minHeight: 52, borderRadius: 999, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 8, shadowColor: '#000', shadowOpacity: 0.28, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } },
   box: { minHeight: 56, borderRadius: 999, borderWidth: 1, paddingLeft: 18, paddingRight: 6, flexDirection: 'row', alignItems: 'center', gap: 6 },
   input: { flex: 1, minHeight: 48, fontFamily: 'Figtree_500Medium', fontSize: 16, minWidth: 0 },
   round: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },

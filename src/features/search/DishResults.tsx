@@ -1,3 +1,4 @@
+import { openAssistant } from '@/features/assistant/openAssistant';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Photo } from '@/kit/Photo';
 import { formatMinutes } from '@/lib/time';
@@ -71,7 +72,7 @@ export function DishResults() {
         <Text style={muted}>A recorded selection from {place.name}. People there cook many more dishes than this list.</Text>
         <View style={{ minHeight: 52, borderRadius: 999, borderWidth: 0, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', paddingLeft: 18, paddingRight: 6 }}>
           <TextInput accessibilityLabel={`Search any ${place.name} dish or ingredient`} value={typed} onChangeText={setTyped} onSubmitEditing={submitSearch} placeholder={`Search any ${place.name} dish or ingredient…`} placeholderTextColor={colors.textMuted} returnKeyType="search" style={{ flex: 1, minHeight: 48, color: colors.text, fontFamily: 'Figtree_400Regular', fontSize: 16 }} />
-          <Pressable accessibilityRole="button" accessibilityLabel="Ask Cuisine by voice" onPress={() => router.push({ pathname: '/home/assistant', params: { voice: '1', ...(typed.trim() ? { q: `${place.name} ${typed.trim()}` } : {}) } })} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentFill }}><Icon name="mic" size={18} color={colors.onAccent} /></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Ask Cuisine by voice" onPress={() => { const q = typed.trim() ? `${place.name} ${typed.trim()}` : ''; if (!openAssistant({ text: q, listen: true })) router.push({ pathname: '/home/assistant', params: { voice: '1', ...(q ? { q } : {}) } }); }} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentFill }}><Icon name="mic" size={18} color={colors.onAccent} /></Pressable>
         </View>
         {countryBrowse && first?.categories?.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           <CategoryChip label="All" selected={!kind} onPress={() => router.setParams({ kind: '' })} />

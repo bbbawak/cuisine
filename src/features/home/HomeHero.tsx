@@ -24,6 +24,11 @@ function Slot({ cards, offset, tick, reduce, first }: { cards: HomeCard[]; offse
   return <View style={styles.slot}>
     {cards.map((card, index) => {
       const on = index === active;
+      // Only the picture on screen, the one before it (still fading out) and the next one are loaded. The rest of the
+      // slideshow would otherwise download every hero picture, about 200 KB each, before the cook sees the first.
+      const count = cards.length;
+      const near = index === active || index === (active + 1) % count || index === (active - 1 + count) % count;
+      if (!near) return null;
       const motion = Platform.OS === 'web' && !reduce ? ({ transitionProperty: 'opacity, transform', transitionDuration: '1400ms, 9000ms', transitionTimingFunction: 'ease-in-out, linear' } as object) : null;
       return <View key={card.id} pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: on ? 1 : 0, transform: [{ scale: on && !reduce ? 1.07 : 1 }] }, motion]}>
         <FadeImage priority={first && index === active} decorative uri={card.image} label={card.title} style={styles.fill} />
@@ -59,8 +64,8 @@ export function HomeHero({ cards }: { cards: HomeCard[] }) {
   const room = height - (wide ? 64 : 64);
   const frame = Math.max(wide ? 560 : 540, Math.min(room, wide ? 720 : 760));
   const lead = shown[tick % shown.length];
-  // The floating "Ask Cuisine" button sits 130 px above the bottom of a phone screen. On a short phone the four choices must end above it, never under it.
-  const clearAsk = wide ? 0 : Math.max(0, frame - 56 + 10 - (height - 130));
+  // On a short phone the hero is taller than the room above the tab bar, so the caption is lifted clear of the bar.
+  const captionLift = wide ? 0 : Math.max(0, frame - (height - 64));
 
   const surprise = async () => {
     if (busy) return;
@@ -86,7 +91,7 @@ export function HomeHero({ cards }: { cards: HomeCard[] }) {
     </View>
     <LinearGradient pointerEvents="none" colors={gradient} locations={[0, 0.3, 0.62, 1]} style={StyleSheet.absoluteFill} />
     {wide ? null : <View style={styles.phoneBar}><Wordmark color="#FFFFFF" size={20} /></View>}
-    <View style={[styles.content, clearAsk ? { bottom: 56 + clearAsk } : null]}><View style={styles.column}>
+    <View style={[styles.content, captionLift ? { bottom: 56 + captionLift } : null]}><View style={styles.column}>
       <Text accessibilityRole="header" style={[styles.title, wide ? null : styles.titlePhone]}>What are you craving today?</Text>
       <Text style={styles.lead}>Discover what the world cooks. Find dishes from around the world, explore regional variations, and get step-by-step help bringing them to your kitchen.</Text>
       <HomeSearch onDark />
@@ -98,7 +103,7 @@ export function HomeHero({ cards }: { cards: HomeCard[] }) {
       </View>
       {problem ? <Text accessibilityLiveRegion="polite" style={styles.problem}>{problem}</Text> : null}
     </View></View>
-    {lead.id ? <Pressable accessibilityRole="link" accessibilityLabel={`${lead.title}${lead.origin ? `, ${lead.origin}` : ''}. ${provenance(lead)}. Open recipe`} onPress={() => router.push(dishPath(lead) as never)} style={[styles.caption, wide ? styles.captionWide : null]}>
+    {lead.id ? <Pressable accessibilityRole="link" accessibilityLabel={`${lead.title}${lead.origin ? `, ${lead.origin}` : ''}. ${provenance(lead)}. Open recipe`} onPress={() => router.push(dishPath(lead) as never)} style={[styles.caption, wide ? styles.captionWide : null, wide ? null : { bottom: 10 + captionLift }]}>
       <Text numberOfLines={1} style={styles.captionTitle}>{lead.title}{cardLine(lead) ? ` · ${cardLine(lead)}` : ''}</Text>
       {provenance(lead) ? <Text numberOfLines={1} style={styles.captionNote}>{provenance(lead)}</Text> : null}
     </Pressable> : null}
@@ -122,7 +127,7 @@ const styles = StyleSheet.create({
   actionPhone: { flexBasis: '47%', flexGrow: 1, paddingHorizontal: 10 },
   actionText: { color: '#FFFFFF', fontFamily: 'Figtree_700Bold', fontSize: 15 },
   problem: { color: '#FFFFFF', fontFamily: 'Figtree_600SemiBold', fontSize: 14 },
-  caption: { position: 'absolute', left: 16, right: 150, bottom: 10, zIndex: 7, minHeight: 36, justifyContent: 'center' },
+  caption: { position: 'absolute', left: 16, right: 16, bottom: 10, zIndex: 7, minHeight: 36, justifyContent: 'center' },
   captionWide: { left: 28, right: 220, bottom: 16 },
   captionTitle: { color: '#FFFFFF', fontFamily: 'Figtree_700Bold', fontSize: 13 },
   captionNote: { color: 'rgba(255,255,255,0.78)', fontFamily: 'Figtree_500Medium', fontSize: 11, marginTop: 1 },

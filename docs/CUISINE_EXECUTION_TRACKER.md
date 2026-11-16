@@ -132,3 +132,21 @@ DEPLOYED 2026-11-16 (code only) as `chefbuddy-lybnwk41g-bishops-projects-f06945f
 1. Preview is `http://127.0.0.1:19006`. API is on port 5577. The web bundle still calls port 5556 because `.env.local` sets that address. The proxy from 5556 to 5577 was used for the browser.
 2. Home now shows Continue your meal only for a real cook or a real planned meal, directly under search. Guests with nothing planned see discovery. Pantry and planning stay in the one kitchen card. Walk `/cook/jollof` from this step through Finish.
 3. Then shopping and the meal plan: add, reload, change servings, remove, and confirm the catalog recipe remains.
+
+## Load speed, pictures, and the AI Chef mic (16 November 2026)
+
+Measured on production before the change (390 px phone, this machine): `/api/home/feed` took 8.6 s and 11.9 s on a cold call, the largest contentful paint was 9.3 s, and the home page fetched 89 pictures (7.2 MB).
+
+Changes, all tested locally and not yet measured on production:
+- The feed's shelf searches start together instead of one after another, and the all-recipes headline count is kept for ten minutes. Warm feed build: 2.2 s to 1.3 s locally. A cold build is still about 3 s locally.
+- `/api/home/feed` answers with `s-maxage=600, stale-while-revalidate=86400`, and the client asks for one of three fixed hours (8, 13, 19) so every visitor shares one cached address.
+- The page head starts the feed request before the app code loads; a returning visitor sees the last feed from `localStorage` at once.
+- Pictures are real `<img loading="lazy">` elements on the web. Local home now fetches 13 pictures (1.1 MB) at first paint, down from 89 (7.2 MB); 79 images are in the page.
+- The hero mounts only the picture on screen and its two neighbours, and the wasted 640 px hero preload is gone.
+- `preconnect` for the two Wikimedia hosts. 7 of the 96 pictures on the feed (and 145 entries in `shared/dish-photos.js`) still load from Wikimedia; mirroring them is not done.
+
+Alignment, measured with DOM rectangles in frames at 320, 375, 390, 768 and 1280 px:
+- The floating Ask Cuisine button covered "Start cooking" and "Cook hands-free with AI Chef" on every recipe page, and the hero credit line sat under the tab bar at 320 x 568. The button is removed. The caption and the hero content now clear the tab bar on short phones. No control overlaps another on the first screen of Home or a recipe at the sizes above. No page scrolls sideways and no text is cut off on the five routes checked at 390 and 320 px.
+- Not covered: every other route, and 375 and 768 px beyond Home and recipe.
+
+AI Chef mic: the microphone in the Home, Explore and country search boxes now opens the AI Chef panel and starts voice typing from the same tap; it used to open a page that needed a second tap. In the automated browser the speech service returned an error, so the panel showed "The microphone did not catch that. Try again or type." Real speech was NOT tested. Typing a request and tapping Send was tested and returns results.

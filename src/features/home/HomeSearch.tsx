@@ -11,6 +11,7 @@ import { useReduceMotion } from '@/kit/useReduceMotion';
 import { parseSearchIntent } from '../../../shared/catalog-search';
 import { interpretPlaceQuery } from '../../../shared/food-discovery';
 import { writtenRecipeFor } from '@/lib/catalog';
+import { openAssistant } from '@/features/assistant/openAssistant';
 import { mealPairing } from '../../../shared/meal-pairing';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -116,7 +117,8 @@ export function HomeSearch({ onDark }: { onDark?: boolean }) {
   const talk = () => {
     setOpen(false);
     setNote('');
-    router.push({ pathname: '/home/assistant', params: { voice: '1', ...(query.trim() ? { q: query.trim() } : {}) } });
+    // The AI Chef panel opens right here and starts listening from this tap. A screen is only the fallback.
+    if (!openAssistant({ text: query.trim(), listen: true })) router.push({ pathname: '/home/assistant', params: { voice: '1', ...(query.trim() ? { q: query.trim() } : {}) } });
   };
   // Rotating examples teach what the box understands. They stop while the cook is typing, and hold still with reduced motion.
   const [hint, setHint] = useState(0);

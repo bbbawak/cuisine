@@ -1229,6 +1229,7 @@ app.get('/api/home/surprise', (req, res) => {
   res.set('Cache-Control', 'no-store').json({ dish: cardOf(pick), pool: pool.length });
 });
 
+let allTotal = null;
 app.get('/api/home/feed', async (req, res) => {
   try {
     if (!searchAllowed(req)) return res.status(429).json({ error: 'Please wait a moment before loading again.' });
@@ -1237,8 +1238,9 @@ app.get('/api/home/feed', async (req, res) => {
     const country = /^[A-Za-z]{2}$/.test(String(req.query.country || '')) ? String(req.query.country).toUpperCase() : '';
     const key = `${now.toISOString().slice(0, 13)}|${dayPartOf(hour)}|${country}`;
     const hit = homeFeedCache.get(key);
-    if (hit && Date.now() - hit.at < 5 * 60 * 1000) return res.set('Cache-Control', 'public, max-age=60').json(hit.feed);
+    if (hit && Date.now() - hit.at < 5 * 60 * 1000) return res.set('Cache-Control', 'public, max-age=60, s-maxage=600, stale-while-revalidate=86400').json(hit.feed);
     const byId = new Map(catalog.map((recipe) => [recipe.id, presentCached(recipe)]));
+    const bundledTotal = searchCatalog(publishedCatalog(catalog.map(presentCached), creatorStore.recipes), { q: '', mode: 'all', limit: '1' }).total;
     const feedBody = await buildHomeFeed({
       now,
       hour,
@@ -1246,8 +1248,14 @@ app.get('/api/home/feed', async (req, res) => {
       recipes: [...byId.values()],
       countedRecipes: [...byId.values()],
       // A hosted database can lag behind the recipes shipped with the app. Both still open, so the headline counts the larger.
-      bundledTotal: searchCatalog(publishedCatalog(catalog.map(presentCached), creatorStore.recipes), { q: '', mode: 'all', limit: '1' }).total,
-      search: async (params) => { const found = await runCatalogSearch(Object.fromEntries(Object.entries(params).map(([name, value]) => [name, String(value)]))); return { total: found.total, recipes: (found.recipes || []).map(withCurrentPhoto) }; },
+      bundledTotal,
+      search: async (params) => {
+        // The headline count of every recipe moves slowly and costs a full pass over the catalog, so it is kept for ten minutes.
+        const everything = params.q === '' && params.mode === 'all';
+        if (everything && allTotal && Date.now() - allTotal.at < 10 * 60 * 1000) return { total: allTotal.total, recipes: [] };
+        const found = await runCatalogSearch(Object.fromEntries(Object.entries(params).map(([name, value]) => [name, String(value)])));
+        if (everything) allTotal = { at: Date.now(), total: found.total };
+        return { total: found.total, recipes: (found.recipes || []).map(withCurrentPhoto) }; },
       atlasCountry: homeAtlas,
       atlasTotals: () => { const rows = atlasContinents(); return { dishes: rows.reduce((sum, row) => sum + row.dishes, 0), countries: CONTINENTS.flatMap((name) => atlasContinent(name)?.countries || []).filter((row) => row.dishes > 0).length }; },
       occasion: (menu) => { const sections = (occasionMenus[menu] || []).map(([name, list]) => [name, list.filter((id) => byId.has(id)).map((id) => withCurrentPhoto(byId.get(id)))]).filter(([, list]) => list.length); const ids = new Set(sections.flatMap(([, list]) => list.map((recipe) => recipe.id))); return { total: ids.size, sections, recipes: sections.flatMap(([, list]) => list) }; },
@@ -1265,7 +1273,7 @@ app.get('/api/home/feed', async (req, res) => {
     });
     homeFeedCache.set(key, { at: Date.now(), feed: feedBody });
     if (homeFeedCache.size > 40) homeFeedCache.delete(homeFeedCache.keys().next().value);
-    res.set('Cache-Control', 'public, max-age=60').json(feedBody);
+    res.set('Cache-Control', 'public, max-age=60, s-maxage=600, stale-while-revalidate=86400').json(feedBody);
   } catch (error) {
     console.error('Home feed failed:', error.message);
     res.status(503).json({ error: 'Could not load the front page.' });

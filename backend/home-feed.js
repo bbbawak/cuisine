@@ -256,8 +256,10 @@ export async function buildHomeFeed({ now = new Date(), hour, country = '', sear
   const sameTitle = (recipe) => titles.has(norm(recipe.title));
   const remember = (card) => { used.add(card.id); titles.add(norm(card.title)); };
 
-  async function shelf(spec) {
-    const found = await search({ ...spec.params, limit: 24 });
+  // Every shelf search starts at once. The shelves are still filled in order, so a dish is never repeated.
+  const ask = (spec) => { const params = { ...spec.params, limit: 24 }; return search(params); };
+  async function shelf(spec, early) {
+    const found = await (early || ask(spec));
     const total = Number(found.total) || 0;
     const items = [];
     for (const recipe of found.recipes || []) {
@@ -280,9 +282,13 @@ export async function buildHomeFeed({ now = new Date(), hour, country = '', sear
   specs.push({ id: 'desserts', kicker: 'Baking & sweets', title: 'Baking & desserts', note: 'Cakes, pies, cookies, puddings and sweet treats.', params: { q: 'desserts' } });
   specs.push({ id: 'drinks', kicker: 'Something to sip', title: 'Drinks', note: 'Teas, lemonades, punches, ciders and festive drinks.', params: { q: 'drinks' } });
   specs.push({ id: 'caribbean', kicker: 'Island kitchens', title: 'Taste the Caribbean', note: 'Jamaica, Haiti, Trinidad and Tobago, Cuba, Puerto Rico, and the Dominican Republic.', params: { cuisine: 'Caribbean' } });
+  const early = new Map(specs.map((spec) => [spec.id, ask(spec)]));
+  const kitchensAsk = clips();
+  const everythingAsk = search({ q: '', mode: 'all', limit: 1 });
+  for (const promise of [...early.values(), kitchensAsk, everythingAsk]) promise.catch(() => {});
   const shelves = [];
   for (const spec of specs) {
-    let made = await shelf(spec);
+    let made = await shelf(spec, early.get(spec.id));
     // A country with few dinners on a given part of the day still shows what it has, and says so.
     if (spec.id === 'country' && made.total < 4) made = await shelf({ ...spec, title: `Cooking from ${tonightCountry.name}`, params: { country: tonightCountry.code } });
     if (made.total > 0 && made.items.length) shelves.push(made);
@@ -307,8 +313,8 @@ export async function buildHomeFeed({ now = new Date(), hour, country = '', sear
   }
 
   const world = worldCards(rows, atlasCountry);
-  const kitchens = await clips();
-  const everything = await search({ q: '', mode: 'all', limit: 1 });
+  const kitchens = await kitchensAsk;
+  const everything = await everythingAsk;
   return {
     version: 1,
     generatedAt: now.toISOString(),

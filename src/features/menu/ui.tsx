@@ -246,7 +246,16 @@ export function FadeImage({ uri, label, style, onError, decorative, priority }: 
   const filling = flat?.position === 'absolute';
   return (
     <View accessibilityElementsHidden={decorative} importantForAccessibility={decorative ? 'no-hide-descendants' : 'auto'} style={[style, { overflow: 'hidden', position: filling ? 'absolute' : 'relative', backgroundColor: loaded ? 'transparent' : colors.skeleton }]}>
-      <Animated.Image accessibilityLabel={decorative ? undefined : label} accessibilityElementsHidden={decorative} importantForAccessibility={decorative ? 'no' : 'auto'} alt={decorative ? '' : label} resizeMode="cover" source={{ uri: sized }} onError={() => { if (!photo.retried()) onError?.(); }} onLoad={() => { setLoaded(true); if (Platform.OS !== 'web' && !reduce) Animated.timing(shown, { toValue: 1, duration: 160, useNativeDriver: true }).start(); }} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%', opacity: Platform.OS === 'web' ? 1 : shown, objectFit: 'cover' }]} {...(Platform.OS === 'web' ? { loading: priority ? 'eager' : 'lazy' } : {})} />
+      {Platform.OS === 'web'
+        // A real image element, so the browser fetches a picture only when it is near the screen. A rail holds many
+        // pictures far off screen, and downloading every shelf before the cook scrolls to it is what made the page slow.
+        ? React.createElement('img', {
+          src: sized, alt: decorative ? '' : label, 'aria-hidden': decorative ? true : undefined,
+          loading: priority ? 'eager' : 'lazy', decoding: 'async', fetchpriority: priority ? 'high' : 'auto', draggable: false,
+          onLoad: () => setLoaded(true), onError: () => { if (!photo.retried()) onError?.(); },
+          style: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' },
+        })
+        : <Animated.Image accessibilityLabel={decorative ? undefined : label} accessibilityElementsHidden={decorative} importantForAccessibility={decorative ? 'no' : 'auto'} alt={decorative ? '' : label} resizeMode="cover" source={{ uri: sized }} onError={() => { if (!photo.retried()) onError?.(); }} onLoad={() => { setLoaded(true); if (!reduce) Animated.timing(shown, { toValue: 1, duration: 160, useNativeDriver: true }).start(); }} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%', opacity: shown }]} />}
     </View>
   );
 }

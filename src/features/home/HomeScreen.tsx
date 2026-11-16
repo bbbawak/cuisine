@@ -1,11 +1,11 @@
 import { needsOnboarding } from '@/lib/onboarding';
 import { useRouter } from 'expo-router';
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { CookingBoard } from '@/features/cook/CookingBoard';
 import { HomeHero } from '@/features/home/HomeHero';
 import { CelebrationsShelf, CommunityLinks, CookAlongside, Heading, HomeWays, RealKitchens, Saved, Shelf, WorldShelf } from '@/features/home/HomeShelves';
-import { RailSkeleton, DishPhoto, useLoad, warmPhoto } from '@/features/menu/ui';
+import { RailSkeleton, DishPhoto, useLoad } from '@/features/menu/ui';
 import { useFocusEffect } from '@react-navigation/native';
 import { kitchen } from '@/lib/kitchen';
 import { requestJson } from '@/lib/http';
@@ -14,7 +14,7 @@ import { mealExperience } from '../../../shared/recipe-quality';
 import type { PantryReview } from '../../../shared/pantry-match';
 import { Rise } from '@/kit/Motion';
 import { cardTime } from '@/lib/time';
-import { loadHomeFeed } from '@/lib/homeFeed';
+import { loadHomeFeed, rememberedHomeFeed } from '@/lib/homeFeed';
 import { Recipe } from '@/lib/chefApi';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -31,8 +31,9 @@ export function HomeScreen() {
     return () => { live = false; };
   }, [router]);
   const load = useCallback(() => loadHomeFeed(), []);
-  const { data: feed, loading, error, reload } = useLoad(load);
-  useEffect(() => { feed?.hero?.slice(0, 3).forEach((card) => warmPhoto(card.image)); }, [feed]);
+  const { data: fresh, loading, error, reload } = useLoad(load);
+  const [remembered] = useState(rememberedHomeFeed);
+  const feed = fresh || remembered;
   // Shelves in the order a cook needs them: what to cook now, then a celebration close by, then the world.
   const season = feed?.season && (feed.season.kicker.startsWith('Today') || /^\d+ days? to go/.test(feed.season.note)) ? feed.season : null;
   const [first, ...rest] = feed?.shelves || [];
