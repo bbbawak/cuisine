@@ -1,6 +1,6 @@
 {
   "files": {
-    "main.js": "/static/js/main.2214cc86.js",
+    "main.js": "/static/js/main.5d498a09.js",
     "runtime.js": "/static/js/runtime.5b056796.js",
     "static/js/470.686e99c4.chunk.js": "/static/js/470.686e99c4.chunk.js",
     "static/js/471.9f3aae0a.chunk.js": "/static/js/471.9f3aae0a.chunk.js",
@@ -395,7 +395,7 @@
     "favicon-32.png": "/favicon-32.png",
     "serve.json": "/serve.json",
     "favicon-16.png": "/favicon-16.png",
-    "main.2214cc86.js.map": "/static/js/main.2214cc86.js.map",
+    "main.5d498a09.js.map": "/static/js/main.5d498a09.js.map",
     "runtime.5b056796.js.map": "/static/js/runtime.5b056796.js.map",
     "470.686e99c4.chunk.js.map": "/static/js/470.686e99c4.chunk.js.map",
     "471.9f3aae0a.chunk.js.map": "/static/js/471.9f3aae0a.chunk.js.map",
@@ -405,6 +405,6 @@
   "entrypoints": [
     "static/js/runtime.5b056796.js",
     "static/js/419.807bc33c.js",
-    "static/js/main.2214cc86.js"
+    "static/js/main.5d498a09.js"
   ]
 }
