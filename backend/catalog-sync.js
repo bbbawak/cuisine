@@ -10,3 +10,10 @@ export function curatedDishes() {
 export function needsCuratedSync(storedVersion) {
   return storedVersion !== CURATED_SYNC_VERSION;
 }
+
+// Starting the server must never write to a hosted database by itself. The embedded local database (no DATABASE_URL)
+// seeds itself as before; a hosted one is written only when someone sets CUISINE_STARTUP_SYNC=allow for one reviewed run.
+export function startupSyncAllowed(env = process.env) {
+  if (!env.DATABASE_URL) return true;
+  return env.CUISINE_STARTUP_SYNC === 'allow';
+}

@@ -1,0 +1,3455 @@
+{
+ "generatedAt": "2026-11-16T06:15:24.765Z",
+ "api": "https://chefbuddy-gamma.vercel.app",
+ "migrationId": "catalog-provenance-rehearsal",
+ "honesty": "Recipes before = the live API listing (real). Recipes wanted = rows the current code writes locally (real). Reference tables before = this repo’s rows with deliberate holes and extra rows (SYNTHETIC). Production was not read beyond the public listing and not written.",
+ "synthetic": {
+  "removedIngredients": [
+   "banana",
+   "banana-leaves",
+   "beans",
+   "beef-sirloin",
+   "berries"
+  ],
+  "renamedIngredients": [
+   "bitterleaf",
+   "black-beans",
+   "black-eyed-beans"
+  ],
+  "liveOnlyIngredients": [
+   "rehearsal-live-only-1",
+   "rehearsal-live-only-2",
+   "rehearsal-live-only-3"
+  ],
+  "removedAliases": 12,
+  "liveOnlyAliases": 4,
+  "removedDishes": 20,
+  "changedDishes": 5
+ },
+ "checks": [
+  {
+   "name": "wanted state read from the local database",
+   "ok": true,
+   "detail": "426 recipes of 426 planned"
+  },
+  {
+   "name": "replica holds the live listing",
+   "ok": true,
+   "detail": "335 listed + 1 rehearsal row"
+  },
+  {
+   "name": "dry run leaves every table identical",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "dry run rolled back the schema change too",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "rows whose title, ingredients or steps change match the read-only dry run",
+   "ok": true,
+   "detail": "22 recipes change what a cook reads (the dry run counted 23); the other 291 differ only in presentation fields, derived columns or provenance"
+  },
+  {
+   "name": "no recipe changed its source label",
+   "ok": true,
+   "detail": "0 flips (the startup sync flips 258 generated rows to catalog)"
+  },
+  {
+   "name": "every wanted recipe has origin, status and history",
+   "ok": true,
+   "detail": "426 rows"
+  },
+  {
+   "name": "every wanted recipe is published",
+   "ok": true,
+   "detail": "0 unpublished"
+  },
+  {
+   "name": "generated origin is kept for recipes in the permanent catalog",
+   "ok": true,
+   "detail": "300 rows keep source=generated with catalog_status=permanent"
+  },
+  {
+   "name": "no source row was deleted from any table",
+   "ok": true,
+   "detail": "cuisine_recipes:0 cuisine_recipe_facets:19 cuisine_facets:0 cuisine_recipe_dishes:0 cuisine_metadata:0 cuisine_dishes:0 cuisine_ingredients:0 cuisine_ingredient_aliases:0 cuisine_ingredient_cuisines:0 cuisine_ingredient_nutrition:0 cuisine_ingredient_sources:0 cuisine_retailers:0"
+  },
+  {
+   "name": "derived facet rows disappear only for recipes whose content was rewritten",
+   "ok": true,
+   "detail": "19 facet rows on 19 recipes"
+  },
+  {
+   "name": "live-only recipes are byte-identical",
+   "ok": true,
+   "detail": "22 live-only recipes, 0 touched"
+  },
+  {
+   "name": "synthetic live-only ingredients and aliases survive",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the migration adds no listed recipe that repeats another title",
+   "ok": true,
+   "detail": "4 repeated titles already in the live listing"
+  },
+  {
+   "name": "a second run of the same migration is refused",
+   "ok": true,
+   "detail": "Migration catalog-provenance-rehearsal already ran. Roll it back first."
+  },
+  {
+   "name": "rollback restored every row the migration touched",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "rollback kept the recipe and metadata written after the migration",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "additive columns remain after rollback (dropped only on request)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "after removing the later writes, every table equals the starting state",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "search index terms equal the starting index (repaired by the app’s own indexer, no full rebuild)",
+   "ok": true,
+   "detail": "696 -> 696 rows"
+  },
+  {
+   "name": "an approved removal deletes exactly the listed row and nothing else",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "rollback brings the removed row back unchanged",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "dryRun": {
+  "recipes": {
+   "insert": 113,
+   "update": 313,
+   "provenanceOnly": 0
+  },
+  "tables": {
+   "cuisine_dishes": {
+    "insert": 20,
+    "update": 5,
+    "unchanged": 265,
+    "changedColumns": {
+     "name": 5
+    }
+   },
+   "cuisine_ingredients": {
+    "insert": 5,
+    "update": 3,
+    "unchanged": 2111,
+    "changedColumns": {
+     "name": 3
+    }
+   },
+   "cuisine_ingredient_aliases": {
+    "insert": 12,
+    "update": 0,
+    "unchanged": 298,
+    "changedColumns": {}
+   },
+   "cuisine_ingredient_cuisines": {
+    "insert": 0,
+    "update": 0,
+    "unchanged": 7133,
+    "changedColumns": {}
+   },
+   "cuisine_ingredient_nutrition": {
+    "insert": 0,
+    "update": 0,
+    "unchanged": 6,
+    "changedColumns": {}
+   },
+   "cuisine_ingredient_sources": {
+    "insert": 0,
+    "update": 0,
+    "unchanged": 7,
+    "changedColumns": {}
+   },
+   "cuisine_retailers": {
+    "insert": 0,
+    "update": 0,
+    "unchanged": 3,
+    "changedColumns": {}
+   }
+  }
+ },
+ "tableSummary": {
+  "cuisine_recipes": {
+   "before": 336,
+   "after": 449,
+   "inserted": 113,
+   "deleted": 0,
+   "changed": 313
+  },
+  "cuisine_recipe_facets": {
+   "before": 961,
+   "after": 1301,
+   "inserted": 359,
+   "deleted": 19,
+   "changed": 0
+  },
+  "cuisine_facets": {
+   "before": 93,
+   "after": 113,
+   "inserted": 20,
+   "deleted": 0,
+   "changed": 0
+  },
+  "cuisine_recipe_dishes": {
+   "before": 46,
+   "after": 62,
+   "inserted": 16,
+   "deleted": 0,
+   "changed": 0
+  },
+  "cuisine_metadata": {
+   "before": 2,
+   "after": 2,
+   "inserted": 0,
+   "deleted": 0,
+   "changed": 0
+  },
+  "cuisine_dishes": {
+   "before": 270,
+   "after": 290,
+   "inserted": 20,
+   "deleted": 0,
+   "changed": 5
+  },
+  "cuisine_ingredients": {
+   "before": 2117,
+   "after": 2122,
+   "inserted": 5,
+   "deleted": 0,
+   "changed": 3
+  },
+  "cuisine_ingredient_aliases": {
+   "before": 302,
+   "after": 314,
+   "inserted": 12,
+   "deleted": 0,
+   "changed": 0
+  },
+  "cuisine_ingredient_cuisines": {
+   "before": 7133,
+   "after": 7133,
+   "inserted": 0,
+   "deleted": 0,
+   "changed": 0
+  },
+  "cuisine_ingredient_nutrition": {
+   "before": 6,
+   "after": 6,
+   "inserted": 0,
+   "deleted": 0,
+   "changed": 0
+  },
+  "cuisine_ingredient_sources": {
+   "before": 7,
+   "after": 7,
+   "inserted": 0,
+   "deleted": 0,
+   "changed": 0
+  },
+  "cuisine_retailers": {
+   "before": 3,
+   "after": 3,
+   "inserted": 0,
+   "deleted": 0,
+   "changed": 0
+  }
+ },
+ "rowLevel": {
+  "cuisine_recipes": {
+   "inserted": [
+    "teriyaki",
+    "japchae",
+    "kung-pao",
+    "mapo-tofu",
+    "pho-chicken",
+    "butter-chicken",
+    "onion-soup",
+    "quiche",
+    "misir-wat",
+    "barbecue-chicken",
+    "jollof-cm",
+    "doubles",
+    "bruschetta",
+    "ratatouille",
+    "tagliatelle-ragu",
+    "carbonara",
+    "crepes",
+    "tomyum",
+    "nasigoreng",
+    "paella",
+    "salmon-asparagus",
+    "lobster-tails",
+    "fish-curry",
+    "fishchips",
+    "lemonsalmon",
+    "padthai-shrimp",
+    "massaman",
+    "pad-kra-pao",
+    "khao-soi",
+    "mango-sticky-rice",
+    "ndole-shrimp",
+    "cheeseburger",
+    "fried-chicken",
+    "shrimp-grits",
+    "clam-chowder",
+    "pancakes",
+    "bourguignon",
+    "egusi-cm",
+    "coqauvin",
+    "burger",
+    "pizza-margherita",
+    "lasagna",
+    "gnocchi",
+    "green-chicken-curry",
+    "fish-tacos",
+    "tempura",
+    "poulet-dg",
+    "diri-ak-djon-djon",
+    "mac-baked",
+    "pelau",
+    "callaloo",
+    "chicken-shoyu-ramen",
+    "seafood-linguine",
+    "risotto",
+    "hol-cheese-ball",
+    "caprese",
+    "maccheese",
+    "garlicshrimp",
+    "eggplant-parm",
+    "ropa-vieja",
+    "cuban-sandwich",
+    "moros-y-cristianos",
+    "sancocho-dominicano",
+    "mangu",
+    "hol-coconut-ladoo",
+    "hol-puri",
+    "hol-lamb-kofta",
+    "hol-tangyuan",
+    "hol-creamed-pearl-onions",
+    "hol-rotkohl",
+    "hol-grilled-ribeye",
+    "hol-arroz-rojo",
+    "hol-refried-beans",
+    "bibimbap",
+    "hol-pumpkin-roll",
+    "hol-paneer-butter-masala",
+    "hol-obatzda",
+    "goat-pepper-soup",
+    "hol-coconut-macaroons",
+    "thieboudienne",
+    "hol-squash-casserole",
+    "peppered-goat-meat",
+    "hol-flourless-chocolate-cake",
+    "hol-mahi",
+    "hol-pork-and-sauerkraut",
+    "hol-toshikoshi-soba",
+    "hol-onion-pakoras",
+    "hol-turkey-pot-pie",
+    "hol-succotash",
+    "hol-cheese-blintzes",
+    "hol-potato-kugel",
+    "hol-german-potato-salad",
+    "hol-noodle-kugel",
+    "hol-chicken-korma",
+    "hol-ash-reshteh",
+    "hol-enchiladas-rojas",
+    "hol-turkey-soup",
+    "hol-thit-kho",
+    "hol-shepherds-pie",
+    "ackee-and-saltfish",
+    "jamaican-beef-patties",
+    "curry-goat",
+    "pikliz",
+    "hol-pumpkin-cheesecake",
+    "hol-ambrosia",
+    "hol-chess-pie",
+    "hol-hong-shao-rou",
+    "hol-stuffed-mushrooms",
+    "hol-matzo-brei",
+    "hol-maamoul",
+    "hol-lava-cakes",
+    "hol-tzimmes",
+    "hol-soft-pretzels"
+   ],
+   "changed": [
+    {
+     "key": "hol-whole-berry-cranberry",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-pumpkin-soup",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-chocolate-strawberries",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-lumpia",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-stuffed-dates",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "mbongotchobi",
+     "columns": [
+      "doc",
+      "search_text",
+      "labels",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "waakye",
+     "columns": [
+      "doc",
+      "search_text",
+      "labels",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "griot",
+     "columns": [
+      "doc",
+      "search_text",
+      "labels",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "chana",
+     "columns": [
+      "doc",
+      "search_text",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "moambe",
+     "columns": [
+      "doc",
+      "search_text",
+      "labels",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "curry",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "tagine",
+     "columns": [
+      "doc",
+      "search_text",
+      "labels",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "miso",
+     "columns": [
+      "doc",
+      "search_text",
+      "ingredient_names",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "greek",
+     "columns": [
+      "doc",
+      "search_text",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-oat-bowl",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "recipe-42efed58bc4d63f72b2521f1",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "shakshuka",
+     "columns": [
+      "doc",
+      "title_sort",
+      "search_text",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "aglio",
+     "columns": [
+      "doc",
+      "search_text",
+      "ingredient_names",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "akara",
+     "columns": [
+      "doc",
+      "search_text",
+      "labels",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "egusi",
+     "columns": [
+      "doc",
+      "search_text",
+      "labels",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "groundnut",
+     "columns": [
+      "doc",
+      "search_text",
+      "labels",
+      "ingredient_names",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "ndole",
+     "columns": [
+      "doc",
+      "search_text",
+      "labels",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "koki",
+     "columns": [
+      "doc",
+      "search_text",
+      "labels",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "katikati",
+     "columns": [
+      "doc",
+      "search_text",
+      "labels",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "puffpuff",
+     "columns": [
+      "doc",
+      "search_text",
+      "labels",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "congee",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "suya",
+     "columns": [
+      "doc",
+      "search_text",
+      "labels",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "oats",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "yogurtbowl",
+     "columns": [
+      "doc",
+      "search_text",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "ful",
+     "columns": [
+      "doc",
+      "search_text",
+      "labels",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "jollof",
+     "columns": [
+      "doc",
+      "search_text",
+      "labels",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "beansplantain",
+     "columns": [
+      "doc",
+      "search_text",
+      "labels",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "quesadilla",
+     "columns": [
+      "doc",
+      "search_text",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "cornchaff",
+     "columns": [
+      "doc",
+      "search_text",
+      "labels",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "eru",
+     "columns": [
+      "doc",
+      "search_text",
+      "labels",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "tacos",
+     "columns": [
+      "doc",
+      "search_text",
+      "ingredient_names",
+      "minutes",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "recipe-0ba02b9e68906b33364f4102",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "friedrice",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "recipe-8aa78c772432243319cfc1ac",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-sabzi-polo",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-roast-potatoes",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-yorkshire-pudding",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-braised-cabbage",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-pigs-in-blankets",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-loaded-nachos",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-charoset",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-butternut-casserole",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-kheer",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-rosemary-roasted-potatoes",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-sweet-tea",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-roasted-cauliflower",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-brioche-stuffing",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-brussels-sprouts",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-irish-stew",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-strawberry-spinach-salad",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-applesauce",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "tomato-soup",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "grilled-cheese",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "recipe-9fddc6dbc498352cbba82a6b",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-dinner-rolls",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-harira",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-birthday-cake",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-latkes",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "masalaomelette",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-sweet-potato-casserole",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "recipe-nyangkatang",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "recipe-plasas",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "recipe-dempetengo",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "recipe-kucha-durango",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "recipe-fufu",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "recipe-koki-corn",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "recipe-feijoada",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-fattoush",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "recipe-ceviche",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "recipe-ekomba",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-nian-gao",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-mustard-greens",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-collards-ham-hock",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-maple-glazed-turkey",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-honey-glazed-turkey",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-citrus-herb-turkey",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-dry-brined-turkey",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-chana-masala",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-bacon-wrapped-turkey-breast",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-turkey-roulade",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-roasted-turkey-breast",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-turkey-legs",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-prime-rib",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-sufganiyot",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-roast-duck",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-mushroom-wellington",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-lentil-loaf",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-baked-salmon",
+     "columns": [
+      "doc",
+      "search_text",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-brisket",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-stuffed-acorn-squash",
+     "columns": [
+      "doc",
+      "search_text",
+      "minutes",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-maple-sweet-potatoes",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-glazed-carrots",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-roasted-butternut",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-creamed-spinach",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-cranberry-punch",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-pot-roast",
+     "columns": [
+      "doc",
+      "search_text",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-smoked-turkey",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-garlic-green-beans",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-buttermilk-biscuits",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-waldorf-salad",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-broccoli-salad",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-sweet-potato-pie",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-potatoes-au-gratin",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-pumpkin-bread",
+     "columns": [
+      "doc",
+      "search_text",
+      "meals",
+      "ingredient_names",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-hot-apple-cider",
+     "columns": [
+      "doc",
+      "search_text",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-lemonade",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-irish-soda-bread",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-cranberry-spinach-salad",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-glazed-ham",
+     "columns": [
+      "doc",
+      "search_text",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-spring-rolls",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-sausage-stuffing",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-hibiscus-tea",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-buffalo-wings",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-parmesan-mashed-potatoes",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-coleslaw",
+     "columns": [
+      "doc",
+      "search_text",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-roasted-root-vegetables",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-oyster-stuffing",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-cranberry-orange-relish",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-baked-beans",
+     "columns": [
+      "doc",
+      "search_text",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-beef-wellington",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-apple-sausage-stuffing",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-chestnut-stuffing",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-sourdough-stuffing",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-loaded-mashed-potatoes",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-garlic-butter-turkey",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-rosemary-focaccia",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-sweet-potato-gratin",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-green-beans-almondine",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-adobo",
+     "columns": [
+      "doc",
+      "search_text",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-marshmallow-sweet-potatoes",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-gulab-jamun",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-mince-pies",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-steamed-fish",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-smothered-turkey-wings",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-roasted-pumpkin-seeds",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-roast-chicken",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-fried-okra",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-fried-catfish",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-garlic-mashed-potatoes",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-turkey-necks",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-corn-casserole",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-honey-butter-rolls",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-honey-butter",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-fried-plantains",
+     "columns": [
+      "doc",
+      "search_text",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-bacon-stuffing",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-skillet-cornbread",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-honey-cornbread",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-sweet-potato-biscuits",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-cranberry-walnut-bread",
+     "columns": [
+      "doc",
+      "search_text",
+      "meals",
+      "ingredient_names",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-onion-gravy",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-apple-cranberry-chutney",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-herb-compound-butter",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-banana-pudding",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-cherry-pie",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-buttermilk-pie",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-mulled-cider",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-brussels-bacon",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-pumpkin-spice-latte",
+     "columns": [
+      "doc",
+      "search_text",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-jambalaya",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-tamales",
+     "columns": [
+      "doc",
+      "search_text",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-wild-rice-mushroom-casserole",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-pozole",
+     "columns": [
+      "doc",
+      "search_text",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-lima-beans",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-pumpkin-chili",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-shrimp-scampi",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-peach-cobbler",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-broccoli-rice-casserole",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-besan-ladoo",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-roast-goose",
+     "columns": [
+      "doc",
+      "search_text",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-duchess-potatoes",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-twice-baked-potatoes",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-sweet-potato-souffle",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-guacamole",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-bratwurst",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-beef-stew",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-chicken-noodle-soup",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-candied-yams",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-baby-back-ribs",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-wet-brined-turkey",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-scalloped-potatoes",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-corn-pudding",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-collard-greens",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-gumbo",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-spatchcock-turkey",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-beef-tenderloin",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-cornbread-dressing",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-wild-rice-stuffing",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-cranberry-walnut-stuffing",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-mushroom-gravy",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-herb-butter-turkey",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-hasselback-potatoes",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-smothered-chicken",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-bread-stuffing",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-sweet-potato-mash",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-matzo-ball-soup",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-cinnamon-rolls",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-eggnog",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-pancit",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-cheddar-biscuits",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-lemon-bars",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-hawaiian-rolls",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-jerk-chicken",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-macaroni-pie",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-giblet-gravy",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-gluten-free-stuffing",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-macaroni-salad",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-apple-crisp",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-maple-butter",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-beef-tacos",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-chili",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-roast-turkey",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-apple-pie",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-samosas",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-cajun-turkey",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-lamb-biryani",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-green-beans-potatoes",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-roasted-baby-potatoes",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-corned-beef",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-king-cake",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-sage-onion-stuffing",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-rice-dressing",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-brown-sugar-carrots",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-french-toast-casserole",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-pecan-streusel-sweet-potatoes",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-southern-green-beans",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-creamed-corn",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-potato-salad",
+     "columns": [
+      "doc",
+      "search_text",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-honey-balsamic-brussels",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-coquito",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-maple-acorn-squash",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-short-ribs",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-bulgogi",
+     "columns": [
+      "doc",
+      "search_text",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-gingerbread-cookies",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-mushroom-stuffing",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-sugar-cookies",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-butter-beans",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-colcannon",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-meatloaf",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-hot-cross-buns",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-longevity-noodles",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-southern-cabbage",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-deviled-eggs",
+     "columns": [
+      "doc",
+      "search_text",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-japchae",
+     "columns": [
+      "doc",
+      "search_text",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-bread-pudding",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-hot-chocolate",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-pepper-soup",
+     "columns": [
+      "doc",
+      "title_sort",
+      "search_text",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-dumplings",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-arroz-con-gandules",
+     "columns": [
+      "doc",
+      "search_text",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-cornbread",
+     "columns": [
+      "doc",
+      "search_text",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-broccoli-cheese-casserole",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-rice-and-peas",
+     "columns": [
+      "doc",
+      "search_text",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-turnip-greens",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-drippings-gravy",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-roast-lamb",
+     "columns": [
+      "doc",
+      "search_text",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-snickerdoodles",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-brown-sugar-sweet-potatoes",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-roasted-asparagus",
+     "columns": [
+      "doc",
+      "search_text",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-pull-apart-garlic-bread",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-shrimp-etouffee",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "recipe-cb33d0fc0592d85ea07d6ff7",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-sweet-potato-latkes",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-hoppin-john",
+     "columns": [
+      "doc",
+      "search_text",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "padthai",
+     "columns": [
+      "doc",
+      "search_text",
+      "ingredient_names",
+      "minutes",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "recipe-eb13b30b82158cac3e73e546",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "recipe-4bd0c8dd66e18fecb65e0f95",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "recipe-1cd81a46096592a355ffed4b",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "recipe-1979a7c275cde77cadbceaab",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "recipe-moqueca",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-creole-turkey",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-pernil",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-five-cheese-mac",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-turkey-gravy",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-sauteed-mushrooms",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-kuku-sabzi",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-chicken-and-dressing",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "lentilsoup",
+     "columns": [
+      "doc",
+      "search_text",
+      "diets",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "chickpeasalad",
+     "columns": [
+      "doc",
+      "search_text",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-ful-medames",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-green-bean-casserole",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-strawberry-shortcake",
+     "columns": [
+      "doc",
+      "search_text",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-tteokguk",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-grilled-bbq-chicken",
+     "columns": [
+      "doc",
+      "search_text",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-pumpkin-pie",
+     "columns": [
+      "doc",
+      "search_text",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-pecan-pie",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-christmas-pudding",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "soup-joumou",
+     "columns": [
+      "doc",
+      "search_text",
+      "labels",
+      "meals",
+      "ingredient_names",
+      "minutes",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-baked-ziti",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-caramel-apples",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-cranberry-sauce",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-black-eyed-peas",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-spinach-artichoke-dip",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-corn-on-the-cob",
+     "columns": [
+      "doc",
+      "search_text",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-baked-macaroni",
+     "columns": [
+      "doc",
+      "search_text",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-sheer-khurma",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-baklava",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-parker-house-rolls",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-southern-fried-corn",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-strawberry-lemonade",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-beignets",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-carrot-cake",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-mashed-potatoes",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-elote",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-dirty-rice",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-red-beans-rice",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-pork-loin",
+     "columns": [
+      "doc",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-red-velvet-cake",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-cauliflower-gratin",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    },
+    {
+     "key": "hol-sour-cream-mashed-potatoes",
+     "columns": [
+      "doc",
+      "meals",
+      "content_hash"
+     ]
+    }
+   ]
+  },
+  "cuisine_recipe_facets": {
+   "inserted": [
+    "egusi|cuisines|nigeria",
+    "groundnut|cuisines|ghana",
+    "ndole|cuisines|cameroon",
+    "waakye|cuisines|ghana",
+    "griot|cuisines|haiti",
+    "moambe|cuisines|congo",
+    "tagine|cuisines|morocco",
+    "akara|cuisines|nigeria",
+    "koki|cuisines|cameroon",
+    "katikati|cuisines|cameroon",
+    "puffpuff|cuisines|cameroon",
+    "suya|cuisines|nigeria",
+    "ful|cuisines|egypt",
+    "jollof|cuisines|nigeria",
+    "bruschetta|cuisines|italian",
+    "bruschetta|countries|italy",
+    "bruschetta|regions|europe",
+    "ratatouille|cuisines|france",
+    "ratatouille|countries|france",
+    "ratatouille|regions|europe",
+    "tagliatelle-ragu|cuisines|italian",
+    "tagliatelle-ragu|countries|italy",
+    "tagliatelle-ragu|regions|europe",
+    "carbonara|cuisines|italian",
+    "carbonara|countries|italy",
+    "carbonara|regions|europe",
+    "crepes|cuisines|french",
+    "crepes|countries|france",
+    "crepes|regions|europe",
+    "tomyum|cuisines|thai",
+    "tomyum|countries|thailand",
+    "tomyum|regions|asia",
+    "nasigoreng|cuisines|indonesian",
+    "nasigoreng|countries|indonesia",
+    "nasigoreng|regions|asia",
+    "paella|cuisines|spain",
+    "paella|countries|spain",
+    "paella|regions|europe",
+    "beansplantain|cuisines|cameroon",
+    "salmon-asparagus|cuisines|american",
+    "salmon-asparagus|countries|united states",
+    "salmon-asparagus|regions|north america",
+    "lobster-tails|cuisines|american",
+    "lobster-tails|countries|united states",
+    "lobster-tails|regions|north america",
+    "fish-curry|cuisines|indian",
+    "fish-curry|countries|india",
+    "fish-curry|regions|asia",
+    "fishchips|cuisines|british",
+    "fishchips|countries|united kingdom",
+    "fishchips|regions|europe",
+    "lemonsalmon|cuisines|american",
+    "lemonsalmon|countries|united states",
+    "lemonsalmon|regions|north america",
+    "padthai-shrimp|cuisines|thai",
+    "padthai-shrimp|countries|thailand",
+    "padthai-shrimp|regions|asia",
+    "massaman|cuisines|thai",
+    "massaman|countries|thailand",
+    "massaman|regions|asia",
+    "pad-kra-pao|cuisines|thai",
+    "pad-kra-pao|countries|thailand",
+    "pad-kra-pao|regions|asia",
+    "khao-soi|cuisines|thai",
+    "khao-soi|countries|thailand",
+    "khao-soi|regions|asia",
+    "mango-sticky-rice|cuisines|thai",
+    "mango-sticky-rice|countries|thailand",
+    "mango-sticky-rice|regions|asia",
+    "teriyaki|cuisines|japanese",
+    "teriyaki|countries|japan",
+    "teriyaki|regions|asia",
+    "japchae|cuisines|korean",
+    "japchae|countries|south korea",
+    "japchae|regions|asia",
+    "kung-pao|cuisines|chinese",
+    "kung-pao|countries|china",
+    "kung-pao|regions|asia",
+    "mapo-tofu|cuisines|chinese",
+    "mapo-tofu|countries|china",
+    "mapo-tofu|regions|asia",
+    "pho-chicken|cuisines|vietnam",
+    "pho-chicken|countries|vietnam",
+    "pho-chicken|regions|asia",
+    "butter-chicken|cuisines|indian",
+    "butter-chicken|countries|india",
+    "butter-chicken|regions|asia",
+    "ndole-shrimp|cuisines|cameroon",
+    "ndole-shrimp|countries|cameroon",
+    "ndole-shrimp|regions|africa",
+    "cheeseburger|cuisines|american",
+    "cheeseburger|countries|united states",
+    "cheeseburger|regions|north america",
+    "fried-chicken|cuisines|american",
+    "fried-chicken|countries|united states",
+    "fried-chicken|regions|north america",
+    "shrimp-grits|cuisines|american",
+    "shrimp-grits|countries|united states",
+    "shrimp-grits|regions|north america",
+    "clam-chowder|cuisines|american",
+    "clam-chowder|countries|united states",
+    "clam-chowder|regions|north america",
+    "pancakes|cuisines|american",
+    "pancakes|countries|united states",
+    "pancakes|regions|north america",
+    "bourguignon|cuisines|french",
+    "bourguignon|countries|france",
+    "bourguignon|regions|europe",
+    "onion-soup|cuisines|french",
+    "onion-soup|countries|france",
+    "onion-soup|regions|europe",
+    "quiche|cuisines|french",
+    "quiche|countries|france",
+    "quiche|regions|europe",
+    "mbongotchobi|cuisines|cameroon",
+    "egusi-cm|cuisines|cameroon",
+    "egusi-cm|countries|cameroon",
+    "egusi-cm|regions|africa",
+    "cornchaff|cuisines|cameroon",
+    "eru|cuisines|cameroon",
+    "coqauvin|cuisines|france",
+    "coqauvin|countries|france",
+    "coqauvin|regions|europe",
+    "burger|cuisines|american",
+    "burger|countries|united states",
+    "burger|regions|north america",
+    "pizza-margherita|cuisines|italian",
+    "pizza-margherita|countries|italy",
+    "pizza-margherita|regions|europe",
+    "lasagna|cuisines|italian",
+    "lasagna|countries|italy",
+    "lasagna|regions|europe",
+    "gnocchi|cuisines|italian",
+    "gnocchi|countries|italy",
+    "gnocchi|regions|europe",
+    "green-chicken-curry|cuisines|thai",
+    "green-chicken-curry|countries|thailand",
+    "green-chicken-curry|regions|asia",
+    "fish-tacos|cuisines|mexican",
+    "fish-tacos|countries|mexico",
+    "fish-tacos|regions|north america",
+    "tempura|cuisines|japanese",
+    "tempura|countries|japan",
+    "tempura|regions|asia",
+    "poulet-dg|cuisines|cameroon",
+    "poulet-dg|countries|cameroon",
+    "poulet-dg|regions|africa",
+    "misir-wat|cuisines|ethiopia",
+    "misir-wat|countries|ethiopia",
+    "misir-wat|regions|africa",
+    "barbecue-chicken|cuisines|american",
+    "barbecue-chicken|countries|united states",
+    "barbecue-chicken|regions|north america",
+    "jollof-cm|cuisines|cameroon",
+    "jollof-cm|countries|cameroon",
+    "jollof-cm|regions|africa",
+    "diri-ak-djon-djon|cuisines|haiti",
+    "diri-ak-djon-djon|countries|haiti",
+    "diri-ak-djon-djon|regions|caribbean",
+    "doubles|cuisines|trinidadian",
+    "doubles|countries|trinidad and tobago",
+    "doubles|regions|caribbean",
+    "mac-baked|cuisines|american",
+    "mac-baked|countries|united states",
+    "mac-baked|regions|north america",
+    "pelau|cuisines|trinidadian",
+    "pelau|countries|trinidad and tobago",
+    "pelau|regions|caribbean",
+    "callaloo|cuisines|trinidadian",
+    "callaloo|countries|trinidad and tobago",
+    "callaloo|regions|caribbean",
+    "chicken-shoyu-ramen|cuisines|japanese",
+    "chicken-shoyu-ramen|countries|japan",
+    "chicken-shoyu-ramen|regions|asia",
+    "seafood-linguine|cuisines|italian",
+    "seafood-linguine|countries|italy",
+    "seafood-linguine|regions|europe",
+    "risotto|cuisines|italian",
+    "risotto|countries|italy",
+    "risotto|regions|europe",
+    "hol-cheese-ball|cuisines|american",
+    "hol-cheese-ball|countries|united states",
+    "hol-cheese-ball|regions|north america",
+    "caprese|cuisines|italian",
+    "caprese|countries|italy",
+    "caprese|regions|europe",
+    "maccheese|cuisines|american",
+    "maccheese|countries|united states",
+    "maccheese|regions|north america",
+    "garlicshrimp|cuisines|american",
+    "garlicshrimp|countries|united states",
+    "garlicshrimp|regions|north america",
+    "eggplant-parm|cuisines|italian",
+    "eggplant-parm|countries|italy",
+    "eggplant-parm|regions|europe",
+    "ropa-vieja|cuisines|cuban",
+    "ropa-vieja|countries|cuba",
+    "ropa-vieja|regions|caribbean",
+    "cuban-sandwich|cuisines|cuban",
+    "cuban-sandwich|countries|cuba",
+    "cuban-sandwich|regions|caribbean",
+    "moros-y-cristianos|cuisines|cuban",
+    "moros-y-cristianos|countries|cuba",
+    "moros-y-cristianos|regions|caribbean",
+    "sancocho-dominicano|cuisines|dominican",
+    "sancocho-dominicano|countries|dominican republic",
+    "sancocho-dominicano|regions|caribbean",
+    "mangu|cuisines|dominican",
+    "mangu|countries|dominican republic",
+    "mangu|regions|caribbean",
+    "hol-coconut-ladoo|cuisines|indian",
+    "hol-coconut-ladoo|countries|india",
+    "hol-coconut-ladoo|regions|asia",
+    "hol-puri|cuisines|indian",
+    "hol-puri|countries|india",
+    "hol-puri|regions|asia",
+    "hol-lamb-kofta|cuisines|middle eastern",
+    "hol-lamb-kofta|countries|lebanon",
+    "hol-lamb-kofta|regions|asia",
+    "hol-tangyuan|cuisines|chinese",
+    "hol-tangyuan|countries|china",
+    "hol-tangyuan|regions|asia",
+    "hol-creamed-pearl-onions|cuisines|american",
+    "hol-creamed-pearl-onions|countries|united states",
+    "hol-creamed-pearl-onions|regions|north america",
+    "hol-rotkohl|cuisines|german",
+    "hol-rotkohl|countries|germany",
+    "hol-rotkohl|regions|europe",
+    "hol-grilled-ribeye|cuisines|american",
+    "hol-grilled-ribeye|countries|united states",
+    "hol-grilled-ribeye|regions|north america",
+    "hol-arroz-rojo|cuisines|mexican",
+    "hol-arroz-rojo|countries|mexico",
+    "hol-arroz-rojo|regions|north america",
+    "hol-refried-beans|cuisines|mexican",
+    "hol-refried-beans|countries|mexico",
+    "hol-refried-beans|regions|north america",
+    "bibimbap|cuisines|korea",
+    "bibimbap|countries|south korea",
+    "bibimbap|regions|asia",
+    "hol-pumpkin-roll|cuisines|american",
+    "hol-pumpkin-roll|countries|united states",
+    "hol-pumpkin-roll|regions|north america",
+    "hol-paneer-butter-masala|cuisines|indian",
+    "hol-paneer-butter-masala|countries|india",
+    "hol-paneer-butter-masala|regions|asia",
+    "hol-obatzda|cuisines|german",
+    "hol-obatzda|countries|germany",
+    "hol-obatzda|regions|europe",
+    "goat-pepper-soup|cuisines|cameroon",
+    "goat-pepper-soup|countries|cameroon",
+    "goat-pepper-soup|countries|nigeria",
+    "goat-pepper-soup|regions|africa",
+    "hol-coconut-macaroons|cuisines|jewish",
+    "hol-coconut-macaroons|countries|united states",
+    "hol-coconut-macaroons|regions|north america",
+    "thieboudienne|cuisines|senegal",
+    "thieboudienne|countries|senegal",
+    "thieboudienne|regions|africa",
+    "hol-squash-casserole|cuisines|american",
+    "hol-squash-casserole|countries|united states",
+    "hol-squash-casserole|regions|north america",
+    "peppered-goat-meat|cuisines|nigeria",
+    "peppered-goat-meat|countries|nigeria",
+    "peppered-goat-meat|regions|africa",
+    "hol-flourless-chocolate-cake|cuisines|jewish",
+    "hol-flourless-chocolate-cake|countries|united states",
+    "hol-flourless-chocolate-cake|regions|north america",
+    "hol-mahi|cuisines|iranian",
+    "hol-mahi|countries|iran",
+    "hol-mahi|regions|asia",
+    "hol-pork-and-sauerkraut|cuisines|american",
+    "hol-pork-and-sauerkraut|countries|united states",
+    "hol-pork-and-sauerkraut|regions|north america",
+    "hol-toshikoshi-soba|cuisines|japanese",
+    "hol-toshikoshi-soba|countries|japan",
+    "hol-toshikoshi-soba|regions|asia",
+    "hol-onion-pakoras|cuisines|indian",
+    "hol-onion-pakoras|countries|india",
+    "hol-onion-pakoras|regions|asia",
+    "hol-turkey-pot-pie|cuisines|american",
+    "hol-turkey-pot-pie|countries|united states",
+    "hol-turkey-pot-pie|regions|north america",
+    "hol-succotash|cuisines|american",
+    "hol-succotash|countries|united states",
+    "hol-succotash|regions|north america",
+    "hol-cheese-blintzes|cuisines|ashkenazi",
+    "hol-cheese-blintzes|countries|united states",
+    "hol-cheese-blintzes|regions|north america",
+    "hol-potato-kugel|cuisines|ashkenazi",
+    "hol-potato-kugel|countries|israel",
+    "hol-potato-kugel|regions|asia",
+    "hol-german-potato-salad|cuisines|german",
+    "hol-german-potato-salad|countries|germany",
+    "hol-german-potato-salad|regions|europe",
+    "hol-noodle-kugel|cuisines|ashkenazi",
+    "hol-noodle-kugel|countries|united states",
+    "hol-noodle-kugel|regions|north america",
+    "hol-chicken-korma|cuisines|indian",
+    "hol-chicken-korma|countries|india",
+    "hol-chicken-korma|regions|asia",
+    "hol-ash-reshteh|cuisines|iranian",
+    "hol-ash-reshteh|countries|iran",
+    "hol-ash-reshteh|regions|asia",
+    "hol-enchiladas-rojas|cuisines|mexican",
+    "hol-enchiladas-rojas|countries|mexico",
+    "hol-enchiladas-rojas|regions|north america",
+    "hol-turkey-soup|cuisines|american",
+    "hol-turkey-soup|countries|united states",
+    "hol-turkey-soup|regions|north america",
+    "hol-thit-kho|cuisines|vietnamese",
+    "hol-thit-kho|countries|vietnam",
+    "hol-thit-kho|regions|asia",
+    "hol-shepherds-pie|cuisines|irish",
+    "hol-shepherds-pie|countries|ireland",
+    "hol-shepherds-pie|regions|europe",
+    "ackee-and-saltfish|cuisines|jamaican",
+    "ackee-and-saltfish|countries|jamaica",
+    "ackee-and-saltfish|regions|caribbean",
+    "jamaican-beef-patties|cuisines|jamaican",
+    "jamaican-beef-patties|countries|jamaica",
+    "jamaican-beef-patties|regions|caribbean",
+    "curry-goat|cuisines|jamaican",
+    "curry-goat|countries|jamaica",
+    "curry-goat|regions|caribbean",
+    "soup-joumou|cuisines|haiti",
+    "pikliz|cuisines|haiti",
+    "pikliz|countries|haiti",
+    "pikliz|regions|caribbean",
+    "hol-pumpkin-cheesecake|cuisines|american",
+    "hol-pumpkin-cheesecake|countries|united states",
+    "hol-pumpkin-cheesecake|regions|north america",
+    "hol-ambrosia|cuisines|american",
+    "hol-ambrosia|countries|united states",
+    "hol-ambrosia|regions|north america",
+    "hol-chess-pie|cuisines|american",
+    "hol-chess-pie|countries|united states",
+    "hol-chess-pie|regions|north america",
+    "hol-hong-shao-rou|cuisines|chinese",
+    "hol-hong-shao-rou|countries|china",
+    "hol-hong-shao-rou|regions|asia",
+    "hol-stuffed-mushrooms|cuisines|american",
+    "hol-stuffed-mushrooms|countries|united states",
+    "hol-stuffed-mushrooms|regions|north america",
+    "hol-matzo-brei|cuisines|ashkenazi",
+    "hol-matzo-brei|countries|united states",
+    "hol-matzo-brei|regions|north america",
+    "hol-maamoul|cuisines|levantine",
+    "hol-maamoul|countries|lebanon",
+    "hol-maamoul|regions|asia",
+    "hol-lava-cakes|cuisines|american",
+    "hol-lava-cakes|countries|united states",
+    "hol-lava-cakes|regions|north america",
+    "hol-tzimmes|cuisines|ashkenazi",
+    "hol-tzimmes|countries|israel",
+    "hol-tzimmes|regions|asia",
+    "hol-soft-pretzels|cuisines|german",
+    "hol-soft-pretzels|countries|germany",
+    "hol-soft-pretzels|regions|europe"
+   ],
+   "changed": []
+  },
+  "cuisine_facets": {
+   "inserted": [
+    "cuisines|haiti",
+    "cuisines|congo",
+    "cuisines|france",
+    "cuisines|indonesian",
+    "countries|indonesia",
+    "cuisines|spain",
+    "countries|spain",
+    "cuisines|vietnam",
+    "countries|vietnam",
+    "cuisines|ethiopia",
+    "countries|ethiopia",
+    "cuisines|trinidadian",
+    "countries|trinidad and tobago",
+    "cuisines|cuban",
+    "countries|cuba",
+    "cuisines|dominican",
+    "countries|dominican republic",
+    "cuisines|jewish",
+    "cuisines|vietnamese",
+    "cuisines|jamaican"
+   ],
+   "changed": []
+  },
+  "cuisine_recipe_dishes": {
+   "inserted": [
+    "goat-pepper-soup|pepper-soup",
+    "katikati|kati-kati",
+    "thieboudienne|thieboudienne",
+    "ndole|ndole",
+    "eru|eru",
+    "chicken-shoyu-ramen|ramen",
+    "peppered-goat-meat|peppered-goat-meat",
+    "callaloo|callaloo",
+    "coqauvin|coq-au-vin",
+    "hol-shepherds-pie|shepherd-s-pie",
+    "nasigoreng|nasi-goreng",
+    "ropa-vieja|ropa-vieja",
+    "egusi-cm|egusi-soup",
+    "jollof-cm|jollof",
+    "mapo-tofu|mapo-tofu",
+    "poulet-dg|poulet-dg"
+   ],
+   "changed": []
+  },
+  "cuisine_metadata": {
+   "inserted": [],
+   "changed": []
+  },
+  "cuisine_dishes": {
+   "inserted": [
+    "ndomba",
+    "bazin",
+    "eru",
+    "sanga",
+    "souvla",
+    "likhobe",
+    "sancocho",
+    "kati-kati",
+    "achu",
+    "sushi",
+    "ndole",
+    "kondre",
+    "kibbeh",
+    "adobo",
+    "potica",
+    "pom",
+    "gravlax",
+    "millet-ball",
+    "roasted-breadfruit",
+    "calulu"
+   ],
+   "changed": [
+    {
+     "key": "soya",
+     "columns": [
+      "name"
+     ]
+    },
+    {
+     "key": "goat-water",
+     "columns": [
+      "name"
+     ]
+    },
+    {
+     "key": "kokoda",
+     "columns": [
+      "name"
+     ]
+    },
+    {
+     "key": "kwacoco",
+     "columns": [
+      "name"
+     ]
+    },
+    {
+     "key": "paella",
+     "columns": [
+      "name"
+     ]
+    }
+   ]
+  },
+  "cuisine_ingredients": {
+   "inserted": [
+    "banana",
+    "banana-leaves",
+    "beans",
+    "beef-sirloin",
+    "berries"
+   ],
+   "changed": [
+    {
+     "key": "bitterleaf",
+     "columns": [
+      "name"
+     ]
+    },
+    {
+     "key": "black-beans",
+     "columns": [
+      "name"
+     ]
+    },
+    {
+     "key": "black-eyed-beans",
+     "columns": [
+      "name"
+     ]
+    }
+   ]
+  },
+  "cuisine_ingredient_aliases": {
+   "inserted": [
+    "cassava|Yuca",
+    "cassava|Manioc",
+    "eggplant|Aubergine",
+    "eggplant|Brinjal",
+    "coriander-leaves|Cilantro",
+    "coriander-leaves|Fresh coriander",
+    "scotch-bonnet-pepper|Bonney pepper",
+    "taro|Cocoyam",
+    "taro|Dasheen",
+    "agar|agar-agar",
+    "agar|Ceylon moss",
+    "agar|China grass"
+   ],
+   "changed": []
+  },
+  "cuisine_ingredient_cuisines": {
+   "inserted": [],
+   "changed": []
+  },
+  "cuisine_ingredient_nutrition": {
+   "inserted": [],
+   "changed": []
+  },
+  "cuisine_ingredient_sources": {
+   "inserted": [],
+   "changed": []
+  },
+  "cuisine_retailers": {
+   "inserted": [],
+   "changed": []
+  }
+ },
+ "wouldRemoveOnlyInDatabase": {
+  "cuisine_dishes": 0,
+  "cuisine_ingredients": 3,
+  "cuisine_ingredient_aliases": 4,
+  "cuisine_ingredient_cuisines": 0,
+  "cuisine_ingredient_nutrition": 0,
+  "cuisine_ingredient_sources": 0,
+  "cuisine_retailers": 0
+ },
+ "provenanceBreakdown": {
+  "generated/generated/permanent": 300,
+  "catalog/catalog/permanent": 105,
+  "generated/generated/bundled": 21
+ },
+ "rollback": {
+  "migrationId": "catalog-provenance-rehearsal",
+  "restored": 321,
+  "deleted": 170
+ },
+ "recipeColumnsChanged": [
+  [
+   "doc",
+   313
+  ],
+  [
+   "content_hash",
+   313
+  ],
+  [
+   "meals",
+   177
+  ],
+  [
+   "search_text",
+   61
+  ],
+  [
+   "labels",
+   19
+  ],
+  [
+   "ingredient_names",
+   8
+  ],
+  [
+   "minutes",
+   4
+  ],
+  [
+   "title_sort",
+   2
+  ],
+  [
+   "diets",
+   1
+  ]
+ ]
+}

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { isLiveMember, liveLobby } from '../live-access.js';
 import { accountCacheKeys, accountChanged } from '../../shared/account-cache.js';
-import { curatedDishes, needsCuratedSync, CURATED_SYNC_VERSION } from '../catalog-sync.js';
+import { curatedDishes, needsCuratedSync, startupSyncAllowed, CURATED_SYNC_VERSION } from '../catalog-sync.js';
 
 const room = {
   code: 'AB12',
@@ -48,5 +48,12 @@ describe('curated catalog sync', () => {
     assert.deepEqual(japan, ['Miso soup', 'Okonomiyaki', 'Ramen', 'Sushi']);
     assert.equal(needsCuratedSync(''), true);
     assert.equal(needsCuratedSync(CURATED_SYNC_VERSION), false);
+  });
+  it('never lets starting the server write to a hosted database unless one reviewed run allows it', () => {
+    assert.equal(startupSyncAllowed({}), true, 'the embedded local database seeds itself');
+    assert.equal(startupSyncAllowed({ DATABASE_URL: 'postgres://example/db' }), false);
+    assert.equal(startupSyncAllowed({ DATABASE_URL: 'postgres://example/db', VERCEL: '1' }), false);
+    assert.equal(startupSyncAllowed({ DATABASE_URL: 'postgres://example/db', CUISINE_STARTUP_SYNC: 'yes' }), false, 'only the exact word allow');
+    assert.equal(startupSyncAllowed({ DATABASE_URL: 'postgres://example/db', CUISINE_STARTUP_SYNC: 'allow' }), true);
   });
 });

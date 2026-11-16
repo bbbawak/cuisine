@@ -1,6 +1,6 @@
 import { postFoodTags } from '../shared/post-food-tags.js';
 import { isLiveMember, liveLobby } from './live-access.js';
-import { CURATED_SYNC_VERSION, curatedDishes, needsCuratedSync } from './catalog-sync.js';
+import { CURATED_SYNC_VERSION, curatedDishes, needsCuratedSync, startupSyncAllowed } from './catalog-sync.js';
 import { bundledBrowseExtras } from './browse-merge.js';
 import { reviewStudioFootage } from './studio-label-ai.js';
 import { clipSentence } from '../shared/clip-text.js';
@@ -560,8 +560,10 @@ function withCurrentPhoto(stored) {
   }));
 }
 
-if (database && !process.env.VERCEL) { for (const recipe of [...mealRecipes(), ...shippedRecipes(), ...holidayRecipes]) await database.putRecipe(present({ ...recipe, privacy: 'public', aiAssisted: true }), 'generated'); for (const link of shippedRecipeLinks()) await database.query('insert into cuisine_recipe_dishes(recipe_id,dish_id) values($1,$2) on conflict do nothing', [link.recipeId, link.dishId]); if (shippedRecipes().length || holidayRecipes.length) await database.settleSearchIndex(); }
-if (database && !process.env.VERCEL) {
+const startupWrites = startupSyncAllowed();
+if (database && !startupWrites) console.warn('Startup sync skipped: DATABASE_URL is set and CUISINE_STARTUP_SYNC is not "allow". No catalog, dish, ingredient or recipe row was written.');
+if (database && startupWrites && !process.env.VERCEL) { for (const recipe of [...mealRecipes(), ...shippedRecipes(), ...holidayRecipes]) await database.putRecipe(present({ ...recipe, privacy: 'public', aiAssisted: true }), 'generated'); for (const link of shippedRecipeLinks()) await database.query('insert into cuisine_recipe_dishes(recipe_id,dish_id) values($1,$2) on conflict do nothing', [link.recipeId, link.dishId]); if (shippedRecipes().length || holidayRecipes.length) await database.settleSearchIndex(); }
+if (database && startupWrites && !process.env.VERCEL) {
   const remote = Boolean(process.env.DATABASE_URL);
   const stored = remote ? (await database.query("select value from cuisine_metadata where key='catalog_sync_version'")).rows[0]?.value : '';
   if (!remote || needsCuratedSync(stored)) {
@@ -576,7 +578,7 @@ if (database && !process.env.VERCEL) {
     if (remote) await database.query("insert into cuisine_metadata(key,value) values('catalog_sync_version',$1) on conflict(key) do update set value=excluded.value", [CURATED_SYNC_VERSION]);
   }
 }
-if (database && process.env.VERCEL) {
+if (database && startupWrites && process.env.VERCEL) {
   try {
     const stored = (await database.query("select value from cuisine_metadata where key='catalog_sync_version'")).rows[0]?.value;
     if (needsCuratedSync(stored)) {
