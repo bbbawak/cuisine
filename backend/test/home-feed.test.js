@@ -61,6 +61,29 @@ describe('home feed', () => {
     assert.deepEqual(feed.kitchens, { total: 0, items: [] });
   });
 
+  it('gives baking & desserts and drinks their own shelves, linked to the search that counted them', async () => {
+    const sweet = ['apple-pie', 'carrot-cake', 'baklava'].map((id) => dish(id, 'American', { meals: ['dessert'] }));
+    const sips = ['hibiscus-tea', 'lemonade'].map((id) => dish(id, 'American', { meals: ['drinks'] }));
+    const byQuery = async (params) => {
+      if (params.q === 'desserts') return { total: 46, recipes: sweet };
+      if (params.q === 'drinks') return { total: 11, recipes: sips };
+      return search(params);
+    };
+    const feed = await buildHomeFeed({ now: new Date('2026-08-20T19:00:00Z'), hour: 19, recipes: catalog, search: byQuery, shelfSize: 4 });
+    const sweets = feed.shelves.find((shelf) => shelf.id === 'desserts');
+    const drinks = feed.shelves.find((shelf) => shelf.id === 'drinks');
+    assert.ok(sweets && drinks, 'both shelves appear when the search finds dishes');
+    assert.equal(sweets.title, 'Baking & desserts');
+    assert.equal(sweets.total, 46, 'the count is the search total, not the number of cards');
+    assert.deepEqual(sweets.items.map((item) => item.id), ['apple-pie', 'carrot-cake', 'baklava']);
+    assert.match(sweets.href, /q=desserts/);
+    assert.equal(drinks.total, 11);
+    assert.deepEqual(drinks.items.map((item) => item.id), ['hibiscus-tea', 'lemonade']);
+    assert.match(drinks.href, /q=drinks/);
+    assert.ok(!feed.shelves.some((shelf) => ['no-oven', 'fast'].includes(shelf.id)), 'the quick-meal shelves fold into "made easy"');
+    assert.ok(feed.shelves.length <= 5, 'no more than five dish shelves, plus the season and the world');
+  });
+
   it('hides a shelf that has nothing to show', async () => {
     const feed = await buildHomeFeed({ now: new Date('2026-08-20T19:00:00Z'), hour: 19, recipes: catalog, search: async () => ({ total: 0, recipes: [] }) });
     assert.deepEqual(feed.shelves, []);

@@ -59,6 +59,8 @@ export function HomeHero({ cards }: { cards: HomeCard[] }) {
   const room = height - (wide ? 64 : 64);
   const frame = Math.max(wide ? 560 : 540, Math.min(room, wide ? 720 : 760));
   const lead = shown[tick % shown.length];
+  // The floating "Ask Cuisine" button sits 130 px above the bottom of a phone screen. On a short phone the four choices must end above it, never under it.
+  const clearAsk = wide ? 0 : Math.max(0, frame - 56 + 10 - (height - 130));
 
   const surprise = async () => {
     if (busy) return;
@@ -84,14 +86,14 @@ export function HomeHero({ cards }: { cards: HomeCard[] }) {
     </View>
     <LinearGradient pointerEvents="none" colors={gradient} locations={[0, 0.3, 0.62, 1]} style={StyleSheet.absoluteFill} />
     {wide ? null : <View style={styles.phoneBar}><Wordmark color="#FFFFFF" size={20} /></View>}
-    <View style={styles.content}><View style={styles.column}>
+    <View style={[styles.content, clearAsk ? { bottom: 56 + clearAsk } : null]}><View style={styles.column}>
       <Text accessibilityRole="header" style={[styles.title, wide ? null : styles.titlePhone]}>What are you craving today?</Text>
       <Text style={styles.lead}>Discover what the world cooks. Find dishes from around the world, explore regional variations, and get step-by-step help bringing them to your kitchen.</Text>
       <HomeSearch onDark />
       <View style={[styles.actions, wide ? styles.actionsWide : null]}>
         {ACTIONS.map((item) => <Pressable key={item.key} accessibilityRole="button" accessibilityLabel={item.label} accessibilityState={{ busy: item.key === 'surprise' && busy }} onPress={() => run(item.key)} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.action, wide ? null : styles.actionPhone, { backgroundColor: pressed || hovered ? 'rgba(255,255,255,0.30)' : 'rgba(255,255,255,0.18)' }]}>
           <Icon name={item.icon} size={16} color="#FFFFFF" />
-          <Text numberOfLines={1} style={styles.actionText}>{item.key === 'surprise' && busy ? 'Choosing…' : item.label}</Text>
+          <Text numberOfLines={2} style={[styles.actionText, { flexShrink: 1, textAlign: 'center' }]}>{item.key === 'surprise' && busy ? 'Choosing…' : item.label}</Text>
         </Pressable>)}
       </View>
       {problem ? <Text accessibilityLiveRegion="polite" style={styles.problem}>{problem}</Text> : null}

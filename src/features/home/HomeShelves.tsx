@@ -31,6 +31,38 @@ export function Heading({ kicker, title, note, count, unit = 'dishes', href, mor
   </View>;
 }
 
+// Five ways in under the hero, each one line: today's meal, the calendar, sweets, drinks, and the pantry. Every count comes from the feed, and the pantry line only quotes a number the cook has saved.
+export function HomeWays({ feed }: { feed: HomeFeed | null }) {
+  const router = useRouter();
+  const { colors } = useTheme();
+  const { width } = useWindowDimensions();
+  const [pantryCount, setPantryCount] = useState(0);
+  useEffect(() => { let live = true; kitchen.pantry().then((stock) => { if (live) setPantryCount(stock.length); }).catch(() => undefined); return () => { live = false; }; }, []);
+  const shelf = (id: string) => feed?.shelves.find((item) => item.id === id);
+  const tonight = shelf('tonight');
+  const desserts = shelf('desserts');
+  const drinks = shelf('drinks');
+  const season = feed?.season;
+  const part = feed?.dayPart === 'breakfast' ? 'breakfast' : feed?.dayPart === 'lunch' ? 'lunch' : 'dinner';
+  const ways: { key: string; label: string; line: string; icon: 'utensils' | 'cal' | 'star' | 'cup' | 'basket'; href: string }[] = [
+    { key: 'today', label: 'What to cook today', line: tonight ? `${tonight.total.toLocaleString()} easy ${part === 'dinner' ? 'dinners' : part === 'lunch' ? 'lunches' : 'breakfasts'}` : 'Easy meals, 45 minutes or less', icon: 'utensils', href: tonight?.href || `/explore?meal=${part}&difficulty=Easy&time=45&mode=all` },
+    { key: 'occasions', label: 'Occasions & seasons', line: season ? `${season.title.replace(/^The /, '')} · ${season.kicker.replace(/^Today · /, '').replace(/^.* · /, '')}` : 'Holidays, feasts and gatherings', icon: 'cal', href: '/home/occasions' },
+    { key: 'baking', label: 'Baking & desserts', line: desserts ? `${desserts.total.toLocaleString()} sweet dishes` : 'Cakes, pies and sweet treats', icon: 'star', href: desserts?.href || '/explore?q=desserts&mode=all' },
+    { key: 'drinks', label: 'Drinks', line: drinks ? `${drinks.total.toLocaleString()} to sip` : 'Teas, punches and ciders', icon: 'cup', href: drinks?.href || '/explore?q=drinks&mode=all' },
+    { key: 'pantry', label: 'From your pantry', line: pantryCount ? `Dishes for your ${pantryCount} saved ${pantryCount === 1 ? 'item' : 'items'}` : 'Pick what you have, see what to cook', icon: 'basket', href: '/home/ingredients-discovery?pantry=1' },
+  ];
+  const wide = width >= 900;
+  return <View>
+    <ScrollView horizontal={!wide} scrollEnabled={!wide} showsHorizontalScrollIndicator={false} contentContainerStyle={wide ? { flexDirection: 'row', gap: 12, flex: 1 } : { gap: 10, paddingRight: 8 }} style={wide ? { flex: 1 } : { flexGrow: 0 }}>
+      {ways.map((way) => <Pressable key={way.key} accessibilityRole="link" accessibilityLabel={`${way.label}. ${way.line}`} onPress={() => router.push(way.href as never)} style={({ pressed }) => [styles.way, { backgroundColor: colors.accentSoft, opacity: pressed ? 0.9 : 1 }, wide ? { flex: 1, minWidth: 0 } : { width: 196 }]}>
+        <Icon name={way.icon} size={20} color={colors.accent} />
+        <Text numberOfLines={1} style={[styles.wayLabel, { color: colors.text }]}>{way.label}</Text>
+        <Text numberOfLines={2} style={[styles.wayLine, { color: colors.textMuted }]}>{way.line}</Text>
+      </Pressable>)}
+    </ScrollView>
+  </View>;
+}
+
 // A dish card says what it is, where it is from, how long it takes, and why a cook would open it.
 export function DishCard({ card, width = 232 }: { card: HomeCard; width?: number }) {
   const router = useRouter();
@@ -206,6 +238,9 @@ const styles = StyleSheet.create({
   dish: { fontFamily: 'Figtree_700Bold', fontSize: 17, lineHeight: 22, marginTop: 6 },
   line: { fontFamily: 'Figtree_600SemiBold', fontSize: 13 },
   hook: { fontFamily: 'Figtree_400Regular', fontSize: 14, lineHeight: 19 },
+  way: { minHeight: 96, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, gap: 4, justifyContent: 'center' },
+  wayLabel: { fontFamily: 'Figtree_700Bold', fontSize: 16, lineHeight: 21 },
+  wayLine: { fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18 },
   badge: { position: 'absolute', left: 10, top: 10, flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, backgroundColor: 'rgba(28,40,34,0.72)', paddingHorizontal: 8, paddingVertical: 3 },
   badgeText: { color: '#FFFFFF', fontFamily: 'Figtree_600SemiBold', fontSize: 11 },
   tile: { width: 150, borderRadius: 18, alignItems: 'center', justifyContent: 'center', padding: 14, gap: 4 },

@@ -218,10 +218,10 @@ export async function buildHomeFeed({ now = new Date(), hour, country = '', sear
     const params = { country: tonightCountry.code, meal: part };
     specs.push({ id: 'country', kicker: 'A different country every day', title: `${WHEN[part]} in ${tonightCountry.name}`, note: `Written recipes from ${tonightCountry.name}.`, params });
   }
+  // Sweet and drinkable food each get one shelf. Their totals come from the same searches the "See all" links run.
+  specs.push({ id: 'desserts', kicker: 'Baking & sweets', title: 'Baking & desserts', note: 'Cakes, pies, cookies, puddings and sweet treats.', params: { q: 'desserts' } });
+  specs.push({ id: 'drinks', kicker: 'Something to sip', title: 'Drinks', note: 'Teas, lemonades, punches, ciders and festive drinks.', params: { q: 'drinks' } });
   specs.push({ id: 'caribbean', kicker: 'Island kitchens', title: 'Taste the Caribbean', note: 'Jamaica, Haiti, Trinidad and Tobago, Cuba, Puerto Rico, and the Dominican Republic.', params: { cuisine: 'Caribbean' } });
-  specs.push({ id: 'fast', title: 'Fast dinners', note: 'On the table in 30 minutes or less.', params: { meal: 'dinner', time: 30 } });
-  specs.push({ id: 'no-oven', title: 'No oven needed', note: 'Read from the written steps: nothing here bakes, roasts or broils.', params: { q: 'dinner without an oven' } });
-
   const shelves = [];
   for (const spec of specs) {
     let made = await shelf(spec);
@@ -261,6 +261,6 @@ export async function buildHomeFeed({ now = new Date(), hour, country = '', sear
     season: seasonal,
     world,
     kitchens,
-    cook: shelves.find((item) => item.id === 'fast')?.items[0] || shelves[0]?.items[0] || null,
+    cook: shelves[0]?.items[0] || null,
   };
 }

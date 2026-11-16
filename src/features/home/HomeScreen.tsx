@@ -4,7 +4,7 @@ import React, { useCallback, useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { CookingBoard } from '@/features/cook/CookingBoard';
 import { HomeHero } from '@/features/home/HomeHero';
-import { CommunityLinks, CookAlongside, Heading, RealKitchens, Saved, Shelf, WorldShelf } from '@/features/home/HomeShelves';
+import { CommunityLinks, CookAlongside, Heading, HomeWays, RealKitchens, Saved, Shelf, WorldShelf } from '@/features/home/HomeShelves';
 import { RailSkeleton, DishPhoto, useLoad, warmPhoto } from '@/features/menu/ui';
 import { useFocusEffect } from '@react-navigation/native';
 import { kitchen } from '@/lib/kitchen';
@@ -40,6 +40,7 @@ export function HomeScreen() {
     <ScrollView style={{ flex: 1, backgroundColor: 'transparent' }} contentContainerStyle={{ paddingBottom: 96 }}>
       <HomeHero cards={feed?.hero || []} />
       <View style={[styles.column, { paddingHorizontal: inset }]}>
+        <HomeWays feed={feed || null} />
         <Saved />
         <CookingBoard tools={false} hideEmpty quiet />
         <KitchenRail />
