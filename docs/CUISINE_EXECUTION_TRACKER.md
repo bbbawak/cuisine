@@ -89,7 +89,7 @@ Checked from that Home: 30-minute meals opens Explore with 30 minutes selected. 
 
 ## Universal quality pass, 15–16 November 2026
 
-Nothing in this section is deployed. The last deploy is `chefbuddy-7pjtha59g`; rollback target `chefbuddy-bg9edsdl9`. The production database has not been touched. Every number below comes from `node scripts/quality-report.mjs` (in-process) or `--api` (through the HTTP route the app calls) and is reproducible.
+DEPLOYED 2026-11-16 (code only) as `chefbuddy-lybnwk41g-bishops-projects-f06945f9.vercel.app`, aliased to https://chefbuddy-gamma.vercel.app; the previous deploy `chefbuddy-7pjtha59g` is the rollback target. The production database has not been touched; the sync is on hold (see `benchmark/results/db-sync-dry-run.md`). Production check after deploy: all 403 bundled recipes list in browse (live lists 448 with 45 live-only), the reported search bugs return the right dish, 342 listed pictures load with no broken file, 106 recipes show no picture. Production search latency over 30 calls: median 1.8 s, 95th percentile 3.7 s (the database path is slow, not fixed). Every number below comes from `node scripts/quality-report.mjs` (in-process) or `--api` (through the HTTP route the app calls) and is reproducible.
 
 | ID | Area | Status | What is true | Evidence | Not covered |
 |---|---|---|---|---|---|
