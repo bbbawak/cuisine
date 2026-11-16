@@ -4,7 +4,7 @@ import { dishRecords, matchCountry, cuisinePlace } from './world.js';
 
 const SATISFIES = new Set(['exact', 'alias', 'variant', 'regional']);
 const STOP = new Set(['with', 'and', 'style', 'home', 'the', 'a']);
-const PROTEIN = new Set(['shrimp', 'prawn', 'prawns', 'chicken', 'beef', 'pork', 'fish', 'tofu', 'lamb', 'vegetable', 'vegetables', 'egg', 'eggs', 'goat', 'meat', 'mutton', 'duck', 'crab']);
+const PROTEIN = new Set(['shrimp', 'prawn', 'prawns', 'chicken', 'beef', 'pork', 'fish', 'tofu', 'lamb', 'vegetable', 'vegetables', 'egg', 'eggs', 'goat', 'meat', 'mutton', 'duck', 'crab', 'sausage', 'seafood', 'turkey', 'bacon', 'ham', 'salmon', 'tuna', 'oxtail', 'mushroom', 'mushrooms', 'bean', 'beans', 'lentil', 'chickpea', 'cheese', 'veggie', 'plantain', 'plantains']);
 const METHOD = new Set(['fried', 'baked', 'grilled', 'roasted', 'steamed', 'boiled', 'braised', 'stir', 'oven']);
 
 export function foldIdentity(value) {
@@ -108,6 +108,8 @@ export function recipeMatchKind(query, recipe) {
   if (rest.some((word) => METHOD.has(word) && !phrase.split(' ').includes(word))) return 'related';
   if (rest.every((word) => STOP.has(word) || PROTEIN.has(stem(word)) || PROTEIN.has(word))) return 'variant';
   if (rest.every((word) => placeWord(word) || STOP.has(word))) return 'regional';
+  // "Vietnamese Chicken Pho": a place and a protein around the dish name are still that dish.
+  if (rest.every((word) => placeWord(word) || STOP.has(word) || PROTEIN.has(stem(word)) || PROTEIN.has(word))) return 'variant';
   return 'related';
 }
 
@@ -198,6 +200,7 @@ export function guardSearchResult(query, result) {
     total: guarded.recipes.length < (result.recipes || []).length ? guarded.recipes.length : (typeof result.total === 'number' ? result.total : guarded.recipes.length),
     hasMore: guarded.recipes.length < (result.recipes || []).length ? false : result.hasMore,
     related: guarded.related,
-    adaptations: guarded.adaptations,
+    // A simplified version found by an earlier step stays offered, labelled, beside the ones found here.
+    adaptations: [...guarded.adaptations, ...(result.adaptations || []).filter((recipe) => !guarded.adaptations.some((item) => item.id === recipe.id) && !guarded.recipes.some((item) => item.id === recipe.id))],
   };
 }

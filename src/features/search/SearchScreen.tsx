@@ -1,4 +1,5 @@
 import { submittedDishHit } from '../../../shared/dish-suggestions';
+import { groupByTier } from '../../../shared/match-tier';
 import { Photo } from '@/kit/Photo';
 import {useAutocomplete} from './Autocomplete';
 import { DishDropdown, suggestKeys, useDishSuggest } from './DishSuggest';
@@ -232,6 +233,8 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
   const regional = !pending && data?.regional?.versions && (data.regional.versions.length || data.regional.discovery.state === 'running' || data.regional.discovery.checked) ? data.regional : null;
   const regionalIds = new Set((regional?.versions || []).map((version) => version.recipeId).filter(Boolean));
   const listedRecipes = results.recipes.filter((recipe) => !regionalIds.has(recipe.id));
+  // Closest matches first, then related dishes, then the rest. A single tier shows no headings.
+  const tiers = !family && query.trim() ? groupByTier(listedRecipes, query.trim()) : [{ tier: '', recipes: listedRecipes, title: '', note: '' }];
   const familyHasRecipe = Boolean(family?.members?.some((member) => member.recipeId));
   const plan = data?.plan;
   const planBlocksWrite = plan?.fallback?.kind === 'choose' || plan?.fallback?.kind === 'refuse' || plan?.fallback?.kind === 'clarify' || plan?.fallback?.kind === 'explain';
@@ -394,7 +397,7 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
       {family && results.recipes.length ? <Text style={ink}>Recipes already written</Text> : null}
       {saveError ? <Text accessibilityLiveRegion="polite" style={{ color: colors.error, fontFamily: 'Figtree_400Regular' }}>{saveError}</Text> : null}
       {!showSuggestions && previewing && (results.completions || []).length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{results.completions.map((name) => <Pressable key={name} accessibilityRole="button" accessibilityLabel={`Search ${name}`} onPress={() => write({ q: name })} style={pill}><Text style={{ ...ink, color: colors.accent }}>{name}</Text></Pressable>)}</View> : null}
-      {listedRecipes.length ? previewing ? <View style={{ gap: 8 }}>{listedRecipes.map((recipe) => <ResultRow key={recipe.id} title={recipe.title} lines={[[mealExperience(recipe).label, recipe.cuisine, cardTime(recipe)].filter(Boolean).join(' · '), recipeSourceLine(recipe)]} accent={rowNote(recipe)} action={recipe.source === 'historical' ? 'Draft' : 'Open'} onPress={() => openRecipe(recipe)} />)}<Pressable accessibilityRole="button" onPress={() => setBrowse(true)} style={pill}><Text style={{ ...ink, color: colors.accent }}>See all results →</Text></Pressable></View> : <RecipeGrid recipes={listedRecipes} base="/home/recipe" pageKey={pageKey} noteFor={rowNote} columns={split ? 3 : width >= 720 ? 2 : 1} savedIds={savedIds} onSave={toggleSave} onCook={cookRecipe} onOpen={openRecipe} /> : null}
+      {listedRecipes.length ? previewing ? <View style={{ gap: 8 }}>{tiers.map((group) => <View key={group.tier || 'all'} style={{ gap: 8 }}>{group.tier ? <View accessibilityRole="header"><Text style={{ ...ink, fontFamily: 'Figtree_700Bold' }}>{group.title}</Text><Text style={muted}>{group.note}</Text></View> : null}{group.recipes.map((recipe) => <ResultRow key={recipe.id} title={recipe.title} lines={[[mealExperience(recipe).label, recipe.cuisine, cardTime(recipe)].filter(Boolean).join(' · '), recipeSourceLine(recipe)]} accent={rowNote(recipe)} action={recipe.source === 'historical' ? 'Draft' : 'Open'} onPress={() => openRecipe(recipe)} />)}</View>)}<Pressable accessibilityRole="button" onPress={() => setBrowse(true)} style={pill}><Text style={{ ...ink, color: colors.accent }}>See all results →</Text></Pressable></View> : <View style={{ gap: 18 }}>{tiers.map((group) => <View key={group.tier || 'all'} style={{ gap: 10 }}>{group.tier ? <View accessibilityRole="header" style={{ gap: 2 }}><Text style={{ ...ink, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>{group.title}</Text><Text style={muted}>{group.note}</Text></View> : null}<RecipeGrid recipes={group.recipes} base="/home/recipe" pageKey={`${pageKey}${group.tier ? `:${group.tier}` : ''}`} noteFor={rowNote} columns={split ? 3 : width >= 720 ? 2 : 1} savedIds={savedIds} onSave={toggleSave} onCook={cookRecipe} onOpen={openRecipe} /></View>)}</View> : null}
       {/* Nothing fits the time limit: one short way out, without loosening the filter silently. */}
       {time > 0 && !pending && !results.recipes.length ? <View style={{ gap: 10 }}>
         <Text style={ink}>No recipe in the current catalog fits {time} minutes{country ? ` for ${countryLabel}` : cuisine ? ` for ${cuisine}` : ''}.</Text>

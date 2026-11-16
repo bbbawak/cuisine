@@ -7,9 +7,21 @@ import { previewDishes } from '../../shared/dish-preview.js';
 describe('catalog search', () => {
   it('starts populated, deduplicated, and linked to actual recipes', () => {
     const found = searchCatalog(recipes);
-    assert.equal(found.total, recipes.length);
-    assert.equal(new Set(found.recipes.map((recipe) => recipe.id)).size, recipes.length);
+    // A recipe that declares `duplicateOf` stays openable by id but is listed once, under the recipe it repeats.
+    const listed = recipes.filter((recipe) => !recipe.duplicateOf).length;
+    assert.equal(found.total, listed);
+    assert.equal(new Set(found.recipes.map((recipe) => recipe.id)).size, listed);
     assert.ok(found.recipes.every((recipe) => recipe.ingredients.length && recipe.steps.length));
+  });
+  it('lists no dish twice unless the repeat is declared, and every declared repeat names a real recipe', () => {
+    const plain = (title) => title.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+    const ids = new Set(recipes.map((recipe) => recipe.id));
+    for (const recipe of recipes.filter((item) => item.duplicateOf)) assert.ok(ids.has(recipe.duplicateOf), `${recipe.id} repeats ${recipe.duplicateOf}`);
+    const byName = new Map();
+    for (const recipe of recipes.filter((item) => !item.duplicateOf)) byName.set(plain(recipe.title), [...(byName.get(plain(recipe.title)) || []), recipe.id]);
+    assert.deepEqual([...byName].filter(([, found]) => found.length > 1), []);
+    const listedIds = searchCatalog(recipes, { q: 'chana masala' }).recipes.map((recipe) => recipe.id);
+    assert.deepEqual(listedIds.filter((id) => /chana/.test(id)), ['chana']);
   });
   it('matches ingredients, plurals, aliases, and accents', () => {
     assert.ok(searchCatalog(recipes, { q: 'tomatoes' }).recipes.some((recipe) => recipe.id === 'jollof'));

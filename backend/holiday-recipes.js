@@ -615,7 +615,7 @@ const builtHolidayRecipes = [
     ],
   }),
   dish({
-    id: 'hol-ful-medames', title: 'Ful Medames', cuisine: 'Egyptian', country: 'Egypt',
+    id: 'hol-ful-medames', duplicateOf: 'ful', title: 'Ful Medames', cuisine: 'Egyptian', country: 'Egypt',
     tags: ['occasion:Suhoor', 'occasion:Ramadan'], prepMinutes: 10, cookMinutes: 20, servings: 4,
     meals: ['breakfast', 'lunch'], difficulty: 'Easy', equipment: ['Saucepan'],
     ingredients: [
@@ -879,7 +879,7 @@ const builtHolidayRecipes = [
     ],
   }),
   dish({
-    id: 'hol-chana-masala', title: 'Chana Masala', cuisine: 'Indian', country: 'India',
+    id: 'hol-chana-masala', duplicateOf: 'chana', title: 'Chana Masala', cuisine: 'Indian', country: 'India',
     tags: ['occasion:Diwali', 'occasion:Potlucks'], prepMinutes: 15, cookMinutes: 30, servings: 6,
     equipment: ['Pot'],
     ingredients: [

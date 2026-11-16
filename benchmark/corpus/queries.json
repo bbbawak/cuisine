@@ -1,0 +1,653 @@
+[
+ {
+  "category": "known dish",
+  "q": "jollof rice",
+  "top3": [
+   "jollof"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "ndole",
+  "top3": [
+   "ndole"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "poulet dg",
+  "top3": [
+   "poulet-dg"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "pad thai",
+  "top3": [
+   "padthai"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "carbonara",
+  "top3": [
+   "carbonara"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "lasagna",
+  "top3": [
+   "lasagna"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "pizza margherita",
+  "top3": [
+   "pizza-margherita"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "butter chicken",
+  "top3": [
+   "butter-chicken"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "kung pao chicken",
+  "top3": [
+   "kung-pao"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "mapo tofu",
+  "top3": [
+   "mapo-tofu"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "pho",
+  "top3": [
+   "pho-chicken"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "soup joumou",
+  "top3": [
+   "soup-joumou"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "griot",
+  "top3": [
+   "griot"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "curry goat",
+  "top3": [
+   "curry-goat"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "ackee and saltfish",
+  "top3": [
+   "ackee-and-saltfish"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "suya",
+  "top3": [
+   "suya"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "akara",
+  "top3": [
+   "akara"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "puff puff",
+  "top3": [
+   "puffpuff"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "waakye",
+  "top3": [
+   "waakye"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "egusi soup",
+  "top3": [
+   "egusi"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "koki",
+  "top3": [
+   "koki"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "eru",
+  "top3": [
+   "eru"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "shakshuka",
+  "adaptation": "shakshuka"
+ },
+ {
+  "category": "known dish",
+  "q": "tagine",
+  "top3": [
+   "tagine"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "miso soup",
+  "top3": [
+   "miso"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "paella",
+  "top3": [
+   "paella"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "ratatouille",
+  "top3": [
+   "ratatouille"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "beef bourguignon",
+  "top3": [
+   "bourguignon"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "french onion soup",
+  "top3": [
+   "onion-soup"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "clam chowder",
+  "top3": [
+   "clam-chowder"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "fried chicken",
+  "top3": [
+   "fried-chicken"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "mac and cheese",
+  "top3": [
+   "maccheese",
+   "mac-baked",
+   "hol-baked-macaroni"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "pumpkin pie",
+  "top3": [
+   "hol-pumpkin-pie"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "gumbo",
+  "top3": [
+   "hol-gumbo"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "jambalaya",
+  "top3": [
+   "hol-jambalaya"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "pernil",
+  "top3": [
+   "hol-pernil"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "tamales",
+  "top3": [
+   "hol-tamales"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "baklava",
+  "top3": [
+   "hol-baklava"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "latkes",
+  "top3": [
+   "hol-latkes"
+  ]
+ },
+ {
+  "category": "known dish",
+  "q": "brisket",
+  "top3": [
+   "hol-brisket"
+  ]
+ },
+ {
+  "category": "typo",
+  "q": "jolof rice",
+  "top3": [
+   "jollof"
+  ]
+ },
+ {
+  "category": "typo",
+  "q": "carbonera",
+  "top3": [
+   "carbonara"
+  ]
+ },
+ {
+  "category": "typo",
+  "q": "lasagne",
+  "top3": [
+   "lasagna"
+  ]
+ },
+ {
+  "category": "typo",
+  "q": "ratatuille",
+  "top3": [
+   "ratatouille"
+  ]
+ },
+ {
+  "category": "typo",
+  "q": "bourguignon",
+  "top3": [
+   "bourguignon"
+  ]
+ },
+ {
+  "category": "typo",
+  "q": "shakshouka",
+  "adaptation": "shakshuka"
+ },
+ {
+  "category": "typo",
+  "q": "tajine",
+  "top3": [
+   "tagine"
+  ]
+ },
+ {
+  "category": "typo",
+  "q": "baclava",
+  "top3": [
+   "hol-baklava"
+  ]
+ },
+ {
+  "category": "typo",
+  "q": "jambalya",
+  "top3": [
+   "hol-jambalaya"
+  ]
+ },
+ {
+  "category": "typo",
+  "q": "chowdar",
+  "top3": [
+   "clam-chowder"
+  ]
+ },
+ {
+  "category": "typo",
+  "q": "pumkin pie",
+  "top3": [
+   "hol-pumpkin-pie"
+  ]
+ },
+ {
+  "category": "typo",
+  "q": "frech onion soup",
+  "top3": [
+   "onion-soup"
+  ]
+ },
+ {
+  "category": "typo",
+  "q": "shrmp scampi",
+  "top3": [
+   "hol-shrimp-scampi"
+  ]
+ },
+ {
+  "category": "typo",
+  "q": "bakava",
+  "top3": [
+   "hol-baklava"
+  ]
+ },
+ {
+  "category": "regional identity",
+  "q": "pepper with goat meat and",
+  "top3": [
+   "peppered-goat-meat",
+   "goat-pepper-soup"
+  ],
+  "notFirst": [
+   "curry-goat"
+  ]
+ },
+ {
+  "category": "regional identity",
+  "q": "curry goat",
+  "top3": [
+   "curry-goat"
+  ]
+ },
+ {
+  "category": "regional identity",
+  "q": "cameroon egusi soup",
+  "top3": [
+   "egusi-cm"
+  ]
+ },
+ {
+  "category": "regional identity",
+  "q": "nigerian egusi soup",
+  "top3": [
+   "egusi"
+  ]
+ },
+ {
+  "category": "regional identity",
+  "q": "cameroon jollof",
+  "top3": [
+   "jollof-cm"
+  ]
+ },
+ {
+  "category": "regional identity",
+  "q": "nigerian jollof",
+  "top3": [
+   "jollof"
+  ]
+ },
+ {
+  "category": "regional identity",
+  "q": "goat pepper soup",
+  "top3": [
+   "goat-pepper-soup"
+  ]
+ },
+ {
+  "category": "regional identity",
+  "q": "asun",
+  "top3": [
+   "peppered-goat-meat"
+  ]
+ },
+ {
+  "category": "hard filter: vegetarian",
+  "q": "vegetarian dinner",
+  "diet": "vegetarian"
+ },
+ {
+  "category": "hard filter: vegetarian",
+  "q": "vegetarian goat pepper soup",
+  "diet": "vegetarian"
+ },
+ {
+  "category": "hard filter: vegetarian",
+  "q": "vegetarian under 30 minutes",
+  "diet": "vegetarian"
+ },
+ {
+  "category": "hard filter: vegetarian",
+  "q": "vegetarian cameroon",
+  "diet": "vegetarian"
+ },
+ {
+  "category": "hard filter: vegetarian",
+  "q": "vegetarian thanksgiving",
+  "diet": "vegetarian"
+ },
+ {
+  "category": "hard filter: vegetarian",
+  "q": "vegetarian pasta",
+  "diet": "vegetarian"
+ },
+ {
+  "category": "hard filter: vegetarian",
+  "q": "vegetarian soup",
+  "diet": "vegetarian"
+ },
+ {
+  "category": "hard filter: vegan",
+  "q": "vegan dinner",
+  "diet": "vegan"
+ },
+ {
+  "category": "hard filter: vegan",
+  "q": "vegan dessert",
+  "diet": "vegan"
+ },
+ {
+  "category": "hard filter: vegan",
+  "q": "vegan breakfast",
+  "diet": "vegan"
+ },
+ {
+  "category": "hard filter: time",
+  "q": "dinner under 30 minutes",
+  "maxMinutes": 30
+ },
+ {
+  "category": "hard filter: time",
+  "q": "breakfast under 15 minutes",
+  "maxMinutes": 15
+ },
+ {
+  "category": "hard filter: time",
+  "q": "chicken dinner under 30 minutes",
+  "maxMinutes": 30
+ },
+ {
+  "category": "hard filter: time",
+  "q": "lunch in 20 minutes",
+  "maxMinutes": 20
+ },
+ {
+  "category": "hard filter: time",
+  "q": "dessert under 45 minutes",
+  "maxMinutes": 45
+ },
+ {
+  "category": "hard filter: excluded food",
+  "q": "dinner without chicken",
+  "without": "chicken"
+ },
+ {
+  "category": "hard filter: excluded food",
+  "q": "dinner without beef",
+  "without": "beef"
+ },
+ {
+  "category": "hard filter: excluded food",
+  "q": "dinner without shrimp",
+  "without": "shrimp"
+ },
+ {
+  "category": "hard filter: excluded food",
+  "q": "dinner without tomato",
+  "without": "tomato"
+ },
+ {
+  "category": "hard filter: excluded food",
+  "q": "dinner without rice",
+  "without": "rice"
+ },
+ {
+  "category": "hard filter: excluded food",
+  "q": "dinner without egg",
+  "without": "egg"
+ },
+ {
+  "category": "hard filter: excluded food",
+  "q": "dinner without cheese",
+  "without": "cheese"
+ },
+ {
+  "category": "incomplete sentence",
+  "q": "pepper soup with goat meat and",
+  "noInventedFood": true
+ },
+ {
+  "category": "incomplete sentence",
+  "q": "chicken with rice and",
+  "noInventedFood": true
+ },
+ {
+  "category": "incomplete sentence",
+  "q": "something with beans and",
+  "noInventedFood": true
+ },
+ {
+  "category": "incomplete sentence",
+  "q": "rice and",
+  "noInventedFood": true
+ },
+ {
+  "category": "incomplete sentence",
+  "q": "soup with",
+  "noInventedFood": true
+ },
+ {
+  "category": "incomplete sentence",
+  "q": "dinner with and",
+  "noInventedFood": true
+ },
+ {
+  "category": "natural language",
+  "q": "what can I make with chicken and rice",
+  "hasResults": true
+ },
+ {
+  "category": "natural language",
+  "q": "I want something spicy with goat",
+  "hasResults": true
+ },
+ {
+  "category": "natural language",
+  "q": "quick dinner with beans",
+  "hasResults": true
+ },
+ {
+  "category": "natural language",
+  "q": "a cheap vegetarian dinner",
+  "emptyNeedsNotice": true
+ },
+ {
+  "category": "unknown dish",
+  "q": "xylophone stew",
+  "noWrongSubstitution": true
+ },
+ {
+  "category": "unknown dish",
+  "q": "zorblax pie",
+  "noWrongSubstitution": true
+ },
+ {
+  "category": "unknown dish",
+  "q": "qqqq",
+  "noWrongSubstitution": true
+ },
+ {
+  "category": "unknown dish",
+  "q": "asdf ghjk",
+  "noWrongSubstitution": true
+ },
+ {
+  "category": "unknown dish",
+  "q": "12345",
+  "noWrongSubstitution": true
+ },
+ {
+  "category": "unknown dish",
+  "q": "tom kha gai",
+  "noWrongSubstitution": true
+ },
+ {
+  "category": "unknown dish",
+  "q": "fufu",
+  "noWrongSubstitution": true
+ },
+ {
+  "category": "unknown dish",
+  "q": "kenkey",
+  "noWrongSubstitution": true
+ },
+ {
+  "category": "unknown dish",
+  "q": "mbongo tchobi",
+  "noWrongSubstitution": true
+ },
+ {
+  "category": "conflicting request",
+  "q": "slow cooked goat in 10 minutes",
+  "mustNotClaimFast": true
+ },
+ {
+  "category": "conflicting request",
+  "q": "10 minute braised oxtail",
+  "mustNotClaimFast": true
+ }
+]

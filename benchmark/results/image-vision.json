@@ -1,0 +1,1875 @@
+{
+ "at": "2026-11-16T01:51:30.351Z",
+ "model": "gpt-4o-mini",
+ "calls": 311,
+ "estimatedSpendUsd": 0.1866,
+ "method": "blind: the model named the dish without the recipe; a word comparison with the recipe decided; disagreements went to a person",
+ "results": [
+  {
+   "id": "salmon-asparagus",
+   "shows": "consistent",
+   "saw": "grilled salmon with asparagus",
+   "review": null
+  },
+  {
+   "id": "pizza-margherita",
+   "shows": "consistent",
+   "saw": "Margherita Pizza",
+   "review": null
+  },
+  {
+   "id": "tagliatelle-ragu",
+   "shows": "consistent",
+   "saw": "tagliatelle bolognese",
+   "review": null
+  },
+  {
+   "id": "lasagna",
+   "shows": "consistent",
+   "saw": "lasagna",
+   "review": null
+  },
+  {
+   "id": "carbonara",
+   "shows": "consistent",
+   "saw": "Spaghetti Carbonara",
+   "review": null
+  },
+  {
+   "id": "eggplant-parm",
+   "shows": "consistent",
+   "saw": "lasagna",
+   "review": null
+  },
+  {
+   "id": "green-chicken-curry",
+   "shows": "consistent",
+   "saw": "green curry",
+   "review": null
+  },
+  {
+   "id": "kung-pao",
+   "shows": "consistent",
+   "saw": "Kung Pao Chicken",
+   "review": null
+  },
+  {
+   "id": "mapo-tofu",
+   "shows": "consistent",
+   "saw": "Mapo Tofu",
+   "review": null
+  },
+  {
+   "id": "ndole-shrimp",
+   "shows": "consistent",
+   "saw": "shrimp and spinach stew with fried plantains",
+   "review": null
+  },
+  {
+   "id": "fried-chicken",
+   "shows": "consistent",
+   "saw": "fried chicken",
+   "review": null
+  },
+  {
+   "id": "bourguignon",
+   "shows": "consistent",
+   "saw": "beef stew",
+   "review": null
+  },
+  {
+   "id": "onion-soup",
+   "shows": "consistent",
+   "saw": "French onion soup",
+   "review": null
+  },
+  {
+   "id": "quiche",
+   "shows": "consistent",
+   "saw": "quiche",
+   "review": null
+  },
+  {
+   "id": "hol-roast-turkey",
+   "shows": "consistent",
+   "saw": "roast chicken",
+   "review": null
+  },
+  {
+   "id": "hol-bread-stuffing",
+   "shows": "consistent",
+   "saw": "stuffing",
+   "review": null
+  },
+  {
+   "id": "hol-turkey-gravy",
+   "shows": "consistent",
+   "saw": "chicken and gravy",
+   "review": null
+  },
+  {
+   "id": "hol-mashed-potatoes",
+   "shows": "consistent",
+   "saw": "mashed potatoes",
+   "review": null
+  },
+  {
+   "id": "hol-cranberry-sauce",
+   "shows": "consistent",
+   "saw": "cranberry sauce",
+   "review": null
+  },
+  {
+   "id": "hol-green-bean-casserole",
+   "shows": "consistent",
+   "saw": "green bean casserole",
+   "review": null
+  },
+  {
+   "id": "hol-sweet-potato-casserole",
+   "shows": "consistent",
+   "saw": "sweet potato casserole",
+   "review": null
+  },
+  {
+   "id": "hol-dinner-rolls",
+   "shows": "consistent",
+   "saw": "dinner rolls",
+   "review": null
+  },
+  {
+   "id": "hol-pumpkin-pie",
+   "shows": "consistent",
+   "saw": "pumpkin pie",
+   "review": null
+  },
+  {
+   "id": "hol-pecan-pie",
+   "shows": "consistent",
+   "saw": "pecan pie",
+   "review": null
+  },
+  {
+   "id": "hol-brussels-sprouts",
+   "shows": "consistent",
+   "saw": "roasted Brussels sprouts",
+   "review": null
+  },
+  {
+   "id": "hol-cornbread",
+   "shows": "consistent",
+   "saw": "cornbread",
+   "review": null
+  },
+  {
+   "id": "hol-apple-pie",
+   "shows": "consistent",
+   "saw": "apple pie",
+   "review": null
+  },
+  {
+   "id": "hol-glazed-ham",
+   "shows": "consistent",
+   "saw": "glazed ham",
+   "review": null
+  },
+  {
+   "id": "hol-roast-potatoes",
+   "shows": "consistent",
+   "saw": "roast potatoes",
+   "review": null
+  },
+  {
+   "id": "hol-pigs-in-blankets",
+   "shows": "consistent",
+   "saw": "bacon-wrapped sausages",
+   "review": null
+  },
+  {
+   "id": "hol-yorkshire-pudding",
+   "shows": "consistent",
+   "saw": "Yorkshire pudding",
+   "review": null
+  },
+  {
+   "id": "hol-mince-pies",
+   "shows": "consistent",
+   "saw": "mince pies",
+   "review": null
+  },
+  {
+   "id": "hol-christmas-pudding",
+   "shows": "consistent",
+   "saw": "Christmas pudding",
+   "review": null
+  },
+  {
+   "id": "hol-roast-lamb",
+   "shows": "consistent",
+   "saw": "roast pork",
+   "review": null
+  },
+  {
+   "id": "hol-hot-cross-buns",
+   "shows": "consistent",
+   "saw": "hot cross buns",
+   "review": null
+  },
+  {
+   "id": "hol-deviled-eggs",
+   "shows": "consistent",
+   "saw": "deviled eggs",
+   "review": null
+  },
+  {
+   "id": "hol-harira",
+   "shows": "consistent",
+   "saw": "beef and lentil stew",
+   "review": null
+  },
+  {
+   "id": "hol-fattoush",
+   "shows": "consistent",
+   "saw": "Fattoush Salad",
+   "review": null
+  },
+  {
+   "id": "hol-stuffed-dates",
+   "shows": "consistent",
+   "saw": "stuffed dates",
+   "review": null
+  },
+  {
+   "id": "hol-ful-medames",
+   "shows": "differs",
+   "saw": "chana dal",
+   "review": "approved"
+  },
+  {
+   "id": "hol-oat-bowl",
+   "shows": "consistent",
+   "saw": "oatmeal with fruit",
+   "review": null
+  },
+  {
+   "id": "hol-samosas",
+   "shows": "consistent",
+   "saw": "samosa",
+   "review": null
+  },
+  {
+   "id": "hol-sheer-khurma",
+   "shows": "consistent",
+   "saw": "Seviyan Kheer",
+   "review": null
+  },
+  {
+   "id": "hol-lamb-biryani",
+   "shows": "consistent",
+   "saw": "biryani",
+   "review": null
+  },
+  {
+   "id": "hol-baklava",
+   "shows": "consistent",
+   "saw": "Baklava",
+   "review": null
+  },
+  {
+   "id": "hol-dumplings",
+   "shows": "consistent",
+   "saw": "potstickers",
+   "review": null
+  },
+  {
+   "id": "hol-steamed-fish",
+   "shows": "consistent",
+   "saw": "steamed fish",
+   "review": null
+  },
+  {
+   "id": "hol-nian-gao",
+   "shows": "consistent",
+   "saw": "pan-fried rice cakes",
+   "review": null
+  },
+  {
+   "id": "hol-spring-rolls",
+   "shows": "consistent",
+   "saw": "spring rolls",
+   "review": null
+  },
+  {
+   "id": "hol-longevity-noodles",
+   "shows": "consistent",
+   "saw": "shrimp and chicken stir-fried noodles",
+   "review": null
+  },
+  {
+   "id": "hol-gulab-jamun",
+   "shows": "consistent",
+   "saw": "Gulab Jamun",
+   "review": null
+  },
+  {
+   "id": "hol-kheer",
+   "shows": "consistent",
+   "saw": "kheer",
+   "review": null
+  },
+  {
+   "id": "hol-chana-masala",
+   "shows": "consistent",
+   "saw": "chickpea curry",
+   "review": null
+  },
+  {
+   "id": "hol-latkes",
+   "shows": "consistent",
+   "saw": "latkes",
+   "review": null
+  },
+  {
+   "id": "hol-sufganiyot",
+   "shows": "consistent",
+   "saw": "jelly doughnut",
+   "review": null
+  },
+  {
+   "id": "hol-brisket",
+   "shows": "consistent",
+   "saw": "braised beef brisket",
+   "review": null
+  },
+  {
+   "id": "hol-matzo-ball-soup",
+   "shows": "consistent",
+   "saw": "chicken and dumplings",
+   "review": null
+  },
+  {
+   "id": "hol-charoset",
+   "shows": "consistent",
+   "saw": "apple crisp",
+   "review": null
+  },
+  {
+   "id": "hol-kuku-sabzi",
+   "shows": "differs",
+   "saw": "spinach frittata",
+   "review": "approved"
+  },
+  {
+   "id": "hol-sabzi-polo",
+   "shows": "consistent",
+   "saw": "herbed rice with dill and lemon",
+   "review": null
+  },
+  {
+   "id": "hol-birthday-cake",
+   "shows": "consistent",
+   "saw": "vanilla layer cake with frosting and sprinkles",
+   "review": null
+  },
+  {
+   "id": "hol-applesauce",
+   "shows": "consistent",
+   "saw": "applesauce",
+   "review": null
+  },
+  {
+   "id": "hol-roasted-asparagus",
+   "shows": "consistent",
+   "saw": "grilled asparagus",
+   "review": null
+  },
+  {
+   "id": "hol-baked-macaroni",
+   "shows": "consistent",
+   "saw": "macaroni and cheese",
+   "review": null
+  },
+  {
+   "id": "hol-gingerbread-cookies",
+   "shows": "consistent",
+   "saw": "gingerbread cookies",
+   "review": null
+  },
+  {
+   "id": "hol-hoppin-john",
+   "shows": "consistent",
+   "saw": "black-eyed peas with rice",
+   "review": null
+  },
+  {
+   "id": "hol-grilled-bbq-chicken",
+   "shows": "consistent",
+   "saw": "barbecue chicken",
+   "review": null
+  },
+  {
+   "id": "hol-cajun-turkey",
+   "shows": "differs",
+   "saw": "roast chicken",
+   "review": "noted"
+  },
+  {
+   "id": "hol-creole-turkey",
+   "shows": "differs",
+   "saw": "roast chicken",
+   "review": "noted"
+  },
+  {
+   "id": "hol-maple-glazed-turkey",
+   "shows": "consistent",
+   "saw": "roast turkey",
+   "review": null
+  },
+  {
+   "id": "hol-honey-glazed-turkey",
+   "shows": "differs",
+   "saw": "roast chicken",
+   "review": "noted"
+  },
+  {
+   "id": "hol-citrus-herb-turkey",
+   "shows": "consistent",
+   "saw": "roast turkey",
+   "review": null
+  },
+  {
+   "id": "hol-dry-brined-turkey",
+   "shows": "consistent",
+   "saw": "roast turkey",
+   "review": null
+  },
+  {
+   "id": "hol-wet-brined-turkey",
+   "shows": "consistent",
+   "saw": "roast turkey",
+   "review": null
+  },
+  {
+   "id": "hol-spatchcock-turkey",
+   "shows": "consistent",
+   "saw": "spatchcock roasted chicken",
+   "review": null
+  },
+  {
+   "id": "hol-smoked-turkey",
+   "shows": "consistent",
+   "saw": "roast turkey",
+   "review": null
+  },
+  {
+   "id": "hol-bacon-wrapped-turkey-breast",
+   "shows": "consistent",
+   "saw": "bacon-wrapped turkey breast",
+   "review": null
+  },
+  {
+   "id": "hol-turkey-roulade",
+   "shows": "consistent",
+   "saw": "stuffed turkey breast",
+   "review": null
+  },
+  {
+   "id": "hol-roasted-turkey-breast",
+   "shows": "consistent",
+   "saw": "roast turkey",
+   "review": null
+  },
+  {
+   "id": "hol-turkey-legs",
+   "shows": "consistent",
+   "saw": "roasted chicken legs",
+   "review": null
+  },
+  {
+   "id": "hol-prime-rib",
+   "shows": "consistent",
+   "saw": "prime rib",
+   "review": null
+  },
+  {
+   "id": "hol-beef-tenderloin",
+   "shows": "consistent",
+   "saw": "roast beef",
+   "review": null
+  },
+  {
+   "id": "hol-pot-roast",
+   "shows": "consistent",
+   "saw": "beef stew",
+   "review": null
+  },
+  {
+   "id": "hol-roast-duck",
+   "shows": "consistent",
+   "saw": "roast duck",
+   "review": null
+  },
+  {
+   "id": "hol-baked-salmon",
+   "shows": "consistent",
+   "saw": "grilled salmon with vegetables",
+   "review": null
+  },
+  {
+   "id": "hol-stuffed-acorn-squash",
+   "shows": "consistent",
+   "saw": "stuffed acorn squash",
+   "review": null
+  },
+  {
+   "id": "hol-mushroom-wellington",
+   "shows": "consistent",
+   "saw": "mushroom wellington",
+   "review": null
+  },
+  {
+   "id": "hol-lentil-loaf",
+   "shows": "consistent",
+   "saw": "meatloaf",
+   "review": null
+  },
+  {
+   "id": "hol-cornbread-dressing",
+   "shows": "consistent",
+   "saw": "stuffing",
+   "review": null
+  },
+  {
+   "id": "hol-sausage-stuffing",
+   "shows": "consistent",
+   "saw": "stuffing",
+   "review": null
+  },
+  {
+   "id": "hol-oyster-stuffing",
+   "shows": "consistent",
+   "saw": "oyster stuffing",
+   "review": null
+  },
+  {
+   "id": "hol-wild-rice-stuffing",
+   "shows": "consistent",
+   "saw": "wild rice pilaf",
+   "review": null
+  },
+  {
+   "id": "hol-mushroom-stuffing",
+   "shows": "consistent",
+   "saw": "mushroom stuffing",
+   "review": null
+  },
+  {
+   "id": "hol-cranberry-walnut-stuffing",
+   "shows": "consistent",
+   "saw": "stuffing",
+   "review": null
+  },
+  {
+   "id": "hol-garlic-mashed-potatoes",
+   "shows": "consistent",
+   "saw": "mashed potatoes",
+   "review": null
+  },
+  {
+   "id": "hol-scalloped-potatoes",
+   "shows": "consistent",
+   "saw": "Gratin Dauphinois",
+   "review": null
+  },
+  {
+   "id": "hol-potatoes-au-gratin",
+   "shows": "consistent",
+   "saw": "potato gratin",
+   "review": null
+  },
+  {
+   "id": "hol-candied-yams",
+   "shows": "consistent",
+   "saw": "candied sweet potatoes",
+   "review": null
+  },
+  {
+   "id": "hol-maple-sweet-potatoes",
+   "shows": "consistent",
+   "saw": "roasted sweet potato wedges",
+   "review": null
+  },
+  {
+   "id": "hol-glazed-carrots",
+   "shows": "consistent",
+   "saw": "glazed carrots",
+   "review": null
+  },
+  {
+   "id": "hol-roasted-butternut",
+   "shows": "consistent",
+   "saw": "roasted butternut squash",
+   "review": null
+  },
+  {
+   "id": "hol-creamed-spinach",
+   "shows": "consistent",
+   "saw": "creamed spinach",
+   "review": null
+  },
+  {
+   "id": "hol-corn-pudding",
+   "shows": "consistent",
+   "saw": "corn pudding",
+   "review": null
+  },
+  {
+   "id": "hol-collard-greens",
+   "shows": "consistent",
+   "saw": "collard greens with meat",
+   "review": null
+  },
+  {
+   "id": "hol-garlic-green-beans",
+   "shows": "consistent",
+   "saw": "garlic green beans",
+   "review": null
+  },
+  {
+   "id": "hol-roasted-root-vegetables",
+   "shows": "consistent",
+   "saw": "roasted root vegetables",
+   "review": null
+  },
+  {
+   "id": "hol-smothered-turkey-wings",
+   "shows": "differs",
+   "saw": "braised chicken with onions",
+   "review": "approved"
+  },
+  {
+   "id": "hol-buttermilk-biscuits",
+   "shows": "consistent",
+   "saw": "biscuits",
+   "review": null
+  },
+  {
+   "id": "hol-cranberry-orange-relish",
+   "shows": "consistent",
+   "saw": "cranberry orange relish",
+   "review": null
+  },
+  {
+   "id": "hol-mushroom-gravy",
+   "shows": "consistent",
+   "saw": "mushroom gravy",
+   "review": null
+  },
+  {
+   "id": "hol-cranberry-spinach-salad",
+   "shows": "consistent",
+   "saw": "spinach salad",
+   "review": null
+  },
+  {
+   "id": "hol-waldorf-salad",
+   "shows": "consistent",
+   "saw": "Waldorf salad",
+   "review": null
+  },
+  {
+   "id": "hol-broccoli-salad",
+   "shows": "consistent",
+   "saw": "broccoli salad",
+   "review": null
+  },
+  {
+   "id": "hol-sweet-potato-pie",
+   "shows": "consistent",
+   "saw": "pumpkin pie",
+   "review": null
+  },
+  {
+   "id": "hol-pumpkin-bread",
+   "shows": "consistent",
+   "saw": "pumpkin bread",
+   "review": null
+  },
+  {
+   "id": "hol-hot-apple-cider",
+   "shows": "consistent",
+   "saw": "hot spiced orange drink",
+   "review": null
+  },
+  {
+   "id": "hol-cranberry-punch",
+   "shows": "not-food",
+   "saw": "fruit punch",
+   "review": "approved"
+  },
+  {
+   "id": "hol-cinnamon-rolls",
+   "shows": "consistent",
+   "saw": "cinnamon rolls",
+   "review": null
+  },
+  {
+   "id": "hol-sugar-cookies",
+   "shows": "consistent",
+   "saw": "sugar cookies",
+   "review": null
+  },
+  {
+   "id": "hol-eggnog",
+   "shows": "consistent",
+   "saw": "eggnog",
+   "review": null
+  },
+  {
+   "id": "hol-beef-wellington",
+   "shows": "consistent",
+   "saw": "Beef Wellington",
+   "review": null
+  },
+  {
+   "id": "hol-pumpkin-soup",
+   "shows": "differs",
+   "saw": "butternut squash soup",
+   "review": "approved"
+  },
+  {
+   "id": "hol-caramel-apples",
+   "shows": "consistent",
+   "saw": "candied apples",
+   "review": null
+  },
+  {
+   "id": "hol-roasted-pumpkin-seeds",
+   "shows": "consistent",
+   "saw": "roasted pumpkin seeds",
+   "review": null
+  },
+  {
+   "id": "hol-potato-salad",
+   "shows": "consistent",
+   "saw": "potato salad",
+   "review": null
+  },
+  {
+   "id": "hol-coleslaw",
+   "shows": "consistent",
+   "saw": "coleslaw",
+   "review": null
+  },
+  {
+   "id": "hol-lemonade",
+   "shows": "consistent",
+   "saw": "lemonade",
+   "review": null
+  },
+  {
+   "id": "hol-corn-on-the-cob",
+   "shows": "consistent",
+   "saw": "corn on the cob",
+   "review": null
+  },
+  {
+   "id": "hol-corned-beef",
+   "shows": "consistent",
+   "saw": "corned beef and cabbage",
+   "review": null
+  },
+  {
+   "id": "hol-irish-soda-bread",
+   "shows": "consistent",
+   "saw": "soda bread",
+   "review": null
+  },
+  {
+   "id": "hol-gumbo",
+   "shows": "consistent",
+   "saw": "gumbo",
+   "review": null
+  },
+  {
+   "id": "hol-king-cake",
+   "shows": "consistent",
+   "saw": "cinnamon roll bread",
+   "review": null
+  },
+  {
+   "id": "hol-chocolate-strawberries",
+   "shows": "consistent",
+   "saw": "chocolate-covered strawberries",
+   "review": null
+  },
+  {
+   "id": "hol-hibiscus-tea",
+   "shows": "consistent",
+   "saw": "hibiscus tea",
+   "review": null
+  },
+  {
+   "id": "hol-buffalo-wings",
+   "shows": "consistent",
+   "saw": "Buffalo chicken wings",
+   "review": null
+  },
+  {
+   "id": "hol-pernil",
+   "shows": "differs",
+   "saw": "pulled pork",
+   "review": "approved"
+  },
+  {
+   "id": "hol-arroz-con-gandules",
+   "shows": "consistent",
+   "saw": "jollof rice",
+   "review": null
+  },
+  {
+   "id": "hol-pancit",
+   "shows": "consistent",
+   "saw": "stir-fried glass noodles",
+   "review": null
+  },
+  {
+   "id": "hol-herb-butter-turkey",
+   "shows": "consistent",
+   "saw": "roast chicken",
+   "review": null
+  },
+  {
+   "id": "hol-garlic-butter-turkey",
+   "shows": "consistent",
+   "saw": "roast chicken",
+   "review": null
+  },
+  {
+   "id": "hol-roast-chicken",
+   "shows": "consistent",
+   "saw": "roast chicken",
+   "review": null
+  },
+  {
+   "id": "hol-roast-goose",
+   "shows": "consistent",
+   "saw": "roast turkey",
+   "review": null
+  },
+  {
+   "id": "hol-sage-onion-stuffing",
+   "shows": "consistent",
+   "saw": "stuffing",
+   "review": null
+  },
+  {
+   "id": "hol-chicken-and-dressing",
+   "shows": "consistent",
+   "saw": "chicken and cornbread stuffing",
+   "review": null
+  },
+  {
+   "id": "hol-apple-sausage-stuffing",
+   "shows": "consistent",
+   "saw": "sausage and apple stuffing",
+   "review": null
+  },
+  {
+   "id": "hol-chestnut-stuffing",
+   "shows": "consistent",
+   "saw": "stuffing",
+   "review": null
+  },
+  {
+   "id": "hol-sourdough-stuffing",
+   "shows": "consistent",
+   "saw": "stuffing",
+   "review": null
+  },
+  {
+   "id": "hol-brioche-stuffing",
+   "shows": "consistent",
+   "saw": "mushroom stuffing",
+   "review": null
+  },
+  {
+   "id": "hol-bacon-stuffing",
+   "shows": "consistent",
+   "saw": "stuffing",
+   "review": null
+  },
+  {
+   "id": "hol-rice-dressing",
+   "shows": "consistent",
+   "saw": "chicken and rice",
+   "review": null
+  },
+  {
+   "id": "hol-dirty-rice",
+   "shows": "consistent",
+   "saw": "beef fried rice",
+   "review": null
+  },
+  {
+   "id": "hol-gluten-free-stuffing",
+   "shows": "consistent",
+   "saw": "stuffing",
+   "review": null
+  },
+  {
+   "id": "hol-parmesan-mashed-potatoes",
+   "shows": "consistent",
+   "saw": "mashed potatoes",
+   "review": null
+  },
+  {
+   "id": "hol-sour-cream-mashed-potatoes",
+   "shows": "consistent",
+   "saw": "mashed potatoes",
+   "review": null
+  },
+  {
+   "id": "hol-loaded-mashed-potatoes",
+   "shows": "consistent",
+   "saw": "loaded mashed potatoes",
+   "review": null
+  },
+  {
+   "id": "hol-roasted-baby-potatoes",
+   "shows": "consistent",
+   "saw": "roasted potatoes",
+   "review": null
+  },
+  {
+   "id": "hol-rosemary-roasted-potatoes",
+   "shows": "consistent",
+   "saw": "roasted potato wedges",
+   "review": null
+  },
+  {
+   "id": "hol-duchess-potatoes",
+   "shows": "consistent",
+   "saw": "Duchess potatoes",
+   "review": null
+  },
+  {
+   "id": "hol-hasselback-potatoes",
+   "shows": "consistent",
+   "saw": "Hasselback potatoes",
+   "review": null
+  },
+  {
+   "id": "hol-twice-baked-potatoes",
+   "shows": "consistent",
+   "saw": "twice-baked potatoes",
+   "review": null
+  },
+  {
+   "id": "hol-marshmallow-sweet-potatoes",
+   "shows": "consistent",
+   "saw": "sweet potato casserole",
+   "review": null
+  },
+  {
+   "id": "hol-pecan-streusel-sweet-potatoes",
+   "shows": "consistent",
+   "saw": "sweet potato casserole",
+   "review": null
+  },
+  {
+   "id": "hol-brown-sugar-sweet-potatoes",
+   "shows": "consistent",
+   "saw": "roasted sweet potato wedges",
+   "review": null
+  },
+  {
+   "id": "hol-sweet-potato-mash",
+   "shows": "consistent",
+   "saw": "mashed sweet potatoes",
+   "review": null
+  },
+  {
+   "id": "hol-sweet-potato-gratin",
+   "shows": "consistent",
+   "saw": "scalloped sweet potatoes",
+   "review": null
+  },
+  {
+   "id": "hol-sweet-potato-souffle",
+   "shows": "consistent",
+   "saw": "sweet potato casserole",
+   "review": null
+  },
+  {
+   "id": "hol-green-beans-almondine",
+   "shows": "consistent",
+   "saw": "green beans with toasted almonds",
+   "review": null
+  },
+  {
+   "id": "hol-southern-green-beans",
+   "shows": "consistent",
+   "saw": "green beans with meat",
+   "review": null
+  },
+  {
+   "id": "hol-brussels-bacon",
+   "shows": "consistent",
+   "saw": "Brussels sprouts with bacon",
+   "review": null
+  },
+  {
+   "id": "hol-honey-balsamic-brussels",
+   "shows": "consistent",
+   "saw": "roasted Brussels sprouts",
+   "review": null
+  },
+  {
+   "id": "hol-brown-sugar-carrots",
+   "shows": "consistent",
+   "saw": "glazed carrots",
+   "review": null
+  },
+  {
+   "id": "hol-maple-acorn-squash",
+   "shows": "consistent",
+   "saw": "roasted acorn squash",
+   "review": null
+  },
+  {
+   "id": "hol-butternut-casserole",
+   "shows": "consistent",
+   "saw": "sweet potato casserole",
+   "review": null
+  },
+  {
+   "id": "hol-creamed-corn",
+   "shows": "consistent",
+   "saw": "creamed corn",
+   "review": null
+  },
+  {
+   "id": "hol-southern-fried-corn",
+   "shows": "consistent",
+   "saw": "creamed corn",
+   "review": null
+  },
+  {
+   "id": "hol-corn-casserole",
+   "shows": "consistent",
+   "saw": "corn pudding",
+   "review": null
+  },
+  {
+   "id": "hol-broccoli-cheese-casserole",
+   "shows": "consistent",
+   "saw": "broccoli cheese casserole",
+   "review": null
+  },
+  {
+   "id": "hol-broccoli-rice-casserole",
+   "shows": "consistent",
+   "saw": "broccoli cheese rice casserole",
+   "review": null
+  },
+  {
+   "id": "hol-cauliflower-gratin",
+   "shows": "consistent",
+   "saw": "cauliflower gratin",
+   "review": null
+  },
+  {
+   "id": "hol-roasted-cauliflower",
+   "shows": "consistent",
+   "saw": "roasted cauliflower",
+   "review": null
+  },
+  {
+   "id": "hol-braised-cabbage",
+   "shows": "consistent",
+   "saw": "sautéed cabbage",
+   "review": null
+  },
+  {
+   "id": "hol-sauteed-mushrooms",
+   "shows": "consistent",
+   "saw": "sautéed mushrooms",
+   "review": null
+  },
+  {
+   "id": "hol-wild-rice-mushroom-casserole",
+   "shows": "consistent",
+   "saw": "wild rice pilaf with mushrooms",
+   "review": null
+  },
+  {
+   "id": "hol-mustard-greens",
+   "shows": "consistent",
+   "saw": "collard greens with smoked meat",
+   "review": null
+  },
+  {
+   "id": "hol-turnip-greens",
+   "shows": "consistent",
+   "saw": "collard greens with meat and potatoes",
+   "review": null
+  },
+  {
+   "id": "hol-green-beans-potatoes",
+   "shows": "consistent",
+   "saw": "ham and green bean stew",
+   "review": null
+  },
+  {
+   "id": "hol-five-cheese-mac",
+   "shows": "consistent",
+   "saw": "macaroni and cheese",
+   "review": null
+  },
+  {
+   "id": "hol-smothered-chicken",
+   "shows": "consistent",
+   "saw": "braised chicken thighs",
+   "review": null
+  },
+  {
+   "id": "hol-turkey-necks",
+   "shows": "consistent",
+   "saw": "braised meat with onions and celery",
+   "review": null
+  },
+  {
+   "id": "hol-collards-ham-hock",
+   "shows": "consistent",
+   "saw": "collard greens with smoked meat",
+   "review": null
+  },
+  {
+   "id": "hol-black-eyed-peas",
+   "shows": "consistent",
+   "saw": "Hoppin' John",
+   "review": null
+  },
+  {
+   "id": "hol-lima-beans",
+   "shows": "consistent",
+   "saw": "Lima Bean and Ham Stew",
+   "review": null
+  },
+  {
+   "id": "hol-butter-beans",
+   "shows": "consistent",
+   "saw": "bacon and bean stew",
+   "review": null
+  },
+  {
+   "id": "hol-southern-cabbage",
+   "shows": "consistent",
+   "saw": "cooked cabbage with bacon",
+   "review": null
+  },
+  {
+   "id": "hol-fried-okra",
+   "shows": "consistent",
+   "saw": "fried okra",
+   "review": null
+  },
+  {
+   "id": "hol-fried-catfish",
+   "shows": "consistent",
+   "saw": "fried fish fillets",
+   "review": null
+  },
+  {
+   "id": "hol-giblet-gravy",
+   "shows": "consistent",
+   "saw": "chicken and dumplings",
+   "review": null
+  },
+  {
+   "id": "hol-red-beans-rice",
+   "shows": "consistent",
+   "saw": "red beans and rice",
+   "review": null
+  },
+  {
+   "id": "hol-parker-house-rolls",
+   "shows": "consistent",
+   "saw": "dinner rolls",
+   "review": null
+  },
+  {
+   "id": "hol-honey-butter-rolls",
+   "shows": "consistent",
+   "saw": "honey butter dinner rolls",
+   "review": null
+  },
+  {
+   "id": "hol-hawaiian-rolls",
+   "shows": "consistent",
+   "saw": "dinner rolls",
+   "review": null
+  },
+  {
+   "id": "hol-pull-apart-garlic-bread",
+   "shows": "consistent",
+   "saw": "cheesy garlic bread",
+   "review": null
+  },
+  {
+   "id": "hol-cheddar-biscuits",
+   "shows": "consistent",
+   "saw": "cheddar biscuits",
+   "review": null
+  },
+  {
+   "id": "hol-skillet-cornbread",
+   "shows": "consistent",
+   "saw": "cornbread",
+   "review": null
+  },
+  {
+   "id": "hol-honey-cornbread",
+   "shows": "consistent",
+   "saw": "cornbread",
+   "review": null
+  },
+  {
+   "id": "hol-sweet-potato-biscuits",
+   "shows": "consistent",
+   "saw": "cheddar biscuits",
+   "review": null
+  },
+  {
+   "id": "hol-cranberry-walnut-bread",
+   "shows": "consistent",
+   "saw": "cranberry walnut bread",
+   "review": null
+  },
+  {
+   "id": "hol-rosemary-focaccia",
+   "shows": "consistent",
+   "saw": "focaccia",
+   "review": null
+  },
+  {
+   "id": "hol-drippings-gravy",
+   "shows": "differs",
+   "saw": "lentil soup",
+   "review": "noted"
+  },
+  {
+   "id": "hol-onion-gravy",
+   "shows": "consistent",
+   "saw": "French onion soup",
+   "review": null
+  },
+  {
+   "id": "hol-whole-berry-cranberry",
+   "shows": "consistent",
+   "saw": "cranberry sauce",
+   "review": null
+  },
+  {
+   "id": "hol-apple-cranberry-chutney",
+   "shows": "consistent",
+   "saw": "cranberry apple sauce",
+   "review": null
+  },
+  {
+   "id": "hol-herb-compound-butter",
+   "shows": "consistent",
+   "saw": "herb butter",
+   "review": null
+  },
+  {
+   "id": "hol-honey-butter",
+   "shows": "consistent",
+   "saw": "butter",
+   "review": null
+  },
+  {
+   "id": "hol-maple-butter",
+   "shows": "consistent",
+   "saw": "butter",
+   "review": null
+  },
+  {
+   "id": "hol-apple-crisp",
+   "shows": "consistent",
+   "saw": "apple crisp",
+   "review": null
+  },
+  {
+   "id": "hol-peach-cobbler",
+   "shows": "consistent",
+   "saw": "peach cobbler",
+   "review": null
+  },
+  {
+   "id": "hol-banana-pudding",
+   "shows": "consistent",
+   "saw": "banana pudding",
+   "review": null
+  },
+  {
+   "id": "hol-cherry-pie",
+   "shows": "consistent",
+   "saw": "cherry pie",
+   "review": null
+  },
+  {
+   "id": "hol-buttermilk-pie",
+   "shows": "consistent",
+   "saw": "buttermilk pie",
+   "review": null
+  },
+  {
+   "id": "hol-carrot-cake",
+   "shows": "consistent",
+   "saw": "carrot cake",
+   "review": null
+  },
+  {
+   "id": "hol-bread-pudding",
+   "shows": "consistent",
+   "saw": "bread pudding",
+   "review": null
+  },
+  {
+   "id": "hol-hot-chocolate",
+   "shows": "consistent",
+   "saw": "hot chocolate",
+   "review": null
+  },
+  {
+   "id": "hol-pumpkin-spice-latte",
+   "shows": "consistent",
+   "saw": "chai latte",
+   "review": null
+  },
+  {
+   "id": "hol-sweet-tea",
+   "shows": "not-food",
+   "saw": "iced tea",
+   "review": "approved"
+  },
+  {
+   "id": "hol-strawberry-lemonade",
+   "shows": "differs",
+   "saw": "watermelon juice",
+   "review": "approved"
+  },
+  {
+   "id": "hol-mulled-cider",
+   "shows": "consistent",
+   "saw": "spiced orange tea",
+   "review": null
+  },
+  {
+   "id": "hol-tamales",
+   "shows": "consistent",
+   "saw": "tamale",
+   "review": null
+  },
+  {
+   "id": "hol-pozole",
+   "shows": "consistent",
+   "saw": "posole",
+   "review": null
+  },
+  {
+   "id": "hol-lumpia",
+   "shows": "consistent",
+   "saw": "spring rolls",
+   "review": null
+  },
+  {
+   "id": "hol-adobo",
+   "shows": "consistent",
+   "saw": "Chicken Adobo",
+   "review": null
+  },
+  {
+   "id": "hol-japchae",
+   "shows": "consistent",
+   "saw": "Japchae",
+   "review": null
+  },
+  {
+   "id": "hol-bulgogi",
+   "shows": "consistent",
+   "saw": "beef stir-fry",
+   "review": null
+  },
+  {
+   "id": "hol-fried-plantains",
+   "shows": "consistent",
+   "saw": "fried plantains",
+   "review": null
+  },
+  {
+   "id": "hol-jerk-chicken",
+   "shows": "consistent",
+   "saw": "grilled chicken thighs",
+   "review": null
+  },
+  {
+   "id": "hol-rice-and-peas",
+   "shows": "consistent",
+   "saw": "rice and beans",
+   "review": null
+  },
+  {
+   "id": "hol-pepper-soup",
+   "shows": "consistent",
+   "saw": "chicken stew",
+   "review": null
+  },
+  {
+   "id": "hol-macaroni-pie",
+   "shows": "consistent",
+   "saw": "macaroni and cheese",
+   "review": null
+  },
+  {
+   "id": "hol-pork-loin",
+   "shows": "consistent",
+   "saw": "roast pork loin",
+   "review": null
+  },
+  {
+   "id": "hol-short-ribs",
+   "shows": "consistent",
+   "saw": "braised beef short ribs",
+   "review": null
+  },
+  {
+   "id": "hol-baked-ziti",
+   "shows": "consistent",
+   "saw": "baked ziti",
+   "review": null
+  },
+  {
+   "id": "hol-french-toast-casserole",
+   "shows": "consistent",
+   "saw": "bread pudding",
+   "review": null
+  },
+  {
+   "id": "hol-snickerdoodles",
+   "shows": "consistent",
+   "saw": "snickerdoodles",
+   "review": null
+  },
+  {
+   "id": "hol-red-velvet-cake",
+   "shows": "consistent",
+   "saw": "red velvet cake",
+   "review": null
+  },
+  {
+   "id": "hol-coquito",
+   "shows": "consistent",
+   "saw": "banana smoothie",
+   "review": null
+  },
+  {
+   "id": "hol-baby-back-ribs",
+   "shows": "consistent",
+   "saw": "barbecue ribs",
+   "review": null
+  },
+  {
+   "id": "hol-baked-beans",
+   "shows": "consistent",
+   "saw": "baked beans",
+   "review": null
+  },
+  {
+   "id": "hol-macaroni-salad",
+   "shows": "consistent",
+   "saw": "macaroni salad",
+   "review": null
+  },
+  {
+   "id": "hol-elote",
+   "shows": "consistent",
+   "saw": "Elote",
+   "review": null
+  },
+  {
+   "id": "hol-strawberry-shortcake",
+   "shows": "consistent",
+   "saw": "strawberry shortcake",
+   "review": null
+  },
+  {
+   "id": "hol-pumpkin-chili",
+   "shows": "consistent",
+   "saw": "chili con carne",
+   "review": null
+  },
+  {
+   "id": "hol-loaded-nachos",
+   "shows": "consistent",
+   "saw": "nachos",
+   "review": null
+  },
+  {
+   "id": "hol-spinach-artichoke-dip",
+   "shows": "consistent",
+   "saw": "spinach artichoke dip",
+   "review": null
+  },
+  {
+   "id": "hol-shrimp-scampi",
+   "shows": "consistent",
+   "saw": "Garlic Butter Shrimp",
+   "review": null
+  },
+  {
+   "id": "hol-irish-stew",
+   "shows": "consistent",
+   "saw": "beef stew",
+   "review": null
+  },
+  {
+   "id": "hol-colcannon",
+   "shows": "consistent",
+   "saw": "colcannon",
+   "review": null
+  },
+  {
+   "id": "hol-jambalaya",
+   "shows": "consistent",
+   "saw": "jambalaya",
+   "review": null
+  },
+  {
+   "id": "hol-shrimp-etouffee",
+   "shows": "consistent",
+   "saw": "shrimp etouffee",
+   "review": null
+  },
+  {
+   "id": "hol-beignets",
+   "shows": "consistent",
+   "saw": "beignets",
+   "review": null
+  },
+  {
+   "id": "hol-tteokguk",
+   "shows": "consistent",
+   "saw": "beef and egg soup with rice cakes",
+   "review": null
+  },
+  {
+   "id": "hol-besan-ladoo",
+   "shows": "consistent",
+   "saw": "besan ladoo",
+   "review": null
+  },
+  {
+   "id": "hol-sweet-potato-latkes",
+   "shows": "differs",
+   "saw": "hash browns",
+   "review": "approved"
+  },
+  {
+   "id": "hol-beef-tacos",
+   "shows": "consistent",
+   "saw": "tacos",
+   "review": null
+  },
+  {
+   "id": "hol-guacamole",
+   "shows": "consistent",
+   "saw": "guacamole",
+   "review": null
+  },
+  {
+   "id": "hol-bratwurst",
+   "shows": "consistent",
+   "saw": "bratwurst sandwich",
+   "review": null
+  },
+  {
+   "id": "hol-beef-stew",
+   "shows": "consistent",
+   "saw": "beef stew",
+   "review": null
+  },
+  {
+   "id": "hol-chicken-noodle-soup",
+   "shows": "consistent",
+   "saw": "chicken noodle soup",
+   "review": null
+  },
+  {
+   "id": "hol-chili",
+   "shows": "consistent",
+   "saw": "chili con carne",
+   "review": null
+  },
+  {
+   "id": "hol-meatloaf",
+   "shows": "consistent",
+   "saw": "meatloaf",
+   "review": null
+  },
+  {
+   "id": "hol-lemon-bars",
+   "shows": "consistent",
+   "saw": "lemon bars",
+   "review": null
+  },
+  {
+   "id": "hol-strawberry-spinach-salad",
+   "shows": "consistent",
+   "saw": "spinach and strawberry salad",
+   "review": null
+  },
+  {
+   "id": "hol-maamoul",
+   "shows": "consistent",
+   "saw": "powdered sugar cookies",
+   "review": null
+  },
+  {
+   "id": "ackee-and-saltfish",
+   "shows": "consistent",
+   "saw": "scrambled eggs with vegetables",
+   "review": null
+  },
+  {
+   "id": "jamaican-beef-patties",
+   "shows": "differs",
+   "saw": "arepas",
+   "review": "approved"
+  },
+  {
+   "id": "curry-goat",
+   "shows": "consistent",
+   "saw": "curried goat with rice",
+   "review": null
+  },
+  {
+   "id": "soup-joumou",
+   "shows": "consistent",
+   "saw": "chicken noodle soup",
+   "review": null
+  },
+  {
+   "id": "pikliz",
+   "shows": "consistent",
+   "saw": "pickled vegetables",
+   "review": null
+  },
+  {
+   "id": "doubles",
+   "shows": "consistent",
+   "saw": "chole bhature",
+   "review": null
+  },
+  {
+   "id": "pelau",
+   "shows": "consistent",
+   "saw": "grilled chicken with rice and salad",
+   "review": null
+  },
+  {
+   "id": "callaloo",
+   "shows": "consistent",
+   "saw": "Efo Riro",
+   "review": null
+  },
+  {
+   "id": "ropa-vieja",
+   "shows": "consistent",
+   "saw": "Ropa Vieja with rice and beans",
+   "review": null
+  },
+  {
+   "id": "mangu",
+   "shows": "differs",
+   "saw": "mashed potatoes with fish and sausage",
+   "review": "approved"
+  },
+  {
+   "id": "jollof",
+   "shows": "consistent",
+   "saw": "jollof rice",
+   "review": null
+  },
+  {
+   "id": "ndole",
+   "shows": "consistent",
+   "saw": "Palava sauce",
+   "review": null
+  },
+  {
+   "id": "mbongotchobi",
+   "shows": "consistent",
+   "saw": "braised meat or fish in sauce",
+   "review": null
+  },
+  {
+   "id": "egusi",
+   "shows": "differs",
+   "saw": "couscous with greens",
+   "review": "rejected"
+  },
+  {
+   "id": "groundnut",
+   "shows": "consistent",
+   "saw": "tomato soup",
+   "review": null
+  },
+  {
+   "id": "moambe",
+   "shows": "consistent",
+   "saw": "chicken curry",
+   "review": null
+  },
+  {
+   "id": "griot",
+   "shows": "differs",
+   "saw": "fried meatballs",
+   "review": "approved"
+  },
+  {
+   "id": "padthai",
+   "shows": "consistent",
+   "saw": "Pad Thai",
+   "review": null
+  },
+  {
+   "id": "chana",
+   "shows": "consistent",
+   "saw": "chickpea stew",
+   "review": null
+  },
+  {
+   "id": "tacos",
+   "shows": "consistent",
+   "saw": "black bean tacos",
+   "review": null
+  },
+  {
+   "id": "aglio",
+   "shows": "consistent",
+   "saw": "Spaghetti Aglio e Olio",
+   "review": null
+  },
+  {
+   "id": "greek",
+   "shows": "consistent",
+   "saw": "Greek salad",
+   "review": null
+  },
+  {
+   "id": "miso",
+   "shows": "consistent",
+   "saw": "miso soup",
+   "review": null
+  },
+  {
+   "id": "shakshuka",
+   "shows": "consistent",
+   "saw": "Shakshuka",
+   "review": null
+  },
+  {
+   "id": "tagine",
+   "shows": "consistent",
+   "saw": "chicken tagine",
+   "review": null
+  },
+  {
+   "id": "cornchaff",
+   "shows": "consistent",
+   "saw": "mixed beans curry",
+   "review": null
+  },
+  {
+   "id": "koki",
+   "shows": "consistent",
+   "saw": "Bananacue or similar steamed banana dish",
+   "review": null
+  },
+  {
+   "id": "eru",
+   "shows": "differs",
+   "saw": "vegetable stew with meat",
+   "review": "approved"
+  },
+  {
+   "id": "katikati",
+   "shows": "differs",
+   "saw": "unknown dish",
+   "review": "approved"
+  },
+  {
+   "id": "akara",
+   "shows": "consistent",
+   "saw": "black-eyed pea fritters",
+   "review": null
+  },
+  {
+   "id": "puffpuff",
+   "shows": "differs",
+   "saw": "fritters",
+   "review": "approved"
+  },
+  {
+   "id": "oats",
+   "shows": "consistent",
+   "saw": "oatmeal with banana and honey",
+   "review": null
+  },
+  {
+   "id": "ful",
+   "shows": "differs",
+   "saw": "Dal",
+   "review": "noted"
+  },
+  {
+   "id": "yogurtbowl",
+   "shows": "consistent",
+   "saw": "yogurt with berries and nuts",
+   "review": null
+  },
+  {
+   "id": "lentilsoup",
+   "shows": "consistent",
+   "saw": "carrot soup",
+   "review": null
+  },
+  {
+   "id": "friedrice",
+   "shows": "consistent",
+   "saw": "fried rice",
+   "review": null
+  },
+  {
+   "id": "suya",
+   "shows": "consistent",
+   "saw": "kebabs",
+   "review": null
+  },
+  {
+   "id": "quesadilla",
+   "shows": "consistent",
+   "saw": "quesadilla",
+   "review": null
+  },
+  {
+   "id": "chickpeasalad",
+   "shows": "consistent",
+   "saw": "chickpea salad",
+   "review": null
+  }
+ ]
+}

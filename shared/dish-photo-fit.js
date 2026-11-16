@@ -9,4 +9,6 @@ export const unpicturedRecipes = new Set([
   'maccheese',
   // The render for Cameroon Egusi Soup shows raw ingredients, not a soup. Nothing shows until an accurate picture exists.
   'egusi-cm',
+  // Reviewed 2026-11-15: raw eggs, an onion and a bowl of grain beside a green crumbly mix. An ingredient arrangement, not a finished soup.
+  'egusi',
 ]);

@@ -4,9 +4,9 @@ import { documentedKitchenTest, matchesRecipeSource, recipeProvenance } from './
 // A diet or time filter follows the written recipe. A diet label is not enough, and a missing
 // amount is not invented. This is a name check, not a certification.
 
-const MEAT = /\b(chicken|beef|pork|lamb|goat|fish|shrimps?|prawns?|crayfish|stockfish|anchov(?:y|ies)|bacon|ham|sausage|turkey|duck|meat|tilapia|catfish|salmon|tuna|cod|sardines?|mackerel|bonito|lobsters?|mussels?|clams?|crabs?|snails?|gelatin|gelatine|aspic|lard)\b|\boyster sauce\b|\boysters?\b(?!\s+mushroom)/i;
+const MEAT = /\b(chicken|beef|pork|lamb|goat|fish|shrimps?|prawns?|crayfish|stockfish|anchov(?:y|ies)|bacon|ham|sausage|turkey|duck|meat|tilapia|catfish|salmon|tuna|cod|sardines?|mackerel|bonito|lobsters?|mussels?|clams?|crabs?|snails?|gelatin|gelatine|aspic|lard|guanciale|pancetta|prosciutto|chorizo|salami|pepperoni|mortadella|bologna|mutton|veal|venison|rabbit|goose|oxtail|tripe|liver|brisket|suet|jerky|meatballs?|hot dogs?|foie gras|caviar|eels?|trout|haddock|snapper|herring|halibut|bass|squid|calamari|octopus|scallops?|crawfish|langoustines?|cockles?|whelks?|abalone|belacan|ngapi|bone broth|(?<!cauliflower )steaks?|(?:spare|short|pork|beef|baby back) ribs?)\b|\boyster sauce\b|\boysters?\b(?!\s+mushroom)/i;
 const DAIRY = /\b(cheese|cheddar|feta|paneer|mozzarella|parmesan|parmigiano|pecorino|romano|gruy[eè]re|gouda|brie|camembert|manchego|mascarpone|cotija|queso|burrata|provolone|emmental|gorgonzola|stilton|edam|havarti|jarlsberg|halloumi|ricotta|labneh|kefir|yogh?urt|cream|crème fraîche|creme fraiche|ghee|whey|casein|buttermilk|lactose|custard)\b|\b(?<!bean )curds?\b|\b(?<!coconut )(?<!almond )(?<!oat )(?<!soy )milk\b|\b(?<!peanut )(?<!cocoa )(?<!shea )(?<!nut )butter\b/i;
-const WHEAT = /\b(wheat|flour|bread|breadcrumbs?|buns?|pasta|spaghetti|tagliatelle|fettuccine|penne|macaroni|lasagn[ae]|gnocchi|noodles?|tortillas?|couscous|semolina|bulgur|barley|rye|malt|seitan|gluten)\b/i;
+const WHEAT = /\b(wheat|flour|bread|breadcrumbs?|buns?|pasta|spaghetti|tagliatelle|fettuccine|penne|macaroni|lasagn[ae]|gnocchi|noodles?|tortillas?|couscous|semolina|bulgur|barley|rye|malt|seitan|gluten|brioche|sourdough|baguettes?|ciabatta|focaccia|challah|pita|naan|chapati|roti|paratha|croissants?|crackers?|pastry|phyllo|filo|dough|crusts?|panko|orzo|udon|ramen|farro|spelt|kamut|freekeh|cornbread|wontons?|wrappers?|biscuits?|beer)\b/i;
 // Packaged foods with unknown grain composition need label review; absence of a wheat word is not proof.
 const GLUTEN_UNCERTAIN = /\b(soy sauce|kecap manis|gochujang|doubanjiang|miso|oats?|stock cubes?|seasoning cubes?|bouillon)\b/i;
 // Allergen and exclusion diets follow the written ingredients and method. A "Nut-Free" label never overrides a peanut line.
@@ -107,6 +107,10 @@ function mentionsWheat(line, uncertain) {
   let text = String(line);
   text = text.replace(/\b(?:certified\s+)?gluten[ -]free\s+(?:soy sauce|kecap manis|gochujang|doubanjiang|miso|oats?|stock cubes?|seasoning cubes?|bouillon|burger buns?|buns?|rice noodles?|noodles?|bread(?:crumbs?)?|flour|pasta|spaghetti|tagliatelle|fettuccine|penne|macaroni|lasagn[ae]|gnocchi|tortillas?)\b/gi, '');
   text = text.replace(/\b(?:rice|corn|maize|chickpea|gram|almond|cassava|coconut|plantain|teff) flour\b|\brice noodles?\b/gi, '');
+  // "Chicken stock labeled gluten-free" names the label, not wheat.
+  text = text.replace(/\b(?:labell?ed|marked|certified|verified|made)\s+(?:as\s+)?gluten[- ]free\b/gi, '');
+  // A comparison is not an ingredient: "gluten-free bread takes up liquid faster than wheat bread".
+  text = text.replace(/\b(?:than|unlike)\s+(?:regular\s+|ordinary\s+|normal\s+|usual\s+)?(?:wheat\s+)?(?:bread|flour|pasta|noodles?|crumbs?)\b/gi, '');
   if (WHEAT.test(text)) return true;
   return uncertain ? GLUTEN_UNCERTAIN.test(text) : WHEAT_SAUCES.test(text);
 }

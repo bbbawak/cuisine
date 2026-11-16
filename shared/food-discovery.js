@@ -76,7 +76,15 @@ function bestCity(text) {
   return rival ? { ambiguous: [ranked[0], rival] } : ranked[0];
 }
 
+// "Turkey" is a country and the bird. A bare word is the food, as in "roast turkey" and "turkey". The country is still found
+// by "Turkish", "Turkey food", "dishes from Turkey" and "Türkiye".
+const PLACE_IS_ALSO_FOOD = new Set(['turkey']);
+
+// True for a bare word that is a place and a food. Callers read it as the food unless the cook framed it as a place.
+export const bareFoodWord = (text) => PLACE_IS_ALSO_FOOD.has(fold(text));
+
 function placeOf(text, { shelled = false } = {}) {
+  if (!shelled && PLACE_IS_ALSO_FOOD.has(fold(text))) return null;
   const exact = matchCountry(text);
   const country = exact || (fold(text).split(' ').length === 1 ? cuisinePlace(text) : null);
   if (country) return { kind: 'country', name: country.name, code: country.code, distance: 0 };
@@ -148,6 +156,8 @@ export function interpretPlaceQuery(value) {
     const folded = fold(name);
     return folded === asked || (asked.length >= 4 && folded.startsWith(asked)) || folded.split(' ').includes(asked);
   })) return null;
+  // A typo of such a word ('turey') is the food too.
+  if (!shelled && [...PLACE_IS_ALSO_FOOD].some((word) => distance(asked, word) <= 1)) return null;
   const near = nearPlaces(text);
   if (!near.length) return null;
   const lead = near[0].distance;

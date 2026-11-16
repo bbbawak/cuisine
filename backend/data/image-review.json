@@ -1,0 +1,107 @@
+{
+  "jamaican-beef-patties": {
+    "status": "approved",
+    "by": "engineer visual check, 2026-11-15 (not a culinary editor)",
+    "note": "Golden half-moon pastry on a plate. Reads as a patty."
+  },
+  "hol-ful-medames": {
+    "status": "approved",
+    "by": "engineer visual check, 2026-11-15 (not a culinary editor)",
+    "note": "Fava-style beans with tomato, onion and herbs."
+  },
+  "mangu": {
+    "status": "approved",
+    "by": "engineer visual check, 2026-11-15 (not a culinary editor)",
+    "note": "Mashed plantain with fried cheese and fried salami: the Dominican three-strike plate."
+  },
+  "griot": {
+    "status": "approved",
+    "by": "engineer visual check, 2026-11-15 (not a culinary editor)",
+    "note": "Fried pork pieces with lime and shallot."
+  },
+  "hol-sweet-potato-latkes": {
+    "status": "approved",
+    "by": "engineer visual check, 2026-11-15 (not a culinary editor)",
+    "note": "Shredded orange fried cakes."
+  },
+  "eru": {
+    "status": "approved",
+    "by": "engineer visual check, 2026-11-15 (not a culinary editor)",
+    "note": "Leafy-green stew with meat."
+  },
+  "katikati": {
+    "status": "approved",
+    "by": "engineer visual check, 2026-11-15 (not a culinary editor)",
+    "note": "Meat and greens in a bowl. Low detail but not another dish."
+  },
+  "hol-kuku-sabzi": {
+    "status": "approved",
+    "by": "engineer visual check, 2026-11-15 (not a culinary editor)",
+    "note": "Herb frittata, cut."
+  },
+  "hol-pumpkin-soup": {
+    "status": "approved",
+    "by": "engineer visual check, 2026-11-15 (not a culinary editor)",
+    "note": "Orange pureed soup in a bowl."
+  },
+  "hol-pernil": {
+    "status": "approved",
+    "by": "engineer visual check, 2026-11-15 (not a culinary editor)",
+    "note": "Pulled roast pork with crackling."
+  },
+  "hol-cranberry-punch": {
+    "status": "approved",
+    "by": "engineer visual check, 2026-11-15 (not a culinary editor)",
+    "note": "Red punch with orange slices in a pitcher."
+  },
+  "hol-sweet-tea": {
+    "status": "approved",
+    "by": "engineer visual check, 2026-11-15 (not a culinary editor)",
+    "note": "Iced tea in glasses."
+  },
+  "puffpuff": {
+    "status": "approved",
+    "by": "engineer visual check, 2026-11-15 (not a culinary editor)",
+    "note": "Round fried dough balls, one torn open."
+  },
+  "hol-strawberry-lemonade": {
+    "status": "approved",
+    "by": "engineer visual check, 2026-11-15 (not a culinary editor)",
+    "note": "Red-pink iced drink in a pitcher and glasses."
+  },
+  "hol-smothered-turkey-wings": {
+    "status": "approved",
+    "by": "engineer visual check, 2026-11-15 (not a culinary editor)",
+    "note": "Smothered poultry pieces in onion gravy."
+  },
+  "hol-cajun-turkey": {
+    "status": "noted",
+    "by": "engineer visual check, 2026-11-15 (not a culinary editor)",
+    "note": "A whole roast bird. The species cannot be judged from the picture, so it may be a chicken."
+  },
+  "hol-creole-turkey": {
+    "status": "noted",
+    "by": "engineer visual check, 2026-11-15 (not a culinary editor)",
+    "note": "A whole roast bird. The species cannot be judged from the picture, so it may be a chicken."
+  },
+  "hol-honey-glazed-turkey": {
+    "status": "noted",
+    "by": "engineer visual check, 2026-11-15 (not a culinary editor)",
+    "note": "A whole roast bird. The species cannot be judged from the picture, so it may be a chicken."
+  },
+  "hol-drippings-gravy": {
+    "status": "noted",
+    "by": "engineer visual check, 2026-11-15 (not a culinary editor)",
+    "note": "A bowl of brown liquid. Gravy and soup look alike here. Needs a better gravy picture."
+  },
+  "ful": {
+    "status": "noted",
+    "by": "engineer visual check, 2026-11-15 (not a culinary editor)",
+    "note": "Brown beans with flatbread that looks like naan rather than pita. Plausible, not conclusive. Needs a dish expert."
+  },
+  "egusi": {
+    "status": "rejected",
+    "by": "engineer visual check, 2026-11-15 (not a culinary editor)",
+    "note": "Raw eggs, an onion, a bowl of grain and a green crumbly mix: an ingredient arrangement, not a finished egusi soup. Withheld, as the Cameroon egusi picture is."
+  }
+}

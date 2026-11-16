@@ -1,7 +1,7 @@
 import { normalizeSearch } from './search-suggestions.js';
 import { classifications } from './catalog-model.js';
 import { REQUEST_WORDS, countryByCode, cuisinePlace, discover, dishKnowledge, dishRecords, knownDishNames, matchCountry, relatedDishes } from './world.js';
-import { interpretPlaceQuery, interpretRegionQuery } from './food-discovery.js';
+import { interpretPlaceQuery, interpretRegionQuery, bareFoodWord } from './food-discovery.js';
 import { countryOf, spreadCuisines } from './cuisine.js';
 import { matchesRecipeSource } from './recipe-provenance.js';
 import { canonicalAvoid, canonicalDiet, filtersActive, fitsDiet, fitsFilters, fitsTime, listOf, recipeFilters } from './recipe-filters.js';
@@ -146,6 +146,66 @@ export function correctQuery(query, recipes = []) {
   return changed ? fixed.join(' ') : '';
 }
 
+// Edit distance where swapping two neighbouring letters counts once ("bakalva"), stopping early past `limit`.
+function typoDistance(a, b, limit) {
+  if (Math.abs(a.length - b.length) > limit) return limit + 1;
+  const rows = [];
+  for (let i = 0; i <= a.length; i += 1) { rows.push(new Array(b.length + 1).fill(0)); rows[i][0] = i; }
+  for (let j = 0; j <= b.length; j += 1) rows[0][j] = j;
+  for (let i = 1; i <= a.length; i += 1) for (let j = 1; j <= b.length; j += 1) {
+    const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+    rows[i][j] = Math.min(rows[i - 1][j] + 1, rows[i][j - 1] + 1, rows[i - 1][j - 1] + cost);
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) rows[i][j] = Math.min(rows[i][j], rows[i - 2][j - 2] + 1);
+  }
+  return rows[a.length][b.length];
+}
+
+// A misspelled dish name, matched against whole recipe names. Every word typed must be a word of one name, spelled right or within a
+// small, length-based number of typos, so "frech onion soup" is French Onion Soup and "tacos" alone never explains "cripy fish tacos".
+// Returns the one clearly best recipe, or an empty list when two different dishes are equally close. It never guesses between dishes.
+export function fuzzyNamedRecipes(query, recipes = []) {
+  return fuzzyNamedMatch(query, recipes).recipes;
+}
+
+// The same match, with the spelling it corrected to ("shakshouka" becomes "shakshuka"), so the dish-identity gate sees what was meant.
+export function fuzzyNamedMatch(query, recipes = []) {
+  const none = { recipes: [], corrected: '' };
+  const FILL = new Set(['with', 'and', 'the', 'for', 'from', 'recipe', 'recipes']);
+  const typed = foldSearch(query).split(' ').filter((word) => word.length >= 3 && !FILL.has(word));
+  if (!typed.length || /\b(?:not|without)\b|\bnon[- ]/i.test(String(query || ''))) return none;
+  const scored = [];
+  for (const recipe of recipes) {
+    let best = null;
+    for (const name of [recipe.title, ...(recipe.aliases || [])]) {
+      const nameWords = foldSearch(String(name).replace(/\([^)]*\)/g, ' ')).split(' ').filter(Boolean);
+      let typos = 0;
+      const fixedWords = [];
+      const fits = typed.every((word) => {
+        // Short words are never bent: "koko" is a different dish from "koki".
+        const allowed = word.length >= 8 ? 2 : word.length >= 5 ? 1 : 0;
+        let nearest = Infinity;
+        let nearestWord = word;
+        for (const known of nameWords) {
+          const distance = known === word || stem(known) === stem(word) ? 0 : typoDistance(word, known, allowed);
+          if (distance < nearest) { nearest = distance; nearestWord = known; }
+        }
+        typos += nearest;
+        fixedWords.push(nearest === 0 ? word : nearestWord);
+        return nearest <= allowed;
+      });
+      if (!fits || typos === 0) continue;
+      const score = typos * 10 + Math.max(0, nameWords.length - typed.length);
+      if (!best || score < best.score) best = { recipe, score, corrected: fixedWords.join(' ') };
+    }
+    if (best) scored.push(best);
+  }
+  scored.sort((a, b) => a.score - b.score);
+  if (!scored.length) return none;
+  const top = scored.filter((item) => item.score === scored[0].score);
+  const dishes = new Set(top.map((item) => foldSearch(item.recipe.title)));
+  return dishes.size === 1 ? { recipes: top.map((item) => item.recipe), corrected: top[0].corrected } : none;
+}
+
 // Says what the cook is actually looking at. A near spelling is that dish.
 // A recipe is an ingredient mention only when the typed words are in the ingredients or description and not in the name.
 // `total` is the count across every page. The list on screen is only one page of it, so a count never comes from the list alone.
@@ -251,9 +311,9 @@ export function mealsForRequest(recipes, query, meal = '') {
 // A dish that merely contains that word ("pad thai") stays a text search.
 export function browseCountry(query = '', country = '') {
   if (String(country || '').trim()) return countryByCode(country) || matchCountry(country);
-  if (matchCountry(query)) return matchCountry(query);
+  if (!bareFoodWord(query) && matchCountry(query)) return matchCountry(query);
   const words = foldSearch(query).split(' ').filter(Boolean);
-  if (words.length !== 1) return null;
+  if (words.length !== 1 || bareFoodWord(query)) return null;
   return matchCountry(countryOf(query));
 }
 
@@ -401,9 +461,11 @@ function searchCatalogBody(recipes, options = {}) {
   const needle = foldSearch(normalizeSearch(query));
   const found = discover({ q: query, country });
   const demonym = recipes.some((recipe) => foldSearch(recipe.cuisine) === needle) ? matchCountry(countryOf(query)) : null;
-  const chosen = country ? countryByCode(country) || matchCountry(country) : found.country || demonym;
+  // "turkey" on its own is the bird; "Turkish", "Turkey food" and the country filter still reach the country.
+  const foundCountry = !country && bareFoodWord(query) ? null : found.country;
+  const chosen = country ? countryByCode(country) || matchCountry(country) : foundCountry || demonym;
   const scope = chosen ? discover({ country: chosen.code }) : null;
-  const queryIsPlace = !country && chosen && (found.country || demonym);
+  const queryIsPlace = !country && chosen && (foundCountry || demonym);
   const typedTokens = queryIsPlace ? [] : words(normalizeSearch(query));
   // Taste and preference words narrow nothing by themselves. A dish word that is not stored still has to match.
   const modifiers = new Set(['spicy', 'mild', 'sweet', 'sour', 'salty', 'quick', 'easy', 'best', 'good', 'tasty', 'delicious', 'favorite', 'favourite', 'simple', 'healthy', 'healthier', 'nutritious', 'light', 'hearty', 'filling', 'comforting', 'cozy', 'yummy']);
@@ -517,8 +579,17 @@ function searchCatalogBody(recipes, options = {}) {
   const ordered = ranked.map((item) => item.recipe);
   const result = !needle && sort !== 'fastest' && sort !== 'alphabetical' ? spreadCuisines(ordered) : ordered;
   if (!result.length && tokens.length && options.correct !== false) {
-    const fixed = correctQuery(query, available);
-    if (fixed) {
+    const fuzzyMatch = fuzzyNamedMatch(query, available);
+    const named = fuzzyMatch.recipes;
+    const fixed = named.length ? fuzzyMatch.corrected : correctQuery(query, available);
+    if (named.length) {
+      const retry = searchCatalogBody(recipes, { ...options, q: fixed, correct: false });
+      // The recipe that was meant leads, even when the corrected sentence is read as a technique plus a food.
+      const ids = new Set(named.map((item) => item.id));
+      const rest = (retry.recipes || []).filter((recipe) => !ids.has(recipe.id));
+      return guardSearchResult(fixed, { ...retry, recipes: [...named, ...rest], total: named.length + rest.length, notice: '', dishes: [], suggestions: [], corrected: fixed, asked: String(options.q || '').trim() });
+    }
+    if (fixed && !named.length) {
       const retry = searchCatalogBody(recipes, { ...options, q: fixed, correct: false });
       if (retry.total || (retry.dishes || []).length) {
         // A correction counts only when one result's own names explain every content word of the corrected search.
@@ -609,11 +680,20 @@ function recoverEmptyDishSearch(asked, heard) {
 }
 
 // Retrieval stays in the body. The plan is added once for the cook's original words.
+// Words that name a kind of food, not a dish. "Curry" is not Jamaican Curry Goat, and "Soup" is not every soup.
+const KIND_OF_FOOD = new Set(['soup', 'stew', 'salad', 'curry', 'rice', 'bread', 'cake', 'pie', 'sauce', 'noodles', 'pasta', 'beans', 'chicken', 'beef', 'pork', 'fish', 'shrimp', 'eggs', 'potatoes', 'cookies', 'dessert', 'breakfast', 'dinner', 'lunch', 'snack', 'drink', 'tea', 'punch', 'stuffing', 'gravy', 'dressing', 'casserole']);
+
+// A recipe is a dish when it is the dish the record links to, is named exactly like it, begins with its name, or is named by it as the
+// last words of its title: "Chicken and Sausage Gumbo" and "Seafood Paella" are Gumbo and Paella. A dish record with no link to a
+// recipe therefore never hides a written recipe, and the cook is not offered a new draft of a dish the catalog already has.
 function recipeIsDish(recipe, dish) {
-  const title = foldSearch(recipe?.title);
+  if (dish.recipeId && dish.recipeId === recipe?.id) return true;
+  const title = foldSearch(String(recipe?.title || '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim());
   return [dish.name, ...(dish.aliases || [])].some((name) => {
     const folded = foldSearch(name);
-    return title === folded || title.startsWith(`${folded} `);
+    if (!folded) return false;
+    if (title === folded || title.startsWith(`${folded} `)) return true;
+    return folded.length >= 4 && !KIND_OF_FOOD.has(folded) && title.endsWith(` ${folded}`);
   });
 }
 
@@ -660,9 +740,46 @@ export function searchCatalog(recipes, options = {}) {
   if (!base.total && !(base.dishes || []).length && /\bstreet food\b/i.test(asked)) extras.push('Cuisine does not have a stored street-food list for this place.');
   // A city is placed in its country. The page says so, because Cuisine does not keep city-level lists.
   if (!base.notice && cityNotice(base.geographic)) extras.push(cityNotice(base.geographic));
-  const noticed = extras.length ? { ...base, notice: [base.notice, ...extras].filter(Boolean).join(' ') } : base;
+  let noticed = extras.length ? { ...base, notice: [base.notice, ...extras].filter(Boolean).join(' ') } : base;
+  // A recipe whose name is exactly what was typed comes first, whatever else the reading of the sentence found. "Roast Chicken" is the
+  // recipe called Roast Chicken, not a technique plus a food, and "Beignets" is not turned into another dish.
+  // A misspelled name that the sentence reader refused ("shrmp scampi" is not a cooking request to it) still finds its dish.
+  if (bare && asked && !noticed.recipes?.length && !noticed.corrected && options.correct !== false) {
+    const fuzzyMatch = fuzzyNamedMatch(asked, recipes);
+    const fuzzy = fuzzyMatch.recipes;
+    if (fuzzy.length) {
+      const fixedName = fuzzyMatch.corrected;
+      // The corrected name goes through the same dish-identity gate as a typed one, so a simplified version stays labelled as one.
+      noticed = guardSearchResult(fixedName, { ...noticed, recipes: fuzzy, total: fuzzy.length, notice: '', dishes: [], suggestions: [], clarifications: [], corrected: fixedName, asked: asked.trim() });
+    }
+  }
+  const named = bare ? recipesNamed(recipes, asked) : [];
+  if (named.length) {
+    const first = new Set(named.map((recipe) => recipe.id));
+    const rest = (noticed.recipes || []).filter((recipe) => !first.has(recipe.id));
+    const contradicting = /^(?:No saved recipe|Showing |No recipe)/i.test(String(noticed.notice || ''));
+    noticed = guardSearchResult(asked, { ...noticed, recipes: [...named, ...rest], total: Math.max(Number(noticed.total) || 0, named.length + rest.length), ...(contradicting ? { notice: '', dishes: (noticed.dishes || []).filter((dish) => !named.some((recipe) => recipeIsDish(recipe, dish))), suggestions: [] } : {}) });
+  }
+  const collapsed = collapseSameDish(noticed.recipes || [], recipes);
+  if (collapsed.length !== (noticed.recipes || []).length) noticed = { ...noticed, recipes: collapsed, total: Math.max(collapsed.length, (Number(noticed.total) || 0) - ((noticed.recipes || []).length - collapsed.length)) };
   if (options.plan === false) return noticed;
   return { ...noticed, plan: buildSearchPlan(asked, noticed) };
+}
+
+// A recipe that declares `duplicateOf` is the same dish as another recipe in the catalog, kept so older links, menus and saved lists still
+// open. Lists show the original once. Nothing is merged by guessing: only a declared duplicate whose original is present is collapsed, and
+// community, creator and unrelated regional recipes are never touched.
+function collapseSameDish(list, all = list) {
+  const present = new Set(all.map((recipe) => recipe.id));
+  return list.filter((recipe) => !(recipe.duplicateOf && recipe.duplicateOf !== recipe.id && present.has(recipe.duplicateOf)));
+}
+
+// Recipes whose title or alternative name is exactly the typed words, ignoring case, accents, a bracketed note and the word "recipe".
+function recipesNamed(recipes, asked) {
+  const plain = (text) => foldSearch(String(text || '').replace(/\([^)]*\)/g, ' ').replace(/\brecipes?\b/gi, ' ').replace(/\s+/g, ' ').trim());
+  const needle = plain(asked);
+  if (needle.length < 3) return [];
+  return recipes.filter((recipe) => [recipe.title, ...(recipe.aliases || [])].some((name) => plain(name) === needle));
 }
 
 // Stored dishes join the country catalog. A meal filter keeps untagged dishes visible as unrecorded.
