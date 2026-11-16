@@ -199,3 +199,11 @@ Most of the cooking-companion design was already implemented locally before this
 ### Deploy
 
 Production deploy of this commit follows only after focused tests and a local Cook Mode smoke check. Continuous video and production DB sync stay out of scope.
+
+### Production deploy (16 November 2026, evening)
+
+Deployed to https://chefbuddy-gamma.vercel.app as `chefbuddy-4y378xnia` (after `chefbuddy-ghb6xl1ql`).
+
+Verified on production at 390×844 on Jollof Cook Mode with hands-free open: **Cuisine AI Chef** title present; **Talk**, **Show Chef**, **Timers**, **Pause**, **Guided**, **Ask Chef**, **Previous**, and **Next step** all on screen with no off-screen issues and no photo overlap on the mode pills.
+
+Not re-verified on production in this pass: real microphone, Realtime live voice with a signed-in account, or a real Show Chef photo upload.
