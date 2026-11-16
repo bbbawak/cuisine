@@ -487,6 +487,12 @@ export function HandsFree(props: HandsFreeProps) {
           />
           {pill('Send', () => { if (typed.trim()) { run(typed.trim()); setTyped(''); } }, 'send')}
         </View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {pill(wanted.current || active ? 'Talking' : 'Talk', () => toggleMic(), 'talk', Boolean(wanted.current || active))}
+          {pill('Show Chef', () => props.onShowChef?.(), 'show')}
+          {pill('Timers', () => run('how much time is left'), 'timers')}
+          {pill(phase === 'paused' ? 'Resume' : 'Pause', () => run(phase === 'paused' ? 'resume' : 'pause'), 'pause', phase === 'paused')}
+        </View>
       </View>
       <ScrollView ref={scroller} style={{ flexShrink: 1, minHeight: 0, borderTopWidth: 1, borderTopColor: colors.line }} contentContainerStyle={{ gap: 12, padding: 12 }} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
       <Text style={{ color: colors.textMuted, fontSize: 13 }}>Say “next step”, “repeat”, or “set a timer for ten minutes”. Say “help” for all of them.</Text>
