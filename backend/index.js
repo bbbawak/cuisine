@@ -1227,6 +1227,9 @@ app.get('/api/home/feed', async (req, res) => {
       hour,
       country,
       recipes: [...byId.values()],
+      countedRecipes: [...byId.values()],
+      // A hosted database can lag behind the recipes shipped with the app. Both still open, so the headline counts the larger.
+      bundledTotal: searchCatalog(publishedCatalog(catalog.map(presentCached), creatorStore.recipes), { q: '', mode: 'all', limit: '1' }).total,
       search: async (params) => { const found = await runCatalogSearch(Object.fromEntries(Object.entries(params).map(([name, value]) => [name, String(value)]))); return { total: found.total, recipes: (found.recipes || []).map(withCurrentPhoto) }; },
       atlasCountry: homeAtlas,
       atlasTotals: () => { const rows = atlasContinents(); return { dishes: rows.reduce((sum, row) => sum + row.dishes, 0), countries: CONTINENTS.flatMap((name) => atlasContinent(name)?.countries || []).filter((row) => row.dishes > 0).length }; },

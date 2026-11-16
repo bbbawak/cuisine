@@ -102,6 +102,19 @@ export function countriesWithRecipes(recipes) {
   return [...byCode.values()];
 }
 
+// Every country with at least one written recipe, picture or not. The headline counts these, so it does not sell the catalog short.
+export function countriesWithWrittenRecipes(recipes) {
+  const codes = new Set();
+  for (const recipe of recipes) {
+    // The same rule Explore uses to list a recipe: written ingredients and steps, and a breakfast, lunch or dinner slot.
+    if (!recipe?.title || !(recipe.ingredients || []).length || !(recipe.steps || []).length) continue;
+    if (!(recipe.meals || []).some((meal) => meal === 'breakfast' || meal === 'lunch' || meal === 'dinner')) continue;
+    const place = cuisinePlace(recipe.cuisine);
+    if (place?.code) codes.add(place.code);
+  }
+  return codes.size;
+}
+
 // A different country each day, spread across the world, unless the cook has said where they cook.
 export function countryOfTheDay(rows, now, preferred = '') {
   const pool = rows.filter((row) => row.dinners.length >= 4).sort((a, b) => a.code.localeCompare(b.code));
@@ -117,7 +130,28 @@ export function countryOfTheDay(rows, now, preferred = '') {
 }
 
 // Pictures that carry a full-width first screen: char, spice, texture. Each is a catalog dish whose own page opens from the caption.
-export const HERO_IDS = ['suya', 'hol-grilled-bbq-chicken', 'hol-jerk-chicken', 'hol-bulgogi', 'tagine', 'jollof'];
+// Most visitors cook in the USA, so American dishes lead (6 of 18). Then Italy, the Mediterranean, Asia, Cameroon and Haiti.
+// The order spreads them out: the wide layout shows slides 2 apart side by side, so a slide never shares a cuisine with the next two.
+export const HERO_IDS = [
+  'hol-grilled-bbq-chicken', // American
+  'pizza-margherita', // Italian
+  'ndole-shrimp', // Cameroon
+  'fried-chicken', // American
+  'griot', // Haiti
+  'tagine', // Mediterranean (Morocco)
+  'hol-baked-macaroni', // American
+  'kung-pao', // Asia (China)
+  'lasagna', // Italian
+  'hol-buffalo-wings', // American
+  'mbongotchobi', // Cameroon
+  'greek', // Mediterranean (Greece)
+  'hol-prime-rib', // American
+  'hol-bulgogi', // Asia (Korea)
+  'soup-joumou', // Haiti
+  'hol-pot-roast', // American
+  'hol-beef-tacos', // Mexican, a staple of American tables
+  'mapo-tofu', // Asia (China)
+];
 export function heroCards(recipes, now) {
   const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
   const found = HERO_IDS.map((id) => byId.get(id)).filter((recipe) => recipe?.image);
@@ -154,7 +188,7 @@ export function worldCards(rows, atlasCountry, limit = 8) {
 }
 
 // `search` runs a catalog search for a set of Explore parameters. `recipes` is the bundled catalog.
-export async function buildHomeFeed({ now = new Date(), hour, country = '', search, recipes = [], atlasCountry = () => null, atlasTotals = () => ({ dishes: 0, countries: 0 }), occasion = () => ({ total: 0, ids: [] }), clips = async () => ({ total: 0, items: [] }), shelfSize = 8 }) {
+export async function buildHomeFeed({ now = new Date(), hour, country = '', search, recipes = [], countedRecipes = recipes, bundledTotal = 0, atlasCountry = () => null, atlasTotals = () => ({ dishes: 0, countries: 0 }), occasion = () => ({ total: 0, ids: [] }), clips = async () => ({ total: 0, items: [] }), shelfSize = 8 }) {
   const part = dayPartOf(hour);
   const rows = countriesWithRecipes(recipes);
   const tonightCountry = countryOfTheDay(rows, now, country);
@@ -221,7 +255,7 @@ export async function buildHomeFeed({ now = new Date(), hour, country = '', sear
     version: 1,
     generatedAt: now.toISOString(),
     dayPart: part,
-    totals: { recipes: Number(everything.total) || 0, recipeCountries: rows.length, ...atlasTotals() },
+    totals: { recipes: Math.max(Number(everything.total) || 0, Number(bundledTotal) || 0), recipeCountries: Math.max(rows.length, countriesWithWrittenRecipes(countedRecipes)), ...atlasTotals() },
     hero: heroCards(recipes, now),
     shelves,
     season: seasonal,

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { buildHomeFeed, cardOf, countryOfTheDay, countriesWithRecipes, dayPartOf, easterOf, exploreHref, heroCards, hookOf, nthWeekday, seasonFor, worldCards } from '../home-feed.js';
+import { buildHomeFeed, cardOf, countryOfTheDay, countriesWithRecipes, dayPartOf, easterOf, exploreHref, heroCards, HERO_IDS, hookOf, nthWeekday, seasonFor, worldCards } from '../home-feed.js';
 
 // Fixtures only: a small catalog and a search that counts it the way Explore would.
 const dish = (id, cuisine, extra = {}) => ({ id, title: id.replace(/-/g, ' '), cuisine, image: `/photos/${id}.jpg`, imageSource: 'generated', minutes: 30, meals: ['dinner'], description: 'A pot of beans simmered slowly. One way to make it, not kitchen-tested.', ...extra });
@@ -8,7 +8,7 @@ const catalog = [
   ...['a', 'b', 'c', 'd', 'e'].map((x) => dish(`cm-${x}`, 'Cameroonian')),
   ...['a', 'b', 'c', 'd', 'e'].map((x) => dish(`jp-${x}`, 'Japanese')),
   ...['a', 'b'].map((x) => dish(`it-${x}`, 'Italian')),
-  dish('suya', 'Nigerian'), dish('ndole', 'Cameroonian'), dish('tagine', 'Moroccan'),
+  dish('suya', 'Nigerian'), dish('ndole', 'Cameroonian'), dish('tagine', 'Moroccan'), dish('lasagna', 'Italian'), dish('fried-chicken', 'American'),
   dish('no-picture', 'Mexican', { image: '' }),
 ];
 const search = async (params) => {
@@ -94,6 +94,22 @@ describe('home feed', () => {
     assert.ok(hero.length >= 2);
     assert.ok(hero.every((card) => card.image));
     assert.equal(exploreHref({ q: 'dinner without an oven' }), '/explore?q=dinner+without+an+oven&mode=all');
+  });
+
+  it('opens on what people in the USA eat most, with Italy, the Mediterranean, Asia, Cameroon and Haiti in the mix', async () => {
+    const { recipes } = await import('../data.js');
+    const { existsSync } = await import('node:fs');
+    const real = recipes.filter((recipe) => recipe.image && existsSync(new URL(`../../web${recipe.image}`, import.meta.url)));
+    const cards = heroCards(real, new Date('2026-11-15T12:00:00Z'));
+    assert.equal(cards.length, HERO_IDS.length, 'every hero dish exists with a picture on disk');
+    const cuisineOf = (id) => String(real.find((recipe) => recipe.id === id).cuisine);
+    const cuisines = HERO_IDS.map(cuisineOf);
+    const american = cuisines.filter((name) => /^American$/.test(name)).length;
+    for (const name of new Set(cuisines)) if (name !== 'American') assert.ok(american > cuisines.filter((other) => other === name).length, `American leads ${name}`);
+    assert.ok(american >= 5);
+    for (const need of [/^Italian$/, /^Moroccan$|^Greek$|^Mediterranean$/, /^Chinese$|^Korean$|^Thai$|^Japanese$|^Indian$/, /^Cameroon/, /^Haiti/]) assert.ok(cuisines.some((name) => need.test(name)), String(need));
+    // Neighbours and the slide two places on (the wide layout) are never the same cuisine.
+    for (let i = 0; i < cuisines.length; i += 1) for (const step of [1, 2]) assert.notEqual(cuisines[i], cuisines[(i + step) % cuisines.length], `slides ${i} and ${(i + step) % cuisines.length}`);
   });
 
   it('shows each part of a holiday menu in turn and never the same title twice', async () => {

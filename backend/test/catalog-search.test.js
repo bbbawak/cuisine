@@ -40,7 +40,7 @@ describe('catalog search', () => {
     assert.ok(narrow.recipes.every((recipe) => `${recipe.title} ${recipe.description} ${recipe.ingredients.map((item) => item.name).join(' ')}`.toLowerCase().includes('chicken')));
     assert.ok(searchCatalog(recipes, { country: 'CM' }).recipes.every((recipe) => /cameroon/i.test(recipe.cuisine)));
     const cameroonLunch = searchCatalog(recipes, { q: 'cameroon', meal: 'lunch' });
-    assert.deepEqual(cameroonLunch.recipes.map((recipe) => recipe.id).sort(), ['beansplantain', 'cornchaff', 'egusi-cm', 'eru', 'jollof-cm', 'katikati', 'koki', 'mbongotchobi', 'ndole', 'ndole-shrimp', 'poulet-dg']);
+    assert.deepEqual(cameroonLunch.recipes.map((recipe) => recipe.id).sort(), ['beansplantain', 'cornchaff', 'egusi-cm', 'eru', 'goat-pepper-soup', 'jollof-cm', 'katikati', 'koki', 'mbongotchobi', 'ndole', 'ndole-shrimp', 'poulet-dg']);
     assert.ok(cameroonLunch.excluded.some((recipe) => recipe.id === 'puffpuff'));
     assert.equal(cameroonLunch.excluded.some((recipe) => recipe.id === 'ndole'), false);
     assert.ok(cameroonLunch.unrecorded.some((dish) => dish.name === 'Poulet DG' && !dish.recipeId));

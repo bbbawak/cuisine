@@ -97,7 +97,8 @@ function tidy(value) {
 }
 
 function splitFoods(phrase) {
-  return tidy(phrase).replace(/\bbut\b/gi, ',').split(/\s*(?:,|&|\+| and )\s*/i).map((part) => tidy(part).replace(/^(?:some|the|a|an)\s+/i, '')).filter((part) => part && part.length < 40 && !/^(?:but|with|and)$/i.test(part)).map((part) => ANIMAL[part.toLowerCase()] || part);
+  // An unfinished sentence ("goat meat and") names goat meat only. The conjunction is never part of a food, and no food is invented after it.
+  return tidy(phrase).replace(/^(?:(?:and|or|with|plus)\s+)+|(?:\s+(?:and|or|with|plus|&))+$/gi, '').replace(/\bbut\b/gi, ',').split(/\s*(?:,|&|\+| and )\s*/i).map((part) => tidy(part).replace(/^(?:some|the|a|an)\s+/i, '')).filter((part) => part && part.length < 40 && !/^(?:but|with|and)$/i.test(part)).map((part) => ANIMAL[part.toLowerCase()] || part);
 }
 
 function unique(list) {

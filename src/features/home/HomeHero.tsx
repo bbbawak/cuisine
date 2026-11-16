@@ -39,7 +39,7 @@ const ACTIONS: { key: string; label: string; icon: IconName }[] = [
   { key: 'pantry', label: 'Cook with what I have', icon: 'basket' },
 ];
 
-export function HomeHero({ cards, countries, recipes }: { cards: HomeCard[]; countries: number; recipes: number }) {
+export function HomeHero({ cards }: { cards: HomeCard[] }) {
   const router = useRouter();
   const { colors } = useTheme();
   const reduce = useReduceMotion();
@@ -86,7 +86,7 @@ export function HomeHero({ cards, countries, recipes }: { cards: HomeCard[]; cou
     {wide ? null : <View style={styles.phoneBar}><Wordmark color="#FFFFFF" size={20} /></View>}
     <View style={styles.content}><View style={styles.column}>
       <Text accessibilityRole="header" style={[styles.title, wide ? null : styles.titlePhone]}>What are you craving today?</Text>
-      <Text style={styles.lead}>{recipes > 0 && countries > 0 ? `${recipes.toLocaleString()} recipes from ${countries} countries, each with ingredients, steps, and nutrition.` : 'Say it the way you would to a friend. Cuisine finds the dish.'}</Text>
+      <Text style={styles.lead}>Discover what the world cooks. Find dishes from around the world, explore regional variations, and get step-by-step help bringing them to your kitchen.</Text>
       <HomeSearch onDark />
       <View style={[styles.actions, wide ? styles.actionsWide : null]}>
         {ACTIONS.map((item) => <Pressable key={item.key} accessibilityRole="button" accessibilityLabel={item.label} accessibilityState={{ busy: item.key === 'surprise' && busy }} onPress={() => run(item.key)} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.action, wide ? null : styles.actionPhone, { backgroundColor: pressed || hovered ? 'rgba(255,255,255,0.30)' : 'rgba(255,255,255,0.18)' }]}>

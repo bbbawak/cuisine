@@ -2,7 +2,7 @@ const FDA='https://www.fda.gov/food/buy-store-serve-safe-food/safe-food-handling
 const LEFTOVERS='https://ask.fsis.usda.gov/article/How-do-I-handle-leftovers-safely/';
 const RICE='https://www.gov.uk/government/publications/home-food-fact-checker/home-food-fact-checker';
 export function foodSafetyGuidance(recipe={}) {
- const foods=(recipe.ingredients||[]).map(row=>`${row.name||''} ${row.note||''}`);const raw=foods.filter(text=>!/\b(stock|broth|cooked|smoked|canned)\b/i.test(text)).join(' ');const cards=[];
+ const foods=(recipe.ingredients||[]).map(row=>`${row.name||''} ${row.note||''}`);const raw=foods.filter(text=>!/\b(stock|broth|bouillon|cubes?|cooked|smoked|canned)\b/i.test(text)).join(' ');const cards=[];
  if(/\b(chicken|turkey|duck)\b/i.test(raw))cards.push({title:'Check poultry doneness',body:'Check the thickest part with a food thermometer: poultry needs 74°C / 165°F. Keep the probe away from bone.',source:FDA});
  else if(/\b(ground|minced?|mince)\b.*\b(beef|pork|lamb)\b|\b(beef|pork|lamb)\b.*\b(ground|minced?|mince)\b/i.test(raw))cards.push({title:'Check ground-meat doneness',body:'Ground beef, pork and lamb need 71°C / 160°F in the center; color alone is not a reliable check.',source:FDA});
  else if(/\b(salmon|cod|tilapia|white fish|tuna)\b/i.test(raw))cards.push({title:'Check fish doneness',body:'Fin fish needs 63°C / 145°F, or opaque flesh that separates readily with a fork.',source:FDA});

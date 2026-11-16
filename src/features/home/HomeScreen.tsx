@@ -38,7 +38,7 @@ export function HomeScreen() {
   const [first, ...rest] = feed?.shelves || [];
   return (
     <ScrollView style={{ flex: 1, backgroundColor: 'transparent' }} contentContainerStyle={{ paddingBottom: 96 }}>
-      <HomeHero cards={feed?.hero || []} countries={feed?.totals.recipeCountries || 0} recipes={feed?.totals.recipes || 0} />
+      <HomeHero cards={feed?.hero || []} />
       <View style={[styles.column, { paddingHorizontal: inset }]}>
         <Saved />
         <CookingBoard tools={false} hideEmpty quiet />

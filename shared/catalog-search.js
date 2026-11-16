@@ -230,7 +230,7 @@ export function parseSearchIntent(options = {}) {
     .replace(/\b(?:something|anything)\b/gi, ' ')
     .replace(/\s+(?:for|that)\s*$/i, ' ');
   q = q.replace(/^(?:how (?:do|can) i (?:make|cook)|what can (?:i|we) (?:make|cook)(?: with)?|(?:show|find|give) me(?: some)?|i (?:want|need)(?: to cook)?|something)\s+/i, '');
-  q = q.replace(/\b(?:recipes?|dishes?|foods?|cuisines?|meals?|cooking|style|homemade|please|ideas?|suggestions?)\b/gi, ' ').replace(/\b(?:with|and)\b/gi, ' ');
+  q = q.replace(/\b(?:recipes?|dishes?|foods?|cuisines?|meals?|cooking|style|homemade|traditional|authentic|classic|typical|please|ideas?|suggestions?)\b/gi, ' ').replace(/\b(?:with|and)\b/gi, ' ');
   // Recipes are labelled with the region ("Africa"), so "African food" searches the region.
   q = q.replace(/\b(african|european|asian)\b/gi, (word) => REGION_WORDS[word.toLowerCase()]).replace(/\s+/g, ' ').trim();
   parsed.q = q;
@@ -438,6 +438,7 @@ function searchCatalogBody(recipes, options = {}) {
     return true;
   });
   const titled = needle.split(' ').filter(Boolean).length >= 2 && available.some((recipe) => [recipe.title, ...(recipe.aliases || [])].some((name) => foldSearch(name).startsWith(needle)));
+  const askedWords = needle.split(' ').filter((word) => word.length >= 3 && !['with', 'and', 'the', 'for', 'from', 'without'].includes(word));
   let ranked = filtered.map((recipe) => {
     const title = foldSearch(recipe.title);
     const names = [...(dishKnowledge(recipe.id)?.names || []), ...(recipe.aliases || [])];
@@ -454,8 +455,11 @@ function searchCatalogBody(recipes, options = {}) {
     const styleOk = styleWordsFit(tokens, recipe);
     const matches = styleOk && (titled ? leads : (!tokens.length || aliases.has(recipe.id) || tokenMatch)) && (!exactDish || title.includes(needle) || names.some(name => foldSearch(name).includes(needle)));
     const score = title === needle ? 0 : names.some((name) => foldSearch(name) === needle) ? 1 : title.startsWith(needle) ? 2 : tokens.length && tokens.every((token) => words(recipe.title).some((word) => word === token || word.startsWith(token))) ? 3 : aliases.has(recipe.id) ? 4 : 5;
-    return { recipe, matches, score };
-  }).filter((item) => item.matches).sort((a, b) => (sort === 'fastest' ? (Number(a.recipe.minutes) || Infinity) - (Number(b.recipe.minutes) || Infinity) : sort === 'alphabetical' ? 0 : a.score - b.score) || a.recipe.title.localeCompare(b.recipe.title));
+    // Among equally good matches, the title that uses more of the words asked comes first ("pepper with goat meat" opens Peppered Goat Meat before Goat Pepper Soup).
+    const titleWords = words(recipe.title);
+    const titleHits = askedWords.filter((asked) => titleWords.some((word) => word === asked || word.startsWith(asked))).length;
+    return { recipe, matches, score, titleHits };
+  }).filter((item) => item.matches).sort((a, b) => (sort === 'fastest' ? (Number(a.recipe.minutes) || Infinity) - (Number(b.recipe.minutes) || Infinity) : sort === 'alphabetical' ? 0 : a.score - b.score || b.titleHits - a.titleHits) || a.recipe.title.localeCompare(b.recipe.title));
   const catalogCuisine = ranked.find((item) => item.recipe.source !== 'generated' && (foldSearch(item.recipe.title) === needle || foldSearch(item.recipe.title).startsWith(`${needle} `) || (needle && needle.startsWith(`${foldSearch(item.recipe.title)} `))))?.recipe.cuisine;
   if (catalogCuisine && !chosen) ranked = ranked.filter((item) => item.recipe.source !== 'generated' || foldSearch(item.recipe.cuisine) === foldSearch(catalogCuisine));
   if (options.technique) {
@@ -489,7 +493,9 @@ function searchCatalogBody(recipes, options = {}) {
   const completions = needle.length < 2 ? [] : names.filter((name) => {
     const folded = foldSearch(name);
     if (!folded || folded === needle || seenCompletions.has(folded)) return false;
-    const hit = folded.startsWith(needle) || words(name).some((word) => word.startsWith(needle));
+    // A longer phrase is completed as a whole. "pepper with goat meat and" never offers "Bell pepper".
+    const spoken = foldSearch(String(options.askedQuery || query)).split(' ').filter((word) => word.length >= 3 && !['with', 'and', 'the', 'for', 'from', 'without'].includes(word));
+    const hit = spoken.length >= 2 ? spoken.every((word) => words(name).some((item) => item.startsWith(word))) : folded.startsWith(needle) || words(name).some((word) => word.startsWith(needle));
     if (hit) seenCompletions.add(folded);
     return hit;
   }).sort((a, b) => a.localeCompare(b)).slice(0, 6);
@@ -627,7 +633,7 @@ export function searchCatalog(recipes, options = {}) {
   const bare = !options.country && !options.cuisine && !options.diet && !(options.diets || []).length && !options.meal && !options.difficulty && !options.source && !options.ingredients && !Number(options.time) && !filtersActive(recipeFilters({ avoid: options.avoid, creator: options.creator, ai: options.ai, tested: options.tested }));
   const inspiration = bare ? thanksgivingInspiration(recipes, options.q || '') : null;
   if (inspiration) return inspiration;
-  let result = searchCatalogBody(recipes, options);
+  let result = searchCatalogBody(recipes, { ...options, askedQuery: options.askedQuery ?? options.q });
   const asked = String(options.q || '');
   const heard = asked ? interpretCookingRequest(asked) : null;
   // A diet or allergen limit in the words ("nut free pad thai") is a constraint. It is never spell-corrected away or dropped.

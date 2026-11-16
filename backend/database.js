@@ -586,7 +586,10 @@ export async function openDatabase({ directory, connectionString, importDirector
       const quality=`(case when source='historical' then 3 when jsonb_array_length(coalesce(doc->'ingredients','[]'::jsonb))>=3 and jsonb_array_length(coalesce(doc->'steps','[]'::jsonb))>=3 and minutes>0 then 0 when jsonb_array_length(coalesce(doc->'steps','[]'::jsonb))>=2 then 1 else 2 end)`;
       // A published catalog recipe outranks an AI draft of the same search. Origin is still labeled on the card.
       const catalogFirst=sort==='fastest'||sort==='alphabetical'?'0':`case when source='generated' then 4 else 0 end`;
-      const rank=sort==='fastest'||sort==='alphabetical'?titleRank:`(${titleRank})*3+${quality}*2+${catalogFirst}`;
+      // Among equal matches, the title that carries more of the asked words comes first ("pepper with goat meat" opens Peppered Goat Meat before Goat Pepper Soup).
+      const askedWords=[...new Set(needle.split(' ').filter((word)=>word.length>=3&&!['with','and','the','for','from','without'].includes(word)))].slice(0,6);
+      const missingWords=askedWords.length?`(${askedWords.length}-(${askedWords.map((word)=>`(case when title_sort like ${param('%'+word+'%')} then 1 else 0 end)`).join('+')}))`:'0';
+      const rank=sort==='fastest'||sort==='alphabetical'?titleRank:`(${titleRank})*3+${quality}*2+${catalogFirst}+${missingWords}`;
       const fingerprint=hash(JSON.stringify({q,cuisine,diet,time,difficulty,meal,source,ingredients,country,sort}));
       if(options.cursor){let cursor;try{cursor=JSON.parse(Buffer.from(String(options.cursor),'base64url').toString());}catch{throw Object.assign(new Error('Invalid search page.'),{status:400});}if(cursor.fingerprint!==fingerprint||!Number.isInteger(cursor.rank)||typeof cursor.title!=='string'||typeof cursor.id!=='string')throw Object.assign(new Error('Search changed. Start from the first page.'),{status:400});where.push(`(${rank},title_sort,id)>(${param(cursor.rank)},${param(cursor.title)},${param(cursor.id)})`);}
       const rows=(await query(`select doc,title_sort,id,${rank} as rank from cuisine_recipes where ${where.join(' and ')} order by rank,title_sort,id ${options.cursor?'':`offset ${param(offset)}`} limit ${param(limit+1)}`,values)).rows;
