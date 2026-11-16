@@ -18,8 +18,10 @@ const HOMOPHONES = { won: 1, to: 2, too: 2, tu: 2, for: 4, ate: 8 };
 const MAX_TIMER_SECONDS = 6 * 3600;
 
 import { findTechnique, techniquesInStep, techniqueSentence } from './techniques.js';
+import { assessReadiness, checkReading, foodSafetyAnswer, parseTemperature, readObservation, VERDICT_LABEL } from './readiness.js';
+import { detectProblem, troubleshoot } from './troubleshoot.js';
 
-export const STATE_CHANGING = new Set(['next', 'back', 'timerSet', 'timerStep', 'timerCancel', 'finish']);
+export const STATE_CHANGING = new Set(['next', 'back', 'timerSet', 'timerStep', 'timerCancel', 'finish', 'temperature']);
 
 export function normalize(text) {
   return String(text || '')
@@ -184,7 +186,24 @@ export function parseVoiceCommand(raw) {
   const t = clean(raw);
   const tokens = t ? t.split(' ') : [];
   const result = (intent, args = {}, exact = true) => ({ intent, args, exact, addressed, heard, text: t });
+  // A fire is answered first, however long or confused the sentence is.
+  if (t && tokens.length <= 40 && detectProblem(t) === 'fire') return result('problem', { id: 'fire', text: t });
   if (!t || tokens.length > 14) return result('unknown');
+
+  // Cooking mode, by voice. "Chef, just answer when I ask" goes quiet except for timers and safety.
+  if (/^(?:(?:answer|respond|reply|speak|talk)(?: only)? when i ask(?: you)?|only (?:answer|respond|speak|talk) when i ask|ask only(?: mode)?|ask chef(?: mode)?|be quiet unless i ask|stay quiet unless i ask)$/.test(t)) return result('mode', { value: 'ask' });
+  if (/^(?:guided(?: mode)?|guide me|cook with me|go back to guided(?: mode)?|switch to guided(?: mode)?|walk me through it|walk me through)$/.test(t)) return result('mode', { value: 'guided' });
+  if (/^(?:extra coaching|coach me|more coaching|coaching(?: mode)?|give me more tips|teach me as we go|switch to (?:extra )?coaching(?: mode)?)$/.test(t)) return result('mode', { value: 'coach' });
+  // A thermometer reading: "thermometer says 165 fahrenheit", "it reads seventy four celsius", "temperature is 74 c".
+  if (/\b(?:thermometer|probe|temperature|temp|reads?|reading|degrees|celsius|fahrenheit)\b/.test(t) && /\d/.test(digitize(t)) && !/\b(?:minutes?|mins?|seconds?|hours?|timer)\b/.test(t) && !/^(?:what|how|should|can|is|do)\b/.test(t)) {
+    const parsed = parseTemperature(digitize(t));
+    if (parsed) return result('temperature', parsed);
+  }
+  // "Look at my rice", "can you see this", "let me show you": Chef opens its photo panel. The camera is never started from here.
+  if (/^(?:look at (?:my |the |this )?.{0,24}|(?:can|could) you (?:see|look at|check) (?:this|my .{1,24}|the .{1,24})|let me show you(?: .{1,24})?|show (?:you|chef)(?: (?:my|the|this) .{1,24})?|take a look(?: at .{1,24})?|check (?:this|my .{1,24}) (?:out|for me)|something does not look right|this does not look right|does this look (?:right|ready|done|ok|okay).*)$/.test(t)) return result('show', { subject: (t.match(/\b(?:at|my|the) ((?:rice|stew|sauce|soup|chicken|meat|pot|pan|dough|bread|cake|onions?|plantains?|pasta|fish)\b)/) || [])[1] || '' });
+  // What Chef understood of a cooking problem, said in plain words.
+  const trouble = detectProblem(t);
+  if (trouble && tokens.length <= 16) return result('problem', { id: trouble, text: t });
 
   if (/^(?:stop listening|mic off|microphone off|turn off (?:the )?(?:mic|microphone)|goodbye|that is all|stop hands free)$/.test(t)) return result('micOff');
   if (/^(?:help|what can i say|what commands|commands)$/.test(t)) return result('help');
@@ -193,7 +212,7 @@ export function parseVoiceCommand(raw) {
 
   if (/^(?:go to |go |move to |move on to |move )?(?:the )?next(?: step| one| instruction)?$/.test(t) || /^(?:ready for the next(?: step)?|go forward)$/.test(t)) return result('next');
   if (/^(?:go |move |step )?back(?: a step| one step| to the last step)?$|^(?:go to |go )?(?:the )?previous(?: step| one| instruction)?$|^back up$/.test(t)) return result('back');
-  if (/^(?:repeat|repeat that|say that again|say again|say it again|again|what was that|what did you say|come again|read (?:it |that |the step )?again|read the step|repeat (?:the |that |this )?(?:last |current )?(?:instruction|step))$/.test(t)) return result('repeat');
+  if (/^(?:repeat|repeat that|say that again|say again|say it again|again|what was that|what did you say|come again|i did not (?:catch|hear|get) (?:that|it)|sorry what|pardon|read (?:it |that |the step )?again|read the step|repeat (?:the |that |this )?(?:last |current )?(?:instruction|step))$/.test(t)) return result('repeat');
   if (/^(?:read|list|tell me)(?: the)?(?: step)? ingredients(?: for (?:this|the) step)?$|^(?:what do i need|what ingredients(?: do i need)?|ingredients)$/.test(t)) return result('ingredients');
 
   if (/^(?:resume|resume guidance|resume cooking|keep going|continue guidance|carry on)$/.test(t)) return result('resume');
@@ -256,6 +275,8 @@ export function parseVoiceCommand(raw) {
   const have = t.match(/^do i have (?:any |some |enough |the )?(.{2,30}?)(?: left| at home| in my kitchen)?$/);
   if (have && !/\beverything\b|^all\b/.test(have[1])) return result('pantry', { item: have[1].trim() });
 
+  // What the cook tastes or sees: "the rice is still hard", "it looks golden", "the center is firm".
+  if (/^(?:it|they|this|the [a-z ]{1,24}|my [a-z ]{1,24}|rice|sauce|stew|soup|chicken|onions?|plantains?|dough|bread|cake)\b.{0,50}\b(?:is|are|looks?|feels?|tastes?|smells?|seems?|came out|turned out|got)\b/.test(t) || /^(?:still|almost|not yet|nearly)\b/.test(t)) return result('observe', { text: t });
   if (/^(?:what|how|why|when|can|could|should|is|are|do|does|explain|tell me|show me)\b/.test(t) && tokens.length >= 3) return result('ask', { question: t });
 
   for (const [phrase, intent] of NEAR) {
@@ -281,6 +302,7 @@ function describeConfirm(command, ctx) {
   if (command.intent === 'next') return `Go to step ${Math.min(ctx.steps.length, ctx.step + 2)}?`;
   if (command.intent === 'back') return `Go back to step ${Math.max(1, ctx.step)}?`;
   if (command.intent === 'finish') return 'Finish cooking? This ends this cooking session.';
+  if (command.intent === 'temperature') return `I heard ${command.args.value} degrees ${command.args.unit === 'C' ? 'Celsius' : 'Fahrenheit'}. Is that what the thermometer says?`;
   return `Did you say ${WORD_FOR[command.intent] || command.intent}?`;
 }
 
@@ -317,6 +339,49 @@ export function initialVoiceState(overrides = {}) {
 const CONFIRM_WINDOW = 9000;
 const DUPLICATE_WINDOW = 1800;
 
+
+const PENDING_LONG = new Set(['trouble', 'check', 'reading', 'unit']);
+const LONG_WINDOW = 90000;
+const STOP = new Set(['the', 'a', 'an', 'in', 'of', 'all', 'way', 'is', 'it', 'to', 'and', 'at', 'on', 'like', 'with', 'still', 'just', 'really', 'very', 'i', 'my', 'are', 'there', 'or']);
+const stem = (word) => word.slice(0, 4);
+
+// Which answer to a readiness question the cook meant. A negation ("not firm") is not guessed at: it asks again.
+function matchOption(text, check) {
+  const t = normalize(text);
+  const said = t.split(' ').filter((word) => word && !STOP.has(word));
+  if (!said.length) return null;
+  const negated = /\b(?:not|never|no longer|isn't|isnt|aren't|arent|barely)\b/.test(t);
+  let best = null; let tie = false; let top = 0;
+  for (const option of check.options || []) {
+    const label = normalize(option.label).split(' ').filter((word) => word && !STOP.has(word));
+    if (negated && !/^(?:no|not)\b/.test(normalize(option.label))) continue;
+    const score = label.filter((word) => said.some((heard) => heard === word || (word.length > 3 && heard.length > 3 && stem(heard) === stem(word)))).length;
+    if (score > top) { top = score; best = option; tie = false; } else if (score === top && score > 0) tie = true;
+  }
+  return top > 0 && !tie ? best : null;
+}
+
+function checkOptions(check) { return (check?.options || []).map((option) => option.label.toLowerCase()).join(', or '); }
+
+// One short spoken answer for a verdict: the label, the single most useful reason, and the one question that comes next.
+function verdictLine(out, criteria) {
+  const next = out.missing[0];
+  const check = next ? (criteria?.checks || []).find((item) => item.id === next.id) : null;
+  const parts = [`${out.label}.`];
+  if (out.reasons[0]) parts.push(out.reasons[0]);
+  if (out.verdict === 'not_ready' && out.recovery?.[0]) parts.push(out.recovery[0]);
+  if (out.verdict === 'problem' && out.recovery?.[0]) parts.push(out.recovery[0]);
+  if (out.safetyNote && out.verdict !== 'ready') parts.push(out.safetyNote);
+  if (next) parts.push(next.question + (check ? ` You can say: ${checkOptions(check)}.` : ''));
+  else if (out.nextAction) parts.push(out.nextAction);
+  return parts.join(' ').replace(/\s+/g, ' ').trim();
+}
+
+function mergeEvidence(evidence, entries, now, step) {
+  const base = evidence && typeof evidence === 'object' ? evidence : {};
+  return { ...base, observations: [...(base.observations || []), ...entries.map((entry) => ({ id: entry.id, option: entry.option, source: 'user', at: now, step }))] };
+}
+
 // The whole conversation turn. `ctx`: { now, steps[], step, ingredients[], stepIngredients[], timers[{id,label,seconds,running}],
 // cue: { minutes, purpose } | null, substitutions[] }. Returns { state, say, effects[], heard, status }.
 export function handleUtterance(state, utterance, ctx) {
@@ -333,7 +398,7 @@ export function handleUtterance(state, utterance, ctx) {
   if (state.last.text === normalize(text) && now - state.last.at < DUPLICATE_WINDOW) return { state, say: '', effects: [], heard: text, status: 'duplicate' };
 
   // A question the screen asked comes first: yes or no, or the length of a timer.
-  const pending = state.pending && now - state.pending.at < CONFIRM_WINDOW ? state.pending : null;
+  const pending = state.pending && now - state.pending.at < (PENDING_LONG.has(state.pending.type) ? LONG_WINDOW : CONFIRM_WINDOW) ? state.pending : null;
   if (pending?.type === 'confirm') {
     const answer = parseYesNo(text);
     if (answer === 'yes') return run(pending.command, { ...next, pending: null }, ctx, 1, true);
@@ -350,24 +415,63 @@ export function handleUtterance(state, utterance, ctx) {
     return run({ intent: 'timerCancel', args: { label, all: /\ball\b/.test(label) }, exact: true }, { ...next, pending: null }, ctx, 1, true);
   }
 
+  // Answers to the question Chef just asked. A real command still wins over an answer.
+  const lead = pending && PENDING_LONG.has(pending.type) ? parseVoiceCommand(text) : null;
+  const answering = lead && (['unknown', 'observe', 'ask', 'doneness'].includes(lead.intent) || (lead.intent === 'problem' && lead.args.id !== 'fire') || (pending.type === 'unit' && lead.intent !== 'problem'));
+  if (pending?.type === 'trouble' && answering) {
+    const out = troubleshoot('', { id: pending.id, recipe: ctx.recipe || { ingredients: ctx.ingredients, steps: ctx.steps }, stepText: ctx.steps[ctx.step], evidence: ctx.evidence, answer: text });
+    if (out) return reply(out.say, [{ type: 'advice', id: out.id, steps: out.steps, urgent: out.urgent }], { state: { pending: out.pending ? { type: 'trouble', id: out.pending.id, at: now } : null } });
+  }
+  if (pending?.type === 'unit' && answering) {
+    const t = normalize(text);
+    const unit = /\b(?:celsius|centigrade|c)\b/.test(t) ? 'C' : /\b(?:fahrenheit|f)\b/.test(t) ? 'F' : '';
+    if (!unit) return reply('Celsius or Fahrenheit?', [], { state: { pending: { ...pending, at: now } } });
+    return confirmOrRun({ intent: 'temperature', args: { value: pending.value, unit }, exact: true, addressed: true, heard: normalize(text), text: t }, { ...next, pending: null });
+  }
+  if (pending?.type === 'reading' && answering) {
+    const parsed = parseTemperature(digitize(text));
+    if (!parsed) return reply('Tell me the number on the thermometer, and Celsius or Fahrenheit.', [], { state: { pending: { ...pending, at: now } } });
+    if (!parsed.unit) return reply(`${parsed.value} degrees. Celsius or Fahrenheit?`, [], { state: { pending: { type: 'unit', value: parsed.value, at: now } }, status: 'clarify' });
+    return confirmOrRun({ intent: 'temperature', args: parsed, exact: true, addressed: true, heard: normalize(text), text: normalize(text) }, { ...next, pending: null });
+  }
+  if (pending?.type === 'check' && answering && ctx.criteria) {
+    const check = ctx.criteria.checks.find((item) => item.id === pending.id);
+    const option = check ? matchOption(text, check) : null;
+    if (check && option) {
+      const entries = [{ id: check.id, option: option.id }];
+      const evidence = mergeEvidence(ctx.evidence, entries, now, ctx.step);
+      const out = assessReadiness(ctx.criteria, { ...evidence, elapsedSeconds: ctx.elapsedSeconds, timerFinished: ctx.timerFinished });
+      const nextCheck = out.missing[0] && ctx.criteria.checks.find((item) => item.id === out.missing[0].id);
+      return reply(verdictLine(out, ctx.criteria), [{ type: 'observe', entries }], { state: { pending: nextCheck ? { type: 'check', id: nextCheck.id, at: now } : out.missing[0]?.id === 'temperature' ? { type: 'reading', at: now } : null }, status: 'ok' });
+    }
+    if (check) return reply(`${check.question} You can say: ${checkOptions(check)}.`, [], { state: { pending: { ...pending, at: now } }, status: 'clarify' });
+  }
+
   const command = parseVoiceCommand(text);
+  if (command.intent === 'temperature' && !command.args.unit) {
+    return reply(`${command.args.value} degrees. Celsius or Fahrenheit?`, [], { state: { pending: { type: 'unit', value: command.args.value, at: now } }, status: 'clarify' });
+  }
   if (command.intent === 'ambiguousAdd') {
     return reply(`${command.args.phrase.replace(/^\w/, (c) => c.toUpperCase())} of what? Chef does not change the recipe by voice. Ask how much of an ingredient to hear the amount, or say set a timer.`, [], { status: 'clarify' });
   }
   if (command.intent === 'unknown') {
     return command.addressed ? reply('I did not catch a cooking command. Say help to hear what I understand.', [], { status: 'unknown' }) : quiet('unknown');
   }
-  const changes = STATE_CHANGING.has(command.intent);
-  if (changes) {
-    const alwaysAsk = command.intent === 'finish' || (command.intent === 'timerCancel' && command.args.all);
-    if (conf < 0.5) return reply('Sorry, say that again?', [], { status: 'unclear' });
-    if (alwaysAsk || !command.exact || conf < 0.75) {
-      return reply(describeConfirm(command, ctx) + ' Say yes or no.', [], { state: { pending: { type: 'confirm', command, at: now } }, status: 'confirm' });
+  function confirmOrRun(cmd, nextState) {
+    const changes = STATE_CHANGING.has(cmd.intent);
+    if (changes) {
+      // A thermometer number said aloud is read back before it counts: a mishead 65 for 165 must not make food look safe.
+      const alwaysAsk = cmd.intent === 'finish' || (cmd.intent === 'timerCancel' && cmd.args.all) || (cmd.intent === 'temperature' && conf < 0.995);
+      if (conf < 0.5) return reply('Sorry, say that again?', [], { status: 'unclear' });
+      if (alwaysAsk || !cmd.exact || conf < 0.75) {
+        return reply(describeConfirm(cmd, ctx) + ' Say yes or no.', [], { state: { pending: { type: 'confirm', command: cmd, at: now } }, status: 'confirm' });
+      }
+    } else if (conf < 0.5 && cmd.intent !== 'unknown') {
+      return reply('Sorry, say that again?', [], { status: 'unclear' });
     }
-  } else if (conf < 0.5 && command.intent !== 'unknown') {
-    return reply('Sorry, say that again?', [], { status: 'unclear' });
+    return run(cmd, nextState, ctx, conf, false);
   }
-  return run(command, next, ctx, conf, false);
+  return confirmOrRun(command, next);
 }
 
 function run(command, next, ctx, conf, confirmed) {
@@ -461,13 +565,13 @@ function run(command, next, ctx, conf, confirmed) {
       const subs = (ctx.substitutions || []).filter((line) => normalize(line).includes(normalize(args.item).replace(/s$/, '')));
       const named = matchItem(ctx.ingredients || [], args.item);
       if (subs.length) return reply(`${speakable(subs[0], 300)} Check that it suits any diet or allergy you have.`, []);
-      if (!named.length) return reply(`${args.item} is not in this recipe. Choose “Open live voice” if you want to ask Chef Nala what to use.`, [{ type: 'coach', question: `I do not have ${args.item}. What can I use?` }]);
-      return reply(`The recipe does not list a swap for ${args.item}. I will not guess. Choose “Open live voice” if you want to ask Chef Nala.`, [{ type: 'coach', question: `I do not have ${args.item} for this recipe. What can I use instead?` }]);
+      if (!named.length) return reply(`${args.item} is not in this recipe. Choose “Open live voice” if you want to ask AI Chef live voice what to use.`, [{ type: 'coach', question: `I do not have ${args.item}. What can I use?` }]);
+      return reply(`The recipe does not list a swap for ${args.item}. I will not guess. Choose “Open live voice” if you want to ask AI Chef live voice.`, [{ type: 'coach', question: `I do not have ${args.item} for this recipe. What can I use instead?` }]);
     }
     case 'technique': {
       const stepText = ctx.steps?.[ctx.step] || '';
       const found = args.id ? [TECHNIQUE_BY_ID(args.id)].filter(Boolean) : techniquesInStep(stepText);
-      if (!found.length) return reply(args.id ? 'I do not have a written entry for that. Ask Chef Nala with live voice.' : 'I do not see a named technique in this step. Ask me about one, for example: how do I simmer?', []);
+      if (!found.length) return reply(args.id ? 'I do not have a written entry for that. Ask AI Chef with live voice.' : 'I do not see a named technique in this step. Ask me about one, for example: how do I simmer?', []);
       const more = !args.id && found.length > 1 ? ` This step also uses ${found.slice(1, 3).map((item) => item.name).join(' and ')}. Say explain ${found[1].name} to hear it.` : '';
       return reply(`${speakable(techniqueSentence(found[0], next.detail), 520)}${more}`, []);
     }
@@ -504,11 +608,61 @@ function run(command, next, ctx, conf, confirmed) {
       if (line.state === 'missing') return reply(`${line.text}.${old}`.replace('..', '.'), []);
       return reply(`${line.name} is saved, but the amount is not clear. Check how much you have.${old}`, []);
     }
-    case 'doneness':
-      return reply(DONENESS_LINE, []);
+    case 'doneness': {
+      // With a checklist for this step, the answer is what evidence is still missing. Without one, the plain safety line.
+      const criteria = ctx.criteria;
+      const safety = foodSafetyAnswer(command.text || '', ctx.recipe || { ingredients: ctx.ingredients, steps: ctx.steps }, ctx.steps?.[ctx.step] || '');
+      if (!criteria || (!criteria.checks.length && !criteria.measured)) return reply(safety?.say ? `${safety.say} ${DONENESS_LINE}` : DONENESS_LINE, []);
+      const out = assessReadiness(criteria, { ...(ctx.evidence || {}), elapsedSeconds: ctx.elapsedSeconds, timerFinished: ctx.timerFinished });
+      const first = out.missing[0];
+      const check = first && criteria.checks.find((item) => item.id === first.id);
+      const pendingNext = check ? { type: 'check', id: check.id, at: now } : first?.id === 'temperature' ? { type: 'reading', at: now } : null;
+      return reply(verdictLine(out, criteria), [], pendingNext ? { pending: pendingNext } : { pending: null });
+    }
+    case 'observe': {
+      const parsed = readObservation(args.text || command.text || '', ctx.criteria);
+      if (parsed.urgent) return run({ intent: 'problem', args: { id: 'fire', text: command.text }, addressed: true, heard: command.heard }, next, ctx, conf, confirmed);
+      if (parsed.problem === 'burning') return run({ intent: 'problem', args: { id: 'burning', text: command.text }, addressed: true, heard: command.heard }, next, ctx, conf, confirmed);
+      if (!parsed.matches.length) {
+        if (!command.addressed) return reply('', [], {}, 'ignored');
+        return reply('I could not tie that to a check for this step. Tell me what you see, taste, or measure, or say is it ready.', []);
+      }
+      const evidence = mergeEvidence(ctx.evidence, parsed.matches, now, ctx.step);
+      const out = assessReadiness(ctx.criteria, { ...evidence, elapsedSeconds: ctx.elapsedSeconds, timerFinished: ctx.timerFinished });
+      const first = out.missing[0];
+      const check = first && ctx.criteria.checks.find((item) => item.id === first.id);
+      const pendingNext = check ? { type: 'check', id: check.id, at: now } : first?.id === 'temperature' ? { type: 'reading', at: now } : null;
+      return reply(`Noted. ${verdictLine(out, ctx.criteria)}`, [{ type: 'observe', entries: parsed.matches }], { pending: pendingNext });
+    }
+    case 'temperature': {
+      const reading = checkReading(args.value, args.unit);
+      if (!reading.ok) return reply(reading.error, []);
+      const evidence = { ...(ctx.evidence || {}), temperatures: [...(ctx.evidence?.temperatures || []), { c: reading.c, at: now, step: ctx.step }] };
+      const criteria = ctx.criteria;
+      const say = criteria && (criteria.checks.length || criteria.measured)
+        ? `Recorded ${args.value} degrees ${args.unit === 'C' ? 'Celsius' : 'Fahrenheit'}. ${verdictLine(assessReadiness(criteria, { ...evidence, elapsedSeconds: ctx.elapsedSeconds, timerFinished: ctx.timerFinished }), criteria)}`
+        : `Recorded ${args.value} degrees ${args.unit === 'C' ? 'Celsius' : 'Fahrenheit'}. This step has no temperature to compare it with. Go by the written step.`;
+      return reply(say, [{ type: 'temperature', c: reading.c, value: args.value, unit: args.unit }], { pending: null });
+    }
+    case 'mode': {
+      const lines = {
+        ask: 'Okay, I will only answer when you ask. I will still tell you when a timer ends, and I will speak up at once if something looks dangerous.',
+        guided: 'Back to guided. I will read each step when you move and answer your cooking commands.',
+        coach: 'Extra coaching is on. I will say what to look for in each step and ask you to check at the right moments. Say guided to go back.',
+      };
+      return reply(lines[args.value] || '', [{ type: 'mode', value: args.value }], { mode: args.value, pending: null });
+    }
+    case 'problem': {
+      const out = troubleshoot(args.text || command.text || '', { id: args.id, recipe: ctx.recipe || { ingredients: ctx.ingredients, steps: ctx.steps }, stepText: ctx.steps?.[ctx.step] || '', evidence: ctx.evidence });
+      if (!out) return reply('', [], {}, 'ignored');
+      const effects = [{ type: 'advice', id: out.id, steps: out.steps, urgent: out.urgent }, ...(out.urgent ? [{ type: 'hazard', id: out.id }] : [])];
+      return reply(out.say, effects, { pending: out.pending ? { type: 'trouble', id: out.pending.id, at: now } : null }, out.urgent ? 'urgent' : 'ok');
+    }
+    case 'show':
+      return reply('Okay. Tap Show Chef on the screen and choose to take or pick a photo. I only see a photo when you choose to share one. I can describe what is visible. I cannot tell from a picture that the inside is cooked or safe.', [{ type: 'show', subject: args.subject || '' }]);
     case 'ask':
       if (next.mode !== 'ask') return reply('Questions need Ask Chef mode. Switch to it on the screen, or say a cooking command.', []);
-      return reply('Open questions are answered by Chef Nala live voice. Nothing has switched and your microphone setting is unchanged. Choose “Open live voice” when you want it; it asks before it listens.', [{ type: 'coach', question: args.question }]);
+      return reply('Open questions are answered by AI Chef live voice. Nothing has switched and your microphone setting is unchanged. Choose “Open live voice” when you want it; it asks before it listens.', [{ type: 'coach', question: args.question }]);
     case 'help':
       return reply(HELP_LINE, []);
     case 'micOff':

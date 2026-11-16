@@ -110,12 +110,19 @@ describe('Cuisine AI Chef planner HTTP', function () {
 
   describe('photo help', () => {
     const post = async (body) => { const response = await fetch(base + '/api/chef/photo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return { status: response.status, body: await response.json() }; };
+    it('refuses a photo the cook did not choose to share', async () => {
+      const photo = `data:image/jpeg;base64,${Buffer.alloc(9000, 1).toString('base64')}`;
+      const none = await post({ image: photo, question: 'Is it ready?' });
+      assert.equal(none.status, 400);
+      assert.match(none.body.error, /only analysed after you choose to share it/);
+      assert.equal((await post({ image: photo, consent: 'yes' })).status, 400);
+    });
     it('checks the file before anything else and never stores it', async () => {
       assert.equal((await post({ image: 'data:text/html;base64,AAAA' })).status, 400);
       assert.equal((await post({ image: 'nope' })).status, 400);
       assert.equal((await post({ image: 'data:image/png;base64,AAAA' })).status, 400);
       if (!process.env.OPENAI_API_KEY) {
-        const missing = await post({ image: `data:image/jpeg;base64,${Buffer.alloc(9000, 1).toString('base64')}`, question: 'What do you see?' });
+        const missing = await post({ consent: true, image: `data:image/jpeg;base64,${Buffer.alloc(9000, 1).toString('base64')}`, question: 'What do you see?' });
         assert.equal(missing.status, 503);
         assert.match(missing.body.error, /food thermometer/);
       }

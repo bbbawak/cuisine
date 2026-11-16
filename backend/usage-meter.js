@@ -63,7 +63,7 @@ export function usageMiddleware() {
     const started = Date.now();
     res.on('finish', () => {
       const who = req.actor?.id || req.socket?.remoteAddress || '';
-      recordUsage({ route, who, ms: Date.now() - started, ok: res.statusCode < 400, units: route === 'voice.session' && res.statusCode < 400 ? 1 : 0 });
+      recordUsage({ route, who, ms: Date.now() - started, ok: res.statusCode < 400, units: Number(res.locals?.usageUnits) || (route === 'voice.session' && res.statusCode < 400 ? 1 : 0) });
     });
     next();
   };

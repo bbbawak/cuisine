@@ -159,3 +159,43 @@ Tested: `chef-voice.test.js` (6 tests); in the browser, signed out, a dish name 
 
 Not tested: a real reply from the language model for a signed-in user (the model call was not run), real speech input and read-aloud (the automated browser has no usable microphone), the Playwright suite, and a visual check at 768 px (the automated tab was hidden, so the slide-in animation did not run there; the footer sat at its final position).
 Backend suite on 16 November after this change: 1001 passing and 2 failing, then 10 failing on a rerun, all in database suites with a file-system error. The disk had 175 MB free at that moment, so these are environmental until the suite passes on a disk with space.
+
+## Cuisine AI Chef — Phase 1 audit and ship (16 November 2026)
+
+### Audit verdict
+
+Most of the cooking-companion design was already implemented locally before this pass. The work was to audit, align naming with “Cuisine AI Chef”, close a few gaps, and deploy — not to rebuild from scratch.
+
+| Capability | Status before this pass | Notes |
+|---|---|---|
+| Cook Mode (`/cook/[id]`) | Built | Large step, Previous/Next, progress |
+| Guided / Ask Chef / Extra coaching | Built | Pills; session + prefs persist |
+| Hands-free voice (Web Speech) | Built | Typing never starts the mic or Realtime |
+| Live voice (OpenAI Realtime + tools) | Built | Opt-in Start; tools are app-owned |
+| Show Chef (one photo, consent) | Built | Camera never auto-starts; photo not stored |
+| Readiness criteria + safety temps | Built | `shared/readiness.js`; image alone never = ready for safety foods |
+| Timers with absolute `endsAt` | Built | App-owned; alerts only while the tab is open |
+| Cook session sync (Postgres) | Built | Versioned; observations, temps, mode, warnings |
+| Floating Ask Cuisine FAB covering recipe controls | Fixed earlier | Removed; mic opens the dock |
+| 390 px step photo crowding Guided / Ask Chef | Fixed locally (`6f5379c5`) | Photo hidden when chef open and height &lt; 900; controls pinned |
+| Conversational dock chat | Built locally (`8b6a27a6`) | Helpful/funny persona; serious safety path |
+
+### Gaps that remain (honest)
+
+- No OS / background timer alerts after the phone locks or the browser is suspended.
+- No continuous live camera (intentionally deferred; cost, privacy, reliability).
+- Recipe **version** is not stored on cook sessions.
+- Structured per-step `{heat, doneness}` objects exist in the generation schema; live catalog steps are mostly plain strings with derived readiness.
+- Real microphone, Realtime billing path, and real photo uploads were not re-verified in this pass against production accounts.
+- Disk was nearly full during the earlier suite run; database suites can fail with errno 51 when free space is gone — environmental, not a product bug.
+
+### Changes in this ship
+
+- Branding: Hands-free chef / Chef Nala → **Cuisine AI Chef** / **AI Chef live voice** (UI + live-voice persona uses `CHEF_PERSONA`).
+- Compact Cook Mode bar: **Talk · Show Chef · Timers · Pause** (plus Close), matching the product sketch.
+- Cook session push now sends `completedSteps` and `status`.
+- Live voice instructions compose `CHEF_PERSONA` with the existing tool-safety rules.
+
+### Deploy
+
+Production deploy of this commit follows only after focused tests and a local Cook Mode smoke check. Continuous video and production DB sync stay out of scope.

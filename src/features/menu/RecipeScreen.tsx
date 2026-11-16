@@ -14,7 +14,8 @@ import { mealExperience } from '../../../shared/recipe-quality';
 import { publicationState, recipeDetailNote, recipeSourceLine } from '../../../shared/recipe-provenance';
 import { classifications } from '../../../shared/catalog-model';
 import { LiveVoiceCoach } from '@/features/voice/LiveVoiceCoach';
-import { PhotoHelp } from '@/features/voice/PhotoHelp';
+import { ShowChef } from '@/features/voice/ShowChef';
+import { useCookCompanion, restoreCompanion, emptyCompanion } from '@/features/voice/useCookCompanion';
 import { HandsFree } from '@/features/voice/HandsFree';
 import { useWakeLock } from '@/lib/wakeLock';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -947,6 +948,17 @@ export function CookScreen() {
   function cancelTimers(id: string) {
     setTimers((list) => id === 'all' ? [] : list.filter((item) => (item.id || `${item.step}:${item.cue ?? 0}`) !== id));
   }
+  // What the voice layer and the live tools both see: every timer with its time left, worked out from the stored end time.
+  const timersView = timers.map((item) => ({ id: item.id || `${item.step}:${item.cue ?? 0}`, label: item.purpose || `Step ${item.step + 1} timer`, seconds: timerSeconds(item) ?? 0, running: item.endsAt != null, step: item.step, manual: item.manual }));
+  const [finishAsk, setFinishAsk] = useState(false);
+  const mate = useCookCompanion({ recipe: (recipe as never) || null, shownSteps, step, stepIngredients: needed, timers: timersView, cancelTimer: cancelTimers, setStep, askFinish: () => setFinishAsk(true) });
+  const startedFor = React.useRef<number | null>(null);
+  // A new step starts its own clock, so "how long has this been going" is about this step. A restored session keeps its own.
+  useEffect(() => {
+    if (!restored || startedFor.current === step) return;
+    if (startedFor.current !== null) mate.startStepClock();
+    startedFor.current = step;
+  }, [step, restored]);
   const wake = useWakeLock(keepAwake && !done);
   useEffect(() => { AsyncStorage.getItem('cuisine.cookText').then((value) => { const size = Number(value); if (value !== null && Number.isInteger(size) && size >= 0 && size <= 3) setTextSize(size); }).catch(() => undefined); }, []);
   const changeText = (delta: number) => setTextSize((value) => { const next = Math.min(3, Math.max(0, value + delta)); AsyncStorage.setItem('cuisine.cookText', String(next)).catch(() => undefined); return next; });
@@ -960,6 +972,7 @@ export function CookScreen() {
     let live = true;
     restoring.current = true;
     setRestored(false); setStep(0); setDone(false); finished.current = false;
+    mate.replace(emptyCompanion()); startedFor.current = null;
     setPlanContext(parseCookPlan(params));
     kitchen.cook().then((saved) => {
       if (!live) return;
@@ -971,9 +984,12 @@ export function CookScreen() {
         if(!params.servings&&saved.servings)setTargetServings(saved.servings);
         const last = Math.max(0, (recipe.steps?.length || 1) - 1);
         setStep(Math.min(saved.step, last));
+        startedFor.current = Math.min(saved.step, last);
+        mate.replace(restoreCompanion(saved.companion));
         setTimers(savedTimers.filter((item) => !item.recipeId || item.recipeId === recipe.id));
         setPrepared(Array.isArray(saved.prepared) ? saved.prepared.filter((key) => typeof key === 'string').slice(0, 80) : []);
       } else if (saved) {
+        mate.replace(emptyCompanion()); startedFor.current = null;
         setPrepared([]);
         // Another recipe was being cooked. Its timers keep running here, and this recipe gets back any timers it had.
         setTimers(savedTimers.filter((item) => item.recipeId === recipe.id));
@@ -993,20 +1009,22 @@ export function CookScreen() {
   useEffect(() => {
     if (!recipe || !restored || finished.current || showRemote) return;
     const handle = setTimeout(() => {
-      void cookSync.push({ recipeId: recipe.id, title: recipe.title, step, servings: targetServings || recipe.servings, prepared, timers: [...timers, ...elsewhere].filter((item) => !item.recipeId || item.recipeId === recipe.id).map((item) => ({ id: item.id || `${item.step}:${item.cue ?? 0}`, label: item.purpose || `Step ${item.step + 1} timer`, endsAt: item.endsAt, remaining: item.remaining, running: item.endsAt != null })), preferences: { units: unitSystem } }, syncVersion.current).then((out) => {
+      void cookSync.push({ recipeId: recipe.id, title: recipe.title, status: done ? 'completed' : 'active', step, completedSteps: Array.from({ length: step }, (_, i) => i), servings: targetServings || recipe.servings, prepared, timers: [...timers, ...elsewhere].filter((item) => !item.recipeId || item.recipeId === recipe.id).map((item) => ({ id: item.id || `${item.step}:${item.cue ?? 0}`, label: item.purpose || `Step ${item.step + 1} timer`, endsAt: item.endsAt, remaining: item.remaining, running: item.endsAt != null })), preferences: { units: unitSystem },
+        // The cook's own reports, thermometer readings, mode and warnings. Never a photo, and never free text.
+        mode: mate.companion.mode, guidancePaused: mate.companion.guidancePaused, observations: mate.companion.observations, temperatures: mate.companion.temperatures, substitutions: mate.companion.substitutions, adjustments: mate.companion.adjustments, warnings: mate.companion.warnings, history: mate.companion.history }, syncVersion.current).then((out) => {
         if (!out) return;
         if (out.ok) syncVersion.current = out.version;
         else if (out.conflict) { syncVersion.current = out.conflict.version; setRemoteCook(out.conflict); setRemoteLeft(false); }
       });
     }, 2500);
     return () => clearTimeout(handle);
-  }, [step, prepared, timers, restored, recipe, showRemote, unitSystem, targetServings]);
+  }, [step, prepared, timers, restored, recipe, showRemote, unitSystem, targetServings, mate.companion]);
 
   useEffect(() => {
     if (!recipe || !restored || restoring.current || finished.current) return;
-    const session = { recipeId: recipe.id, title: recipe.title, servings:recipe.servings, step, prepared, timer:timers[0] || null, timers: [...timers, ...elsewhere], ...(planContext ? { plan: planContext } : {}) };
+    const session = { recipeId: recipe.id, title: recipe.title, servings:recipe.servings, step, prepared, timer:timers[0] || null, timers: [...timers, ...elsewhere], companion: mate.companion, ...(planContext ? { plan: planContext } : {}) };
     sessionWrites.current = sessionWrites.current.catch(() => undefined).then(() => kitchen.saveCook(session)).catch(() => { setNote('Cooking progress could not be saved on this device.'); });
-  }, [step, restored, recipe, planContext, timers, elsewhere, prepared]);
+  }, [step, restored, recipe, planContext, timers, elsewhere, prepared, mate.companion]);
 
   useEffect(() => {
     if (!anyRunning) return;
@@ -1119,14 +1137,10 @@ export function CookScreen() {
   const tight = chefOpen && windowHeight < 900;
   const panelHeight = Math.max(200, Math.min(380, Math.round(windowHeight * 0.45)));
   const voiceCoach = voiceOpen && recipe ? <LiveVoiceCoach context={{ recipeId: recipe.id, step }} cooking={{
-            // Live voice may move a step or start a timer when the cook asks. It never finishes the cook, and a timer does not watch the stove.
-            advance: (direction) => {
-              const target = direction === 'next' ? step + 1 : step - 1;
-              if (target < 0) return { ok: false, error: 'This is already the first step. Nothing was changed.' };
-              if (target >= steps.length) return { ok: false, error: 'This is the last step. The cook can finish from the screen. Nothing was changed.' };
-              setStep(target);
-              return { ok: true, step: target + 1, total: steps.length, text: steps[target] };
-            },
+            // Live voice may move a step, start a timer, or read and record the cook session when the cook asks. It never finishes the cook
+            // (that waits for a tap), and a timer does not watch the stove. Every one of these goes through the session the app holds.
+            advance: mate.cooking.advance,
+            run: mate.cooking.run,
             timer: (seconds, label) => { addManualTimer(seconds, label); return { ok: true, seconds, label: label || 'Timer' }; },
           }} /> : null;
 
@@ -1140,7 +1154,7 @@ export function CookScreen() {
           <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 16 }}>{done ? 'Finished' : `Step ${step + 1} of ${steps.length}`}</Text>
           <Text numberOfLines={1} style={[styles.meta, { color: colors.textMuted }]}>{recipe.title} · {recipe.servings} servings</Text>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel={handsFreeOpen?'Close hands-free chef':'Open hands-free chef'} accessibilityState={{expanded:handsFreeOpen}} onPress={()=>setHandsFreeOpen(value=>!value)} style={styles.cookIcon}>
+        <Pressable accessibilityRole="button" accessibilityLabel={handsFreeOpen?'Close Cuisine AI Chef':'Open Cuisine AI Chef'} accessibilityState={{expanded:handsFreeOpen}} onPress={()=>setHandsFreeOpen(value=>!value)} style={styles.cookIcon}>
           <Icon name="mic" color={handsFreeOpen?colors.text:colors.accent} size={22} />
         </Pressable>
       </View>
@@ -1189,7 +1203,7 @@ export function CookScreen() {
           {showRemote && remoteCook ? <View accessibilityRole="alert" style={{ gap: 8, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface }}>
             <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>You were on step {remoteCook.step + 1} of this recipe on another device.</Text>
             <Text style={{ color: colors.textMuted, lineHeight: 20 }}>Last saved {new Date(remoteCook.updatedAt).toLocaleString()}. Timers are not carried over, so check anything on the stove yourself.</Text>
-            <Button label={`Continue from step ${remoteCook.step + 1}`} onPress={() => { const last = Math.max(0, (recipe.steps?.length || 1) - 1); setStep(Math.min(remoteCook.step, last)); setPrepared(remoteCook.prepared.slice(0, 80)); if (remoteCook.servings) setTargetServings(remoteCook.servings); setRemoteLeft(true); }} />
+            <Button label={`Continue from step ${remoteCook.step + 1}`} onPress={() => { const last = Math.max(0, (recipe.steps?.length || 1) - 1); setStep(Math.min(remoteCook.step, last)); startedFor.current = Math.min(remoteCook.step, last); mate.replace(restoreCompanion(remoteCook as never)); setPrepared(remoteCook.prepared.slice(0, 80)); if (remoteCook.servings) setTargetServings(remoteCook.servings); setRemoteLeft(true); }} />
             <Button label="Keep this device's place" variant="secondary" onPress={() => setRemoteLeft(true)} />
           </View> : null}
           {offlineCopy ? <Text accessibilityLiveRegion="polite" style={{ color: colors.warning, lineHeight: 22 }}>You are offline. This is the copy saved on this device. Steps and timers work. Voice recognition and the live coach need the internet.</Text> : null}
@@ -1424,6 +1438,25 @@ export function CookScreen() {
         </View>
       </ScrollView>
 
+      {mate.advice && !done ? (
+        <View accessibilityRole="alert" accessibilityLiveRegion="assertive" style={{ maxHeight: Math.round(windowHeight * 0.32), borderTopWidth: 1, borderTopColor: mate.advice.urgent ? colors.error : colors.line, backgroundColor: mate.advice.urgent ? colors.errorSoft : colors.surface }}>
+          <ScrollView contentContainerStyle={{ padding: 12, gap: 6 }}>
+            <Text style={{ color: mate.advice.urgent ? colors.error : colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>{mate.advice.urgent ? 'Safety first' : 'What to do'}</Text>
+            {mate.advice.steps.map((line) => <Text key={line} style={{ color: colors.text, lineHeight: 21 }}>{line}</Text>)}
+            <Button label={mate.advice.urgent ? 'I am safe, dismiss' : 'Got it'} variant="secondary" onPress={mate.dismissAdvice} />
+          </ScrollView>
+        </View>
+      ) : null}
+      {finishAsk && !done ? (
+        <View accessibilityRole="alert" style={{ gap: 8, padding: 12, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.surface }}>
+          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>Chef asks to finish cooking {recipe.title}.</Text>
+          <Text style={{ color: colors.textMuted }}>Nothing ends until you confirm. Your timers stay as they are.</Text>
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+            <Button label="Finish cooking" onPress={() => { setFinishAsk(false); void finishCooking(); }} />
+            <Button label="Not now" variant="secondary" onPress={() => setFinishAsk(false)} />
+          </View>
+        </View>
+      ) : null}
       {(handsFreeOpen || voiceOpen) && !done ? <View style={{ maxHeight: panelHeight, flexShrink: 1, minHeight: 0, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.background }}>
         {handsFreeOpen ? <View style={{ padding: 8, flexShrink: 1, minHeight: 0 }}>
             <HandsFree
@@ -1435,6 +1468,20 @@ export function CookScreen() {
               pantry={voicePantry}
               timers={timers.map((item) => ({ id: item.id || `${item.step}:${item.cue ?? 0}`, label: item.purpose || `Step ${item.step + 1} timer`, seconds: timerSeconds(item) ?? 0, running: item.endsAt != null }))}
               cue={(() => { const index = cues.findIndex((cue, place) => !timers.some((item) => item.id === `${recipe.id}:${step}:${place}`)); return index >= 0 ? { minutes: cues[index].minutes, purpose: cues[index].purpose } : null; })()}
+              recipe={{ title: recipe.title, ingredients: recipe.ingredients || [], steps: shownSteps }}
+              criteria={mate.criteria}
+              evidence={mate.stepEvidence}
+              stepStartedAt={mate.companion.stepStartedAt}
+              timerFinished={mate.timerFinished}
+              mode={mate.companion.mode}
+              guidancePaused={mate.companion.guidancePaused}
+              expandKey={mate.expandKey}
+              onMode={mate.setMode}
+              onGuidance={mate.setPaused}
+              onEffect={(effect) => mate.apply(effect)}
+              onAnswerCheck={mate.answerCheck}
+              onTemperature={mate.readTemperature}
+              onShowChef={mate.requestShow}
               onGoto={(next) => go(next)}
               onAddTimer={addManualTimer}
               onCancelTimer={cancelTimers}
@@ -1442,9 +1489,14 @@ export function CookScreen() {
               onCoach={() => { setVoiceOpen(true); }}
               onClose={() => setHandsFreeOpen(false)}
             >
-              <PhotoHelp title={recipe.title} stepText={steps[step] || ''} />
+              <ShowChef
+                open={mate.showOpen} onOpenChange={mate.setShowOpen} subject={mate.showSubject}
+                recipeId={recipe.id} title={recipe.title} stepIndex={step} stepText={steps[step] || ''} criteria={mate.criteria}
+                evidence={mate.stepEvidence} elapsedSeconds={() => Math.max(0, Math.round((Date.now() - mate.companion.stepStartedAt) / 1000))}
+                timerFinished={mate.timerFinished} onResult={mate.photoResult}
+              />
               <Pressable accessibilityRole="button" accessibilityState={{ expanded: voiceOpen }} onPress={() => setVoiceOpen((value) => !value)} style={{ minHeight: 44, justifyContent: 'center' }}>
-                <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold' }}>{voiceOpen ? 'Hide Chef Nala live voice' : 'Open Chef Nala live voice (asks before listening)'}</Text>
+                <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold' }}>{voiceOpen ? 'Hide AI Chef live voice' : 'Open AI Chef live voice (asks before listening)'}</Text>
               </Pressable>
               {voiceCoach}
             </HandsFree>

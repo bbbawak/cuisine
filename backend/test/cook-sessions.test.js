@@ -11,6 +11,38 @@ import { openDatabase } from '../database.js';
 
 describe('cook sessions: what is kept', () => {
   const now = Date.parse('2026-11-15T12:00:00Z');
+  it('keeps the AI Chef evidence as coded answers and drops free text, photos, and impossible readings', () => {
+    const out = cleanSession({
+      recipeId: 'jollof', mode: 'coach', guidancePaused: true,
+      observations: [{ id: 'grain', option: 'firm', step: 2, at: 5, source: 'image' }, { id: "x';--", option: 'firm' }, { id: 'liquid', option: 'a'.repeat(80) }, { id: 'stick', option: 'no', step: 2, at: 6, text: 'my secret words', photo: 'AAAA' }],
+      temperatures: [{ c: 74.26, step: 3, at: 9 }, { c: 900 }, { c: 'hot' }, { c: -90 }],
+      substitutions: ['butter -> oil', { from: 'stock', to: 'water' }, 7],
+      adjustments: ['x'.repeat(400)],
+      warnings: [{ id: 'grease-fire', step: 1, at: 3 }, { id: 'bad id!', step: 1 }],
+      history: [{ type: 'observe', step: 2, at: 5 }, { type: 'transcript', step: 1 }],
+      transcript: 'free text', photo: 'data:image/png;base64,AAA',
+    }, { now });
+    assert.equal(out.ok, true);
+    const { session } = out;
+    assert.equal(session.mode, 'coach');
+    assert.equal(session.guidancePaused, true);
+    assert.deepEqual(session.observations.map((o) => `${o.id}=${o.option}:${o.source}`), ['grain=firm:image', 'stick=no:user']);
+    assert.deepEqual(session.temperatures, [{ c: 74.3, step: 3, at: 9 }]);
+    assert.deepEqual(session.substitutions, ['butter -> oil', 'stock -> water']);
+    assert.equal(session.adjustments[0].length, 120);
+    assert.deepEqual(session.warnings, [{ id: 'grease-fire', step: 1, at: 3 }]);
+    assert.deepEqual(session.history, [{ type: 'observe', step: 2, at: 5 }]);
+    assert.doesNotMatch(JSON.stringify(session), /secret words|AAAA|free text|photo|transcript/);
+  });
+
+  it('falls back to guided for an unknown mode and caps how much evidence one session holds', () => {
+    assert.equal(cleanSession({ recipeId: 'a', mode: 'chatty' }, { now }).session.mode, 'guided');
+    const many = cleanSession({ recipeId: 'a', observations: Array.from({ length: 200 }, (_, i) => ({ id: 'grain', option: 'firm', at: i + 1 })), temperatures: Array.from({ length: 50 }, () => ({ c: 70 })), history: Array.from({ length: 300 }, () => ({ type: 'next' })) }, { now }).session;
+    assert.equal(many.observations.length, SESSION_LIMITS.observations);
+    assert.equal(many.temperatures.length, SESSION_LIMITS.temperatures);
+    assert.equal(many.history.length, SESSION_LIMITS.history);
+  });
+
   it('keeps only the listed fields and drops everything else', () => {
     const out = cleanSession({ recipeId: 'jollof', title: 'Jollof', step: 3, completedSteps: [0, 1, 1, 2, 'x', -4, 999], servings: 6, prepared: ['Rice', 'Rice', ''], timers: [{ id: 't1', label: 'rice', endsAt: now + 60000, running: true, secret: 'x' }, { label: 'no id' }], preferences: { units: 'metric', detail: 'short', evil: 1 },
       pantry: [{ name: 'Rice' }], audio: 'AAAA', transcript: 'hello', life: { allergies: ['peanut'] }, photo: 'data:image/png;base64,AAA' }, { now });

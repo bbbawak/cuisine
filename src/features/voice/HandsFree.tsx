@@ -7,6 +7,8 @@ import {
   HELP_LINE, handleUtterance, initialVoiceState, normalize, parseVoiceCommand, speakable, spokenDuration,
   type VoiceContext, type VoiceEffect, type VoiceMode, type VoiceState,
 } from '../../../shared/hands-free';
+import { assessReadiness, type Criteria, type Evidence } from '../../../shared/readiness';
+import { ReadinessPanel } from '@/features/voice/ReadinessPanel';
 
 // The voice layer sits on top of Cook Mode. It hears the cook, turns what it heard into one of a fixed set of commands
 // (shared/hands-free.js), and asks Cook Mode to do the work. Every command also has a button on this card or on Cook Mode.
@@ -31,6 +33,22 @@ export type HandsFreeProps = {
   pantry?: VoiceContext['pantry'];
   timers: { id: string; label: string; seconds: number; running: boolean }[];
   cue: { minutes: number; purpose?: string } | null;
+  // The cooking companion: what this step needs, what the cook has reported, and what the app (not the model) knows about the session.
+  recipe?: VoiceContext['recipe'];
+  criteria?: Criteria | null;
+  evidence?: Evidence;
+  stepStartedAt?: number;
+  timerFinished?: boolean;
+  mode?: VoiceMode;
+  guidancePaused?: boolean;
+  // Raised when Chef (voice, a button or a tool) wants Show Chef: it opens the full card. It never opens a camera.
+  expandKey?: number;
+  onMode?: (mode: VoiceMode) => void;
+  onGuidance?: (paused: boolean) => void;
+  onEffect?: (effect: VoiceEffect) => void;
+  onAnswerCheck?: (checkId: string, optionId: string) => void;
+  onTemperature?: (value: number, unit: 'C' | 'F') => void;
+  onShowChef?: () => void;
   onGoto: (step: number) => void;
   onAddTimer: (seconds: number, label: string) => void;
   onCancelTimer: (id: string | 'all') => void;
@@ -108,7 +126,9 @@ export function HandsFree(props: HandsFreeProps) {
       if (!raw) return;
       try {
         const saved = JSON.parse(raw) as Partial<Prefs>;
-        const next: Prefs = { mode: saved.mode === 'ask' ? 'ask' : 'guided', rate: Math.min(1.5, Math.max(0.6, Number(saved.rate) || 1)), consented: saved.consented === true, detail: saved.detail === 'short' ? 'short' : 'full' };
+        const next: Prefs = { mode: saved.mode === 'ask' ? 'ask' : saved.mode === 'coach' ? 'coach' : 'guided', rate: Math.min(1.5, Math.max(0.6, Number(saved.rate) || 1)), consented: saved.consented === true, detail: saved.detail === 'short' ? 'short' : 'full' };
+        // A mode the session already holds (restored, or changed by voice) wins over the saved default.
+        if (latest.current.mode) next.mode = latest.current.mode;
         setPrefs(next);
         prefsRef.current = next;
         const nextVoice = { ...voiceRef.current, mode: next.mode, rate: next.rate, detail: next.detail };
@@ -172,7 +192,10 @@ export function HandsFree(props: HandsFreeProps) {
       else if (effect.type === 'mic.off') turnOff('off');
       else if (effect.type === 'rate') savePrefs({ rate: effect.value });
       else if (effect.type === 'detail') savePrefs({ detail: effect.value });
-      else if (effect.type === 'guidance') { pausedRef.current = effect.paused; setPhase((value) => (effect.paused ? 'paused' : value === 'paused' ? 'listening' : value)); }
+      else if (effect.type === 'guidance') { pausedRef.current = effect.paused; setPhase((value) => (effect.paused ? 'paused' : value === 'paused' ? 'listening' : value)); current.onGuidance?.(effect.paused); }
+      else if (effect.type === 'mode') { savePrefs({ mode: effect.value }); current.onMode?.(effect.value); }
+      else if (effect.type === 'show') { setExpanded(true); current.onShowChef?.(); current.onEffect?.(effect); }
+      else if (effect.type === 'observe' || effect.type === 'temperature' || effect.type === 'advice' || effect.type === 'hazard') current.onEffect?.(effect);
     }
   }, [savePrefs, turnOff]);
 
@@ -182,11 +205,17 @@ export function HandsFree(props: HandsFreeProps) {
     const context: VoiceContext = {
       now: Date.now(), steps: current.steps, step: current.step, ingredients: current.ingredients, stepIngredients: current.stepIngredients,
       timers: current.timers, cue: current.cue, substitutions: current.substitutions, pantry: current.pantry,
+      recipe: current.recipe, criteria: current.criteria, evidence: current.evidence, timerFinished: current.timerFinished,
+      elapsedSeconds: current.stepStartedAt ? Math.max(0, Math.round((Date.now() - current.stepStartedAt) / 1000)) : undefined,
     };
     // Our own voice coming back through the microphone is not the cook.
     if (from === 'voice' && speaking.current && normalize(speaking.current).includes(normalize(text))) return;
     // While guidance is paused, spoken words are ignored except "resume" and "mic off".
-    if (from === 'voice' && pausedRef.current && !['resume', 'micOff'].includes(parseVoiceCommand(text).intent)) return;
+    // A fire or burning is never ignored, even with guidance paused.
+    if (from === 'voice' && pausedRef.current) {
+      const heard = parseVoiceCommand(text);
+      if (!['resume', 'micOff'].includes(heard.intent) && !(heard.intent === 'problem' && ['fire', 'burning'].includes(String(heard.args.id)))) return;
+    }
     const wasPaused = pausedRef.current;
     const turn = handleUtterance(voiceRef.current, { text, confidence: from === 'typed' ? 1 : confidence }, context);
     voiceRef.current = turn.state;
@@ -196,7 +225,8 @@ export function HandsFree(props: HandsFreeProps) {
     else if (turn.status !== 'unknown' && turn.status !== 'ignored') log(text, '', turn.status);
     apply(turn.effects);
     const resumed = turn.effects.some((effect) => effect.type === 'guidance' && !effect.paused);
-    if (turn.say && (from === 'voice' || wanted.current) && (!wasPaused || resumed)) {
+    const urgent = turn.status === 'urgent';
+    if (turn.say && (urgent || ((from === 'voice' || wanted.current) && (!wasPaused || resumed)))) {
       if (turn.effects.some((effect) => effect.type === 'goto' || effect.type === 'timer.add')) stopSpeaking();
       speak(speakable(turn.say));
     }
@@ -269,9 +299,13 @@ export function HandsFree(props: HandsFreeProps) {
     if (voiceMoved.current === props.step) { voiceMoved.current = null; return; }
     voiceMoved.current = null;
     if (!wanted.current || pausedRef.current) return;
+    // Ask Chef mode stays quiet until asked. Guided reads the step. Extra coaching reads it and says what to look for.
+    if (voiceRef.current.mode === 'ask') return;
     const text = props.steps[props.step];
-    if (text) speak(`Step ${props.step + 1}${voiceRef.current.detail === 'short' ? '' : ` of ${props.steps.length}`}. ${speakable(text)}`);
-  }, [props.step, props.steps, speak]);
+    if (!text) return;
+    const look = voiceRef.current.mode === 'coach' ? props.criteria?.expected?.[0] : '';
+    speak(`Step ${props.step + 1}${voiceRef.current.detail === 'short' ? '' : ` of ${props.steps.length}`}. ${speakable(text)}${look ? ` Look for this: ${speakable(look, 160)}` : ''}`);
+  }, [props.step, props.steps, props.criteria, speak]);
 
   // A timer that ends is announced, once. It never moves the recipe and never claims the food is done.
   useEffect(() => {
@@ -279,18 +313,48 @@ export function HandsFree(props: HandsFreeProps) {
       const before = previousSeconds.current[timer.id];
       previousSeconds.current[timer.id] = timer.seconds;
       if (before !== undefined && before > 0 && timer.seconds === 0 && wanted.current && !pausedRef.current) {
-        speak(`${timer.label || 'A timer'} has finished. Check the food. I will not move on until you say next step.`);
-        log('', `${timer.label || 'Timer'} finished`, 'timer');
+        const criteria = latest.current.criteria;
+        let question = '';
+        if (voiceRef.current.mode === 'coach' && criteria && (criteria.checks.length || criteria.measured)) {
+          const out = assessReadiness(criteria, { ...(latest.current.evidence || {}), timerFinished: true });
+          const open = out.missing[0];
+          if (open) {
+            question = open.question;
+            const next = { ...voiceRef.current, pending: open.id === 'temperature' ? { type: 'reading' as const, at: Date.now() } : { type: 'check' as const, id: open.id, at: Date.now() } };
+            voiceRef.current = next; setVoice(next);
+          }
+        }
+        speak(`${timer.label || 'A timer'} has finished. A timer is only a reminder: it does not mean the food is done. ${question || 'Check the food.'} I will not move on until you say next step.`);
+        log('', `${timer.label || 'Timer'} finished${question ? `. ${question}` : ''}`, 'timer');
       }
     }
   }, [props.timers, speak, log]);
 
-  const setMode = (mode: VoiceMode) => {
+  const setMode = (mode: VoiceMode, fromCook = true) => {
     savePrefs({ mode });
     const next = { ...voiceRef.current, mode, pending: null };
     voiceRef.current = next;
     setVoice(next);
+    if (fromCook) latest.current.onMode?.(mode);
   };
+  // The session is the source of truth: a restored or tool-changed mode, pause, or Show Chef request reaches this card from outside.
+  useEffect(() => { if (props.mode && props.mode !== voiceRef.current.mode) setMode(props.mode, false); }, [props.mode]);
+  useEffect(() => {
+    if (props.guidancePaused === undefined || props.guidancePaused === pausedRef.current) return;
+    pausedRef.current = props.guidancePaused;
+    voiceRef.current = { ...voiceRef.current, paused: props.guidancePaused };
+    setPhase((value) => (props.guidancePaused ? (value === 'off' ? value : 'paused') : value === 'paused' ? 'listening' : value));
+  }, [props.guidancePaused]);
+  useEffect(() => { if (props.expandKey) setExpanded(true); }, [props.expandKey]);
+
+  const assessment = useMemo(() => (props.criteria ? assessReadiness(props.criteria, { ...(props.evidence || {}), timerFinished: props.timerFinished, elapsedSeconds: props.stepStartedAt ? Math.max(0, Math.round((Date.now() - props.stepStartedAt) / 1000)) : undefined }) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [props.criteria, props.evidence, props.timerFinished, props.step, props.timers]);
+  const readiness = props.criteria && assessment ? (
+    <ReadinessPanel criteria={props.criteria} assessment={assessment}
+      onAnswer={(checkId, optionId) => latest.current.onAnswerCheck?.(checkId, optionId)}
+      onTemperature={(value, unit) => latest.current.onTemperature?.(value, unit)} />
+  ) : null;
 
   const run = (text: string) => hear(text, 1, 'typed');
   const active = phase === 'listening' || phase === 'speaking' || phase === 'starting' || phase === 'paused';
@@ -305,9 +369,17 @@ export function HandsFree(props: HandsFreeProps) {
     </Pressable>
   );
 
+  const modePills = (
+    <>
+      {pill('Guided', () => setMode('guided'), 'guided', voice.mode === 'guided')}
+      {pill('Ask Chef', () => setMode('ask'), 'ask', voice.mode === 'ask')}
+      {pill('Extra coaching', () => setMode('coach'), 'coach', voice.mode === 'coach')}
+    </>
+  );
+
   const coachCard = coachOffer ? (
     <View accessibilityRole="alert" style={{ gap: 8, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface }}>
-      <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', lineHeight: 20 }}>Chef Nala live voice can answer: “{coachOffer}”</Text>
+      <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', lineHeight: 20 }}>AI Chef live voice can answer: “{coachOffer}”</Text>
       <Text style={{ color: colors.textMuted, fontSize: 13, lineHeight: 19 }}>Live voice uses your microphone and sends audio to OpenAI. Your hands-free microphone turns off when it opens, and live voice still waits for you to press Start.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {pill('Open live voice', () => { const question = coachOffer; setCoachOffer(null); turnOff('off'); latest.current.onCoach(question || undefined); }, 'coach-open')}
@@ -319,7 +391,9 @@ export function HandsFree(props: HandsFreeProps) {
   if (!expanded && !askingConsent) {
     const last = turns[0];
     return (
-      <View accessibilityLabel="Hands-free chef" style={{ gap: 8, padding: 12, borderRadius: 18, backgroundColor: colors.surfaceSoft, borderWidth: 1, borderColor: colors.line }}>
+      <View accessibilityLabel="Cuisine AI Chef" style={{ borderRadius: 18, backgroundColor: colors.surfaceSoft, borderWidth: 1, borderColor: colors.line, overflow: 'hidden', flexShrink: 1, minHeight: 0 }}>
+      {/* Pinned: the microphone, the modes and the main buttons never scroll away or sit under anything. */}
+      <View style={{ gap: 8, padding: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Pressable accessibilityRole="button" accessibilityLabel={wanted.current || active ? 'Turn microphone off' : 'Turn microphone on'} accessibilityState={{ selected: active }} disabled={phase === 'unsupported' || !prefsLoaded} onPress={toggleMic}
             style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? colors.accentFill : colors.surface, borderWidth: 2, borderColor: active ? colors.accentFill : colors.line }}>
@@ -335,11 +409,17 @@ export function HandsFree(props: HandsFreeProps) {
           {pill('Controls', () => setExpanded(true), 'controls')}
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {pill('Guided', () => setMode('guided'), 'guided', prefs.mode === 'guided')}
-          {pill('Ask Chef', () => setMode('ask'), 'ask', prefs.mode === 'ask')}
-          {pill('Next step', () => run('next step'), 'next')}
+          {modePills}
+        </View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {pill(wanted.current || active ? 'Talking' : 'Talk', () => toggleMic(), 'talk-compact', Boolean(wanted.current || active))}
+          {pill('Show Chef', () => { setExpanded(true); props.onShowChef?.(); }, 'show-compact')}
+          {pill('Timers', () => run('how much time is left'), 'timers-compact')}
+          {pill(phase === 'paused' ? 'Resume' : 'Pause', () => run(phase === 'paused' ? 'resume' : 'pause'), 'pause-compact', phase === 'paused')}
           {pill('Close', () => { turnOff('off'); props.onClose(); }, 'close-compact')}
         </View>
+      </View>
+      <ScrollView style={{ flexShrink: 1, minHeight: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 12, paddingBottom: 12 }} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
         {coachCard}
         {pending?.type === 'confirm' ? (
           <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
@@ -355,12 +435,14 @@ export function HandsFree(props: HandsFreeProps) {
             {last.heard ? `“${last.heard}” · ` : ''}<Text style={{ color: colors.text }}>{last.said}</Text>
           </Text>
         ) : null}
+        {voice.mode === 'coach' ? readiness : null}
+      </ScrollView>
       </View>
     );
   }
 
   return (
-    <View accessibilityLabel="Hands-free chef" style={{ borderRadius: 18, backgroundColor: colors.surfaceSoft, borderWidth: 1, borderColor: colors.line, overflow: 'hidden', flexShrink: 1, minHeight: 0 }}>
+    <View accessibilityLabel="Cuisine AI Chef" style={{ borderRadius: 18, backgroundColor: colors.surfaceSoft, borderWidth: 1, borderColor: colors.line, overflow: 'hidden', flexShrink: 1, minHeight: 0 }}>
       {/* Pinned: the microphone, the mode, and the text box never scroll out of reach. */}
       <View style={{ gap: 8, padding: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -369,13 +451,13 @@ export function HandsFree(props: HandsFreeProps) {
             <Text style={{ color: active ? colors.onAccent : colors.text, fontFamily: 'Figtree_700Bold', fontSize: 12 }}>{active ? 'Mic on' : 'Mic off'}</Text>
           </Pressable>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 17 }}>Hands-free chef</Text>
+            <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 17 }}>Cuisine AI Chef</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: dot }} />
               <Text accessibilityLiveRegion="polite" numberOfLines={2} style={{ flex: 1, color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 13, lineHeight: 18 }}>{LABELS[phase]}</Text>
             </View>
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Close hands-free chef" onPress={() => { turnOff('off'); props.onClose(); }} style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' }}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Close Cuisine AI Chef" onPress={() => { turnOff('off'); props.onClose(); }} style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ color: colors.textMuted, fontSize: 22 }}>×</Text>
           </Pressable>
         </View>
@@ -389,8 +471,7 @@ export function HandsFree(props: HandsFreeProps) {
         ) : null}
         {pending?.type === 'duration' ? <Text style={{ color: colors.warning, fontFamily: 'Figtree_600SemiBold' }}>Waiting for a time, like “ten minutes”</Text> : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {pill('Guided', () => setMode('guided'), 'guided', prefs.mode === 'guided')}
-          {pill('Ask Chef', () => setMode('ask'), 'ask', prefs.mode === 'ask')}
+          {modePills}
           {active ? pill('Minimize', () => setExpanded(false), 'minimize') : null}
         </View>
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
@@ -424,7 +505,7 @@ export function HandsFree(props: HandsFreeProps) {
       ) : null}
 
       <Text style={{ color: colors.textMuted, fontSize: 13, lineHeight: 19 }}>
-        {prefs.mode === 'guided' ? 'Guided: the chef reads each step when you move, and answers the cooking commands.' : 'Ask Chef: the same commands. For an open question, Chef Nala live voice is offered here, and it only starts when you choose it.'}
+        {voice.mode === 'guided' ? 'Guided: the chef reads each step when you move, and answers the cooking commands.' : voice.mode === 'ask' ? 'Ask Chef: quiet until you ask. It still speaks up at once for fire, smoke, or a finished timer. For an open question, AI Chef live voice is offered here, and it only starts when you choose it.' : 'Extra coaching: the chef reads each step, says what to look for, and asks you the check question when a timer ends. Your answers are your own report.'}
       </Text>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -439,6 +520,7 @@ export function HandsFree(props: HandsFreeProps) {
         {canSpeak() ? pill(speechOut ? 'Mute voice' : 'Unmute voice', () => { const next = !speechOut; speechOutRef.current = next; setSpeechOut(next); if (!next) stopSpeaking(); }, 'mute', !speechOut) : null}
       </View>
       {timersLine ? <Text style={{ color: colors.textMuted, fontSize: 13 }}>Timers: {timersLine}</Text> : null}
+      {readiness}
 
       {turns.length ? (
         <View accessibilityLiveRegion="polite" style={{ gap: 8 }}>

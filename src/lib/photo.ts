@@ -17,12 +17,13 @@ async function prepare(uri: string, maxBytes: number, dimensions?: { width: numb
   return {error:'This photo could not be prepared for upload. Try another photo or a smaller crop.'};
 }
 
-export async function pickPhoto(maxBytes: number): Promise<Picked> {
+// `camera: true` asks the device for its camera for this one picture. It is only ever called from a button the cook pressed.
+export async function pickPhoto(maxBytes: number, options: { camera?: boolean } = {}): Promise<Picked> {
   try {
     if (Platform.OS === 'web') {
       const file=await new Promise<File|null>(resolve=>{
         const input=document.createElement('input');input.type='file';input.accept='image/jpeg,image/png,image/webp';
-        input.style.display='none';input.setAttribute('aria-hidden','true');document.body.appendChild(input);
+        if(options.camera)input.setAttribute('capture','environment');input.style.display='none';input.setAttribute('aria-hidden','true');document.body.appendChild(input);
         let settled=false;const finish=(file:File|null)=>{if(settled)return;settled=true;input.remove();resolve(file);};
         input.onchange=()=>finish(input.files?.[0]||null);
         input.addEventListener('cancel',()=>finish(null),{once:true});input.click();
@@ -32,6 +33,13 @@ export async function pickPhoto(maxBytes: number): Promise<Picked> {
       if(file.size>20*1024*1024)return {error:'Choose a photo under 20 MB.'};
       const uri=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=reject;reader.readAsDataURL(file);});
       return await prepare(uri,maxBytes);
+    }
+    if(options.camera){
+      const camera=await ImagePicker.requestCameraPermissionsAsync();
+      if(!camera.granted)return {error:'Allow camera access in Settings to take a photo, or choose one from your library.'};
+      const shot=await ImagePicker.launchCameraAsync({mediaTypes:ImagePicker.MediaTypeOptions.Images,quality:1,base64:false});
+      if(shot.canceled||!shot.assets?.[0])return null;
+      const taken=shot.assets[0];return await prepare(taken.uri,maxBytes,{width:taken.width,height:taken.height});
     }
     const permission=await ImagePicker.requestMediaLibraryPermissionsAsync();
     if(!permission.granted)return {error:'Allow photo access in Settings to add a picture.'};

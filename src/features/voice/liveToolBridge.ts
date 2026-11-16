@@ -9,7 +9,7 @@ import type { LiveToolHandlers } from '../../../shared/live-tools';
 
 // The device side of the live voice tools. A read goes to the same validated server door the text assistant uses.
 // My Kitchen is read only while the cook has it switched on, and a saved pantry is never called confirmed stock.
-export type CookingControls = { advance: (direction: 'next' | 'back') => { ok: boolean; [key: string]: unknown }; timer: (seconds: number, label: string) => { ok: boolean; [key: string]: unknown } };
+export type CookingControls = { advance: (direction: 'next' | 'back', fromStep?: number) => { ok: boolean; [key: string]: unknown }; timer: (seconds: number, label: string) => { ok: boolean; [key: string]: unknown }; run: (name: string, args: Record<string, unknown>) => { ok: boolean; [key: string]: unknown } };
 export type PendingAsk = { name: 'update_shopping_list' | 'save_recipe'; recipeId: string; servings?: number; title: string };
 
 const STALE_DAYS = 14;

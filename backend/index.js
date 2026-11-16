@@ -20,7 +20,8 @@ import { proposeStyles, stylesWithin } from './style-proposals.js';
 import {generateRecipeDraft} from './recipe-draft.js';
 import { rankPantryRecipes, foodKey, pantryReadiness, sameFood } from '../shared/pantry-match.js';
 import { LIGHT_MODEL, RECIPE_MODEL, recipeModelOptions } from './openai-models.js';
-import { askAboutPhoto, checkPhoto } from './chef-photo.js';
+import { analyzeCookingPhoto, askAboutPhoto, checkPhoto } from './chef-photo.js';
+import { readinessCriteria } from '../shared/readiness.js';
 import { createCookSessions } from './cook-sessions.js';
 import { allergenNotes, applySafeCorrections, assessRecipe, auditRecipes, mealExperience } from '../shared/recipe-quality.js';
 import { accuracyCost, applyDefiningConstraint, identifyDish, retrieveEvidence, sameDish, validateRecipe, validationRecord } from '../shared/recipe-pipeline.js';
@@ -3198,14 +3199,34 @@ app.post('/api/chef/action', async (req, res) => {
 // and never says food is done or safe. The check of the file comes first, so a bad upload never reaches the model.
 app.post('/api/chef/photo', async (req, res) => {
   res.set('Cache-Control', 'no-store');
+  // The cook's tap on "Send this photo" is what authorises a photo. A call without it is refused, so nothing sends one by accident.
+  if (req.body?.consent !== true) return res.status(400).json({ ok: false, error: 'A photo is only analysed after you choose to share it. Nothing was sent.' });
   const checked = checkPhoto(req.body?.image);
   if (!checked.ok) return res.status(400).json({ ok: false, error: checked.error });
   if (!process.env.OPENAI_API_KEY) return res.status(503).json({ ok: false, error: 'Photo help is not available right now. Use the written step and a food thermometer.' });
   const who = req.actor?.id || crypto.createHash('sha256').update(req.socket.remoteAddress || 'local').digest('hex').slice(0, 24);
   if (database && !await database.consumeLimit(`chef-photo:${who}`, 12, 3600)) return res.status(429).json({ ok: false, error: 'You have shared a lot of photos this hour. Please try again later.' });
   try {
-    const out = await askAboutPhoto({ client: openai, model: LIGHT_MODEL, image: req.body.image, question: String(req.body?.question || '').slice(0, 300), step: String(req.body?.step || '').slice(0, 600), title: String(req.body?.title || '').slice(0, 120) });
-    res.json({ ok: true, ...out });
+    const question = String(req.body?.question || '').slice(0, 300);
+    const title = String(req.body?.title || '').slice(0, 120);
+    const stepText = String(req.body?.step || '').slice(0, 600);
+    // The checklist comes from the recipe on the server, not from the device. The device sends only which recipe and which step.
+    const recipeId = String(req.body?.recipeId || '').slice(0, 80);
+    const stepIndex = Math.max(0, Math.min(79, Math.floor(Number(req.body?.stepIndex) || 0)));
+    let recipe = null;
+    if (recipeId) { try { recipe = database ? await database.recipe(recipeId) : catalog.find((item) => item.id === recipeId) || null; } catch { recipe = null; } }
+    if (!recipe && !recipeId) {
+      const out = await askAboutPhoto({ client: openai, model: LIGHT_MODEL, image: req.body.image, question, step: stepText, title });
+      return res.json({ ok: true, ...out });
+    }
+    if (!recipe) return res.status(404).json({ ok: false, error: 'That recipe is not available, so the photo was not sent anywhere.' });
+    const criteria = readinessCriteria(recipe, stepIndex);
+    const clean = (list, max) => (Array.isArray(list) ? list : []).slice(0, max).map((item) => ({ id: String(item?.id || '').slice(0, 30), option: String(item?.option || '').slice(0, 30), source: 'user', at: Number(item?.at) || 0 })).filter((item) => item.id && item.option);
+    const temperatures = (Array.isArray(req.body?.temperatures) ? req.body.temperatures : []).slice(0, 12).map((item) => ({ c: Number(item?.c), at: Number(item?.at) || 0 })).filter((item) => Number.isFinite(item.c) && item.c > -30 && item.c < 260);
+    const started = Date.now();
+    const out = await analyzeCookingPhoto({ client: openai, model: LIGHT_MODEL, image: req.body.image, question, title: recipe.title, stepText: recipe.steps?.[stepIndex] || stepText, criteria, observations: clean(req.body?.observations, 20), temperatures, elapsedSeconds: Number.isFinite(Number(req.body?.elapsedSeconds)) ? Math.max(0, Math.min(86400, Number(req.body.elapsedSeconds))) : undefined, timerFinished: req.body?.timerFinished === true });
+    res.locals.usageUnits = out.usage.promptTokens + out.usage.completionTokens;
+    res.json({ ok: true, ...out, ms: Date.now() - started });
   } catch (error) {
     console.error('Photo help failed:', error.message);
     res.status(502).json({ ok: false, error: 'The photo could not be read. Use the written step and a food thermometer. Nothing was saved.' });

@@ -7,7 +7,10 @@ import { validateAction } from './chef-actions.js';
 // - "confirm" actions are shown to the cook as a tap, and the model is told they are NOT done.
 // The result is always a small JSON object the model reads back, and a failure never claims anything changed.
 
-export const LIVE_TOOL_NAMES = ['search_recipes', 'compare_recipe_ingredients', 'recommend_recipes', 'discover_recipes', 'get_recipe_step', 'get_my_kitchen', 'advance_step', 'create_timer', 'update_shopping_list', 'save_recipe'];
+// Tools that read or change the live cook session on the cook's device. One handler, `cooking.run(name, args)`, carries them out.
+export const COOK_TOOLS = ['get_cooking_session', 'get_current_step', 'get_recipe_ingredients', 'get_readiness_criteria', 'repeat_step', 'pause_cooking', 'resume_cooking', 'get_active_timers', 'cancel_timer', 'record_user_observation', 'record_temperature', 'check_food_safety', 'check_ingredient_substitution', 'suggest_recipe_adjustment', 'request_camera_capture', 'analyze_cooking_image', 'finish_cooking_session'];
+
+export const LIVE_TOOL_NAMES = ['search_recipes', 'compare_recipe_ingredients', 'recommend_recipes', 'discover_recipes', 'get_recipe_step', 'get_my_kitchen', 'advance_step', 'create_timer', 'update_shopping_list', 'save_recipe', ...COOK_TOOLS];
 
 const MAX_ARGUMENTS = 2000;
 const NOTHING = ' Nothing was changed.';
@@ -46,13 +49,23 @@ export async function runLiveTool(call, handlers, seen = new Set()) {
       }
       if (!handlers.cooking) return done({ ok: false, code: 'not_cooking', error: 'Cook Mode is not open, so there is no step or timer to change. Tell the cook to open a recipe and start cooking.' + NOTHING });
       if (checked.name === 'advance_step') {
-        const out = await handlers.cooking.advance(checked.args.direction);
+        const out = await handlers.cooking.advance(checked.args.direction, checked.args.from_step);
         return done(out?.ok ? { ok: true, executed: true, ...out } : { ok: false, error: out?.error || 'The step could not be changed.' + NOTHING });
+      }
+      if (COOK_TOOLS.includes(checked.name)) {
+        if (!handlers.cooking.run) return done({ ok: false, error: 'That is not available on this screen.' + NOTHING });
+        const out = await handlers.cooking.run(checked.name, checked.args);
+        return done(out?.ok ? { ok: true, ...out } : { ok: false, error: out?.error || 'That could not be done.' + NOTHING });
       }
       const out = await handlers.cooking.timer(checked.args.seconds, checked.args.label || '');
       return done(out?.ok ? { ok: true, executed: true, ...out, note: 'A timer on the screen does not turn off or watch your stove.' } : { ok: false, error: out?.error || 'The timer could not be started.' + NOTHING });
     }
     // confirm: the cook taps, the model waits.
+    if (checked.name === 'finish_cooking_session') {
+      if (!handlers.cooking?.run) return done({ ok: false, code: 'not_cooking', error: 'Cook Mode is not open, so there is nothing to finish.' + NOTHING });
+      const out = await handlers.cooking.run('finish_cooking_session', {});
+      return done(out?.ok ? { ok: true, executed: false, status: 'awaiting_cook_confirmation', note: 'The cook has been asked to confirm on the screen. The cook session is NOT finished. Say that it waits for their tap.' } : { ok: false, error: out?.error || 'That could not be offered to the cook.' + NOTHING });
+    }
     const queued = await handlers.confirm(checked.name, checked.args);
     return done(queued
       ? { ok: true, executed: false, status: 'awaiting_cook_confirmation', note: 'The cook has been asked to confirm on the screen. It is NOT done yet. Say that it waits for their tap.' }
@@ -60,6 +73,16 @@ export async function runLiveTool(call, handlers, seen = new Set()) {
   } catch {
     return done({ ok: false, code: 'failed', error: 'That did not work.' + NOTHING });
   }
+}
+
+// A move is only made when the cook is where the model thinks they are. A repeated or late request (the model saw step 3, the cook
+// already moved to 4) answers with where the cook is now instead of skipping a step. -> { ok, target } | { ok: false, error, step }
+export function checkAdvance({ direction, fromStep, step, total }) {
+  if (Number.isInteger(fromStep) && fromStep !== step + 1) return { ok: false, stale: true, step: step + 1, total, error: `The cook is on step ${step + 1}, not step ${fromStep}, so nothing was moved. Read the current step before moving again.` };
+  const target = direction === 'next' ? step + 1 : step - 1;
+  if (target < 0) return { ok: false, step: step + 1, total, error: 'This is already the first step. Nothing was changed.' };
+  if (target >= total) return { ok: false, step: step + 1, total, error: 'This is the last step. The cook can finish from the screen. Nothing was changed.' };
+  return { ok: true, target };
 }
 
 // The two events that hand the result back to the model and let it speak.

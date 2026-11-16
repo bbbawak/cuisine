@@ -32,7 +32,7 @@ export default function CameraScreen() {
   return (
     <Page title="Show your meal" subtitle="Describe what is in the pan and ChefBuddy will help you read it.">
       <Field label="What do you see?" value={seen} onChangeText={setSeen} placeholder="Browned onions and a red sauce" />
-      <Button label="Ask Chef Nala" loading={busy} onPress={ask} />
+      <Button label="Ask AI Chef" loading={busy} onPress={ask} />
       {error ? <Text style={{ color: colors.error }}>{error}</Text> : null}
       {reply ? <Text style={{ color: colors.text, fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 22 }}>{reply}</Text> : null}
     </Page>

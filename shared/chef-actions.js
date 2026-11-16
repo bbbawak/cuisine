@@ -46,8 +46,8 @@ export const ACTIONS = {
   },
   advance_step: {
     kind: 'device', needs: ['cooking'], confirm: false,
-    summary: 'Move to the next or previous step in Cook Mode. Only when the cook asked to move.',
-    args: { direction: { type: 'enum', values: ['next', 'back'] } },
+    summary: 'Move to the next or previous step in Cook Mode. Only when the cook asked to move. Pass from_step (the step number you believe is current) so a repeated or late request cannot skip a step.',
+    args: { direction: { type: 'enum', values: ['next', 'back'] }, from_step: { type: 'integer', min: 1, max: 80, optional: true } },
   },
   create_timer: {
     kind: 'device', needs: ['cooking'], confirm: false,
@@ -63,6 +63,94 @@ export const ACTIONS = {
     kind: 'confirm', needs: [],
     summary: 'Propose saving a recipe. Nothing is saved until the cook approves.',
     args: { recipe_id: id() },
+  },
+
+  // The cooking-companion tools. They only run on the cook's device, against the cook session the app holds: the app is the
+  // source of truth for the step, the timers and the evidence, never the model's memory of the conversation.
+  get_cooking_session: {
+    kind: 'device', needs: ['cooking'], confirm: false,
+    summary: 'Read the live cook session: recipe, current step, mode, running timers, what the cook has reported, and warnings. Use it before answering about where the cook is.',
+    args: {},
+  },
+  get_current_step: {
+    kind: 'device', needs: ['cooking'], confirm: false,
+    summary: 'Read the current step text and the ingredients it uses.',
+    args: {},
+  },
+  get_recipe_ingredients: {
+    kind: 'device', needs: ['cooking'], confirm: false,
+    summary: 'Read the full ingredient list of the recipe being cooked, with amounts.',
+    args: {},
+  },
+  get_readiness_criteria: {
+    kind: 'device', needs: ['cooking'], confirm: false,
+    summary: 'Read what this recipe step needs before it counts as ready, and the verdict from what the cook has reported so far. A photo can never prove doneness or safety.',
+    args: {},
+  },
+  repeat_step: {
+    kind: 'device', needs: ['cooking'], confirm: false,
+    summary: 'Read the current step again. Changes nothing.',
+    args: {},
+  },
+  pause_cooking: {
+    kind: 'device', needs: ['cooking'], confirm: false,
+    summary: 'Pause the spoken guidance only. Timers keep running and the stove is not paused.',
+    args: {},
+  },
+  resume_cooking: {
+    kind: 'device', needs: ['cooking'], confirm: false,
+    summary: 'Resume the spoken guidance.',
+    args: {},
+  },
+  get_active_timers: {
+    kind: 'device', needs: ['cooking'], confirm: false,
+    summary: 'Read every timer and the time left. The time comes from a stored end time, not from memory.',
+    args: {},
+  },
+  cancel_timer: {
+    kind: 'device', needs: ['cooking'], confirm: false,
+    summary: 'Cancel one timer by its label. Only when the cook asked, and name which timer was cancelled.',
+    args: { label: { ...text(40), optional: true } },
+  },
+  record_user_observation: {
+    kind: 'device', needs: ['cooking'], confirm: false,
+    summary: 'Record what the cook said they see, smell or feel about the food, in their own words. It is the cook\'s report, not a fact Chef verified.',
+    args: { observation: text(200) },
+  },
+  record_temperature: {
+    kind: 'device', needs: ['cooking'], confirm: false,
+    summary: 'Record a thermometer reading the cook read out, with its unit, for example "165 F" or "74 C". If the unit was not said, ask first.',
+    args: { reading: text(24) },
+  },
+  check_food_safety: {
+    kind: 'device', needs: ['cooking'], confirm: false,
+    summary: 'Answer a food safety question from fixed rules and this recipe. Never guess about meat, eggs, rice, or allergens.',
+    args: { question: text(300) },
+  },
+  check_ingredient_substitution: {
+    kind: 'device', needs: ['cooking'], confirm: false,
+    summary: 'Look up whether the recipe lists a swap for an ingredient the cook does not have. If it lists none, say so.',
+    args: { ingredient: text(60) },
+  },
+  suggest_recipe_adjustment: {
+    kind: 'device', needs: ['cooking'], confirm: false,
+    summary: 'Troubleshoot a cooking problem (too salty, too thin, burning, rice hard) with fixes grounded in this recipe. It never invents amounts, and it says when something cannot be fixed.',
+    args: { problem: text(300) },
+  },
+  request_camera_capture: {
+    kind: 'device', needs: ['cooking'], confirm: false,
+    summary: 'Offer the Show Chef photo card on the cook\'s screen. This never turns on a camera: the cook must tap to take or pick a photo.',
+    args: { subject: { ...text(80), optional: true } },
+  },
+  analyze_cooking_image: {
+    kind: 'device', needs: ['cooking'], confirm: false,
+    summary: 'Read the latest result of a photo the cook chose to share. You cannot send an image yourself: use request_camera_capture to ask for one. A photo describes what is visible and never proves doneness, safety, or the absence of allergens.',
+    args: {},
+  },
+  finish_cooking_session: {
+    kind: 'confirm', needs: ['cooking'],
+    summary: 'Propose finishing the cook. Nothing ends until the cook taps Confirm on the screen.',
+    args: {},
   },
 };
 
