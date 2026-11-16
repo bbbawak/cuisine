@@ -25,7 +25,9 @@ Statuses: NOT STARTED, IN PROGRESS, IMPLEMENTED, TEST FAILED, VERIFIED, EXTERNAL
 
 ## Post-deployment review (15 November 2026)
 
-Deploy `chefbuddy-lybnwk41g` is the code deploy. Nothing below was deployed, and the production database was not touched. All work is in local commits `6f5379c5`, `3a1f396b`, `735ab783` and `fe4c8cf5`, not pushed. VERIFIED means the behavior was run. Anything not run is listed under "Not run".
+Update, 16 November 2026, 10:5x: the code in commits `6f5379c5`, `3a1f396b`, `735ab783`, `fe4c8cf5` and `f5c888fa` was deployed on the owner's instruction as `chefbuddy-5c7gbigtv` and aliased to https://chefbuddy-gamma.vercel.app. The rollback target is `chefbuddy-lybnwk41g`. The production database was not synced or modified by the deploy, and the startup sync is gated off for the hosted database. Production smoke test (read-only): home feed 200 with the new shelves (desserts 46, drinks 11), turkey recipes leads with Roast Turkey, Jollof, Koki, Corn Chaff and "cornchaff" return the expected dishes. 10 warm searches took 0.29 to 0.91 s (median about 0.33 s); this is a 10-query probe, not a p95 benchmark. Production shows 21 Caribbean dishes against 25 locally and 35 easy dinners against 36, because the catalog sync is on hold. Everything below was written before the deploy.
+
+Deploy `chefbuddy-lybnwk41g` was the previous code deploy. The production database was not touched. VERIFIED means the behavior was run. Anything not run is listed under "Not run".
 
 | ID | Status | What was run | Not run / risk |
 |---|---|---|---|
