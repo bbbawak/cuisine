@@ -1,14 +1,13 @@
 import { openAssistant } from '@/features/assistant/openAssistant';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Photo } from '@/kit/Photo';
-import { formatMinutes } from '@/lib/time';
+import { cardTime, formatMinutes, listMinutes } from '@/lib/time';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { GeneratedDish } from './GeneratedDish';
 import { Page } from '@/features/menu/ui';
 import { Icon } from '@/kit/Icon';
 import { searchPublishedCatalog } from '@/lib/catalog';
-import { cardTime } from '@/lib/time';
 import { useTheme } from '@/theme/ThemeProvider';
 import { getApiUrl } from '@/utils/api';
 import { type DishHit, type DishSearch, hitHref, searchDishes } from '@/lib/dishSearch';
@@ -103,11 +102,19 @@ export function DishResults() {
   </Page>;
 }
 
+function hitTime(hit: DishHit) {
+  const n = listMinutes({ minutes: hit.minutes, prepMinutes: (hit as { prepMinutes?: number }).prepMinutes, cookMinutes: (hit as { cookMinutes?: number }).cookMinutes, waitMinutes: (hit as { waitMinutes?: number }).waitMinutes });
+  // Overnight soaks often arrive as a single huge minutes field with no waitMinutes on the dish hit.
+  if (!n) return '';
+  if (n >= 480) return formatMinutes(Math.max(60, n - 480));
+  return formatMinutes(n);
+}
+
 function ResultRow({ hit, onPress }: { hit: DishHit; onPress: () => void }) {
   const { colors } = useTheme();
   const [failed, setFailed] = useState(false);
   const image = hit.image && !failed ? (hit.image.startsWith('/media/') ? `${getApiUrl()}${hit.image}` : hit.image) : '';
-  const meta = [hit.countries.slice(0, 3).join(', '), hit.recipeId ? [hit.minutes ? formatMinutes(hit.minutes) : '', hit.recipeCount > 1 ? `${hit.recipeCount} recipes` : 'Recipe', hit.recipeSource === 'AI-assisted' ? 'AI-assisted' : ''].filter(Boolean).join(' · ') : 'Find a recipe'].filter(Boolean).join(' · ');
+  const meta = [hit.countries.slice(0, 3).join(', '), hit.recipeId ? [hitTime(hit), hit.recipeCount > 1 ? `${hit.recipeCount} recipes` : 'Recipe', hit.recipeSource === 'AI-assisted' ? 'AI-assisted' : ''].filter(Boolean).join(' · ') : 'Find a recipe'].filter(Boolean).join(' · ');
   return <Pressable accessibilityRole="button" accessibilityLabel={`${hit.name}. ${meta}`} onPress={onPress} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 10, borderRadius: 16, borderWidth: 1, borderColor: colors.line, backgroundColor: pressed ? colors.surfaceSoft : colors.surface })}>
     {image ? <Photo uri={image} onError={() => setFailed(true)} style={{ width: 64, height: 64, borderRadius: 12 }} /> : <View style={{ width: 64, height: 64, borderRadius: 12, backgroundColor: colors.surfaceSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name="utensils" color={colors.textMuted} /></View>}
     <View style={{ flex: 1, gap: 3 }}>
@@ -130,7 +137,7 @@ function DishCard({ hit, width, onPress }: { hit: DishHit; width: `${number}%`; 
   const [failed, setFailed] = useState(false);
   const image = hit.image && !failed ? (hit.image.startsWith('/media/') ? `${getApiUrl()}${hit.image}` : hit.image) : '';
   const line = hit.recipeId
-    ? [hit.minutes ? formatMinutes(hit.minutes) : '', hit.recipeCount > 1 ? `${hit.recipeCount} recipes` : 'Recipe'].filter(Boolean).join(' · ')
+    ? [hitTime(hit), hit.recipeCount > 1 ? `${hit.recipeCount} recipes` : 'Recipe'].filter(Boolean).join(' · ')
     : 'Find a recipe';
   const note = hit.variantCount ? `${hit.variantCount} more ${hit.variantCount === 1 ? 'form' : 'forms'} in this dish` : '';
   const picture = /generated|styled plate|ai-generated/i.test(`${hit.imageSource || ''} ${hit.imageLabel || ''}`)

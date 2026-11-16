@@ -18,7 +18,7 @@ import { loadHomeFeed, rememberedHomeFeed } from '@/lib/homeFeed';
 import { Recipe } from '@/lib/chefApi';
 import { useTheme } from '@/theme/ThemeProvider';
 
-// The front page: food first, one search that understands a sentence, four ways in, and shelves that each say how many dishes they hold.
+// The front page: food first, one search that understands a sentence, five ways in, and shelves that each say how many dishes they hold.
 export function HomeScreen() {
   const router = useRouter();
   const { colors } = useTheme();

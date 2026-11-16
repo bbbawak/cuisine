@@ -93,7 +93,7 @@ export function HomeHero({ cards }: { cards: HomeCard[] }) {
     {wide ? null : <View style={styles.phoneBar}><Wordmark color="#FFFFFF" size={20} /></View>}
     <View style={[styles.content, captionLift ? { bottom: 56 + captionLift } : null]}><View style={styles.column}>
       <Text accessibilityRole="header" style={[styles.title, wide ? null : styles.titlePhone]}>What are you craving today?</Text>
-      <Text style={styles.lead}>Discover what the world cooks. Find dishes from around the world, explore regional variations, and get step-by-step help bringing them to your kitchen.</Text>
+      <Text style={[styles.lead, wide ? null : styles.leadPhone]}>Name a dish, a country, or what is already in your kitchen.</Text>
       <HomeSearch onDark />
       <View style={[styles.actions, wide ? styles.actionsWide : null]}>
         {ACTIONS.map((item) => <Pressable key={item.key} accessibilityRole="button" accessibilityLabel={item.label} accessibilityState={{ busy: item.key === 'surprise' && busy }} onPress={() => run(item.key)} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.action, wide ? null : styles.actionPhone, { backgroundColor: pressed || hovered ? 'rgba(255,255,255,0.30)' : 'rgba(255,255,255,0.18)' }]}>
@@ -120,7 +120,8 @@ const styles = StyleSheet.create({
   column: { width: '100%', maxWidth: 780, alignSelf: 'center', gap: 14 },
   title: { color: '#FFFFFF', fontFamily: 'Figtree_700Bold', fontSize: 56, lineHeight: 60, letterSpacing: -1.8, textAlign: 'center', ...(Platform.OS === 'web' ? ({ textShadow: '0 2px 24px rgba(0,0,0,0.45)' } as object) : null) },
   titlePhone: { fontSize: 36, lineHeight: 40, letterSpacing: -1.1, textAlign: 'left' },
-  lead: { color: 'rgba(255,255,255,0.92)', fontFamily: 'Figtree_500Medium', fontSize: 16, lineHeight: 22, textAlign: 'center', ...(Platform.OS === 'web' ? ({ textShadow: '0 1px 12px rgba(0,0,0,0.5)' } as object) : null) },
+  leadPhone: { textAlign: 'left', fontSize: 16, lineHeight: 22 },
+  lead: { color: 'rgba(255,255,255,0.88)', fontFamily: 'Figtree_500Medium', fontSize: 16, lineHeight: 23, textAlign: 'center', ...(Platform.OS === 'web' ? ({ textShadow: '0 1px 12px rgba(0,0,0,0.5)' } as object) : null) },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   actionsWide: { justifyContent: 'center' },
   action: { minHeight: 48, borderRadius: 999, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1, borderColor: 'rgba(255,255,255,0.38)', ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(10px)' } as object) : null) },

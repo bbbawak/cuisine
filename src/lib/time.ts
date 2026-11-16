@@ -30,12 +30,25 @@ export function stepMinutes(step: string) {
   return best ? Math.round(best) : null;
 }
 
+// Active kitchen time for lists and shelves. Long soaks stay off the badge.
+export function listMinutes(recipe: { minutes?: number | null; prepMinutes?: number | null; cookMinutes?: number | null; waitMinutes?: number | null }) {
+  const wait = Number(recipe.waitMinutes) || 0;
+  const written = Number(recipe.minutes) || 0;
+  if (!written) return 0;
+  const active = (Number(recipe.prepMinutes) || 0) + (Number(recipe.cookMinutes) || 0);
+  if (wait >= 120 && active > 0) return active;
+  return written;
+}
+
 // Keep active preparation separate from passive waiting. Never infer overnight duration.
 export function cardTime(recipe: { minutes?: number; prepMinutes?: number; cookMinutes?: number; waitMinutes?: number; waitNote?: string }) {
-  const total = formatMinutes(recipe.minutes);
-  if (!total) return '';
   const wait = Number(recipe.waitMinutes) || 0;
-  if (!wait) return total;
-  const active = (Number(recipe.prepMinutes) || 0) + (Number(recipe.cookMinutes) || 0) || Math.max(0, (Number(recipe.minutes) || 0) - wait);
-  return `${total} total · ${formatMinutes(active) || 'Not listed'} active`;
+  const written = Number(recipe.minutes) || 0;
+  if (!written) return '';
+  const active = (Number(recipe.prepMinutes) || 0) + (Number(recipe.cookMinutes) || 0) || Math.max(0, written - wait);
+  if (wait >= 120 && active > 0) {
+    return `${formatMinutes(active)} active · plus overnight soak`;
+  }
+  if (!wait) return formatMinutes(written);
+  return `${formatMinutes(written)} total · ${formatMinutes(active) || 'Not listed'} active`;
 }

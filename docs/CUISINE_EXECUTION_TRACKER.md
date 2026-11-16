@@ -207,3 +207,21 @@ Deployed to https://chefbuddy-gamma.vercel.app as `chefbuddy-4y378xnia` (after `
 Verified on production at 390×844 on Jollof Cook Mode with hands-free open: **Cuisine AI Chef** title present; **Talk**, **Show Chef**, **Timers**, **Pause**, **Guided**, **Ask Chef**, **Previous**, and **Next step** all on screen with no off-screen issues and no photo overlap on the mode pills.
 
 Not re-verified on production in this pass: real microphone, Realtime live voice with a signed-in account, or a real Show Chef photo upload.
+
+## Home click-through audit and fixes (16 November 2026)
+
+Audited production home by clicking destinations and checking APIs (not assumptions).
+
+### Failures found with evidence
+1. At 15:00 local, home showed **Lunch, made easy** because day-part lunch ran until 16:00 and remembered feeds could flash the wrong part of day.
+2. Cameroon world card said **60 dishes** while only **6 recipes** are cookable; the dishes page mixes recipes with “Find a recipe” stubs.
+3. Corn Chaff listed as **10 h 35 min** because overnight soak was counted as cook time on cards.
+4. Hero lead was generic marketing copy; community links overpromised a busy social feed.
+5. Quick dinner Explore worked (31 recipes); Surprise, Occasions, Atlas, Pantry routes returned 200.
+
+### Fixes
+- Lunch ends at 14:00; from 2pm the feed is dinner. Client `partHour`, early-feed script, and backend `dayPartOf` agree. Remembered feed (`v3`) is ignored when its dayPart does not match now.
+- World shelf leads with **recipe count**; known dishes are secondary.
+- Home cards and dish lists show **active** time when soak ≥ 2 hours; recipe detail still explains the soak.
+- Hero lead shortened; community link copy made honest.
+

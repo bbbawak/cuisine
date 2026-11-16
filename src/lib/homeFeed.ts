@@ -33,8 +33,9 @@ export const dishPath = (card: { id: string }) => `/home/recipe/${card.id}`;
 
 // The front page only changes with the part of the day, so every visitor in the same part asks for the same address
 // and the host can answer it from memory instead of building the page again.
-const partHour = (hour: number) => (hour >= 4 && hour < 11 ? 8 : hour >= 11 && hour < 16 ? 13 : 19);
-const REMEMBERED = 'cuisine.home.feed.v2';
+const partHour = (hour: number) => (hour >= 4 && hour < 11 ? 8 : hour >= 11 && hour < 14 ? 13 : 19);
+const dayPartForHour = (hour: number): HomeFeed['dayPart'] => (hour >= 4 && hour < 11 ? 'breakfast' : hour >= 11 && hour < 14 ? 'lunch' : 'dinner');
+const REMEMBERED = 'cuisine.home.feed.v3';
 const REMEMBER_FOR = 24 * 60 * 60 * 1000;
 const storage = () => { try { return typeof window !== 'undefined' ? window.localStorage : null; } catch { return null; } };
 
@@ -44,7 +45,10 @@ export function rememberedHomeFeed(): HomeFeed | null {
     const raw = storage()?.getItem(REMEMBERED);
     if (!raw) return null;
     const saved = JSON.parse(raw) as { at: number; feed: HomeFeed };
-    return saved?.feed?.version === 1 && Date.now() - saved.at < REMEMBER_FOR ? saved.feed : null;
+    if (!saved?.feed || saved.feed.version !== 1 || Date.now() - saved.at >= REMEMBER_FOR) return null;
+    // Never flash yesterday's "Lunch, made easy" after the day has moved into dinner.
+    if (saved.feed.dayPart !== dayPartForHour(new Date().getHours())) return null;
+    return saved.feed;
   } catch { return null; }
 }
 

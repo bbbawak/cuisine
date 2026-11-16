@@ -47,7 +47,7 @@ export function HomeWays({ feed }: { feed: HomeFeed | null }) {
   const ways: { key: string; label: string; line: string; icon: 'utensils' | 'cal' | 'star' | 'cup' | 'basket'; href: string }[] = [
     { key: 'today', label: 'What to cook today', line: tonight ? `${tonight.total.toLocaleString()} easy ${part === 'dinner' ? 'dinners' : part === 'lunch' ? 'lunches' : 'breakfasts'}` : 'Easy meals, 45 minutes or less', icon: 'utensils', href: tonight?.href || `/explore?meal=${part}&difficulty=Easy&time=45&mode=all` },
     { key: 'occasions', label: 'Occasions & seasons', line: season ? `${season.title.replace(/^The /, '')} · ${season.kicker.replace(/^Today · /, '').replace(/^.* · /, '')}` : 'Holidays, feasts and gatherings', icon: 'cal', href: '/home/occasions' },
-    { key: 'baking', label: 'Baking & desserts', line: desserts ? `${desserts.total.toLocaleString()} sweet dishes` : 'Cakes, pies and sweet treats', icon: 'star', href: desserts?.href || '/explore?q=desserts&mode=all' },
+    { key: 'baking', label: 'Baking & desserts', line: desserts ? `${desserts.total.toLocaleString()} desserts` : 'Cakes, pies and sweet treats', icon: 'star', href: desserts?.href || '/explore?q=desserts&mode=all' },
     { key: 'drinks', label: 'Drinks', line: drinks ? `${drinks.total.toLocaleString()} to sip` : 'Teas, punches and ciders', icon: 'cup', href: drinks?.href || '/explore?q=drinks&mode=all' },
     { key: 'pantry', label: 'From your pantry', line: pantryCount ? `Dishes for your ${pantryCount} saved ${pantryCount === 1 ? 'item' : 'items'}` : 'Pick what you have, see what to cook', icon: 'basket', href: '/home/ingredients-discovery?pantry=1' },
   ];
@@ -143,17 +143,23 @@ export function WorldShelf({ world, countries, dishes }: { world: HomeWorld[]; c
   const card = width >= 900 ? 248 : 208;
   if (!world.length) return null;
   return <View style={{ gap: 14 }}>
-    <Heading kicker="Taste the world" title="Start with a country" note="Each one opens its dishes, and the story of how people eat there." count={countries} unit="countries" href="/home/atlas" more="All countries" />
+    <Heading kicker="Taste the world" title="Start with a country" note="Open a country for recipes you can cook, plus dishes we know from there." count={countries} unit="countries" href="/home/atlas" more="All countries" />
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 16, paddingRight: 8 }}>
-      {world.map((place) => <Pressable key={place.code} accessibilityRole="link" accessibilityLabel={`${place.name}. ${place.dishes} dishes`} onPress={() => router.push(place.href as never)} style={{ width: card, gap: 6 }}>
+      {world.map((place) => {
+        const ready = place.recipes || 0;
+        const known = place.dishes || 0;
+        const line = ready === 1 ? '1 recipe' : `${ready.toLocaleString()} recipes`;
+        const extra = known > ready ? ` · ${known.toLocaleString()} known dishes` : '';
+        return <Pressable key={place.code} accessibilityRole="link" accessibilityLabel={`${place.name}. ${line}${extra}`} onPress={() => router.push(place.href as never)} style={{ width: card, gap: 6 }}>
         <View style={{ borderRadius: 18, overflow: 'hidden' }}>
           <DishPhoto recipe={cardRecipe(place.image)} style={{ width: card, height: Math.round(card * 0.9), borderRadius: 18 }} />
           <View pointerEvents="none" style={styles.placeShade} />
           <Text style={styles.placeName}>{place.name}</Text>
         </View>
-        <Text style={[styles.line, { color: colors.accent }]}>{place.dishes.toLocaleString()} {place.dishes === 1 ? 'dish' : 'dishes'}{place.region ? ` · ${place.region}` : ''}</Text>
-        {place.examples.length ? <Text numberOfLines={2} style={[styles.hook, { color: colors.textMuted }]}>{place.examples.join(', ')}</Text> : null}
-      </Pressable>)}
+        <Text style={[styles.line, { color: colors.accent }]}>{line}{place.region ? ` · ${place.region}` : ''}</Text>
+        {known > ready ? <Text numberOfLines={1} style={[styles.hook, { color: colors.textMuted }]}>{known.toLocaleString()} known dishes in the collection</Text> : place.examples.length ? <Text numberOfLines={2} style={[styles.hook, { color: colors.textMuted }]}>{place.examples.join(', ')}</Text> : null}
+      </Pressable>;
+      })}
       <Pressable accessibilityRole="link" accessibilityLabel={`All ${countries} countries`} onPress={() => router.push('/home/atlas' as never)} style={[styles.tile, { height: Math.round(card * 0.9), backgroundColor: colors.accentSoft }]}>
         <Text style={[styles.tileNumber, { color: colors.text }]}>{countries}</Text>
         <Text style={[styles.tileUnit, { color: colors.textMuted }]}>countries · {dishes.toLocaleString()} dishes</Text>
@@ -218,10 +224,10 @@ export function RealKitchens({ kitchens }: { kitchens: HomeFeed['kitchens'] }) {
 
 // The Community, one tap from Home: the feed, groups, live rooms, and the leaderboard.
 const COMMUNITY_LINKS: { label: string; detail: string; href: string }[] = [
-  { label: 'Community feed', detail: 'Posts and recipes from other cooks', href: '/challenges/feed' },
-  { label: 'Groups', detail: 'Cook with people who share your taste', href: '/challenges/feed?lane=groups' },
-  { label: 'Live rooms', detail: 'Cook together, in real time', href: '/challenges/feed?lane=live' },
-  { label: 'Leaderboard', detail: 'Who has been cooking the most', href: '/profile/leaderboard' },
+  { label: 'Community feed', detail: 'Share a plate or read what others posted', href: '/challenges/feed' },
+  { label: 'Groups', detail: 'Start or join a cooking group', href: '/challenges/feed?lane=groups' },
+  { label: 'Live rooms', detail: 'Open a live cook-along when you want company', href: '/challenges/feed?lane=live' },
+  { label: 'Leaderboard', detail: 'See recent cooking activity', href: '/profile/leaderboard' },
 ];
 export function CommunityLinks() {
   const router = useRouter();

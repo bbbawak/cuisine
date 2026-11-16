@@ -107,8 +107,9 @@ export function seasonsFor(occasion) {
 
 export function dayPartOf(hour) {
   const h = Number.isFinite(Number(hour)) ? Math.floor(Number(hour)) : 18;
+  // Breakfast through mid-morning; lunch through early afternoon; from 2pm the page plans dinner.
   if (h >= 4 && h < 11) return 'breakfast';
-  if (h >= 11 && h < 16) return 'lunch';
+  if (h >= 11 && h < 14) return 'lunch';
   return 'dinner';
 }
 const WHEN = { breakfast: 'This morning', lunch: 'Lunch', dinner: 'Tonight' };
@@ -125,7 +126,11 @@ export function hookOf(recipe) {
 }
 
 export function cardOf(recipe) {
-  const minutes = Number(recipe?.minutes) > 0 && recipe.timeSource !== 'unwritten' ? Number(recipe.minutes) : 0;
+  // Cards show active kitchen time. Overnight soaks stay in the recipe detail, not as a 10-hour cook.
+  const wait = Number(recipe?.waitMinutes) || 0;
+  const written = Number(recipe?.minutes) > 0 && recipe.timeSource !== 'unwritten' ? Number(recipe.minutes) : 0;
+  const active = (Number(recipe?.prepMinutes) || 0) + (Number(recipe?.cookMinutes) || 0);
+  const minutes = written ? (wait >= 120 && active > 0 ? active : written) : 0;
   const place = cuisinePlace(recipe?.cuisine);
   return {
     id: recipe.id,

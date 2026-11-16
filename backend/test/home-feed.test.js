@@ -21,9 +21,27 @@ describe('home feed', () => {
   it('maps the hour to the part of the day', () => {
     assert.equal(dayPartOf(7), 'breakfast');
     assert.equal(dayPartOf(12), 'lunch');
+    assert.equal(dayPartOf(13), 'lunch');
+    assert.equal(dayPartOf(14), 'dinner');
+    assert.equal(dayPartOf(15), 'dinner');
     assert.equal(dayPartOf(19), 'dinner');
     assert.equal(dayPartOf(2), 'dinner');
     assert.equal(dayPartOf(undefined), 'dinner');
+  });
+
+  it('shows active kitchen time on cards when a long soak is written', () => {
+    const card = cardOf({
+      id: 'cornchaff',
+      title: 'Corn Chaff',
+      cuisine: 'Cameroon',
+      minutes: 635,
+      prepMinutes: 15,
+      cookMinutes: 140,
+      waitMinutes: 480,
+      timeSource: 'written',
+      description: 'Corn and beans.',
+    });
+    assert.equal(card.minutes, 155);
   });
 
   it('computes festival dates from the calendar, not from a guess', () => {
