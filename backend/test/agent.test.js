@@ -11,7 +11,7 @@ const call = (id, name, args) => ({ id, type: 'function', function: { name, argu
 describe('Cuisine agent', () => {
   it('offers only read tools and proposals, never direct writes to the kitchen', () => {
     // write_recipe adds a labeled AI recipe to the shared catalog for a dish it lacks; it never touches the cook's kitchen.
-    assert.deepEqual(AGENT_TOOLS.map((tool) => tool.name).filter((name) => !/^(search_|get_|check_|find_|propose_)/.test(name)), ['write_recipe']);
+    assert.deepEqual(AGENT_TOOLS.map((tool) => tool.name).filter((name) => !/^(search_|get_|check_|find_|propose_|recommend_|discover_)/.test(name)), ['write_recipe']);
   });
   it('searches, checks the pantry and proposes the exact missing amounts', async () => {
     const openai = scripted([
@@ -97,5 +97,22 @@ describe('Cuisine agent search', () => {
     const six = await kit.check_pantry({ recipe_id: 'butter-chicken', servings: 8 });
     assert.equal(six.servings, 8);
     assert.deepEqual(six.missing, [{ name: 'Chicken', amount: 200, unit: 'g' }]);
+  });
+  it('refuses to write a recipe when the cook did not ask for one, and says what to offer instead', async () => {
+    const written = [];
+    const kit = makeAgentTools({ searchRecipes: async () => [], getRecipe: async () => null, pantryReadiness, sameFood, findCooks: async () => [], writeRecipe: async (dish) => { written.push(dish); return null; }, allowWrite: false });
+    const result = await kit.write_recipe({ dish: 'okro soup' });
+    assert.equal(result.code, 'not_requested');
+    assert.match(result.error, /offer to look the dish up/);
+    assert.deepEqual(written, []);
+  });
+  it('sends recommend, step and discover through the validated action door and reports its errors plainly', async () => {
+    const seen = [];
+    const kit = makeAgentTools({ searchRecipes: async () => [], getRecipe: async () => null, pantryReadiness, sameFood, findCooks: async () => [], runAction: async (name, args) => { seen.push([name, args]); return name === 'get_recipe_step' ? { ok: false, code: 'not_found', error: 'No step 9.' } : name === 'recommend_recipes' ? { ok: true, result: { options: [{ id: 'jollof', title: 'Jollof', cuisine: 'Nigeria', minutes: 40, why: ['uses your rice'], missing: [{ name: 'Tomato paste' }] }], longer: [] } } : { ok: true, result: { name } }; } });
+    const rec = await kit.recommend_recipes({ request: 'dinner' });
+    assert.deepEqual(rec.recipes, [{ id: 'jollof', title: 'Jollof', cuisine: 'Nigeria', minutes: 40, why: ['uses your rice'], missing: ['Tomato paste'] }]);
+    assert.deepEqual(await kit.get_recipe_step({ recipe_id: 'jollof', step: 9 }), { error: 'No step 9.' });
+    assert.deepEqual(await kit.discover_recipes({ dish: 'okro soup' }), { name: 'discover_recipes' });
+    assert.deepEqual(seen.map(([name]) => name), ['recommend_recipes', 'get_recipe_step', 'discover_recipes']);
   });
 });

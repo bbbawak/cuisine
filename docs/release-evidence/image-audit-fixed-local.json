@@ -1,0 +1,237 @@
+{
+ "api": "http://127.0.0.1:5577",
+ "at": "2026-11-14T02:49:16.208Z",
+ "recipes": 368,
+ "withPicture": 318,
+ "remotePictures": {
+  "total": 17,
+  "notConfirmed": []
+ },
+ "brokenCards": [],
+ "noPicture": [
+  {
+   "id": "beansplantain",
+   "title": "Beans and Fried Plantain"
+  },
+  {
+   "id": "bourguignon",
+   "title": "Beef Bourguignon"
+  },
+  {
+   "id": "khao-soi",
+   "title": "Chicken Khao Soi"
+  },
+  {
+   "id": "recipe-1979a7c275cde77cadbceaab",
+   "title": "Chicken Yassa"
+  },
+  {
+   "id": "kung-pao",
+   "title": "Chinese Kung Pao Chicken"
+  },
+  {
+   "id": "misir-wat",
+   "title": "Ethiopian Misir Wat"
+  },
+  {
+   "id": "nasigoreng",
+   "title": "Nasi Goreng"
+  },
+  {
+   "id": "tomato-soup",
+   "title": "Tomato soup"
+  },
+  {
+   "id": "pho-chicken",
+   "title": "Vietnamese Chicken Pho"
+  },
+  {
+   "id": "egusi-cm",
+   "title": "Cameroon Egusi Soup"
+  },
+  {
+   "id": "eggplant-parm",
+   "title": "Eggplant Parmigiana"
+  },
+  {
+   "id": "recipe-9fddc6dbc498352cbba82a6b",
+   "title": "Churrah Gerteh — Gambian Rice and Groundnut Porridge"
+  },
+  {
+   "id": "massaman",
+   "title": "Chicken Massaman Curry"
+  },
+  {
+   "id": "teriyaki",
+   "title": "Japanese Chicken Teriyaki"
+  },
+  {
+   "id": "mapo-tofu",
+   "title": "Chinese Mapo Tofu"
+  },
+  {
+   "id": "japchae",
+   "title": "Korean Japchae"
+  },
+  {
+   "id": "jollof-cm",
+   "title": "Cameroon Jollof"
+  },
+  {
+   "id": "fish-tacos",
+   "title": "Crispy Fish Tacos"
+  },
+  {
+   "id": "lasagna",
+   "title": "Lasagna alla Bolognese"
+  },
+  {
+   "id": "curry",
+   "title": "Green Curry"
+  },
+  {
+   "id": "tempura",
+   "title": "Japanese Vegetable Tempura"
+  },
+  {
+   "id": "waakye",
+   "title": "Waakye"
+  },
+  {
+   "id": "crepes",
+   "title": "Crêpes with Berries"
+  },
+  {
+   "id": "recipe-0ba02b9e68906b33364f4102",
+   "title": "Findi Mono — Gambian Fonio Porridge"
+  },
+  {
+   "id": "mango-sticky-rice",
+   "title": "Mango Sticky Rice"
+  },
+  {
+   "id": "congee",
+   "title": "Ginger Rice Congee"
+  },
+  {
+   "id": "butter-chicken",
+   "title": "Indian Butter Chicken"
+  },
+  {
+   "id": "pizza-margherita",
+   "title": "Pizza Margherita"
+  },
+  {
+   "id": "recipe-cb33d0fc0592d85ea07d6ff7",
+   "title": "Gambian Domoda with Groundnuts and Sweet Potato"
+  },
+  {
+   "id": "pad-kra-pao",
+   "title": "Pad Kra Pao Chicken"
+  },
+  {
+   "id": "onion-soup",
+   "title": "French Onion Soup"
+  },
+  {
+   "id": "fish-curry",
+   "title": "Kerala-Style Coconut Fish Curry"
+  },
+  {
+   "id": "gnocchi",
+   "title": "Potato Gnocchi with Tomato and Basil"
+  },
+  {
+   "id": "recipe-eb13b30b82158cac3e73e546",
+   "title": "Gambian Fish Benachin"
+  },
+  {
+   "id": "recipe-4bd0c8dd66e18fecb65e0f95",
+   "title": "Gambian Mbahal with Groundnuts and Smoked Fish"
+  },
+  {
+   "id": "quiche",
+   "title": "Quiche Lorraine"
+  },
+  {
+   "id": "masalaomelette",
+   "title": "Masala Omelette"
+  },
+  {
+   "id": "seafood-linguine",
+   "title": "Seafood Linguine"
+  },
+  {
+   "id": "recipe-1cd81a46096592a355ffed4b",
+   "title": "Gambian Supakanja"
+  },
+  {
+   "id": "recipe-42efed58bc4d63f72b2521f1",
+   "title": "Gambian Tapalapa Bread"
+  },
+  {
+   "id": "mac-baked",
+   "title": "Baked Mac and Cheese"
+  },
+  {
+   "id": "carbonara",
+   "title": "Spaghetti Carbonara"
+  },
+  {
+   "id": "barbecue-chicken",
+   "title": "Barbecue Chicken"
+  },
+  {
+   "id": "pancakes",
+   "title": "Buttermilk Pancakes"
+  },
+  {
+   "id": "shrimp-grits",
+   "title": "Cajun Shrimp and Grits"
+  },
+  {
+   "id": "cheeseburger",
+   "title": "Classic Cheeseburger"
+  },
+  {
+   "id": "grilled-cheese",
+   "title": "Grilled cheese"
+  },
+  {
+   "id": "lobster-tails",
+   "title": "Grilled Lobster Tails"
+  },
+  {
+   "id": "clam-chowder",
+   "title": "New England Clam Chowder"
+  },
+  {
+   "id": "maccheese",
+   "title": "Stovetop Macaroni and Cheese"
+  }
+ ],
+ "sharedPictures": [
+  {
+   "image": "/photos/hol-glazed-carrots.jpg",
+   "ids": [
+    "hol-brown-sugar-carrots",
+    "hol-glazed-carrots"
+   ]
+  },
+  {
+   "image": "/photos/dish-cranberry-sauce.png",
+   "ids": [
+    "hol-cranberry-sauce",
+    "hol-whole-berry-cranberry"
+   ]
+  },
+  {
+   "image": "/photos/dish-dinner-rolls.png",
+   "ids": [
+    "hol-dinner-rolls",
+    "hol-parker-house-rolls"
+   ]
+  }
+ ],
+ "mislabeled": []
+}

@@ -2,7 +2,7 @@ import { expect, stored, test } from './fixtures';
 
 test('recipe times include the overnight soak and the plan blocks a same-day soak dish', async ({ page }) => {
   await page.goto('/home/recipe/cornchaff');
-  await expect(page.getByText('Prep', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^\d.* prep$/).first()).toBeVisible();
   await expect(page.getByText('10 h 35 min').first()).toBeVisible();
   await expect(page.getByText('Plan ahead')).toBeVisible();
   await page.getByRole('button', { name: 'Add to plan' }).click();
@@ -14,7 +14,7 @@ test('servings scale amounts as kitchen fractions and counted foods keep their h
   await page.goto('/home/recipe/cornchaff');
   await page.getByLabel('More servings').click();
   await page.getByLabel('More servings').click();
-  await expect(page.getByLabel('2⅔ cup Dried corn')).toBeVisible();
+  await expect(page.getByLabel('2⅔ cup Dried corn', { exact: true })).toBeVisible();
   // Counted food reads as the food ("1½ Onion"), never as "1 pcs Onion".
   await expect(page.getByLabel(/pcs Onion/)).toHaveCount(0);
   await expect(page.getByLabel('1½ Onion', { exact: true })).toBeVisible();
@@ -41,13 +41,12 @@ test('adding a recipe to the plan also puts its ingredients on the shopping list
 });
 
 
-test('shopping choices are disclosed once and merge with what is already on the list', async ({ page }) => {
+test('the shopping list button merges with what is already on the list', async ({ page }) => {
   await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('chefbuddy.shop', JSON.stringify([{ id: 'had', name: 'Miso', amount: '1 tbsp', done: false }])); } });
   await page.goto('/home/recipe/miso');
-  await expect(page.getByRole('button', { name: /^Add \d+ to my list$/ })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Add to grocery list', exact: true }).click();
-  await page.getByRole('button', { name: /^Add \d+ to my list$/ }).click();
-  await expect(page.getByRole('button', { name: /^Add \d+ to my list$/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Add to grocery list', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Add to shopping list', exact: true }).click();
+  await expect(page.getByText('Shopping list', { exact: true })).toBeVisible();
   const list = await stored<{ name: string; amount: string }[]>(page, 'chefbuddy.shop');
   const miso = list.filter((item) => item.name.toLowerCase() === 'miso');
   expect(miso).toHaveLength(1);

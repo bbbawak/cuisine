@@ -1,0 +1,2546 @@
+[
+ {
+  "sheet": 1,
+  "id": "hol-apple-cranberry-chutney",
+  "title": "Apple Cranberry Chutney",
+  "cuisine": "American",
+  "image": "/photos/hol-apple-cranberry-chutney.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 1,
+  "id": "hol-apple-crisp",
+  "title": "Apple Crisp",
+  "cuisine": "American",
+  "image": "/photos/hol-apple-crisp.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 1,
+  "id": "hol-apple-pie",
+  "title": "Apple Pie",
+  "cuisine": "American",
+  "image": "/photos/dish-apple-pie.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 1,
+  "id": "hol-apple-sausage-stuffing",
+  "title": "Apple Sausage Stuffing",
+  "cuisine": "American",
+  "image": "/photos/hol-apple-sausage-stuffing.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 1,
+  "id": "hol-applesauce",
+  "title": "Applesauce",
+  "cuisine": "American",
+  "image": "/photos/dish-applesauce.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 1,
+  "id": "hol-baby-back-ribs",
+  "title": "Baby Back Ribs",
+  "cuisine": "American",
+  "image": "/photos/hol-baby-back-ribs.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 1,
+  "id": "hol-bacon-stuffing",
+  "title": "Bacon Stuffing",
+  "cuisine": "American",
+  "image": "/photos/hol-bacon-stuffing.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 1,
+  "id": "hol-bacon-wrapped-turkey-breast",
+  "title": "Bacon-Wrapped Turkey Breast",
+  "cuisine": "American",
+  "image": "/photos/hol-bacon-wrapped-turkey-breast.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 1,
+  "id": "hol-baked-beans",
+  "title": "Baked Beans",
+  "cuisine": "American",
+  "image": "/photos/hol-baked-beans.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 1,
+  "id": "hol-baked-macaroni",
+  "title": "Baked Macaroni and Cheese",
+  "cuisine": "American",
+  "image": "/photos/dish-baked-macaroni-and-cheese.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 1,
+  "id": "hol-baked-salmon",
+  "title": "Baked Salmon",
+  "cuisine": "American",
+  "image": "/photos/hol-baked-salmon.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 1,
+  "id": "hol-banana-pudding",
+  "title": "Banana Pudding",
+  "cuisine": "American",
+  "image": "/photos/hol-banana-pudding.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 1,
+  "id": "hol-beef-stew",
+  "title": "Beef Stew",
+  "cuisine": "American",
+  "image": "/photos/hol-beef-stew.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 1,
+  "id": "hol-beef-tenderloin",
+  "title": "Beef Tenderloin",
+  "cuisine": "American",
+  "image": "/photos/hol-beef-tenderloin.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 1,
+  "id": "hol-beef-wellington",
+  "title": "Beef Wellington",
+  "cuisine": "American",
+  "image": "/photos/hol-beef-wellington.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 1,
+  "id": "hol-birthday-cake",
+  "title": "Birthday Layer Cake",
+  "cuisine": "American",
+  "image": "/photos/dish-birthday-layer-cake.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 1,
+  "id": "hol-black-eyed-peas",
+  "title": "Black-Eyed Peas",
+  "cuisine": "American",
+  "image": "/photos/hol-black-eyed-peas.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 1,
+  "id": "hol-braised-cabbage",
+  "title": "Braised Cabbage",
+  "cuisine": "American",
+  "image": "/photos/hol-braised-cabbage.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 1,
+  "id": "hol-short-ribs",
+  "title": "Braised Short Ribs",
+  "cuisine": "American",
+  "image": "/photos/hol-short-ribs.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 1,
+  "id": "hol-bread-pudding",
+  "title": "Bread Pudding",
+  "cuisine": "American",
+  "image": "/photos/hol-bread-pudding.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 2,
+  "id": "hol-bread-stuffing",
+  "title": "Bread Stuffing",
+  "cuisine": "American",
+  "image": "/photos/dish-bread-stuffing.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 2,
+  "id": "hol-brioche-stuffing",
+  "title": "Brioche Stuffing",
+  "cuisine": "American",
+  "image": "/photos/hol-brioche-stuffing.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 2,
+  "id": "hol-broccoli-cheese-casserole",
+  "title": "Broccoli Cheese Casserole",
+  "cuisine": "American",
+  "image": "/photos/hol-broccoli-cheese-casserole.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 2,
+  "id": "hol-broccoli-rice-casserole",
+  "title": "Broccoli Rice Casserole",
+  "cuisine": "American",
+  "image": "/photos/hol-broccoli-rice-casserole.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 2,
+  "id": "hol-broccoli-salad",
+  "title": "Broccoli Salad",
+  "cuisine": "American",
+  "image": "/photos/hol-broccoli-salad.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 2,
+  "id": "hol-brown-sugar-carrots",
+  "title": "Brown Sugar Glazed Carrots",
+  "cuisine": "American",
+  "image": "/photos/hol-glazed-carrots.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 2,
+  "id": "hol-brown-sugar-sweet-potatoes",
+  "title": "Brown Sugar Roasted Sweet Potatoes",
+  "cuisine": "American",
+  "image": "/photos/hol-brown-sugar-sweet-potatoes.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 2,
+  "id": "hol-brussels-bacon",
+  "title": "Brussels Sprouts with Bacon",
+  "cuisine": "American",
+  "image": "/photos/hol-brussels-bacon.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 2,
+  "id": "hol-buffalo-wings",
+  "title": "Buffalo Wings",
+  "cuisine": "American",
+  "image": "/photos/hol-buffalo-wings.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 2,
+  "id": "hol-butter-beans",
+  "title": "Butter Beans",
+  "cuisine": "American",
+  "image": "/photos/hol-butter-beans.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 2,
+  "id": "hol-buttermilk-biscuits",
+  "title": "Buttermilk Biscuits",
+  "cuisine": "American",
+  "image": "/photos/hol-buttermilk-biscuits.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 2,
+  "id": "hol-buttermilk-pie",
+  "title": "Buttermilk Pie",
+  "cuisine": "American",
+  "image": "/photos/hol-buttermilk-pie.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 2,
+  "id": "hol-butternut-casserole",
+  "title": "Butternut Squash Casserole",
+  "cuisine": "American",
+  "image": "/photos/hol-butternut-casserole.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 2,
+  "id": "hol-cajun-turkey",
+  "title": "Cajun Turkey",
+  "cuisine": "American",
+  "image": "/photos/hol-cajun-turkey.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 2,
+  "id": "hol-candied-yams",
+  "title": "Candied Yams",
+  "cuisine": "American",
+  "image": "/photos/hol-candied-yams.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 2,
+  "id": "hol-caramel-apples",
+  "title": "Caramel Apples",
+  "cuisine": "American",
+  "image": "/photos/hol-caramel-apples.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 2,
+  "id": "hol-carrot-cake",
+  "title": "Carrot Cake",
+  "cuisine": "American",
+  "image": "/photos/hol-carrot-cake.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 2,
+  "id": "hol-cheddar-biscuits",
+  "title": "Cheddar Biscuits",
+  "cuisine": "American",
+  "image": "/photos/hol-cheddar-biscuits.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 2,
+  "id": "hol-cherry-pie",
+  "title": "Cherry Pie",
+  "cuisine": "American",
+  "image": "/photos/hol-cherry-pie.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 2,
+  "id": "hol-chestnut-stuffing",
+  "title": "Chestnut Stuffing",
+  "cuisine": "American",
+  "image": "/photos/hol-chestnut-stuffing.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 3,
+  "id": "hol-chicken-and-dressing",
+  "title": "Chicken and Dressing",
+  "cuisine": "American",
+  "image": "/photos/hol-chicken-and-dressing.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 3,
+  "id": "hol-chicken-noodle-soup",
+  "title": "Chicken Noodle Soup",
+  "cuisine": "American",
+  "image": "/photos/hol-chicken-noodle-soup.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 3,
+  "id": "hol-chili",
+  "title": "Chili con Carne",
+  "cuisine": "American",
+  "image": "/photos/hol-chili.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 3,
+  "id": "hol-chocolate-strawberries",
+  "title": "Chocolate-Covered Strawberries",
+  "cuisine": "American",
+  "image": "/photos/hol-chocolate-strawberries.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 3,
+  "id": "hol-cinnamon-rolls",
+  "title": "Cinnamon Rolls",
+  "cuisine": "American",
+  "image": "/photos/hol-cinnamon-rolls.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 3,
+  "id": "hol-citrus-herb-turkey",
+  "title": "Citrus-Herb Turkey",
+  "cuisine": "American",
+  "image": "/photos/hol-citrus-herb-turkey.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 3,
+  "id": "burger",
+  "title": "Classic Beef Burger",
+  "cuisine": "American",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/RedDot_Burger.jpg/960px-RedDot_Burger.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "imageSource": "photograph"
+ },
+ {
+  "sheet": 3,
+  "id": "hol-coleslaw",
+  "title": "Coleslaw",
+  "cuisine": "American",
+  "image": "/photos/hol-coleslaw.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 3,
+  "id": "hol-collard-greens",
+  "title": "Collard Greens",
+  "cuisine": "American",
+  "image": "/photos/hol-collard-greens.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 3,
+  "id": "hol-collards-ham-hock",
+  "title": "Collard Greens with Ham Hock",
+  "cuisine": "American",
+  "image": "/photos/hol-collards-ham-hock.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 3,
+  "id": "hol-corn-casserole",
+  "title": "Corn Casserole",
+  "cuisine": "American",
+  "image": "/photos/hol-corn-casserole.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 3,
+  "id": "hol-corn-on-the-cob",
+  "title": "Corn on the Cob",
+  "cuisine": "American",
+  "image": "/photos/hol-corn-on-the-cob.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 3,
+  "id": "hol-corn-pudding",
+  "title": "Corn Pudding",
+  "cuisine": "American",
+  "image": "/photos/hol-corn-pudding.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 3,
+  "id": "hol-cornbread",
+  "title": "Cornbread",
+  "cuisine": "American",
+  "image": "/photos/dish-cornbread.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 3,
+  "id": "hol-cornbread-dressing",
+  "title": "Cornbread Dressing",
+  "cuisine": "American",
+  "image": "/photos/hol-cornbread-dressing.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 3,
+  "id": "hol-cranberry-orange-relish",
+  "title": "Cranberry Orange Relish",
+  "cuisine": "American",
+  "image": "/photos/hol-cranberry-orange-relish.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 3,
+  "id": "hol-cranberry-punch",
+  "title": "Cranberry Punch",
+  "cuisine": "American",
+  "image": "/photos/hol-cranberry-punch.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 3,
+  "id": "hol-cranberry-sauce",
+  "title": "Cranberry Sauce",
+  "cuisine": "American",
+  "image": "/photos/dish-cranberry-sauce.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 3,
+  "id": "hol-cranberry-spinach-salad",
+  "title": "Cranberry Spinach Salad",
+  "cuisine": "American",
+  "image": "/photos/hol-cranberry-spinach-salad.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 3,
+  "id": "hol-cranberry-walnut-bread",
+  "title": "Cranberry Walnut Bread",
+  "cuisine": "American",
+  "image": "/photos/hol-cranberry-walnut-bread.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 4,
+  "id": "hol-cranberry-walnut-stuffing",
+  "title": "Cranberry Walnut Stuffing",
+  "cuisine": "American",
+  "image": "/photos/hol-cranberry-walnut-stuffing.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 4,
+  "id": "hol-creamed-corn",
+  "title": "Creamed Corn",
+  "cuisine": "American",
+  "image": "/photos/hol-creamed-corn.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 4,
+  "id": "hol-creamed-spinach",
+  "title": "Creamed Spinach",
+  "cuisine": "American",
+  "image": "/photos/hol-creamed-spinach.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 4,
+  "id": "hol-creole-turkey",
+  "title": "Creole Turkey",
+  "cuisine": "American",
+  "image": "/photos/hol-creole-turkey.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 4,
+  "id": "hol-deviled-eggs",
+  "title": "Deviled Eggs",
+  "cuisine": "American",
+  "image": "/photos/dish-deviled-eggs.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 4,
+  "id": "hol-dinner-rolls",
+  "title": "Dinner Rolls",
+  "cuisine": "American",
+  "image": "/photos/dish-dinner-rolls.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 4,
+  "id": "hol-dry-brined-turkey",
+  "title": "Dry-Brined Turkey",
+  "cuisine": "American",
+  "image": "/photos/hol-dry-brined-turkey.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 4,
+  "id": "hol-eggnog",
+  "title": "Eggnog",
+  "cuisine": "American",
+  "image": "/photos/hol-eggnog.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 4,
+  "id": "hol-five-cheese-mac",
+  "title": "Five-Cheese Baked Macaroni",
+  "cuisine": "American",
+  "image": "/photos/hol-five-cheese-mac.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 4,
+  "id": "hol-french-toast-casserole",
+  "title": "French Toast Casserole",
+  "cuisine": "American",
+  "image": "/photos/hol-french-toast-casserole.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 4,
+  "id": "hol-fried-catfish",
+  "title": "Fried Catfish",
+  "cuisine": "American",
+  "image": "/photos/hol-fried-catfish.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 4,
+  "id": "hol-fried-okra",
+  "title": "Fried Okra",
+  "cuisine": "American",
+  "image": "/photos/hol-fried-okra.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 4,
+  "id": "garlicshrimp",
+  "title": "Garlic Butter Shrimp",
+  "cuisine": "American",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Liat_Portal_for_Foodie_Disorder_-_Shrimp_in_Butter_Garlic_and_Wine.jpg/960px-Liat_Portal_for_Foodie_Disorder_-_Shrimp_in_Butter_Garlic_and_Wine.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "imageSource": "photograph"
+ },
+ {
+  "sheet": 4,
+  "id": "hol-garlic-green-beans",
+  "title": "Garlic Green Beans",
+  "cuisine": "American",
+  "image": "/photos/hol-garlic-green-beans.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 4,
+  "id": "hol-garlic-mashed-potatoes",
+  "title": "Garlic Mashed Potatoes",
+  "cuisine": "American",
+  "image": "/photos/hol-garlic-mashed-potatoes.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 4,
+  "id": "hol-garlic-butter-turkey",
+  "title": "Garlic-Butter Turkey",
+  "cuisine": "American",
+  "image": "/photos/hol-garlic-butter-turkey.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 4,
+  "id": "hol-giblet-gravy",
+  "title": "Giblet Gravy",
+  "cuisine": "American",
+  "image": "/photos/hol-giblet-gravy.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 4,
+  "id": "hol-gingerbread-cookies",
+  "title": "Gingerbread Cookies",
+  "cuisine": "American",
+  "image": "/photos/dish-gingerbread-cookies.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 4,
+  "id": "hol-glazed-carrots",
+  "title": "Glazed Carrots",
+  "cuisine": "American",
+  "image": "/photos/hol-glazed-carrots.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 4,
+  "id": "hol-glazed-ham",
+  "title": "Glazed Ham",
+  "cuisine": "American",
+  "image": "/photos/dish-glazed-ham.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 5,
+  "id": "hol-gluten-free-stuffing",
+  "title": "Gluten-Free Stuffing",
+  "cuisine": "American",
+  "image": "/photos/hol-gluten-free-stuffing.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 5,
+  "id": "hol-green-bean-casserole",
+  "title": "Green Bean Casserole",
+  "cuisine": "American",
+  "image": "/photos/dish-green-bean-casserole.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 5,
+  "id": "hol-green-beans-potatoes",
+  "title": "Green Beans with Potatoes",
+  "cuisine": "American",
+  "image": "/photos/hol-green-beans-potatoes.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 5,
+  "id": "hol-grilled-bbq-chicken",
+  "title": "Grilled BBQ Chicken",
+  "cuisine": "American",
+  "image": "/photos/hol-grilled-bbq-chicken.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 5,
+  "id": "hol-hawaiian-rolls",
+  "title": "Hawaiian Sweet Rolls",
+  "cuisine": "American",
+  "image": "/photos/hol-hawaiian-rolls.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 5,
+  "id": "hol-herb-compound-butter",
+  "title": "Herb Compound Butter",
+  "cuisine": "American",
+  "image": "/photos/hol-herb-compound-butter.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 5,
+  "id": "hol-herb-butter-turkey",
+  "title": "Herb-Butter Turkey",
+  "cuisine": "American",
+  "image": "/photos/hol-herb-butter-turkey.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 5,
+  "id": "hol-hibiscus-tea",
+  "title": "Hibiscus Tea",
+  "cuisine": "American",
+  "image": "/photos/hol-hibiscus-tea.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 5,
+  "id": "hol-honey-balsamic-brussels",
+  "title": "Honey Balsamic Brussels Sprouts",
+  "cuisine": "American",
+  "image": "/photos/hol-honey-balsamic-brussels.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 5,
+  "id": "hol-honey-butter",
+  "title": "Honey Butter",
+  "cuisine": "American",
+  "image": "/photos/hol-honey-butter.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 5,
+  "id": "hol-honey-butter-rolls",
+  "title": "Honey Butter Rolls",
+  "cuisine": "American",
+  "image": "/photos/hol-honey-butter-rolls.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 5,
+  "id": "hol-honey-cornbread",
+  "title": "Honey Cornbread",
+  "cuisine": "American",
+  "image": "/photos/hol-honey-cornbread.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 5,
+  "id": "hol-honey-glazed-turkey",
+  "title": "Honey-Glazed Turkey",
+  "cuisine": "American",
+  "image": "/photos/hol-honey-glazed-turkey.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 5,
+  "id": "hol-hoppin-john",
+  "title": "Hoppin' John",
+  "cuisine": "American",
+  "image": "/photos/dish-hoppin-john.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 5,
+  "id": "hol-hot-apple-cider",
+  "title": "Hot Apple Cider",
+  "cuisine": "American",
+  "image": "/photos/hol-hot-apple-cider.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 5,
+  "id": "hol-hot-chocolate",
+  "title": "Hot Chocolate",
+  "cuisine": "American",
+  "image": "/photos/hol-hot-chocolate.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 5,
+  "id": "hol-lemon-bars",
+  "title": "Lemon Bars",
+  "cuisine": "American",
+  "image": "/photos/hol-lemon-bars.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 5,
+  "id": "lemonsalmon",
+  "title": "Lemon Garlic Baked Salmon",
+  "cuisine": "American",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Salmon_baked_in_an_oven_with_lemons.jpg/960px-Salmon_baked_in_an_oven_with_lemons.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "imageSource": "photograph"
+ },
+ {
+  "sheet": 5,
+  "id": "salmon-asparagus",
+  "title": "Lemon Herb Salmon with Asparagus",
+  "cuisine": "American",
+  "image": "/photos/ref-salmon-asparagus.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 5,
+  "id": "hol-lemonade",
+  "title": "Lemonade",
+  "cuisine": "American",
+  "image": "/photos/hol-lemonade.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 6,
+  "id": "hol-lentil-loaf",
+  "title": "Lentil Loaf",
+  "cuisine": "American",
+  "image": "/photos/hol-lentil-loaf.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 6,
+  "id": "hol-lima-beans",
+  "title": "Lima Beans",
+  "cuisine": "American",
+  "image": "/photos/hol-lima-beans.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 6,
+  "id": "hol-loaded-mashed-potatoes",
+  "title": "Loaded Mashed Potatoes",
+  "cuisine": "American",
+  "image": "/photos/hol-loaded-mashed-potatoes.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 6,
+  "id": "hol-loaded-nachos",
+  "title": "Loaded Nachos",
+  "cuisine": "American",
+  "image": "/photos/hol-loaded-nachos.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 6,
+  "id": "hol-macaroni-salad",
+  "title": "Macaroni Salad",
+  "cuisine": "American",
+  "image": "/photos/hol-macaroni-salad.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 6,
+  "id": "hol-maple-butter",
+  "title": "Maple Butter",
+  "cuisine": "American",
+  "image": "/photos/hol-maple-butter.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 6,
+  "id": "hol-maple-acorn-squash",
+  "title": "Maple Roasted Acorn Squash",
+  "cuisine": "American",
+  "image": "/photos/hol-maple-acorn-squash.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 6,
+  "id": "hol-maple-sweet-potatoes",
+  "title": "Maple Roasted Sweet Potatoes",
+  "cuisine": "American",
+  "image": "/photos/hol-maple-sweet-potatoes.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 6,
+  "id": "hol-maple-glazed-turkey",
+  "title": "Maple-Glazed Turkey",
+  "cuisine": "American",
+  "image": "/photos/hol-maple-glazed-turkey.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 6,
+  "id": "hol-marshmallow-sweet-potatoes",
+  "title": "Marshmallow Sweet Potato Casserole",
+  "cuisine": "American",
+  "image": "/photos/hol-marshmallow-sweet-potatoes.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 6,
+  "id": "hol-mashed-potatoes",
+  "title": "Mashed Potatoes",
+  "cuisine": "American",
+  "image": "/photos/dish-mashed-potatoes.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 6,
+  "id": "hol-meatloaf",
+  "title": "Meatloaf",
+  "cuisine": "American",
+  "image": "/photos/hol-meatloaf.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 6,
+  "id": "hol-mulled-cider",
+  "title": "Mulled Cider",
+  "cuisine": "American",
+  "image": "/photos/hol-mulled-cider.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 6,
+  "id": "hol-mushroom-gravy",
+  "title": "Mushroom Gravy",
+  "cuisine": "American",
+  "image": "/photos/hol-mushroom-gravy.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 6,
+  "id": "hol-mushroom-stuffing",
+  "title": "Mushroom Stuffing",
+  "cuisine": "American",
+  "image": "/photos/hol-mushroom-stuffing.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 6,
+  "id": "hol-mushroom-wellington",
+  "title": "Mushroom Wellington",
+  "cuisine": "American",
+  "image": "/photos/hol-mushroom-wellington.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 6,
+  "id": "hol-mustard-greens",
+  "title": "Mustard Greens",
+  "cuisine": "American",
+  "image": "/photos/hol-mustard-greens.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 6,
+  "id": "hol-oyster-stuffing",
+  "title": "Oyster Stuffing",
+  "cuisine": "American",
+  "image": "/photos/hol-oyster-stuffing.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 6,
+  "id": "hol-parker-house-rolls",
+  "title": "Parker House Rolls",
+  "cuisine": "American",
+  "image": "/photos/dish-dinner-rolls.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 6,
+  "id": "hol-parmesan-mashed-potatoes",
+  "title": "Parmesan Mashed Potatoes",
+  "cuisine": "American",
+  "image": "/photos/hol-parmesan-mashed-potatoes.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 7,
+  "id": "hol-peach-cobbler",
+  "title": "Peach Cobbler",
+  "cuisine": "American",
+  "image": "/photos/hol-peach-cobbler.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 7,
+  "id": "hol-pecan-pie",
+  "title": "Pecan Pie",
+  "cuisine": "American",
+  "image": "/photos/dish-pecan-pie.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 7,
+  "id": "hol-pecan-streusel-sweet-potatoes",
+  "title": "Pecan Streusel Sweet Potatoes",
+  "cuisine": "American",
+  "image": "/photos/hol-pecan-streusel-sweet-potatoes.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 7,
+  "id": "hol-pork-loin",
+  "title": "Pork Loin Roast",
+  "cuisine": "American",
+  "image": "/photos/hol-pork-loin.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 7,
+  "id": "hol-pot-roast",
+  "title": "Pot Roast",
+  "cuisine": "American",
+  "image": "/photos/hol-pot-roast.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 7,
+  "id": "hol-potato-salad",
+  "title": "Potato Salad",
+  "cuisine": "American",
+  "image": "/photos/hol-potato-salad.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 7,
+  "id": "hol-potatoes-au-gratin",
+  "title": "Potatoes au Gratin",
+  "cuisine": "American",
+  "image": "/photos/hol-potatoes-au-gratin.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 7,
+  "id": "hol-prime-rib",
+  "title": "Prime Rib",
+  "cuisine": "American",
+  "image": "/photos/hol-prime-rib.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 7,
+  "id": "hol-pull-apart-garlic-bread",
+  "title": "Pull-Apart Garlic Bread",
+  "cuisine": "American",
+  "image": "/photos/hol-pull-apart-garlic-bread.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 7,
+  "id": "hol-pumpkin-bread",
+  "title": "Pumpkin Bread",
+  "cuisine": "American",
+  "image": "/photos/hol-pumpkin-bread.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 7,
+  "id": "hol-pumpkin-chili",
+  "title": "Pumpkin Chili",
+  "cuisine": "American",
+  "image": "/photos/hol-pumpkin-chili.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 7,
+  "id": "hol-pumpkin-pie",
+  "title": "Pumpkin Pie",
+  "cuisine": "American",
+  "image": "/photos/dish-pumpkin-pie.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 7,
+  "id": "hol-pumpkin-soup",
+  "title": "Pumpkin Soup",
+  "cuisine": "American",
+  "image": "/photos/hol-pumpkin-soup.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 7,
+  "id": "hol-pumpkin-spice-latte",
+  "title": "Pumpkin Spice Latte",
+  "cuisine": "American",
+  "image": "/photos/hol-pumpkin-spice-latte.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 7,
+  "id": "hol-red-velvet-cake",
+  "title": "Red Velvet Cake",
+  "cuisine": "American",
+  "image": "/photos/hol-red-velvet-cake.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 7,
+  "id": "hol-rice-dressing",
+  "title": "Rice Dressing",
+  "cuisine": "American",
+  "image": "/photos/hol-rice-dressing.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 7,
+  "id": "hol-roast-chicken",
+  "title": "Roast Chicken",
+  "cuisine": "American",
+  "image": "/photos/hol-roast-chicken.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 7,
+  "id": "hol-roast-duck",
+  "title": "Roast Duck",
+  "cuisine": "American",
+  "image": "/photos/hol-roast-duck.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 7,
+  "id": "hol-roast-goose",
+  "title": "Roast Goose",
+  "cuisine": "American",
+  "image": "/photos/hol-roast-goose.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 7,
+  "id": "hol-roast-turkey",
+  "title": "Roast Turkey",
+  "cuisine": "American",
+  "image": "/photos/editorial-turkey.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 8,
+  "id": "hol-roasted-asparagus",
+  "title": "Roasted Asparagus",
+  "cuisine": "American",
+  "image": "/photos/dish-roasted-asparagus.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 8,
+  "id": "hol-roasted-baby-potatoes",
+  "title": "Roasted Baby Potatoes",
+  "cuisine": "American",
+  "image": "/photos/hol-roasted-baby-potatoes.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 8,
+  "id": "hol-brussels-sprouts",
+  "title": "Roasted Brussels Sprouts",
+  "cuisine": "American",
+  "image": "/photos/dish-roasted-brussels-sprouts.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 8,
+  "id": "hol-roasted-butternut",
+  "title": "Roasted Butternut Squash",
+  "cuisine": "American",
+  "image": "/photos/hol-roasted-butternut.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 8,
+  "id": "hol-roasted-cauliflower",
+  "title": "Roasted Cauliflower",
+  "cuisine": "American",
+  "image": "/photos/hol-roasted-cauliflower.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 8,
+  "id": "hol-roasted-pumpkin-seeds",
+  "title": "Roasted Pumpkin Seeds",
+  "cuisine": "American",
+  "image": "/photos/hol-roasted-pumpkin-seeds.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 8,
+  "id": "hol-roasted-root-vegetables",
+  "title": "Roasted Root Vegetables",
+  "cuisine": "American",
+  "image": "/photos/hol-roasted-root-vegetables.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 8,
+  "id": "hol-roasted-turkey-breast",
+  "title": "Roasted Turkey Breast",
+  "cuisine": "American",
+  "image": "/photos/hol-roasted-turkey-breast.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 8,
+  "id": "hol-turkey-legs",
+  "title": "Roasted Turkey Legs",
+  "cuisine": "American",
+  "image": "/photos/hol-turkey-legs.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 8,
+  "id": "hol-rosemary-roasted-potatoes",
+  "title": "Rosemary Roasted Potatoes",
+  "cuisine": "American",
+  "image": "/photos/hol-rosemary-roasted-potatoes.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 8,
+  "id": "hol-sage-onion-stuffing",
+  "title": "Sage and Onion Stuffing",
+  "cuisine": "American",
+  "image": "/photos/hol-sage-onion-stuffing.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 8,
+  "id": "hol-sausage-stuffing",
+  "title": "Sausage Stuffing",
+  "cuisine": "American",
+  "image": "/photos/hol-sausage-stuffing.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 8,
+  "id": "hol-sauteed-mushrooms",
+  "title": "Sauteed Mushrooms",
+  "cuisine": "American",
+  "image": "/photos/hol-sauteed-mushrooms.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 8,
+  "id": "hol-scalloped-potatoes",
+  "title": "Scalloped Potatoes",
+  "cuisine": "American",
+  "image": "/photos/hol-scalloped-potatoes.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 8,
+  "id": "hol-skillet-cornbread",
+  "title": "Skillet Cornbread",
+  "cuisine": "American",
+  "image": "/photos/hol-skillet-cornbread.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 8,
+  "id": "hol-smoked-turkey",
+  "title": "Smoked Turkey",
+  "cuisine": "American",
+  "image": "/photos/hol-smoked-turkey.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 8,
+  "id": "hol-smothered-chicken",
+  "title": "Smothered Chicken",
+  "cuisine": "American",
+  "image": "/photos/hol-smothered-chicken.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 8,
+  "id": "hol-smothered-turkey-wings",
+  "title": "Smothered Turkey Wings",
+  "cuisine": "American",
+  "image": "/photos/hol-smothered-turkey-wings.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 8,
+  "id": "hol-snickerdoodles",
+  "title": "Snickerdoodles",
+  "cuisine": "American",
+  "image": "/photos/hol-snickerdoodles.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 8,
+  "id": "hol-sour-cream-mashed-potatoes",
+  "title": "Sour Cream Mashed Potatoes",
+  "cuisine": "American",
+  "image": "/photos/hol-sour-cream-mashed-potatoes.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 9,
+  "id": "hol-sourdough-stuffing",
+  "title": "Sourdough Stuffing",
+  "cuisine": "American",
+  "image": "/photos/hol-sourdough-stuffing.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 9,
+  "id": "hol-southern-cabbage",
+  "title": "Southern Cabbage",
+  "cuisine": "American",
+  "image": "/photos/hol-southern-cabbage.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 9,
+  "id": "fried-chicken",
+  "title": "Southern Fried Chicken",
+  "cuisine": "American",
+  "image": "/photos/ref-fried-chicken.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 9,
+  "id": "hol-southern-fried-corn",
+  "title": "Southern Fried Corn",
+  "cuisine": "American",
+  "image": "/photos/hol-southern-fried-corn.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 9,
+  "id": "hol-southern-green-beans",
+  "title": "Southern Green Beans",
+  "cuisine": "American",
+  "image": "/photos/hol-southern-green-beans.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 9,
+  "id": "hol-spatchcock-turkey",
+  "title": "Spatchcock Turkey",
+  "cuisine": "American",
+  "image": "/photos/hol-spatchcock-turkey.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 9,
+  "id": "hol-spinach-artichoke-dip",
+  "title": "Spinach Artichoke Dip",
+  "cuisine": "American",
+  "image": "/photos/hol-spinach-artichoke-dip.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 9,
+  "id": "hol-strawberry-lemonade",
+  "title": "Strawberry Lemonade",
+  "cuisine": "American",
+  "image": "/photos/hol-strawberry-lemonade.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 9,
+  "id": "hol-strawberry-shortcake",
+  "title": "Strawberry Shortcake",
+  "cuisine": "American",
+  "image": "/photos/hol-strawberry-shortcake.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 9,
+  "id": "hol-strawberry-spinach-salad",
+  "title": "Strawberry Spinach Salad",
+  "cuisine": "American",
+  "image": "/photos/hol-strawberry-spinach-salad.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 9,
+  "id": "hol-stuffed-acorn-squash",
+  "title": "Stuffed Acorn Squash",
+  "cuisine": "American",
+  "image": "/photos/hol-stuffed-acorn-squash.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 9,
+  "id": "hol-sugar-cookies",
+  "title": "Sugar Cookies",
+  "cuisine": "American",
+  "image": "/photos/hol-sugar-cookies.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 9,
+  "id": "hol-sweet-potato-biscuits",
+  "title": "Sweet Potato Biscuits",
+  "cuisine": "American",
+  "image": "/photos/hol-sweet-potato-biscuits.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 9,
+  "id": "hol-sweet-potato-casserole",
+  "title": "Sweet Potato Casserole",
+  "cuisine": "American",
+  "image": "/photos/dish-sweet-potato-casserole.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 9,
+  "id": "hol-sweet-potato-gratin",
+  "title": "Sweet Potato Gratin",
+  "cuisine": "American",
+  "image": "/photos/hol-sweet-potato-gratin.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 9,
+  "id": "hol-sweet-potato-mash",
+  "title": "Sweet Potato Mash",
+  "cuisine": "American",
+  "image": "/photos/hol-sweet-potato-mash.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 9,
+  "id": "hol-sweet-potato-pie",
+  "title": "Sweet Potato Pie",
+  "cuisine": "American",
+  "image": "/photos/hol-sweet-potato-pie.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 9,
+  "id": "hol-sweet-potato-souffle",
+  "title": "Sweet Potato Souffle",
+  "cuisine": "American",
+  "image": "/photos/hol-sweet-potato-souffle.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 9,
+  "id": "hol-sweet-tea",
+  "title": "Sweet Tea",
+  "cuisine": "American",
+  "image": "/photos/hol-sweet-tea.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 9,
+  "id": "hol-drippings-gravy",
+  "title": "Turkey Drippings Gravy",
+  "cuisine": "American",
+  "image": "/photos/hol-drippings-gravy.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 10,
+  "id": "hol-turkey-gravy",
+  "title": "Turkey Gravy",
+  "cuisine": "American",
+  "image": "/photos/dish-turkey-gravy.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 10,
+  "id": "hol-turkey-necks",
+  "title": "Turkey Necks with Gravy",
+  "cuisine": "American",
+  "image": "/photos/hol-turkey-necks.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 10,
+  "id": "hol-turkey-roulade",
+  "title": "Turkey Roulade",
+  "cuisine": "American",
+  "image": "/photos/hol-turkey-roulade.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 10,
+  "id": "hol-turnip-greens",
+  "title": "Turnip Greens",
+  "cuisine": "American",
+  "image": "/photos/hol-turnip-greens.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 10,
+  "id": "hol-twice-baked-potatoes",
+  "title": "Twice-Baked Potatoes",
+  "cuisine": "American",
+  "image": "/photos/hol-twice-baked-potatoes.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 10,
+  "id": "hol-onion-gravy",
+  "title": "Vegetarian Onion Gravy",
+  "cuisine": "American",
+  "image": "/photos/hol-onion-gravy.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 10,
+  "id": "hol-waldorf-salad",
+  "title": "Waldorf Salad",
+  "cuisine": "American",
+  "image": "/photos/hol-waldorf-salad.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 10,
+  "id": "hol-wet-brined-turkey",
+  "title": "Wet-Brined Turkey",
+  "cuisine": "American",
+  "image": "/photos/hol-wet-brined-turkey.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 10,
+  "id": "hol-whole-berry-cranberry",
+  "title": "Whole Berry Cranberry Sauce",
+  "cuisine": "American",
+  "image": "/photos/dish-cranberry-sauce.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 10,
+  "id": "hol-wild-rice-mushroom-casserole",
+  "title": "Wild Rice and Mushroom Casserole",
+  "cuisine": "American",
+  "image": "/photos/hol-wild-rice-mushroom-casserole.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 10,
+  "id": "hol-wild-rice-stuffing",
+  "title": "Wild Rice Stuffing",
+  "cuisine": "American",
+  "image": "/photos/hol-wild-rice-stuffing.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 10,
+  "id": "hol-brisket",
+  "title": "Braised Beef Brisket",
+  "cuisine": "Ashkenazi",
+  "image": "/photos/dish-braised-beef-brisket.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 10,
+  "id": "hol-charoset",
+  "title": "Charoset",
+  "cuisine": "Ashkenazi",
+  "image": "/photos/dish-charoset.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 10,
+  "id": "hol-matzo-ball-soup",
+  "title": "Matzo Ball Soup",
+  "cuisine": "Ashkenazi",
+  "image": "/photos/dish-matzo-ball-soup.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 10,
+  "id": "hol-latkes",
+  "title": "Potato Latkes",
+  "cuisine": "Ashkenazi",
+  "image": "/photos/dish-potato-latkes.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 10,
+  "id": "hol-sweet-potato-latkes",
+  "title": "Sweet Potato Latkes",
+  "cuisine": "Ashkenazi",
+  "image": "/photos/hol-sweet-potato-latkes.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 10,
+  "id": "recipe-feijoada",
+  "title": "Feijoada",
+  "cuisine": "Brazil",
+  "image": "/photos/dish-feijoada.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 10,
+  "id": "recipe-moqueca",
+  "title": "Moqueca",
+  "cuisine": "Brazil",
+  "image": "/photos/dish-moqueca.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 10,
+  "id": "hol-christmas-pudding",
+  "title": "Christmas Pudding",
+  "cuisine": "British",
+  "image": "/photos/dish-christmas-pudding.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 10,
+  "id": "hol-hot-cross-buns",
+  "title": "Hot Cross Buns",
+  "cuisine": "British",
+  "image": "/photos/dish-hot-cross-buns.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 11,
+  "id": "hol-mince-pies",
+  "title": "Mince Pies",
+  "cuisine": "British",
+  "image": "/photos/dish-mince-pies.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 11,
+  "id": "fishchips",
+  "title": "Oven Fish and Chips",
+  "cuisine": "British",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Fish_and_chips_blackpool.jpg/960px-Fish_and_chips_blackpool.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "imageSource": "photograph"
+ },
+ {
+  "sheet": 11,
+  "id": "hol-pigs-in-blankets",
+  "title": "Pigs in Blankets",
+  "cuisine": "British",
+  "image": "/photos/dish-pigs-in-blankets.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 11,
+  "id": "hol-roast-lamb",
+  "title": "Roast Lamb",
+  "cuisine": "British",
+  "image": "/photos/dish-roast-lamb.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 11,
+  "id": "hol-roast-potatoes",
+  "title": "Roast Potatoes",
+  "cuisine": "British",
+  "image": "/photos/dish-roast-potatoes.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 11,
+  "id": "hol-yorkshire-pudding",
+  "title": "Yorkshire Pudding",
+  "cuisine": "British",
+  "image": "/photos/dish-yorkshire-pudding.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 11,
+  "id": "ndole-shrimp",
+  "title": "Cameroonian Ndolé with Shrimp and Fried Plantains",
+  "cuisine": "Cameroon",
+  "image": "/photos/ref-ndole-shrimp.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 11,
+  "id": "poulet-dg",
+  "title": "Cameroonian Poulet DG",
+  "cuisine": "Cameroon",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Poulet_D.G_du_Chef_Alex_Bella_Ola.jpeg/960px-Poulet_D.G_du_Chef_Alex_Bella_Ola.jpeg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "imageSource": "photograph"
+ },
+ {
+  "sheet": 11,
+  "id": "cornchaff",
+  "title": "Corn Chaff",
+  "cuisine": "Cameroon",
+  "image": "/photos/cornchaff.jpg",
+  "imageSource": "photograph"
+ },
+ {
+  "sheet": 11,
+  "id": "recipe-ekomba",
+  "title": "Ekomba",
+  "cuisine": "Cameroon",
+  "image": "/photos/dish-ekomba.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 11,
+  "id": "eru",
+  "title": "Eru",
+  "cuisine": "Cameroon",
+  "image": "/photos/eru.jpg",
+  "imageSource": "photograph"
+ },
+ {
+  "sheet": 11,
+  "id": "katikati",
+  "title": "Kati Kati",
+  "cuisine": "Cameroon",
+  "image": "/photos/katikati.jpg",
+  "imageSource": "photograph"
+ },
+ {
+  "sheet": 11,
+  "id": "koki",
+  "title": "Koki",
+  "cuisine": "Cameroon",
+  "image": "/photos/koki.jpg",
+  "imageSource": "photograph"
+ },
+ {
+  "sheet": 11,
+  "id": "recipe-koki-corn",
+  "title": "Koki corn",
+  "cuisine": "Cameroon",
+  "image": "/photos/dish-koki-corn.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 11,
+  "id": "mbongotchobi",
+  "title": "Mbongo Tchobi",
+  "cuisine": "Cameroon",
+  "image": "/photos/editorial-mbongo.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 11,
+  "id": "ndole",
+  "title": "Ndole",
+  "cuisine": "Cameroon",
+  "image": "/photos/ndole-coco-lago.jpg",
+  "imageSource": "photograph"
+ },
+ {
+  "sheet": 11,
+  "id": "puffpuff",
+  "title": "Puff-Puff",
+  "cuisine": "Cameroon",
+  "image": "/photos/puffpuff.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 11,
+  "id": "hol-macaroni-pie",
+  "title": "Caribbean Macaroni Pie",
+  "cuisine": "Caribbean",
+  "image": "/photos/hol-macaroni-pie.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 11,
+  "id": "hol-rice-and-peas",
+  "title": "Rice and Peas",
+  "cuisine": "Caribbean",
+  "image": "/photos/hol-rice-and-peas.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 11,
+  "id": "friedrice",
+  "title": "Egg Fried Rice",
+  "cuisine": "Chinese",
+  "image": "/photos/friedrice.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 12,
+  "id": "hol-longevity-noodles",
+  "title": "Longevity Noodles",
+  "cuisine": "Chinese",
+  "image": "/photos/dish-longevity-noodles.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 12,
+  "id": "hol-dumplings",
+  "title": "Pork and Cabbage Dumplings",
+  "cuisine": "Chinese",
+  "image": "/photos/dish-pork-and-cabbage-dumplings.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 12,
+  "id": "hol-steamed-fish",
+  "title": "Steamed Whole Fish",
+  "cuisine": "Chinese",
+  "image": "/photos/dish-steamed-whole-fish.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 12,
+  "id": "hol-nian-gao",
+  "title": "Sticky Rice Cake",
+  "cuisine": "Chinese",
+  "image": "/photos/dish-sticky-rice-cake.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 12,
+  "id": "hol-spring-rolls",
+  "title": "Vegetable Spring Rolls",
+  "cuisine": "Chinese",
+  "image": "/photos/dish-vegetable-spring-rolls.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 12,
+  "id": "moambe",
+  "title": "Poulet Moambe",
+  "cuisine": "Congo",
+  "image": "/photos/editorial-moambe.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 12,
+  "id": "ful",
+  "title": "Ful Medames",
+  "cuisine": "Egypt",
+  "image": "/photos/ful.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 12,
+  "id": "hol-ful-medames",
+  "title": "Ful Medames",
+  "cuisine": "Egypt",
+  "image": "/photos/dish-ful-medames.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 12,
+  "id": "hol-adobo",
+  "title": "Chicken Adobo",
+  "cuisine": "Filipino",
+  "image": "/photos/hol-adobo.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 12,
+  "id": "hol-lumpia",
+  "title": "Lumpia",
+  "cuisine": "Filipino",
+  "image": "/photos/hol-lumpia.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 12,
+  "id": "hol-pancit",
+  "title": "Pancit",
+  "cuisine": "Filipino",
+  "image": "/photos/hol-pancit.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 12,
+  "id": "coqauvin",
+  "title": "Coq au Vin",
+  "cuisine": "France",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Coq_au_vin_rouge.jpg/960px-Coq_au_vin_rouge.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "imageSource": "photograph"
+ },
+ {
+  "sheet": 12,
+  "id": "ratatouille",
+  "title": "Ratatouille",
+  "cuisine": "France",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Ratatouille_home_cooked.jpg/960px-Ratatouille_home_cooked.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "imageSource": "photograph"
+ },
+ {
+  "sheet": 12,
+  "id": "hol-cauliflower-gratin",
+  "title": "Cauliflower Gratin",
+  "cuisine": "French",
+  "image": "/photos/hol-cauliflower-gratin.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 12,
+  "id": "hol-duchess-potatoes",
+  "title": "Duchess Potatoes",
+  "cuisine": "French",
+  "image": "/photos/hol-duchess-potatoes.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 12,
+  "id": "hol-green-beans-almondine",
+  "title": "Green Beans Almondine",
+  "cuisine": "French",
+  "image": "/photos/hol-green-beans-almondine.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 12,
+  "id": "recipe-8aa78c772432243319cfc1ac",
+  "title": "Cheereh — Gambian Steamed Millet Couscous",
+  "cuisine": "Gambia",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Moroccan_cuscus%2C_from_Casablanca%2C_September_2018.jpg/960px-Moroccan_cuscus,_from_Casablanca,_September_2018.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "imageSource": "photograph"
+ },
+ {
+  "sheet": 12,
+  "id": "recipe-dempetengo",
+  "title": "Dempetengo",
+  "cuisine": "Gambia",
+  "image": "/photos/dish-dempetengo.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 12,
+  "id": "recipe-kucha-durango",
+  "title": "Kucha Durango",
+  "cuisine": "Gambia",
+  "image": "/photos/dish-kucha-durango.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 12,
+  "id": "recipe-nyangkatang",
+  "title": "Nyangkatang",
+  "cuisine": "Gambia",
+  "image": "/photos/dish-nyangkatang.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 13,
+  "id": "recipe-plasas",
+  "title": "Plasas",
+  "cuisine": "Gambia",
+  "image": "/photos/dish-plasas.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 13,
+  "id": "hol-bratwurst",
+  "title": "Bratwurst",
+  "cuisine": "German",
+  "image": "/photos/hol-bratwurst.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 13,
+  "id": "recipe-fufu",
+  "title": "Fufu",
+  "cuisine": "Ghana",
+  "image": "/photos/dish-fufu.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 13,
+  "id": "groundnut",
+  "title": "Groundnut Soup",
+  "cuisine": "Ghana",
+  "image": "/photos/groundnut.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 13,
+  "id": "oats",
+  "title": "Banana Cinnamon Oatmeal",
+  "cuisine": "Global",
+  "image": "/photos/oats.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 13,
+  "id": "greek",
+  "title": "Greek Salad",
+  "cuisine": "Greek",
+  "image": "/photos/greek.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 13,
+  "id": "yogurtbowl",
+  "title": "Greek Yogurt Bowl",
+  "cuisine": "Greek",
+  "image": "/photos/yogurtbowl.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 13,
+  "id": "griot",
+  "title": "Griot",
+  "cuisine": "Haiti",
+  "image": "/photos/editorial-griot.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 13,
+  "id": "hol-besan-ladoo",
+  "title": "Besan Ladoo",
+  "cuisine": "Indian",
+  "image": "/photos/hol-besan-ladoo.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 13,
+  "id": "chana",
+  "title": "Chana Masala",
+  "cuisine": "Indian",
+  "image": "/photos/editorial-chana.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 13,
+  "id": "hol-chana-masala",
+  "title": "Chana Masala",
+  "cuisine": "Indian",
+  "image": "/photos/dish-chana-masala.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 13,
+  "id": "hol-gulab-jamun",
+  "title": "Gulab Jamun",
+  "cuisine": "Indian",
+  "image": "/photos/dish-gulab-jamun.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 13,
+  "id": "hol-lamb-biryani",
+  "title": "Lamb Biryani",
+  "cuisine": "Indian",
+  "image": "/photos/dish-lamb-biryani.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 13,
+  "id": "hol-samosas",
+  "title": "Potato Samosas",
+  "cuisine": "Indian",
+  "image": "/photos/dish-potato-samosas.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 13,
+  "id": "hol-kheer",
+  "title": "Rice Kheer",
+  "cuisine": "Indian",
+  "image": "/photos/dish-rice-kheer.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 13,
+  "id": "hol-oat-bowl",
+  "title": "Suhoor Oat Bowl",
+  "cuisine": "International",
+  "image": "/photos/dish-suhoor-oat-bowl.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 13,
+  "id": "hol-kuku-sabzi",
+  "title": "Kuku Sabzi",
+  "cuisine": "Iranian",
+  "image": "/photos/dish-kuku-sabzi.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 13,
+  "id": "hol-sabzi-polo",
+  "title": "Sabzi Polo",
+  "cuisine": "Iranian",
+  "image": "/photos/dish-sabzi-polo.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 13,
+  "id": "hol-colcannon",
+  "title": "Colcannon",
+  "cuisine": "Irish",
+  "image": "/photos/hol-colcannon.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 13,
+  "id": "hol-irish-soda-bread",
+  "title": "Irish Soda Bread",
+  "cuisine": "Irish",
+  "image": "/photos/hol-irish-soda-bread.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 14,
+  "id": "hol-irish-stew",
+  "title": "Irish Stew",
+  "cuisine": "Irish",
+  "image": "/photos/hol-irish-stew.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 14,
+  "id": "hol-corned-beef",
+  "title": "Corned Beef and Cabbage",
+  "cuisine": "Irish American",
+  "image": "/photos/hol-corned-beef.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 14,
+  "id": "hol-sufganiyot",
+  "title": "Sufganiyot",
+  "cuisine": "Israeli",
+  "image": "/photos/dish-sufganiyot.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 14,
+  "id": "caprese",
+  "title": "Caprese Salad",
+  "cuisine": "Italian",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Caprese-1_%28tigher_crop%29.jpg/960px-Caprese-1_%28tigher_crop%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "imageSource": "photograph"
+ },
+ {
+  "sheet": 14,
+  "id": "risotto",
+  "title": "Mushroom Risotto",
+  "cuisine": "Italian",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Mushroom_risotto_%283990739885%29.jpg/960px-Mushroom_risotto_%283990739885%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "imageSource": "photograph"
+ },
+ {
+  "sheet": 14,
+  "id": "hol-rosemary-focaccia",
+  "title": "Rosemary Focaccia",
+  "cuisine": "Italian",
+  "image": "/photos/hol-rosemary-focaccia.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 14,
+  "id": "aglio",
+  "title": "Spaghetti Aglio e Olio",
+  "cuisine": "Italian",
+  "image": "/photos/editorial-aglio.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 14,
+  "id": "tagliatelle-ragu",
+  "title": "Tagliatelle al Ragù",
+  "cuisine": "Italian",
+  "image": "/photos/ref-tagliatelle.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 14,
+  "id": "bruschetta",
+  "title": "Tomato Basil Bruschetta",
+  "cuisine": "Italian",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/2014_Bruschetta_The_Larder_Chiang_Mai.jpg/960px-2014_Bruschetta_The_Larder_Chiang_Mai.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "imageSource": "photograph"
+ },
+ {
+  "sheet": 14,
+  "id": "hol-baked-ziti",
+  "title": "Baked Ziti",
+  "cuisine": "Italian American",
+  "image": "/photos/hol-baked-ziti.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 14,
+  "id": "hol-shrimp-scampi",
+  "title": "Shrimp Scampi",
+  "cuisine": "Italian American",
+  "image": "/photos/hol-shrimp-scampi.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 14,
+  "id": "hol-jerk-chicken",
+  "title": "Jerk Chicken",
+  "cuisine": "Jamaica",
+  "image": "/photos/hol-jerk-chicken.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 14,
+  "id": "chicken-shoyu-ramen",
+  "title": "Chicken Shoyu Ramen",
+  "cuisine": "Japanese",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Shoyu_Ramen%EF%BC%88Tokyo_Ramen%EF%BC%89_-_01.jpg/960px-Shoyu_Ramen%EF%BC%88Tokyo_Ramen%EF%BC%89_-_01.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "imageSource": "photograph"
+ },
+ {
+  "sheet": 14,
+  "id": "miso",
+  "title": "Miso Soup",
+  "cuisine": "Japanese",
+  "image": "/photos/editorial-miso.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 14,
+  "id": "hol-bulgogi",
+  "title": "Bulgogi",
+  "cuisine": "Korea",
+  "image": "/photos/hol-bulgogi.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 14,
+  "id": "bibimbap",
+  "title": "Vegetable Bibimbap",
+  "cuisine": "Korea",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Dolsot-bibimbap.jpg/960px-Dolsot-bibimbap.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "imageSource": "photograph"
+ },
+ {
+  "sheet": 14,
+  "id": "hol-japchae",
+  "title": "Japchae",
+  "cuisine": "Korean",
+  "image": "/photos/hol-japchae.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 14,
+  "id": "hol-tteokguk",
+  "title": "Tteokguk",
+  "cuisine": "Korean",
+  "image": "/photos/hol-tteokguk.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 14,
+  "id": "hol-fattoush",
+  "title": "Fattoush",
+  "cuisine": "Levantine",
+  "image": "/photos/dish-fattoush.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 14,
+  "id": "hol-stuffed-dates",
+  "title": "Stuffed Dates",
+  "cuisine": "Levantine",
+  "image": "/photos/dish-stuffed-dates.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 15,
+  "id": "hol-beignets",
+  "title": "Beignets",
+  "cuisine": "Louisianan",
+  "image": "/photos/hol-beignets.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 15,
+  "id": "hol-gumbo",
+  "title": "Chicken and Sausage Gumbo",
+  "cuisine": "Louisianan",
+  "image": "/photos/hol-gumbo.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 15,
+  "id": "hol-dirty-rice",
+  "title": "Dirty Rice",
+  "cuisine": "Louisianan",
+  "image": "/photos/hol-dirty-rice.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 15,
+  "id": "hol-jambalaya",
+  "title": "Jambalaya",
+  "cuisine": "Louisianan",
+  "image": "/photos/hol-jambalaya.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 15,
+  "id": "hol-king-cake",
+  "title": "King Cake",
+  "cuisine": "Louisianan",
+  "image": "/photos/hol-king-cake.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 15,
+  "id": "hol-red-beans-rice",
+  "title": "Red Beans and Rice",
+  "cuisine": "Louisianan",
+  "image": "/photos/hol-red-beans-rice.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 15,
+  "id": "hol-shrimp-etouffee",
+  "title": "Shrimp Etouffee",
+  "cuisine": "Louisianan",
+  "image": "/photos/hol-shrimp-etouffee.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 15,
+  "id": "chickpeasalad",
+  "title": "Chickpea and Herb Salad",
+  "cuisine": "Mediterranean",
+  "image": "/photos/chickpeasalad.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 15,
+  "id": "quesadilla",
+  "title": "Black Bean Quesadillas",
+  "cuisine": "Mexican",
+  "image": "/photos/quesadilla.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 15,
+  "id": "tacos",
+  "title": "Black Bean Tacos",
+  "cuisine": "Mexican",
+  "image": "/photos/editorial-tacos.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 15,
+  "id": "hol-elote",
+  "title": "Elote",
+  "cuisine": "Mexican",
+  "image": "/photos/hol-elote.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 15,
+  "id": "hol-guacamole",
+  "title": "Guacamole",
+  "cuisine": "Mexican",
+  "image": "/photos/hol-guacamole.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 15,
+  "id": "hol-pozole",
+  "title": "Pozole Rojo",
+  "cuisine": "Mexican",
+  "image": "/photos/hol-pozole.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 15,
+  "id": "hol-tamales",
+  "title": "Tamales",
+  "cuisine": "Mexican",
+  "image": "/photos/hol-tamales.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 15,
+  "id": "hol-beef-tacos",
+  "title": "Beef Tacos",
+  "cuisine": "Mexican American",
+  "image": "/photos/hol-beef-tacos.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 15,
+  "id": "lentilsoup",
+  "title": "Red Lentil Soup",
+  "cuisine": "Middle Eastern",
+  "image": "/photos/lentilsoup.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 15,
+  "id": "shakshuka",
+  "title": "Two-ingredient tomato eggs, inspired by shakshuka",
+  "cuisine": "Middle Eastern",
+  "image": "/photos/editorial-shakshuka.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 15,
+  "id": "tagine",
+  "title": "Chicken Tagine",
+  "cuisine": "Morocco",
+  "image": "/photos/editorial-tagine.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 15,
+  "id": "hol-harira",
+  "title": "Harira",
+  "cuisine": "Morocco",
+  "image": "/photos/dish-harira.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 15,
+  "id": "akara",
+  "title": "Akara",
+  "cuisine": "Nigeria",
+  "image": "/photos/editorial-akara.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 16,
+  "id": "suya",
+  "title": "Beef Suya",
+  "cuisine": "Nigeria",
+  "image": "/photos/editorial-suya.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 16,
+  "id": "egusi",
+  "title": "Egusi Soup",
+  "cuisine": "Nigeria",
+  "image": "/photos/egusi-soup-onyenachi64.jpg",
+  "imageSource": "photograph"
+ },
+ {
+  "sheet": 16,
+  "id": "jollof",
+  "title": "Jollof Rice",
+  "cuisine": "Nigeria",
+  "image": "/photos/editorial-jollof.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 16,
+  "id": "hol-pepper-soup",
+  "title": "Pepper Soup",
+  "cuisine": "Nigeria",
+  "image": "/photos/hol-pepper-soup.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 16,
+  "id": "recipe-ceviche",
+  "title": "Ceviche",
+  "cuisine": "Peru",
+  "image": "/photos/dish-ceviche.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 16,
+  "id": "hol-arroz-con-gandules",
+  "title": "Arroz con Gandules",
+  "cuisine": "Puerto Rican",
+  "image": "/photos/hol-arroz-con-gandules.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 16,
+  "id": "hol-coquito",
+  "title": "Coquito",
+  "cuisine": "Puerto Rican",
+  "image": "/photos/hol-coquito.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 16,
+  "id": "hol-pernil",
+  "title": "Pernil",
+  "cuisine": "Puerto Rican",
+  "image": "/photos/hol-pernil.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 16,
+  "id": "thieboudienne",
+  "title": "Senegalese Thiéboudienne",
+  "cuisine": "Senegal",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Thieboudienne.JPG/960px-Thieboudienne.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "imageSource": "photograph"
+ },
+ {
+  "sheet": 16,
+  "id": "hol-sheer-khurma",
+  "title": "Sheer Khurma",
+  "cuisine": "South Asian",
+  "image": "/photos/dish-sheer-khurma.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 16,
+  "id": "paella",
+  "title": "Seafood Paella",
+  "cuisine": "Spain",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/01_Paella_Valenciana_original.jpg/960px-01_Paella_Valenciana_original.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "imageSource": "photograph"
+ },
+ {
+  "sheet": 16,
+  "id": "hol-hasselback-potatoes",
+  "title": "Hasselback Potatoes",
+  "cuisine": "Swedish",
+  "image": "/photos/hol-hasselback-potatoes.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 16,
+  "id": "padthai",
+  "title": "Pad Thai",
+  "cuisine": "Thai",
+  "image": "/photos/editorial-padthai.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 16,
+  "id": "padthai-shrimp",
+  "title": "Pad Thai with Shrimp",
+  "cuisine": "Thai",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Phat_Thai_kung_Chang_Khien_street_stall.jpg/960px-Phat_Thai_kung_Chang_Khien_street_stall.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "imageSource": "photograph"
+ },
+ {
+  "sheet": 16,
+  "id": "green-chicken-curry",
+  "title": "Thai Green Chicken Curry",
+  "cuisine": "Thai",
+  "image": "/photos/ref-green-chicken-curry.jpg",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 16,
+  "id": "tomyum",
+  "title": "Tom Yum Shrimp Soup",
+  "cuisine": "Thai",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Tom_yam_kung_maenam.jpg/960px-Tom_yam_kung_maenam.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "imageSource": "photograph"
+ },
+ {
+  "sheet": 16,
+  "id": "hol-baklava",
+  "title": "Baklava",
+  "cuisine": "Turkish",
+  "image": "/photos/dish-baklava.png",
+  "imageSource": "generated"
+ },
+ {
+  "sheet": 16,
+  "id": "hol-fried-plantains",
+  "title": "Fried Sweet Plantains",
+  "cuisine": "West African",
+  "image": "/photos/hol-fried-plantains.jpg",
+  "imageSource": "generated"
+ }
+]

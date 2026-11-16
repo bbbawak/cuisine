@@ -16,6 +16,14 @@ describe('recipe timing', () => {
     recipes.forEach((recipe) => assert.deepEqual(timingIssues(recipe), [], recipe.id));
   });
 
+  it('distinguishes prepared ingredient adjectives and remaining portions from waiting instructions', () => {
+    for (const step of ['Roll the chilled crust into the tin.', 'Lay half the ginger underneath and the rest on top.']) {
+      assert.deepEqual(timingIssues({minutes: 5, prepMinutes: 5, cookMinutes: 0, steps: [step]}), []);
+    }
+    assert.ok(timingIssues({minutes: 5, steps: ['Let the dough rest.']}).some(issue => /without saying how long/.test(issue)));
+    assert.ok(timingIssues({minutes: 5, steps: ['Chill the dough.']}).some(issue => /without saying how long/.test(issue)));
+  });
+
   it('counts the overnight soak in Corn Chaff', () => {
     const corn = timingOf(recipes.find((recipe) => recipe.id === 'cornchaff'));
     assert.ok(corn.waitMinutes >= 480);

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { dishSuggestionRows, allDishesHref, dishDestination, unstoredDishSuggestion, viewAllDishesLabel } from '../../shared/dish-suggestions.js';
+import { catalogDishPage } from '../../shared/world.js';
 describe('shared predictive search presentation', () => {
   it('retains the country and meal in View all even when the dish spelling is corrected', () => {
     assert.equal(allDishesHref('Cameroon jellof breakfast'), '/home/dishes?q=Cameroon%20jellof%20breakfast');
@@ -11,6 +12,12 @@ describe('shared predictive search presentation', () => {
     assert.equal(dishDestination({kind:'variation',dishId:'jollof',countryCodes:['CM'],recipeId:'cameroon-jollof'}), '/home/recipe/cameroon-jollof');
     assert.equal(dishDestination({kind:'recipe',recipeId:'my soup'}), '/home/recipe/my%20soup');
     assert.equal(dishDestination({kind:'dish',name:'Sushi'}), '/home/preparing?q=Sushi');
+    assert.equal(dishDestination({kind:'dish',dishId:'githeri',name:'Githeri'}), '/home/dish/githeri');
+    const githeri = catalogDishPage('githeri');
+    assert.equal(githeri.name, 'Githeri');
+    assert.equal(githeri.countries[0].code, 'KE');
+    assert.match(githeri.description, /maize/i);
+    assert.equal(githeri.recipes.length, 0);
   });
   it('deduplicates and caps dropdown rows without limiting full search', () => {
     const hits = Array.from({length:20},(_,i)=>({id:String(i)}));

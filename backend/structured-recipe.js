@@ -1,13 +1,36 @@
 import { recipeModelOptions } from './openai-models.js';
 import { acceptanceErrors, PROMPT_VERSION, RECIPE_JSON_SCHEMA, RECIPE_SYSTEM_PROMPT, SCHEMA_VERSION } from '../shared/recipe-schema.js';
-import { foldIdentity, generatedTitleFits, recipeMatchKind } from '../shared/dish-identity.js';
+import { exactDishes, foldIdentity, generatedTitleFits, recipeMatchKind } from '../shared/dish-identity.js';
 import { parseQuantity } from '../shared/pantry-match.js';
 import { stepMinutes } from './timing.js';
 
 const MATCH = new Set(['exact', 'alias', 'variant', 'regional']);
 
+// The model sometimes writes an ingredient id in parentheses. A cook should see the food, not the id.
+function cookStep(text) {
+  return String(text || '').replace(/\s*\(([a-z][a-z0-9_]*)\)/g, '').replace(/\s{2,}/g, ' ').replace(/\s+([,.;])/g, '$1').trim();
+}
+
 function failure(message, category = 'validation', clarifications = []) {
   return Object.assign(new Error(message), { status: 422, category, clarifications });
+}
+
+// The model sometimes titles a known dish by a gloss. If the draft itself names that dish,
+// and the title is not some other known dish, the saved title is the dish the cook asked for.
+function keepRequestedDishName(recipe, raw, request) {
+  const known = exactDishes(request.query)[0];
+  if (!known || !request.canonicalDishId || raw.canonicalDishId !== request.canonicalDishId) return;
+  if (generatedTitleFits(request.query, recipe.title)) return;
+  const labels = [known.name, ...(known.aliases || [])].map((name) => foldIdentity(name)).filter(Boolean);
+  const title = foldIdentity(recipe.title);
+  // A title that already names the dish failed for another reason, such as a different cooking method.
+  if (labels.some((name) => name && title.includes(name))) return;
+  const blob = foldIdentity([recipe.description, ...(raw.ingredients || []).map((item) => item?.name)].join(' '));
+  const named = labels.some((name) => name && blob.includes(name));
+  const other = exactDishes(recipe.title).some((item) => foldIdentity(item.name) !== foldIdentity(known.name));
+  if (!named || other) return;
+  recipe.title = known.name;
+  raw.title = known.name;
 }
 
 export function validateStructuredRecipe(raw, request) {
@@ -24,6 +47,7 @@ export function validateStructuredRecipe(raw, request) {
     || !Array.isArray(raw.sourceIds) || !Array.isArray(raw.equipment)) throw failure('The recipe response is incomplete.');
 
   const recipe = { ...raw, minutes: raw.totalMinutes, cuisine: raw.region };
+  keepRequestedDishName(recipe, raw, request);
   const allowedSources = new Set(request.sourceIds || []);
   const errors = acceptanceErrors(recipe, request);
   const used = new Set();
@@ -45,16 +69,22 @@ export function validateStructuredRecipe(raw, request) {
   if (request.region && foldIdentity(raw.region) !== foldIdentity(request.region)) errors.push('The requested region was changed.');
   if (request.canonicalDishId && raw.canonicalDishId !== request.canonicalDishId) errors.push('The canonical dish ID was changed.');
   const kind = recipeMatchKind(request.query, recipe);
-  if (!MATCH.has(kind) && !generatedTitleFits(request.query, recipe.title)) errors.push('The draft does not match the requested dish.');
-  if (errors.length) throw failure([...new Set(errors)].join(' '));
+  if (!MATCH.has(kind) && !generatedTitleFits(request.query, recipe.title)) errors.push(`The draft does not match the requested dish. It was titled "${recipe.title}".`);
+  if (errors.length) {
+    const failed = failure([...new Set(errors)].join(' '));
+    failed.draftTitle = recipe.title;
+    throw failed;
+  }
 
   return {
     ...recipe,
     waitMinutes: raw.restMinutes,
     ingredients: raw.ingredients.map((item) => ({ ...item, note: item.preparation })),
-    structuredSteps: raw.steps,
-    steps: raw.steps.map((step) => step.minutes > 0 && !stepMinutes(step.text)
-      ? `${step.text.trim()} (About ${step.minutes} minutes.)` : step.text),
+    steps: raw.steps.map((step) => {
+      const text = cookStep(step.text);
+      return step.minutes > 0 && !stepMinutes(text) ? `${text} (About ${step.minutes} minutes.)` : text;
+    }),
+    structuredSteps: raw.steps.map((step) => ({ ...step, text: cookStep(step.text) })),
     source: 'generated',
     privacy: 'public',
     aiAssisted: true,

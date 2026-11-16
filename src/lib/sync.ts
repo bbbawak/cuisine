@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { activeSupabase, ensureSupabase } from '@/lib/supabase';
+import { accountCacheKeys, accountChanged } from '../../shared/account-cache.js';
 
 // Kitchen data that follows a person between devices. Device-only state (sign-in, the cooking
 // step on screen, onboarding) stays local.
@@ -164,8 +165,21 @@ async function pull() {
   await push();
 }
 
-// Called when the signed-in person changes. Signing out leaves the local copy in place.
+const SYNC_USER = 'chefbuddy.syncUser';
+
+export async function clearLocalAccount() {
+  userId = '';
+  if (timer) clearTimeout(timer);
+  const existing = typeof AsyncStorage.getAllKeys === 'function' ? await AsyncStorage.getAllKeys() : [];
+  await AsyncStorage.multiRemove(accountCacheKeys([...existing]));
+  emit({ on: false, pending: 0, error: '', last: '' });
+}
+
+// Called when the signed-in person changes. A different account does not keep the previous kitchen.
 export async function startSync(nextUser: string | null) {
+  const previous = (await AsyncStorage.getItem(SYNC_USER)) || '';
+  if (accountChanged(previous, nextUser || '')) await clearLocalAccount();
+  if (nextUser) await AsyncStorage.setItem(SYNC_USER, nextUser);
   userId = nextUser || '';
   await ensureSupabase();
   userId = nextUser || '';

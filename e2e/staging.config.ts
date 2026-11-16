@@ -7,7 +7,9 @@ import path from 'node:path';
 // The API gets a fresh data folder and a fake model key, so no test touches real accounts and no test spends money.
 // The existing journeys in ./tests expect the API on 5577 and the web app on 19006.
 const root = path.resolve(__dirname, '..');
-const data = fs.mkdtempSync(path.join(os.tmpdir(), 'cuisine-staging-'));
+// Playwright evaluates this file again in every worker. Sharing one folder through the environment stops it
+// leaving a new copy of the data behind for each evaluation (279 folders after one run before this change).
+const data = (process.env.CUISINE_STAGING_DATA ||= fs.mkdtempSync(path.join(os.tmpdir(), 'cuisine-staging-')));
 for (const name of ['image-library.json', 'generated-recipes.json']) {
   const from = path.join(root, 'backend', name);
   if (fs.existsSync(from)) fs.copyFileSync(from, path.join(data, name));

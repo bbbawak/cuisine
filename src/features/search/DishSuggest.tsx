@@ -1,4 +1,5 @@
 import { foldSearch, parseSearchIntent, searchCatalog } from '../../../shared/catalog-search';
+import { Photo } from '@/kit/Photo';
 import { recipes as writtenRecipes } from '../../../backend/data.js';
 import { searchPublishedCatalog } from '@/lib/catalog';
 import { dishSuggestionRows, allDishesHref, unstoredDishSuggestion, viewAllDishesLabel } from '../../../shared/dish-suggestions';
@@ -83,7 +84,7 @@ function Thumb({ hit }: { hit: DishHit }) {
   const box = { width: 48, height: 48, borderRadius: 12, backgroundColor: colors.surfaceSoft, alignItems: 'center' as const, justifyContent: 'center' as const, overflow: 'hidden' as const };
   // A photo that fails to load falls back to the plain tile, never a broken image.
   if (!hit.image || failed) return <View style={box}><Icon name="utensils" size={20} color={colors.textMuted} /></View>;
-  return <View style={box}><Image source={{ uri: photoUrl(hit.image) }} onError={() => setFailed(true)} style={{ width: 48, height: 48 }} accessibilityIgnoresInvertColors /></View>;
+  return <View style={box}><Photo uri={photoUrl(hit.image)} onError={() => setFailed(true)} style={{ width: 48, height: 48 }} accessibilityIgnoresInvertColors /></View>;
 }
 
 export function DishDropdown({ query, data, rows, loading, error, active, onFill, onClose, onSearchRecipes }: { query: string; data: DishSearch | null; rows: DishHit[]; loading: boolean; error: string; active: number; onFill: (name: string) => void; onClose: () => void; onSearchRecipes: (q: string) => void }) {
@@ -131,7 +132,7 @@ export function DishDropdown({ query, data, rows, loading, error, active, onFill
     return () => { controller.abort(); clearTimeout(timer); };
   }, [q, natural]);
   if (!q) return null;
-  const open = (hit: DishHit) => { onClose(); if (!hit.dishId && !hit.recipeId) { onSearchRecipes(hit.name); return; } router.push(hitHref(hit) as never); };
+  const open = (hit: DishHit) => { onClose(); if (!hit.dishId && !hit.recipeId) { onSearchRecipes(hit.name); return; } router.push(hitHref(hit, query) as never); };
   const readiness = (hit: DishHit) => {
     if (!stock.length || !hit.ingredients.length) return null;
     const review = pantryReadiness({ servings: hit.servings || 4, ingredients: hit.ingredients }, stock, { assumeStaples: inventory.data?.preferences.assumeStaples });
@@ -180,7 +181,7 @@ export function DishDropdown({ query, data, rows, loading, error, active, onFill
   const askLabel = [asked.meal ? asked.meal.charAt(0).toUpperCase() + asked.meal.slice(1) : '', Number(asked.time) > 0 ? `${asked.time} min or less` : ''].filter(Boolean).join(' · ');
   const heading = natural ? askLabel : data?.didYouMean ? null : data?.place ? `Dishes from ${data.place.name}${data.meal ? ` · ${data.meal}` : ''}` : 'Suggested dishes worldwide';
   const openRecipe = (recipe: Recipe) => { onClose(); router.push(`/home/recipe/${recipe.id}` as never); };
-  return <View accessibilityRole="list" {...(Platform.OS === 'web' ? { role: 'listbox', 'aria-label': 'Dish suggestions' } as object : {})} style={{ width: '100%', maxWidth: 720, alignSelf: 'center', borderRadius: 22, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, padding: 10, gap: 4, opacity: visible ? 1 : 0, transform: [{ translateY: visible ? 0 : -4 }], ...(Platform.OS === 'web' && !reduce ? { transitionProperty: 'opacity, transform', transitionDuration: '160ms' } as object : {}), shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 6 }}>
+  return <View accessibilityRole="list" {...(Platform.OS === 'web' ? { role: 'listbox', 'aria-label': 'Dish suggestions' } as object : {})} style={{ width: '100%', maxWidth: 720, alignSelf: 'center', borderRadius: 22, borderWidth: 0, backgroundColor: colors.surface, padding: 10, gap: 4, opacity: visible ? 1 : 0, transform: [{ translateY: visible ? 0 : -4 }], ...(Platform.OS === 'web' && !reduce ? { transitionProperty: 'opacity, transform', transitionDuration: '160ms' } as object : {}) }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingVertical: 6, minHeight: 32 }}>
       {data?.didYouMean ? <><Icon name="sparkle" size={16} color={colors.accent} /><Text accessibilityLiveRegion="polite" style={{ flex: 1, color: colors.text, fontFamily: 'Figtree_500Medium', fontSize: 15 }}>Showing results for <Text style={{ fontFamily: 'Figtree_700Bold' }}>{data.didYouMean}</Text></Text></>
         : <Text accessibilityLiveRegion="polite" style={{ flex: 1, color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 15 }}>{heading}</Text>}
@@ -188,7 +189,7 @@ export function DishDropdown({ query, data, rows, loading, error, active, onFill
     </View>
     {error ? <Text style={{ paddingHorizontal: 8, paddingBottom: 8, color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 14 }}>{error}</Text> : null}
     {!data && loading ? [0, 1, 2].map((index) => <View key={index} style={{ flexDirection: 'row', gap: 12, padding: 8, alignItems: 'center' }}><View style={{ width: 48, height: 48, borderRadius: 12, backgroundColor: colors.surfaceSoft }} /><View style={{ flex: 1, gap: 6 }}><View style={{ height: 12, width: '55%', borderRadius: 6, backgroundColor: colors.surfaceSoft }} /><View style={{ height: 10, width: '35%', borderRadius: 5, backgroundColor: colors.surfaceSoft }} /></View></View>) : null}
-    {people.length ? <Text style={{ paddingHorizontal: 8, paddingTop: 4, color: colors.textMuted, fontFamily: 'Figtree_700Bold', fontSize: 11, letterSpacing: 1.2 }}>PEOPLE</Text> : null}
+    {people.length ? <Text style={{ paddingHorizontal: 8, paddingTop: 4, color: colors.textMuted, fontFamily: 'Figtree_700Bold', fontSize: 11, letterSpacing: 1.2 }}>People</Text> : null}
     {people.map((person) => <Pressable key={person.username} accessibilityRole="button" accessibilityLabel={`${person.name}, @${person.username}`} onPress={() => { onClose(); router.push(`/studio/chef/${person.username}` as never); }} style={({ pressed }) => ({ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 8, borderRadius: 14, backgroundColor: pressed ? colors.surfaceSoft : 'transparent' })}>
       <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>{person.name.charAt(0).toUpperCase()}</Text></View>
       <View style={{ flex: 1 }}>
@@ -218,7 +219,7 @@ export function DishDropdown({ query, data, rows, loading, error, active, onFill
       <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 14 }}>Search recipes instead, or check the spelling.</Text>
     </View> : null}
     <ScrollView style={{ maxHeight: 360 }} keyboardShouldPersistTaps="handled">
-    {dishRows.length ? <Text style={{ paddingHorizontal: 8, paddingTop: 4, color: colors.textMuted, fontFamily: 'Figtree_700Bold', fontSize: 11, letterSpacing: 1.2 }}>DISHES & VARIATIONS</Text> : null}
+    {dishRows.length ? <Text style={{ paddingHorizontal: 8, paddingTop: 4, color: colors.textMuted, fontFamily: 'Figtree_700Bold', fontSize: 11, letterSpacing: 1.2 }}>Dishes & variations</Text> : null}
     {grouped && family ? <Pressable accessibilityRole="button" accessibilityLabel={`${family.name}. Dish family. ${variations.length} ${variations.length === 1 ? 'variation' : 'variations'} in the catalog.`} onPress={() => open(family)} style={({ pressed }) => ({ minHeight: 48, justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 8, borderRadius: 14, backgroundColor: pressed ? colors.surfaceSoft : 'transparent' })}>
       <Text numberOfLines={1} style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>{family.name}</Text>
       <Text numberOfLines={1} style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13 }}>{variations.length} {variations.length === 1 ? 'variation' : 'variations'} in the catalog</Text>
@@ -226,7 +227,7 @@ export function DishDropdown({ query, data, rows, loading, error, active, onFill
     {(grouped ? variations : []).map((hit) => row(hit, rows.indexOf(hit)))}
     {plainRows.map((hit) => row(hit, rows.indexOf(hit)))}
     {data?.mealUnrecorded ? <Text style={{ paddingHorizontal: 8, color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13 }}>{data.mealUnrecorded} more {data.place?.name} dishes have no meal recorded, so they are not listed as {data.meal}.</Text> : null}
-    {relatedShown.length ? <Text style={{ paddingHorizontal: 8, paddingTop: 8, color: colors.textMuted, fontFamily: 'Figtree_700Bold', fontSize: 11, letterSpacing: 1.2 }}>RELATED DISHES · NOT THE SAME DISH</Text> : null}
+    {relatedShown.length ? <Text style={{ paddingHorizontal: 8, paddingTop: 8, color: colors.textMuted, fontFamily: 'Figtree_700Bold', fontSize: 11, letterSpacing: 1.2 }}>Related dishes · not the same dish</Text> : null}
     {relatedShown.map((hit) => row(hit, rows.indexOf(hit)))}
     </ScrollView>
     <View style={{ height: 1, backgroundColor: colors.line, marginVertical: 4 }} />

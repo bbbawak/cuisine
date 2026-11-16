@@ -1,0 +1,438 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { Button } from '@/kit/Button';
+import { useTheme } from '@/theme/ThemeProvider';
+import {
+  HELP_LINE, handleUtterance, initialVoiceState, normalize, parseVoiceCommand, speakable, spokenDuration,
+  type VoiceContext, type VoiceEffect, type VoiceMode, type VoiceState,
+} from '../../../shared/hands-free';
+
+// The voice layer sits on top of Cook Mode. It hears the cook, turns what it heard into one of a fixed set of commands
+// (shared/hands-free.js), and asks Cook Mode to do the work. Every command also has a button on this card or on Cook Mode.
+
+type SpeechResult = { transcript: string; confidence: number };
+type Recognition = {
+  continuous: boolean; interimResults: boolean; lang: string; maxAlternatives: number;
+  start: () => void; stop: () => void; abort: () => void;
+  onresult: ((event: { resultIndex: number; results: ArrayLike<ArrayLike<SpeechResult> & { isFinal: boolean }> }) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  onstart: (() => void) | null;
+};
+type RecognitionCtor = new () => Recognition;
+
+export type HandsFreeProps = {
+  steps: string[];
+  step: number;
+  ingredients: VoiceContext['ingredients'];
+  stepIngredients: VoiceContext['ingredients'];
+  substitutions?: string[];
+  pantry?: VoiceContext['pantry'];
+  timers: { id: string; label: string; seconds: number; running: boolean }[];
+  cue: { minutes: number; purpose?: string } | null;
+  onGoto: (step: number) => void;
+  onAddTimer: (seconds: number, label: string) => void;
+  onCancelTimer: (id: string | 'all') => void;
+  onFinish: () => void;
+  onCoach: (question: string) => void;
+  onClose: () => void;
+  onListeningChange?: (listening: boolean) => void;
+};
+
+type Phase = 'off' | 'starting' | 'listening' | 'speaking' | 'paused' | 'denied' | 'unsupported' | 'offline' | 'nomic' | 'error';
+type Turn = { id: number; heard: string; said: string; status: string };
+
+const PREFS = 'cuisine.handsFree';
+type Prefs = { mode: VoiceMode; rate: number; consented: boolean; detail: 'short' | 'full' };
+const defaults: Prefs = { mode: 'guided', rate: 1, consented: false, detail: 'full' };
+
+function recognitionCtor(): RecognitionCtor | null {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return null;
+  const scope = window as unknown as { SpeechRecognition?: RecognitionCtor; webkitSpeechRecognition?: RecognitionCtor };
+  return scope.SpeechRecognition || scope.webkitSpeechRecognition || null;
+}
+
+function canSpeak() {
+  return Platform.OS === 'web' && typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+}
+
+const LABELS: Record<Phase, string> = {
+  off: 'Microphone off',
+  starting: 'Starting the microphone…',
+  listening: 'Listening',
+  speaking: 'Chef is speaking · say “pause” or “next step” to interrupt',
+  paused: 'Voice guidance paused · timers are still running',
+  denied: 'Microphone blocked · use the buttons or type a command',
+  unsupported: 'This browser has no speech recognition · use the buttons or type a command',
+  offline: 'Offline · speech recognition needs a connection · use the buttons or type a command',
+  nomic: 'No microphone found · use the buttons or type a command',
+  error: 'Speech recognition stopped · tap the microphone to try again',
+};
+
+export function HandsFree(props: HandsFreeProps) {
+  const { colors } = useTheme();
+  const [prefs, setPrefs] = useState<Prefs>(defaults);
+  const [prefsLoaded, setPrefsLoaded] = useState(false);
+  const [phase, setPhase] = useState<Phase>(() => (Platform.OS === 'web' && !recognitionCtor() ? 'unsupported' : 'off'));
+  const [interim, setInterim] = useState('');
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [typed, setTyped] = useState('');
+  const [voice, setVoice] = useState<VoiceState>(() => initialVoiceState());
+  const [askingConsent, setAskingConsent] = useState(false);
+  const [speechOut, setSpeechOut] = useState(true);
+  // Open for the first look and the consent, then small while cooking so the step stays the biggest thing on screen.
+  const [expanded, setExpanded] = useState(true);
+
+  const latest = useRef(props);
+  latest.current = props;
+  const voiceRef = useRef(voice);
+  const prefsRef = useRef(prefs);
+  const recognition = useRef<Recognition | null>(null);
+  const wanted = useRef(false);
+  const speaking = useRef('');
+  const turnId = useRef(0);
+  const restarts = useRef(0);
+  const lastStep = useRef(props.step);
+  const voiceMoved = useRef<number | null>(null);
+  const previousSeconds = useRef<Record<string, number>>({});
+  const pausedRef = useRef(false);
+  const speechOutRef = useRef(true);
+
+  useEffect(() => {
+    AsyncStorage.getItem(PREFS).then((raw) => {
+      if (!raw) return;
+      try {
+        const saved = JSON.parse(raw) as Partial<Prefs>;
+        const next: Prefs = { mode: saved.mode === 'ask' ? 'ask' : 'guided', rate: Math.min(1.5, Math.max(0.6, Number(saved.rate) || 1)), consented: saved.consented === true, detail: saved.detail === 'short' ? 'short' : 'full' };
+        setPrefs(next);
+        prefsRef.current = next;
+        const nextVoice = { ...voiceRef.current, mode: next.mode, rate: next.rate, detail: next.detail };
+        voiceRef.current = nextVoice;
+        setVoice(nextVoice);
+      } catch { /* a damaged preference falls back to the defaults */ }
+    }).catch(() => undefined).finally(() => setPrefsLoaded(true));
+  }, []);
+
+  const savePrefs = useCallback((patch: Partial<Prefs>) => {
+    const next = { ...prefsRef.current, ...patch };
+    prefsRef.current = next;
+    setPrefs(next);
+    AsyncStorage.setItem(PREFS, JSON.stringify(next)).catch(() => undefined);
+  }, []);
+
+  const stopSpeaking = useCallback(() => {
+    speaking.current = '';
+    if (canSpeak()) window.speechSynthesis.cancel();
+  }, []);
+
+  const speak = useCallback((text: string) => {
+    if (!text || !speechOutRef.current || !canSpeak()) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = voiceRef.current.rate;
+    utterance.lang = typeof navigator !== 'undefined' && navigator.language ? navigator.language : 'en-US';
+    speaking.current = text;
+    utterance.onstart = () => { if (wanted.current) setPhase((value) => (value === 'listening' ? 'speaking' : value)); };
+    const finish = () => { speaking.current = ''; setPhase((value) => (value === 'speaking' ? 'listening' : value)); };
+    utterance.onend = finish;
+    utterance.onerror = finish;
+    window.speechSynthesis.speak(utterance);
+  }, []);
+
+  const log = useCallback((heard: string, said: string, status: string) => {
+    turnId.current += 1;
+    setTurns((list) => [{ id: turnId.current, heard, said, status }, ...list].slice(0, 5));
+  }, []);
+
+  const turnOff = useCallback((next: Phase = 'off') => {
+    wanted.current = false;
+    try { recognition.current?.abort(); } catch { /* already stopped */ }
+    recognition.current = null;
+    stopSpeaking();
+    setInterim('');
+    setPhase(next);
+    latest.current.onListeningChange?.(false);
+  }, [stopSpeaking]);
+
+  const apply = useCallback((effects: VoiceEffect[]) => {
+    const current = latest.current;
+    for (const effect of effects) {
+      if (effect.type === 'goto') { voiceMoved.current = effect.step; current.onGoto(effect.step); }
+      else if (effect.type === 'timer.add') current.onAddTimer(effect.seconds, effect.label);
+      else if (effect.type === 'timer.cancel') current.onCancelTimer(effect.id);
+      else if (effect.type === 'timer.cancelAll') current.onCancelTimer('all');
+      else if (effect.type === 'finish') { turnOff('off'); current.onFinish(); }
+      else if (effect.type === 'coach') { turnOff('off'); current.onCoach(effect.question); }
+      else if (effect.type === 'mic.off') turnOff('off');
+      else if (effect.type === 'rate') savePrefs({ rate: effect.value });
+      else if (effect.type === 'detail') savePrefs({ detail: effect.value });
+      else if (effect.type === 'guidance') { pausedRef.current = effect.paused; setPhase((value) => (effect.paused ? 'paused' : value === 'paused' ? 'listening' : value)); }
+    }
+  }, [savePrefs, turnOff]);
+
+  // One utterance in. `confidence` is the recognizer's own number, or 1 for typed text.
+  const hear = useCallback((text: string, confidence: number | undefined, from: 'voice' | 'typed') => {
+    const current = latest.current;
+    const context: VoiceContext = {
+      now: Date.now(), steps: current.steps, step: current.step, ingredients: current.ingredients, stepIngredients: current.stepIngredients,
+      timers: current.timers, cue: current.cue, substitutions: current.substitutions, pantry: current.pantry,
+    };
+    // Our own voice coming back through the microphone is not the cook.
+    if (from === 'voice' && speaking.current && normalize(speaking.current).includes(normalize(text))) return;
+    // While guidance is paused, spoken words are ignored except "resume" and "mic off".
+    if (from === 'voice' && pausedRef.current && !['resume', 'micOff'].includes(parseVoiceCommand(text).intent)) return;
+    const wasPaused = pausedRef.current;
+    const turn = handleUtterance(voiceRef.current, { text, confidence: from === 'typed' ? 1 : confidence }, context);
+    voiceRef.current = turn.state;
+    setVoice(turn.state);
+    if (turn.status === 'duplicate' || turn.status === 'empty') return;
+    if (turn.say || turn.status === 'confirm') log(text, turn.say, turn.status);
+    else if (turn.status !== 'unknown' && turn.status !== 'ignored') log(text, '', turn.status);
+    apply(turn.effects);
+    const resumed = turn.effects.some((effect) => effect.type === 'guidance' && !effect.paused);
+    if (turn.say && (from === 'voice' || wanted.current) && (!wasPaused || resumed)) {
+      if (turn.effects.some((effect) => effect.type === 'goto' || effect.type === 'timer.add')) stopSpeaking();
+      speak(speakable(turn.say));
+    }
+  }, [apply, log, speak, stopSpeaking]);
+
+  const begin = useCallback(() => {
+    const Ctor = recognitionCtor();
+    if (!Ctor) { setPhase('unsupported'); return; }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) { setPhase('offline'); return; }
+    try { recognition.current?.abort(); } catch { /* none running */ }
+    const engine = new Ctor();
+    engine.continuous = true;
+    engine.interimResults = true;
+    engine.maxAlternatives = 1;
+    engine.lang = typeof navigator !== 'undefined' && navigator.language ? navigator.language : 'en-US';
+    engine.onstart = () => { restarts.current = 0; setExpanded(false); setPhase((value) => (value === 'starting' || value === 'error' ? 'listening' : value)); };
+    engine.onresult = (event) => {
+      let partial = '';
+      for (let index = event.resultIndex; index < event.results.length; index += 1) {
+        const result = event.results[index];
+        const best = result[0];
+        if (!best) continue;
+        if (result.isFinal) {
+          setInterim('');
+          hear(best.transcript, best.confidence, 'voice');
+        } else partial += best.transcript;
+      }
+      setInterim(partial.trim());
+    };
+    engine.onerror = (event) => {
+      if (event.error === 'no-speech' || event.error === 'aborted') return;
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') { turnOff('denied'); return; }
+      if (event.error === 'audio-capture') { turnOff('nomic'); return; }
+      if (event.error === 'network') { turnOff('offline'); return; }
+      turnOff('error');
+    };
+    // Browsers end a recognition session after a pause. While the cook wants to listen, start the next one.
+    engine.onend = () => {
+      if (!wanted.current) return;
+      restarts.current += 1;
+      if (restarts.current > 40) { turnOff('error'); return; }
+      setTimeout(() => { if (wanted.current) { try { engine.start(); } catch { /* already started */ } } }, 250);
+    };
+    recognition.current = engine;
+    wanted.current = true;
+    setPhase('starting');
+    try { engine.start(); latest.current.onListeningChange?.(true); } catch { turnOff('error'); }
+  }, [hear, turnOff]);
+
+  const toggleMic = () => {
+    if (wanted.current) { turnOff('off'); return; }
+    if (!prefsRef.current.consented) { setAskingConsent(true); return; }
+    pausedRef.current = false;
+    begin();
+  };
+
+  // Leaving Cook Mode, closing the card, or hiding the tab always releases the microphone.
+  useEffect(() => () => { wanted.current = false; try { recognition.current?.abort(); } catch { /* none */ } if (canSpeak()) window.speechSynthesis.cancel(); latest.current.onListeningChange?.(false); }, []);
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const onHide = () => { if (document.visibilityState === 'hidden' && wanted.current) turnOff('off'); };
+    document.addEventListener('visibilitychange', onHide);
+    return () => document.removeEventListener('visibilitychange', onHide);
+  }, [turnOff]);
+
+  // In Guided mode the chef reads the step aloud when the cook moves with a button, too. Voice moves are read by the command itself.
+  useEffect(() => {
+    if (props.step === lastStep.current) return;
+    lastStep.current = props.step;
+    if (voiceMoved.current === props.step) { voiceMoved.current = null; return; }
+    voiceMoved.current = null;
+    if (!wanted.current || pausedRef.current) return;
+    const text = props.steps[props.step];
+    if (text) speak(`Step ${props.step + 1}${voiceRef.current.detail === 'short' ? '' : ` of ${props.steps.length}`}. ${speakable(text)}`);
+  }, [props.step, props.steps, speak]);
+
+  // A timer that ends is announced, once. It never moves the recipe and never claims the food is done.
+  useEffect(() => {
+    for (const timer of props.timers) {
+      const before = previousSeconds.current[timer.id];
+      previousSeconds.current[timer.id] = timer.seconds;
+      if (before !== undefined && before > 0 && timer.seconds === 0 && wanted.current && !pausedRef.current) {
+        speak(`${timer.label || 'A timer'} has finished. Check the food. I will not move on until you say next step.`);
+        log('', `${timer.label || 'Timer'} finished`, 'timer');
+      }
+    }
+  }, [props.timers, speak, log]);
+
+  const setMode = (mode: VoiceMode) => {
+    savePrefs({ mode });
+    const next = { ...voiceRef.current, mode, pending: null };
+    voiceRef.current = next;
+    setVoice(next);
+  };
+
+  const run = (text: string) => hear(text, 1, 'typed');
+  const active = phase === 'listening' || phase === 'speaking' || phase === 'starting' || phase === 'paused';
+  const dot = phase === 'listening' ? colors.success : phase === 'speaking' ? colors.accent : phase === 'paused' ? colors.warning : colors.line;
+  const pending = voice.pending && Date.now() - voice.pending.at < 9000 ? voice.pending : null;
+  const timersLine = useMemo(() => props.timers.length ? props.timers.map((timer) => `${timer.label || 'Timer'} ${timer.seconds <= 0 ? 'finished' : spokenDuration(timer.seconds)}`).join(' · ') : '', [props.timers]);
+
+  const pill = (label: string, onPress: () => void, key: string, selected = false) => (
+    <Pressable key={key} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected }} onPress={onPress}
+      style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, justifyContent: 'center', borderWidth: 1, borderColor: selected ? colors.accentFill : colors.line, backgroundColor: selected ? colors.accentSoft : pressed ? colors.surfaceSoft : colors.surface })}>
+      <Text style={{ color: selected ? colors.accent : colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>{label}</Text>
+    </Pressable>
+  );
+
+  if (!expanded && !askingConsent) {
+    const last = turns[0];
+    return (
+      <View accessibilityLabel="Hands-free chef" style={{ gap: 8, padding: 12, borderRadius: 18, backgroundColor: colors.surfaceSoft, borderWidth: 1, borderColor: colors.line }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={wanted.current || active ? 'Turn microphone off' : 'Turn microphone on'} accessibilityState={{ selected: active }} disabled={phase === 'unsupported' || !prefsLoaded} onPress={toggleMic}
+            style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? colors.accentFill : colors.surface, borderWidth: 2, borderColor: active ? colors.accentFill : colors.line }}>
+            <Text style={{ color: active ? colors.onAccent : colors.text, fontFamily: 'Figtree_700Bold', fontSize: 11 }}>{active ? 'Mic on' : 'Mic off'}</Text>
+          </Pressable>
+          <View style={{ flex: 1, gap: 2 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: dot }} />
+              <Text accessibilityLiveRegion="polite" numberOfLines={2} style={{ flex: 1, color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>{LABELS[phase]}</Text>
+            </View>
+            {interim ? <Text numberOfLines={1} style={{ color: colors.textMuted, fontStyle: 'italic', fontSize: 13 }}>Hearing: “{interim}”</Text> : null}
+          </View>
+          {pill('Controls', () => setExpanded(true), 'controls')}
+        </View>
+        {pending?.type === 'confirm' ? (
+          <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+            <Text style={{ color: colors.warning, fontFamily: 'Figtree_600SemiBold', flex: 1 }}>Waiting for yes or no</Text>
+            {pill('Yes', () => run('yes'), 'yes')}
+            {pill('No', () => run('no'), 'no')}
+          </View>
+        ) : null}
+        {pending?.type === 'duration' ? <Text style={{ color: colors.warning, fontFamily: 'Figtree_600SemiBold' }}>Waiting for a time, like “ten minutes”</Text> : null}
+        {timersLine ? <Text numberOfLines={2} style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>Timers: {timersLine}</Text> : null}
+        {last ? (
+          <Text numberOfLines={3} accessibilityLiveRegion="polite" style={{ color: colors.textMuted, fontSize: 13, lineHeight: 18 }}>
+            {last.heard ? `“${last.heard}” · ` : ''}<Text style={{ color: colors.text }}>{last.said}</Text>
+          </Text>
+        ) : null}
+      </View>
+    );
+  }
+
+  return (
+    <View accessibilityLabel="Hands-free chef" style={{ gap: 12, padding: 16, borderRadius: 18, backgroundColor: colors.surfaceSoft, borderWidth: 1, borderColor: colors.line }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View style={{ flex: 1 }}>
+          <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 20 }}>Hands-free chef</Text>
+          <Text style={{ color: colors.textMuted, fontSize: 13 }}>Say “next step”, “repeat”, or “set a timer for ten minutes”. Say “help” for all of them.</Text>
+        </View>
+        {active ? pill('Minimize', () => setExpanded(false), 'minimize') : null}
+        <Pressable accessibilityRole="button" accessibilityLabel="Close hands-free chef" onPress={() => { turnOff('off'); props.onClose(); }} style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ color: colors.textMuted, fontSize: 22 }}>×</Text>
+        </Pressable>
+      </View>
+
+      {askingConsent ? (
+        <View style={{ gap: 10, padding: 12, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }}>
+          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>Before the microphone turns on</Text>
+          <Text style={{ color: colors.text, lineHeight: 21 }}>Hands-free uses your browser’s speech recognition. In Chrome and Edge your voice is sent to the browser’s speech service (Google or Microsoft) to be turned into text. Cuisine does not record your voice and does not save what you say. It uses the text only to run the command.</Text>
+          <Text style={{ color: colors.textMuted, lineHeight: 20 }}>The microphone is only on while the green dot shows. It turns off when you leave Cook Mode or hide the tab. Every command also has a button.</Text>
+          <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
+            <Button label="Allow and start listening" onPress={() => { savePrefs({ consented: true }); setAskingConsent(false); pausedRef.current = false; begin(); }} />
+            <Button label="Not now" variant="secondary" onPress={() => setAskingConsent(false)} />
+          </View>
+        </View>
+      ) : null}
+
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={wanted.current || active ? 'Turn microphone off' : 'Turn microphone on'} accessibilityState={{ selected: active }} disabled={phase === 'unsupported' || !prefsLoaded} onPress={toggleMic}
+          style={{ width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? colors.accentFill : colors.surface, borderWidth: 2, borderColor: active ? colors.accentFill : colors.line, opacity: phase === 'unsupported' ? 0.5 : 1 }}>
+          <Text style={{ color: active ? colors.onAccent : colors.text, fontFamily: 'Figtree_700Bold', fontSize: 13 }}>{active ? 'Mic on' : 'Mic off'}</Text>
+        </Pressable>
+        <View style={{ flex: 1, gap: 4 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: dot }} />
+            <Text accessibilityLiveRegion="polite" style={{ flex: 1, color: colors.text, fontFamily: 'Figtree_600SemiBold', lineHeight: 20 }}>{LABELS[phase]}</Text>
+          </View>
+          {interim ? <Text style={{ color: colors.textMuted, fontStyle: 'italic' }}>Hearing: “{interim}”</Text> : null}
+          {pending?.type === 'confirm' ? <Text style={{ color: colors.warning, fontFamily: 'Figtree_600SemiBold' }}>Waiting for yes or no</Text> : null}
+          {pending?.type === 'duration' ? <Text style={{ color: colors.warning, fontFamily: 'Figtree_600SemiBold' }}>Waiting for a time, like “ten minutes”</Text> : null}
+        </View>
+      </View>
+
+      {pending?.type === 'confirm' ? (
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Button label="Yes" onPress={() => run('yes')} />
+          <Button label="No" variant="secondary" onPress={() => run('no')} />
+        </View>
+      ) : null}
+
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {pill('Guided', () => setMode('guided'), 'guided', prefs.mode === 'guided')}
+        {pill('Ask Chef', () => setMode('ask'), 'ask', prefs.mode === 'ask')}
+      </View>
+      <Text style={{ color: colors.textMuted, fontSize: 13, lineHeight: 19 }}>
+        {prefs.mode === 'guided' ? 'Guided: the chef reads each step when you move, and answers the cooking commands.' : 'Ask Chef: the same commands, and open questions go to Chef Nala live voice.'}
+      </Text>
+
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {pill('Repeat step', () => run('repeat'), 'repeat')}
+        {pill('Read ingredients', () => run('read the ingredients'), 'ingredients')}
+        {pill('Time left', () => run('how much time is left'), 'left')}
+        {props.cue ? pill(`Start ${props.cue.minutes} min timer`, () => run('start the timer'), 'cue') : null}
+        {pill(phase === 'paused' ? 'Resume guidance' : 'Pause guidance', () => run(phase === 'paused' ? 'resume' : 'pause'), 'pause', phase === 'paused')}
+        {pill('Slower', () => run('speak slower'), 'slower')}
+        {pill('Faster', () => run('speak faster'), 'faster')}
+        {pill(voice.detail === 'short' ? 'Short answers: on' : 'Short answers: off', () => run(voice.detail === 'short' ? 'more detail' : 'keep it short'), 'detail', voice.detail === 'short')}
+        {canSpeak() ? pill(speechOut ? 'Mute voice' : 'Unmute voice', () => { const next = !speechOut; speechOutRef.current = next; setSpeechOut(next); if (!next) stopSpeaking(); }, 'mute', !speechOut) : null}
+      </View>
+      {timersLine ? <Text style={{ color: colors.textMuted, fontSize: 13 }}>Timers: {timersLine}</Text> : null}
+
+      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+        <TextInput
+          accessibilityLabel="Type a command"
+          value={typed}
+          onChangeText={setTyped}
+          onSubmitEditing={() => { if (typed.trim()) { run(typed.trim()); setTyped(''); } }}
+          placeholder="Or type a command, like “next step”"
+          placeholderTextColor={colors.textMuted}
+          returnKeyType="send"
+          style={{ flex: 1, minHeight: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, color: colors.text }}
+        />
+        {pill('Send', () => { if (typed.trim()) { run(typed.trim()); setTyped(''); } }, 'send')}
+      </View>
+
+      {turns.length ? (
+        <View accessibilityLiveRegion="polite" style={{ gap: 8 }}>
+          {turns.map((turn) => (
+            <View key={turn.id} style={{ gap: 2, paddingLeft: 10, borderLeftWidth: 3, borderLeftColor: turn.status === 'confirm' ? colors.warning : turn.status === 'unclear' ? colors.error : colors.line }}>
+              {turn.heard ? <Text style={{ color: colors.textMuted, fontSize: 13 }}>You said: “{turn.heard}”</Text> : null}
+              {turn.said ? <Text style={{ color: colors.text, lineHeight: 21 }}>{turn.said}</Text> : null}
+            </View>
+          ))}
+        </View>
+      ) : <Text style={{ color: colors.textMuted, fontSize: 13 }}>{HELP_LINE}</Text>}
+
+      <Text style={{ color: colors.textMuted, fontSize: 12, lineHeight: 17 }}>
+        Pausing guidance only stops the voice. It does not pause your stove, your oven, or your timers. A timer ending is a reminder to check the food, not proof it is done. Tested in English only. Speech recognition quality depends on your browser, microphone, and kitchen noise.
+      </Text>
+    </View>
+  );
+}

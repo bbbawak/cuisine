@@ -79,6 +79,12 @@ export function recipeMatchKind(query, recipe) {
   const dish = dishes[0];
   const namesForDish = dish ? [foldIdentity(dish.name), ...(dish.aliases || []).map((alias) => foldIdentity(alias))] : [needle];
   const aliases = (recipe?.aliases || []).map((alias) => foldIdentity(alias));
+  // "Senegalese Thiéboudienne" is that dish. A simplified note in the description does not make it a different plate.
+  const phraseFirst = namesForDish.find((name) => name && (title === name || title.startsWith(`${name} `) || title.endsWith(` ${name}`) || title.includes(` ${name} `)));
+  if (phraseFirst) {
+    const placeRest = title.replace(phraseFirst, ' ').split(' ').filter(Boolean);
+    if (placeRest.length && placeRest.every((word) => placeWord(word) || STOP.has(word))) return 'regional';
+  }
   if (simplified(recipe, namesForDish, title) && namesForDish.some((name) => name === needle || title.includes(name))) return 'adaptation';
   if (title === needle || aliases.includes(needle) || namesForDish.some((name) => title === name)) return namesForDish.includes(needle) || title === needle ? 'exact' : 'alias';
   const owner = dishRecords().find((item) => foldIdentity(item.name) === title || (item.aliases || []).some((alias) => foldIdentity(alias) === title));

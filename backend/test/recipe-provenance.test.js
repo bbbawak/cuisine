@@ -20,7 +20,7 @@ describe('recipe provenance', () => {
     assert.equal(item.label, 'Cuisine');
     assert.equal(item.verification, '');
     assert.equal(recipeSourceLine(recipe), 'Editorial · Cuisine Kitchen · Not kitchen-tested');
-    assert.equal(recipeSourceLine({ id: 'ai', source: 'generated', aiAssisted: true }), 'AI-generated · By Cuisine AI · Not kitchen-tested');
+    assert.equal(recipeSourceLine({ id: 'ai', source: 'generated', aiAssisted: true }), 'AI-assisted recipe');
     assert.equal(recipeSourceLine({ id: 'h', source: 'historical', credit: 'Historical public-domain text from Kuchnia polsko-amerykańska (1917). Not a tested modern recipe.' }), 'Imported · Kuchnia polsko-amerykańska (1917)');
     assert.doesNotMatch(recipeDetailNote(recipe), /authentic|kitchen-tested|chef-approved/i);
   });
@@ -31,8 +31,9 @@ describe('recipe provenance', () => {
     assert.equal(item.source, 'ai');
     assert.equal(item.creator, 'Cuisine AI');
     assert.equal(item.verification, '');
-    assert.match(recipeDetailNote(recipe), /AI-generated, unverified/);
-    assert.match(recipeDetailNote(recipe), /not cooked as a test/);
+    assert.match(recipeDetailNote(recipe), /AI-assisted recipe/);
+    assert.match(recipeDetailNote(recipe), /Not kitchen-tested/);
+    assert.doesNotMatch(recipeDetailNote(recipe), /chef approval does not/i);
   });
 
   it('keeps a cook as the author when AI only helped', () => {

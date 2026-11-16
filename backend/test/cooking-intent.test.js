@@ -108,6 +108,10 @@ describe('cooking requests', () => {
 
   it('understands a fridge, an undecided cook, another language, and a budget', () => {
     assert.equal(interpretCookingRequest("What can I make with what's in my fridge?").intent, 'pantry');
+    assert.equal(interpretCookingRequest('What can I make with my pantry?').intent, 'pantry');
+    const foods = interpretCookingRequest('rice eggs tomatoes onion');
+    assert.equal(foods.dish, '');
+    assert.deepEqual(foods.required, ['rice', 'eggs', 'tomatoes', 'onion']);
     const lost = interpretCookingRequest("I don't know what to eat");
     assert.equal(lost.intent, 'undecided');
     assert.match(lost.reason, /country|ingredient|time/i);

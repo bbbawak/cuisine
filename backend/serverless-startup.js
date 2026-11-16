@@ -14,6 +14,9 @@ export const additiveStatements = [
  "alter table cuisine_generation_jobs add column if not exists owner_id text not null default ''",
  "alter table cuisine_generation_jobs add column if not exists host text not null default ''",
  "alter table cuisine_generation_jobs add column if not exists pid integer not null default 0",
+ "create table if not exists cuisine_cook_sessions(account_id text not null, recipe_id text not null, session_id text not null, status text not null default 'active', payload jsonb not null, version integer not null default 1, updated_at timestamptz not null default now(), primary key(account_id, recipe_id))",
+ "create index if not exists cuisine_cook_sessions_updated on cuisine_cook_sessions(account_id, updated_at desc)",
+ "alter table cuisine_cook_sessions enable row level security",
 ];
 export async function ensureAdditiveTables(query) {
  for (const sql of additiveStatements) await query(sql);

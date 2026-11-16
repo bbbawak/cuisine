@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { recipes } from '../data.js';
 import { replaceInferredFilters } from '../catalog-search.js';
@@ -10,7 +11,8 @@ describe('one recipe record', () => {
   it('keeps Pad Thai timing, image, sweetener, and tamarind form on the bundled recipe', () => {
     const recipe = recipes.find((item) => item.id === 'padthai');
     assert.equal(recipe.minutes, 47);
-    assert.equal(recipe.image, '/photos/padthai.png');
+    assert.equal(recipe.image, '/photos/editorial-padthai.jpg');
+    assert.ok(fs.existsSync(new URL('../../web/photos/editorial-padthai.jpg', import.meta.url)), 'the Pad Thai photo file exists');
     assert.ok(recipe.ingredients.some((item) => item.name === 'Palm sugar' && item.amount === '1'));
     assert.ok(recipe.ingredients.some((item) => /tamarind paste/i.test(item.name) && item.amount === '2'));
     assert.match(recipe.steps.join(' '), /1 tbsp palm sugar/);

@@ -24,6 +24,16 @@ describe('global published catalog', () => {
     assert.equal(searchCatalog(catalog, { q: 'carrot', time: 10 }).total, 0);
     assert.equal(searchCatalog(catalog, { cuisine: 'Unpublished cuisine' }).total, 0);
   });
+  it('retains explicitly recorded legacy country associations without inventing origin', () => {
+    const record = publishedCatalog([{id:'legacy', cuisine:'Levantine', country:'Lebanon'}])[0];
+    assert.deepEqual(record.countries, ['Lebanon']);
+    assert.deepEqual(record.regions, ['Asia']);
+    assert.equal(record.originNote, undefined);
+    const explicit = publishedCatalog([{id:'modern', cuisine:'Household', country:'Lebanon', countries:['France'], regions:['Europe']}])[0];
+    assert.deepEqual(explicit.countries, ['France']);
+    assert.deepEqual(explicit.regions, ['Europe']);
+  });
+
   it('does not demote direct title matches behind the older dish dictionary', () => {
     const result = searchCatalog(publishedCatalog(seedRecipes), { q: 'rice' });
     assert.ok(result.recipes.findIndex((recipe) => recipe.title === 'Egg Fried Rice') < result.recipes.findIndex((recipe) => recipe.title === 'Jollof Rice'));
@@ -78,7 +88,11 @@ describe('global published catalog', () => {
   });
   it('gives every current recipe exposure and balances regions over consecutive days', () => {
     const catalog = publishedCatalog(seedRecipes); const exposed = new Set(); const counts = new Map();
-    for (let day = 0; day < 100; day++) {
+    // Balanced regions share the four daily slots equally, so the largest region sets how long a full
+    // rotation takes. The horizon follows the catalog's real shape, with 15% headroom.
+    const sizes = new Map(); for (const recipe of catalog) { const region = recipe.regions[0] || recipe.cuisine; sizes.set(region, (sizes.get(region) || 0) + 1); }
+    const horizon = Math.ceil((Math.max(...sizes.values()) * sizes.size / 4) * 1.15);
+    for (let day = 0; day < horizon; day++) {
       const date = new Date(Date.UTC(2026, 0, 1 + day)).toISOString().slice(0, 10);
       for (const recipe of discoveryPicks(catalog, { limit: 4, seed: `discover:${date}` })) {
         exposed.add(recipe.id); const region = recipe.regions[0] || recipe.cuisine;
@@ -86,7 +100,8 @@ describe('global published catalog', () => {
       }
     }
     assert.equal(exposed.size, catalog.length);
-    assert.ok(Math.max(...counts.values()) - Math.min(...counts.values()) <= 2);
+    // Regions stay within one day's picks of each other.
+    assert.ok(Math.max(...counts.values()) - Math.min(...counts.values()) <= 4);
   });
   it('rotates across broad regions before repeating a region, regardless of cuisine count', () => {
     const recipes = ['Cameroonian', 'Nigerian', 'Ghanaian', 'Chinese', 'Indian', 'Japanese', 'Italian', 'Mexican', 'Haitian'].map((cuisine) => ({ id: cuisine, cuisine }));

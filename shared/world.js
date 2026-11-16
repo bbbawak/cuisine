@@ -1,7 +1,9 @@
 // Countries are listed even when no recipe exists. Dishes are names only.
 // A recipe id is set only when that recipe is already written in the catalog.
 import { countryOf } from './cuisine.js';
+import { shippedRecipesForDish } from './shipped-recipes.js';
 import { DISH_PHOTOS } from './dish-photos.js';
+import { explainPhotoCredit } from './licensed-dish-photo.js';
 
 const COUNTRIES = [
   ['AF', 'Afghanistan'], ['AL', 'Albania'], ['DZ', 'Algeria'], ['AD', 'Andorra'], ['AO', 'Angola'],
@@ -98,7 +100,7 @@ const DISHES = [
   { name: 'Kondre', aliases: ['Nkondre'], countries: ['CM'], recipeId: '' },
   { name: 'Egusi soup', aliases: ['Egusi', 'Agushie'], kinds: ['Soups'], countries: ['NG', 'CM', 'GH', 'BJ', 'TG'], recipeId: 'egusi' },
   { name: 'Jollof', aliases: ['Jollof rice'], kinds: ['Rice dishes'], related: ['Thieboudienne'], countries: ['NG', 'GH', 'SN', 'GM', 'CM'], recipeId: 'jollof' },
-  { name: 'Fufu', aliases: ['Foufou'], countries: ['GH', 'NG', 'CM', 'CI'], recipeId: '' },
+  { name: 'Fufu', aliases: ['Foufou'], countries: ['GH', 'NG', 'CM', 'CI'], recipeId: 'recipe-fufu' },
   { name: 'Njama Njama', aliases: [], countries: ['CM'], recipeId: '' },
   { name: 'Soya', aliases: ['Brochettes'], countries: ['CM'], recipeId: '' },
   { name: 'Sanga', aliases: ['Sangah'], countries: ['CM'], recipeId: '' },
@@ -106,10 +108,10 @@ const DISHES = [
   { name: 'Banga soup', aliases: ['Mbanga soup'], countries: ['CM'], recipeId: '' },
   { name: 'Water fufu', aliases: [], countries: ['CM'], recipeId: '' },
   { name: 'Banane malaxé', aliases: [], countries: ['CM'], recipeId: '' },
-  { name: 'Bobolo', aliases: [], countries: ['CM'], recipeId: '' },
+  { name: 'Bobolo', aliases: ['Ibobo'], countries: ['CM'], recipeId: '' },
   { name: 'Kwem', aliases: ['Kpwem'], countries: ['CM'], recipeId: '' },
   { name: 'Accra banana', aliases: [], countries: ['CM'], recipeId: '' },
-  { name: 'Kilichi', aliases: [], countries: ['CM'], recipeId: '' },
+  { name: 'Kilichi', aliases: ['Kilishi'], countries: ['CM'], recipeId: '' },
   { name: 'Nnam Ngon', aliases: ['Nnam Ngön'], countries: ['CM'], recipeId: '' },
   { name: 'Mbokko be Ngniiri', aliases: [], countries: ['CM'], recipeId: '' },
   { name: 'Domba', aliases: [], countries: ['CM'], recipeId: '' },
@@ -129,6 +131,22 @@ const DISHES = [
   { name: 'Porc braisé', aliases: ['Braised pork'], countries: ['CM'], recipeId: '' },
   { name: 'Gésier', aliases: ['Chicken gizzard'], countries: ['CM'], recipeId: '' },
   { name: 'Bean accra', aliases: ['Accra haricot'], countries: ['CM'], recipeId: '' },
+  // A recorded selection of Cameroon dishes that were missing from the shorter index. Not a census of Cameroonian cooking.
+  { name: 'Koki corn', aliases: ['Koki de maïs'], countries: ['CM'], summary: 'Fresh corn mixed with palm oil and steamed in leaves. This is not bean koki.', recipeId: 'recipe-koki-corn' },
+  { name: 'Ekomba', aliases: ['Komba', 'Ekomba de maïs', 'Ekomba de mais'], countries: ['CM'], summary: 'A Beti steamed cake of ground maize and roasted peanuts, wrapped in banana leaves. This is not bean koki and it is not koki corn.', recipeId: 'recipe-ekomba' },
+  { name: 'Kwacoco bible', aliases: [], countries: ['CM'], summary: 'Grated cocoyam with smoked fish and greens, wrapped in leaves and steamed.', recipeId: '' },
+  { name: 'Folon', aliases: [], countries: ['CM'], summary: 'A leafy green stew, often finished with peanut sauce or palm oil.', recipeId: '' },
+  { name: 'Keleng keleng', aliases: ['Keleng-keleng'], countries: ['CM'], summary: 'A jute-mallow leaf stew.', recipeId: '' },
+  { name: 'Fumbwa', aliases: [], countries: ['CM'], summary: 'A wild-leaf stew from forest regions.', recipeId: '' },
+  { name: 'Sese plantains', aliases: ['Turning plantains'], countries: ['CM'], summary: 'Green plantains simmered with red oil, crayfish, and smoked fish.', recipeId: '' },
+  { name: 'Ntouba ekon', aliases: [], countries: ['CM'], summary: 'Pounded plantain mash.', recipeId: '' },
+  { name: 'Accra cassava', aliases: [], countries: ['CM'], summary: 'Fried fritters made from grated cassava.', recipeId: '' },
+  { name: 'Mekala mbass', aliases: [], countries: ['CM'], summary: 'Fried cornmeal dough sold as street food.', recipeId: '' },
+  { name: 'Maïs braisé', aliases: ['Roasted corn'], countries: ['CM'], summary: 'Fresh corn roasted over charcoal.', recipeId: '' },
+  { name: 'Manioc grillé', aliases: ['Grilled cassava'], countries: ['CM'], summary: 'Cassava roasted over charcoal.', recipeId: '' },
+  { name: 'Folere juice', aliases: ['Bissap'], countries: ['CM'], summary: 'A cold drink made from dried hibiscus flowers.', recipeId: '' },
+  { name: 'Palm wine', aliases: ['Matango'], countries: ['CM'], summary: 'Fermented sap tapped from a palm tree.', recipeId: '' },
+  { name: 'Assok bitetam', aliases: [], countries: ['CM'], summary: 'A steamed or baked okra cake.', recipeId: '' },
   { name: 'Suya', aliases: [], countries: ['NG'], recipeId: 'suya' },
   { name: 'Efo riro', aliases: [], countries: ['NG'], recipeId: '' },
   { name: 'Moin moin', aliases: ['Moimoi'], countries: ['NG'], recipeId: '' },
@@ -136,7 +154,7 @@ const DISHES = [
   { name: 'Banku', aliases: [], countries: ['GH'], recipeId: '' },
   { name: 'Kenkey', aliases: [], countries: ['GH'], recipeId: '' },
   { name: 'Groundnut soup', aliases: ['Peanut soup', 'Maafe'], countries: ['GH', 'NG', 'CM', 'SN', 'ML', 'GM', 'GN', 'GW', 'SL', 'LR', 'CI', 'BF', 'BJ', 'TG'], recipeId: 'groundnut' },
-  { name: 'Thieboudienne', aliases: ['Ceebu jen'], countries: ['SN'], recipeId: '' },
+  { name: 'Thieboudienne', aliases: ['Ceebu jen'], countries: ['SN'], recipeId: 'thieboudienne' },
   { name: 'Yassa', aliases: ['Chicken Yassa'], countries: ['SN', 'GM'], recipeId: '', sourceUrl: 'https://visitthegambia.com/?page_id=3493' },
   { name: 'Poulet Moambe', aliases: ['Moambe'], countries: ['CG', 'CD'], recipeId: 'moambe' },
   { name: 'Doro wat', aliases: [], countries: ['ET'], recipeId: '' },
@@ -160,7 +178,7 @@ const DISHES = [
   { name: 'Miso soup', aliases: [], countries: ['JP'], recipeId: 'miso' },
   // Sushi is a broad food. Nigiri and Maki are styles of it, not other names for it, so they are not aliases.
   { name: 'Sushi', aliases: [], countries: ['JP'], recipeId: '', broad: true },
-  { name: 'Ramen', aliases: [], countries: ['JP'], recipeId: '' },
+  { name: 'Ramen', aliases: [], countries: ['JP'], recipeId: 'chicken-shoyu-ramen' },
   { name: 'Pho', aliases: [], countries: ['VN'], recipeId: '' },
   { name: 'Bibimbap', aliases: [], countries: ['KR'], recipeId: '' },
   { name: 'Kimchi', aliases: [], countries: ['KR'], recipeId: '' },
@@ -171,7 +189,7 @@ const DISHES = [
   { name: 'Spaghetti aglio e olio', aliases: ['Aglio e olio'], countries: ['IT'], recipeId: 'aglio' },
   { name: 'Greek salad', aliases: [], countries: ['GR'], recipeId: 'greek' },
   { name: 'Paella', aliases: [], kinds: ['Rice dishes'], countries: ['ES'], recipeId: '' },
-  { name: 'Feijoada', aliases: [], countries: ['BR'], recipeId: '' },
+  { name: 'Feijoada', aliases: [], countries: ['BR'], recipeId: 'recipe-feijoada' },
   { name: 'Jerk chicken', aliases: [], countries: ['JM'], recipeId: '' },
   { name: 'Black bean tacos', aliases: ['Tacos'], countries: ['MX'], recipeId: 'tacos' },
   { name: 'Peking duck', aliases: [], countries: ['CN'], recipeId: '' },
@@ -180,11 +198,11 @@ const DISHES = [
   { name: 'Mapo tofu', aliases: [], countries: ['CN'], recipeId: '' },
   { name: 'Koshari', aliases: ['Koshary'], countries: ['EG'], recipeId: '' },
   { name: 'Ful medames', aliases: ['Ful'], countries: ['EG', 'SD'], recipeId: 'ful' },
-  { name: 'Githeri', aliases: ['Githeri beans', 'Nyoyo'], summary: 'A maize-and-bean dish. Dried maize and dried beans take much longer than precooked or canned ones.', countries: ['KE'], recipeId: '' },
+  { name: 'Githeri', aliases: ['Githeri beans', 'Nyoyo', 'Kenyan beans and maize', 'Maize and beans'], summary: 'A maize-and-bean dish. Dried maize and dried beans take much longer than precooked or canned ones.', countries: ['KE'], recipeId: '' },
   { name: 'Nyama choma', aliases: [], countries: ['KE'], recipeId: '' },
   { name: 'Ugali', aliases: [], countries: ['KE', 'TZ'], recipeId: '' },
   { name: 'Pilau', aliases: [], kinds: ['Rice dishes'], countries: ['KE', 'TZ'], recipeId: '' },
-  { name: 'Ceviche', aliases: [], countries: ['PE'], recipeId: '' },
+  { name: 'Ceviche', aliases: [], countries: ['PE'], recipeId: 'recipe-ceviche' },
   { name: 'Empanadas', aliases: [], countries: ['AR'], recipeId: '' },
   { name: 'Asado', aliases: [], countries: ['AR'], recipeId: '' },
   { name: 'Arepas', aliases: [], countries: ['CO', 'VE'], recipeId: '' },
@@ -346,7 +364,7 @@ const DISHES = [
   { name: "Shepherd's pie", aliases: ['Shepherds pie'], countries: ['GB'], recipeId: '' },
   { name: 'Bulgogi', aliases: [], countries: ['KR'], recipeId: '' },
   { name: 'Pozole', aliases: [], countries: ['MX'], recipeId: '' },
-  { name: 'Moqueca', aliases: [], countries: ['BR'], recipeId: '' },
+  { name: 'Moqueca', aliases: [], countries: ['BR'], recipeId: 'recipe-moqueca' },
   { name: 'Okonomiyaki', aliases: [], countries: ['JP'], recipeId: '' },
   { name: 'Sinigang', aliases: [], countries: ['PH'], recipeId: '' },
 ];
@@ -427,7 +445,7 @@ function presentDish(dish) {
     source: dish.source || 'cuisine',
     ...(dish.sourceUrl ? { sourceUrl: dish.sourceUrl } : {}),
     ...(dish.broad ? { broad: true, versions: dish.versions || [] } : {}),
-    ...(photo ? { image: photo.image, imageCredit: photo.credit, imageSource: 'photograph', imageLabel: `${dish.name}. Wikimedia Commons photograph.` } : dish.image ? { image: dish.image, imageCredit: dish.imageCredit || '', imageSource: 'photograph', imageLabel: `${dish.name}. ${dish.imageCredit || 'Photograph.'}` } : {}),
+    ...(photo ? { image: photo.image, imageCredit: explainPhotoCredit(photo.credit, dish.name), imageSource: 'photograph', imageLabel: `${dish.name}. Wikimedia Commons photograph of this dish.` } : dish.image ? { image: dish.image, imageCredit: explainPhotoCredit(dish.imageCredit || '', dish.name), imageSource: 'photograph', imageLabel: `${dish.name}. Photograph of this dish.` } : {}),
   };
 }
 
@@ -442,6 +460,25 @@ export function dishRecords() {
 // The saved database row can be older than the dish record. The page shows every country on the record.
 export function recordedCountryCodes(dishId) {
   return dishRecords().find((dish) => dish.id === dishId)?.countryCodes || [];
+}
+
+// A dish page for a recorded food that is not in the search database yet.
+export function catalogDishPage(id) {
+  const record = dishRecords().find((dish) => dish.id === id);
+  if (!record) return null;
+  const countries = (record.countryCodes || []).map((code) => ({ code, name: countryByCode(code)?.name || code }));
+  const titleFor = (code, country) => {
+    const adjective = (cuisineNamesFor(code) || [])[0];
+    const label = adjective ? adjective[0].toUpperCase() + adjective.slice(1) : country;
+    return `${label} ${record.name}`;
+  };
+  return {
+    id: record.id, name: record.name, aliases: record.aliases || [], countries,
+    regional: countries.map((country) => ({ ...country, recipeTitle: titleFor(country.code, country.name), recipeIds: shippedRecipesForDish(record.id).map((recipe) => recipe.id) })),
+    image: record.image || '', imageCredit: record.imageCredit || '', description: record.summary || '',
+    sourceUrl: record.sourceUrl || '', source: record.source || 'cuisine', license: '',
+    meals: record.meals || [], recipes: shippedRecipesForDish(record.id), related: [],
+  };
 }
 
 const REGION_CODES = {
@@ -510,7 +547,11 @@ export function matchDishes(q) {
     const codes = REGION_CODES[needle];
     return DISHES.filter((dish) => dish.countries.some((code) => codes.includes(code)));
   }
-  return DISHES.filter((dish) => dishMatches(dish, needle));
+  const hits = DISHES.filter((dish) => dishMatches(dish, needle));
+  const bare = (value) => fold(value).replace(/\band\b/g, ' ').replace(/\s+/g, ' ').trim();
+  const asked = bare(needle);
+  const exact = hits.filter((dish) => [dish.name, ...(dish.aliases || [])].some((name) => fold(name) === needle || bare(name) === asked));
+  return exact.length ? exact : hits;
 }
 
 export function recipePlaces(recipeId) {
@@ -578,6 +619,8 @@ const CUISINE_CODES = {
   gambian: 'GM', kenyan: 'KE', lebanese: 'LB', mexican: 'MX', moroccan: 'MA', nigerian: 'NG', norwegian: 'NO', peruvian: 'PE',
   polish: 'PL', portuguese: 'PT', russian: 'RU', senegalese: 'SN', spanish: 'ES', swedish: 'SE', thai: 'TH',
   turkish: 'TR', vietnamese: 'VN',
+  'south african': 'ZA', 'ivory coast': 'CI', beninese: 'BJ', togolese: 'TG', ivorian: 'CI', liberian: 'LR', malian: 'ML', sudanese: 'SD', tanzanian: 'TZ', ugandan: 'UG',
+  zambian: 'ZM', indonesian: 'ID', korean: 'KR', chinese: 'CN', burkinabe: 'BF', guinean: 'GN', congolese: 'CD',
 };
 
 export function cuisineNamesFor(code) {

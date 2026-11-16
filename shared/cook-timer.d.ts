@@ -9,6 +9,7 @@ export type CookTimer = {
   recipeTitle?: string;
   duration?: number;
   alerted?: boolean;
+  manual?: boolean;
 };
 export function timerSeconds(timer: CookTimer | null, now?: number): number | null;
 export function pauseTimer(timer: CookTimer | null, now?: number): CookTimer | null;

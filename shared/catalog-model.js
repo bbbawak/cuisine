@@ -4,11 +4,11 @@ import { seedRegions } from './catalog-regions.js';
 const unique = (values) => [...new Set(values.filter((value) => typeof value === 'string').map((value) => value.trim()).filter(Boolean))];
 export function classifications(recipe) {
   // A legacy cuisine label can establish a geographic association, never exclusive origin.
-  const associatedCountry = matchCountry(countryOf(recipe.cuisine));
+  const associatedCountry = matchCountry(recipe.country) || matchCountry(countryOf(recipe.cuisine));
   const countries = recipe.countries?.length ? recipe.countries : associatedCountry ? [associatedCountry.name] : [];
   return {
     cuisines: unique([recipe.cuisine || '', ...(recipe.cuisines || [])]),
-    countries: unique(countries), regions: unique(recipe.regions?.length ? recipe.regions : seedRegions[countryOf(recipe.cuisine)] || []),
+    countries: unique(countries), regions: unique(recipe.regions?.length ? recipe.regions : seedRegions[associatedCountry?.name] || seedRegions[countryOf(recipe.cuisine)] || seedRegions[recipe.cuisine] || []),
     traditions: unique(recipe.traditions || []), styles: unique(recipe.cookingStyles || []),
   };
 }

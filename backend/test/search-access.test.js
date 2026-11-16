@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { recipes } from '../data.js';
-import { searchCatalog } from '../../shared/catalog-search.js';
+import { isSideOrSweet, mealsForRequest, searchCatalog } from '../../shared/catalog-search.js';
 import { apiOriginFallbacks, catalogFromWritten, preferredApiOrigin } from '../../shared/search-access.js';
 
 describe('search keeps working', () => {
@@ -29,6 +29,15 @@ describe('search keeps working', () => {
   it('still applies a meal filter on the written catalog', () => {
     const page = catalogFromWritten(recipes, { q: 'Jollof', meal: 'breakfast' }, 0, 12, searchCatalog);
     assert.equal(page.recipes.some((recipe) => recipe.id === 'jollof'), false);
+  });
+
+  it('answers a dinner request with meals, not desserts', () => {
+    const page = mealsForRequest(recipes, 'Find me dinner');
+    assert.equal(page.meal, 'dinner');
+    assert.ok(page.recipes.length > 0);
+    assert.equal(page.recipes.some((recipe) => isSideOrSweet(recipe.title)), false);
+    assert.equal(page.recipes.some((recipe) => /apple pie|baklava/i.test(recipe.title)), false);
+    assert.ok(page.recipes.every((recipe) => (recipe.meals || []).includes('dinner')));
   });
 
   it('does not invent a recipe that is not in the written catalog', () => {

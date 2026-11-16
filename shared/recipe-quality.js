@@ -37,7 +37,8 @@ function fold(value) {
 }
 
 function mentions(text, word) {
-  const re = new RegExp(`\\b${word}(?:es|s)?\\b`, 'ig');
+  const stem = word.endsWith('y') ? `(?:${word}|${word.slice(0, -1)}ies)` : word.endsWith('f') ? `(?:${word}|${word.slice(0, -1)}ves)` : word;
+  const re = new RegExp(`\\b${stem}(?:es|s)?\\b`, 'ig');
   let match;
   while ((match = re.exec(text))) {
     if (word === 'palm' && /^palms$/i.test(match[0])) continue;
@@ -53,6 +54,8 @@ function mentions(text, word) {
 function cookingMentions(text, word) {
   return String(text || '').split(/[.\n]/).some((sentence) => {
     if (!mentions(sentence, word)) return false;
+    const comparison = new RegExp(`\\b(like|as|beside|next to|inside|outside|under|over|than|instead of|not in|color of|colour of)\\s+(?:a |an |the )?(?:\\w+ )?${word}`, 'i');
+    if (comparison.test(sentence) && !new RegExp(`\\b(add|stir|pour|toss|mix|fold)\\b[^.]{0,40}\\b${word}`, 'i').test(sentence)) return false;
     const warning = /\b(label|optional|not required|not a required|read the)\b/i.test(sentence);
     const adds = new RegExp(`\\b(add|stir|pour|toss|lay|brush|top)\\b[^\\n.]{0,40}\\b${word}\\b|\\b${word}\\b[^\\n.]{0,40}\\b(add|stir|pour|toss)\\b`, 'i').test(sentence);
     if (warning && !adds) return false;
@@ -72,15 +75,36 @@ function sameFoodInMethod(name, stepText) {
 function coveredByIngredient(listedBlob, stepText, word) {
   const blob = String(listedBlob || '');
   if (word === 'fish' && /\b(salmon|tuna|tilapia|catfish|cod|haddock|mackerel|trout)\b/i.test(blob)) return true;
-  if ((word === 'noodle' || word === 'pasta') && /\b(linguine|spaghetti|penne|fettuccine|tagliatelle|macaroni|pasta|rice noodles?)\b/i.test(blob)) return true;
+  if ((word === 'noodle' || word === 'pasta') && /\b(linguine|spaghetti|penne|fettuccine|tagliatelle|macaroni|ziti|rigatoni|orzo|pasta|rice noodles?)\b/i.test(blob)) return true;
+  if (word === 'sausage' && /\b(bratwurst|chorizo|kielbasa|andouille|sausages?)\b/i.test(blob)) return true;
   if (word === 'cheese' && /\b(mozzarella|cheddar|parmesan|parmigiano|pecorino|gruy[eè]re|feta|paneer|halloumi|ricotta|imeruli|imeretian)\b/i.test(blob)) return true;
   if (word === 'shrimp' && /\b(shrimps?|prawns?)\b/i.test(blob)) return true;
   if (word === 'peanut' && /\b(peanuts?|groundnuts?)\b/i.test(blob)) return true;
-  if (word === 'bread' && (/\b(bread|buns?|rolls?)\b/i.test(blob) || (/\bflour\b/i.test(blob) && /\b(dough|knead)\b/i.test(stepText)))) return true;
+  if (word === 'bread' && (/\b(bread|buns?|rolls?|pita|naan|flatbread|tortillas?|baguette)\b/i.test(blob) || (/\bflour\b/i.test(blob) && /\b(dough|knead)\b/i.test(stepText)))) return true;
   return false;
 }
 
+// A method often names a group instead of each food: "stir in the herbs", "scatter the nuts".
+const GROUPS = [
+  [/\b(parsley|cilantro|coriander|dill|mint|basil|chives|tarragon|oregano|thyme|sage|rosemary|scent leaf|scallions?)\b/i, /\b(herbs|leaves|greens)\b/i],
+  [/\b(walnuts?|pistachios?|pecans?|almonds?|hazelnuts?|cashews?|peanuts?)\b/i, /\bnuts\b/i],
+  [/\b(carrots?|parsnips?|potato(?:es)?|turnips?|beets?|onions?|celery|peppers?|zucchini|squash)\b/i, /\b(vegetables|veg)\b/i],
+  [/\b(seeds?)\b/i, /\bseeds\b/i],
+  [/\b(cheddar|monterey jack|gruy[eè]re|mozzarella|parmesan|ricotta|feta)\b/i, /\bcheeses?\b/i],
+  [/\b(bread|loaf|baguette)\b/i, /\b(loaf|bread)\b/i],
+  [/\bdrippings\b/i, /\b(fat|drippings)\b/i],
+  [/\b(asparagus)\b/i, /\bspears\b/i],
+  [/\b(potato(?:es)?|sweet potato(?:es)?)\b/i, /\b(wedges|mash|cubes)\b/i],
+  [/\b(cauliflower|broccoli)\b/i, /\bflorets\b/i],
+];
+
 function usedInSteps(name, stepText) {
+  // Accents removed, punctuation kept: sentence boundaries matter to the negation check in mentions().
+  stepText = String(stepText || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (GROUPS.some(([food, group]) => food.test(fold(name)) && group.test(stepText))) return true;
+  // Water is used whenever something is boiled, simmered or steamed; salt "for the water" makes salted water.
+  if (/^water\b/i.test(fold(name)) && /\b(boil\w*|simmer\w*|steam\w*|parboil\w*|soak\w*)\b/i.test(stepText)) return true;
+  if (/^salt\b/i.test(fold(name)) && /\bsalted\b/i.test(stepText)) return true;
   const words = tokens(name);
   if (words.some((word) => mentions(stepText, word) || (word.endsWith('s') && mentions(stepText, word.slice(0, -1))))) return true;
   if (sameFoodInMethod(name, stepText)) return true;
@@ -427,7 +451,7 @@ export function assessRecipe(recipe, context = {}) {
   if (/\b(chicken|pork|turkey|ground beef|minced beef|ground lamb|minced lamb|ground veal|ground meat)\b/i.test(blob) && /\b(serve|served|serving)\b[^.]{0,40}\b(rare|raw)\b/i.test(blob)) {
     add('critical', 'food-safety', 'The method tells you to serve chicken, pork, turkey, or ground meat rare or raw.');
   }
-  const driedKidney = ingredients.some((item) => /kidney beans?/i.test(item.name) && !/canned|tinned|cooked/i.test(item.name));
+  const driedKidney = ingredients.some((item) => /kidney beans?/i.test(item.name) && !/canned|tinned|cooked|\bcans?\b|\btins?\b|drained/i.test(`${item.name} ${item.unit || ''} ${item.note || ''}`));
   if (driedKidney && !/\bboil/i.test(stepText)) {
     add('major', 'kidney-bean-safety', 'Dried red kidney beans need a hard boil. Soaking or warming them does not make them safe.');
   }
@@ -460,12 +484,12 @@ export function assessRecipe(recipe, context = {}) {
   if (claimsTradition) {
     add('review', 'authenticity', 'The recipe uses authenticity language without naming which version it is or where that claim comes from.');
   }
-  const heatVerb = /\b(heat|oven|boil|simmer|fry|grill|steam|bake|roast|saut[eé]|medium|low|high)\b/i.test(stepText);
+  const heatVerb = /\b(heat\w*|oven|boil\w*|simmer\w*|fr(?:y|ies|ied)|grill\w*|steam\w*|bak(?:e|es|ed|ing)|roast\w*|saut[eé]\w*|melt\w*|medium|low|high)\b/i.test(stepText);
   const cooks = Number(recipe?.cookMinutes) > 0 || (named > 0 && heatVerb);
   if (cooks && steps.length && !heatVerb) {
     add('review', 'heat-missing', 'The method does not name a heat level or cooking method.');
   }
-  if (cooks && steps.length && !/\b(until|tender|golden|thick|set|flaky|soft|wilt|glossy|brown|fragrant|ready|coated|shrink|bend|reaches|melt|bubbl|firm|puffy)\b/i.test(stepText)) {
+  if (cooks && steps.length && !/\b(until|tender|golden|thick|set|flaky|flakes|soft|wilt|glossy|brown|fragrant|ready|coated|shrink|bend|reaches|reads|melt|bubbl|firm|puffy|opaque|done when|crisp|smooth|dissolved|chilled|cold)\b|°[CF]/i.test(stepText)) {
     add('review', 'doneness-missing', 'The method does not say how to tell the food is ready.');
   }
   if (context.duplicate) add('review', 'duplicate', 'Another recipe uses this same title.');

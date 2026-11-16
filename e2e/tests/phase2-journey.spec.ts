@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures';
 
-const search = 'Search dishes, ingredients, cuisines, or countries';
+const search = 'Search any dish, cuisine or ingredient';
 
 async function cookTheGeneratedDish(page, pageErrors, width: number) {
   test.setTimeout(240_000);
@@ -17,7 +17,12 @@ async function cookTheGeneratedDish(page, pageErrors, width: number) {
   await input.fill('khachapuri');
   await expect(page.getByRole('listbox', { name: 'Dish suggestions' })).toBeVisible();
   await input.press('Enter');
-  await expect(page).toHaveURL(/\/home\/preparing/, { timeout: 20_000 });
+  // A known dish name opens its dish page, which starts the draft; other names open the preparing screen.
+  await expect(page).toHaveURL(/\/home\/(?:preparing|dish\/khachapuri)/, { timeout: 20_000 });
+  const unconfigured = page.getByText(/recipe service is not configured/i).first();
+  if (await unconfigured.waitFor({ state: 'visible', timeout: 15_000 }).then(() => true, () => false)) {
+    test.skip(true, 'This journey writes a real recipe and needs a recipe-writing model; the test API has none.');
+  }
   const choice = page.getByRole('button', { name: /Imeruli|Imeretian/i });
   await choice.waitFor({ state: 'visible', timeout: 30_000 }).then(async () => {
     if (!page.url().includes('/home/recipe/')) await choice.click();
@@ -39,13 +44,13 @@ async function cookTheGeneratedDish(page, pageErrors, width: number) {
   await expect(page.getByText('Saved to your recipes.', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: /Khachapuri/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Add to grocery list', exact: true }).click();
-  await page.getByRole('button', { name: /Add \d+ to my list/ }).click();
-  const added = page.getByText(/^Added /);
-  await expect(added).toBeVisible();
-  const food = (await added.innerText()).replace(/^Added /, '').replace(/\.$/, '').split(',')[0].trim();
-  await page.getByRole('button', { name: 'Open list', exact: true }).click();
+  await page.getByRole('button', { name: 'Add to shopping list', exact: true }).click();
   await expect(page.getByText('Shopping list', { exact: true })).toBeVisible();
+  const food = await page.evaluate(() => {
+    const rows = JSON.parse(localStorage.getItem('chefbuddy.shop') || '[]') as { name?: string }[];
+    return rows.find((row) => row.name)?.name || '';
+  });
+  expect(food).toBeTruthy();
   await expect(page.getByText(food, { exact: false }).last()).toBeVisible();
   await page.reload();
   await expect(page.getByText('Shopping list', { exact: true })).toBeVisible();

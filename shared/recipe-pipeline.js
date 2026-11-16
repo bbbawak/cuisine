@@ -18,6 +18,11 @@ const DISTINCTIONS = [
     not: ['okok'],
     note: 'The published Eru recipe is one Southwest Cameroon home method. This page does not call that dish Okok.',
   },
+  {
+    names: ['domoda', 'tio durango'],
+    not: ['groundnut soup', 'peanut soup', 'maafe'],
+    note: 'Domoda is a Gambian groundnut stew. It is not groundnut soup, peanut soup, or maafe. Use groundnuts or peanut butter, with an amount.',
+  },
 ];
 
 export function foldDish(value) {
@@ -46,7 +51,9 @@ export function sameDish(left, right) {
   if (a.includes('soup') !== b.includes('soup')) return false;
   const leftText = a.join(' ');
   const rightText = b.join(' ');
-  return leftText === rightText || leftText.includes(rightText) || rightText.includes(leftText);
+  // Whole words only: "Puri" is not "Khachapuri", and "Eru" is not "Peru".
+  const padded = (text) => ` ${text} `;
+  return leftText === rightText || padded(leftText).includes(padded(rightText)) || padded(rightText).includes(padded(leftText));
 }
 
 export function identifyDish(query) {

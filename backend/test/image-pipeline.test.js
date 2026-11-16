@@ -7,7 +7,7 @@ import { artDirection, PROMPT_VERSION, reviewChecklist, styleFor } from '../../s
 import { cardPhoto } from '../../shared/card-photo.js';
 import { createImageLedger } from '../image-ledger.js';
 import { checkImage, createImageStorage, makeFiles } from '../image-files.js';
-import { contentKey, publishedView, queueRecipes, reviewAndPublish, runQueue } from '../image-pipeline.js';
+import { checklistFor, contentKey, findPhotographs, publishedView, queueRecipes, reviewAndPublish, runQueue } from '../image-pipeline.js';
 import { imageReport } from '../image-report.js';
 import { uploadObject } from '../photo-storage.js';
 
@@ -106,7 +106,7 @@ describe('image files and checks', () => {
     const root = tmp();
     const local = createImageStorage({ settings: null, localRoots: [root] });
     const stored = await local.store('jollof', 'abc123', PROMPT_VERSION, files);
-    assert.match(stored.variants[2].url, /^\/photos\/managed\/recipe-images\/jollof\/abc123-cuisine-editorial-v3-w1280\.webp$/);
+    assert.match(stored.variants[2].url, /^\/photos\/managed\/recipe-images\/jollof\/abc123-cuisine-editorial-v4-w1280\.webp$/);
     assert.ok(fs.existsSync(path.join(root, stored.variants[2].url)));
     const again = await local.store('jollof', 'abc123', PROMPT_VERSION, files);
     assert.deepEqual(again, stored);
@@ -287,6 +287,57 @@ describe('controlled run on three dishes with a stand-in image service', () => {
     assert.equal(ledger.withdraw('jollof', { by: 'ada', reason: '' }).error, 'reviewer-and-reason-required');
     assert.equal(ledger.withdraw('jollof', { by: 'ada', reason: 'Plate looks wrong on a phone.' }).record.state, 'withdrawn');
     assert.equal(ledger.publishedFor('jollof'), null);
+  });
+});
+
+describe('licensed photographs', () => {
+  const credit = 'Photo: A. Cook · CC BY-SA 4.0 · Wikimedia Commons';
+  async function setup() {
+    const root = tmp();
+    const ledger = createImageLedger({ file: path.join(root, 'image-ledger.json') });
+    const storage = createImageStorage({ settings: null, localRoots: [root] });
+    const fetched = [];
+    let seed = 40;
+    const fetchBytes = async (url) => { fetched.push(url); seed += 1; return picture(seed); };
+    return { ledger, storage, fetched, fetchBytes };
+  }
+
+  it('puts a licensed photo up for review at no cost, and shows it only after approval with its credit', async () => {
+    const { ledger, storage, fetchBytes } = await setup();
+    const find = async (title) => (title === 'Ndole' ? { image: 'https://upload.wikimedia.org/ndole.jpg', imageCredit: credit, imageSource: 'photograph' } : null);
+    const run = await findPhotographs({ ledger, recipes: [JOLLOF, NDOLE], find, fetchBytes, storage });
+    assert.deepEqual(run.none, ['jollof']);
+    assert.equal(run.found.length, 1);
+    const record = ledger.find(run.found[0]);
+    assert.equal(record.state, 'generated');
+    assert.equal(record.source, 'photograph');
+    assert.equal(record.license, 'CC BY-SA 4.0');
+    assert.equal(record.cost.dollars, 0);
+    assert.equal(ledger.publishedFor('ndole'), null, 'nothing is shown before approval');
+    // The license box is required for a photograph.
+    const items = checklistFor(NDOLE, record);
+    assert.ok(items.some((item) => item.id === 'license'));
+    const withoutLicense = Object.fromEntries(items.filter((item) => item.id !== 'license').map((item) => [item.id, true]));
+    assert.equal(reviewAndPublish({ ledger, id: record.id, recipe: NDOLE, reviewer: 'ada', decision: 'approve', checklist: withoutLicense }).error, 'checklist-incomplete');
+    const all = Object.fromEntries(items.map((item) => [item.id, true]));
+    assert.equal(reviewAndPublish({ ledger, id: record.id, recipe: NDOLE, reviewer: 'ada', decision: 'approve', checklist: all }).record.state, 'published');
+    const view = publishedView(ledger.publishedFor('ndole'));
+    assert.equal(view.imageSource, 'photograph');
+    assert.equal(view.imageCredit, credit);
+    assert.doesNotMatch(view.imageLabel, /AI-generated/);
+  });
+
+  it('skips a recipe that already has a picture under review, and ignores a photo with no credit', async () => {
+    const { ledger, storage, fetchBytes, fetched } = await setup();
+    const find = async () => ({ image: 'https://upload.wikimedia.org/x.jpg', imageCredit: '', imageSource: 'photograph' });
+    const first = await findPhotographs({ ledger, recipes: [TURKEY], find, fetchBytes, storage });
+    assert.deepEqual(first.none, ['hol-roast-turkey'], 'a photo without a credit is not used');
+    assert.equal(fetched.length, 0);
+    const credited = async () => ({ image: 'https://upload.wikimedia.org/turkey.jpg', imageCredit: credit, imageSource: 'photograph' });
+    await findPhotographs({ ledger, recipes: [TURKEY], find: credited, fetchBytes, storage });
+    const again = await findPhotographs({ ledger, recipes: [TURKEY], find: credited, fetchBytes, storage });
+    assert.deepEqual(again.skipped, ['hol-roast-turkey']);
+    assert.equal(ledger.forRecipe('hol-roast-turkey').length, 1);
   });
 });
 

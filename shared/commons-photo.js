@@ -19,6 +19,10 @@ export function commonsPhotoFrom(title, page, info) {
   if (!file || NOT_PHOTO.test(file)) return null;
   const fileText = fold(decodeURIComponent(file));
   const namedInFile = name.split(' ').filter((word) => word.length >= 4).some((word) => fileText.includes(word));
+  const styles = ['shoyu', 'shio', 'miso', 'tonkotsu', 'spicy', 'vegetarian', 'vegan'];
+  const askedStyles = styles.filter((word) => name.includes(word));
+  const fileStyles = styles.filter((word) => fileText.includes(word));
+  if (askedStyles.length && fileStyles.some((word) => !askedStyles.includes(word))) return null;
   const description = String(page?.description || '');
   if (description && !FOOD.test(description)) return null;
   if (!namedInFile) return null;

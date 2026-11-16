@@ -106,6 +106,7 @@ const DISHES = [
   { test: /\bred red\b/i, cuisine: 'Ghana', firm: true },
   { test: /thieboudienne|ceebu\s*jen|thiebou/i, cuisine: 'Senegal', firm: true },
   { test: /\byassa\b/i, cuisine: 'Senegal', firm: true },
+  { test: /\bdomoda\b|\btio durango\b/i, cuisine: 'Gambia', firm: true },
   { test: /moambe|nyembwe/i, cuisine: 'Congo', firm: true },
   { test: /\bliboke\b/i, cuisine: 'Congo', firm: true },
   { test: /saka\s*saka|\bpondu\b/i, cuisine: 'Congo', firm: true },
@@ -143,7 +144,7 @@ const DISHES = [
   { test: /miso\s*soup/i, cuisine: 'Japan', firm: true },
 ];
 
-const SHARED = /\begusi\b|\bagushi|\bakatewa\b|\bjollof\b|\bdjolof\b|\bfufu\b|\bfoufou\b|groundnut soup|\bmaafe\b|\bdomoda\b|peanut soup/i;
+const SHARED = /\begusi\b|\bagushi|\bakatewa\b|\bjollof\b|\bdjolof\b|\bfufu\b|\bfoufou\b|groundnut soup|\bmaafe\b|peanut soup/i;
 const LEAD = /^(?:west african|nigerian|ghanaian|cameroonian|senegalese|congolese|beninese|togolese|ivorian|malian|gambian|ethiopian|haitian|moroccan|thai|indian|mexican|italian|greek|japanese|korean|chinese|vietnamese|african)\s+/i;
 
 function countriesNamed(value) {

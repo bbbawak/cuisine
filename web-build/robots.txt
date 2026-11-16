@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /dev/
+Sitemap: https://chefbuddy-gamma.vercel.app/sitemap.xml

@@ -7,6 +7,8 @@ export const fontFamily = {
   bodyMedium: 'Figtree_500Medium',
   bodySemi: 'Figtree_600SemiBold',
   bodyBold: 'Figtree_700Bold',
+  // The editorial serif: recipe titles and the step being cooked. Never for small text.
+  serif: 'Fraunces_600SemiBold',
 } as const;
 
 export const type = {
@@ -28,9 +30,16 @@ export const type = {
     lineHeight: 22,
   } satisfies TextStyle,
   cooking: {
-    fontFamily: fontFamily.bodyMedium,
-    fontSize: 21,
-    lineHeight: 28,
+    fontFamily: fontFamily.serif,
+    fontSize: 26,
+    lineHeight: 34,
+    letterSpacing: -0.3,
+  } satisfies TextStyle,
+  editorial: {
+    fontFamily: fontFamily.serif,
+    fontSize: 30,
+    lineHeight: 36,
+    letterSpacing: -0.5,
   } satisfies TextStyle,
   meta: {
     fontFamily: fontFamily.bodySemi,

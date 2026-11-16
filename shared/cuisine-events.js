@@ -1,4 +1,4 @@
-export const EVENT_TYPES = ['recipe.viewed', 'recipe.saved', 'cooking.started', 'cooking.completed', 'video.published', 'grocery.updated', 'meal_plan.opened'];
+export const EVENT_TYPES = ['recipe.viewed', 'recipe.saved', 'cooking.started', 'cooking.completed', 'video.published', 'grocery.updated', 'meal_plan.opened', 'studio.ai_edit'];
 
 export function cuisineEvent(input = {}) {
   const type = String(input.type || '');

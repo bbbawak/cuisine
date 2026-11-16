@@ -49,12 +49,12 @@ const FOODS = [
   {
     name: 'Groundnut soup',
     query: 'groundnut',
-    note: 'Peanut soup is cooked in several West African kitchens, under names such as groundnut soup, maafe, and domoda. The country on a card is where that recipe is cooked.',
-    names: ['groundnut soup', 'groundnut', 'peanut soup', 'maafe', 'domoda'],
+    note: 'Peanut soup is cooked in several West African kitchens, under names such as groundnut soup and maafe. Domoda is a different Gambian groundnut stew. The country on a card is where that recipe is cooked.',
+    names: ['groundnut soup', 'groundnut', 'peanut soup', 'maafe'],
     places: ['Ghana', 'Nigeria', 'Cameroon', 'Senegal', 'Mali', 'Gambia', 'Guinea', 'Guinea-Bissau', 'Sierra Leone', 'Liberia', "Côte d'Ivoire", 'Burkina Faso', 'Benin', 'Togo'],
     must: 'peanut butter or groundnuts, with an amount',
     ingredient: /peanut|groundnut/i,
-    title: /groundnut|peanut|maafe|domoda/i,
+    title: /groundnut|peanut|maafe/i,
   },
   {
     name: 'Mbongo Tchobi',

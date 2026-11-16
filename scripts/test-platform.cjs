@@ -29,10 +29,17 @@ async function call(url, body, method) {
     const catalog = await call('/catalog/search?limit=50');
     assert.ok(catalog.total > 20);
     for (const recipe of catalog.recipes) assert.equal((await call(`/recipes/${recipe.id}`)).recipe.id, recipe.id);
-    assert.ok((await call('/catalog/search?q=tomatoes')).recipes.some((recipe) => recipe.id === 'jollof'));
+    assert.ok((await call('/catalog/search?q=tomatoes&limit=100')).recipes.some((recipe) => recipe.id === 'jollof'));
     assert.ok((await call('/catalog/search?q=Italian')).recipes.some((recipe) => recipe.id === 'aglio'));
-    assert.ok((await call('/catalog/search?q=jolloff')).suggestions.includes('Jollof'));
-    for (const entry of (await call('/catalog/cuisines?limit=50')).entries) assert.ok((await call(`/catalog/search?cuisine=${encodeURIComponent(entry.name)}`)).total > 0, `directory link: ${entry.name}`);
+    // A misspelling either opens Jollof directly (auto-corrected) or offers it as a suggestion.
+    const misspelt = await call('/catalog/search?q=jolloff');
+    assert.ok((misspelt.corrected === 'jollof' && misspelt.recipes.some((recipe) => recipe.id === 'jollof')) || misspelt.suggestions.includes('Jollof'));
+    // Every directory entry leads somewhere: written recipes open as a filter; a country with only named
+    // dishes says so (recipes: 0, dishes > 0) and the app opens its dish page instead of an empty filter.
+    for (const entry of (await call('/catalog/cuisines?limit=50')).entries) {
+      if (entry.recipes === 0 && !(entry.recipeIds || []).length) { assert.ok(entry.dishes > 0, `directory dishes: ${entry.name}`); continue; }
+      assert.ok((await call(`/catalog/search?cuisine=${encodeURIComponent(entry.name)}`)).total > 0, `directory link: ${entry.name}`);
+    }
     const owner = (await call('/accounts/register', { name: 'Platform Owner', username: 'platformowner', password: 'local-test-123' })).account;
     const friend = (await call('/accounts/register', { name: 'Platform Friend', username: 'platformfriend', password: 'local-test-123' })).account;
     const login = await call('/accounts/login', { username: owner.username, password: 'local-test-123' });

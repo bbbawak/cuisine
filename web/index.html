@@ -59,11 +59,76 @@
         -moz-osx-font-smoothing: grayscale;
         -ms-overflow-style: scrollbar;
       }
-      [role="button"]:focus-visible, input:focus-visible, textarea:focus-visible {
+      [role="button"]:focus-visible, [role="link"]:focus-visible, input:focus-visible, textarea:focus-visible {
         outline: 3px solid #C87552;
         outline-offset: 3px;
       }
-      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+      @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        [role="button"],
+        [role="link"] {
+          transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1),
+            background-color 200ms ease,
+            border-color 200ms ease,
+            opacity 180ms ease,
+            filter 200ms ease;
+          cursor: pointer;
+        }
+        [role="button"]:not(:has(img)):hover,
+        [role="link"]:not(:has(img)):hover {
+          filter: brightness(1.05);
+        }
+        [role="button"]:has(img),
+        [role="link"]:has(img) {
+          transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 460ms cubic-bezier(0.22, 1, 0.36, 1),
+            background-color 200ms ease,
+            opacity 180ms ease;
+        }
+        [role="button"]:has(img):hover,
+        [role="link"]:has(img):hover {
+          transform: translateY(-6px);
+          box-shadow: 0 18px 40px rgba(32, 48, 39, 0.14);
+          filter: none;
+        }
+        [role="button"] img,
+        [role="link"] img {
+          transition: transform 640ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        [role="button"]:has(img):hover img,
+        [role="link"]:has(img):hover img {
+          transform: scale(1.06);
+        }
+        [role="button"]:active,
+        [role="link"]:active {
+          transform: translateY(0) scale(0.985);
+          transition-duration: 90ms;
+        }
+        [data-chrome] [role="button"],
+        [data-chrome] [role="link"] {
+          filter: none;
+        }
+        [data-chrome] [role="button"]:hover,
+        [data-chrome] [role="link"]:hover,
+        [data-chrome] [role="button"]:active,
+        [data-chrome] [role="link"]:active {
+          transform: none;
+          box-shadow: none;
+          filter: none;
+        }
+        input, textarea {
+          transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+        }
+        input:focus, textarea:focus {
+          box-shadow: 0 0 0 4px rgba(200, 117, 82, 0.18);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        [role="button"], [role="link"], [role="button"] img, [role="link"] img, input, textarea {
+          transition: none !important;
+        }
+      }
       /* Enable for apps that support dark-theme */
       /*@media (prefers-color-scheme: dark) {
         body {

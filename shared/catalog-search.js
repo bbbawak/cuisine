@@ -4,10 +4,19 @@ import { REQUEST_WORDS, countryByCode, cuisinePlace, discover, dishKnowledge, di
 import { interpretPlaceQuery, interpretRegionQuery } from './food-discovery.js';
 import { countryOf, spreadCuisines } from './cuisine.js';
 import { matchesRecipeSource } from './recipe-provenance.js';
-import { canonicalDiet, fitsDiet, fitsTime } from './recipe-filters.js';
+import { canonicalAvoid, canonicalDiet, filtersActive, fitsDiet, fitsFilters, fitsTime, listOf, recipeFilters } from './recipe-filters.js';
 import { exactDishes, guardSearchResult } from './dish-identity.js';
 import { TECHNIQUE_WORDS, stripRequestShell, applyCookingConstraints, interpretCookingRequest, recipeHasFood, recipeNeedsGear, stripGear, stripTechnique } from './cooking-intent.js';
 import { buildSearchPlan } from './search-plan.js';
+import { thanksgivingInspiration } from './holiday-inspiration.js';
+
+const DRAFT_SKIP = new Set(['thanksgiving', 'christmas', 'easter', 'holiday', 'holidays', 'dishes', 'recipes', 'menu', 'menus', 'food', 'foods']);
+
+// A saved draft stays findable. "thanksgiving persimmon salad" still matches the salad that was written earlier.
+export function titlesMatchingDishWords(query, recipes = []) {
+  const keepWords = String(query || '').toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length > 3 && !DRAFT_SKIP.has(word));
+  return recipes.filter((recipe) => keepWords.length && keepWords.every((word) => String(recipe?.title || '').toLowerCase().includes(word)));
+}
 
 export function foldSearch(value) {
   return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -18,7 +27,41 @@ const words = (value) => foldSearch(value).split(' ').filter(Boolean).map(stem);
 // Alternate names for the same food. They widen a match; they do not invent a recipe.
 const SAME_FOOD = [['eggplant', 'aubergine'], ['cilantro', 'coriander'], ['zucchini', 'courgette'], ['shrimp', 'prawn'], ['chickpea', 'garbanzo'], ['okra', 'okro']];
 const sameFood = (token) => SAME_FOOD.find((group) => group.includes(token)) || [token];
+export const sameFoodGroup = (token) => [...sameFood(String(token || '').toLowerCase())];
+// A chutney, a pie, or a gravy is not the dinner. Savory pies stay meals.
+// Spoken occasion words mapped to the collection names recipes are tagged with.
+const OCCASION_TAGS = {
+  birthday: ['birthday', 'birthdays'], wedding: ['wedding', 'weddings'],
+  'chinese new year': ['lunar new year'], 'lunar new year': ['lunar new year'],
+  "new year's eve": ["new year's"], 'new year': ["new year's"],
+  'eid al-fitr': ['eid'], 'eid al-adha': ['eid'], 'independence day': ['fourth of july'],
+};
+function occasionLabel(word) {
+  const name = (OCCASION_TAGS[String(word).toLowerCase()] || [String(word)])[0];
+  return name.replace(/(^|\s)\S/g, (letter) => letter.toUpperCase());
+}
+export function recipesForOccasion(recipes, word) {
+  const want = String(word || '').toLowerCase();
+  const names = OCCASION_TAGS[want] || [want];
+  return recipes.filter((recipe) => (recipe.tags || []).some((tag) => {
+    const text = String(tag).toLowerCase();
+    return text.startsWith('occasion:') && names.includes(text.slice('occasion:'.length).trim());
+  }));
+}
+
+export function isSideOrSweet(title) {
+  const name = String(title || '');
+  if (/\b(?:macaroni|pot|shepherd(?:'s)?|cottage)\s+pie\b/i.test(name)) return false;
+  if (/\b(?:butter chicken|peanut butter|spring\s+rolls?)\b/i.test(name)) return false;
+  if (/\b(?:honey|maple|compound|herb)\s+butter\b/i.test(name)) return true;
+  return /\b(?:chutney|relish|gravy|sauce|jam|jelly|compote|frosting|glaze|syrup|baklava|ladoos?|laddus?|beignets?|brownies?|fudge|brittle|cookies?|scones?|muffins?|doughnuts?|donuts?|macarons?|meringue|gelato|sorbet|cheesecake|tiramisu|truffles?|candy|puddings?|cakes?|pies?|tarts?|custards?|applesauce|salsa|crisps?|cobblers?|crumbles?|buns?|rolls?|biscuits?|breads?|cornbread|focaccia|ciders?|lattes?|teas?|lemonades?|punch|eggnog|shortcakes?|kheer|khurma|jamuns?|sufganiyot|charoset|coquito|dips?|bars?)\b/i.test(name);
+}
 const tokenHits = (token, text) => text.some((word) => word === token || (token.length >= 3 && word.startsWith(token) && word.length > token.length && !cuisinePlace(word))) || sameFood(token).some((name) => name !== token && text.includes(name));
+const STYLE_WORDS = new Set(['miso', 'shoyu', 'shio', 'tonkotsu']);
+function styleWordsFit(tokens, recipe) {
+  const styleText = new Set(foldSearch([recipe?.title, ...(recipe?.aliases || []), ...(recipe?.tags || [])].join(' ')).split(' ').filter(Boolean));
+  return tokens.filter((token) => STYLE_WORDS.has(token)).every((word) => styleText.has(word));
+}
 
 export function searchEditDistance(a, b) {
   let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
@@ -105,10 +148,12 @@ export function correctQuery(query, recipes = []) {
 
 // Says what the cook is actually looking at. A near spelling is that dish.
 // A recipe is an ingredient mention only when the typed words are in the ingredients or description and not in the name.
-export function searchResultLine(query, recipes = []) {
+// `total` is the count across every page. The list on screen is only one page of it, so a count never comes from the list alone.
+export function searchResultLine(query, recipes = [], total = 0) {
   const asked = String(query || '').trim();
   const folded = foldSearch(asked);
   const list = (recipes || []).filter((recipe) => recipe?.title);
+  const count = Math.max(list.length, Number(total) || 0);
   if (!folded || !list.length) return '';
   const named = [];
   const spelled = [];
@@ -123,15 +168,15 @@ export function searchResultLine(query, recipes = []) {
   if (spelled.length && spelled.length === list.length) {
     return spelled.length === 1 ? `Showing ${spelled[0].title} for “${asked}”.` : `Showing ${spelled.length} recipes for “${asked}”.`;
   }
-  if (named.length === list.length) return `${list.length} ${list.length === 1 ? 'recipe matches' : 'recipes match'} “${asked}”.`;
+  if (named.length === list.length) return `${count} ${count === 1 ? 'recipe matches' : 'recipes match'} “${asked}”.`;
   if (mentioned.length === list.length) {
-    return `${list.length} ${list.length === 1 ? 'recipe mentions' : 'recipes mention'} “${asked}” in the ingredients or description.`;
+    return `${count} ${count === 1 ? 'recipe mentions' : 'recipes mention'} “${asked}” in the ingredients or description.`;
   }
   if (named.length && mentioned.length && named.length + mentioned.length === list.length) {
     return `${named.length} ${named.length === 1 ? 'recipe is' : 'recipes are'} named “${asked}”. ${mentioned.length} more ${mentioned.length === 1 ? 'mentions that word' : 'mention that word'} in the ingredients or description.`;
   }
   const lead = spelled[0]?.title || named[0]?.title;
-  return lead ? `Showing ${lead} for “${asked}”.` : `${list.length} ${list.length === 1 ? 'recipe matches' : 'recipes match'} “${asked}”.`;
+  return lead ? `Showing ${lead} for “${asked}”.` : `${count} ${count === 1 ? 'recipe matches' : 'recipes match'} “${asked}”.`;
 }
 
 // Diet words the search understands. Allergen limits ("nut free", "dairy-free") are checked against the written ingredients.
@@ -159,22 +204,47 @@ export function parseSearchIntent(options = {}) {
   }
   parsed.unsupportedConstraints = /\b(?:not\s+|non[- ])(?:vegan|vegetarian|pescatarian|gluten[- ]?free|(?:peanut|tree[- ]?nut|nut|dairy|lactose|egg|shellfish|fish|soy|sesame)[- ]?free)\b/i.test(q) ? ['diet-negation'] : [];
   const mentioned = [...q.matchAll(DIET_WORD)].filter(match => !/(?:non[- ]|not\s+)$/i.test(q.slice(0,match.index))).map(match => canonicalDiet(dietAlias(match[0])));
-  parsed.diets = [...new Set([...(Array.isArray(options.diets)?options.diets:[]), options.diet || '', ...mentioned].map(canonicalDiet).filter(Boolean))];
-  if(!parsed.diet&&mentioned.length)parsed.diet=mentioned[0];
+  // `diet` can carry several preferences ("vegetarian,gluten-free"). Each one has to be met, so they all go to `diets`.
+  const chosenDiets = listOf(options.diet, canonicalDiet);
+  parsed.diets = listOf([...(Array.isArray(options.diets) ? options.diets : listOf(options.diets)), ...chosenDiets, ...mentioned], canonicalDiet);
+  parsed.diet = chosenDiets[0] || mentioned[0] || '';
+  parsed.avoid = listOf(options.avoid, canonicalAvoid);
   if(mentioned.length)q=q.replace(DIET_WORD,(word,index,source)=>/(?:non[- ]|not\s+)$/i.test(source.slice(0,index))?word:' ');
   q = q.replace(/(\d)\s*(?:muns?|minuts|mintues|minuites|mnutes)\b/gi, '$1 mins');
   const duration = q.match(/\b(?:under|within|less than|up to)\s+(\d{1,3})(?:\s*(?:minutes?|mins?|min))?\b|\bin\s+(\d{1,3})\s*(?:minutes?|mins?|min)\b/i);
   const amount = Number(duration?.[1] || duration?.[2]);
   if (duration && amount > 0 && amount <= 240) { if (!(Number(parsed.time) > 0)) parsed.time = amount; q = q.replace(duration[0], ' '); }
-  const mealWord = q.match(/\b(breakfast|lunch|dinner)\b/i);
-  if (mealWord && !parsed.meal) parsed.meal = mealWord[1].toLowerCase();
+  // "30-minute dinner" and "quick dinner" are time limits. "Quick bread" and "fast food" are names, so they stay.
+  const dashed = q.match(/\b(\d{1,3})[- ]?(?:minute|min)s?\b(?!\s*(?:or less|max))/i);
+  if (dashed && !(Number(parsed.time) > 0) && Number(dashed[1]) > 0 && Number(dashed[1]) <= 240) { parsed.time = Number(dashed[1]); q = q.replace(dashed[0], ' '); }
+  const quick = q.match(/\b(?:quick(?:ly)?|fast|speedy|in a (?:hurry|rush)|weeknight)\b(?!\s+(?:breads?|pickles?|pickled|oats|foods?))/i);
+  if (quick && !(Number(parsed.time) > 0)) { parsed.time = 30; q = q.replace(quick[0], ' '); }
+  // The meal word is a meal only when it stands alone or leads into a limit. "Dinner rolls" is a dish.
+  const mealWord = q.match(/\b(breakfast|lunch|dinner|supper)\b(?=\s*(?:$|[,.;:?!]|(?:with|for|under|within|without|using|ideas?|options?|suggestions?|that|in|and|but|made|no|ready|recipes?|dishes?|meals?|foods?)\b))/i);
+  if (mealWord && !parsed.meal) parsed.meal = /supper/i.test(mealWord[1]) ? 'dinner' : mealWord[1].toLowerCase();
   if (mealWord) q = q.replace(mealWord[0], ' ');
+  // "Find something I can make in 20 minutes" is a request for any dish. The wish is wording, not a food to match.
+  q = q.replace(/\b(?:find|show|give|get|suggest|recommend|looking for)\s+(?:me\s+)?(?:something|anything)\b/gi, ' ')
+    .replace(/\b(?:that\s+)?(?:i|we)\s+(?:can|could|want to|would like to)\s+(?:make|cook|eat|have|prepare)\b/gi, ' ')
+    .replace(/\b(?:to|for me to)\s+(?:cook|make|eat|prepare)\b/gi, ' ')
+    .replace(/\b(?:something|anything)\b/gi, ' ')
+    .replace(/\s+(?:for|that)\s*$/i, ' ');
   q = q.replace(/^(?:how (?:do|can) i (?:make|cook)|what can (?:i|we) (?:make|cook)(?: with)?|(?:show|find|give) me(?: some)?|i (?:want|need)(?: to cook)?|something)\s+/i, '');
-  q = q.replace(/\b(?:recipes?|dishes?|foods?|cuisines?|meals?|cooking|style|homemade|please)\b/gi, ' ').replace(/\b(?:with|and)\b/gi, ' ');
+  q = q.replace(/\b(?:recipes?|dishes?|foods?|cuisines?|meals?|cooking|style|homemade|please|ideas?|suggestions?)\b/gi, ' ').replace(/\b(?:with|and)\b/gi, ' ');
   // Recipes are labelled with the region ("Africa"), so "African food" searches the region.
   q = q.replace(/\b(african|european|asian)\b/gi, (word) => REGION_WORDS[word.toLowerCase()]).replace(/\s+/g, ' ').trim();
   parsed.q = q;
   return parsed;
+}
+
+// A meal request such as "Find me dinner" is a list of meals. Pies, baklava, gravy, and drinks stay out
+// even when a stored record is tagged as dinner.
+export function mealsForRequest(recipes, query, meal = '') {
+  const intent = parseSearchIntent({ q: query, meal });
+  const asked = intent.meal || meal;
+  const found = searchCatalog(recipes, { q: query, ...(asked ? { meal: asked } : {}) });
+  const list = (found.recipes || []).filter((recipe) => !asked || !isSideOrSweet(recipe.title));
+  return { ...found, meal: asked, recipes: list, total: list.length };
 }
 
 // A country browse is the country itself ("Thai", "Thailand", country=TH).
@@ -271,17 +341,45 @@ function searchCatalogBody(recipes, options = {}) {
       q = q.replace(/\b(?:for|but)\b/gi, ' ');
       q = q.replace(/[?!.]+/g, ' ');
       if (heard.occasion) q = q.replace(new RegExp(`\\b${heard.occasion}\\b`, 'ig'), ' ');
-      const meaningful = q.split(/\s+/).some((word) => word.length > 2 && !/^(?:for|the|and|with|what|should|cook|people|feed|serve|from|that|this|under)$/i.test(word));
-      const noticeForLimits = [heard.price ? `Cuisine does not store prices, so this cannot promise a meal under $${heard.price}.` : '', heard.occasion ? (meaningful ? `Cuisine does not store ${heard.occasion} menus. These are the recipes that match the rest of this search.` : `Cuisine does not store ${heard.occasion} menus. Name a dish or a country if you want recipes.`) : ''].filter(Boolean).join(' ');
+      // "Thanksgiving dinner", "Easter menu" and "Diwali food ideas" ask for the occasion itself.
+      const meaningful = q.split(/\s+/).some((word) => word.length > 2 && !/^(?:for|the|and|with|what|should|cook|people|feed|serve|from|that|this|under|dinner|lunch|breakfast|brunch|meal|meals|menu|menus|food|foods|dish|dishes|recipe|recipes|idea|ideas|table|feast|party|day|eve|holiday|holidays|traditional|classic|classics|spread)$/i.test(word));
+      const occasionRecipes = heard.occasion ? recipesForOccasion(recipes, heard.occasion) : [];
+      const noticeForLimits = [heard.price ? `Cuisine does not store prices, so this cannot promise a meal under $${heard.price}.` : '', heard.occasion ? (meaningful ? '' : `Cuisine does not store ${heard.occasion} menus. Name a dish or a country if you want recipes.`) : ''].filter(Boolean).join(' ');
       if ((heard.price || heard.occasion) && !meaningful && !heard.excluded?.length && !heard.required?.length) {
+        if (heard.occasion && !heard.price) {
+          if (occasionRecipes.length) {
+            const mealFirst = occasionRecipes.map((recipe, index) => ({ recipe, index, side: isSideOrSweet(recipe.title) || recipe.course === 'side' || recipe.meals?.[0] === 'side' })).sort((a, b) => Number(a.side) - Number(b.side) || a.index - b.index).map((item) => item.recipe);
+            return { recipes: mealFirst, total: mealFirst.length, countries: [], country: null, dishes: [], unrecorded: [], suggestions: [], completions: [], related: [], relatedDishes: [], excluded: [], longer: [], ignored: [], focused: '', notice: `Suggested dishes commonly served for ${heard.occasion}. Meals are listed before sauces, gravies, and sides. This is not every food people cook for it, and these recipes are not kitchen-tested.` };
+          }
+        }
         return { recipes: [], total: 0, countries: [], country: null, dishes: [], unrecorded: [], suggestions: [], completions: [], related: [], relatedDishes: [], excluded: [], longer: [], ignored: [], focused: '', notice: noticeForLimits };
       }
-      const found = searchCatalogBody(recipes, { ...options, q, cookingResolved: true, excludedFoods: heard.excluded, excludedGear: heard.excludedGear, requiredFoods: heard.required, technique: heard.technique });
+      // With an occasion, the rest of the search runs inside that occasion's recipes, so
+      // "Thanksgiving pie" stays Thanksgiving instead of becoming every pie in Cuisine.
+      // "Diwali sweets", "Thanksgiving sides": a course word picks that course from the occasion.
+      const courseWords = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const COURSE = { sweet: 'dessert', sweets: 'dessert', dessert: 'dessert', desserts: 'dessert', side: 'side', sides: 'side', drink: 'drink', drinks: 'drink', snack: 'snack', snacks: 'snack', appetizer: 'snack', appetizers: 'snack', main: 'main', mains: 'main' };
+      const courses = courseWords.length && courseWords.every((word) => COURSE[word]) ? new Set(courseWords.map((word) => COURSE[word])) : null;
+      if (courses && occasionRecipes.length && !heard.excluded?.length && !heard.required?.length) {
+        const picked = occasionRecipes.filter((recipe) => courses.has(recipe.course));
+        if (picked.length) return { recipes: picked, total: picked.length, countries: [], country: null, dishes: [], unrecorded: [], suggestions: [], completions: [], related: [], relatedDishes: [], excluded: [], longer: [], ignored: [], focused: '', notice: `${occasionLabel(heard.occasion)} ${courseWords.join(' ')} in Cuisine. Suggested dishes, not every family's table, and not kitchen-tested.` };
+      }
+      const withinOccasion = heard.occasion && meaningful && occasionRecipes.length
+        ? searchCatalogBody(occasionRecipes, { ...options, q, cookingResolved: true, excludedFoods: heard.excluded, excludedGear: heard.excludedGear, requiredFoods: heard.required, technique: heard.technique })
+        : null;
+      const found = withinOccasion?.recipes?.length ? withinOccasion : searchCatalogBody(recipes, { ...options, q, cookingResolved: true, excludedFoods: heard.excluded, excludedGear: heard.excludedGear, requiredFoods: heard.required, technique: heard.technique });
       const unmatchedTechnique = heard.technique && !found.recipes.length;
       const gearNames = (heard.excludedGear || []).join(' or ');
       const gearNotice = gearNames ? (found.recipes.length ? `Recipes whose written method needs ${gearNames === 'oven' ? 'an oven (baking, roasting or broiling)' : 'the ' + gearNames} are left out. Cuisine reads this from the written steps.` : `No saved recipe for this search can be made without the ${gearNames}. Nothing was shown that needs it.`) : '';
       const narrowed = (unmatchedTechnique || (gearNames && !found.recipes.length)) ? { ...found, dishes: [], unrecorded: [], related: [], suggestions: [], alternatives: [] } : found;
-      const notice = [noticeForLimits, unmatchedTechnique ? `No saved recipe is written for ${heard.technique}.` : '', gearNotice].filter(Boolean).join(' ');
+      const occasionNote = withinOccasion?.recipes?.length
+        ? `${occasionLabel(heard.occasion)} recipes in Cuisine that match the rest of this search. Suggested dishes, not every family's menu.`
+        : heard.occasion && meaningful && !heard.price
+        ? (found.recipes.length
+          ? `Cuisine does not store ${heard.occasion} menus. These are the recipes that match the rest of this search.`
+          : `No stored recipe matches the rest of this search. A labeled AI draft can be written for the dish. It is not a ${heard.occasion} menu, and it is not kitchen-tested.`)
+        : '';
+      const notice = [noticeForLimits, occasionNote, unmatchedTechnique ? `No saved recipe is written for ${heard.technique}.` : '', gearNotice].filter(Boolean).join(' ');
       return { ...narrowed, notice: [notice, found.notice].filter(Boolean).join(' ') };
     }
   }
@@ -297,6 +395,8 @@ function searchCatalogBody(recipes, options = {}) {
     if (place?.country || place?.code) return { ...searchCatalogBody(recipes, { ...options, q: '', country: place.code, placeResolved: true }), geographic: place };
   }
   const { q = '', country = '', cuisine = '', diet = '', diets = [], time = 0, difficulty = '', meal = '', mealBrowse = '', source = '', ingredients = '', sort = 'relevance' } = intent;
+  // Ingredients to avoid, the creator, the AI choice and the kitchen-test choice. Diets are checked below with `diet` and `diets`.
+  const chosenFilters = recipeFilters({ avoid: intent.avoid, creator: intent.creator, ai: intent.ai, tested: intent.tested });
   const query = String(q || '').trim().slice(0, 120);
   const needle = foldSearch(normalizeSearch(query));
   const found = discover({ q: query, country });
@@ -306,12 +406,15 @@ function searchCatalogBody(recipes, options = {}) {
   const queryIsPlace = !country && chosen && (found.country || demonym);
   const typedTokens = queryIsPlace ? [] : words(normalizeSearch(query));
   // Taste and preference words narrow nothing by themselves. A dish word that is not stored still has to match.
-  const modifiers = new Set(['spicy', 'mild', 'sweet', 'sour', 'salty', 'quick', 'easy', 'best', 'good', 'tasty', 'delicious', 'favorite', 'favourite', 'simple', 'healthy']);
+  const modifiers = new Set(['spicy', 'mild', 'sweet', 'sour', 'salty', 'quick', 'easy', 'best', 'good', 'tasty', 'delicious', 'favorite', 'favourite', 'simple', 'healthy', 'healthier', 'nutritious', 'light', 'hearty', 'filling', 'comforting', 'cozy', 'yummy']);
   const fillers = new Set(['that', 'this', 'those', 'these', 'from', 'some', 'really', 'very', 'just']);
   const vessels = new Set(['soup', 'stew', 'broth']);
   const foodTokens = typedTokens.filter((token) => !modifiers.has(token) && !fillers.has(token));
-  const tokens = foodTokens.length ? foodTokens : typedTokens;
-  const ignored = foodTokens.length ? typedTokens.filter((token) => modifiers.has(token)) : [];
+  // "Something healthy in 20 minutes" has a time limit to keep and no food to match. The taste word is reported as not applied.
+  const bounded = Number(time) > 0 || Boolean(meal || country || cuisine || diet || ingredients) || (diets || []).length > 0;
+  const onlySoft = !foodTokens.length && typedTokens.length > 0 && typedTokens.every((token) => modifiers.has(token) || fillers.has(token)) && bounded;
+  const tokens = foodTokens.length ? foodTokens : onlySoft ? [] : typedTokens;
+  const ignored = foodTokens.length || onlySoft ? typedTokens.filter((token) => modifiers.has(token)) : [];
   const available = recipes.filter((recipe) => recipe.id && recipe.ingredients?.length >= 1 && recipe.steps?.length);
   const knownIngredientWords = new Set(available.flatMap(recipe => (recipe.ingredients || []).flatMap(item => words(item.name))));
   const exactDish = Boolean(needle) && available.some(recipe => [recipe.title, ...(recipe.aliases || [])].some(name => foldSearch(name) === needle));
@@ -325,9 +428,12 @@ function searchCatalogBody(recipes, options = {}) {
     if (!required.every((name) => words(name).length > 0 && (recipe.ingredients || []).some((item) => words(name).every((token) => words(item.name).includes(token))))) return false;
     if (cuisine && !Object.values(labels).flat().some((name) => foldSearch(name) === foldSearch(cuisine))) return false;
     if (!fitsDiet(recipe, diet) || !diets.every(value => fitsDiet(recipe,value))) return false;
+    if (!fitsFilters(recipe, chosenFilters)) return false;
     if (!fitsTime(recipe, time)) return false;
     if (difficulty && foldSearch(recipe.difficulty) !== foldSearch(difficulty)) return false;
     if (meal && !(recipe.meals || []).includes(meal)) return false;
+    if ((meal === 'breakfast' || meal === 'lunch' || meal === 'dinner') && !isSideOrSweet(needle) && isSideOrSweet(recipe.title)) return false;
+    if (meal === 'dinner' && !/\bsalads?\b/i.test(needle) && /\bsalads?\b/i.test(recipe.title)) return false;
     if (mealBrowse === 'all' && !(recipe.meals || []).some((name) => name === 'breakfast' || name === 'lunch' || name === 'dinner')) return false;
     return true;
   });
@@ -336,16 +442,22 @@ function searchCatalogBody(recipes, options = {}) {
     const title = foldSearch(recipe.title);
     const names = [...(dishKnowledge(recipe.id)?.names || []), ...(recipe.aliases || [])];
     const labels = Object.values(classifications(recipe)).flat();
-    const text = words([recipe.title, recipe.id, recipe.description, recipe.author || recipe.ownerName || '', ...labels, recipe.cuisine, countryOf(recipe.cuisine), ...(recipe.tags || []), ...(recipe.diet || []), ...(recipe.meals || []), ...names, normalizeSearch((recipe.ingredients||[]).map(item=>item.name).join(' ')), ...(recipe.equipment || []), ...(recipe.ingredients || []).map((item) => item.name)].join(' '));
+    // Equipment describes how to cook; it does not establish the identity of a dish.
+    // For example, eggs plus a tart pan do not make Quiche Lorraine an egg tart.
+    const text = words([recipe.title, recipe.id, recipe.description, recipe.author || recipe.ownerName || '', ...labels, recipe.cuisine, countryOf(recipe.cuisine), ...(recipe.tags || []), ...(recipe.diet || []), ...(recipe.meals || []), ...names, normalizeSearch((recipe.ingredients||[]).map(item=>item.name).join(' ')), ...(recipe.ingredients || []).map((item) => item.name)].join(' '));
     const leads = title.startsWith(needle) || names.some((name) => foldSearch(name).startsWith(needle));
     const contentTokens = tokens.filter((token) => !vessels.has(token));
     const described = Boolean(chosen) && tokens.some((token) => vessels.has(token)) && contentTokens.length > 0 && contentTokens.length < tokens.length;
     const prose = foldSearch([recipe.title, recipe.description, ...names].join(' ').replace(/-/g, '')).split(' ').filter(Boolean);
     const tokenMatch = tokens.every((token) => hits(token, text)) || (described && prose.some((word) => vessels.has(word)) && contentTokens.every((token) => prose.includes(token)));
-    const matches = (titled ? leads : (!tokens.length || aliases.has(recipe.id) || tokenMatch)) && (!exactDish || title.includes(needle) || names.some(name => foldSearch(name).includes(needle)));
+    // "miso ramen" is not the shoyu bowl. A style word has to be in the title, an alias, or a tag.
+    const styleOk = styleWordsFit(tokens, recipe);
+    const matches = styleOk && (titled ? leads : (!tokens.length || aliases.has(recipe.id) || tokenMatch)) && (!exactDish || title.includes(needle) || names.some(name => foldSearch(name).includes(needle)));
     const score = title === needle ? 0 : names.some((name) => foldSearch(name) === needle) ? 1 : title.startsWith(needle) ? 2 : tokens.length && tokens.every((token) => words(recipe.title).some((word) => word === token || word.startsWith(token))) ? 3 : aliases.has(recipe.id) ? 4 : 5;
     return { recipe, matches, score };
   }).filter((item) => item.matches).sort((a, b) => (sort === 'fastest' ? (Number(a.recipe.minutes) || Infinity) - (Number(b.recipe.minutes) || Infinity) : sort === 'alphabetical' ? 0 : a.score - b.score) || a.recipe.title.localeCompare(b.recipe.title));
+  const catalogCuisine = ranked.find((item) => item.recipe.source !== 'generated' && (foldSearch(item.recipe.title) === needle || foldSearch(item.recipe.title).startsWith(`${needle} `) || (needle && needle.startsWith(`${foldSearch(item.recipe.title)} `))))?.recipe.cuisine;
+  if (catalogCuisine && !chosen) ranked = ranked.filter((item) => item.recipe.source !== 'generated' || foldSearch(item.recipe.cuisine) === foldSearch(catalogCuisine));
   if (options.technique) {
     const askedTechnique = String(options.technique).toLowerCase();
     const shown = TECHNIQUE_WORDS[askedTechnique] || [askedTechnique];
@@ -385,14 +497,14 @@ function searchCatalogBody(recipes, options = {}) {
   const matchesWords = (recipe) => {
     const namesForRecipe = [...(dishKnowledge(recipe.id)?.names || []), ...(recipe.aliases || [])];
     const labels = Object.values(classifications(recipe)).flat();
-    const text = words([recipe.title, recipe.id, recipe.description, recipe.author || recipe.ownerName || '', ...labels, recipe.cuisine, countryOf(recipe.cuisine), ...(recipe.tags || []), ...(recipe.diet || []), ...(recipe.meals || []), ...namesForRecipe, ...(recipe.equipment || []), ...(recipe.ingredients || []).map((item) => item.name)].join(' '));
-    return aliases.has(recipe.id) || tokens.every((token) => hits(token, text));
+    const text = words([recipe.title, recipe.id, recipe.description, recipe.author || recipe.ownerName || '', ...labels, recipe.cuisine, countryOf(recipe.cuisine), ...(recipe.tags || []), ...(recipe.diet || []), ...(recipe.meals || []), ...namesForRecipe, ...(recipe.ingredients || []).map((item) => item.name)].join(' '));
+    return styleWordsFit(tokens, recipe) && (aliases.has(recipe.id) || tokens.every((token) => hits(token, text)));
   };
-  const extraFilter = Boolean(cuisine || diet || diets.length || Number(time) > 0 || difficulty || meal || source || ingredients);
+  const extraFilter = Boolean(cuisine || diet || diets.length || Number(time) > 0 || difficulty || meal || source || ingredients || filtersActive(chosenFilters));
   const placeHidden = chosen && extraFilter ? pool.filter((recipe) => (tokens.length ? matchesWords(recipe) : true) && !shown.has(recipe.id)).slice(0, 60) : [];
   const excluded = placeHidden.length ? placeHidden : (!ranked.length && !queryIsPlace && tokens.length ? available.filter((recipe) => matchesWords(recipe) && !shown.has(recipe.id)).slice(0, 60) : []);
   const distinctive = tokens.filter((token) => token.length >= 4);
-  const narrowed = Boolean(country || cuisine || diet || diets.length || Number(time) > 0 || difficulty || meal || source || ingredients);
+  const narrowed = Boolean(country || cuisine || diet || diets.length || Number(time) > 0 || difficulty || meal || source || ingredients || filtersActive(chosenFilters));
   const relatedPool = narrowed ? filtered : available;
   const excludedIds = new Set(excluded.map((recipe) => recipe.id));
   const related = !ranked.length && !queryIsPlace ? relatedPool.filter((recipe) => !excludedIds.has(recipe.id)).map((recipe) => ({ recipe, hits: distinctive.filter((token) => tokenHits(token, words(recipe.title))).length })).filter((item) => item.hits > 0).sort((a, b) => b.hits - a.hits || a.recipe.title.localeCompare(b.recipe.title)).slice(0, 24).map((item) => item.recipe) : [];
@@ -505,9 +617,16 @@ export function cityNotice(place) {
 }
 
 export function searchCatalog(recipes, options = {}) {
+  // Every name for the lunar new year finds the same collection; "Chinese" is not read as a country filter here.
+  if (/\b(?:chinese|korean|vietnamese) new year\b|\bt[eế]t\b|\bseollal\b|\bspring festival\b/i.test(String(options.q || ''))) {
+    return searchCatalog(recipes, { ...options, q: String(options.q).replace(/\b(?:chinese|korean|vietnamese) new year\b|\bt[eế]t\b|\bseollal\b|\bspring festival\b/gi, 'lunar new year') });
+  }
   // "I'd like to make Bakso tonight" is a search for Bakso. The wrapper words are never spell-corrected into dishes.
   const shell = options.q ? stripRequestShell(options.q) : '';
   if (shell && shell !== String(options.q).trim()) return searchCatalog(recipes, { ...options, q: shell });
+  const bare = !options.country && !options.cuisine && !options.diet && !(options.diets || []).length && !options.meal && !options.difficulty && !options.source && !options.ingredients && !Number(options.time) && !filtersActive(recipeFilters({ avoid: options.avoid, creator: options.creator, ai: options.ai, tested: options.tested }));
+  const inspiration = bare ? thanksgivingInspiration(recipes, options.q || '') : null;
+  if (inspiration) return inspiration;
   let result = searchCatalogBody(recipes, options);
   const asked = String(options.q || '');
   const heard = asked ? interpretCookingRequest(asked) : null;

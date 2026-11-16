@@ -1,9 +1,10 @@
-// Cuisine image pipeline. Free commands: status, queue, show, approve, reject, rollback.
+// Cuisine image pipeline. Free commands: status, queue, photos, show, approve, reject, rollback.
 // The only command that spends money is `generate`, and it refuses to run without --authorize-spend, a dollar cap
 // for the run, and a per-picture estimate. It reads OPENAI_API_KEY from the environment only.
 //
 //   node scripts/image-pipeline.mjs status [--data DIR] [--rows]
 //   node scripts/image-pipeline.mjs queue --ids jollof,ndole,hol-roast-turkey
+//   node scripts/image-pipeline.mjs photos --ids hol-stuffed-acorn-squash   (free: licensed Commons photo, for review)
 //   node scripts/image-pipeline.mjs generate --ids ... --limit 3 --max-dollars 1 --estimate 0.2 --authorize-spend
 //   node scripts/image-pipeline.mjs approve RECORD_ID --reviewer NAME --checked dish,ingredients,nothing-extra,no-text,plausible,quality,label
 //   node scripts/image-pipeline.mjs reject RECORD_ID --reviewer NAME --reason "shows rice that the recipe does not list"
@@ -23,7 +24,7 @@ const dataDir = path.resolve(flag('--data', path.join(root, 'backend')));
 const { recipes: seed } = await import('../backend/data.js');
 const { holidayRecipes } = await import('../backend/holiday-recipes.js');
 const { createImageLedger } = await import('../backend/image-ledger.js');
-const { queueRecipes, runQueue, reviewAndPublish, contentKey } = await import('../backend/image-pipeline.js');
+const { queueRecipes, runQueue, reviewAndPublish, contentKey, checklistFor, findPhotographs } = await import('../backend/image-pipeline.js');
 const { imageReport } = await import('../backend/image-report.js');
 const { createImageStorage } = await import('../backend/image-files.js');
 const { reviewChecklist } = await import('../shared/image-art-direction.js');
@@ -54,12 +55,24 @@ if (command === 'status') {
   if (!record) throw new Error('No such record.');
   const recipe = byId.get(record.recipeId);
   const checked = new Set(flag('--checked').split(',').filter(Boolean));
-  const checklist = Object.fromEntries(reviewChecklist(recipe).map((item) => [item.id, checked.has(item.id)]));
+  const checklist = Object.fromEntries(checklistFor(recipe, record).map((item) => [item.id, checked.has(item.id)]));
   print(reviewAndPublish({ ledger, id: record.id, recipe, reviewer: flag('--reviewer'), decision: 'approve', checklist, notes: flag('--notes'), current: { image: recipe.image || '', source: recipe.imageSource || '' } }));
 } else if (command === 'reject') {
   print(ledger.reject(args[1], { reviewer: flag('--reviewer'), reason: flag('--reason') }));
 } else if (command === 'rollback') {
   print(ledger.withdraw(args[1], { by: flag('--reviewer'), reason: flag('--reason') }));
+} else if (command === 'photos') {
+  // Free: looks for a freely licensed photograph (Wikimedia Commons) and puts it up for review. Nothing is shown until approved.
+  if (!ids && !has('--all')) throw new Error('Pass --ids a,b,c or --all.');
+  const { commonsDishPhoto } = await import('../backend/commons-photo.js');
+  const storage = createImageStorage({ localRoots: [path.join(root, 'web'), path.join(root, 'web-build')] });
+  const fetchBytes = async (url) => {
+    if (url.startsWith('/')) return fs.readFileSync(path.join(root, 'web', url));
+    const response = await fetch(url, { headers: { 'User-Agent': 'CuisineApp/1.0 (recipe photographs)' } });
+    if (!response.ok) throw new Error(`Photo download failed: ${response.status}`);
+    return Buffer.from(await response.arrayBuffer());
+  };
+  print(await findPhotographs({ ledger, recipes, ids, find: commonsDishPhoto, fetchBytes, storage, limit: Number(flag('--limit', '10')), by: 'cli' }));
 } else if (command === 'generate') {
   if (!has('--authorize-spend')) throw new Error('This command spends money. Pass --authorize-spend, --max-dollars and --estimate to confirm.');
   const key = process.env.OPENAI_API_KEY;
@@ -80,6 +93,6 @@ if (command === 'status') {
   });
   print(run);
 } else {
-  console.log('Commands: status, queue, show, approve, reject, rollback, generate. See the header of this file.');
+  console.log('Commands: status, queue, photos, show, approve, reject, rollback, generate. See the header of this file.');
   process.exitCode = 1;
 }

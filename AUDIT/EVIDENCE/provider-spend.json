@@ -1,0 +1,244 @@
+{
+  "capDollars": 10,
+  "upperBoundDollars": 0.33731720000000004,
+  "calls": [
+    {
+      "model": "gpt-6.1-sol",
+      "started": "2026-11-11T22:06:43.166Z",
+      "reservationDollars": 0.089771,
+      "usage": {
+        "prompt_tokens": 1294,
+        "completion_tokens": 2237,
+        "total_tokens": 3531,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 1291,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 222,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "status": "received",
+      "estimatedDollars": 0.0274538
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "started": "2026-11-11T22:07:20.982Z",
+      "reservationDollars": 0.0898084,
+      "usage": {
+        "prompt_tokens": 1296,
+        "completion_tokens": 1418,
+        "total_tokens": 2714,
+        "prompt_tokens_details": {
+          "cached_tokens": 1267,
+          "cache_write_tokens": 26,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 108,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "status": "received",
+      "estimatedDollars": 0.018449200000000002
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "started": "2026-11-11T22:07:45.152Z",
+      "reservationDollars": 0.08974019999999999,
+      "usage": {
+        "prompt_tokens": 1289,
+        "completion_tokens": 1490,
+        "total_tokens": 2779,
+        "prompt_tokens_details": {
+          "cached_tokens": 1267,
+          "cache_write_tokens": 19,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 125,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "status": "received",
+      "estimatedDollars": 0.019225799999999998
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "started": "2026-11-11T22:08:10.069Z",
+      "reservationDollars": 0.0897732,
+      "usage": {
+        "prompt_tokens": 1290,
+        "completion_tokens": 1976,
+        "total_tokens": 3266,
+        "prompt_tokens_details": {
+          "cached_tokens": 1267,
+          "cache_write_tokens": 20,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 190,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "status": "received",
+      "estimatedDollars": 0.024574
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "started": "2026-11-11T22:08:45.019Z",
+      "reservationDollars": 0.089771,
+      "usage": {
+        "prompt_tokens": 1290,
+        "completion_tokens": 2019,
+        "total_tokens": 3309,
+        "prompt_tokens_details": {
+          "cached_tokens": 1267,
+          "cache_write_tokens": 20,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 215,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "status": "received",
+      "estimatedDollars": 0.025047
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "started": "2026-11-11T22:09:21.248Z",
+      "reservationDollars": 0.08974019999999999,
+      "usage": {
+        "prompt_tokens": 1291,
+        "completion_tokens": 1704,
+        "total_tokens": 2995,
+        "prompt_tokens_details": {
+          "cached_tokens": 1267,
+          "cache_write_tokens": 21,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 82,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "status": "received",
+      "estimatedDollars": 0.0215842
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "started": "2026-11-11T22:09:48.639Z",
+      "reservationDollars": 0.08974019999999999,
+      "usage": {
+        "prompt_tokens": 1289,
+        "completion_tokens": 2071,
+        "total_tokens": 3360,
+        "prompt_tokens_details": {
+          "cached_tokens": 1267,
+          "cache_write_tokens": 19,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 250,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "status": "received",
+      "estimatedDollars": 0.0256168
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "started": "2026-11-11T22:10:24.277Z",
+      "reservationDollars": 0.0897534,
+      "usage": {
+        "prompt_tokens": 1290,
+        "completion_tokens": 2363,
+        "total_tokens": 3653,
+        "prompt_tokens_details": {
+          "cached_tokens": 1267,
+          "cache_write_tokens": 20,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 156,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "status": "received",
+      "estimatedDollars": 0.028831
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "started": "2026-11-11T22:11:01.439Z",
+      "reservationDollars": 0.0897424,
+      "usage": {
+        "prompt_tokens": 1288,
+        "completion_tokens": 2490,
+        "total_tokens": 3778,
+        "prompt_tokens_details": {
+          "cached_tokens": 1267,
+          "cache_write_tokens": 18,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 255,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "status": "received",
+      "estimatedDollars": 0.0302236
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "started": "2026-11-11T22:11:44.080Z",
+      "reservationDollars": 0.08973360000000001,
+      "usage": {
+        "prompt_tokens": 1289,
+        "completion_tokens": 2153,
+        "total_tokens": 3442,
+        "prompt_tokens_details": {
+          "cached_tokens": 1267,
+          "cache_write_tokens": 19,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 127,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "status": "received",
+      "estimatedDollars": 0.0265188
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "started": "2026-11-11T22:12:18.439Z",
+      "reservationDollars": 0.089793
+    }
+  ],
+  "pricingSource": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+  "rates": "Input $2/M, output $10/M; 10% reserve for regional pricing; no cache discount assumed",
+  "invoiceVerified": false
+}

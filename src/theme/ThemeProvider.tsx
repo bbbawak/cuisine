@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { Platform, useColorScheme } from 'react-native';
+import { Platform } from 'react-native';
 import { darkColors, lightColors, ThemeColors } from './tokens';
 
 export type ThemeChoice = 'system' | 'light' | 'dark';
@@ -18,8 +18,7 @@ type ThemeValue = {
 const ThemeContext = createContext<ThemeValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const system = useColorScheme();
-  const [choice, setChoiceState] = useState<ThemeChoice>('system');
+  const [choice, setChoiceState] = useState<ThemeChoice>('light');
 
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY).then((saved) => {
@@ -27,12 +26,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         setChoiceState(saved);
       }
     });
-    if (Platform.OS === 'web' && !document.getElementById('chefbuddy-focus')) {
-      const style = document.createElement('style');
-      style.id = 'chefbuddy-focus';
-      style.textContent = ':focus-visible{outline:3px solid currentColor;outline-offset:3px}';
-      document.head.appendChild(style);
-    }
   }, []);
 
   const setChoice = (next: ThemeChoice) => {
@@ -40,18 +33,31 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     AsyncStorage.setItem(STORAGE_KEY, next).catch(() => undefined);
   };
 
-  const scheme: 'light' | 'dark' =
-    choice === 'system' ? (system === 'dark' ? 'dark' : 'light') : choice;
+  // The attached look is the ivory paper. A dark operating system does not replace it.
+  // Dark stays available when someone chooses it in settings.
+  const scheme: 'light' | 'dark' = choice === 'dark' ? 'dark' : 'light';
+  const colors = scheme === 'dark' ? darkColors : lightColors;
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const style = document.getElementById('chefbuddy-focus') ?? document.createElement('style');
+    style.id = 'chefbuddy-focus';
+    style.textContent = `html,body,#root{background:${colors.background};min-height:100%}body{color:${colors.text}}button:focus-visible,a:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outline:3px solid ${colors.focus};outline-offset:3px}`;
+    document.head.appendChild(style);
+    document.documentElement.style.backgroundColor = colors.background;
+    document.body.style.backgroundColor = colors.background;
+    document.body.style.color = colors.text;
+  }, [colors.background, colors.text, colors.focus]);
 
   const value = useMemo<ThemeValue>(
     () => ({
       choice,
       scheme,
-      colors: scheme === 'dark' ? darkColors : lightColors,
+      colors,
       setChoice,
       toggle: () => setChoice(scheme === 'dark' ? 'light' : 'dark'),
     }),
-    [choice, scheme]
+    [choice, scheme, colors]
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

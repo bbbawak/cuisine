@@ -1,1 +1,1 @@
-export function recipeReturn(value){return typeof value==='string'&&!/[\r\n]/.test(value)&&/^\/cookbook\/(?:(?:create|ai-recipe)(?:\?|$)|edit\/[a-zA-Z0-9-]+(?:\?|$))/.test(value)?value:'/home';}
+export function recipeReturn(value){if(typeof value!=='string'||/[\r\n]/.test(value))return '/home';if(/^\/cookbook\/(?:(?:create|ai-recipe)(?:\?|$)|edit\/[a-zA-Z0-9-]+(?:\?|$))/.test(value))return value;if(/^\/home\/assistant\?(?:q|recipe)=[A-Za-z0-9._~%+-]{1,500}(?:&[a-z]+=[A-Za-z0-9._~%+-]{0,200}){0,3}$/.test(value))return value;return '/home';}

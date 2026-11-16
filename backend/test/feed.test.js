@@ -14,6 +14,15 @@ function follows() {
 }
 
 describe('friends feed', () => {
+  it('returns the same post when a publish is retried with the same request id', () => {
+    const feed = createFeed({ follows });
+    const first = feed.create(ada, { text: 'Jollof for the table.', audience: 'public', requestId: 'studio-publish-1', video: { url: '/media/videos/abc12345-ffee.mp4' } });
+    const second = feed.create(ada, { text: 'A different caption.', audience: 'public', requestId: 'studio-publish-1', video: { url: '/media/videos/abc12345-ffee.mp4' } });
+    const other = feed.create(koa, { text: 'Jollof for the table.', audience: 'public', requestId: 'studio-publish-1' });
+    assert.equal(second.id, first.id);
+    assert.notEqual(other.id, first.id);
+    assert.equal(feed.posts.filter((post) => post.authorId === 'ada' && post.requestId === 'studio-publish-1').length, 1);
+  });
   it('shows a public post to anyone and keeps a private post with its author', () => {
     const feed = createFeed({ follows });
     feed.create(ada, { text: 'Jollof for lunch.', audience: 'public' });
@@ -145,5 +154,29 @@ describe('community feed pages', () => {
     const second=feed.page({},'foryou',{limit:8,q:'Soup',cursor:first.nextCursor});
     assert.equal(new Set([...first.posts,...second.posts].map(post=>post.id)).size,15);
     assert.throws(()=>feed.page({},'foryou',{q:'Rice',cursor:first.nextCursor}),/Refresh the feed/);
+  });
+});
+
+describe('feed follower account authority', () => {
+  it('denies a name-only legacy follow access to an account-bound followers post', () => {
+    const feed = createFeed({ follows: () => [{ followerId: ada.id, hostName: koa.name, status: 'accepted' }] });
+    const post = feed.create(koa, { text: 'Private preparation notes.', audience: 'followers' });
+    assert.equal(feed.list({ personId: ada.id, name: ada.name, username: ada.username }, 'following').some(item => item.id === post.id), false);
+    assert.throws(() => feed.get(post.id, { personId: ada.id, name: ada.name, username: ada.username }), /not available|not found|cannot/i);
+  });
+
+  it('denies mutual name-only relationships access to friends posts', () => {
+    const feed = createFeed({ follows: () => [
+      { followerId: ada.id, hostName: koa.name, status: 'accepted' },
+      { followerId: koa.id, hostName: ada.name, status: 'accepted' },
+    ] });
+    feed.create(koa, { text: 'Private dinner notes.', audience: 'friends' });
+    assert.equal(feed.list({ personId: ada.id, name: ada.name, username: ada.username }, 'friends').length, 0);
+  });
+
+  it('preserves approved account-id relationships after display names change', () => {
+    const feed = createFeed({ follows: () => [{ followerId: ada.id, hostId: koa.id, hostName: 'Old name', hostUsername: 'old_username', status: 'accepted' }] });
+    const post = feed.create(koa, { text: 'Beans on the stove.', audience: 'followers' });
+    assert.equal(feed.get(post.id, { personId: ada.id, name: 'New name', username: ada.username }).id, post.id);
   });
 });

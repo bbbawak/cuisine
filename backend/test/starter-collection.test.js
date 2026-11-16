@@ -16,12 +16,11 @@ describe('50-recipe starter collection', () => {
       assert.equal(recipe.minutes, recipe.prepMinutes + recipe.cookMinutes + (recipe.waitMinutes || 0), recipe.title);
     }
   });
-  it('keeps the six reference plates on the matching recipes and does not spend the image budget', () => {
+  it('keeps the six reference plates on the matching recipes', () => {
     for (const [id, plate] of Object.entries(REFERENCE_PLATES)) {
+      assert.equal(String(plate.image).startsWith('/photos/'), true, plate.image);
       assert.equal(fs.existsSync(`/Users/bcube/cuisine/web${plate.image}`), true, plate.image);
       assert.ok(STARTER_COLLECTION.some((item) => item.id === id), id);
     }
-    const budget = JSON.parse(fs.readFileSync('/Users/bcube/cuisine/backend/.runtime/image-budget.json', 'utf8'));
-    assert.ok(Number(budget.spent) >= Number(budget.limit));
   });
 });

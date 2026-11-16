@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { createElement } from 'react';
+import { Platform } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 const PATHS = {
@@ -64,6 +65,30 @@ export function Icon({
   color: string;
   strokeWidth?: number;
 }) {
+  // React Native Web can print the word "svg" when the native SVG component
+  // falls through as text. A real DOM element keeps the icon and hides that word.
+  if (Platform.OS === 'web') {
+    return createElement(
+      'svg',
+      {
+        width: size,
+        height: size,
+        viewBox: '0 0 24 24',
+        fill: 'none',
+        'aria-hidden': true,
+        focusable: 'false',
+        style: { display: 'block', flexShrink: 0 },
+      },
+      createElement('path', {
+        d: PATHS[name],
+        stroke: color,
+        strokeWidth,
+        strokeLinecap: 'round',
+        strokeLinejoin: 'round',
+        fill: 'none',
+      }),
+    );
+  }
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path

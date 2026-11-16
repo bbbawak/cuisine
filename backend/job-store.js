@@ -181,6 +181,18 @@ export async function finishJob(key, recipeId) {
   });
 }
 
+export async function reopenJob(key) {
+  const id = String(key || '').slice(0, 200);
+  if (adapter?.reopenGeneration) return adapter.reopenGeneration(id);
+  await update((jobs) => {
+    const row = jobs[id];
+    if (!row || row.status === 'ready') return jobs;
+    if (row.status !== 'failed' && Number(row.attempt || 0) < JOB_ATTEMPTS) return jobs;
+    delete jobs[id];
+    return jobs;
+  });
+}
+
 export async function failJob(key, detail = '') {
   const id = String(key || '').slice(0, 200);
   if (adapter?.failGeneration) return adapter.failGeneration(id, detail);

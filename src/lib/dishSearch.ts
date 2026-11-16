@@ -14,10 +14,15 @@ export type DishHit = {
   aliases: string[];
   image: string;
   imageCredit: string;
+  imageSource?: string;
+  imageLabel?: string;
   recipeId: string;
   recipeCount: number;
   minutes: number | null;
   recipeSource: string;
+  variantCount?: number;
+  category?: string;
+  summary?: string;
   ingredients: { name: string; amount: string; unit: string }[];
   servings: number | null;
 };
@@ -33,11 +38,13 @@ export type DishSearch = {
   regional: DishHit[];
   related: DishHit[];
   total: number;
+  categories?: { id: string; label: string; count: number }[];
   nextCursor: string | null;
   tookMs: number;
 };
 
 export type DishPage = {
+  imageLabel?: string;
   id: string;
   name: string;
   aliases: string[];
@@ -67,9 +74,10 @@ export async function suggestDishes(q: string, signal?: AbortSignal): Promise<Di
 }
 
 // The full, paginated results.
-export function searchDishes(q: string, cursor = '', signal?: AbortSignal) {
+export function searchDishes(q: string, cursor = '', signal?: AbortSignal, kind = '') {
   const page = cursor ? `&cursor=${encodeURIComponent(cursor)}` : '';
-  return requestJson<DishSearch>(`${getApiUrl()}/api/search/dishes?q=${encodeURIComponent(q.trim())}&limit=20${page}`, { signal }, 'Could not search dishes.', 12000);
+  const category = kind ? `&kind=${encodeURIComponent(kind)}` : '';
+  return requestJson<DishSearch>(`${getApiUrl()}/api/search/dishes?q=${encodeURIComponent(q.trim())}&limit=20${page}${category}`, { signal }, 'Could not search dishes.', 12000);
 }
 
 // A cold server can take a while to answer the first request, so the dish page waits longer and retries once.
@@ -84,6 +92,6 @@ export async function loadDish(id: string) {
 }
 
 // Where a hit opens: a dish page when it is a canonical dish, otherwise its recipe.
-export function hitHref(hit: DishHit) {
-  return dishDestination(hit);
+export function hitHref(hit: DishHit, query = '') {
+  return dishDestination(hit, query);
 }

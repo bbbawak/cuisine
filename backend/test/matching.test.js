@@ -34,7 +34,7 @@ describe('named dishes from tomato, onion, rice, spinach, chicken, eggs, and gar
 
   it('does not mark jollof ready from tomato, onion, and rice alone', () => {
     const match = find('Jollof Rice');
-    assert.notEqual(match.status, 'cook');
+    assert.equal(match.status, 'explore');
     assert.ok(match.missing.some((name) => /pepper/i.test(name)));
     assert.ok(match.missing.some((name) => /paste/i.test(name)));
     assert.ok(match.missing.some((name) => /stock/i.test(name)));

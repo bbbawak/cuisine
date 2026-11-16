@@ -26,6 +26,12 @@ export function cuisineListGap(query, recipes = []) {
   const phrase = words.join(' ');
   const exact = dishRecords().find((dish) => foldSearch(dish.name) === phrase || (dish.aliases || []).some((alias) => foldSearch(alias) === phrase));
   if (exact && (exact.countries || []).length > 1) return false;
+  // "miso ramen" is one bowl, not a list of countries. Write that bowl.
+  const styled = dishRecords().find((dish) => {
+    const name = wordsOf(dish.name);
+    return name.length && name.every((word) => words.includes(word)) && words.some((word) => !name.includes(word));
+  });
+  if (styled) return false;
   const published = (recipes || []).filter((recipe) => recipe?.source !== 'generated' && recipe?.source !== 'historical');
   if (published.length >= 1) return false;
   // "Salmon Nigiri Sushi" is already that dish. "Okro Soup" has no extra word, so country versions can still be listed.

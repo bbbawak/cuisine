@@ -34,9 +34,7 @@ export function publicResolution(job) {
 function reusable(current) {
   if (!current) return null;
   if (current.status === 'ready' && current.recipe) return current;
-  if (current.status === 'needs_clarification') return current;
   if (current.promise && (current.status === 'queued' || current.status === 'resolving' || current.status === 'validating')) return current;
-  if (current.status === 'failed' && current.retry === false) return current;
   return null;
 }
 
@@ -91,7 +89,8 @@ function settle(job, work) {
     job.status = 'failed';
     job.error = error?.message || 'The recipe could not be prepared.';
     job.retry = true;
-    job.category = error?.category || 'provider';
+    // A failed save is a storage problem on every path, not a recipe-service problem.
+    job.category = error?.category || (error?.status === 507 || /could not be saved|no space|enospc/i.test(job.error) ? 'storage' : 'provider');
     job.clarifications = error?.clarifications || [];
     return job;
   }).finally(() => { job.promise = null; });

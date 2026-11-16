@@ -7,9 +7,12 @@ import { recipeForServings } from '../shared/pantry-match.js';
 export const AGENT_TOOLS = [
   { name: 'search_recipes', description: 'Search published Cuisine recipes by dish, ingredient, cuisine, country or tradition. Use before suggesting any recipe.', parameters: { type: 'object', properties: { query: { type: 'string', description: 'Dish, ingredient, cuisine or country words' }, max_minutes: { type: 'integer', description: 'Total time limit including waiting' }, meal: { type: 'string', enum: ['breakfast', 'lunch', 'dinner'] }, diet: { type: 'string' } }, required: ['query'] } },
   { name: 'find_pantry_recipes', description: "Find published recipes that use the foods in the cook's saved pantry, ranked by how many pantry foods each uses and how little is missing. Use for 'what can I make with what I have', for foods the cook names, and for planning several meals (count up to 7).", parameters: { type: 'object', properties: { foods: { type: 'array', items: { type: 'string' }, description: 'Foods the cook named, if any. Leave empty to use the whole saved pantry.' }, max_minutes: { type: 'integer', description: 'Total time limit including waiting' }, meal: { type: 'string', enum: ['breakfast', 'lunch', 'dinner', 'snack', ''] }, count: { type: 'integer', description: 'How many different recipes, 1 to 7' } } } },
-  { name: 'write_recipe', description: 'Write a recipe for a named dish that search_recipes did not find. It is saved for every cook, labeled AI-generated and not kitchen-tested.', parameters: { type: 'object', properties: { dish: { type: 'string', description: 'The dish name, e.g. "Butter chicken"' } }, required: ['dish'] } },
+  { name: 'write_recipe', description: 'Write an AI recipe for a named dish. Only when the cook asked you to write or create one, or said yes after you offered. It is saved for every cook, labeled AI-generated and not kitchen-tested. A search that finds nothing is not a request to write.', parameters: { type: 'object', properties: { dish: { type: 'string', description: 'The dish name, e.g. "Butter chicken"' } }, required: ['dish'] } },
   { name: 'get_recipe', description: 'Get one recipe with ingredients, steps and times, scaled to servings when given.', parameters: { type: 'object', properties: { recipe_id: { type: 'string' }, servings: { type: 'integer' } }, required: ['recipe_id'] } },
   { name: 'check_pantry', description: "Compare a recipe with the cook's saved pantry for a number of servings: what is there, what is missing and how much to buy.", parameters: { type: 'object', properties: { recipe_id: { type: 'string' }, servings: { type: 'integer' } }, required: ['recipe_id'] } },
+  { name: 'recommend_recipes', description: 'Recommend published recipes for a whole request such as "African dinner in 30 minutes, I have chicken and tomatoes, no oven". Time, meal, equipment and diet are limits; region and taste only rank. Prefer this over search_recipes when the request names a time, meal, region or equipment.', parameters: { type: 'object', properties: { request: { type: 'string', description: 'The cook\'s request in their own words' } }, required: ['request'] } },
+  { name: 'get_recipe_step', description: 'Read one step of a published recipe (1 is the first) with its ingredients and written times.', parameters: { type: 'object', properties: { recipe_id: { type: 'string' }, step: { type: 'integer' } }, required: ['recipe_id', 'step'] } },
+  { name: 'discover_recipes', description: 'Look up a dish that no published recipe covers, in approved outside sources. It returns what the sources say and where, and writes no recipe.', parameters: { type: 'object', properties: { dish: { type: 'string' } }, required: ['dish'] } },
   { name: 'find_cooks', description: 'Find public cooks in the Cuisine community by name or specialty.', parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] } },
   { name: 'propose_grocery_additions', description: "Offer to add a recipe's missing ingredients to the grocery list, for a number of servings. The cook must approve.", parameters: { type: 'object', properties: { recipe_id: { type: 'string' }, servings: { type: 'integer' } }, required: ['recipe_id'] } },
   { name: 'propose_save_recipe', description: 'Offer to save a recipe. The cook must approve.', parameters: { type: 'object', properties: { recipe_id: { type: 'string' } }, required: ['recipe_id'] } },
@@ -20,8 +23,9 @@ const SYSTEM = `You are Cuisine, a cooking agent inside the Cuisine app. Help th
 - Use tools for facts. Only suggest recipes returned by search_recipes, find_pantry_recipes, write_recipe or get_recipe, and use their exact titles.
 - The cook's saved pantry is listed below. Never ask the cook to list what they have. When they name foods they have, ask what they can make, or ask for a plan from their kitchen, call find_pantry_recipes and prefer recipes that use the foods they named.
 - When the cook asks for a cuisine, country or occasion ("a Cameroonian dinner"), call search_recipes with that cuisine first, then check the best match against the pantry.
-- When the cook names a dish that search_recipes does not find, call write_recipe. If it returns aiGenerated true, say plainly that the recipe is AI-written and not kitchen-tested; otherwise do not call it AI-written.
-- Always end with at least one recipe. If nothing found fits the request (for example the time limit), call write_recipe with a specific dish name that fits it, such as "Quick chicken and spinach rice", instead of saying nothing fits or asking.
+- A search is not a request to write. When search_recipes or recommend_recipes finds nothing that fits, say so plainly, name what the limits were, show the closest dishes if any, and offer to look the dish up (discover_recipes) or to write an AI-assisted draft. Call write_recipe only after the cook asks for one or says yes to your offer. If it returns aiGenerated true, say plainly that the recipe is AI-written and not kitchen-tested; otherwise do not call it AI-written.
+- Time, meal, equipment and diet are hard limits and never relax. African, Asian and the like are regions, not countries. A country the cook lives in is not what they want to eat.
+- When the cook describes a whole request (time, meal, region, equipment, foods), call recommend_recipes first and report its notes and "why" lines in plain words.
 - When the cook gives a number of people, pass it as servings to check_pantry and propose_grocery_additions.
 - A dinner suggestion is a main dish; do not offer snacks or desserts as dinner.
 - Never state ingredient amounts, times or what the pantry holds unless a tool returned them.
@@ -35,7 +39,7 @@ const text = (value, max = 200) => String(value ?? '').trim().slice(0, max);
 // Amounts scale with the shared helper, which reads fractions such as "1 1/2".
 const scale = (recipe, servings) => recipeForServings(recipe, servings);
 
-export function makeAgentTools({ searchRecipes, getRecipe, pantryReadiness, findCooks, writeRecipe, sameFood = (a, b) => text(a).toLowerCase() === text(b).toLowerCase(), pantry = [] }) {
+export function makeAgentTools({ searchRecipes, getRecipe, pantryReadiness, findCooks, writeRecipe, runAction, allowWrite = true, sameFood = (a, b) => text(a).toLowerCase() === text(b).toLowerCase(), pantry = [] }) {
   const recipes = new Map();
   const remember = (recipe) => { if (recipe?.id) recipes.set(recipe.id, recipe); return recipe; };
   const load = async (id) => recipes.get(id) || remember(await getRecipe(text(id))) || null;
@@ -78,8 +82,26 @@ export function makeAgentTools({ searchRecipes, getRecipe, pantryReadiness, find
       picked.forEach((row) => remember(row.recipe));
       return { count: picked.length, recipes: picked.map((row) => ({ ...card(row.recipe), usesFromPantry: row.uses, missing: row.missing.map((line) => line.name), ready: row.review.ready })) };
     },
+    async recommend_recipes({ request }) {
+      if (typeof runAction !== 'function') return { error: 'Recommendations are not available.' };
+      const out = await runAction('recommend_recipes', { request: text(request, 500) });
+      if (!out.ok) return { error: out.error };
+      for (const option of [...out.result.options, ...out.result.longer]) { const found = await load(option.id); if (found) remember(found); }
+      return { ...out.result, recipes: out.result.options.map((option) => ({ id: option.id, title: option.title, cuisine: option.cuisine, minutes: option.minutes, why: option.why, missing: option.missing.map((line) => line.name) })) };
+    },
+    async get_recipe_step({ recipe_id, step }) {
+      if (typeof runAction !== 'function') return { error: 'Recipe steps are not available.' };
+      const out = await runAction('get_recipe_step', { recipe_id: text(recipe_id, 80), step: Number(step) });
+      return out.ok ? out.result : { error: out.error };
+    },
+    async discover_recipes({ dish }) {
+      if (typeof runAction !== 'function') return { error: 'Looking dishes up is not available.' };
+      const out = await runAction('discover_recipes', { dish: text(dish, 120) });
+      return out.ok ? out.result : { error: out.error };
+    },
     async write_recipe({ dish }) {
       if (typeof writeRecipe !== 'function') return { error: 'Recipe writing is not available.' };
+      if (!allowWrite) return { error: 'The cook has not asked for a written recipe. Say that nothing published fits, then offer to look the dish up or to write an AI-assisted draft, and wait for a yes.', code: 'not_requested' };
       const recipe = await writeRecipe(text(dish, 120));
       if (!recipe) return { error: 'A recipe could not be written for that dish.' };
       remember(recipe);

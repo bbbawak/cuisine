@@ -18,6 +18,23 @@ export function spokenLabels(captions = []) {
 export function labelReview(labels = []) {
   return labels.map((label, index) => ({label,index})).filter(({label}) => label.confirmed !== true);
 }
-export function studioDraft({ clips, recipe, caption, template, audience, labels, craft, skipped, title, questions, foodTags }) {
-  return { version: 2, clips: clips.map(clip => ({...clip,url:''})), recipeId: recipe?.id || '', recipe: recipe || null, caption, template, audience, labels, craft, skipped, title, questions, foodTags, savedAt: new Date().toISOString() };
+export function timelineSeconds(clips = []) {
+  return clips.reduce((sum, clip) => sum + Math.max(0, Number(clip.end) - Number(clip.start)), 0);
+}
+
+// Timed lines that start after the new cut are dropped. Lines that overhang are shortened.
+export function fitTimedLines(lines = [], seconds, minimum = 0.3) {
+  const total = Number(seconds);
+  if (!(total > 0)) return [];
+  return lines.flatMap((line) => {
+    const start = Math.max(0, Number(line?.start));
+    const end = Math.min(total, Number(line?.end));
+    if (!(end - start >= minimum) || start >= total) return [];
+    return [{ ...line, start: Number(start.toFixed(2)), end: Number(end.toFixed(2)) }];
+  });
+}
+
+export function studioDraft({ clips, recipe, caption, template, audience, labels, craft, skipped, title, questions, foodTags, undo }) {
+  const stored = (clip) => ({ ...clip, url: '' });
+  return { version: 3, clips: clips.map(stored), undo: Array.isArray(undo) ? undo.map(stored) : null, recipeId: recipe?.id || '', recipe: recipe || null, caption, template, audience, labels, craft, skipped, title, questions, foodTags, savedAt: new Date().toISOString() };
 }

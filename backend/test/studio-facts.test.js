@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { recordingCommand, spokenLabels, labelReview, studioDraft } from '../../shared/studio-facts.js';
+import { recordingCommand, spokenLabels, labelReview, studioDraft, fitTimedLines, timelineSeconds } from '../../shared/studio-facts.js';
 import { photoKind, photoToVideo } from '../studio-media.js';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -19,6 +19,10 @@ describe('Studio creator facts and commands',()=>{
   const craft={captions:[{text:'Add oil',start:0,end:2}],narration:{url:'private-audio'},music:null};
   const draft=studioDraft({clips:[{url:'blob:old',file:'original',start:0,end:3}],recipe:{id:'family'},labels:[{text:'Add oil',confirmed:true}],craft,skipped:['step-1']});
   assert.equal(draft.clips[0].url,'');assert.equal(draft.clips[0].file,'original');assert.deepEqual(draft.craft,craft);assert.equal(draft.labels[0].confirmed,true);
+  const withUndo=studioDraft({clips:[{file:'cut',start:0,end:2}],undo:[{file:'original',start:0,end:8}],craft});
+  assert.equal(withUndo.undo[0].file,'original');assert.equal(withUndo.undo[0].url,'');
+  assert.equal(timelineSeconds([{start:0,end:4},{start:1,end:3}]),6);
+  assert.deepEqual(fitTimedLines([{text:'late',start:8,end:10},{text:'over',start:1,end:9}],4).map(line=>line.text),['over']);
  });
  it('checks photo magic and rejects HTML pretending to be a photo',()=>{
   assert.equal(photoKind(Buffer.from('<html>photo</html>')),'');

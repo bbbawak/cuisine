@@ -7,6 +7,19 @@ const COMMONS_WIDTHS = [120, 250, 330, 500, 960, 1280];
 const MANAGED_WIDTHS = [320, 640, 1280];
 const MANAGED_NAME = /-w(?:320|640|1280)\.webp(\?.*)?$/;
 
+// Pictures shipped in web/photos are 1 to 2 MB each. The web build writes small copies next to them
+// (`/photos/sized/<file name>-w320.webp`, for example `jollof.png-w320.webp`, `-w640.webp`, `-w1280.webp`, see scripts/photo-variants.cjs).
+// A browser app needs the small file at a card size. A caller that cannot confirm the copy exists falls back to the original.
+const LOCAL_PHOTO = /^\/photos\/([^/?#]+\.(?:png|jpe?g))(\?.*)?$/i;
+
+export function localVariant(uri, cssWidth = 480) {
+  const match = String(uri || '').match(LOCAL_PHOTO);
+  if (!match) return '';
+  const wanted = Math.min(1280, Math.max(120, Math.round((Number(cssWidth) || 480) * 2)));
+  const width = MANAGED_WIDTHS.find((size) => size >= wanted) || 1280;
+  return `/photos/sized/${match[1]}-w${width}.webp`;
+}
+
 export function cardPhoto(uri, cssWidth = 480) {
   const source = String(uri || '');
   if (!source) return source;

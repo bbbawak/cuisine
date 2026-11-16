@@ -242,7 +242,7 @@ export default function MealPlanScreen() {
             <Text style={[styles.sub, { color: colors.textMuted }]}>Choose your meals, then shop and prepare ahead.</Text>
           </Rise>
 
-          <View style={[styles.segment, { backgroundColor: colors.surfaceSoft }]}>
+          <View accessibilityRole="tablist" style={[styles.segment, { backgroundColor: colors.surfaceSoft }]}>
             {([['week', 'My week'], ['preferences', 'Preferences']] as [Tab, string][]).map(([id, text]) => (
               <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: tab === id }} aria-selected={tab===id} onPress={() => setTab(id)} style={[styles.segmentItem, tab === id ? { backgroundColor: colors.surface, shadowOpacity: 0.08 } : null]}>
                 <Text style={{ color: tab === id ? colors.text : colors.textMuted, fontFamily: 'Figtree_700Bold', fontSize: 14 }}>{text}</Text>
@@ -269,7 +269,7 @@ export default function MealPlanScreen() {
                     const count = days.filter((day) => day.day === index + 1).length;
                     const allCooked = count > 0 && days.filter((day) => day.day === index + 1).every((day) => cooked.has(slotKey(index + 1, mealOf(day))));
                     return (
-                      <Pressable key={index} accessibilityRole="button" accessibilityLabel={`${name} ${dateAt(index).getDate()}, ${count ? `${count} planned` : 'nothing planned'}`} accessibilityState={{ selected: on }} onPress={() => setSelected(index)} style={[styles.day, { backgroundColor: on ? colors.accentFill : colors.surface, borderColor: on ? colors.accentFill : colors.line }]}>
+                      <Pressable key={index} accessibilityRole="button" accessibilityLabel={`${name} ${dateAt(index).getDate()}, ${count ? `${count} planned` : 'nothing planned'}`} accessibilityState={{ selected: on }} onPress={() => setSelected(index)} style={[styles.day, { backgroundColor: on ? colors.accentFill : colors.accentSoft, borderColor: 'transparent' }]}>
                         <Text style={{ color: on ? colors.onAccent : colors.textMuted, fontFamily: 'Figtree_600SemiBold', fontSize: 12 }}>{name}</Text>
                         <Text style={{ color: on ? colors.onAccent : colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>{dateAt(index).getDate()}</Text>
                         <View style={{ flexDirection: 'row', gap: 3, marginTop: 2 }}>
@@ -322,7 +322,7 @@ export default function MealPlanScreen() {
                   })}
                 </View>
 
-                <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+                <View style={[styles.card, { backgroundColor: colors.accentSoft, borderWidth: 0 }]}>
                   <View style={styles.stats}>
                     <Stat value={`${days.length}`} label="meals" />
                     <Stat value={minutes ? formatMinutes(minutes) : '–'} label="prep & cooking" />
@@ -340,7 +340,7 @@ export default function MealPlanScreen() {
                 </View>
               </>
             ) : (
-              <View style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+              <View style={[styles.hero, { backgroundColor: colors.accentSoft, borderWidth: 0 }]}>
                 <View style={[styles.heroIcon, { backgroundColor: colors.accentSoft }]}><Icon name="cal" size={28} color={colors.accent} /></View>
                 <Text style={[styles.heroTitle, { color: colors.text }]}>Your week is ready for something delicious.</Text>
                 <Text style={[styles.sub, { color: colors.textMuted, textAlign: 'center' }]}>Build around your household, schedule, and food preferences. Review the ingredients before cooking.</Text>
@@ -588,10 +588,10 @@ function Wizard({ visible, initial, onClose, onDone }: { visible: boolean; initi
 const styles = StyleSheet.create({
   page: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 60, alignItems: 'center' },
   column: { width: '100%', maxWidth: 760, gap: 18 },
-  eyebrow: { fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase' },
+  eyebrow: { fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 0, textTransform: 'none' },
   title: { fontFamily: 'Figtree_700Bold', fontSize: 30, lineHeight: 36, letterSpacing: -0.6, marginTop: 4 },
   sub: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22, marginTop: 4 },
-  label: { fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase' },
+  label: { fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 0, textTransform: 'none' },
   meta: { fontFamily: 'Figtree_500Medium', fontSize: 13 },
   notice: { fontFamily: 'Figtree_600SemiBold', borderRadius: 14, padding: 12, lineHeight: 20, overflow: 'hidden' },
   segment: { flexDirection: 'row', borderRadius: 14, padding: 4 },
@@ -600,7 +600,7 @@ const styles = StyleSheet.create({
   dot: { width: 6, height: 6, borderRadius: 3, marginTop: 2 },
   meal: { flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: 1, borderRadius: 20, padding: 10 },
   thumb: { width: 76, height: 76, borderRadius: 14 },
-  slot: { fontFamily: 'Figtree_700Bold', fontSize: 11, letterSpacing: 0.6, textTransform: 'uppercase' },
+  slot: { fontFamily: 'Figtree_700Bold', fontSize: 11, letterSpacing: 0, textTransform: 'none' },
   price: { width: 76, height: 36, borderRadius: 10, paddingHorizontal: 10, marginLeft: 10, fontFamily: 'Figtree_600SemiBold', fontSize: 14, textAlign: 'right' },
   mealTitle: { fontFamily: 'Figtree_700Bold', fontSize: 19, lineHeight: 24 },
   more: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },

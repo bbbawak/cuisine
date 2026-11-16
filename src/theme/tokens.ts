@@ -1,46 +1,51 @@
-// Warm cream and olive. White cards on cream for separation; deep olive only for the main action in an area;
-// terracotta as a small accent. Green stays for "ready" and success. The wash is a deep olive, used sparingly.
+// Ivory paper, forest green actions, sage surfaces, and a small lime accent.
+// Lime is for marks and highlights, never for paragraphs of text.
 export const lightColors = {
-  background: '#FDFCF9',
+  background: '#F4F3EE',
   surface: '#FFFFFF',
-  surfaceSoft: '#F3F1E9',
-  text: '#17211A',
-  textMuted: '#6D756F',
-  line: '#E4E4DC',
-  accent: '#183E2D',
-  accentFill: '#183E2D',
+  surfaceSoft: '#E6EDD8',
+  text: '#17392C',
+  textMuted: '#5C6A62',
+  line: '#E4E1D6',
+  accent: '#17392C',
+  accentFill: '#16382A',
   onAccent: '#FFFFFF',
-  accentSoft: '#E9EFD7',
-  lime: '#B8D64A',
-  olive: '#596B2D',
-  success: '#2F6B4F',
+  accentSoft: '#E5EDD8',
+  lime: '#CBE86B',
+  olive: '#3E5C3A',
+  success: '#1F6B45',
   successSoft: '#E3EFE6',
-  warning: '#9C482F',
+  warning: '#8A4B12',
   warningSoft: '#F8E9E1',
-  orange: '#B9583C',
-  gold: '#C9A45C',
+  orange: '#8A4B12',
+  gold: '#A6843D',
   goldSoft: '#F6EEDD',
-  error: '#A33A2E',
+  error: '#8E2F2A',
   errorSoft: '#F8E6E4',
-  skeleton: '#ECE9E1',
-  wash: '#10251B',
-  washInk: '#F7F6F2',
+  skeleton: '#E4E6DE',
+  wash: '#143126',
+  washInk: '#F4F3EE',
   washMuted: '#C9D0C4',
+  focus: '#16382A',
+  disabled: '#E4E6DE',
+  // Terracotta for the one forward action in Cooking Mode. White text on it passes 4.5:1.
+  cta: '#C4513A',
+  onCta: '#FFFFFF',
 } as const;
 
 export const darkColors = {
-  background: '#171816',
-  surface: '#22241F',
-  surfaceSoft: '#2A2D26',
-  text: '#F7F6F2',
-  textMuted: '#C9CBBF',
-  line: '#34382F',
-  accent: '#C5D0A8',
-  accentFill: '#3E4F32',
-  onAccent: '#F7F6F2',
-  accentSoft: '#2E3428',
-  lime: '#C6DE6A',
-  olive: '#C5D0A8',
+  background: '#0E1C16',
+  surface: '#173B2B',
+  surfaceSoft: '#1E4634',
+  text: '#F8F7F1',
+  textMuted: '#C5D0C4',
+  line: '#2A5340',
+  accent: '#E5EBD6',
+  accentFill: '#CBE86B',
+  onAccent: '#102C20',
+  accentSoft: '#1E4634',
+  lime: '#CBE86B',
+  olive: '#E5EBD6',
   success: '#9CC9AE',
   successSoft: '#22332B',
   warning: '#E3A285',
@@ -50,10 +55,14 @@ export const darkColors = {
   goldSoft: '#3A3324',
   error: '#F0A8A2',
   errorSoft: '#3A2422',
-  skeleton: '#2A2D26',
-  wash: '#2C3326',
-  washInk: '#F7F6F2',
-  washMuted: '#C9CBBF',
+  skeleton: '#1E4634',
+  wash: '#102C20',
+  washInk: '#F8F7F1',
+  washMuted: '#C5D0C4',
+  focus: '#CBE86B',
+  disabled: '#2A5340',
+  cta: '#E07A62',
+  onCta: '#102C20',
 } as const;
 
 export type ThemeColors = {
@@ -61,12 +70,22 @@ export type ThemeColors = {
 };
 
 export const space = {
-  screen: 22,
-  section: 18,
+  4: 4,
+  8: 8,
+  12: 12,
+  16: 16,
+  20: 20,
+  24: 24,
+  32: 32,
+  40: 40,
+  48: 48,
+  64: 64,
+  screen: 20,
+  section: 32,
 } as const;
 
 export const elevation = {
-  color: '#1A1D16',
+  color: '#102C20',
 } as const;
 
 export const radius = {
@@ -79,17 +98,17 @@ export const radius = {
 } as const;
 
 export const motion = {
-  micro: 180,
+  micro: 140,
   tab: 200,
-  sheet: 280,
-  card: 300,
-  step: 240,
+  sheet: 240,
+  card: 200,
+  step: 220,
 } as const;
 
 export const size = {
-  button: 54,
-  chip: 38,
-  tab: 68,
+  button: 48,
+  chip: 44,
+  tab: 64,
   icon: 20,
   touch: 44,
 } as const;

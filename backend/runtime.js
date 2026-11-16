@@ -15,11 +15,9 @@ function openOptions(){
 export function retainDatabase(){users+=1;}
 export function releaseDatabase(){
   users=Math.max(0,users-1);
-  if(users>0||!database||!process.env.VERCEL)return Promise.resolve();
-  const current=database;
-  database=null;
-  opening=null;
-  return current.close().catch((error)=>console.error('Database close failed:',error?.message||error));
+  // The hosted function keeps this database object for the life of the instance.
+  // Closing it after one request makes the next request fail. An idle connection is returned on its own.
+  return Promise.resolve();
 }
 export function ensureDatabase(){
   if(database)return Promise.resolve(database);

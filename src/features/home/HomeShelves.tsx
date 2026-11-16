@@ -1,0 +1,225 @@
+import { useRouter } from 'expo-router';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { DishPhoto } from '@/features/menu/ui';
+import { Icon } from '@/kit/Icon';
+import { Rise } from '@/kit/Motion';
+import { useReduceMotion } from '@/kit/useReduceMotion';
+import { HomeCard, HomeClip, HomeFeed, HomeShelf, HomeWorld, cardLine, cardRecipe, dishPath } from '@/lib/homeFeed';
+import { kitchen } from '@/lib/kitchen';
+import { cardTime } from '@/lib/time';
+import { recipes as written } from '../../../backend/data.js';
+import type { Recipe } from '@/lib/chefApi';
+import { useTheme } from '@/theme/ThemeProvider';
+
+const byId = new Map((written as Recipe[]).map((recipe) => [recipe.id, recipe]));
+
+export function Heading({ kicker, title, note, count, unit = 'dishes', href, more = 'See all' }: { kicker?: string; title: string; note?: string; count?: number; unit?: string; href?: string; more?: string }) {
+  const router = useRouter();
+  const { colors } = useTheme();
+  const { width } = useWindowDimensions();
+  return <View style={styles.head}>
+    <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+      {kicker ? <Text style={[styles.kicker, { color: colors.accent }]}>{kicker}</Text> : null}
+      <Text accessibilityRole="header" style={[styles.title, { color: colors.text }, width < 600 ? { fontSize: 22, lineHeight: 28 } : null]}>{title}</Text>
+      {note ? <Text style={[styles.note, { color: colors.textMuted }]}>{note}</Text> : null}
+    </View>
+    {href ? <Pressable accessibilityRole="link" accessibilityLabel={`${title}: ${count ? `${count} ${unit}. ` : ''}${more}`} onPress={() => router.push(href as never)} hitSlop={8} style={styles.more}>
+      {count ? <Text style={[styles.count, { color: colors.textMuted }]}>{count.toLocaleString()} {unit}</Text> : null}
+      <Text style={[styles.moreText, { color: colors.accent }]}>{more} →</Text>
+    </Pressable> : null}
+  </View>;
+}
+
+// A dish card says what it is, where it is from, how long it takes, and why a cook would open it.
+export function DishCard({ card, width = 232 }: { card: HomeCard; width?: number }) {
+  const router = useRouter();
+  const { colors } = useTheme();
+  const reduce = useReduceMotion();
+  const [hot, setHot] = useState(false);
+  const recipe = cardRecipe(card);
+  const ease = reduce || Platform.OS !== 'web' ? null : ({ transitionProperty: 'transform', transitionDuration: '220ms' } as object);
+  return <Pressable accessibilityRole="link" accessibilityLabel={`${card.title}. ${cardLine(card)}. ${card.hook}`} onPress={() => router.push(dishPath(card) as never)} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} style={[{ width, gap: 6 }, ease, { transform: [{ translateY: hot && !reduce ? -4 : 0 }] }]}>
+    <View style={{ borderRadius: 18, overflow: 'hidden' }}>
+      <DishPhoto recipe={recipe} style={{ width, height: Math.round(width * 0.78), borderRadius: 18 }} />
+      {card.imageSource === 'generated' ? <View pointerEvents="none" style={styles.badge}><Icon name="sparkle" size={11} color="#FFFFFF" /><Text style={styles.badgeText}>AI image</Text></View> : null}
+    </View>
+    <Text numberOfLines={2} style={[styles.dish, { color: colors.text }]}>{card.title}</Text>
+    {cardLine(card) ? <Text numberOfLines={1} style={[styles.line, { color: colors.accent }]}>{cardLine(card)}</Text> : null}
+    {card.hook ? <Text numberOfLines={2} style={[styles.hook, { color: colors.textMuted }]}>{card.hook}</Text> : null}
+  </Pressable>;
+}
+
+function SeeAll({ shelf, height }: { shelf: Pick<HomeShelf, 'href' | 'total' | 'unit' | 'title'>; height: number }) {
+  const router = useRouter();
+  const { colors } = useTheme();
+  return <Pressable accessibilityRole="link" accessibilityLabel={`See all ${shelf.total} ${shelf.unit}: ${shelf.title}`} onPress={() => router.push(shelf.href as never)} style={[styles.tile, { height, backgroundColor: colors.accentSoft }]}>
+    <Text style={[styles.tileNumber, { color: colors.text }]}>{shelf.total.toLocaleString()}</Text>
+    <Text style={[styles.tileUnit, { color: colors.textMuted }]}>{shelf.unit}</Text>
+    <Text style={[styles.tileGo, { color: colors.accent }]}>See all →</Text>
+  </Pressable>;
+}
+
+export function Shelf({ shelf }: { shelf: HomeShelf }) {
+  const { width } = useWindowDimensions();
+  const card = width >= 900 ? 248 : width >= 600 ? 232 : 208;
+  const more = shelf.total > shelf.items.length;
+  return <View style={{ gap: 14 }}>
+    <Heading kicker={shelf.kicker} title={shelf.title} note={shelf.note} count={shelf.total} unit={shelf.unit} href={shelf.href} />
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 16, paddingRight: 8 }}>
+      {shelf.items.map((item, index) => <Rise key={item.id} index={Math.min(index, 5)}><DishCard card={item} width={card} /></Rise>)}
+      {more ? <SeeAll shelf={shelf} height={Math.round(card * 0.78)} /> : null}
+    </ScrollView>
+  </View>;
+}
+
+export function WorldShelf({ world, countries, dishes }: { world: HomeWorld[]; countries: number; dishes: number }) {
+  const router = useRouter();
+  const { colors } = useTheme();
+  const { width } = useWindowDimensions();
+  const card = width >= 900 ? 248 : 208;
+  if (!world.length) return null;
+  return <View style={{ gap: 14 }}>
+    <Heading kicker="Taste the world" title="Start with a country" note="Each one opens its dishes, and the story of how people eat there." count={countries} unit="countries" href="/home/atlas" more="All countries" />
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 16, paddingRight: 8 }}>
+      {world.map((place) => <Pressable key={place.code} accessibilityRole="link" accessibilityLabel={`${place.name}. ${place.dishes} dishes`} onPress={() => router.push(place.href as never)} style={{ width: card, gap: 6 }}>
+        <View style={{ borderRadius: 18, overflow: 'hidden' }}>
+          <DishPhoto recipe={cardRecipe(place.image)} style={{ width: card, height: Math.round(card * 0.9), borderRadius: 18 }} />
+          <View pointerEvents="none" style={styles.placeShade} />
+          <Text style={styles.placeName}>{place.name}</Text>
+        </View>
+        <Text style={[styles.line, { color: colors.accent }]}>{place.dishes.toLocaleString()} {place.dishes === 1 ? 'dish' : 'dishes'}{place.region ? ` · ${place.region}` : ''}</Text>
+        {place.examples.length ? <Text numberOfLines={2} style={[styles.hook, { color: colors.textMuted }]}>{place.examples.join(', ')}</Text> : null}
+      </Pressable>)}
+      <Pressable accessibilityRole="link" accessibilityLabel={`All ${countries} countries`} onPress={() => router.push('/home/atlas' as never)} style={[styles.tile, { height: Math.round(card * 0.9), backgroundColor: colors.accentSoft }]}>
+        <Text style={[styles.tileNumber, { color: colors.text }]}>{countries}</Text>
+        <Text style={[styles.tileUnit, { color: colors.textMuted }]}>countries · {dishes.toLocaleString()} dishes</Text>
+        <Text style={[styles.tileGo, { color: colors.accent }]}>Explore all →</Text>
+      </Pressable>
+    </ScrollView>
+  </View>;
+}
+
+// What the cooking screen does today: one step at a time, a timer per step, a voice coach, and swaps listed on the recipe.
+export function CookAlongside({ card }: { card: HomeCard | null }) {
+  const router = useRouter();
+  const { colors } = useTheme();
+  const { width } = useWindowDimensions();
+  const wide = width >= 860;
+  const points = ['One step at a time, with the heat and the sign that it is ready', 'A timer for every step that needs one', 'Ask the voice coach while your hands are busy', 'Swaps listed on each recipe when an ingredient is missing'];
+  return <View style={[styles.cook, { backgroundColor: colors.accentFill }, wide ? { flexDirection: 'row', alignItems: 'center' } : null]}>
+    <View style={{ flex: 1, gap: 10 }}>
+      <Text style={[styles.kicker, { color: colors.lime }]}>Cook alongside Cuisine</Text>
+      <Text accessibilityRole="header" style={styles.cookTitle}>A partner in the kitchen, not a page to scroll.</Text>
+      <View style={{ gap: 6 }}>{points.map((line) => <View key={line} style={{ flexDirection: 'row', gap: 8 }}><Icon name="leaf" size={16} color={colors.lime} /><Text style={styles.cookLine}>{line}</Text></View>)}</View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 6 }}>
+        {card ? <Pressable accessibilityRole="button" accessibilityLabel={`Start cooking ${card.title}`} onPress={() => router.push(`/cook/${card.id}` as never)} style={styles.cookButton}><Text style={[styles.cookButtonText, { color: colors.accentFill }]}>Start with {card.title}</Text></Pressable> : null}
+        <Pressable accessibilityRole="button" accessibilityLabel="Open the Cook page" onPress={() => router.push('/home/cook' as never)} style={[styles.cookButton, { backgroundColor: 'transparent', borderWidth: 1, borderColor: 'rgba(255,255,255,0.5)' }]}><Text style={[styles.cookButtonText, { color: '#FFFFFF' }]}>Open Cook</Text></Pressable>
+      </View>
+    </View>
+    {card && wide ? <Pressable accessibilityRole="link" accessibilityLabel={card.title} onPress={() => router.push(dishPath(card) as never)} style={{ marginLeft: 24 }}><DishPhoto recipe={cardRecipe(card)} style={{ width: 280, height: 210, borderRadius: 18 }} /></Pressable> : null}
+  </View>;
+}
+
+// Only what real cooks have posted. With nothing posted yet, the section says so and shows how to be first.
+export function RealKitchens({ kitchens }: { kitchens: HomeFeed['kitchens'] }) {
+  const router = useRouter();
+  const { colors } = useTheme();
+  const clips: HomeClip[] = kitchens?.clips || [];
+  const recipes = kitchens?.recipes?.items || [];
+  if (!clips.length && !recipes.length) {
+    return <View style={{ gap: 12 }}>
+      <Heading kicker="From real kitchens" title="Cooks teaching cooks" />
+      <View style={[styles.invite, { backgroundColor: colors.accentSoft }]}>
+        <Text style={[styles.dish, { color: colors.text }]}>No home cooks have shared a video or recipe here yet.</Text>
+        <Text style={[styles.hook, { color: colors.textMuted, fontSize: 15, lineHeight: 22 }]}>Cuisine only shows what real people post, so this shelf stays empty until they do. Record your own dish, and it appears here with your name on it.</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Record a cooking video in Studio" onPress={() => router.push('/studio/create' as never)} style={[styles.cookButton, { backgroundColor: colors.accentFill }]}><Text style={[styles.cookButtonText, { color: colors.onAccent }]}>Record a cooking video</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Watch cooking clips" onPress={() => router.push('/home/discover' as never)} style={[styles.cookButton, { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.line }]}><Text style={[styles.cookButtonText, { color: colors.text }]}>Watch clips</Text></Pressable>
+        </View>
+      </View>
+    </View>;
+  }
+  return <View style={{ gap: 14 }}>
+    <Heading kicker="From real kitchens" title="Cooks teaching cooks" count={kitchens.recipes.total || undefined} unit="recipes" href="/explore?creator=community&mode=all" />
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 16, paddingRight: 8 }}>
+      {clips.map((clip) => <Pressable key={clip.id} accessibilityRole="link" accessibilityLabel={`Watch ${clip.title || 'a cooking clip'} by ${clip.author}`} onPress={() => router.push(clip.recipeId ? (`/home/recipe/${clip.recipeId}` as never) : ('/home/discover' as never))} style={{ width: 200, gap: 6 }}>
+        <View style={[styles.clip, { backgroundColor: colors.surfaceSoft }]}>{clip.poster ? <DishPhoto recipe={{ id: clip.id, title: clip.title, image: clip.poster } as unknown as Recipe} style={{ width: 200, height: 300, borderRadius: 18 }} /> : null}<View style={styles.play}><Icon name="play" size={18} color="#FFFFFF" /></View></View>
+        <Text numberOfLines={2} style={[styles.dish, { color: colors.text }]}>{clip.title || 'Cooking clip'}</Text>
+        <Text style={[styles.line, { color: colors.accent }]}>{clip.author || clip.username}</Text>
+      </Pressable>)}
+      {recipes.map((item) => <DishCard key={item.id} card={item} />)}
+    </ScrollView>
+  </View>;
+}
+
+// The Community, one tap from Home: the feed, groups, live rooms, and the leaderboard.
+const COMMUNITY_LINKS: { label: string; detail: string; href: string }[] = [
+  { label: 'Community feed', detail: 'Posts and recipes from other cooks', href: '/challenges/feed' },
+  { label: 'Groups', detail: 'Cook with people who share your taste', href: '/challenges/feed?lane=groups' },
+  { label: 'Live rooms', detail: 'Cook together, in real time', href: '/challenges/feed?lane=live' },
+  { label: 'Leaderboard', detail: 'Who has been cooking the most', href: '/profile/leaderboard' },
+];
+export function CommunityLinks() {
+  const router = useRouter();
+  const { colors } = useTheme();
+  return <View style={{ gap: 12 }}>
+    <Heading kicker="Community" title="Cook with other people" />
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+      {COMMUNITY_LINKS.map((link) => <Pressable key={link.href} accessibilityRole="link" accessibilityLabel={link.label} onPress={() => router.push(link.href as never)} style={[styles.invite, { backgroundColor: colors.surfaceSoft, flexGrow: 1, flexBasis: 220, gap: 4 }]}>
+        <Text style={[styles.dish, { color: colors.text }]}>{link.label} →</Text>
+        <Text style={[styles.hook, { color: colors.textMuted }]}>{link.detail}</Text>
+      </Pressable>)}
+    </View>
+  </View>;
+}
+
+// Returning cooks: what they saved, one tap away, above everything else. Cooking in progress is the board above it.
+export function Saved() {
+  const router = useRouter();
+  const { colors } = useTheme();
+  const [ids, setIds] = useState<string[]>([]);
+  const load = useCallback(() => { kitchen.saved().then((list) => setIds(list)).catch(() => undefined); }, []);
+  useEffect(() => { load(); }, [load]);
+  const recipes = ids.map((id) => byId.get(id)).filter((recipe): recipe is Recipe => Boolean(recipe));
+  if (!recipes.length) return null;
+  return <View style={{ gap: 14 }}>
+    <Heading kicker="Welcome back" title="Your saved dishes" count={ids.length} unit="saved" href="/cookbook?section=saved" />
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 16, paddingRight: 8 }}>
+      {recipes.slice(0, 12).map((recipe) => <Pressable key={recipe.id} accessibilityRole="link" accessibilityLabel={recipe.title} onPress={() => router.push(`/home/recipe/${recipe.id}` as never)} style={{ width: 168, gap: 6 }}>
+        <DishPhoto recipe={recipe} style={{ width: 168, height: 124, borderRadius: 16 }} />
+        <Text numberOfLines={2} style={[styles.dish, { color: colors.text, fontSize: 15, lineHeight: 20 }]}>{recipe.title}</Text>
+        <Text numberOfLines={1} style={[styles.line, { color: colors.textMuted }]}>{[recipe.cuisine, cardTime(recipe)].filter(Boolean).join(' · ')}</Text>
+      </Pressable>)}
+    </ScrollView>
+  </View>;
+}
+
+const styles = StyleSheet.create({
+  head: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 },
+  kicker: { fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 1, textTransform: 'uppercase' },
+  title: { fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.7 },
+  note: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21, marginTop: 2 },
+  more: { minHeight: 44, justifyContent: 'center', alignItems: 'flex-end', flexShrink: 0 },
+  count: { fontFamily: 'Figtree_500Medium', fontSize: 13 },
+  moreText: { fontFamily: 'Figtree_700Bold', fontSize: 15 },
+  dish: { fontFamily: 'Figtree_700Bold', fontSize: 17, lineHeight: 22, marginTop: 6 },
+  line: { fontFamily: 'Figtree_600SemiBold', fontSize: 13 },
+  hook: { fontFamily: 'Figtree_400Regular', fontSize: 14, lineHeight: 19 },
+  badge: { position: 'absolute', left: 10, top: 10, flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, backgroundColor: 'rgba(28,40,34,0.72)', paddingHorizontal: 8, paddingVertical: 3 },
+  badgeText: { color: '#FFFFFF', fontFamily: 'Figtree_600SemiBold', fontSize: 11 },
+  tile: { width: 150, borderRadius: 18, alignItems: 'center', justifyContent: 'center', padding: 14, gap: 4 },
+  tileNumber: { fontFamily: 'Figtree_700Bold', fontSize: 34, letterSpacing: -1 },
+  tileUnit: { fontFamily: 'Figtree_500Medium', fontSize: 14, textAlign: 'center' },
+  tileGo: { fontFamily: 'Figtree_700Bold', fontSize: 14, marginTop: 6 },
+  placeShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 90, backgroundColor: 'rgba(15,10,5,0.5)' },
+  placeName: { position: 'absolute', left: 14, bottom: 12, color: '#FFFFFF', fontFamily: 'Figtree_700Bold', fontSize: 22, letterSpacing: -0.4 },
+  cook: { borderRadius: 28, padding: 26, gap: 18 },
+  cookTitle: { color: '#FFFFFF', fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.7 },
+  cookLine: { color: '#E7EDE4', fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21, flex: 1 },
+  cookButton: { minHeight: 48, borderRadius: 999, paddingHorizontal: 20, backgroundColor: '#F4F3EE', alignItems: 'center', justifyContent: 'center' },
+  cookButtonText: { fontFamily: 'Figtree_700Bold', fontSize: 15 },
+  invite: { borderRadius: 24, padding: 22, gap: 10 },
+  clip: { width: 200, height: 300, borderRadius: 18, overflow: 'hidden' },
+  play: { position: 'absolute', right: 10, bottom: 10, width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
+});

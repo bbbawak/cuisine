@@ -54,7 +54,7 @@ export type Tastes = { cuisines: string[]; explore?: string[]; opened: Record<st
 export type DishSuggestion = { id: string; name: string; countryCode: string; countryName: string };
 
 export type CookMemory = { id: string; title: string; recipeId: string; when: string };
-export type CookSession = { timer?: import('../../shared/cook-timer').CookTimer | null; timers?: import('../../shared/cook-timer').CookTimer[]; servings?:number; recipeId: string; title: string; step: number; plan?: import('../../shared/cook-flow').CookPlan };
+export type CookSession = { timer?: import('../../shared/cook-timer').CookTimer | null; timers?: import('../../shared/cook-timer').CookTimer[]; servings?:number; recipeId: string; title: string; step: number; prepared?: string[]; plan?: import('../../shared/cook-flow').CookPlan };
 export type Trust = { adult: boolean; conduct: boolean };
 export type CookbookFolder = { id: string; name: string; ownerId?: string };
 export type FolderRecipe = {

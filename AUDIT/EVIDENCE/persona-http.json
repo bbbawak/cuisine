@@ -1,0 +1,348 @@
+{
+  "environment": "http://127.0.0.1:5611/api",
+  "scope": "Isolated API requests, not UI or accessibility tests",
+  "personas": [
+    {
+      "id": "acct-aeec2d50080e",
+      "name": "New cook"
+    },
+    {
+      "id": "acct-728f7bed2892",
+      "name": "Busy parent"
+    },
+    {
+      "id": "acct-257b33393295",
+      "name": "Budget cook"
+    },
+    {
+      "id": "acct-ed3ddd10fc3f",
+      "name": "Vegetarian"
+    },
+    {
+      "id": "acct-b6476d4d20b6",
+      "name": "Seafood cook"
+    },
+    {
+      "id": "acct-c43a9bca0794",
+      "name": "World explorer"
+    },
+    {
+      "id": "acct-ef53cb736395",
+      "name": "Recipe creator"
+    },
+    {
+      "id": "acct-201cc39f50b0",
+      "name": "Private creator"
+    },
+    {
+      "id": "acct-d8ac9a724a72",
+      "name": "Community host"
+    },
+    {
+      "id": "acct-bc7cfff9b3fc",
+      "name": "Mobile cook"
+    },
+    {
+      "id": "acct-de3b66aa1401",
+      "name": "Experienced chef"
+    },
+    {
+      "id": "acct-b16e8687721e",
+      "name": "Returning cook"
+    }
+  ],
+  "cases": [
+    {
+      "name": "New cook: provision and sign in",
+      "status": "PASS"
+    },
+    {
+      "name": "Busy parent: provision and sign in",
+      "status": "PASS"
+    },
+    {
+      "name": "Budget cook: provision and sign in",
+      "status": "PASS"
+    },
+    {
+      "name": "Vegetarian: provision and sign in",
+      "status": "PASS"
+    },
+    {
+      "name": "Seafood cook: provision and sign in",
+      "status": "PASS"
+    },
+    {
+      "name": "World explorer: provision and sign in",
+      "status": "PASS"
+    },
+    {
+      "name": "Recipe creator: provision and sign in",
+      "status": "PASS"
+    },
+    {
+      "name": "Private creator: provision and sign in",
+      "status": "PASS"
+    },
+    {
+      "name": "Community host: provision and sign in",
+      "status": "PASS"
+    },
+    {
+      "name": "Mobile cook: provision and sign in",
+      "status": "PASS"
+    },
+    {
+      "name": "Experienced chef: provision and sign in",
+      "status": "PASS"
+    },
+    {
+      "name": "Returning cook: provision and sign in",
+      "status": "PASS"
+    },
+    {
+      "name": "New cook: save private recipe, reload, exact amounts",
+      "status": "PASS"
+    },
+    {
+      "name": "New cook: other account and guest cannot read private recipe",
+      "status": "PASS"
+    },
+    {
+      "name": "New cook: other account cannot change private recipe",
+      "status": "PASS"
+    },
+    {
+      "name": "New cook: post private note and retain canonical recipe identity",
+      "status": "PASS"
+    },
+    {
+      "name": "New cook: other account and guest cannot read private post",
+      "status": "PASS"
+    },
+    {
+      "name": "Busy parent: save private recipe, reload, exact amounts",
+      "status": "PASS"
+    },
+    {
+      "name": "Busy parent: other account and guest cannot read private recipe",
+      "status": "PASS"
+    },
+    {
+      "name": "Busy parent: other account cannot change private recipe",
+      "status": "PASS"
+    },
+    {
+      "name": "Busy parent: post private note and retain canonical recipe identity",
+      "status": "PASS"
+    },
+    {
+      "name": "Busy parent: other account and guest cannot read private post",
+      "status": "PASS"
+    },
+    {
+      "name": "Budget cook: save private recipe, reload, exact amounts",
+      "status": "PASS"
+    },
+    {
+      "name": "Budget cook: other account and guest cannot read private recipe",
+      "status": "PASS"
+    },
+    {
+      "name": "Budget cook: other account cannot change private recipe",
+      "status": "PASS"
+    },
+    {
+      "name": "Budget cook: post private note and retain canonical recipe identity",
+      "status": "PASS"
+    },
+    {
+      "name": "Budget cook: other account and guest cannot read private post",
+      "status": "PASS"
+    },
+    {
+      "name": "Vegetarian: save private recipe, reload, exact amounts",
+      "status": "PASS"
+    },
+    {
+      "name": "Vegetarian: other account and guest cannot read private recipe",
+      "status": "PASS"
+    },
+    {
+      "name": "Vegetarian: other account cannot change private recipe",
+      "status": "PASS"
+    },
+    {
+      "name": "Vegetarian: post private note and retain canonical recipe identity",
+      "status": "PASS"
+    },
+    {
+      "name": "Vegetarian: other account and guest cannot read private post",
+      "status": "PASS"
+    },
+    {
+      "name": "Seafood cook: save private recipe, reload, exact amounts",
+      "status": "PASS"
+    },
+    {
+      "name": "Seafood cook: other account and guest cannot read private recipe",
+      "status": "PASS"
+    },
+    {
+      "name": "Seafood cook: other account cannot change private recipe",
+      "status": "PASS"
+    },
+    {
+      "name": "Seafood cook: post private note and retain canonical recipe identity",
+      "status": "PASS"
+    },
+    {
+      "name": "Seafood cook: other account and guest cannot read private post",
+      "status": "PASS"
+    },
+    {
+      "name": "World explorer: save private recipe, reload, exact amounts",
+      "status": "PASS"
+    },
+    {
+      "name": "World explorer: other account and guest cannot read private recipe",
+      "status": "PASS"
+    },
+    {
+      "name": "World explorer: other account cannot change private recipe",
+      "status": "PASS"
+    },
+    {
+      "name": "World explorer: post private note and retain canonical recipe identity",
+      "status": "PASS"
+    },
+    {
+      "name": "World explorer: other account and guest cannot read private post",
+      "status": "PASS"
+    },
+    {
+      "name": "Recipe creator: save private recipe, reload, exact amounts",
+      "status": "PASS"
+    },
+    {
+      "name": "Recipe creator: other account and guest cannot read private recipe",
+      "status": "PASS"
+    },
+    {
+      "name": "Recipe creator: other account cannot change private recipe",
+      "status": "PASS"
+    },
+    {
+      "name": "Recipe creator: post private note and retain canonical recipe identity",
+      "status": "PASS"
+    },
+    {
+      "name": "Recipe creator: other account and guest cannot read private post",
+      "status": "PASS"
+    },
+    {
+      "name": "Private creator: save private recipe, reload, exact amounts",
+      "status": "PASS"
+    },
+    {
+      "name": "Private creator: other account and guest cannot read private recipe",
+      "status": "PASS"
+    },
+    {
+      "name": "Private creator: other account cannot change private recipe",
+      "status": "PASS"
+    },
+    {
+      "name": "Private creator: post private note and retain canonical recipe identity",
+      "status": "PASS"
+    },
+    {
+      "name": "Private creator: other account and guest cannot read private post",
+      "status": "PASS"
+    },
+    {
+      "name": "Community host: save private recipe, reload, exact amounts",
+      "status": "PASS"
+    },
+    {
+      "name": "Community host: other account and guest cannot read private recipe",
+      "status": "PASS"
+    },
+    {
+      "name": "Community host: other account cannot change private recipe",
+      "status": "PASS"
+    },
+    {
+      "name": "Community host: post private note and retain canonical recipe identity",
+      "status": "PASS"
+    },
+    {
+      "name": "Community host: other account and guest cannot read private post",
+      "status": "PASS"
+    },
+    {
+      "name": "Mobile cook: save private recipe, reload, exact amounts",
+      "status": "PASS"
+    },
+    {
+      "name": "Mobile cook: other account and guest cannot read private recipe",
+      "status": "PASS"
+    },
+    {
+      "name": "Mobile cook: other account cannot change private recipe",
+      "status": "PASS"
+    },
+    {
+      "name": "Mobile cook: post private note and retain canonical recipe identity",
+      "status": "PASS"
+    },
+    {
+      "name": "Mobile cook: other account and guest cannot read private post",
+      "status": "PASS"
+    },
+    {
+      "name": "Experienced chef: save private recipe, reload, exact amounts",
+      "status": "PASS"
+    },
+    {
+      "name": "Experienced chef: other account and guest cannot read private recipe",
+      "status": "PASS"
+    },
+    {
+      "name": "Experienced chef: other account cannot change private recipe",
+      "status": "PASS"
+    },
+    {
+      "name": "Experienced chef: post private note and retain canonical recipe identity",
+      "status": "PASS"
+    },
+    {
+      "name": "Experienced chef: other account and guest cannot read private post",
+      "status": "PASS"
+    },
+    {
+      "name": "Returning cook: save private recipe, reload, exact amounts",
+      "status": "PASS"
+    },
+    {
+      "name": "Returning cook: other account and guest cannot read private recipe",
+      "status": "PASS"
+    },
+    {
+      "name": "Returning cook: other account cannot change private recipe",
+      "status": "PASS"
+    },
+    {
+      "name": "Returning cook: post private note and retain canonical recipe identity",
+      "status": "PASS"
+    },
+    {
+      "name": "Returning cook: other account and guest cannot read private post",
+      "status": "PASS"
+    },
+    {
+      "name": "Logout revokes session and prevents next write",
+      "status": "PASS"
+    }
+  ]
+}

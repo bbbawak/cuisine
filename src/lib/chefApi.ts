@@ -30,6 +30,7 @@ export type Recipe = {
   source?: string; ownerName?: string; ownerId?: string; privacy?: 'private'|'followers'|'public'; sourceRestricted?: boolean; sourceRecipeId?: string; sourceRecipeTitle?: string; sourceRecipeAuthor?: string;
   cuisines?: string[]; countries?: string[]; regions?: string[]; traditions?: string[]; cookingStyles?: string[]; aliases?: string[];
   originNote?: string; originSources?: string[]; equipment?: string[]; updatedAt?: string;
+  storedTitle?: string; regional?: { state: 'unsupported' | 'attribution-supported' | 'attribution-supported-adapted'; place: string; note: string; sources?: { url: string; title: string; publisher: string; retrievedAt: string }[]; preparation?: { checked: boolean; matched: number; total: number } };
   id: string;
   title: string;
   description: string;

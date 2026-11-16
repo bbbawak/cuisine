@@ -162,7 +162,10 @@ export const starterRecipes = [
     ],
     "diet": [],
     "tags": [
-      "starter-collection"
+      "starter-collection",
+      "occasion:Date night",
+      "occasion:Anniversaries",
+      "occasion:Harvest cooking"
     ],
     "description": "AI-assisted Cuisine preparation. See the source notes for a related recipe; this version is not kitchen-tested.",
     "source": "generated",

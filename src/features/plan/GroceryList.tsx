@@ -1,8 +1,6 @@
 import {useRouter} from 'expo-router';
 import {recipeHref} from '../../../shared/recipe-links';
 import { editShoppingQuantity } from '@/lib/shopping';
-import { Sheet } from '@/kit/Sheet';
-import { Button } from '@/kit/Button';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { ShopItem } from '@/lib/kitchen';
@@ -23,7 +21,6 @@ export function GroceryList({ items, currency, onChange, onRemove }: { items: Sh
   const router=useRouter();
   const [priceError, setPriceError] = useState('');
   const [pricing, setPricing] = useState(false);
-  const [editing,setEditing]=useState<ShopItem|null>(null);const [amount,setAmount]=useState('');const [saving,setSaving]=useState(false);const [editError,setEditError]=useState('');
   if (!items.length) return <Text style={{ color: colors.textMuted }}>Your shopping list is empty. Add an item, or choose meals in Plan.</Text>;
   const toggle = (item: ShopItem) => onChange(items.map((row) => (row.id === item.id ? { ...row, done: !row.done } : row)));
   // A price is zero or more. A negative or unreadable price is refused and the total does not change.
@@ -63,7 +60,6 @@ export function GroceryList({ items, currency, onChange, onRemove }: { items: Sh
                     {item.done ? <Text style={{ color: colors.onAccent, fontSize: 13, fontFamily: 'Figtree_700Bold' }}>✓</Text> : null}
                   </View>
                   <Text style={{ flex: 1, color: item.done ? colors.textMuted : colors.text, fontFamily: 'Figtree_600SemiBold', textDecorationLine: item.done ? 'line-through' : 'none' }}>{item.name}</Text>
-                  <Text style={[styles.meta, { color: colors.textMuted }]}>{item.amount}</Text>
                 </Pressable>
                 {(() => {
                   // The same food in the same unit from two places: say where each part comes from and the total to buy.
@@ -82,14 +78,26 @@ export function GroceryList({ items, currency, onChange, onRemove }: { items: Sh
                 ) : typeof item.price === 'number' ? (
                   <Text style={[styles.meta, { color: colors.text, marginLeft: 10 }]}>{money(item.price, currency)}</Text>
                 ) : null}
-                <Pressable accessibilityRole="button" accessibilityLabel={`Edit quantity for ${item.name}`} onPress={()=>{setEditing(item);setAmount(item.amount);setEditError('');}} style={{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center'}}><Text style={{color:colors.accent,fontFamily:'Figtree_600SemiBold',fontSize:12}}>Edit</Text></Pressable>
+                <AmountField item={item} onSave={async (text) => onChange(editShoppingQuantity(items, item.id, text))} />
                 <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${item.name}`} onPress={() => onRemove(item.id)} style={{ minHeight: 44, paddingLeft: 10, justifyContent: 'center' }}><Text style={{ color: colors.textMuted }}>Remove</Text></Pressable>
               </View>
             ))}
           </View>
         </View>
       ))}
-      <Sheet visible={Boolean(editing)} onClose={()=>{if(!saving)setEditing(null);}} title={`Quantity for ${editing?.name||'item'}`}><View style={{gap:14}}><Text style={{color:colors.textMuted,lineHeight:22}}>Enter the amount you intend to buy, including its unit.</Text><TextInput accessibilityLabel="Shopping quantity" value={amount} onChangeText={setAmount} maxLength={80} placeholder="For example, 3 pieces or 500 g" placeholderTextColor={colors.textMuted} style={{minHeight:50,borderWidth:1,borderColor:colors.line,borderRadius:12,paddingHorizontal:14,color:colors.text,fontFamily:'Figtree_400Regular'}}/>{editError?<Text style={{color:colors.error}}>{editError}</Text>:null}<Button label="Save quantity" loading={saving} disabled={saving} onPress={async()=>{if(!editing||saving)return;setSaving(true);try{const accepted=await onChange(editShoppingQuantity(items,editing.id,amount));if(accepted!==false)setEditing(null);else setEditError('Could not save the quantity. Try again.');}catch(problem){setEditError(problem instanceof Error&&problem.message?problem.message:'Could not save the quantity. Try again.');}finally{setSaving(false);}}}/></View></Sheet>
+    </View>
+  );
+}
+
+function AmountField({ item, onSave }: { item: ShopItem; onSave: (amount: string) => Promise<void | boolean> | void | boolean }) {
+  const { colors } = useTheme();
+  const [text, setText] = useState(item.amount);
+  const [error, setError] = useState('');
+  React.useEffect(() => setText(item.amount), [item.amount, item.id]);
+  return (
+    <View style={{ width: 108 }}>
+      <TextInput accessibilityLabel={`Amount for ${item.name}`} value={text} onChangeText={(value) => { setText(value); setError(''); }} onBlur={() => { if (text.trim() === item.amount) return; Promise.resolve().then(() => onSave(text)).then((accepted) => { if (accepted === false) setError('Could not save.'); }).catch((problem) => setError(problem instanceof Error && problem.message ? problem.message : 'Could not save.')); }} maxLength={80} placeholder="800 g" placeholderTextColor={colors.textMuted} style={{ minHeight: 40, borderWidth: 1, borderColor: error ? colors.error : colors.line, borderRadius: 10, paddingHorizontal: 10, color: colors.text, backgroundColor: colors.surface, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }} />
+      {error ? <Text style={{ color: colors.error, fontSize: 11, marginTop: 2 }}>{error}</Text> : null}
     </View>
   );
 }
@@ -105,7 +113,7 @@ function PriceInput({ label, value, currency, onSave }: { label: string; value?:
 
 
 const styles = StyleSheet.create({
-  label: { fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase' },
+  label: { fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 0, textTransform: 'none' },
   meta: { fontFamily: 'Figtree_500Medium', fontSize: 13 },
   price: { width: 76, height: 36, borderRadius: 10, paddingHorizontal: 10, marginLeft: 10, fontFamily: 'Figtree_600SemiBold', fontSize: 14, textAlign: 'right' },
   card: { borderWidth: 1, borderRadius: 20, padding: 16, gap: 12 },

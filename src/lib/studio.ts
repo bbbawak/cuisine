@@ -1,4 +1,5 @@
 import { getSessionToken, clearSessionToken } from '@/lib/session';
+import { clearLocalAccount } from '@/lib/sync';
 import { requestJson } from '@/lib/http';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApiUrl } from '@/utils/api';
@@ -97,7 +98,7 @@ export async function signOutStudio(): Promise<void> {
   const token = await getSessionToken(url);
   if (token) await fetch(url, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: '{}' }).catch(() => undefined);
   await clearSessionToken();
-  await AsyncStorage.removeItem(YOU);
+  await clearLocalAccount();
 }
 
 function who(you: StudioYou) {

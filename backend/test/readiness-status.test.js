@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readinessOf} from '../../shared/readiness-status.js';
 describe('readiness labels',()=>{
  it('distinguishes confirmed readiness from unknown amounts',()=>{
- assert.equal(readinessOf({ready:true,missing:[],unknown:[]}).label,'Ready to cook');
+ assert.equal(readinessOf({ready:true,missing:[],unknown:[]}).label,'Ready with your pantry');
  assert.equal(readinessOf({ready:false,missing:[],unknown:[{name:'Eggs'}]}).state,'check');
  });
  it('does not count uncertain amounts as missing food',()=>{

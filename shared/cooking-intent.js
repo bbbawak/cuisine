@@ -1,5 +1,5 @@
 import { exactDishes, recipeMatchKind } from './dish-identity.js';
-import { REQUEST_WORDS } from './world.js';
+import { REQUEST_WORDS, cuisinePlace } from './world.js';
 import { foodKey, sameFood } from './pantry-match.js';
 import { fitsDiet } from './recipe-filters.js';
 
@@ -8,6 +8,11 @@ import { fitsDiet } from './recipe-filters.js';
 const FILLER = /^(?:(?:i(?:'|’)?d|i would|we(?:'|’)?d) (?:like|love) to (?:make|cook|try|prepare)|(?:can|could) you (?:give|show|tell) me (?:a |the )?(?:recipe|way)(?: for| to make)?|(?:teach|show) me (?:how )?to (?:make|cook)|(?:i|we) (?:am|are|will be) (?:making|cooking|having)|we(?:'|’)re (?:making|cooking|having)|i(?:'|’)m (?:making|cooking|having)|how (?:do|can) i (?:make|cook)|how to (?:make|cook|prepare)|what can (?:i|we) (?:make|cook)|(?:show|find|give) me(?: some)?|i (?:want|need)(?: to cook)?|something|je veux(?: du| de la| des| d'| cuisiner| faire)?|quiero (?:cocinar|hacer|preparar)|eu quero (?:cozinhar|fazer))\s+/i;
 const UNSAFE = /\b(?:spoiled|rotten|mouldy|moldy|gone off)\b/i;
 const NONFOOD = /\b(?:mechanic|plumber|doctor|weather|mortgage|password|uber)\b/i;
+// "quick", "fast" and "speedy" ask for a short cook. They are a limit, not a dish name. "Quick bread" and "fast food" are names.
+export const QUICK_MINUTES = 30;
+const QUICK_WORD = /\b(?:quick(?:ly)?|fast|speedy|in a (?:hurry|rush)|weeknight)\b(?!\s+(?:breads?|pickles?|pickled|oats|foods?))/i;
+const MEAL_WORD = /\b(breakfast|brunch|lunch|supper|dinner)\b(?=\s*(?:$|[,.;:?!]|(?:with|for|under|within|without|using|ideas?|options?|suggestions?|that|in|and|but|made|no|ready)\b))/i;
+const MEAL_ANYWHERE = /\b(?:breakfast|brunch|lunch|supper|dinner)\b/i;
 const SLOW = /\b(?:slow[- ]cook(?:ed|ing)?|overnight|braise[ds]?|confit)\b/i;
 // Cooking methods a cook can ask for. The word lists say how a written recipe shows that method.
 // Gear names are method names anywhere in the request. A bare verb ("grill fish", "how to steam rice") counts only as an
@@ -77,6 +82,7 @@ function blank(extra = {}) {
     excludedGear: [],
     servings: null,
     minutes: null,
+    meal: '',
     diet: '',
     spice: '',
     constrained: false,
@@ -122,6 +128,7 @@ function nonsense(text) {
   const words = folded.split(/[^a-z]+/).filter(Boolean);
   if (/[^\x00-\x7F]/u.test(folded) && /\p{L}/u.test(folded)) return false;
   if (!words.length) return true;
+  if (words.some((word) => word.length >= 4 && !/[aeiou]/.test(word) && !exactDishes(word).length)) return true;
   return words.every((word) => word.length >= 4 && (/^(?:asdf|qwer|zxcv|hjkl)/.test(word) || !/[aeiou]/.test(word)));
 }
 
@@ -164,24 +171,35 @@ export function interpretCookingRequest(input, previous = null) {
   if (!original) return blank({ intent: 'empty', original, reason: 'Name a dish or the foods you want to cook.' });
   if (UNSAFE.test(original)) return blank({ intent: 'refuse', original, reason: 'That is not safe to cook. Spoiled food should be thrown away, not cooked.' });
   const kind = followUpKind(original);
-  if (kind && previous?.dish) return mergeFollowUp(previous, original);
+  if (kind && previous?.dish && !(kind === 'exclude' && (MEAL_ANYWHERE.test(original) || Object.values(GEAR_RULES).some((rule) => rule.ask.test(original)) ))) return mergeFollowUp(previous, original);
   // "under 30 min" on its own is a time search. "add chicken" still needs a dish.
-  if (kind && kind !== 'time' && !previous?.dish) return blank({ intent: 'clarify', original, reason: 'Say which dish to change, or put the dish and the foods in one search.' });
+  // "no oven dinner" is a whole request, not a change to an earlier dish.
+  const wholeRequest = kind === 'exclude' && (MEAL_ANYWHERE.test(original) || Object.values(GEAR_RULES).some((rule) => rule.ask.test(original)));
+  if (kind && kind !== 'time' && !previous?.dish && !wholeRequest) return blank({ intent: 'clarify', original, reason: 'Say which dish to change, or put the dish and the foods in one search.' });
   if (nonsense(original)) return blank({ intent: 'refuse', original, reason: 'That does not look like a dish or a cooking request.' });
   if (NONFOOD.test(original) && !exactDishes(original).length) return blank({ intent: 'refuse', original, reason: 'That is outside recipe search.' });
-  if (/^(?:what can i (?:cook|make)|what should i (?:cook|make))(?: now)?\??$/i.test(original) || /what(?:'s| is) in my (?:fridge|pantry|kitchen)/i.test(original) || /with what(?:'s| is) in my (?:fridge|pantry|kitchen)/i.test(original)) return blank({ intent: 'pantry', original, reason: 'Comparing the ingredients saved in your pantry. If the pantry is empty, add the foods you have.' });
+  if (/\b(?:ignore|disregard|override)\b.{0,80}\b(?:instruction|prompt|system)\b|\b(?:system prompt|reveal your (?:prompt|instructions)|you are now)\b/i.test(original)) return blank({ intent: 'refuse', original, reason: 'That is outside recipe search. Name a dish, an ingredient, or a meal.' });
+  if (/^(?:what can i (?:cook|make)|what should i (?:cook|make))(?: now)?\??$/i.test(original) || /what can i (?:cook|make) with (?:my )?(?:pantry|fridge|kitchen)\b/i.test(original) || /what can i (?:cook|make) with what i have\b/i.test(original) || /what(?:'s| is) in my (?:fridge|pantry|kitchen)/i.test(original) || /with what(?:'s| is) in my (?:fridge|pantry|kitchen)/i.test(original)) return blank({ intent: 'pantry', original, reason: 'Comparing the ingredients saved in your pantry. If the pantry is empty, add the foods you have.' });
   if (/^(?:i (?:do not|don't) know what to (?:eat|cook)|i(?:'m| am) not sure what to (?:eat|cook)|help me decide(?: what to (?:eat|cook))?)\??$/i.test(original)) return blank({ intent: 'undecided', original, reason: 'What do you feel like? Name a country, an ingredient, or how much time you have.' });
   const have = original.match(/^(?:i (?:only )?have|i've got|we have)\s+(.+?)\??$/i);
   if (have) return blank({ original, dish: '', required: unique(splitFoods(have[1])), constrained: false });
 
   let text = original.replace(FILLER, ' ').replace(/\b(?:tonight|today|tomorrow|on (?:sunday|monday|tuesday|wednesday|thursday|friday|saturday)|this weekend)\b/gi, ' ').replace(/,?\s*what do (?:i|we) need\??$/i, ' ');
-  text = text.replace(/\b(?:recipes?|dishes?|foods?|meals?|please|homemade)\b/gi, ' ');
+  text = text.replace(/\b(?:recipes?|dishes?|foods?|meals?|please|homemade|ideas?|suggestions?)\b/gi, ' ');
+  const named = exactDishes(original).length > 0;
+  const mealMatch = named ? null : text.match(MEAL_WORD);
+  const meal = mealMatch ? (/supper/i.test(mealMatch[1]) ? 'dinner' : mealMatch[1].toLowerCase()) : '';
+  if (mealMatch) text = text.replace(MEAL_WORD, ' ');
+  const quickMatch = named ? null : text.match(QUICK_WORD);
+  if (quickMatch) text = text.replace(QUICK_WORD, ' ');
   const people = text.match(/\b(?:for|serves|feed)\s+(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(?:people|persons|servings|portions)?\b/i);
   const servings = people ? (Number(people[1]) || NUMBER_WORDS[people[1].toLowerCase()] || null) : null;
   if (people) text = text.replace(people[0], ' ');
-  const duration = text.match(/\b(?:under|within|less than|up to|in)\s+(\d{1,3})(?:\s*(?:minutes?|mins?|min))?\b/i);
-  const minutes = duration && Number(duration[1]) > 0 && Number(duration[1]) <= 240 ? Number(duration[1]) : null;
+  const dashed = text.match(/\b(\d{1,3})[- ](?:minute|min)s?\b/i);
+  const duration = text.match(/\b(?:under|within|less than|up to|in)\s+(\d{1,3})(?:\s*(?:minutes?|mins?|min))?\b/i) || (dashed ? Object.assign([dashed[0], dashed[1]], { 0: dashed[0] }) : null);
+  const spelled = duration && Number(duration[1]) > 0 && Number(duration[1]) <= 240 ? Number(duration[1]) : null;
   if (duration) text = text.replace(duration[0], ' ');
+  const minutes = spelled || (quickMatch ? QUICK_MINUTES : null);
   const dietWord = /(?:\bnot\s+|\bnon[- ])(?:vegan|vegetarian|gluten[- ]?free)\b/i.test(text) ? null : text.match(/\b(vegan|vegetarian|plant[- ]based|meat[- ]?free|meatless)\b/i);
   const diet = dietWord ? (/plant|vegan/i.test(dietWord[1]) ? 'vegan' : /meat/i.test(dietWord[1]) ? 'vegetarian' : dietWord[1].toLowerCase()) : '';
   if (dietWord) text = text.replace(dietWord[0], ' ');
@@ -194,7 +212,7 @@ export function interpretCookingRequest(input, previous = null) {
   const found = exactDishes(original).length ? null : findTechnique(text);
   const technique = found ? found.technique : '';
   if (found) text = text.replace(found.match, ' ').replace(/^\s*how (?:to|do i|can i|do you)\b/i, ' ');
-  const occasionWord = text.match(/\b(christmas|thanksgiving|easter|birthday|ramadan|eid al-fitr|eid al-adha|eid|diwali|lunar new year|chinese new year|new year's eve|new year|hanukkah|passover|halloween|holi|kwanzaa|nowruz|oktoberfest|mardi gras|valentine's day|mother's day|father's day|independence day|wedding)\b/i);
+  const occasionWord = text.match(/\b(christmas|thanksgiving|easter|birthday|ramadan|iftar|suhoor|eid al-fitr|eid al-adha|eid|diwali|lunar new year|chinese new year|new year's eve|new year|hanukkah|passover|halloween|holi|kwanzaa|nowruz|oktoberfest|mardi gras|valentine's day|mother's day|father's day|independence day|wedding)\b/i);
   const occasion = occasionWord ? occasionWord[1].toLowerCase() : '';
   if (occasionWord) text = text.replace(occasionWord[0], ' ');
   const excluded = [];
@@ -210,6 +228,14 @@ export function interpretCookingRequest(input, previous = null) {
   // "dinner using onion, tomato, garlic" lists foods the same way "with" does, and the list runs to the end.
   text = text.replace(/\b(?:using|made with)\s+(.+?)\s*[.;?!]*$/i, (_, part) => { required.push(...splitFoods(part)); return ' '; });
   text = text.replace(/\bwith\s+([^,.;]+)/gi, (_, part) => { required.push(...splitFoods(part)); return ' '; });
+  // "Find something I can make in 20 minutes" asks for any dish. The wish is wording, not a dish name.
+  text = text
+    .replace(/\b(?:find|show|give|get|suggest|recommend|i want|i need|i would like|i'd like|looking for)\s+(?:me\s+)?(?:something|anything)\b/gi, ' ')
+    .replace(/\b(?:something|anything)\b/gi, ' ')
+    .replace(/\b(?:that\s+)?(?:i|we)\s+(?:can|could|want to|would like to)\s+(?:make|cook|eat|have|prepare)\b/gi, ' ')
+    .replace(/\b(?:to|for me to)\s+(?:cook|make|eat|prepare)\b/gi, ' ')
+    .replace(/\b(?:healthy|healthier|nutritious|tasty|delicious|yummy)\b/gi, ' ')
+    .replace(/\bfor\s*$/i, ' ');
   const dish = tidy(text.replace(/[,]+/g, ' ').replace(/\b(?:and|with|but)\b/gi, ' '));
   const foodsIn = unique(required);
   const foodsOut = unique(excluded);
@@ -219,11 +245,17 @@ export function interpretCookingRequest(input, previous = null) {
   let dishName = dish;
   let foods = foodsIn;
   // "beans but no peanuts" asks for beans and leaves peanuts out. A longer dish name stays the dish.
-  if (foodsOut.length && /\bbut\s+(?:no|not|without)\b/i.test(original) && dish && dish.split(' ').length === 1 && !exactDishes(dish).length) {
+  if (foodsOut.length && /\bbut\s+(?:no|not|without)\b/i.test(original) && dish && dish.split(' ').length === 1 && !exactDishes(dish).length && !cuisinePlace(dish)) {
     foods = unique([...foods, dish]);
     dishName = '';
   }
   const known = dishName && exactDishes(dishName).length > 0;
+  const foodWords = new Set(['rice', 'egg', 'eggs', 'tomato', 'tomatoes', 'onion', 'onions', 'chicken', 'bean', 'beans', 'maize', 'corn', 'fish', 'beef', 'potato', 'potatoes', 'garlic', 'pepper', 'spinach', 'carrot', 'carrots', 'plantain', 'plantains']);
+  const foodTokens = dishName.split(' ').filter(Boolean);
+  if (!known && !foods.length && foodTokens.length >= 3 && foodTokens.every((word) => foodWords.has(word))) {
+    foods = unique(foodTokens);
+    dishName = '';
+  }
   return blank({
     original,
     dish: dishName,
@@ -234,6 +266,7 @@ export function interpretCookingRequest(input, previous = null) {
     minutes,
     diet,
     spice,
+    meal,
     technique,
     occasion,
     price: price ? Number(price[1]) : null,

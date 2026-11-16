@@ -45,6 +45,18 @@ describe('worldwide dish search', function () {
     assert.match((await db.world.dish(found.results[0].dishId)).sourceUrl, /^https:\/\/www\.fao\.org\//);
   });
 
+  it('shows one Domoda and keeps a Gambian recipe on that dish', async () => {
+    await db.upsertDishes([{ id: 'wd-domoda-test', name: 'Domoda', countryCodes: ['SN'], countries: ['Senegal'], source: 'wikidata', aliases: [] }]);
+    await db.putRecipe({ id: 'domoda-sweet', title: 'Gambian Domoda with sweet potato', privacy: 'public', cuisine: 'Gambia', servings: 4, minutes: 50, ingredients: [{ name: 'Peanut butter', amount: '180', unit: 'g' }, { name: 'Sweet potato', amount: '600', unit: 'g' }], steps: ['Simmer the peanut butter and sweet potato over low heat until the sweet potato is tender.'] }, 'generated');
+    await db.settleSearchIndex();
+    const found = await db.searchWorld('Domoda', { limit: 8 });
+    const named = found.results.filter((item) => item.name === 'Domoda');
+    assert.equal(named.length, 1);
+    assert.equal(named[0].dishId, 'domoda');
+    assert.equal(named[0].recipeId, 'domoda-sweet');
+    assert.equal(found.results.some((item) => item.name === 'Gambian Domoda with sweet potato'), false);
+  });
+
   it('corrects jellof rice and keeps a different rice dish related', async () => {
     const found = await search('jellof rice');
     assert.match(found.didYouMean, /jollof/i);

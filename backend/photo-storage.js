@@ -47,6 +47,8 @@ export async function uploadObject(bytes, objectPath, contentType, { settings = 
   if (!bytes || !bytes.length) throw new Error('There is no picture to store.');
   if (!/^[a-z0-9][a-z0-9/_.-]{2,200}$/i.test(objectPath) || objectPath.includes('..') || objectPath.includes('//')) throw new Error('That storage path is not allowed.');
   if (!Object.values(TYPES).includes(contentType)) throw new Error('That picture type is not allowed.');
+  // The bucket refuses files over 5 MB. Say so here, in words, before the upload.
+  if (bytes.length > 5 * 1024 * 1024) throw Object.assign(new Error('That picture is over the 5 MB the storage bucket allows.'), { status: 413 });
   const response = await fetcher(`${settings.url}/storage/v1/object/${settings.bucket}/${objectPath}`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${settings.key}`, apikey: settings.key, 'Content-Type': contentType, 'Cache-Control': '31536000', 'x-upsert': upsert ? 'true' : 'false' },

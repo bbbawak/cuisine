@@ -6,7 +6,8 @@ import { Button } from '@/kit/Button';
 import { Icon, IconName } from '@/kit/Icon';
 import { Rise, usePress } from '@/kit/Motion';
 import { Sheet } from '@/kit/Sheet';
-import { GroupRow, MenuGroup, Status, useLoad } from '@/features/menu/ui';
+import { DishPhoto, GroupRow, MenuGroup, Status, useLoad } from '@/features/menu/ui';
+import { recipes as catalogRecipes } from '../../../backend/data.js';
 import { kitchen } from '@/lib/kitchen';
 import { addDays, isoDay, mealOf, startOf, Week } from '@/lib/plan';
 import { cardTime } from '@/lib/time';
@@ -17,7 +18,7 @@ const mealName = (meal: string) => meal.replace(/^./, (value) => value.toUpperCa
 
 // Cook owns execution. Scheduling, shopping and preparing ahead stay in Plan.
 // tools={false} shows only today's cooking; the screen hosting it places the cooking help itself.
-export function CookingBoard({ tools = true, compactEmpty = false, hideEmpty = false }: { tools?: boolean; compactEmpty?: boolean; hideEmpty?: boolean } = {}) {
+export function CookingBoard({ tools = true, compactEmpty = false, hideEmpty = false, quiet = false }: { tools?: boolean; compactEmpty?: boolean; hideEmpty?: boolean; quiet?: boolean } = {}) {
   const router = useRouter();
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
@@ -54,6 +55,30 @@ export function CookingBoard({ tools = true, compactEmpty = false, hideEmpty = f
     }
   };
 
+  // The stop confirmation is shared by the quiet card and the full board.
+  const stopSheet = <Sheet visible={stopping} onClose={() => setStopping(false)} title="Stop cooking?">
+    <View style={{ gap: 12 }}>
+      <Text style={[styles.sheetBody, { color: colors.textMuted }]}>This clears your place in {session?.title}. Your recipe and meal plan stay as they are.</Text>
+      {stopError ? <Text style={[styles.sheetBody, { color: colors.error }]}>{stopError}</Text> : null}
+      <Button label="Stop cooking" variant="destructive" onPress={stopCooking} />
+      <Button label="Keep cooking" variant="secondary" onPress={() => setStopping(false)} />
+    </View>
+  </Sheet>;
+
+  if (quiet) {
+    if (data && session) {
+      return <View style={{ gap: 6 }}>
+        <QuietMeal colors={colors} eyebrow={`In progress · Step ${session.step + 1}`} title={session.title} action="Continue" name={`Continue ${session.title}`} onPress={() => router.push(cookHref(session.recipeId, session.plan, session.servings))} />
+        <Pressable accessibilityRole="button" accessibilityLabel={`Stop cooking ${session.title}`} onPress={() => setStopping(true)} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}><Text style={[styles.quietLabel, { color: colors.textMuted }]}>Stop cooking</Text></Pressable>
+        {stopSheet}
+      </View>;
+    }
+    if (data && next) {
+      return <QuietMeal colors={colors} eyebrow={`Up next · ${mealName(mealOf(next))}`} title={next.title} detail={cardTime(next)} action="Start" name={`Cook ${next.title}`} onPress={() => router.push(cookHref(next.id, { start: data.week.start, day: next.day, meal: mealOf(next) }))} />;
+    }
+    return null;
+  }
+
   return (
     <View style={{ gap: 22 }}>
       {!data && loading ? <View style={[styles.hero, { minHeight: 188, backgroundColor: colors.skeleton }]} /> : null}
@@ -65,13 +90,7 @@ export function CookingBoard({ tools = true, compactEmpty = false, hideEmpty = f
             <HeroButton label="Continue" name={`Continue ${session.title}`} icon="play" onPress={() => router.push(cookHref(session.recipeId, session.plan, session.servings))} />
             <Pressable accessibilityRole="button" accessibilityLabel={`Stop cooking ${session.title}`} onPress={() => setStopping(true)} style={styles.heroQuiet}><Text style={[styles.quietLabel, { color: colors.textMuted }]}>Stop cooking</Text></Pressable>
           </View>
-        </View></Rise> : next ? <Rise><View style={[styles.hero, { backgroundColor: colors.goldSoft, borderColor: colors.line }]}>
-          <Text style={[styles.eyebrow, { color: colors.warning }]}>{requested ? 'From your plan' : 'Up next'} · {mealName(mealOf(next))}</Text>
-          <Text numberOfLines={3} style={[styles.heroTitle, { color: colors.text }]}>{next.title}</Text>
-          {cardTime(next) ? <Text style={[styles.heroMeta, { color: colors.textMuted }]}>{cardTime(next)}</Text> : null}
-          {next.waitNote ? <View style={styles.wait}><Icon name="clock" size={16} color={colors.text} /><Text style={[styles.waitNote, { color: colors.text }]}>{next.waitNote}</Text></View> : null}
-          <View style={styles.heroActions}><HeroButton label="Cook" name={`Cook ${next.title}`} icon="play" onPress={() => router.push(cookHref(next.id, { start: data!.week.start, day: next.day, meal: mealOf(next) }))} /></View>
-        </View></Rise> : data && hideEmpty ? null : data && compactEmpty ? <Pressable accessibilityRole="button" accessibilityLabel={`${allCooked ? "Today's meals are done" : 'Nothing planned for today'}. Open your plan`} onPress={() => router.push('/home/meal-plan')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: pressed ? colors.surfaceSoft : colors.surface })}>
+        </View></Rise> : next ? <Rise><PlanPlate entry={next} eyebrow={`${requested ? 'From your plan' : 'Up next'} · ${mealName(mealOf(next))}`} meta={cardTime(next)} onCook={() => router.push(cookHref(next.id, { start: data!.week.start, day: next.day, meal: mealOf(next) }))} onRecipe={() => router.push(`/home/recipe/${next.id}`)} onOther={() => router.push('/explore?mode=all')} wide={width >= 720} /></Rise> : data && hideEmpty ? null : data && compactEmpty ? <Pressable accessibilityRole="button" accessibilityLabel={`${allCooked ? "Today's meals are done" : 'Nothing planned for today'}. Open your plan`} onPress={() => router.push('/home/meal-plan')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: pressed ? colors.surfaceSoft : colors.surface })}>
           <Icon name="cal" size={18} color={colors.accent} />
           <View style={{ flex: 1 }}><Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>{allCooked ? "Today's meals are done" : 'Nothing planned for today'}</Text><Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18 }}>{upcoming ? `Next: ${upcoming.entry.title}, ${upcomingDay}` : allCooked ? 'Everything planned for today is cooked.' : 'Plan your week'}</Text></View>
           <Icon name="chev" size={18} color={colors.textMuted} />
@@ -93,14 +112,7 @@ export function CookingBoard({ tools = true, compactEmpty = false, hideEmpty = f
         </View> : null}
       </Status>
       {tools ? <CookingTools wide={width >= 720} /> : null}
-      <Sheet visible={stopping} onClose={() => setStopping(false)} title="Stop cooking?">
-        <View style={{ gap: 12 }}>
-          <Text style={[styles.sheetBody, { color: colors.textMuted }]}>This clears your place in {session?.title}. Your recipe and meal plan stay as they are.</Text>
-          {stopError ? <Text style={[styles.sheetBody, { color: colors.error }]}>{stopError}</Text> : null}
-          <Button label="Stop cooking" variant="destructive" onPress={stopCooking} />
-          <Button label="Keep cooking" variant="secondary" onPress={() => setStopping(false)} />
-        </View>
-      </Sheet>
+      {stopSheet}
     </View>
   );
 }
@@ -122,6 +134,37 @@ export function CookingTools({ wide }: { wide: boolean }) {
   );
 }
 
+function PlanPlate({ entry, eyebrow, meta, onCook, onRecipe, onOther, wide }: { entry: { id: string; title: string; waitNote?: string }; eyebrow: string; meta?: string; onCook: () => void; onRecipe: () => void; onOther: () => void; wide: boolean }) {
+  const { colors } = useTheme();
+  const plate = (catalogRecipes as { id: string }[]).find((recipe) => recipe.id === entry.id);
+  return <View style={[styles.hero, styles.plate, wide ? styles.plateWide : null, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+    {plate ? <DishPhoto recipe={plate as never} style={wide ? styles.platePhoto : styles.platePhotoStack} /> : null}
+    <View style={{ flex: 1, gap: 8, justifyContent: 'center' }}>
+      <Text style={[styles.eyebrow, { color: colors.text }]}>{eyebrow}</Text>
+      <Text numberOfLines={2} style={[styles.heroTitle, { color: colors.text, fontSize: 24, lineHeight: 30 }]}>{entry.title}</Text>
+      <Text style={[styles.heroBody, { color: colors.text }]}>{[meta, entry.waitNote || 'Planned for this meal. Open the recipe, start cooking, or choose another dish.'].filter(Boolean).join(' · ')}</Text>
+      <View style={styles.heroActions}>
+        <HeroButton label="Start cooking" name={`Cook ${entry.title}`} icon="play" onPress={onCook} />
+        <Pressable accessibilityRole="button" accessibilityLabel={`View ${entry.title}`} onPress={onRecipe} style={styles.heroQuiet}><Text style={[styles.quietLabel, { color: colors.accent }]}>View recipe</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Find something else" onPress={onOther} style={styles.heroQuiet}><Text style={[styles.quietLabel, { color: colors.text }]}>Find something else</Text></Pressable>
+      </View>
+    </View>
+  </View>;
+}
+
+function QuietMeal({ colors, eyebrow, title, detail, action, name, onPress }: { colors: { text: string; textMuted: string; accentSoft: string; accentFill: string; onAccent: string }; eyebrow: string; title: string; detail?: string; action: string; name?: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={name || `${eyebrow}. ${title}`} accessibilityHint={`${eyebrow}. ${title}`} onPress={onPress} style={({ pressed }) => [{ borderRadius: 18, backgroundColor: pressed ? '#D7E0C6' : colors.accentSoft, paddingHorizontal: 16, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 13, letterSpacing: 0 }}>{eyebrow}</Text>
+        <Text numberOfLines={1} style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 17 }}>{title}</Text>
+        {detail ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13 }}>{detail}</Text> : null}
+      </View>
+      <View style={{ minHeight: 40, borderRadius: 20, paddingHorizontal: 14, backgroundColor: colors.accentFill, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 14 }}>{action}</Text></View>
+    </Pressable>
+  );
+}
+
 function HeroButton({ label, name, icon, onPress }: { label: string; name?: string; icon: IconName; onPress: () => void }) {
   const { colors } = useTheme();
   const press = usePress();
@@ -137,6 +180,10 @@ function HeroButton({ label, name, icon, onPress }: { label: string; name?: stri
 
 const styles = StyleSheet.create({
   hero: { borderRadius: 24, borderWidth: 1, padding: 22, gap: 8 },
+  plate: { gap: 16 },
+  plateWide: { flexDirection: 'row', alignItems: 'center' },
+  platePhoto: { width: 220, height: 150, borderRadius: 16 },
+  platePhotoStack: { width: '100%', height: 160, borderRadius: 16 },
   eyebrow: { fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 0.2 },
   heroTitle: { fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
   heroBody: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 },

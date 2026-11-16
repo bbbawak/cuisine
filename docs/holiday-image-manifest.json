@@ -1,0 +1,4194 @@
+{
+  "generated": "2026-11-13",
+  "note": "File presence only. Visual suitability is awaiting review. No paid generation was run.",
+  "rows": [
+    {
+      "id": "hol-roast-turkey",
+      "title": "Roast Turkey",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/dish-roast-turkey.jpg",
+      "bytes": 272406,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 11,
+      "steps": 6
+    },
+    {
+      "id": "hol-bread-stuffing",
+      "title": "Bread Stuffing",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/dish-bread-stuffing.jpg",
+      "bytes": 248351,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-turkey-gravy",
+      "title": "Turkey Gravy",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/dish-turkey-gravy.png",
+      "bytes": 1801438,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 3
+    },
+    {
+      "id": "hol-mashed-potatoes",
+      "title": "Mashed Potatoes",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/dish-mashed-potatoes.jpg",
+      "bytes": 228514,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 3
+    },
+    {
+      "id": "hol-cranberry-sauce",
+      "title": "Cranberry Sauce",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/dish-cranberry-sauce.png",
+      "bytes": 1855022,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 4,
+      "steps": 3
+    },
+    {
+      "id": "hol-green-bean-casserole",
+      "title": "Green Bean Casserole",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/dish-green-bean-casserole.png",
+      "bytes": 1944700,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 4
+    },
+    {
+      "id": "hol-sweet-potato-casserole",
+      "title": "Sweet Potato Casserole",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/dish-sweet-potato-casserole.png",
+      "bytes": 1857385,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-dinner-rolls",
+      "title": "Dinner Rolls",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/dish-dinner-rolls.png",
+      "bytes": 1962181,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-pumpkin-pie",
+      "title": "Pumpkin Pie",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/dish-pumpkin-pie.jpg",
+      "bytes": 94372,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 12,
+      "steps": 5
+    },
+    {
+      "id": "hol-pecan-pie",
+      "title": "Pecan Pie",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/dish-pecan-pie.png",
+      "bytes": 1923935,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 5
+    },
+    {
+      "id": "hol-brussels-sprouts",
+      "title": "Roasted Brussels Sprouts",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/dish-roasted-brussels-sprouts.png",
+      "bytes": 2054066,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 4,
+      "steps": 2
+    },
+    {
+      "id": "hol-cornbread",
+      "title": "Cornbread",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/dish-cornbread.png",
+      "bytes": 2032489,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 2
+    },
+    {
+      "id": "hol-apple-pie",
+      "title": "Apple Pie",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/dish-apple-pie.png",
+      "bytes": 2001003,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-glazed-ham",
+      "title": "Glazed Ham",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/dish-glazed-ham.jpg",
+      "bytes": 259519,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 5
+    },
+    {
+      "id": "hol-roast-potatoes",
+      "title": "Roast Potatoes",
+      "cuisine": "British",
+      "country": "United Kingdom",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/dish-roast-potatoes.png",
+      "bytes": 2074165,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 4,
+      "steps": 3
+    },
+    {
+      "id": "hol-pigs-in-blankets",
+      "title": "Pigs in Blankets",
+      "cuisine": "British",
+      "country": "United Kingdom",
+      "meals": [
+        "snack"
+      ],
+      "course": "snack",
+      "image": "/photos/dish-pigs-in-blankets.png",
+      "bytes": 1985510,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 2,
+      "steps": 2
+    },
+    {
+      "id": "hol-yorkshire-pudding",
+      "title": "Yorkshire Pudding",
+      "cuisine": "British",
+      "country": "United Kingdom",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/dish-yorkshire-pudding.png",
+      "bytes": 1928467,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 3
+    },
+    {
+      "id": "hol-mince-pies",
+      "title": "Mince Pies",
+      "cuisine": "British",
+      "country": "United Kingdom",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/dish-mince-pies.png",
+      "bytes": 2061864,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-christmas-pudding",
+      "title": "Christmas Pudding",
+      "cuisine": "British",
+      "country": "United Kingdom",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/dish-christmas-pudding.png",
+      "bytes": 2131903,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 3
+    },
+    {
+      "id": "hol-roast-lamb",
+      "title": "Roast Lamb",
+      "cuisine": "British",
+      "country": "United Kingdom",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/dish-roast-lamb.png",
+      "bytes": 2266267,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 3
+    },
+    {
+      "id": "hol-hot-cross-buns",
+      "title": "Hot Cross Buns",
+      "cuisine": "British",
+      "country": "United Kingdom",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/dish-hot-cross-buns.png",
+      "bytes": 2018190,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 10,
+      "steps": 3
+    },
+    {
+      "id": "hol-deviled-eggs",
+      "title": "Deviled Eggs",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/dish-deviled-eggs.png",
+      "bytes": 1882743,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 4
+    },
+    {
+      "id": "hol-harira",
+      "title": "Harira",
+      "cuisine": "Moroccan",
+      "country": "Morocco",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/dish-harira.png",
+      "bytes": 2029512,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 11,
+      "steps": 3
+    },
+    {
+      "id": "hol-fattoush",
+      "title": "Fattoush",
+      "cuisine": "Levantine",
+      "country": "Lebanon",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/dish-fattoush.png",
+      "bytes": 2208389,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 3
+    },
+    {
+      "id": "hol-stuffed-dates",
+      "title": "Stuffed Dates",
+      "cuisine": "Levantine",
+      "country": "",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/dish-stuffed-dates.png",
+      "bytes": 1978854,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 3,
+      "steps": 2
+    },
+    {
+      "id": "hol-ful-medames",
+      "title": "Ful Medames",
+      "cuisine": "Egyptian",
+      "country": "Egypt",
+      "meals": [
+        "breakfast",
+        "lunch"
+      ],
+      "course": "main",
+      "image": "/photos/dish-ful-medames.png",
+      "bytes": 2104410,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-oat-bowl",
+      "title": "Suhoor Oat Bowl",
+      "cuisine": "International",
+      "country": "",
+      "meals": [
+        "breakfast"
+      ],
+      "course": "main",
+      "image": "/photos/dish-suhoor-oat-bowl.png",
+      "bytes": 2179306,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 2
+    },
+    {
+      "id": "hol-samosas",
+      "title": "Potato Samosas",
+      "cuisine": "Indian",
+      "country": "India",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/dish-potato-samosas.png",
+      "bytes": 1966049,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 4
+    },
+    {
+      "id": "hol-sheer-khurma",
+      "title": "Sheer Khurma",
+      "cuisine": "South Asian",
+      "country": "",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/dish-sheer-khurma.png",
+      "bytes": 2035327,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-lamb-biryani",
+      "title": "Lamb Biryani",
+      "cuisine": "Indian",
+      "country": "India",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/dish-lamb-biryani.png",
+      "bytes": 2103067,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 13,
+      "steps": 4
+    },
+    {
+      "id": "hol-baklava",
+      "title": "Baklava",
+      "cuisine": "Turkish",
+      "country": "Turkey",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/dish-baklava.png",
+      "bytes": 1902540,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-dumplings",
+      "title": "Pork and Cabbage Dumplings",
+      "cuisine": "Chinese",
+      "country": "China",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/dish-pork-and-cabbage-dumplings.png",
+      "bytes": 1808819,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-steamed-fish",
+      "title": "Steamed Whole Fish",
+      "cuisine": "Chinese",
+      "country": "China",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/dish-steamed-whole-fish.png",
+      "bytes": 2062261,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 3
+    },
+    {
+      "id": "hol-nian-gao",
+      "title": "Sticky Rice Cake",
+      "cuisine": "Chinese",
+      "country": "China",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/dish-sticky-rice-cake.png",
+      "bytes": 2093578,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 4,
+      "steps": 3
+    },
+    {
+      "id": "hol-spring-rolls",
+      "title": "Vegetable Spring Rolls",
+      "cuisine": "Chinese",
+      "country": "China",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/dish-vegetable-spring-rolls.png",
+      "bytes": 2108499,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-longevity-noodles",
+      "title": "Longevity Noodles",
+      "cuisine": "Chinese",
+      "country": "China",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/dish-longevity-noodles.png",
+      "bytes": 1956118,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-gulab-jamun",
+      "title": "Gulab Jamun",
+      "cuisine": "Indian",
+      "country": "India",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/dish-gulab-jamun.png",
+      "bytes": 2006127,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 4
+    },
+    {
+      "id": "hol-kheer",
+      "title": "Rice Kheer",
+      "cuisine": "Indian",
+      "country": "India",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/dish-rice-kheer.png",
+      "bytes": 1882162,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 3
+    },
+    {
+      "id": "hol-chana-masala",
+      "title": "Chana Masala",
+      "cuisine": "Indian",
+      "country": "India",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/dish-chana-masala.png",
+      "bytes": 2020490,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 12,
+      "steps": 3
+    },
+    {
+      "id": "hol-latkes",
+      "title": "Potato Latkes",
+      "cuisine": "Ashkenazi",
+      "country": "",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/dish-potato-latkes.png",
+      "bytes": 1981481,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 3
+    },
+    {
+      "id": "hol-sufganiyot",
+      "title": "Sufganiyot",
+      "cuisine": "Israeli",
+      "country": "Israel",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/dish-sufganiyot.png",
+      "bytes": 2198403,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 10,
+      "steps": 4
+    },
+    {
+      "id": "hol-brisket",
+      "title": "Braised Beef Brisket",
+      "cuisine": "Ashkenazi",
+      "country": "",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/dish-braised-beef-brisket.png",
+      "bytes": 2140296,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 3
+    },
+    {
+      "id": "hol-matzo-ball-soup",
+      "title": "Matzo Ball Soup",
+      "cuisine": "Ashkenazi",
+      "country": "",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/dish-matzo-ball-soup.png",
+      "bytes": 1938993,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-charoset",
+      "title": "Charoset",
+      "cuisine": "Ashkenazi",
+      "country": "",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/dish-charoset.png",
+      "bytes": 2010673,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 4,
+      "steps": 2
+    },
+    {
+      "id": "hol-kuku-sabzi",
+      "title": "Kuku Sabzi",
+      "cuisine": "Iranian",
+      "country": "Iran",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/dish-kuku-sabzi.png",
+      "bytes": 2375575,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 3
+    },
+    {
+      "id": "hol-sabzi-polo",
+      "title": "Sabzi Polo",
+      "cuisine": "Iranian",
+      "country": "Iran",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/dish-sabzi-polo.png",
+      "bytes": 2081242,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-birthday-cake",
+      "title": "Birthday Layer Cake",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/dish-birthday-layer-cake.png",
+      "bytes": 1926922,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 10,
+      "steps": 4
+    },
+    {
+      "id": "hol-applesauce",
+      "title": "Applesauce",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/dish-applesauce.png",
+      "bytes": 1870828,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 4,
+      "steps": 2
+    },
+    {
+      "id": "hol-roasted-asparagus",
+      "title": "Roasted Asparagus",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/dish-roasted-asparagus.png",
+      "bytes": 2083757,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 4,
+      "steps": 2
+    },
+    {
+      "id": "hol-baked-macaroni",
+      "title": "Baked Macaroni and Cheese",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/dish-baked-macaroni-and-cheese.jpg",
+      "bytes": 109594,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 13,
+      "steps": 5
+    },
+    {
+      "id": "hol-gingerbread-cookies",
+      "title": "Gingerbread Cookies",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/dish-gingerbread-cookies.jpg",
+      "bytes": 105367,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 11,
+      "steps": 4
+    },
+    {
+      "id": "hol-hoppin-john",
+      "title": "Hoppin' John",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/dish-hoppin-john.jpg",
+      "bytes": 110216,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 13,
+      "steps": 5
+    },
+    {
+      "id": "hol-grilled-bbq-chicken",
+      "title": "Grilled BBQ Chicken",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-grilled-bbq-chicken.jpg",
+      "bytes": 282497,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 5
+    },
+    {
+      "id": "hol-cajun-turkey",
+      "title": "Cajun Turkey",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-cajun-turkey.jpg",
+      "bytes": 262187,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 11,
+      "steps": 4
+    },
+    {
+      "id": "hol-creole-turkey",
+      "title": "Creole Turkey",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-creole-turkey.jpg",
+      "bytes": 252458,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 11,
+      "steps": 4
+    },
+    {
+      "id": "hol-maple-glazed-turkey",
+      "title": "Maple-Glazed Turkey",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-maple-glazed-turkey.jpg",
+      "bytes": 256899,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 4
+    },
+    {
+      "id": "hol-honey-glazed-turkey",
+      "title": "Honey-Glazed Turkey",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-honey-glazed-turkey.jpg",
+      "bytes": 243434,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 4
+    },
+    {
+      "id": "hol-citrus-herb-turkey",
+      "title": "Citrus-Herb Turkey",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-citrus-herb-turkey.jpg",
+      "bytes": 279624,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 10,
+      "steps": 4
+    },
+    {
+      "id": "hol-dry-brined-turkey",
+      "title": "Dry-Brined Turkey",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-dry-brined-turkey.jpg",
+      "bytes": 247508,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 4
+    },
+    {
+      "id": "hol-wet-brined-turkey",
+      "title": "Wet-Brined Turkey",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-wet-brined-turkey.jpg",
+      "bytes": 257849,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 4
+    },
+    {
+      "id": "hol-spatchcock-turkey",
+      "title": "Spatchcock Turkey",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-spatchcock-turkey.jpg",
+      "bytes": 285825,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 4
+    },
+    {
+      "id": "hol-smoked-turkey",
+      "title": "Smoked Turkey",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-smoked-turkey.jpg",
+      "bytes": 248735,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 4
+    },
+    {
+      "id": "hol-bacon-wrapped-turkey-breast",
+      "title": "Bacon-Wrapped Turkey Breast",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-bacon-wrapped-turkey-breast.jpg",
+      "bytes": 240275,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 4
+    },
+    {
+      "id": "hol-turkey-roulade",
+      "title": "Turkey Roulade",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-turkey-roulade.jpg",
+      "bytes": 242988,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 4
+    },
+    {
+      "id": "hol-roasted-turkey-breast",
+      "title": "Roasted Turkey Breast",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-roasted-turkey-breast.jpg",
+      "bytes": 225033,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 4
+    },
+    {
+      "id": "hol-turkey-legs",
+      "title": "Roasted Turkey Legs",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-turkey-legs.jpg",
+      "bytes": 263392,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 4
+    },
+    {
+      "id": "hol-prime-rib",
+      "title": "Prime Rib",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-prime-rib.jpg",
+      "bytes": 278828,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 4
+    },
+    {
+      "id": "hol-beef-tenderloin",
+      "title": "Beef Tenderloin",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-beef-tenderloin.jpg",
+      "bytes": 238113,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 4
+    },
+    {
+      "id": "hol-pot-roast",
+      "title": "Pot Roast",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-pot-roast.jpg",
+      "bytes": 236290,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 4
+    },
+    {
+      "id": "hol-roast-duck",
+      "title": "Roast Duck",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-roast-duck.jpg",
+      "bytes": 239335,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 4,
+      "steps": 4
+    },
+    {
+      "id": "hol-baked-salmon",
+      "title": "Baked Salmon",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-baked-salmon.jpg",
+      "bytes": 308357,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 3
+    },
+    {
+      "id": "hol-stuffed-acorn-squash",
+      "title": "Stuffed Acorn Squash",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-stuffed-acorn-squash.jpg",
+      "bytes": 227863,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-mushroom-wellington",
+      "title": "Mushroom Wellington",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-mushroom-wellington.jpg",
+      "bytes": 214985,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-lentil-loaf",
+      "title": "Lentil Loaf",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-lentil-loaf.jpg",
+      "bytes": 236254,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-cornbread-dressing",
+      "title": "Cornbread Dressing",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-cornbread-dressing.jpg",
+      "bytes": 223509,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-sausage-stuffing",
+      "title": "Sausage Stuffing",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-sausage-stuffing.jpg",
+      "bytes": 227403,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-oyster-stuffing",
+      "title": "Oyster Stuffing",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-oyster-stuffing.jpg",
+      "bytes": 238722,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-wild-rice-stuffing",
+      "title": "Wild Rice Stuffing",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-wild-rice-stuffing.jpg",
+      "bytes": 257056,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-mushroom-stuffing",
+      "title": "Mushroom Stuffing",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-mushroom-stuffing.jpg",
+      "bytes": 225509,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-cranberry-walnut-stuffing",
+      "title": "Cranberry Walnut Stuffing",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-cranberry-walnut-stuffing.jpg",
+      "bytes": 234836,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-garlic-mashed-potatoes",
+      "title": "Garlic Mashed Potatoes",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-garlic-mashed-potatoes.jpg",
+      "bytes": 151802,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 3
+    },
+    {
+      "id": "hol-scalloped-potatoes",
+      "title": "Scalloped Potatoes",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-scalloped-potatoes.jpg",
+      "bytes": 206011,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 2
+    },
+    {
+      "id": "hol-potatoes-au-gratin",
+      "title": "Potatoes au Gratin",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-potatoes-au-gratin.jpg",
+      "bytes": 182985,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 2
+    },
+    {
+      "id": "hol-candied-yams",
+      "title": "Candied Yams",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-candied-yams.jpg",
+      "bytes": 231619,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 2
+    },
+    {
+      "id": "hol-maple-sweet-potatoes",
+      "title": "Maple Roasted Sweet Potatoes",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-maple-sweet-potatoes.jpg",
+      "bytes": 236724,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 2
+    },
+    {
+      "id": "hol-glazed-carrots",
+      "title": "Glazed Carrots",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-glazed-carrots.jpg",
+      "bytes": 223606,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 2
+    },
+    {
+      "id": "hol-roasted-butternut",
+      "title": "Roasted Butternut Squash",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-roasted-butternut.jpg",
+      "bytes": 208229,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 4,
+      "steps": 2
+    },
+    {
+      "id": "hol-creamed-spinach",
+      "title": "Creamed Spinach",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-creamed-spinach.jpg",
+      "bytes": 218681,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 3
+    },
+    {
+      "id": "hol-corn-pudding",
+      "title": "Corn Pudding",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-corn-pudding.jpg",
+      "bytes": 168503,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 2
+    },
+    {
+      "id": "hol-collard-greens",
+      "title": "Collard Greens",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-collard-greens.jpg",
+      "bytes": 240695,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-garlic-green-beans",
+      "title": "Garlic Green Beans",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-garlic-green-beans.jpg",
+      "bytes": 202401,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 2
+    },
+    {
+      "id": "hol-roasted-root-vegetables",
+      "title": "Roasted Root Vegetables",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-roasted-root-vegetables.jpg",
+      "bytes": 248002,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 2
+    },
+    {
+      "id": "hol-smothered-turkey-wings",
+      "title": "Smothered Turkey Wings",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-smothered-turkey-wings.jpg",
+      "bytes": 234826,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-buttermilk-biscuits",
+      "title": "Buttermilk Biscuits",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-buttermilk-biscuits.jpg",
+      "bytes": 184926,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 3
+    },
+    {
+      "id": "hol-cranberry-orange-relish",
+      "title": "Cranberry Orange Relish",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-cranberry-orange-relish.jpg",
+      "bytes": 222111,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 4,
+      "steps": 2
+    },
+    {
+      "id": "hol-mushroom-gravy",
+      "title": "Mushroom Gravy",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-mushroom-gravy.jpg",
+      "bytes": 204701,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 2
+    },
+    {
+      "id": "hol-cranberry-spinach-salad",
+      "title": "Cranberry Spinach Salad",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-cranberry-spinach-salad.jpg",
+      "bytes": 239808,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 2
+    },
+    {
+      "id": "hol-waldorf-salad",
+      "title": "Waldorf Salad",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-waldorf-salad.jpg",
+      "bytes": 190567,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 2
+    },
+    {
+      "id": "hol-broccoli-salad",
+      "title": "Broccoli Salad",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-broccoli-salad.jpg",
+      "bytes": 242052,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 2
+    },
+    {
+      "id": "hol-sweet-potato-pie",
+      "title": "Sweet Potato Pie",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/hol-sweet-potato-pie.jpg",
+      "bytes": 192428,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 4
+    },
+    {
+      "id": "hol-pumpkin-bread",
+      "title": "Pumpkin Bread",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/hol-pumpkin-bread.jpg",
+      "bytes": 229999,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 2
+    },
+    {
+      "id": "hol-hot-apple-cider",
+      "title": "Hot Apple Cider",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "drinks"
+      ],
+      "course": "drink",
+      "image": "/photos/hol-hot-apple-cider.jpg",
+      "bytes": 143447,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 4,
+      "steps": 2
+    },
+    {
+      "id": "hol-cranberry-punch",
+      "title": "Cranberry Punch",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "drinks"
+      ],
+      "course": "drink",
+      "image": "/photos/hol-cranberry-punch.jpg",
+      "bytes": 191257,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 4,
+      "steps": 2
+    },
+    {
+      "id": "hol-cinnamon-rolls",
+      "title": "Cinnamon Rolls",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/hol-cinnamon-rolls.jpg",
+      "bytes": 217123,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 4
+    },
+    {
+      "id": "hol-sugar-cookies",
+      "title": "Sugar Cookies",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/hol-sugar-cookies.jpg",
+      "bytes": 173339,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-eggnog",
+      "title": "Eggnog",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "drinks"
+      ],
+      "course": "drink",
+      "image": "/photos/hol-eggnog.jpg",
+      "bytes": 160269,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 4
+    },
+    {
+      "id": "hol-beef-wellington",
+      "title": "Beef Wellington",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-beef-wellington.jpg",
+      "bytes": 217302,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 4
+    },
+    {
+      "id": "hol-pumpkin-soup",
+      "title": "Pumpkin Soup",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-pumpkin-soup.jpg",
+      "bytes": 137760,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 3
+    },
+    {
+      "id": "hol-caramel-apples",
+      "title": "Caramel Apples",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/hol-caramel-apples.jpg",
+      "bytes": 157930,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 3
+    },
+    {
+      "id": "hol-roasted-pumpkin-seeds",
+      "title": "Roasted Pumpkin Seeds",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "snack"
+      ],
+      "course": "snack",
+      "image": "/photos/hol-roasted-pumpkin-seeds.jpg",
+      "bytes": 242502,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 3,
+      "steps": 2
+    },
+    {
+      "id": "hol-potato-salad",
+      "title": "Potato Salad",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-potato-salad.jpg",
+      "bytes": 197982,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-coleslaw",
+      "title": "Coleslaw",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-coleslaw.jpg",
+      "bytes": 186535,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 2
+    },
+    {
+      "id": "hol-lemonade",
+      "title": "Lemonade",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "drinks"
+      ],
+      "course": "drink",
+      "image": "/photos/hol-lemonade.jpg",
+      "bytes": 136508,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 3,
+      "steps": 2
+    },
+    {
+      "id": "hol-corn-on-the-cob",
+      "title": "Corn on the Cob",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-corn-on-the-cob.jpg",
+      "bytes": 173336,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 3,
+      "steps": 2
+    },
+    {
+      "id": "hol-corned-beef",
+      "title": "Corned Beef and Cabbage",
+      "cuisine": "Irish American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-corned-beef.jpg",
+      "bytes": 210628,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 3
+    },
+    {
+      "id": "hol-irish-soda-bread",
+      "title": "Irish Soda Bread",
+      "cuisine": "Irish",
+      "country": "Ireland",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-irish-soda-bread.jpg",
+      "bytes": 236765,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 4,
+      "steps": 2
+    },
+    {
+      "id": "hol-gumbo",
+      "title": "Chicken and Sausage Gumbo",
+      "cuisine": "Louisianan",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-gumbo.jpg",
+      "bytes": 230118,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 13,
+      "steps": 4
+    },
+    {
+      "id": "hol-king-cake",
+      "title": "King Cake",
+      "cuisine": "Louisianan",
+      "country": "United States",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/hol-king-cake.jpg",
+      "bytes": 249426,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 4
+    },
+    {
+      "id": "hol-chocolate-strawberries",
+      "title": "Chocolate-Covered Strawberries",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/hol-chocolate-strawberries.jpg",
+      "bytes": 161296,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 2,
+      "steps": 3
+    },
+    {
+      "id": "hol-hibiscus-tea",
+      "title": "Hibiscus Tea",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "drinks"
+      ],
+      "course": "drink",
+      "image": "/photos/hol-hibiscus-tea.jpg",
+      "bytes": 176844,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 4,
+      "steps": 2
+    },
+    {
+      "id": "hol-buffalo-wings",
+      "title": "Buffalo Wings",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "snack"
+      ],
+      "course": "snack",
+      "image": "/photos/hol-buffalo-wings.jpg",
+      "bytes": 214605,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 3
+    },
+    {
+      "id": "hol-pernil",
+      "title": "Pernil",
+      "cuisine": "Puerto Rican",
+      "country": "Puerto Rico",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-pernil.jpg",
+      "bytes": 243277,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 4
+    },
+    {
+      "id": "hol-arroz-con-gandules",
+      "title": "Arroz con Gandules",
+      "cuisine": "Puerto Rican",
+      "country": "Puerto Rico",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-arroz-con-gandules.jpg",
+      "bytes": 214147,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-pancit",
+      "title": "Pancit",
+      "cuisine": "Filipino",
+      "country": "Philippines",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-pancit.jpg",
+      "bytes": 223285,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 3
+    },
+    {
+      "id": "hol-herb-butter-turkey",
+      "title": "Herb-Butter Turkey",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-herb-butter-turkey.jpg",
+      "bytes": 333075,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 3
+    },
+    {
+      "id": "hol-garlic-butter-turkey",
+      "title": "Garlic-Butter Turkey",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-garlic-butter-turkey.jpg",
+      "bytes": 332835,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-roast-chicken",
+      "title": "Roast Chicken",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-roast-chicken.jpg",
+      "bytes": 346826,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-roast-goose",
+      "title": "Roast Goose",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-roast-goose.jpg",
+      "bytes": 370009,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 3
+    },
+    {
+      "id": "hol-sage-onion-stuffing",
+      "title": "Sage and Onion Stuffing",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-sage-onion-stuffing.jpg",
+      "bytes": 303947,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-chicken-and-dressing",
+      "title": "Chicken and Dressing",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-chicken-and-dressing.jpg",
+      "bytes": 279692,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 10,
+      "steps": 3
+    },
+    {
+      "id": "hol-apple-sausage-stuffing",
+      "title": "Apple Sausage Stuffing",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-apple-sausage-stuffing.jpg",
+      "bytes": 354884,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 3
+    },
+    {
+      "id": "hol-chestnut-stuffing",
+      "title": "Chestnut Stuffing",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-chestnut-stuffing.jpg",
+      "bytes": 311581,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 3
+    },
+    {
+      "id": "hol-sourdough-stuffing",
+      "title": "Sourdough Stuffing",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-sourdough-stuffing.jpg",
+      "bytes": 314344,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-brioche-stuffing",
+      "title": "Brioche Stuffing",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-brioche-stuffing.jpg",
+      "bytes": 245174,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-bacon-stuffing",
+      "title": "Bacon Stuffing",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-bacon-stuffing.jpg",
+      "bytes": 244548,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-rice-dressing",
+      "title": "Rice Dressing",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-rice-dressing.jpg",
+      "bytes": 209162,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 11,
+      "steps": 3
+    },
+    {
+      "id": "hol-dirty-rice",
+      "title": "Dirty Rice",
+      "cuisine": "Louisianan",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-dirty-rice.jpg",
+      "bytes": 226237,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 11,
+      "steps": 3
+    },
+    {
+      "id": "hol-gluten-free-stuffing",
+      "title": "Gluten-Free Stuffing",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-gluten-free-stuffing.jpg",
+      "bytes": 233023,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-parmesan-mashed-potatoes",
+      "title": "Parmesan Mashed Potatoes",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-parmesan-mashed-potatoes.jpg",
+      "bytes": 181111,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-sour-cream-mashed-potatoes",
+      "title": "Sour Cream Mashed Potatoes",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-sour-cream-mashed-potatoes.jpg",
+      "bytes": 169634,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 3
+    },
+    {
+      "id": "hol-loaded-mashed-potatoes",
+      "title": "Loaded Mashed Potatoes",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-loaded-mashed-potatoes.jpg",
+      "bytes": 228022,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 3
+    },
+    {
+      "id": "hol-roasted-baby-potatoes",
+      "title": "Roasted Baby Potatoes",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-roasted-baby-potatoes.jpg",
+      "bytes": 258411,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 3
+    },
+    {
+      "id": "hol-rosemary-roasted-potatoes",
+      "title": "Rosemary Roasted Potatoes",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-rosemary-roasted-potatoes.jpg",
+      "bytes": 253009,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 2
+    },
+    {
+      "id": "hol-duchess-potatoes",
+      "title": "Duchess Potatoes",
+      "cuisine": "French",
+      "country": "France",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-duchess-potatoes.jpg",
+      "bytes": 189981,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 3
+    },
+    {
+      "id": "hol-hasselback-potatoes",
+      "title": "Hasselback Potatoes",
+      "cuisine": "Swedish",
+      "country": "Sweden",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-hasselback-potatoes.jpg",
+      "bytes": 237450,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 3
+    },
+    {
+      "id": "hol-twice-baked-potatoes",
+      "title": "Twice-Baked Potatoes",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-twice-baked-potatoes.jpg",
+      "bytes": 207827,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-marshmallow-sweet-potatoes",
+      "title": "Marshmallow Sweet Potato Casserole",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-marshmallow-sweet-potatoes.jpg",
+      "bytes": 167610,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-pecan-streusel-sweet-potatoes",
+      "title": "Pecan Streusel Sweet Potatoes",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-pecan-streusel-sweet-potatoes.jpg",
+      "bytes": 222887,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-brown-sugar-sweet-potatoes",
+      "title": "Brown Sugar Roasted Sweet Potatoes",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-brown-sugar-sweet-potatoes.jpg",
+      "bytes": 234536,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 2
+    },
+    {
+      "id": "hol-sweet-potato-mash",
+      "title": "Sweet Potato Mash",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-sweet-potato-mash.jpg",
+      "bytes": 193399,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 2
+    },
+    {
+      "id": "hol-sweet-potato-gratin",
+      "title": "Sweet Potato Gratin",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-sweet-potato-gratin.jpg",
+      "bytes": 246413,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-sweet-potato-souffle",
+      "title": "Sweet Potato Souffle",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-sweet-potato-souffle.jpg",
+      "bytes": 232751,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 3
+    },
+    {
+      "id": "hol-green-beans-almondine",
+      "title": "Green Beans Almondine",
+      "cuisine": "French",
+      "country": "France",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-green-beans-almondine.jpg",
+      "bytes": 223820,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-southern-green-beans",
+      "title": "Southern Green Beans",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-southern-green-beans.jpg",
+      "bytes": 221911,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 2
+    },
+    {
+      "id": "hol-brussels-bacon",
+      "title": "Brussels Sprouts with Bacon",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-brussels-bacon.jpg",
+      "bytes": 279762,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 2
+    },
+    {
+      "id": "hol-honey-balsamic-brussels",
+      "title": "Honey Balsamic Brussels Sprouts",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-honey-balsamic-brussels.jpg",
+      "bytes": 269909,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 2
+    },
+    {
+      "id": "hol-brown-sugar-carrots",
+      "title": "Brown Sugar Glazed Carrots",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-brown-sugar-carrots.jpg",
+      "bytes": 209116,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 2
+    },
+    {
+      "id": "hol-maple-acorn-squash",
+      "title": "Maple Roasted Acorn Squash",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-maple-acorn-squash.jpg",
+      "bytes": 226123,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 2
+    },
+    {
+      "id": "hol-butternut-casserole",
+      "title": "Butternut Squash Casserole",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-butternut-casserole.jpg",
+      "bytes": 196461,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-creamed-corn",
+      "title": "Creamed Corn",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-creamed-corn.jpg",
+      "bytes": 181039,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 2
+    },
+    {
+      "id": "hol-southern-fried-corn",
+      "title": "Southern Fried Corn",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-southern-fried-corn.jpg",
+      "bytes": 182223,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 3
+    },
+    {
+      "id": "hol-corn-casserole",
+      "title": "Corn Casserole",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-corn-casserole.jpg",
+      "bytes": 175297,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 2
+    },
+    {
+      "id": "hol-broccoli-cheese-casserole",
+      "title": "Broccoli Cheese Casserole",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-broccoli-cheese-casserole.jpg",
+      "bytes": 215633,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-broccoli-rice-casserole",
+      "title": "Broccoli Rice Casserole",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-broccoli-rice-casserole.jpg",
+      "bytes": 201477,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-cauliflower-gratin",
+      "title": "Cauliflower Gratin",
+      "cuisine": "French",
+      "country": "France",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-cauliflower-gratin.jpg",
+      "bytes": 198888,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-roasted-cauliflower",
+      "title": "Roasted Cauliflower",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-roasted-cauliflower.jpg",
+      "bytes": 261001,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 2
+    },
+    {
+      "id": "hol-braised-cabbage",
+      "title": "Braised Cabbage",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-braised-cabbage.jpg",
+      "bytes": 211035,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 2
+    },
+    {
+      "id": "hol-sauteed-mushrooms",
+      "title": "Sauteed Mushrooms",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-sauteed-mushrooms.jpg",
+      "bytes": 233550,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 2
+    },
+    {
+      "id": "hol-wild-rice-mushroom-casserole",
+      "title": "Wild Rice and Mushroom Casserole",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-wild-rice-mushroom-casserole.jpg",
+      "bytes": 235260,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 3
+    },
+    {
+      "id": "hol-mustard-greens",
+      "title": "Mustard Greens",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-mustard-greens.jpg",
+      "bytes": 229070,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 2
+    },
+    {
+      "id": "hol-turnip-greens",
+      "title": "Turnip Greens",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-turnip-greens.jpg",
+      "bytes": 239914,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 2
+    },
+    {
+      "id": "hol-green-beans-potatoes",
+      "title": "Green Beans with Potatoes",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-green-beans-potatoes.jpg",
+      "bytes": 215812,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 2
+    },
+    {
+      "id": "hol-five-cheese-mac",
+      "title": "Five-Cheese Baked Macaroni",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-five-cheese-mac.jpg",
+      "bytes": 185874,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 12,
+      "steps": 3
+    },
+    {
+      "id": "hol-smothered-chicken",
+      "title": "Smothered Chicken",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-smothered-chicken.jpg",
+      "bytes": 225723,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 3
+    },
+    {
+      "id": "hol-turkey-necks",
+      "title": "Turkey Necks with Gravy",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-turkey-necks.jpg",
+      "bytes": 219353,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 10,
+      "steps": 3
+    },
+    {
+      "id": "hol-collards-ham-hock",
+      "title": "Collard Greens with Ham Hock",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-collards-ham-hock.jpg",
+      "bytes": 232659,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 2
+    },
+    {
+      "id": "hol-black-eyed-peas",
+      "title": "Black-Eyed Peas",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-black-eyed-peas.jpg",
+      "bytes": 209037,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 2
+    },
+    {
+      "id": "hol-lima-beans",
+      "title": "Lima Beans",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-lima-beans.jpg",
+      "bytes": 219987,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 2
+    },
+    {
+      "id": "hol-butter-beans",
+      "title": "Butter Beans",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-butter-beans.jpg",
+      "bytes": 202940,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 2
+    },
+    {
+      "id": "hol-southern-cabbage",
+      "title": "Southern Cabbage",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-southern-cabbage.jpg",
+      "bytes": 205421,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 2
+    },
+    {
+      "id": "hol-fried-okra",
+      "title": "Fried Okra",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-fried-okra.jpg",
+      "bytes": 245666,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-fried-catfish",
+      "title": "Fried Catfish",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-fried-catfish.jpg",
+      "bytes": 263489,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-giblet-gravy",
+      "title": "Giblet Gravy",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-giblet-gravy.jpg",
+      "bytes": 180212,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-red-beans-rice",
+      "title": "Red Beans and Rice",
+      "cuisine": "Louisianan",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-red-beans-rice.jpg",
+      "bytes": 218550,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 13,
+      "steps": 3
+    },
+    {
+      "id": "hol-parker-house-rolls",
+      "title": "Parker House Rolls",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-parker-house-rolls.jpg",
+      "bytes": 182877,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-honey-butter-rolls",
+      "title": "Honey Butter Rolls",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-honey-butter-rolls.jpg",
+      "bytes": 179923,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-hawaiian-rolls",
+      "title": "Hawaiian Sweet Rolls",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-hawaiian-rolls.jpg",
+      "bytes": 195138,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-pull-apart-garlic-bread",
+      "title": "Pull-Apart Garlic Bread",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-pull-apart-garlic-bread.jpg",
+      "bytes": 254369,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 3
+    },
+    {
+      "id": "hol-cheddar-biscuits",
+      "title": "Cheddar Biscuits",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-cheddar-biscuits.jpg",
+      "bytes": 211083,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 3
+    },
+    {
+      "id": "hol-skillet-cornbread",
+      "title": "Skillet Cornbread",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-skillet-cornbread.jpg",
+      "bytes": 235056,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-honey-cornbread",
+      "title": "Honey Cornbread",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-honey-cornbread.jpg",
+      "bytes": 198867,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-sweet-potato-biscuits",
+      "title": "Sweet Potato Biscuits",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-sweet-potato-biscuits.jpg",
+      "bytes": 197155,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-cranberry-walnut-bread",
+      "title": "Cranberry Walnut Bread",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-cranberry-walnut-bread.jpg",
+      "bytes": 220429,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 3
+    },
+    {
+      "id": "hol-rosemary-focaccia",
+      "title": "Rosemary Focaccia",
+      "cuisine": "Italian",
+      "country": "Italy",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-rosemary-focaccia.jpg",
+      "bytes": 242947,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 3
+    },
+    {
+      "id": "hol-drippings-gravy",
+      "title": "Turkey Drippings Gravy",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-drippings-gravy.jpg",
+      "bytes": 151262,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 2
+    },
+    {
+      "id": "hol-onion-gravy",
+      "title": "Vegetarian Onion Gravy",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-onion-gravy.jpg",
+      "bytes": 183365,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 2
+    },
+    {
+      "id": "hol-whole-berry-cranberry",
+      "title": "Whole Berry Cranberry Sauce",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-whole-berry-cranberry.jpg",
+      "bytes": 226039,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 4,
+      "steps": 3
+    },
+    {
+      "id": "hol-apple-cranberry-chutney",
+      "title": "Apple Cranberry Chutney",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-apple-cranberry-chutney.jpg",
+      "bytes": 218326,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 2
+    },
+    {
+      "id": "hol-herb-compound-butter",
+      "title": "Herb Compound Butter",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-herb-compound-butter.jpg",
+      "bytes": 189015,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 2
+    },
+    {
+      "id": "hol-honey-butter",
+      "title": "Honey Butter",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-honey-butter.jpg",
+      "bytes": 151487,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 3,
+      "steps": 2
+    },
+    {
+      "id": "hol-maple-butter",
+      "title": "Maple Butter",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-maple-butter.jpg",
+      "bytes": 160035,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 3,
+      "steps": 2
+    },
+    {
+      "id": "hol-apple-crisp",
+      "title": "Apple Crisp",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/hol-apple-crisp.jpg",
+      "bytes": 220622,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-peach-cobbler",
+      "title": "Peach Cobbler",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/hol-peach-cobbler.jpg",
+      "bytes": 198381,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-banana-pudding",
+      "title": "Banana Pudding",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/hol-banana-pudding.jpg",
+      "bytes": 161332,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 3
+    },
+    {
+      "id": "hol-cherry-pie",
+      "title": "Cherry Pie",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/hol-cherry-pie.jpg",
+      "bytes": 243485,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-buttermilk-pie",
+      "title": "Buttermilk Pie",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/hol-buttermilk-pie.jpg",
+      "bytes": 214320,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-carrot-cake",
+      "title": "Carrot Cake",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/hol-carrot-cake.jpg",
+      "bytes": 167053,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 12,
+      "steps": 3
+    },
+    {
+      "id": "hol-bread-pudding",
+      "title": "Bread Pudding",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/hol-bread-pudding.jpg",
+      "bytes": 211305,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-hot-chocolate",
+      "title": "Hot Chocolate",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "drinks"
+      ],
+      "course": "drink",
+      "image": "/photos/hol-hot-chocolate.jpg",
+      "bytes": 171271,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 2
+    },
+    {
+      "id": "hol-pumpkin-spice-latte",
+      "title": "Pumpkin Spice Latte",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "drinks"
+      ],
+      "course": "drink",
+      "image": "/photos/hol-pumpkin-spice-latte.jpg",
+      "bytes": 217634,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 2
+    },
+    {
+      "id": "hol-sweet-tea",
+      "title": "Sweet Tea",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "drinks"
+      ],
+      "course": "drink",
+      "image": "/photos/hol-sweet-tea.jpg",
+      "bytes": 185354,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 4,
+      "steps": 2
+    },
+    {
+      "id": "hol-strawberry-lemonade",
+      "title": "Strawberry Lemonade",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "drinks"
+      ],
+      "course": "drink",
+      "image": "/photos/hol-strawberry-lemonade.jpg",
+      "bytes": 155214,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 2
+    },
+    {
+      "id": "hol-mulled-cider",
+      "title": "Mulled Cider",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "drinks"
+      ],
+      "course": "drink",
+      "image": "/photos/hol-mulled-cider.jpg",
+      "bytes": 165901,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 5,
+      "steps": 2
+    },
+    {
+      "id": "hol-tamales",
+      "title": "Tamales",
+      "cuisine": "Mexican",
+      "country": "Mexico",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-tamales.jpg",
+      "bytes": 196081,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 4
+    },
+    {
+      "id": "hol-pozole",
+      "title": "Pozole Rojo",
+      "cuisine": "Mexican",
+      "country": "Mexico",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-pozole.jpg",
+      "bytes": 213563,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 11,
+      "steps": 3
+    },
+    {
+      "id": "hol-lumpia",
+      "title": "Lumpia",
+      "cuisine": "Filipino",
+      "country": "Philippines",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-lumpia.jpg",
+      "bytes": 203204,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 3
+    },
+    {
+      "id": "hol-adobo",
+      "title": "Chicken Adobo",
+      "cuisine": "Filipino",
+      "country": "Philippines",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-adobo.jpg",
+      "bytes": 238114,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 3
+    },
+    {
+      "id": "hol-japchae",
+      "title": "Japchae",
+      "cuisine": "Korean",
+      "country": "South Korea",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-japchae.jpg",
+      "bytes": 248152,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 10,
+      "steps": 3
+    },
+    {
+      "id": "hol-bulgogi",
+      "title": "Bulgogi",
+      "cuisine": "Korean",
+      "country": "South Korea",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-bulgogi.jpg",
+      "bytes": 247136,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 2
+    },
+    {
+      "id": "hol-fried-plantains",
+      "title": "Fried Sweet Plantains",
+      "cuisine": "West African",
+      "country": "Nigeria",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-fried-plantains.jpg",
+      "bytes": 253366,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 3,
+      "steps": 2
+    },
+    {
+      "id": "hol-jerk-chicken",
+      "title": "Jerk Chicken",
+      "cuisine": "Jamaican",
+      "country": "Jamaica",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-jerk-chicken.jpg",
+      "bytes": 259928,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 10,
+      "steps": 3
+    },
+    {
+      "id": "hol-rice-and-peas",
+      "title": "Rice and Peas",
+      "cuisine": "Caribbean",
+      "country": "Jamaica",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-rice-and-peas.jpg",
+      "bytes": 200346,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 3
+    },
+    {
+      "id": "hol-pepper-soup",
+      "title": "Pepper Soup",
+      "cuisine": "Nigerian",
+      "country": "Nigeria",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-pepper-soup.jpg",
+      "bytes": 203793,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 2
+    },
+    {
+      "id": "hol-macaroni-pie",
+      "title": "Caribbean Macaroni Pie",
+      "cuisine": "Caribbean",
+      "country": "",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/hol-macaroni-pie.jpg",
+      "bytes": 184462,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 10,
+      "steps": 3
+    },
+    {
+      "id": "hol-pork-loin",
+      "title": "Pork Loin Roast",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-pork-loin.jpg",
+      "bytes": 225516,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 3
+    },
+    {
+      "id": "hol-short-ribs",
+      "title": "Braised Short Ribs",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-short-ribs.jpg",
+      "bytes": 229156,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 10,
+      "steps": 3
+    },
+    {
+      "id": "hol-baked-ziti",
+      "title": "Baked Ziti",
+      "cuisine": "Italian American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-baked-ziti.jpg",
+      "bytes": 226895,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 3
+    },
+    {
+      "id": "hol-french-toast-casserole",
+      "title": "French Toast Casserole",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "breakfast"
+      ],
+      "course": "main",
+      "image": "/photos/hol-french-toast-casserole.jpg",
+      "bytes": 222342,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 2
+    },
+    {
+      "id": "hol-snickerdoodles",
+      "title": "Snickerdoodles",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/hol-snickerdoodles.jpg",
+      "bytes": 257575,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 3
+    },
+    {
+      "id": "hol-red-velvet-cake",
+      "title": "Red Velvet Cake",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/hol-red-velvet-cake.jpg",
+      "bytes": 185669,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 14,
+      "steps": 3
+    },
+    {
+      "id": "hol-coquito",
+      "title": "Coquito",
+      "cuisine": "Puerto Rican",
+      "country": "Puerto Rico",
+      "meals": [
+        "drinks"
+      ],
+      "course": "drink",
+      "image": "/photos/hol-coquito.jpg",
+      "bytes": 147446,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 3
+    },
+    {
+      "id": "hol-baby-back-ribs",
+      "title": "Baby Back Ribs",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-baby-back-ribs.jpg",
+      "bytes": 261067,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-baked-beans",
+      "title": "Baked Beans",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-baked-beans.jpg",
+      "bytes": 212303,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 2
+    },
+    {
+      "id": "hol-macaroni-salad",
+      "title": "Macaroni Salad",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-macaroni-salad.jpg",
+      "bytes": 175453,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 2
+    },
+    {
+      "id": "hol-elote",
+      "title": "Elote",
+      "cuisine": "Mexican",
+      "country": "Mexico",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-elote.jpg",
+      "bytes": 260047,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 2
+    },
+    {
+      "id": "hol-strawberry-shortcake",
+      "title": "Strawberry Shortcake",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/hol-strawberry-shortcake.jpg",
+      "bytes": 195411,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 3
+    },
+    {
+      "id": "hol-pumpkin-chili",
+      "title": "Pumpkin Chili",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-pumpkin-chili.jpg",
+      "bytes": 210696,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 10,
+      "steps": 2
+    },
+    {
+      "id": "hol-loaded-nachos",
+      "title": "Loaded Nachos",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "snack"
+      ],
+      "course": "snack",
+      "image": "/photos/hol-loaded-nachos.jpg",
+      "bytes": 243484,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-spinach-artichoke-dip",
+      "title": "Spinach Artichoke Dip",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-spinach-artichoke-dip.jpg",
+      "bytes": 197540,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 2
+    },
+    {
+      "id": "hol-shrimp-scampi",
+      "title": "Shrimp Scampi",
+      "cuisine": "Italian American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-shrimp-scampi.jpg",
+      "bytes": 240535,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-irish-stew",
+      "title": "Irish Stew",
+      "cuisine": "Irish",
+      "country": "Ireland",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-irish-stew.jpg",
+      "bytes": 203319,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 2
+    },
+    {
+      "id": "hol-colcannon",
+      "title": "Colcannon",
+      "cuisine": "Irish",
+      "country": "Ireland",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-colcannon.jpg",
+      "bytes": 201951,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 2
+    },
+    {
+      "id": "hol-jambalaya",
+      "title": "Jambalaya",
+      "cuisine": "Louisianan",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-jambalaya.jpg",
+      "bytes": 214395,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 13,
+      "steps": 3
+    },
+    {
+      "id": "hol-shrimp-etouffee",
+      "title": "Shrimp Etouffee",
+      "cuisine": "Louisianan",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-shrimp-etouffee.jpg",
+      "bytes": 190662,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 13,
+      "steps": 4
+    },
+    {
+      "id": "hol-beignets",
+      "title": "Beignets",
+      "cuisine": "Louisianan",
+      "country": "United States",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/hol-beignets.jpg",
+      "bytes": 240564,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 3
+    },
+    {
+      "id": "hol-tteokguk",
+      "title": "Tteokguk",
+      "cuisine": "Korean",
+      "country": "South Korea",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-tteokguk.jpg",
+      "bytes": 190870,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 8,
+      "steps": 2
+    },
+    {
+      "id": "hol-besan-ladoo",
+      "title": "Besan Ladoo",
+      "cuisine": "Indian",
+      "country": "India",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/hol-besan-ladoo.jpg",
+      "bytes": 182022,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 4,
+      "steps": 3
+    },
+    {
+      "id": "hol-sweet-potato-latkes",
+      "title": "Sweet Potato Latkes",
+      "cuisine": "Ashkenazi",
+      "country": "",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-sweet-potato-latkes.jpg",
+      "bytes": 227638,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-beef-tacos",
+      "title": "Beef Tacos",
+      "cuisine": "Mexican American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-beef-tacos.jpg",
+      "bytes": 229624,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 10,
+      "steps": 3
+    },
+    {
+      "id": "hol-guacamole",
+      "title": "Guacamole",
+      "cuisine": "Mexican",
+      "country": "Mexico",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-guacamole.jpg",
+      "bytes": 217519,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 2
+    },
+    {
+      "id": "hol-bratwurst",
+      "title": "Bratwurst",
+      "cuisine": "German",
+      "country": "Germany",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-bratwurst.jpg",
+      "bytes": 204995,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 6,
+      "steps": 3
+    },
+    {
+      "id": "hol-beef-stew",
+      "title": "Beef Stew",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-beef-stew.jpg",
+      "bytes": 213924,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 11,
+      "steps": 2
+    },
+    {
+      "id": "hol-chicken-noodle-soup",
+      "title": "Chicken Noodle Soup",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-chicken-noodle-soup.jpg",
+      "bytes": 196427,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 3
+    },
+    {
+      "id": "hol-chili",
+      "title": "Chili con Carne",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-chili.jpg",
+      "bytes": 226521,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 10,
+      "steps": 2
+    },
+    {
+      "id": "hol-meatloaf",
+      "title": "Meatloaf",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "course": "main",
+      "image": "/photos/hol-meatloaf.jpg",
+      "bytes": 223265,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 9,
+      "steps": 3
+    },
+    {
+      "id": "hol-lemon-bars",
+      "title": "Lemon Bars",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "dessert"
+      ],
+      "course": "dessert",
+      "image": "/photos/hol-lemon-bars.jpg",
+      "bytes": 175395,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 3
+    },
+    {
+      "id": "hol-strawberry-spinach-salad",
+      "title": "Strawberry Spinach Salad",
+      "cuisine": "American",
+      "country": "United States",
+      "meals": [
+        "side"
+      ],
+      "course": "side",
+      "image": "/photos/hol-strawberry-spinach-salad.jpg",
+      "bytes": 219721,
+      "file": "present",
+      "visual": "awaiting-visual-review",
+      "ingredients": 7,
+      "steps": 2
+    }
+  ]
+}

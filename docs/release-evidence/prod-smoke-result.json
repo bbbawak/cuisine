@@ -1,0 +1,1150 @@
+{
+ "base": "https://chefbuddy-gamma.vercel.app",
+ "at": "2026-11-14T02:05:36.091Z",
+ "blockedWrites": [],
+ "results": [
+  {
+   "route": "home",
+   "viewport": "390",
+   "url": "/",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "Skip Cook the world, one week at a time. Recipes from everywhere Find food that fits your tastes, time, and ingredients. A week planned in minutes Breakfast, lu",
+   "overflowPx": 0,
+   "images": [],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [],
+   "screenshot": "home-390.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "explore",
+   "viewport": "390",
+   "url": "/explore",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "cuisine. A world of flavors. Find familiar favorites or something new. ✓ Recipes Countries Occasions Clips Explore food by country Vegetarian Under 30 min Break",
+   "overflowPx": 0,
+   "images": [
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/mbongotchobi.jpg",
+     "ok": true,
+     "alt": "Mbongo Tchobi. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/aglio.png",
+     "ok": true,
+     "alt": "Spaghetti Aglio e Olio. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/editorial-miso.jpg",
+     "ok": true,
+     "alt": "Miso Soup. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/tacos.png",
+     "ok": true,
+     "alt": "Black Bean Tacos. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/chana.png",
+     "ok": true,
+     "alt": "Chana Masala. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/jollof.png",
+     "ok": true,
+     "alt": "Jollof Rice. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-roast-turkey.png",
+     "ok": true,
+     "alt": "Roast Turkey. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/jollof.png",
+     "ok": true,
+     "alt": "Jollof Rice. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/padthai.png",
+     "ok": true,
+     "alt": "Pad Thai. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/suya.png",
+     "ok": true,
+     "alt": "Beef Suya. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/tagine.png",
+     "ok": true,
+     "alt": "Chicken Tagine. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/shakshuka.png",
+     "ok": true,
+     "alt": "Shakshuka. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/griot.png",
+     "ok": true,
+     "alt": "Griot. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/chana.png",
+     "ok": true,
+     "alt": "Chana Masala. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/tacos.png",
+     "ok": true,
+     "alt": "Black Bean Tacos. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/moambe.png",
+     "ok": true,
+     "alt": "Poulet Moambe. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/akara.png",
+     "ok": true,
+     "alt": "Akara. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/aglio.png",
+     "ok": true,
+     "alt": "Spaghetti Aglio e Olio. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/mbongotchobi.jpg",
+     "ok": true,
+     "alt": "Mbongo Tchobi. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/chana.png",
+     "ok": true,
+     "alt": "Chana Masala. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/tacos.png",
+     "ok": true,
+     "alt": "Black Bean Tacos. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/chickpeasalad.png",
+     "ok": true,
+     "alt": "Chickpea and Herb Salad. AI-generated image, not a photograph of this dish."
+    }
+   ],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [],
+   "screenshot": "explore-390.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "cuisines",
+   "viewport": "390",
+   "url": "/home/cuisines",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "cuisine. Explore cuisines around the world Find familiar favorites or discover something new. ✓ Everything Cuisines Regions Traditions Countries Cooking styles ",
+   "overflowPx": 0,
+   "images": [],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [],
+   "screenshot": "cuisines-390.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "atlas",
+   "viewport": "390",
+   "url": "/home/atlas",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "cuisine. Explore food by country Every country is listed. Dish counts are what Cuisine has indexed, not every dish people cook there. Africa 54 countries · 169 ",
+   "overflowPx": 0,
+   "images": [],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [],
+   "screenshot": "atlas-390.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "occasions",
+   "viewport": "390",
+   "url": "/home/occasions",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "cuisine. Curated for the season Gather. Cook. Celebrate. Traditional holiday recipes, regional favorites, and fresh ideas for every occasion. ✓ Celebrations Sea",
+   "overflowPx": 0,
+   "images": [
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/editorial-turkey.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-mince-pies.png",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-hoppin-john.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-roast-lamb.png",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/hol-grilled-bbq-chicken.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/hol-pumpkin-soup.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/hol-beef-tenderloin.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/hol-corned-beef.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/hol-gumbo.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/hol-grilled-bbq-chicken.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/editorial-jollof.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/hol-buffalo-wings.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/hol-elote.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/hol-bratwurst.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/hol-baby-back-ribs.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-harira.png",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-fattoush.png",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-ful-medames.png",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-lamb-biryani.png",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-pork-and-cabbage-dumplings.png",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-gulab-jamun.png",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-potato-latkes.png",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-matzo-ball-soup.png",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-kuku-sabzi.png",
+     "ok": true,
+     "alt": ""
+    }
+   ],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [],
+   "screenshot": "occasions-390.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "recipe-jollof",
+   "viewport": "390",
+   "url": "/home/recipe/jollof",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "AI-generated image Jollof Rice Nigeria · Medium · Serves 6 15 min prep 50 min cook 1 h 5 min total Editorial · Cuisine Kitchen · Not kitchen-tested Rice simmere",
+   "overflowPx": 0,
+   "images": [
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/editorial-jollof.jpg",
+     "ok": true,
+     "alt": "Jollof Rice. AI-generated image, not a photograph of this dish."
+    }
+   ],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [
+    {
+     "id": "aria-required-attr",
+     "impact": "critical",
+     "nodes": 7
+    }
+   ],
+   "screenshot": "recipe-jollof-390.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "recipe-acorn-squash",
+   "viewport": "390",
+   "url": "/home/recipe/hol-stuffed-acorn-squash",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "AI-generated image Stuffed Acorn Squash American · Vegetarian · Easy · Serves 4 20 min prep 40 min cook 1 h total AI-assisted recipe · United States Acorn squas",
+   "overflowPx": 0,
+   "images": [
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/hol-stuffed-acorn-squash.jpg",
+     "ok": true,
+     "alt": "Stuffed Acorn Squash. AI-generated image, not a photograph of this dish."
+    }
+   ],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [
+    {
+     "id": "aria-required-attr",
+     "impact": "critical",
+     "nodes": 7
+    }
+   ],
+   "screenshot": "recipe-acorn-squash-390.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "recipe-roast-turkey",
+   "viewport": "390",
+   "url": "/home/recipe/hol-roast-turkey",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "AI-generated image Roast Turkey American · Medium · Serves 12 40 min prep 3 h 30 min cook 30 min rest 4 h 40 min total AI-assisted recipe · United States A whol",
+   "overflowPx": 0,
+   "images": [
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/editorial-turkey.jpg",
+     "ok": true,
+     "alt": "Roast Turkey. AI-generated image, not a photograph of this dish."
+    }
+   ],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [
+    {
+     "id": "aria-required-attr",
+     "impact": "critical",
+     "nodes": 11
+    }
+   ],
+   "screenshot": "recipe-roast-turkey-390.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "cook-jollof",
+   "viewport": "390",
+   "url": "/cook/jollof",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "Step 1 of 5 Jollof Rice · 6 servings All steps 1 Blend the tomatoes, onion and red peppers with a splash of stock (about ¼ cup) until smooth and no large pieces",
+   "overflowPx": 0,
+   "images": [
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/editorial-jollof.jpg",
+     "ok": true,
+     "alt": "Jollof Rice. AI-generated image, not a photograph of this dish."
+    }
+   ],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [
+    {
+     "id": "aria-progressbar-name",
+     "impact": "serious",
+     "nodes": 1
+    },
+    {
+     "id": "scrollable-region-focusable",
+     "impact": "serious",
+     "nodes": 1
+    }
+   ],
+   "screenshot": "cook-jollof-390.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "pantry",
+   "viewport": "390",
+   "url": "/home/pantry",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "cuisine. Pantry What's in your fridge, freezer and cupboards. Add ingredients Sound on Where should it go? The suggestion is a starting point. Fridge Freezer Pa",
+   "overflowPx": 0,
+   "images": [],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [],
+   "screenshot": "pantry-390.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "meal-plan",
+   "viewport": "390",
+   "url": "/home/meal-plan",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "Nov 13 – Nov 19 Plan your week Choose your meals, then shop and prepare ahead. My week Preferences Your week is ready for something delicious. Build around your",
+   "overflowPx": 0,
+   "images": [],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [
+    {
+     "id": "aria-required-parent",
+     "impact": "critical",
+     "nodes": 2
+    }
+   ],
+   "screenshot": "meal-plan-390.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "cookbook",
+   "viewport": "390",
+   "url": "/cookbook",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "cuisine. Your recipes The ones you love. The ones you make your own. Write a recipe Saved My recipes Drafts Collections Keep something delicious Save a recipe f",
+   "overflowPx": 0,
+   "images": [],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [],
+   "screenshot": "cookbook-390.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "studio",
+   "viewport": "390",
+   "url": "/studio/me",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "cuisine. Your chef profile This name is public on this server. Your pantry, receipts, and shopping list stay on this device. Display name Username Bio Phone, op",
+   "overflowPx": 0,
+   "images": [],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [],
+   "screenshot": "studio-390.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "missing-route",
+   "viewport": "390",
+   "url": "/this-page-does-not-exist",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "Unmatched Route Page could not be found. Go back. https://chefbuddy-gamma.vercel.app/this-page-does-not-exist Sitemap",
+   "overflowPx": 0,
+   "images": [],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 3
+    }
+   ],
+   "screenshot": "missing-route-390.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "missing-recipe",
+   "viewport": "390",
+   "url": "/home/recipe/zzz-not-a-recipe",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "cuisine. Recipe Couldn't load this recipe. Try again Home Discover Plan Community More",
+   "overflowPx": 0,
+   "images": [],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [],
+   "screenshot": "missing-recipe-390.png",
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 ()"
+   ],
+   "failedRequests": [
+    "404 /api/recipes/zzz-not-a-recipe",
+    "404 /api/library/recipes/zzz-not-a-recipe"
+   ]
+  },
+  {
+   "route": "search:jollof",
+   "viewport": "390",
+   "settledMs": 403,
+   "found": true,
+   "excerpt": "cuisine. Jollof Photo credit. Photo: Noahalorwu · CC BY-SA 4.0 · Wikimedia Commons Nigeria · Ghana · Senegal · Gambia · Cameroon Also called Jollof rice 3 recipes · 1 AI-assisted Regional and househol",
+   "screenshot": "search-jollof-390.png"
+  },
+  {
+   "route": "search:ndole",
+   "viewport": "390",
+   "settledMs": 402,
+   "found": true,
+   "excerpt": "AI-generated image Ndole Cameroon · Hard · Serves 4 20 min prep 50 min cook 1 h 10 min total Editorial · Cuisine Kitchen · Not kitchen-tested Bitter greens cooked with groundnuts. Equipment: Pot Ready",
+   "screenshot": "search-ndole-390.png"
+  },
+  {
+   "route": "search:koki",
+   "viewport": "390",
+   "settledMs": 5639,
+   "found": true,
+   "excerpt": "cuisine. Ekoki Photo credit. Photo: FranckYN · CC0 · Wikimedia Commons Cameroon Also called Koki, Koki beans, Cornille 1 recipe Recipes Koki Cuisine kitchen · Cameroon · 4 h total · 2 h active · Mediu",
+   "screenshot": "search-koki-390.png"
+  },
+  {
+   "route": "search:corn chaff",
+   "viewport": "390",
+   "settledMs": 405,
+   "found": true,
+   "excerpt": "Wikimedia Commons, CC BY-SA Corn Chaff Cameroonian · Medium · Serves 6 15 min prep 2 h 20 min cook 8 h soak 10 h 35 min total Editorial · By Ama Mensah · Not kitchen-tested Cameroonian corn and beans ",
+   "screenshot": "search-corn-chaff-390.png"
+  },
+  {
+   "route": "home",
+   "viewport": "1280",
+   "url": "/",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "Skip Cook the world, one week at a time. Recipes from everywhere Find food that fits your tastes, time, and ingredients. A week planned in minutes Breakfast, lu",
+   "overflowPx": 0,
+   "images": [],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [],
+   "screenshot": "home-1280.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "explore",
+   "viewport": "1280",
+   "url": "/explore",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "A world of flavors. Find familiar favorites or something new. ✓ Recipes Countries Occasions Clips Explore food by country Vegetarian Under 30 min Breakfast All ",
+   "overflowPx": 0,
+   "images": [
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/mbongotchobi.jpg",
+     "ok": true,
+     "alt": "Mbongo Tchobi. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/aglio.png",
+     "ok": true,
+     "alt": "Spaghetti Aglio e Olio. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/editorial-miso.jpg",
+     "ok": true,
+     "alt": "Miso Soup. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/tacos.png",
+     "ok": true,
+     "alt": "Black Bean Tacos. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/chana.png",
+     "ok": true,
+     "alt": "Chana Masala. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/jollof.png",
+     "ok": true,
+     "alt": "Jollof Rice. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-roast-turkey.png",
+     "ok": true,
+     "alt": "Roast Turkey. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/jollof.png",
+     "ok": true,
+     "alt": "Jollof Rice. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/padthai.png",
+     "ok": true,
+     "alt": "Pad Thai. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/suya.png",
+     "ok": true,
+     "alt": "Beef Suya. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/tagine.png",
+     "ok": true,
+     "alt": "Chicken Tagine. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/shakshuka.png",
+     "ok": true,
+     "alt": "Shakshuka. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/griot.png",
+     "ok": true,
+     "alt": "Griot. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/chana.png",
+     "ok": true,
+     "alt": "Chana Masala. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/tacos.png",
+     "ok": true,
+     "alt": "Black Bean Tacos. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/moambe.png",
+     "ok": true,
+     "alt": "Poulet Moambe. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/akara.png",
+     "ok": true,
+     "alt": "Akara. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/aglio.png",
+     "ok": true,
+     "alt": "Spaghetti Aglio e Olio. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/mbongotchobi.jpg",
+     "ok": true,
+     "alt": "Mbongo Tchobi. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/chana.png",
+     "ok": true,
+     "alt": "Chana Masala. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/tacos.png",
+     "ok": true,
+     "alt": "Black Bean Tacos. AI-generated image, not a photograph of this dish."
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/chickpeasalad.png",
+     "ok": true,
+     "alt": "Chickpea and Herb Salad. AI-generated image, not a photograph of this dish."
+    }
+   ],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [],
+   "screenshot": "explore-1280.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "cuisines",
+   "viewport": "1280",
+   "url": "/home/cuisines",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "Explore cuisines around the world Find familiar favorites or discover something new. ✓ Everything Cuisines Regions Traditions Countries Cooking styles Every cou",
+   "overflowPx": 0,
+   "images": [],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [],
+   "screenshot": "cuisines-1280.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "atlas",
+   "viewport": "1280",
+   "url": "/home/atlas",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "Explore food by country Every country is listed. Dish counts are what Cuisine has indexed, not every dish people cook there. Africa 54 countries · 169 dishes in",
+   "overflowPx": 0,
+   "images": [],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [],
+   "screenshot": "atlas-1280.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "occasions",
+   "viewport": "1280",
+   "url": "/home/occasions",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "Curated for the season Gather. Cook. Celebrate. Traditional holiday recipes, regional favorites, and fresh ideas for every occasion. ✓ Celebrations Seasons Gath",
+   "overflowPx": 0,
+   "images": [
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/editorial-turkey.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-mince-pies.png",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-hoppin-john.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-roast-lamb.png",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/hol-grilled-bbq-chicken.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/hol-pumpkin-soup.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/hol-beef-tenderloin.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/hol-corned-beef.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/hol-gumbo.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/hol-grilled-bbq-chicken.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/editorial-jollof.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/hol-buffalo-wings.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/hol-elote.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/hol-bratwurst.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/hol-baby-back-ribs.jpg",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-harira.png",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-fattoush.png",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-ful-medames.png",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-lamb-biryani.png",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-pork-and-cabbage-dumplings.png",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-gulab-jamun.png",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-potato-latkes.png",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-matzo-ball-soup.png",
+     "ok": true,
+     "alt": ""
+    },
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/dish-kuku-sabzi.png",
+     "ok": true,
+     "alt": ""
+    }
+   ],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [],
+   "screenshot": "occasions-1280.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "recipe-jollof",
+   "viewport": "1280",
+   "url": "/home/recipe/jollof",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "AI-generated image Jollof Rice Nigeria · Medium · Serves 6 15 min prep 50 min cook 1 h 5 min total Editorial · Cuisine Kitchen · Not kitchen-tested Rice simmere",
+   "overflowPx": 0,
+   "images": [
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/editorial-jollof.jpg",
+     "ok": true,
+     "alt": "Jollof Rice. AI-generated image, not a photograph of this dish."
+    }
+   ],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [
+    {
+     "id": "aria-required-attr",
+     "impact": "critical",
+     "nodes": 7
+    }
+   ],
+   "screenshot": "recipe-jollof-1280.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "recipe-acorn-squash",
+   "viewport": "1280",
+   "url": "/home/recipe/hol-stuffed-acorn-squash",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "AI-generated image Stuffed Acorn Squash American · Vegetarian · Easy · Serves 4 20 min prep 40 min cook 1 h total AI-assisted recipe · United States Acorn squas",
+   "overflowPx": 0,
+   "images": [
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/hol-stuffed-acorn-squash.jpg",
+     "ok": true,
+     "alt": "Stuffed Acorn Squash. AI-generated image, not a photograph of this dish."
+    }
+   ],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [
+    {
+     "id": "aria-required-attr",
+     "impact": "critical",
+     "nodes": 7
+    }
+   ],
+   "screenshot": "recipe-acorn-squash-1280.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "recipe-roast-turkey",
+   "viewport": "1280",
+   "url": "/home/recipe/hol-roast-turkey",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "AI-generated image Roast Turkey American · Medium · Serves 12 40 min prep 3 h 30 min cook 30 min rest 4 h 40 min total AI-assisted recipe · United States A whol",
+   "overflowPx": 0,
+   "images": [
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/editorial-turkey.jpg",
+     "ok": true,
+     "alt": "Roast Turkey. AI-generated image, not a photograph of this dish."
+    }
+   ],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [
+    {
+     "id": "aria-required-attr",
+     "impact": "critical",
+     "nodes": 11
+    }
+   ],
+   "screenshot": "recipe-roast-turkey-1280.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "cook-jollof",
+   "viewport": "1280",
+   "url": "/cook/jollof",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "Step 1 of 5 Jollof Rice · 6 servings All steps 1 Blend the tomatoes, onion and red peppers with a splash of stock (about ¼ cup) until smooth and no large pieces",
+   "overflowPx": 0,
+   "images": [
+    {
+     "src": "https://chefbuddy-gamma.vercel.app/photos/editorial-jollof.jpg",
+     "ok": true,
+     "alt": "Jollof Rice. AI-generated image, not a photograph of this dish."
+    }
+   ],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [
+    {
+     "id": "aria-progressbar-name",
+     "impact": "serious",
+     "nodes": 1
+    }
+   ],
+   "screenshot": "cook-jollof-1280.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "pantry",
+   "viewport": "1280",
+   "url": "/home/pantry",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "Pantry What's in your fridge, freezer and cupboards. Add ingredients Sound on Where should it go? The suggestion is a starting point. Fridge Freezer Pantry Add ",
+   "overflowPx": 0,
+   "images": [],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [],
+   "screenshot": "pantry-1280.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "meal-plan",
+   "viewport": "1280",
+   "url": "/home/meal-plan",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "Nov 13 – Nov 19 Plan your week Choose your meals, then shop and prepare ahead. My week Preferences Your week is ready for something delicious. Build around your",
+   "overflowPx": 0,
+   "images": [],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [
+    {
+     "id": "aria-required-parent",
+     "impact": "critical",
+     "nodes": 2
+    }
+   ],
+   "screenshot": "meal-plan-1280.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "cookbook",
+   "viewport": "1280",
+   "url": "/cookbook",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "Your recipes The ones you love. The ones you make your own. Write a recipe Saved My recipes Drafts Collections Keep something delicious Save a recipe from Disco",
+   "overflowPx": 0,
+   "images": [],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [],
+   "screenshot": "cookbook-1280.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "studio",
+   "viewport": "1280",
+   "url": "/studio/me",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "Your chef profile This name is public on this server. Your pantry, receipts, and shopping list stay on this device. Display name Username Bio Phone, optional Th",
+   "overflowPx": 0,
+   "images": [],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [],
+   "screenshot": "studio-1280.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "missing-route",
+   "viewport": "1280",
+   "url": "/this-page-does-not-exist",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "Unmatched Route Page could not be found. Go back. https://chefbuddy-gamma.vercel.app/this-page-does-not-exist Sitemap",
+   "overflowPx": 0,
+   "images": [],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 3
+    }
+   ],
+   "screenshot": "missing-route-1280.png",
+   "consoleErrors": [],
+   "failedRequests": []
+  },
+  {
+   "route": "missing-recipe",
+   "viewport": "1280",
+   "url": "/home/recipe/zzz-not-a-recipe",
+   "status": 200,
+   "title": "Cuisine — Find a meal. Cook with confidence.",
+   "text": "Recipe Couldn't load this recipe. Try again cuisine. Discover and cook Home Discover AI Chef Plan Kitchen Community Studio Your space Groceries Saved recipes Oc",
+   "overflowPx": 0,
+   "images": [],
+   "brokenImages": [],
+   "imagesWithoutAlt": 0,
+   "axe": [],
+   "screenshot": "missing-recipe-1280.png",
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 ()"
+   ],
+   "failedRequests": [
+    "404 /api/recipes/zzz-not-a-recipe",
+    "404 /api/library/recipes/zzz-not-a-recipe"
+   ]
+  },
+  {
+   "route": "search:jollof",
+   "viewport": "1280",
+   "settledMs": 806,
+   "found": true,
+   "excerpt": "Jollof Photo credit. Photo: Noahalorwu · CC BY-SA 4.0 · Wikimedia Commons Nigeria · Ghana · Senegal · Gambia · Cameroon Also called Jollof rice 3 recipes · 1 AI-assisted Regional and household version",
+   "screenshot": "search-jollof-1280.png"
+  },
+  {
+   "route": "search:ndole",
+   "viewport": "1280",
+   "settledMs": 405,
+   "found": true,
+   "excerpt": "AI-generated image Ndole Cameroon · Hard · Serves 4 20 min prep 50 min cook 1 h 10 min total Editorial · Cuisine Kitchen · Not kitchen-tested Bitter greens cooked with groundnuts. Equipment: Pot Ready",
+   "screenshot": "search-ndole-1280.png"
+  },
+  {
+   "route": "search:koki",
+   "viewport": "1280",
+   "settledMs": 403,
+   "found": true,
+   "excerpt": "Ekoki Photo credit. Photo: FranckYN · CC0 · Wikimedia Commons Cameroon Also called Koki, Koki beans, Cornille 1 recipe Recipes Koki Cuisine kitchen · Cameroon · 4 h total · 2 h active · Medium · 6 ing",
+   "screenshot": "search-koki-1280.png"
+  },
+  {
+   "route": "search:corn chaff",
+   "viewport": "1280",
+   "settledMs": 403,
+   "found": true,
+   "excerpt": "Wikimedia Commons, CC BY-SA Corn Chaff Cameroonian · Medium · Serves 6 15 min prep 2 h 20 min cook 8 h soak 10 h 35 min total Editorial · By Ama Mensah · Not kitchen-tested Cameroonian corn and beans ",
+   "screenshot": "search-corn-chaff-1280.png"
+  }
+ ]
+}

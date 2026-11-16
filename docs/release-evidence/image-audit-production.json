@@ -1,0 +1,959 @@
+{
+ "api": "https://chefbuddy-gamma.vercel.app",
+ "at": "2026-11-14T02:37:00.242Z",
+ "recipes": 391,
+ "withPicture": 325,
+ "remotePictures": {
+  "total": 20,
+  "notConfirmed": [
+   {
+    "id": "soup-joumou",
+    "status": 0
+   },
+   {
+    "id": "githeri",
+    "status": 0
+   },
+   {
+    "id": "jollof-rice",
+    "status": 0
+   },
+   {
+    "id": "caprese",
+    "status": 0
+   },
+   {
+    "id": "chicken-shoyu-ramen",
+    "status": 0
+   },
+   {
+    "id": "paella",
+    "status": 0
+   },
+   {
+    "id": "bibimbap",
+    "status": 0
+   },
+   {
+    "id": "thieboudienne",
+    "status": 0
+   },
+   {
+    "id": "risotto",
+    "status": 0
+   },
+   {
+    "id": "fishchips",
+    "status": 0
+   },
+   {
+    "id": "padthai-shrimp",
+    "status": 0
+   },
+   {
+    "id": "tomyum",
+    "status": 0
+   },
+   {
+    "id": "bruschetta",
+    "status": 0
+   },
+   {
+    "id": "burger",
+    "status": 0
+   },
+   {
+    "id": "garlicshrimp",
+    "status": 0
+   },
+   {
+    "id": "lemonsalmon",
+    "status": 0
+   }
+  ]
+ },
+ "brokenCards": [
+  {
+   "id": "hol-arroz-con-gandules",
+   "title": "Arroz con Gandules",
+   "image": "/photos/dish-arroz-con-gandules.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-gumbo",
+   "title": "Chicken and Sausage Gumbo",
+   "image": "/photos/dish-chicken-and-sausage-gumbo.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-irish-soda-bread",
+   "title": "Irish Soda Bread",
+   "image": "/photos/dish-irish-soda-bread.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-pernil",
+   "title": "Pernil",
+   "image": "/photos/dish-pernil.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-pancit",
+   "title": "Pancit",
+   "image": "/photos/dish-pancit.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-king-cake",
+   "title": "King Cake",
+   "image": "/photos/dish-king-cake.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-bacon-wrapped-turkey-breast",
+   "title": "Bacon-Wrapped Turkey Breast",
+   "image": "/photos/dish-bacon-wrapped-turkey-breast.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-baked-salmon",
+   "title": "Baked Salmon",
+   "image": "/photos/dish-baked-salmon.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-beef-tenderloin",
+   "title": "Beef Tenderloin",
+   "image": "/photos/dish-beef-tenderloin.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-beef-wellington",
+   "title": "Beef Wellington",
+   "image": "/photos/dish-beef-wellington.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-broccoli-salad",
+   "title": "Broccoli Salad",
+   "image": "/photos/dish-broccoli-salad.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-buffalo-wings",
+   "title": "Buffalo Wings",
+   "image": "/photos/dish-buffalo-wings.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-buttermilk-biscuits",
+   "title": "Buttermilk Biscuits",
+   "image": "/photos/dish-buttermilk-biscuits.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-cajun-turkey",
+   "title": "Cajun Turkey",
+   "image": "/photos/dish-cajun-turkey.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-candied-yams",
+   "title": "Candied Yams",
+   "image": "/photos/dish-candied-yams.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-caramel-apples",
+   "title": "Caramel Apples",
+   "image": "/photos/dish-caramel-apples.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-chocolate-strawberries",
+   "title": "Chocolate-Covered Strawberries",
+   "image": "/photos/dish-chocolate-covered-strawberries.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-cinnamon-rolls",
+   "title": "Cinnamon Rolls",
+   "image": "/photos/dish-cinnamon-rolls.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-citrus-herb-turkey",
+   "title": "Citrus-Herb Turkey",
+   "image": "/photos/dish-citrus-herb-turkey.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-coleslaw",
+   "title": "Coleslaw",
+   "image": "/photos/dish-coleslaw.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-collard-greens",
+   "title": "Collard Greens",
+   "image": "/photos/dish-collard-greens.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-corn-on-the-cob",
+   "title": "Corn on the Cob",
+   "image": "/photos/dish-corn-on-the-cob.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-corn-pudding",
+   "title": "Corn Pudding",
+   "image": "/photos/dish-corn-pudding.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-cornbread-dressing",
+   "title": "Cornbread Dressing",
+   "image": "/photos/dish-cornbread-dressing.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-corned-beef",
+   "title": "Corned Beef and Cabbage",
+   "image": "/photos/dish-corned-beef-and-cabbage.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-cranberry-orange-relish",
+   "title": "Cranberry Orange Relish",
+   "image": "/photos/dish-cranberry-orange-relish.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-cranberry-punch",
+   "title": "Cranberry Punch",
+   "image": "/photos/dish-cranberry-punch.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-cranberry-spinach-salad",
+   "title": "Cranberry Spinach Salad",
+   "image": "/photos/dish-cranberry-spinach-salad.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-cranberry-walnut-stuffing",
+   "title": "Cranberry Walnut Stuffing",
+   "image": "/photos/dish-cranberry-walnut-stuffing.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-creamed-spinach",
+   "title": "Creamed Spinach",
+   "image": "/photos/dish-creamed-spinach.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-creole-turkey",
+   "title": "Creole Turkey",
+   "image": "/photos/dish-creole-turkey.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-dry-brined-turkey",
+   "title": "Dry-Brined Turkey",
+   "image": "/photos/dish-dry-brined-turkey.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-eggnog",
+   "title": "Eggnog",
+   "image": "/photos/dish-eggnog.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-garlic-green-beans",
+   "title": "Garlic Green Beans",
+   "image": "/photos/dish-garlic-green-beans.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-garlic-mashed-potatoes",
+   "title": "Garlic Mashed Potatoes",
+   "image": "/photos/dish-garlic-mashed-potatoes.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-glazed-carrots",
+   "title": "Glazed Carrots",
+   "image": "/photos/dish-glazed-carrots.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-grilled-bbq-chicken",
+   "title": "Grilled BBQ Chicken",
+   "image": "/photos/dish-grilled-bbq-chicken.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-hibiscus-tea",
+   "title": "Hibiscus Tea",
+   "image": "/photos/dish-hibiscus-tea.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-honey-glazed-turkey",
+   "title": "Honey-Glazed Turkey",
+   "image": "/photos/dish-honey-glazed-turkey.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-hot-apple-cider",
+   "title": "Hot Apple Cider",
+   "image": "/photos/dish-hot-apple-cider.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-lemonade",
+   "title": "Lemonade",
+   "image": "/photos/dish-lemonade.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-lentil-loaf",
+   "title": "Lentil Loaf",
+   "image": "/photos/dish-lentil-loaf.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-maple-glazed-turkey",
+   "title": "Maple-Glazed Turkey",
+   "image": "/photos/dish-maple-glazed-turkey.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-maple-sweet-potatoes",
+   "title": "Maple Roasted Sweet Potatoes",
+   "image": "/photos/dish-maple-roasted-sweet-potatoes.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-mushroom-gravy",
+   "title": "Mushroom Gravy",
+   "image": "/photos/dish-mushroom-gravy.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-mushroom-stuffing",
+   "title": "Mushroom Stuffing",
+   "image": "/photos/dish-mushroom-stuffing.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-mushroom-wellington",
+   "title": "Mushroom Wellington",
+   "image": "/photos/dish-mushroom-wellington.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-oyster-stuffing",
+   "title": "Oyster Stuffing",
+   "image": "/photos/dish-oyster-stuffing.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-pot-roast",
+   "title": "Pot Roast",
+   "image": "/photos/dish-pot-roast.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-potato-salad",
+   "title": "Potato Salad",
+   "image": "/photos/dish-potato-salad.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-potatoes-au-gratin",
+   "title": "Potatoes au Gratin",
+   "image": "/photos/dish-potatoes-au-gratin.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-prime-rib",
+   "title": "Prime Rib",
+   "image": "/photos/dish-prime-rib.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-pumpkin-bread",
+   "title": "Pumpkin Bread",
+   "image": "/photos/dish-pumpkin-bread.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-pumpkin-soup",
+   "title": "Pumpkin Soup",
+   "image": "/photos/dish-pumpkin-soup.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-roast-duck",
+   "title": "Roast Duck",
+   "image": "/photos/dish-roast-duck.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-roasted-butternut",
+   "title": "Roasted Butternut Squash",
+   "image": "/photos/dish-roasted-butternut-squash.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-roasted-pumpkin-seeds",
+   "title": "Roasted Pumpkin Seeds",
+   "image": "/photos/dish-roasted-pumpkin-seeds.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-roasted-root-vegetables",
+   "title": "Roasted Root Vegetables",
+   "image": "/photos/dish-roasted-root-vegetables.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-roasted-turkey-breast",
+   "title": "Roasted Turkey Breast",
+   "image": "/photos/dish-roasted-turkey-breast.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-turkey-legs",
+   "title": "Roasted Turkey Legs",
+   "image": "/photos/dish-roasted-turkey-legs.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-sausage-stuffing",
+   "title": "Sausage Stuffing",
+   "image": "/photos/dish-sausage-stuffing.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-scalloped-potatoes",
+   "title": "Scalloped Potatoes",
+   "image": "/photos/dish-scalloped-potatoes.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-smoked-turkey",
+   "title": "Smoked Turkey",
+   "image": "/photos/dish-smoked-turkey.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-smothered-turkey-wings",
+   "title": "Smothered Turkey Wings",
+   "image": "/photos/dish-smothered-turkey-wings.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-spatchcock-turkey",
+   "title": "Spatchcock Turkey",
+   "image": "/photos/dish-spatchcock-turkey.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-stuffed-acorn-squash",
+   "title": "Stuffed Acorn Squash",
+   "image": "/photos/dish-stuffed-acorn-squash.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-sugar-cookies",
+   "title": "Sugar Cookies",
+   "image": "/photos/dish-sugar-cookies.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-sweet-potato-pie",
+   "title": "Sweet Potato Pie",
+   "image": "/photos/dish-sweet-potato-pie.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-turkey-roulade",
+   "title": "Turkey Roulade",
+   "image": "/photos/dish-turkey-roulade.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-waldorf-salad",
+   "title": "Waldorf Salad",
+   "image": "/photos/dish-waldorf-salad.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-wet-brined-turkey",
+   "title": "Wet-Brined Turkey",
+   "image": "/photos/dish-wet-brined-turkey.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  },
+  {
+   "id": "hol-wild-rice-stuffing",
+   "title": "Wild Rice Stuffing",
+   "image": "/photos/dish-wild-rice-stuffing.png",
+   "status": 206,
+   "type": "text/html; charset=utf-8",
+   "ok": false
+  }
+ ],
+ "noPicture": [
+  {
+   "id": "beansplantain",
+   "title": "Beans and Fried Plantain"
+  },
+  {
+   "id": "recipe-1979a7c275cde77cadbceaab",
+   "title": "Chicken Yassa"
+  },
+  {
+   "id": "chirashi",
+   "title": "Chirashi"
+  },
+  {
+   "id": "cinchaff",
+   "title": "Cinchaff"
+  },
+  {
+   "id": "curry",
+   "title": "Green Curry"
+  },
+  {
+   "id": "groundnut-soup",
+   "title": "Groundnut"
+  },
+  {
+   "id": "recipe-9fddc6dbc498352cbba82a6b",
+   "title": "Churrah Gerteh — Gambian Rice and Groundnut Porridge"
+  },
+  {
+   "id": "groundnut-soup-2",
+   "title": "Groundnut"
+  },
+  {
+   "id": "gunkan",
+   "title": "Gunkan"
+  },
+  {
+   "id": "dodo",
+   "title": "Dodo"
+  },
+  {
+   "id": "congee",
+   "title": "Ginger Rice Congee"
+  },
+  {
+   "id": "inari-zushi",
+   "title": "Inari-zushi"
+  },
+  {
+   "id": "waakye",
+   "title": "Waakye"
+  },
+  {
+   "id": "recipe-0ba02b9e68906b33364f4102",
+   "title": "Findi Mono — Gambian Fonio Porridge"
+  },
+  {
+   "id": "maki",
+   "title": "Maki"
+  },
+  {
+   "id": "rice-under-30-minutes",
+   "title": "Rice Under 30 Minutes"
+  },
+  {
+   "id": "okro-soup",
+   "title": "Okro Soup"
+  },
+  {
+   "id": "recipe-cb33d0fc0592d85ea07d6ff7",
+   "title": "Gambian Domoda with Groundnuts and Sweet Potato"
+  },
+  {
+   "id": "recipe-f2687051c0e6940be6c035c6",
+   "title": "Miso Ramen with Pork and Sweetcorn"
+  },
+  {
+   "id": "tomato-soup",
+   "title": "Tomato soup"
+  },
+  {
+   "id": "masalaomelette",
+   "title": "Masala Omelette"
+  },
+  {
+   "id": "recipe-eb13b30b82158cac3e73e546",
+   "title": "Gambian Fish Benachin"
+  },
+  {
+   "id": "recipe-4bd0c8dd66e18fecb65e0f95",
+   "title": "Gambian Mbahal with Groundnuts and Smoked Fish"
+  },
+  {
+   "id": "oshi-zushi",
+   "title": "Oshi-zushi"
+  },
+  {
+   "id": "koki",
+   "title": "Koki"
+  },
+  {
+   "id": "recipe-1cd81a46096592a355ffed4b",
+   "title": "Gambian Supakanja"
+  },
+  {
+   "id": "salmon-nigiri-sushi",
+   "title": "Salmon Nigiri Sushi"
+  },
+  {
+   "id": "recipe-42efed58bc4d63f72b2521f1",
+   "title": "Gambian Tapalapa Bread"
+  },
+  {
+   "id": "temaki",
+   "title": "Temaki"
+  },
+  {
+   "id": "uramaki",
+   "title": "Uramaki"
+  },
+  {
+   "id": "pepper-soup",
+   "title": "Pepper soup"
+  },
+  {
+   "id": "grilled-cheese",
+   "title": "Grilled cheese"
+  },
+  {
+   "id": "recipe-6647f900d6594d4cbe656904",
+   "title": "Thanksgiving Persimmon Salad with Pomegranate and Pecans"
+  },
+  {
+   "id": "bourguignon",
+   "title": "Beef Bourguignon"
+  },
+  {
+   "id": "khao-soi",
+   "title": "Chicken Khao Soi"
+  },
+  {
+   "id": "misir-wat",
+   "title": "Ethiopian Misir Wat"
+  },
+  {
+   "id": "nasigoreng",
+   "title": "Nasi Goreng"
+  },
+  {
+   "id": "pho-chicken",
+   "title": "Vietnamese Chicken Pho"
+  },
+  {
+   "id": "eggplant-parm",
+   "title": "Eggplant Parmigiana"
+  },
+  {
+   "id": "kung-pao",
+   "title": "Chinese Kung Pao Chicken"
+  },
+  {
+   "id": "massaman",
+   "title": "Chicken Massaman Curry"
+  },
+  {
+   "id": "japchae",
+   "title": "Korean Japchae"
+  },
+  {
+   "id": "jollof-cm",
+   "title": "Cameroon Jollof"
+  },
+  {
+   "id": "fish-tacos",
+   "title": "Crispy Fish Tacos"
+  },
+  {
+   "id": "lasagna",
+   "title": "Lasagna alla Bolognese"
+  },
+  {
+   "id": "mapo-tofu",
+   "title": "Chinese Mapo Tofu"
+  },
+  {
+   "id": "crepes",
+   "title": "Crêpes with Berries"
+  },
+  {
+   "id": "mango-sticky-rice",
+   "title": "Mango Sticky Rice"
+  },
+  {
+   "id": "butter-chicken",
+   "title": "Indian Butter Chicken"
+  },
+  {
+   "id": "pizza-margherita",
+   "title": "Pizza Margherita"
+  },
+  {
+   "id": "pad-kra-pao",
+   "title": "Pad Kra Pao Chicken"
+  },
+  {
+   "id": "teriyaki",
+   "title": "Japanese Chicken Teriyaki"
+  },
+  {
+   "id": "onion-soup",
+   "title": "French Onion Soup"
+  },
+  {
+   "id": "fish-curry",
+   "title": "Kerala-Style Coconut Fish Curry"
+  },
+  {
+   "id": "gnocchi",
+   "title": "Potato Gnocchi with Tomato and Basil"
+  },
+  {
+   "id": "tempura",
+   "title": "Japanese Vegetable Tempura"
+  },
+  {
+   "id": "quiche",
+   "title": "Quiche Lorraine"
+  },
+  {
+   "id": "seafood-linguine",
+   "title": "Seafood Linguine"
+  },
+  {
+   "id": "carbonara",
+   "title": "Spaghetti Carbonara"
+  },
+  {
+   "id": "barbecue-chicken",
+   "title": "Barbecue Chicken"
+  },
+  {
+   "id": "pancakes",
+   "title": "Buttermilk Pancakes"
+  },
+  {
+   "id": "shrimp-grits",
+   "title": "Cajun Shrimp and Grits"
+  },
+  {
+   "id": "cheeseburger",
+   "title": "Classic Cheeseburger"
+  },
+  {
+   "id": "lobster-tails",
+   "title": "Grilled Lobster Tails"
+  },
+  {
+   "id": "clam-chowder",
+   "title": "New England Clam Chowder"
+  },
+  {
+   "id": "maccheese",
+   "title": "Stovetop Macaroni and Cheese"
+  }
+ ],
+ "sharedPictures": [
+  {
+   "image": "/photos/egusi.jpg",
+   "ids": [
+    "egusi",
+    "egusi-2",
+    "egusi-cm"
+   ]
+  },
+  {
+   "image": "/photos/dish-cranberry-sauce.png",
+   "ids": [
+    "hol-cranberry-sauce",
+    "hol-whole-berry-cranberry"
+   ]
+  },
+  {
+   "image": "/photos/dish-dinner-rolls.png",
+   "ids": [
+    "hol-dinner-rolls",
+    "hol-parker-house-rolls"
+   ]
+  }
+ ],
+ "mislabeled": [
+  {
+   "id": "egusi",
+   "image": "/photos/egusi.jpg",
+   "imageSource": "photograph",
+   "imageCredit": "Generated with an image model",
+   "imageLabel": "Representative photograph of this dish"
+  },
+  {
+   "id": "ndole",
+   "image": "/photos/ndole.jpg",
+   "imageSource": "photograph",
+   "imageCredit": "Generated with gpt-image-2.6-sunburst",
+   "imageLabel": "Representative photograph of this dish"
+  }
+ ]
+}

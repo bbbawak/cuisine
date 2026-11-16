@@ -17,6 +17,7 @@ backend/feed.json
 backend/groups.json
 backend/.runtime
 backend/.backups
+cuisine-source.zip
 e2e
 backend/uploads
 *.log

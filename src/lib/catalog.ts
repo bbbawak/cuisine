@@ -35,8 +35,8 @@ import { apiOriginFallbacks, catalogFromWritten } from '../../shared/search-acce
 import { recipes as writtenRecipes } from '../../backend/data.js';
 import { cuisineDirectory, CuisineEntry } from '../../shared/catalog-model';
 import { discoveryPicks } from '../../shared/discovery-picks';
-type SearchOptions = { q?: string; country?: string; sort?: string; cuisine?: string; diet?: string; time?: number; difficulty?: string; meal?: string; source?: string; ingredients?: string };
-export async function searchPublishedCatalog(options: SearchOptions, page: number, seed = '', limit = 12, cursor = '', signal?:AbortSignal): Promise<{plan?:ReturnType<typeof buildSearchPlan>;total?:number;named?:number;unrecorded?:any[];relatedDishes?:{name:string;countries?:string[];recipeId?:string}[];clarifications?:{name:string;label?:string;code?:string;kind?:string}[];geographic?:{kind?:string;name?:string;countryName?:string}|null;recipes: Recipe[]; hasMore: boolean; suggestions: string[]; completions?: string[]; related?: Recipe[]; excluded?: Recipe[]; longer?: Recipe[]; dishes?: {name:string;summary?:string;recipeId?:string;countries?:string[];aliases?:string[];source?:string;meals?:string[]}[]; country?: {code:string;name:string}|null; communityUnavailable:boolean; nextCursor?:string|null; writtenCatalog?:boolean;corrected?:string;asked?:string;ignored?:string[];proposed?:{name:string;summary?:string;cuisine?:string}[];versions?:{name:string;place:string;cuisine:string;summary?:string}[];adaptations?: Recipe[]; notice?: string; alternatives?: (Recipe & { constraintNote?: string })[]}> {
+type SearchOptions = { q?: string; country?: string; sort?: string; cuisine?: string; diet?: string; avoid?: string; creator?: string; ai?: string; tested?: string; time?: number; difficulty?: string; meal?: string; source?: string; ingredients?: string };
+export async function searchPublishedCatalog(options: SearchOptions, page: number, seed = '', limit = 12, cursor = '', signal?:AbortSignal): Promise<{plan?:ReturnType<typeof buildSearchPlan>;total?:number;named?:number;unrecorded?:any[];relatedDishes?:{name:string;countries?:string[];recipeId?:string}[];clarifications?:{name:string;label?:string;code?:string;kind?:string}[];geographic?:{kind?:string;name?:string;countryName?:string}|null;recipes: Recipe[]; hasMore: boolean; suggestions: string[]; completions?: string[]; related?: Recipe[]; excluded?: Recipe[]; longer?: Recipe[]; dishes?: {name:string;summary?:string;recipeId?:string;countries?:string[];aliases?:string[];source?:string;meals?:string[]}[]; country?: {code:string;name:string}|null; communityUnavailable:boolean; nextCursor?:string|null; writtenCatalog?:boolean;regional?:import('./regional').RegionalView|null;corrected?:string;asked?:string;ignored?:string[];proposed?:{name:string;summary?:string;cuisine?:string}[];versions?:{name:string;place:string;cuisine:string;summary?:string}[];adaptations?: Recipe[]; notice?: string; alternatives?: (Recipe & { constraintNote?: string })[]}> {
   const pageSize = seed ? 4 : limit;
   const query = new URLSearchParams(Object.entries(options).map(([key, value]) => [key, String(value || '')]));
   query.set('offset', String(page * pageSize)); query.set('limit', String(pageSize));
@@ -60,6 +60,13 @@ export async function searchPublishedCatalog(options: SearchOptions, page: numbe
     return { ...local, recipes: seed ? discoveryPicks(local.recipes, { limit: 4, seed }) : local.recipes };
   }
 }
+const writtenById = new Map((writtenRecipes as Recipe[]).map((recipe) => [recipe.id, recipe]));
+
+export function writtenRecipeById(id: string): Recipe | null {
+  const recipe = writtenById.get(id);
+  return recipe && recipe.source !== 'community' && !recipe.ownerId ? recipe : null;
+}
+
 export function writtenRecipeFor(query: string) {
   const asked = query.trim();
   if (!asked) return null;

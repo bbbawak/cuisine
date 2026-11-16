@@ -1,18 +1,20 @@
 import React from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Icon, IconName } from '@/kit/Icon';
 import { useTheme } from '@/theme/ThemeProvider';
 
 export function Sheet({ visible, onClose, title, children, placement='bottom' }: {placement?:'bottom'|'side'; visible: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
   const { colors } = useTheme();
+  const { width } = useWindowDimensions();
+  const useSideSheet = placement === 'side' && width >= 640;
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable accessibilityLabel="Close" onPress={onClose} style={styles.scrim} />
-      <View style={[styles.sheet, { backgroundColor: colors.background },placement==='side'?{left:undefined,right:20,top:80,bottom:24,width:360,maxHeight:undefined,borderRadius:24}:null]}>
+      <View style={[styles.sheet, { backgroundColor: colors.background },useSideSheet ? { left: undefined, right: 20, top: 80, bottom: 24, width: Math.min(360, width - 40), maxHeight: undefined, borderRadius: 24 } : null]}>
         <View style={[styles.grab, { backgroundColor: colors.line }]} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Text numberOfLines={1} style={[styles.title, { color: colors.text }]}>{title}</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} hitSlop={10}><Text style={{ color: colors.textMuted, fontFamily: 'Figtree_700Bold' }}>Done</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} hitSlop={10} style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: colors.textMuted, fontFamily: 'Figtree_700Bold' }}>Done</Text></Pressable>
         </View>
         <ScrollView contentContainerStyle={{ gap: 4, paddingBottom: 24 }}>{children}</ScrollView>
       </View>

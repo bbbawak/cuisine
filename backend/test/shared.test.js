@@ -10,6 +10,7 @@ describe('shared foods', () => {
     assert.equal(sharedFood('cinrnchaff'), null);
     assert.equal(sharedFood('jollof').places.includes('Ghana'), true);
     assert.equal(sharedFood('maafe').name, 'Groundnut soup');
+    assert.equal(sharedFood('domoda'), null);
     assert.equal(sharedFood('sushi').must.includes('rice vinegar'), true);
     assert.equal(hasSharedIngredient({ title: 'Sushi', ingredients: [{ name: 'rice' }, { name: 'rice vinegar' }, { name: 'salmon' }] }, sharedFood('sushi')), true);
     assert.equal(hasSharedIngredient({ title: 'Sushi', ingredients: [{ name: 'rice' }, { name: 'salmon' }] }, sharedFood('sushi')), false);

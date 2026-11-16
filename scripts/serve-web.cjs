@@ -1,7 +1,7 @@
 // Local web preview: avoid stale HTML pointing at bundles removed by a rebuild.
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const root=process.env.CUISINE_PREVIEW_ROOT?path.resolve(process.env.CUISINE_PREVIEW_ROOT):path.resolve(__dirname,'../web-build');
-const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.ttf':'font/ttf','.woff2':'font/woff2'};
+const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.ttf':'font/ttf','.woff2':'font/woff2'};
 http.createServer((req,res)=>{
  if(process.env.CUISINE_PREVIEW_QA==='1'&&req.url==='/__qa/axe.min.js'){
   res.writeHead(200,{'Content-Type':'application/javascript','Cache-Control':'no-store'});

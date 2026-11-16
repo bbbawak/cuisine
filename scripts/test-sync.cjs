@@ -18,9 +18,16 @@ function device() {
     getItem: async (k) => (mem.has(k) ? mem.get(k) : null), setItem: async (k, v) => { mem.set(k, v); }, removeItem: async (k) => { mem.delete(k); },
     getAllKeys: async () => [...mem.keys()],
     multiSet: async (pairs) => pairs.forEach(([k, v]) => mem.set(k, v)),
+    multiGet: async (keys) => keys.map((k) => [k, mem.has(k) ? mem.get(k) : null]),
+    multiRemove: async (keys) => keys.forEach((k) => mem.delete(k)),
   };
   const module = { exports: {} };
-  const req = (name) => name === '@react-native-async-storage/async-storage' ? { __esModule: true, default: storage } : name === '@/lib/supabase' ? { supabase: client } : require(path.join(root, 'node_modules', name));
+  const accountCache = { exports: {} };
+  new Function('module', 'exports', ts.transpileModule(fs.readFileSync(path.join(root, 'shared/account-cache.js'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText)(accountCache, accountCache.exports);
+  const req = (name) => name === '@react-native-async-storage/async-storage' ? { __esModule: true, default: storage }
+    : name === '@/lib/supabase' ? { supabase: client, activeSupabase: () => client, ensureSupabase: async () => client }
+    : name === '../../shared/account-cache.js' ? accountCache.exports
+    : require(path.join(root, 'node_modules', name));
   new Function('require', 'module', 'exports', js)(req, module, module.exports);
   return { api: module.exports, mem };
 }

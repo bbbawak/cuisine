@@ -5,17 +5,17 @@ for (const width of [390, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/home/search');
-    await expect(page.getByText('Explore', { exact: true }).last()).toBeVisible();
-    await expect(page.getByText('Recipes from around the world.', { exact: true })).toBeVisible();
-    await expect(page.getByText('Every dish by cuisine', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'A world of flavors.', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Explore by country', exact: true })).toBeVisible();
     await expect(page.getByText(/\d+ recipes? to explore/)).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Search Cameroon', exact: true })).toHaveCount(0);
-    await page.getByLabel('Search dishes, ingredients, cuisines, or countries', { exact: true }).fill('Cameroon');
-    await expect(page.getByLabel('Search dishes, ingredients, cuisines, or countries', { exact: true })).toHaveValue('Cameroon');
-    await page.getByLabel('Search dishes, ingredients, cuisines, or countries', { exact: true }).press('Enter');
-    await expect(page.getByText('Koki', { exact: true })).toBeVisible();
+    await page.getByLabel('Search any dish, cuisine or ingredient', { exact: true }).fill('Cameroon');
+    await expect(page.getByLabel('Search any dish, cuisine or ingredient', { exact: true })).toHaveValue('Cameroon');
+    await page.getByLabel('Search any dish, cuisine or ingredient', { exact: true }).press('Enter');
+    await expect(page.getByRole('heading', { name: 'Recipes · Cameroon', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Open Koki', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Remove Cameroon', exact: true }).click();
-    await expect(page.getByText('Recipes from around the world.', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Explore by country', exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(2);
     expect(pageErrors).toEqual([]);
   });
@@ -23,7 +23,7 @@ for (const width of [390, 768, 1280]) {
 
 test('search handles ingredients, misspellings and a fast query change', async ({ page }) => {
   await page.goto('/home/search');
-  const input = page.getByLabel('Search dishes, ingredients, cuisines, or countries', { exact: true });
+  const input = page.getByLabel('Search any dish, cuisine or ingredient', { exact: true });
   await input.fill('jolloff');
   // A misspelling offers the right dish, and Enter opens that dish instead of an empty result.
   await expect(page.getByRole('button', { name: 'Put Jollof in the search box' }).first()).toBeVisible();
@@ -56,7 +56,7 @@ test('a search failure offers retry instead of an empty catalog', async ({ page 
   await expect(page.getByText(/Couldn't load recipes/)).toBeVisible();
   fail = false;
   await page.getByRole('button', { name: 'Try again', exact: true }).click();
-  await expect(page.getByText('Every dish by cuisine', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Explore by country', exact: true })).toBeVisible();
 });
 
 test('large result sets stay bounded and changing the query resets the page', async ({ page }) => {
@@ -69,8 +69,8 @@ test('large result sets stay bounded and changing the query resets the page', as
     await route.fulfill({ contentType: 'application/json', body: JSON.stringify({ version: 2, recipes: pool.slice(offset, offset + limit), suggestions: [], hasMore: offset + limit < pool.length }) });
   });
   await page.goto('/home/search');
-  await page.getByLabel('Search dishes, ingredients, cuisines, or countries', { exact: true }).fill('test dish');
-  await page.getByLabel('Search dishes, ingredients, cuisines, or countries', { exact: true }).press('Enter');
+  await page.getByLabel('Search any dish, cuisine or ingredient', { exact: true }).fill('test dish');
+  await page.getByLabel('Search any dish, cuisine or ingredient', { exact: true }).press('Enter');
   // Each card holds the recipe plus its own save and cook buttons, so count the titles.
   const cards = page.getByTestId('recipe-results').getByText(/^Test dish \d{3}$/);
   await expect(cards).toHaveCount(12);
@@ -79,27 +79,27 @@ test('large result sets stay bounded and changing the query resets the page', as
   await expect(cards).toHaveCount(12);
   await expect(page.getByText('Test dish 000', { exact: true })).toHaveCount(0);
   await expect(page.getByText('Page 2', { exact: true })).toBeVisible();
-  await page.getByLabel('Search dishes, ingredients, cuisines, or countries', { exact: true }).fill('test dish 000');
-  await page.getByLabel('Search dishes, ingredients, cuisines, or countries', { exact: true }).press('Enter');
+  await page.getByLabel('Search any dish, cuisine or ingredient', { exact: true }).fill('test dish 000');
+  await page.getByLabel('Search any dish, cuisine or ingredient', { exact: true }).press('Enter');
   await expect(cards).toHaveCount(1);
   await expect(page.getByText('Test dish 000', { exact: true })).toBeVisible();
 });
 
 test('discovery has no regional default shortlist', async ({ page }) => {
   await page.goto('/home/search');
-  await expect(page.getByText('Recipes from around the world.', { exact: true })).toBeVisible();
-  await expect(page.getByText('Every dish by cuisine', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Explore by country', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Search Nigeria', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Search Cameroon', exact: true })).toHaveCount(0);
-  await expect(page.getByText('Classic Beef Burger', { exact: true })).toBeVisible();
+  // The plate collection spans regions instead of one default shortlist.
+  await expect(page.getByRole('heading', { name: 'Plates in the collection', exact: true })).toBeVisible();
 });
 
 
 test('combined filters remain active while the search changes', async ({ page }) => {
-  await page.goto('/explore');
+  await page.goto('/explore?q=beans&mode=all');
   await page.getByRole('button', { name: '30 min or less', exact: true }).click();
   await page.getByRole('button', { name: 'Vegetarian', exact: true }).click();
-  await page.getByLabel('Search dishes, ingredients, cuisines, or countries').fill('beans');
+  await page.getByLabel('Search any dish, cuisine or ingredient').fill('beans');
   await expect(page.getByRole('button', { name: '30 min or less, selected', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Vegetarian, selected', exact: true })).toBeVisible();
   await expect(page.getByText('Black Bean Tacos', { exact: true }).first()).toBeVisible();
@@ -115,12 +115,12 @@ test('cuisine directory is searchable and leads to the published catalog', async
 
 test('search suggestions lead to the full results instead of repeating the grid', async ({ page }) => {
   await page.goto('/explore');
-  await page.getByLabel('Search dishes, ingredients, cuisines, or countries').fill('rice');
-  await expect(page.getByRole('button', { name: /^View all \d+ matching dishes$/ })).toBeVisible();
+  await page.getByLabel('Search any dish, cuisine or ingredient').fill('rice');
+  await expect(page.getByRole('listbox', { name: 'Dish suggestions' })).toBeVisible();
   await expect(page.getByTestId('recipe-results')).toHaveCount(0);
-  await page.getByRole('button', { name: /^View all \d+ matching dishes$/ }).click();
-  await expect(page.getByText('Dishes for “rice”', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Jollof\./ })).toBeVisible();
+  await page.getByLabel('Search any dish, cuisine or ingredient').press('Enter');
+  await expect(page.getByRole('heading', { name: 'Explore rice', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Open Rice and Peas/ }).first()).toBeVisible();
 });
 
 test('an ingredient filter that matches nothing names the constraint and can be cleared', async ({ page }) => {
@@ -128,5 +128,5 @@ test('an ingredient filter that matches nothing names the constraint and can be 
   await expect(page.getByText('No exact match yet.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Remove imaginary test ingredient', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Clear all and browse recipes', exact: true }).click();
-  await expect(page.getByText('Every dish by cuisine', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Explore by country', exact: true })).toBeVisible();
 });

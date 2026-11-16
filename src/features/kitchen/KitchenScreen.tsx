@@ -45,7 +45,7 @@ export function KitchenScreen() {
           <Rise index={2}><Tile icon="cart" title="Grocery list" value={open.length ? `${open.length} to buy` : 'Nothing to buy'} body={open.length ? open.slice(0, 4).map((row) => row.name).join(', ') + (open.length > 4 ? '…' : '') : 'Missing ingredients from recipes and your plan land here.'} onPress={() => router.push('/cookbook/shopping')} /></Rise>
         </View>
         {open.length ? <Rise index={3}>
-          <View style={[styles.list, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+          <View style={[styles.list, { backgroundColor: 'transparent', borderWidth: 0 }]}>
             {open.slice(0, 6).map((row, index) => <View key={row.id} style={[styles.row, index ? { borderTopWidth: 1, borderTopColor: colors.line } : null]}>
               <View style={[styles.dot, { borderColor: colors.line }]} />
               <Text style={[styles.rowName, { color: colors.text }]}>{row.name}</Text>
@@ -78,12 +78,12 @@ function HeroButton({ label, icon, onPress }: { label: string; icon: IconName; o
 }
 
 function Tile({ icon, title, value, body, onPress }: { icon: IconName; title: string; value: string; body: string; onPress: () => void }) {
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   const reduce = useReduceMotion();
   const [hot, setHot] = useState(false);
-  return <Pressable accessibilityRole="button" accessibilityLabel={`${title}, ${value}`} onPress={onPress} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} style={({ pressed }) => [styles.tile, { backgroundColor: colors.surface, borderColor: hot ? colors.accent : colors.line, shadowOpacity: scheme === 'dark' ? 0 : hot && !reduce ? 0.1 : 0.03, transform: [{ translateY: hot && !reduce ? -2 : 0 }, { scale: pressed && !reduce ? 0.99 : 1 }] }, reduce ? null : ({ transitionProperty: 'transform, box-shadow, border-color', transitionDuration: '180ms' } as object)]}>
+  return <Pressable accessibilityRole="button" accessibilityLabel={`${title}, ${value}`} onPress={onPress} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} style={({ pressed }) => [styles.tile, { backgroundColor: hot ? '#D7E0C6' : colors.accentSoft, borderWidth: 0, shadowOpacity: 0, transform: [{ scale: pressed && !reduce ? 0.99 : 1 }] }]}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-      <View style={[styles.tileIcon, { backgroundColor: colors.accentSoft }]}><Icon name={icon} size={18} color={colors.accent} /></View>
+      <View style={[styles.tileIcon, { backgroundColor: colors.surface }]}><Icon name={icon} size={18} color={colors.accent} /></View>
       <Text style={[styles.tileTitle, { color: colors.text }]}>{title}</Text>
       <Icon name="chev" size={16} color={colors.textMuted} />
     </View>
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
   quietText: { fontFamily: 'Figtree_600SemiBold', fontSize: 14 },
   pair: { gap: 12 },
   pairWide: { flexDirection: 'row' },
-  tile: { flex: 1, borderRadius: 22, borderWidth: 1, padding: 18, gap: 6, shadowColor: '#1A1D16', shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
+  tile: { flex: 1, borderRadius: 22, borderWidth: 0, padding: 18, gap: 6 },
   tileIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   tileTitle: { flex: 1, fontFamily: 'Figtree_700Bold', fontSize: 16 },
   tileValue: { fontFamily: 'Figtree_700Bold', fontSize: 22, lineHeight: 28, marginTop: 4 },

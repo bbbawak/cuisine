@@ -1,0 +1,1385 @@
+[
+  {
+    "request": "Cameroonian Jollof rice",
+    "elapsedMs": 37815,
+    "recipe": {
+      "title": "Cameroonian Jollof Rice",
+      "description": "AI-assisted draft · unreviewed. Times come from the durations in each step. Review ingredients, instructions and food handling before cooking.",
+      "servings": 4,
+      "prepMinutes": 15,
+      "cookMinutes": 52,
+      "waitMinutes": 10,
+      "minutes": 77,
+      "waitNote": "Plan ahead: Turn the heat off and leave the rice covered for about 10 minutes so the moisture redistributes and the grains firm up.",
+      "ingredients": [
+        {
+          "name": "Vegetable oil",
+          "amount": "3",
+          "unit": "tbsp",
+          "note": "I1: For frying the tomato base.",
+          "alternatives": [
+            "3 tbsp Groundnut oil — Use the same method; may add a mild nutty flavour."
+          ]
+        },
+        {
+          "name": "Onion",
+          "amount": "150",
+          "unit": "g",
+          "note": "I2: About 1 large; peel and finely chop."
+        },
+        {
+          "name": "Garlic",
+          "amount": "3",
+          "unit": "cloves",
+          "note": "I3: Peel and mince."
+        },
+        {
+          "name": "Tomato paste",
+          "amount": "2",
+          "unit": "tbsp",
+          "note": "I4: Concentrated tomato paste."
+        },
+        {
+          "name": "Fresh tomatoes",
+          "amount": "400",
+          "unit": "g",
+          "note": "I5: Ripe; grate coarsely, discarding the skins.",
+          "alternatives": [
+            "400 g Canned crushed tomatoes — Use with their juice; reduce until thick, which may take a few minutes longer."
+          ]
+        },
+        {
+          "name": "Dried thyme",
+          "amount": "1",
+          "unit": "tsp",
+          "note": "I6: Rub between your fingers before adding.",
+          "alternatives": [
+            "1 tbsp Fresh thyme leaves — Produces a fresher herbal flavour; cooking time is unchanged."
+          ]
+        },
+        {
+          "name": "Curry powder",
+          "amount": "1",
+          "unit": "tsp",
+          "note": "I7: Use a mild curry powder."
+        },
+        {
+          "name": "Scotch bonnet pepper",
+          "amount": "1",
+          "unit": "piece",
+          "note": "I8: Optional; leave whole and intact for gentler heat.",
+          "alternatives": [
+            "1 piece Habanero pepper — Also very hot; keep whole and remove before serving."
+          ]
+        },
+        {
+          "name": "Dried parboiled long-grain rice",
+          "amount": "320",
+          "unit": "g",
+          "note": "I9: Uncooked, not ready-to-eat rice; rinse and drain."
+        },
+        {
+          "name": "Chicken stock",
+          "amount": "600",
+          "unit": "ml",
+          "note": "I10: Ready-to-use liquid stock, preferably lightly salted.",
+          "alternatives": [
+            "600 ml Vegetable stock — Gives a lighter flavour with the same cooking method."
+          ]
+        },
+        {
+          "name": "Carrot",
+          "amount": "100",
+          "unit": "g",
+          "note": "I11: Peel and cut into small, approximately 5 mm dice."
+        },
+        {
+          "name": "Fresh green beans",
+          "amount": "100",
+          "unit": "g",
+          "note": "I12: Trim and cut into 1 cm pieces.",
+          "alternatives": [
+            "100 g Frozen cut green beans — Add without thawing; they will have a softer texture."
+          ]
+        },
+        {
+          "name": "Salt",
+          "amount": "0.5",
+          "unit": "tsp",
+          "note": "I13: Start with less if the stock is salty; adjust to taste."
+        },
+        {
+          "name": "Ground black pepper",
+          "amount": "0.25",
+          "unit": "tsp",
+          "note": "I14: Adjust to taste."
+        }
+      ],
+      "steps": [
+        "With the heat off, prepare the ingredients for about 15 minutes: peel and chop the onion (I2), mince the garlic (I3), grate the fresh tomatoes (I5), dice the carrot (I11), and trim and cut the fresh green beans (I12). Rinse the dried parboiled long-grain rice (I9) under running water until the runoff is less cloudy, then drain well. Leave the optional Scotch bonnet pepper (I8) intact.",
+        "Heat the vegetable oil (I1) over medium heat and add the onion (I2). Cook for about 8 minutes, stirring regularly, until softened and translucent with a little gold at the edges; do not let it scorch.",
+        "Add the garlic (I3) and tomato paste (I4). Cook over medium heat for about 2 minutes, stirring continuously, until the garlic smells fragrant and the paste becomes a deeper red.",
+        "Add the grated fresh tomatoes (I5), dried thyme (I6), curry powder (I7), and optional whole Scotch bonnet pepper (I8). Cook uncovered over medium heat for about 15 minutes, stirring frequently, until the tomatoes form a thick sauce, their raw smell has mellowed, and small traces of oil appear at the edges. Avoid breaking the whole pepper.",
+        "Stir the rinsed, drained, uncooked parboiled long-grain rice (I9) into the tomato sauce over medium-low heat for about 2 minutes, until the grains are evenly coated and no dry clumps remain.",
+        "Add the chicken stock (I10), diced carrot (I11), fresh green beans (I12), salt (I13), and ground black pepper (I14). Taste the liquid and adjust the seasoning before covering. Allow about 25 minutes for this stage: bring to a gentle boil over medium-high heat, then cover and immediately reduce to low heat for approximately 20–22 minutes. Keep the lid closed until near the end. The rice should be tender without a chalky centre and the liquid absorbed. If still firm and dry, add a small splash of boiling water and cook covered over low heat for a few more minutes; this extends the stated time.",
+        "Turn the heat off and leave the rice covered for about 10 minutes so the moisture redistributes and the grains firm up. Remove the whole Scotch bonnet pepper (I8), if used. Fluff gently with a fork, taste a small spoonful, and adjust the salt (I13) and black pepper (I14) if needed. The finished rice should be tender and moist, rather than wet or porridge-like."
+      ],
+      "equipment": [
+        "Heavy-based saucepan or casserole, approximately 3 litres, with a tight-fitting lid",
+        "Chopping board and knife",
+        "Coarse grater and bowl",
+        "Fine-mesh sieve",
+        "Measuring jug and spoons",
+        "Wooden spoon or spatula",
+        "Fork"
+      ],
+      "substitutions": [
+        "For a vegetarian version, use the listed vegetable-stock alternative throughout; keep the tomato base, rice, and cooking method unchanged."
+      ],
+      "safetyNotes": [
+        "This AI draft is not kitchen-tested. No external source identifiers were supplied; this is a home-style Cameroonian jollof rice draft, and household seasonings and vegetable additions vary.",
+        "Allow approximately 77 minutes elapsed: 15 minutes active preparation, 52 minutes cooking, and 10 minutes resting. These stages do not overlap; rice brand and sauce reduction may extend cooking.",
+        "Wash hands and equipment after handling hot peppers, avoid touching your eyes, and keep the whole pepper intact if you want less heat.",
+        "Refrigerate leftover rice promptly in shallow containers rather than leaving it cooling in the pot. Reheat until steaming hot throughout."
+      ],
+      "cuisine": "",
+      "diet": [],
+      "meals": [],
+      "privacy": "private",
+      "image": "",
+      "aiAssisted": true,
+      "provenance": "ai-generated",
+      "verificationStatus": "not-kitchen-tested",
+      "promptVersion": "recipe-generation-2026-11-09-title",
+      "schemaVersion": "recipe-schema-1",
+      "imageStatus": "pending"
+    },
+    "automatedProblems": [],
+    "status": "generated-unreviewed"
+  },
+  {
+    "request": "Githeri using canned beans and cooked maize",
+    "elapsedMs": 24168,
+    "recipe": {
+      "title": "Githeri with Canned Beans and Cooked Maize — Kenya",
+      "description": "AI-assisted draft · unreviewed. Times come from the durations in each step. Review ingredients, instructions and food handling before cooking.",
+      "servings": 4,
+      "prepMinutes": 12,
+      "cookMinutes": 30,
+      "waitMinutes": 0,
+      "minutes": 42,
+      "ingredients": [
+        {
+          "name": "Vegetable oil",
+          "amount": "2",
+          "unit": "tbsp",
+          "note": "I1; for frying the onion",
+          "alternatives": [
+            "2 tbsp Sunflower oil — Use the same cooking time; a neutral-tasting alternative."
+          ]
+        },
+        {
+          "name": "Onion",
+          "amount": "150",
+          "unit": "g",
+          "note": "I2; about 1 medium-large onion, peeled and finely chopped",
+          "alternatives": [
+            "150 g Red onion — Use the same cooking time; slightly sweeter when softened."
+          ]
+        },
+        {
+          "name": "Fresh tomatoes",
+          "amount": "300",
+          "unit": "g",
+          "note": "I3; about 3 medium tomatoes, chopped",
+          "alternatives": [
+            "300 g Canned chopped tomatoes — Include their juice; cook until thick, allowing a few extra minutes if watery."
+          ]
+        },
+        {
+          "name": "Salt",
+          "amount": "0.5",
+          "unit": "tsp",
+          "note": "I4; start with half this amount if the canned beans are salted"
+        },
+        {
+          "name": "Canned kidney beans",
+          "amount": "480",
+          "unit": "g",
+          "note": "I5; drained and rinsed weight, approximately two 400 g cans before draining; already fully cooked",
+          "alternatives": [
+            "480 g Canned borlotti beans — Drained and rinsed weight; a creamier bean with the same cooking time."
+          ]
+        },
+        {
+          "name": "Precooked mature maize kernels",
+          "amount": "500",
+          "unit": "g",
+          "note": "I6; fully boiled until tender, then drained; use mature maize rather than sweetcorn"
+        },
+        {
+          "name": "Water",
+          "amount": "250",
+          "unit": "ml",
+          "note": "I7; for simmering, with a little more available if needed",
+          "alternatives": [
+            "250 ml Vegetable stock — Adds a more savoury flavour; reduce the salt if the stock is salted."
+          ]
+        }
+      ],
+      "steps": [
+        "Prepare the ingredients for about 12 minutes, with no heat: peel and chop the onion (I2), chop the fresh tomatoes (I3), and drain and rinse the canned kidney beans (I5). Measure the vegetable oil (I1), salt (I4), precooked mature maize kernels (I6), and water (I7). The maize must already be tender enough to chew easily; this recipe does not cook dried maize.",
+        "Heat the vegetable oil (I1) in the saucepan over medium heat and add the chopped onion (I2). Cook for about 8 minutes, stirring frequently, until softened and beginning to turn pale gold. Lower the heat if the edges darken before the onion softens.",
+        "Add the fresh tomatoes (I3) and salt (I4), using less salt initially if the beans are salted. Cook over medium heat for about 7 minutes, stirring and crushing the tomatoes with the spoon, until they soften into a thick sauce without large firm pieces.",
+        "Add the drained canned kidney beans (I5), precooked mature maize kernels (I6), and water (I7). Cook for about 15 minutes: use medium-high heat initially to bring the mixture to a bubbling simmer, then reduce to medium-low and partially cover. Stir occasionally, adding a splash more water if it catches. Finish uncovered if too watery. It is ready when the beans and maize are steaming hot throughout, the maize remains tender, and the sauce lightly coats the mixture. Taste near the end and adjust the salt before serving."
+      ],
+      "equipment": [
+        "Large heavy-based saucepan with lid",
+        "Chopping board",
+        "Knife",
+        "Colander",
+        "Measuring jug",
+        "Measuring spoons",
+        "Wooden spoon"
+      ],
+      "substitutions": [],
+      "safetyNotes": [
+        "This AI recipe draft is not kitchen-tested. No external source references were supplied.",
+        "This is an onion-and-tomato version of githeri; Kenyan household preparations vary. The elapsed time is about 42 minutes: 12 minutes of active preparation and 30 minutes of cooking, with no resting or overlapping steps.",
+        "Use commercially canned, fully cooked beans and fully cooked mature maize. Do not replace either with dried ingredients using these cooking times.",
+        "If using previously cooked maize, use maize that was refrigerated promptly after cooking, not left at room temperature for an extended period.",
+        "Refrigerate leftovers promptly in shallow containers and reheat until steaming hot throughout."
+      ],
+      "cuisine": "",
+      "diet": [],
+      "meals": [],
+      "privacy": "private",
+      "image": "",
+      "aiAssisted": true,
+      "provenance": "ai-generated",
+      "verificationStatus": "not-kitchen-tested",
+      "promptVersion": "recipe-generation-2026-11-09-title",
+      "schemaVersion": "recipe-schema-1",
+      "imageStatus": "pending"
+    },
+    "automatedProblems": [],
+    "status": "generated-unreviewed"
+  },
+  {
+    "request": "Butternut squash soup",
+    "elapsedMs": 24916,
+    "recipe": {
+      "title": "Butternut Squash Soup",
+      "description": "AI-assisted draft · unreviewed. Times come from the durations in each step. Review ingredients, instructions and food handling before cooking.",
+      "servings": 4,
+      "prepMinutes": 15,
+      "cookMinutes": 40,
+      "waitMinutes": 0,
+      "minutes": 55,
+      "ingredients": [
+        {
+          "name": "Olive oil",
+          "amount": "2",
+          "unit": "tbsp",
+          "note": "Ingredient 1.",
+          "alternatives": [
+            "28 g Butter — Adds a richer flavour; use medium-low heat if it begins to brown."
+          ]
+        },
+        {
+          "name": "Onion",
+          "amount": "150",
+          "unit": "g",
+          "note": "Ingredient 2. Fresh, peeled and diced; about 1 medium.",
+          "alternatives": [
+            "150 g Leek — Use washed, sliced white and light-green parts; gives a milder flavour with similar cooking time."
+          ]
+        },
+        {
+          "name": "Garlic",
+          "amount": "2",
+          "unit": "cloves",
+          "note": "Ingredient 3. Fresh, peeled and finely chopped.",
+          "alternatives": [
+            "0.5 tsp Garlic powder — Add with the broth rather than frying; gives a less fresh garlic flavour."
+          ]
+        },
+        {
+          "name": "Butternut squash",
+          "amount": "1000",
+          "unit": "g",
+          "note": "Ingredient 4. Fresh, peeled, seeded flesh, cut into approximately 2 cm cubes; buy roughly 1.3–1.5 kg whole squash."
+        },
+        {
+          "name": "Vegetable broth",
+          "amount": "900",
+          "unit": "ml",
+          "note": "Ingredient 5. Ready-to-use, preferably low-sodium.",
+          "alternatives": [
+            "900 ml Chicken broth — Use ready-to-use broth; gives a more savoury, non-vegetarian soup."
+          ]
+        },
+        {
+          "name": "Salt",
+          "amount": "0.5",
+          "unit": "tsp",
+          "note": "Ingredient 6. Fine salt; start with less if the broth is salty and adjust to taste."
+        },
+        {
+          "name": "Black pepper",
+          "amount": "0.25",
+          "unit": "tsp",
+          "note": "Ingredient 7. Ground; adjust to taste.",
+          "alternatives": [
+            "0.125 tsp White pepper — Gives a sharper flavour without dark flecks; start with this smaller amount."
+          ]
+        }
+      ],
+      "steps": [
+        "With the heat off, prepare the vegetables for about 15 minutes: peel and dice the fresh onion (ingredient 2), peel and chop the fresh garlic (ingredient 3), and peel, seed and cut the fresh butternut squash (ingredient 4) into approximately 2 cm cubes. The pieces should be fairly even so they soften together.",
+        "Heat the olive oil (ingredient 1) in the pot over medium heat and add the diced onion (ingredient 2). Cook for about 8 minutes, stirring regularly, until softened and translucent rather than deeply browned. Reduce the heat if the edges colour quickly.",
+        "Add the chopped garlic (ingredient 3) and cubed fresh butternut squash (ingredient 4). Cook over medium heat for about 2 minutes, stirring, until the garlic smells fragrant and the squash is coated in oil; do not let the garlic brown.",
+        "Add the ready-to-use vegetable broth (ingredient 5), salt (ingredient 6) and ground black pepper (ingredient 7). Use less salt initially if the broth is salty. Bring to a gentle boil over medium-high heat, then reduce to low and partially cover. Allow about 25 minutes altogether, including roughly 5 minutes to heat and 20 minutes of gentle simmering. The squash is ready when a fork slides through several pieces without resistance; continue simmering if needed.",
+        "Turn off the heat and blend with an immersion blender until smooth, keeping its head submerged. Return to low heat briefly if needed, stirring until steaming gently. Allow about 5 minutes for blending, reheating and tasting. Taste a cooled spoonful and adjust with the listed salt and black pepper as needed; the finished soup should be smooth and spoonable. Serve hot."
+      ],
+      "equipment": [
+        "Large, heavy-bottomed saucepan or soup pot with lid",
+        "Vegetable peeler",
+        "Chef’s knife and stable cutting board",
+        "Spoon",
+        "Measuring jug and measuring spoons",
+        "Immersion blender",
+        "Ladle"
+      ],
+      "substitutions": [],
+      "safetyNotes": [
+        "This AI recipe draft is not kitchen-tested. Cooking times are estimates; use the squash’s tenderness as the main doneness cue.",
+        "Cut the squash on a stable board, creating a flat surface before peeling and cubing to reduce slipping.",
+        "Hot soup can splash during blending. Remove the pot from the heat and keep the immersion blender head submerged; stop the motor before lifting it out.",
+        "Refrigerate leftovers promptly in shallow containers rather than leaving a large pot to cool at room temperature. Reheat while stirring until hot throughout."
+      ],
+      "cuisine": "",
+      "diet": [],
+      "meals": [],
+      "privacy": "private",
+      "image": "",
+      "aiAssisted": true,
+      "provenance": "ai-generated",
+      "verificationStatus": "not-kitchen-tested",
+      "promptVersion": "recipe-generation-2026-11-09-title",
+      "schemaVersion": "recipe-schema-1",
+      "imageStatus": "pending"
+    },
+    "automatedProblems": [],
+    "status": "generated-unreviewed"
+  },
+  {
+    "request": "Thai green chicken curry",
+    "elapsedMs": 34947,
+    "recipe": {
+      "title": "Thai Green Chicken Curry — Gaeng Khiao Wan Gai",
+      "description": "AI-assisted draft · unreviewed. Times come from the durations in each step. Review ingredients, instructions and food handling before cooking.",
+      "servings": 4,
+      "prepMinutes": 20,
+      "cookMinutes": 25,
+      "waitMinutes": 0,
+      "minutes": 45,
+      "ingredients": [
+        {
+          "name": "Unsweetened full-fat canned coconut milk",
+          "amount": "400",
+          "unit": "ml",
+          "note": "Ingredient 1. Do not shake; reserve the thick cream from the top if separated."
+        },
+        {
+          "name": "Thai green curry paste",
+          "amount": "50",
+          "unit": "g",
+          "note": "Ingredient 2. Ready-made paste; heat and saltiness vary considerably by brand."
+        },
+        {
+          "name": "Raw boneless",
+          "amount": "500",
+          "unit": "g",
+          "note": "skinless chicken thighs; Ingredient 3. Cut into approximately 3 cm pieces.",
+          "alternatives": [
+            "500 g Raw boneless, skinless chicken breast — Cut into similar pieces; begin checking earlier because breast dries out more readily."
+          ]
+        },
+        {
+          "name": "Water",
+          "amount": "200",
+          "unit": "ml",
+          "note": "Ingredient 4. Produces a spoonable curry rather than a thick sauce.",
+          "alternatives": [
+            "200 ml Unsalted chicken stock — Adds a fuller savoury flavour; adjust fish sauce after tasting."
+          ]
+        },
+        {
+          "name": "Fresh makrut lime leaves",
+          "amount": "4",
+          "unit": "leaves",
+          "note": "Ingredient 5. Tear in half and discard the tough central stems.",
+          "alternatives": [
+            "4 leaves Frozen makrut lime leaves — Use straight from frozen; tear before adding."
+          ]
+        },
+        {
+          "name": "Fresh Thai round eggplants",
+          "amount": "250",
+          "unit": "g",
+          "note": "Ingredient 6. Trim and quarter shortly before cooking.",
+          "alternatives": [
+            "250 g Fresh long Asian eggplant — Cut into 3 cm chunks; softer and less crisp than Thai round eggplant, so check after 6 minutes."
+          ]
+        },
+        {
+          "name": "Fish sauce",
+          "amount": "1",
+          "unit": "tbsp",
+          "note": "Ingredient 7. Start with half; use the remainder only if needed.",
+          "alternatives": [
+            "1 tbsp Thai light soy sauce — A different, less marine savoury flavour; start with half and adjust to taste."
+          ]
+        },
+        {
+          "name": "Palm sugar",
+          "amount": "2",
+          "unit": "tsp",
+          "note": "Ingredient 8. Finely shaved or grated.",
+          "alternatives": [
+            "2 tsp Light brown sugar — Gives a slightly more molasses-like sweetness."
+          ]
+        },
+        {
+          "name": "Fresh Thai basil leaves",
+          "amount": "20",
+          "unit": "g",
+          "note": "Ingredient 9. Leaves picked from the stems."
+        },
+        {
+          "name": "Fresh long red chilli",
+          "amount": "1",
+          "unit": "piece",
+          "note": "Ingredient 10. Optional; slice diagonally for a fresh finish. Omit for less heat."
+        }
+      ],
+      "steps": [
+        "For about 12 minutes, with no heat, prepare the aromatics and vegetables: tear the fresh makrut lime leaves (ingredient 5), quarter the fresh Thai round eggplants (ingredient 6), shave the palm sugar (ingredient 8), pick the fresh Thai basil leaves (ingredient 9), and slice the optional fresh red chilli (ingredient 10). Measure the canned coconut milk (ingredient 1), ready-made green curry paste (ingredient 2), water (ingredient 4), and fish sauce (ingredient 7). Everything should be measured and ready to add.",
+        "For about 8 minutes, with no heat, cut the raw chicken thighs (ingredient 3) into roughly 3 cm pieces on a separate board. Do not wash the chicken. Wash your hands and clean the knife, board, and touched surfaces afterward; the chicken should be evenly sized and kept separate from the prepared vegetables.",
+        "Over medium heat, cook about 100 ml of the thick portion of the canned coconut milk (ingredient 1) with the ready-made green curry paste (ingredient 2) for about 5 minutes, stirring frequently. It should bubble and smell strongly aromatic without browning or catching. Some coconut milk releases little oil; that is fine.",
+        "Add the raw chicken thigh pieces (ingredient 3) and stir over medium heat for about 5 minutes, coating them thoroughly in the curry mixture. Their surfaces should turn opaque; they will not yet be fully cooked.",
+        "Add the remaining canned coconut milk (ingredient 1), water (ingredient 4), torn makrut lime leaves (ingredient 5), and fresh quartered Thai eggplants (ingredient 6). Stir in half the fish sauce (ingredient 7) and all the palm sugar (ingredient 8). Cook for about 10 minutes, initially over medium heat to bring to a gentle simmer, then over medium-low heat. Stir occasionally; the eggplants should begin to soften and the chicken should be nearly cooked.",
+        "Continue over medium-low heat for about 5 minutes, until the eggplants are tender but hold their shape and the largest chicken pieces reach 74°C in the centre. Once the chicken is safely cooked, taste the sauce and add the reserved fish sauce (ingredient 7) only as needed. Turn off the heat and fold in the fresh Thai basil leaves (ingredient 9) and optional sliced red chilli (ingredient 10); the basil should just wilt. Serve hot, leaving the tough makrut lime leaves uneaten."
+      ],
+      "equipment": [
+        "Large saucepan or deep sauté pan",
+        "Knife and chopping board",
+        "Separate board or washable tray for raw chicken",
+        "Measuring jug and spoons",
+        "Wooden spoon",
+        "Instant-read food thermometer"
+      ],
+      "substitutions": [],
+      "safetyNotes": [
+        "This AI recipe draft is not kitchen-tested. Regional and household versions vary; this draft uses ready-made curry paste and Thai round eggplants.",
+        "Allow about 45 minutes elapsed: 20 minutes active preparation and 25 minutes cooking, with no resting or overlapping tasks.",
+        "Cook chicken to 74°C in its thickest part, checking more than one large piece. Colour alone is not a reliable safety check.",
+        "Refrigerate leftovers promptly in shallow containers, within 2 hours of cooking. Reheat thoroughly before serving.",
+        "Check the curry-paste label for shrimp paste and other allergens; fish sauce contains fish.",
+        "No external source identifiers were supplied, so this draft includes no source citations."
+      ],
+      "cuisine": "",
+      "diet": [],
+      "meals": [],
+      "privacy": "private",
+      "image": "",
+      "aiAssisted": true,
+      "provenance": "ai-generated",
+      "verificationStatus": "not-kitchen-tested",
+      "promptVersion": "recipe-generation-2026-11-09-title",
+      "schemaVersion": "recipe-schema-1",
+      "imageStatus": "pending"
+    },
+    "automatedProblems": [],
+    "status": "generated-unreviewed"
+  },
+  {
+    "request": "Japanese vegetable tempura",
+    "elapsedMs": 36228,
+    "recipe": {
+      "title": "Japanese Vegetable Tempura",
+      "description": "AI-assisted draft · unreviewed. Times come from the durations in each step. Review ingredients, instructions and food handling before cooking.",
+      "servings": 4,
+      "prepMinutes": 20,
+      "cookMinutes": 32,
+      "waitMinutes": 0,
+      "minutes": 52,
+      "ingredients": [
+        {
+          "name": "Raw sweet potato",
+          "amount": "150",
+          "unit": "g",
+          "note": "I1; scrubbed, skin left on",
+          "alternatives": [
+            "150 g Raw lotus root — Peel and slice 5 mm thick; gives a crunchier texture with a similar frying time."
+          ]
+        },
+        {
+          "name": "Raw kabocha squash",
+          "amount": "150",
+          "unit": "g",
+          "note": "I2; seeds removed, edible skin scrubbed",
+          "alternatives": [
+            "150 g Raw sweet potato — Slice 5 mm thick; slightly denser and less creamy."
+          ]
+        },
+        {
+          "name": "Raw Japanese eggplant",
+          "amount": "150",
+          "unit": "g",
+          "note": "I3; about 2 small",
+          "alternatives": [
+            "150 g Raw globe eggplant — Cut into narrow wedges about 1 cm thick; larger seeds may give a slightly different texture."
+          ]
+        },
+        {
+          "name": "Fresh shiitake mushrooms",
+          "amount": "80",
+          "unit": "g",
+          "note": "I4; about 6 small caps, tough stems removed",
+          "alternatives": [
+            "80 g Fresh oyster mushrooms — Separate into small clusters; thinner edges fry more quickly."
+          ]
+        },
+        {
+          "name": "Raw green beans",
+          "amount": "100",
+          "unit": "g",
+          "note": "I5; ends trimmed",
+          "alternatives": [
+            "100 g Raw asparagus — Use slender spears cut into short lengths; fry until tender, about 2–3 minutes."
+          ]
+        },
+        {
+          "name": "Canola oil",
+          "amount": "1200",
+          "unit": "ml",
+          "note": "I6; for a roughly 4 cm depth in a suitable heavy pot; adjust to pot size without filling more than halfway",
+          "alternatives": [
+            "1200 ml Rice bran oil — A mild-flavoured frying option; use the same depth and temperature."
+          ]
+        },
+        {
+          "name": "Plain wheat flour",
+          "amount": "170",
+          "unit": "g",
+          "note": "I7; 30 g for dusting vegetables and 140 g for batter"
+        },
+        {
+          "name": "Raw egg",
+          "amount": "1",
+          "unit": "whole",
+          "note": "I8; large, refrigerated"
+        },
+        {
+          "name": "Cold water",
+          "amount": "200",
+          "unit": "ml",
+          "note": "I9; chilled until very cold, without ice cubes in the measured water"
+        },
+        {
+          "name": "Fine salt",
+          "amount": "0.5",
+          "unit": "tsp",
+          "note": "I10; for finishing, adjusted to taste",
+          "alternatives": [
+            "0.5 tsp Matcha salt — Use a prepared matcha-and-salt blend for a lightly bitter tea finish."
+          ]
+        }
+      ],
+      "steps": [
+        "With the heat off, prepare the vegetables for about 17 minutes. Cut raw sweet potato (I1) into 5 mm rounds and raw kabocha squash (I2) into 5 mm slices. Cut raw Japanese eggplant (I3) into wedges about 1 cm thick. Wipe fresh shiitake mushrooms (I4) clean and remove their tough stems; halve any large caps. Trim raw green beans (I5). Pat every vegetable thoroughly dry; the surfaces should have no visible water.",
+        "Heat canola oil (I6) over medium-high heat for about 8 minutes, until the thermometer reads 170°C. Use roughly 4 cm of oil, keeping the pot no more than half full. Place a wire rack beside the stove and keep all water away from the frying area.",
+        "With the burner turned low while you work, make the batter in about 3 minutes. Set aside 30 g of plain wheat flour (I7) for dusting. Lightly beat raw egg (I8) with cold water (I9), then briefly stir in the remaining 140 g flour using chopsticks or a fork. Stop while small lumps remain; the batter should be thin enough to drip from the vegetables, not smooth or elastic. Use immediately.",
+        "Fry the vegetables in small batches over medium to medium-high heat for about 24 minutes total, maintaining 170–180°C and allowing the oil to recover between batches. Lightly dust raw sweet potato (I1), raw kabocha squash (I2), raw Japanese eggplant (I3), fresh shiitake mushrooms (I4), and raw green beans (I5) with the reserved plain wheat flour (I7), shaking off excess, then dip each piece into the prepared batter. Lower carefully into canola oil (I6), covering no more than about half the surface. Fry sweet potato and kabocha for about 3–4 minutes per batch, and eggplant, mushrooms, and beans for about 2–3 minutes. Turn once. The coating should be crisp and pale gold, with a few deeper golden edges; roots and squash should yield easily to a skewer. Drain on the rack, sprinkle lightly with fine salt (I10), and taste a cooled cooked piece before adding more. Serve each batch promptly rather than stacking it."
+      ],
+      "equipment": [
+        "Heavy, deep pot suitable for frying",
+        "Deep-frying thermometer",
+        "Knife and cutting board",
+        "Mixing bowl and chopsticks or fork",
+        "Tray for flour-dusting",
+        "Slotted spoon or frying spider",
+        "Wire rack over a baking tray",
+        "Paper towels"
+      ],
+      "substitutions": [
+        "For an egg-free vegetable tempura, omit the egg and increase the very cold water to 250 ml. Keep the same flour quantity; the coating will be slightly lighter and more delicate."
+      ],
+      "safetyNotes": [
+        "This AI recipe draft is not kitchen-tested. No external source references were supplied; preparation details are based on general culinary knowledge.",
+        "Elapsed time is about 52 minutes: 20 minutes active preparation and 32 minutes heating and frying, with no resting or overlapping tasks included. Frying time varies with pot size and batch size.",
+        "Dry vegetables thoroughly before frying. Lower pieces into the oil gently, do not overcrowd the pot, and never leave hot oil unattended.",
+        "Keep a suitable lid nearby. If oil catches fire, turn off the heat if safe and cover the pot; never use water.",
+        "Do not taste raw egg-and-flour batter. Wash hands and utensils after handling it, and discard leftover batter.",
+        "Let frying oil cool completely before moving or disposing of it."
+      ],
+      "cuisine": "",
+      "diet": [],
+      "meals": [],
+      "privacy": "private",
+      "image": "",
+      "aiAssisted": true,
+      "provenance": "ai-generated",
+      "verificationStatus": "not-kitchen-tested",
+      "promptVersion": "recipe-generation-2026-11-09-title",
+      "schemaVersion": "recipe-schema-1",
+      "imageStatus": "pending"
+    },
+    "automatedProblems": [],
+    "status": "generated-unreviewed"
+  },
+  {
+    "request": "Misir wat",
+    "elapsedMs": 27390,
+    "recipe": {
+      "title": "Misir wat — Ethiopian spiced red lentil stew",
+      "description": "AI-assisted draft · unreviewed. Times come from the durations in each step. Review ingredients, instructions and food handling before cooking.",
+      "servings": 4,
+      "prepMinutes": 15,
+      "cookMinutes": 55,
+      "waitMinutes": 0,
+      "minutes": 70,
+      "ingredients": [
+        {
+          "name": "Dried split red lentils",
+          "amount": "250",
+          "unit": "g",
+          "note": "Rinse well and drain; no soaking needed. Ingredient 1."
+        },
+        {
+          "name": "Onions",
+          "amount": "350",
+          "unit": "g",
+          "note": "Peeled and finely chopped; about 2 large. Ingredient 2.",
+          "alternatives": [
+            "350 g Red onions — Use the same method; slightly sweeter flavour."
+          ]
+        },
+        {
+          "name": "Garlic",
+          "amount": "4",
+          "unit": "cloves",
+          "note": "Peeled and finely minced. Ingredient 3.",
+          "alternatives": [
+            "4 tsp Garlic paste — Use unsalted paste if available; cook for the same time."
+          ]
+        },
+        {
+          "name": "Fresh ginger",
+          "amount": "15",
+          "unit": "g",
+          "note": "Peeled and finely grated. Ingredient 4.",
+          "alternatives": [
+            "1 tbsp Ginger paste — Use unsalted paste if available; flavour may be milder."
+          ]
+        },
+        {
+          "name": "Water",
+          "amount": "900",
+          "unit": "ml",
+          "note": "Use 60 ml for the onions, 750 ml for simmering, and reserve 90 ml for adjusting consistency. Ingredient 5."
+        },
+        {
+          "name": "Sunflower oil",
+          "amount": "3",
+          "unit": "tbsp",
+          "note": "Ingredient 6.",
+          "alternatives": [
+            "3 tbsp Niter kibbeh — Ethiopian spiced clarified butter adds buttery spice notes and makes this version non-vegan."
+          ]
+        },
+        {
+          "name": "Berbere",
+          "amount": "2",
+          "unit": "tbsp",
+          "note": "Ethiopian spice blend; use 1 tbsp initially if yours is particularly hot, then adjust after tasting. Ingredient 7."
+        },
+        {
+          "name": "Tomato paste",
+          "amount": "2",
+          "unit": "tbsp",
+          "note": "Concentrated paste, not tomato sauce. Ingredient 8.",
+          "alternatives": [
+            "150 g Fresh ripe tomatoes — Finely grate; cook the spice-and-tomato stage about 5 minutes longer to reduce the extra moisture."
+          ]
+        },
+        {
+          "name": "Salt",
+          "amount": "0.75",
+          "unit": "tsp",
+          "note": "Start with 0.5 tsp and adjust to taste; check whether the berbere already contains salt. Ingredient 9."
+        }
+      ],
+      "steps": [
+        "Prepare the ingredients for about 15 minutes with no heat: rinse the dried split red lentils (ingredient 1) in a sieve until the water runs mostly clear, then drain. Finely chop the onions (ingredient 2), mince the garlic (ingredient 3), and grate the fresh ginger (ingredient 4). Measure the water (ingredient 5) and remaining ingredients. The aromatics should be small enough to soften into the stew.",
+        "Cook the onions (ingredient 2) with 60 ml of the water (ingredient 5) in the saucepan over medium-low heat for about 12 minutes, stirring frequently. Let the moisture gradually evaporate; the onions should be soft and translucent, not crisp or deeply browned. Lower the heat if they begin sticking.",
+        "Add the sunflower oil (ingredient 6) and cook over medium-low heat for about 3 minutes, stirring, until the softened onions look glossy and begin to turn pale gold.",
+        "Add the garlic (ingredient 3), fresh ginger (ingredient 4), berbere (ingredient 7), and tomato paste (ingredient 8). Cook over low heat for about 5 minutes, stirring constantly, until fragrant and the paste darkens slightly. If it catches, add a small splash from the reserved water (ingredient 5); do not let the spices blacken.",
+        "Stir in the rinsed, unsoaked dried split red lentils (ingredient 1), 750 ml water (ingredient 5), and 0.5 tsp salt (ingredient 9). Bring to a gentle boil over medium-high heat, then reduce to low and partially cover. Allow about 30 minutes for this stage, stirring every few minutes, until the lentils are fully soft and beginning to break down with no chalky centre. Add reserved water a little at a time if the stew becomes dry before the lentils soften.",
+        "Uncover and cook over low heat for about 5 minutes, stirring and lightly crushing some lentils against the pan, until the misir wat is thick and spoonable but not dry. Taste and add the remaining salt (ingredient 9) as needed. If you reserved some berbere (ingredient 7), add it at the start of this stage so it cooks through. Adjust with any remaining water (ingredient 5). Serve hot, commonly alongside injera."
+      ],
+      "equipment": [
+        "Heavy-bottomed saucepan with lid",
+        "Fine-mesh sieve",
+        "Knife and chopping board",
+        "Grater",
+        "Measuring jug and spoons",
+        "Wooden spoon"
+      ],
+      "substitutions": [],
+      "safetyNotes": [
+        "This AI recipe draft is not kitchen-tested. No external source documents were supplied; the recipe reflects a common Ethiopian-style preparation, and household versions vary.",
+        "The listed preparation and cooking stages are sequential: allow about 70 minutes elapsed time, with no separate resting period. Lentils can take longer depending on age.",
+        "Refrigerate leftovers promptly in shallow containers rather than leaving the pot at room temperature for an extended period. Reheat thoroughly, stirring and adding water as needed.",
+        "Check packaged berbere and niter kibbeh labels for ingredients relevant to your dietary needs; blends vary."
+      ],
+      "cuisine": "",
+      "diet": [],
+      "meals": [],
+      "privacy": "private",
+      "image": "",
+      "aiAssisted": true,
+      "provenance": "ai-generated",
+      "verificationStatus": "not-kitchen-tested",
+      "promptVersion": "recipe-generation-2026-11-09-title",
+      "schemaVersion": "recipe-schema-1",
+      "imageStatus": "pending"
+    },
+    "automatedProblems": [],
+    "status": "generated-unreviewed"
+  },
+  {
+    "request": "Ratatouille",
+    "elapsedMs": 35634,
+    "recipe": {
+      "title": "Ratatouille — French Vegetable Stew",
+      "description": "AI-assisted draft · unreviewed. Times come from the durations in each step. Review ingredients, instructions and food handling before cooking.",
+      "servings": 4,
+      "prepMinutes": 25,
+      "cookMinutes": 50,
+      "waitMinutes": 0,
+      "minutes": 75,
+      "ingredients": [
+        {
+          "name": "Olive oil",
+          "amount": "75",
+          "unit": "ml",
+          "note": "ID: I1. Divided between browning the vegetables and making the tomato base.",
+          "alternatives": [
+            "75 ml Sunflower oil — Gives a milder flavour; cooking times stay the same."
+          ]
+        },
+        {
+          "name": "Fresh aubergine",
+          "amount": "400",
+          "unit": "g",
+          "note": "ID: I2. Trimmed and cut into roughly 2 cm cubes."
+        },
+        {
+          "name": "Fresh courgettes",
+          "amount": "350",
+          "unit": "g",
+          "note": "ID: I3. Trimmed and cut into roughly 2 cm pieces."
+        },
+        {
+          "name": "Onion",
+          "amount": "180",
+          "unit": "g",
+          "note": "ID: I4. Peeled and diced; about 1 large onion.",
+          "alternatives": [
+            "180 g Shallots — Peeled and sliced; slightly sweeter, with similar cooking time."
+          ]
+        },
+        {
+          "name": "Fresh red pepper",
+          "amount": "250",
+          "unit": "g",
+          "note": "ID: I5. Weight before trimming; deseed and cut into roughly 2 cm pieces.",
+          "alternatives": [
+            "250 g Fresh yellow pepper — Similarly sweet; use the same preparation and cooking time."
+          ]
+        },
+        {
+          "name": "Garlic",
+          "amount": "3",
+          "unit": "cloves",
+          "note": "ID: I6. Peeled and finely chopped."
+        },
+        {
+          "name": "Fresh ripe tomatoes",
+          "amount": "600",
+          "unit": "g",
+          "note": "ID: I7. Cored and chopped, retaining their juices.",
+          "alternatives": [
+            "600 g Canned chopped tomatoes — Use with their juices. They make a softer, more sauce-like base; cooking time is similar."
+          ]
+        },
+        {
+          "name": "Dried thyme",
+          "amount": "1",
+          "unit": "tsp",
+          "note": "ID: I8.",
+          "alternatives": [
+            "1 tbsp Fresh thyme leaves — Strip from the stems; gives a fresher herbal flavour."
+          ]
+        },
+        {
+          "name": "Fine salt",
+          "amount": "1",
+          "unit": "tsp",
+          "note": "ID: I9. Use half initially and the remainder only as needed after tasting."
+        },
+        {
+          "name": "Ground black pepper",
+          "amount": "0.25",
+          "unit": "tsp",
+          "note": "ID: I10."
+        },
+        {
+          "name": "Fresh basil leaves",
+          "amount": "10",
+          "unit": "g",
+          "note": "ID: I11. Optional; torn just before serving.",
+          "alternatives": [
+            "10 g Fresh flat-leaf parsley — Chop before adding; gives a less sweet, grassy finish."
+          ]
+        }
+      ],
+      "steps": [
+        "1. Prepare all the vegetables for about 25 minutes, with no heat: cube the fresh aubergine (I2), cut the fresh courgettes (I3), dice the onion (I4), deseed and cut the fresh red pepper (I5), chop the garlic (I6), and core and chop the fresh ripe tomatoes (I7). Keep the tomatoes and their juices together. The vegetables should be in evenly sized pieces so they cook evenly.",
+        "2. Heat 30 ml of the olive oil (I1) in the wide pan over medium-high heat. Add the fresh aubergine (I2) and cook for about 10 minutes, turning occasionally, until golden in places and beginning to soften. Transfer to the plate; it will finish cooking later.",
+        "3. Add 15 ml of the olive oil (I1) to the same pan over medium-high heat. Cook the fresh courgettes (I3) for about 8 minutes, turning occasionally, until lightly golden but still holding their shape. Transfer to the plate with the aubergine.",
+        "4. Reduce the heat to medium-low and add the remaining 30 ml olive oil (I1) and onion (I4). Cook for about 8 minutes, stirring regularly, until the onion is softened and translucent rather than browned.",
+        "5. Add the fresh red pepper (I5). Cook over medium heat for about 7 minutes, stirring frequently, until its edges soften and the onion is lightly golden.",
+        "6. Add the garlic (I6) and stir over medium heat for about 1 minute, then add the fresh ripe tomatoes and their juices (I7), dried thyme (I8), half the fine salt (I9), and ground black pepper (I10). Cook for another 4 minutes, making about 5 minutes for this step, until the tomatoes release their juices and begin to break down.",
+        "7. Return the aubergine (I2) and courgettes (I3), including any collected juices, to the pan. Cook over low heat at a gentle simmer for about 12 minutes, with the lid partly covering the pan. Stir gently a few times. Finish uncovered if the sauce looks watery. The vegetables should be tender when pierced, with distinct pieces and a sauce that lightly coats them. Taste and add the remaining fine salt (I9) only as needed. Turn off the heat and fold in the optional fresh basil (I11), if using."
+      ],
+      "equipment": [
+        "Large wide heavy-based casserole or sauté pan with lid",
+        "Large plate or bowl for the browned vegetables",
+        "Chopping board",
+        "Sharp knife",
+        "Wooden spoon",
+        "Measuring jug and spoons"
+      ],
+      "substitutions": [
+        "No whole-recipe substitution is needed: this vegetable stew is naturally meat-free. Household versions vary; this draft browns the aubergine and courgettes separately before finishing them in the tomato base."
+      ],
+      "safetyNotes": [
+        "This AI draft is not kitchen-tested. No external source references were supplied for this draft.",
+        "Allow about 75 minutes elapsed time: 25 minutes of active preparation and 50 minutes of stovetop cooking, with no scheduled resting or overlapping steps.",
+        "Wash fresh vegetables and herbs before cutting. Keep the chopping board and utensils clean.",
+        "Refrigerate leftovers promptly in shallow containers rather than leaving the full pan at room temperature. Reheat until steaming hot throughout."
+      ],
+      "cuisine": "",
+      "diet": [],
+      "meals": [],
+      "privacy": "private",
+      "image": "",
+      "aiAssisted": true,
+      "provenance": "ai-generated",
+      "verificationStatus": "not-kitchen-tested",
+      "promptVersion": "recipe-generation-2026-11-09-title",
+      "schemaVersion": "recipe-schema-1",
+      "imageStatus": "pending"
+    },
+    "automatedProblems": [],
+    "status": "generated-unreviewed"
+  },
+  {
+    "request": "Shrimp pad thai",
+    "elapsedMs": 37161,
+    "recipe": {
+      "title": "Shrimp Pad Thai — Thailand",
+      "description": "AI-assisted draft · unreviewed. Times come from the durations in each step. Review ingredients, instructions and food handling before cooking.",
+      "servings": 2,
+      "prepMinutes": 20,
+      "cookMinutes": 13,
+      "waitMinutes": 20,
+      "minutes": 53,
+      "waitNote": "Plan ahead: Leave the dried rice noodles [1] to soak off the heat for about 20 minutes, then drain thoroughly.",
+      "ingredients": [
+        {
+          "name": "Dried flat rice noodles",
+          "amount": "150",
+          "unit": "g",
+          "note": "Ingredient 1; approximately 3–5 mm wide."
+        },
+        {
+          "name": "Warm water",
+          "amount": "1500",
+          "unit": "ml",
+          "note": "Ingredient 2; for soaking the noodles, then discarded."
+        },
+        {
+          "name": "Unsweetened tamarind pulp",
+          "amount": "3",
+          "unit": "tbsp",
+          "note": "Ingredient 3; ready-to-use, strained, pourable pulp, not dense concentrate."
+        },
+        {
+          "name": "Fish sauce",
+          "amount": "2",
+          "unit": "tbsp",
+          "note": "Ingredient 4."
+        },
+        {
+          "name": "Palm sugar",
+          "amount": "25",
+          "unit": "g",
+          "note": "Ingredient 5; finely shaved.",
+          "alternatives": [
+            "25 g Light brown sugar — Gives a slightly more molasses-like sweetness."
+          ]
+        },
+        {
+          "name": "Water",
+          "amount": "60",
+          "unit": "ml",
+          "note": "Ingredient 6; half for the sauce and half reserved for cooking the noodles."
+        },
+        {
+          "name": "Raw shrimp",
+          "amount": "250",
+          "unit": "g",
+          "note": "Ingredient 7; peeled and deveined weight, medium size; thaw first if frozen."
+        },
+        {
+          "name": "Garlic",
+          "amount": "2",
+          "unit": "cloves",
+          "note": "Ingredient 8; peeled and finely chopped."
+        },
+        {
+          "name": "Sweet preserved radish",
+          "amount": "15",
+          "unit": "g",
+          "note": "Ingredient 9; finely chopped; use the sweet rather than salty variety.",
+          "alternatives": [
+            "15 g Sweet preserved turnip — A similarly sweet, crunchy preserved vegetable; check the package because English names vary."
+          ]
+        },
+        {
+          "name": "Garlic chives",
+          "amount": "25",
+          "unit": "g",
+          "note": "Ingredient 10; cut into 4 cm lengths.",
+          "alternatives": [
+            "25 g Spring onion greens — Less garlicky; cut into the same lengths."
+          ]
+        },
+        {
+          "name": "Fresh mung bean sprouts",
+          "amount": "100",
+          "unit": "g",
+          "note": "Ingredient 11; rinsed and drained."
+        },
+        {
+          "name": "Unsalted roasted peanuts",
+          "amount": "30",
+          "unit": "g",
+          "note": "Ingredient 12; roughly crushed."
+        },
+        {
+          "name": "Lime",
+          "amount": "1",
+          "unit": "whole",
+          "note": "Ingredient 13; cut into wedges."
+        },
+        {
+          "name": "Eggs",
+          "amount": "2",
+          "unit": "whole",
+          "note": "Ingredient 14; cracked into a bowl and lightly beaten."
+        },
+        {
+          "name": "Neutral cooking oil",
+          "amount": "2",
+          "unit": "tbsp",
+          "note": "Ingredient 15; such as rice bran oil.",
+          "alternatives": [
+            "2 tbsp Sunflower oil — A neutral alternative with the same cooking time."
+          ]
+        }
+      ],
+      "steps": [
+        "Off the heat, spend about 5 minutes measuring the dried flat rice noodles [1] and warm soaking water [2]. Measure the tamarind pulp [3], fish sauce [4], palm sugar [5] and 30 ml of the cooking water [6] into a small saucepan; reserve the remaining 30 ml. The sauce ingredients should be ready to heat, with the sugar finely shaved.",
+        "Off the heat, prepare the raw shrimp [7] for about 5 minutes: peel and devein if needed, then pat dry. Finely chop the garlic [8] and sweet preserved radish [9], using a clean board after handling the shrimp. Keep the shrimp refrigerated until cooking.",
+        "Off the heat, spend about 5 minutes cutting the garlic chives [10], rinsing and draining the fresh mung bean sprouts [11], crushing the roasted peanuts [12] and cutting the lime [13] into wedges. Everything should be bite-size and ready beside the stove.",
+        "Off the heat, spend about 5 minutes lightly beating the eggs [14], measuring the neutral cooking oil [15], and arranging the wok, utensils and prepared ingredients. Put the dried rice noodles [1] in the warm water [2] at the end of this step, fully submerged.",
+        "Leave the dried rice noodles [1] to soak off the heat for about 20 minutes, then drain thoroughly. They should bend easily but remain firm rather than soft enough to eat. Follow the packet if it specifies a different soaking time; noodle thickness and water temperature change the time needed.",
+        "Heat the tamarind pulp [3], fish sauce [4], palm sugar [5] and water [6] over medium-low heat for about 2 minutes, stirring until the sugar dissolves. Taste the sauce: it should be distinctly tangy, sweet and salty. Adjust the balance with a little of the measured sauce ingredients if needed, then remove from the heat.",
+        "Heat the neutral cooking oil [15] in the wok over medium-high heat and cook the raw shrimp [7] for about 4 minutes, turning halfway. They should become opaque and pearly throughout, with no translucent centres. Transfer to a clean plate; leave the oil in the wok.",
+        "Over medium-high heat, stir-fry the garlic [8] and sweet preserved radish [9] for 30 seconds until fragrant but not browned. Add the soaked, drained rice noodles [1] and prepared tamarind sauce. Toss for the remainder of about 4 minutes total, adding the reserved water [6] a tablespoon at a time as needed. The noodles should become tender and flexible, with no hard centre, and the sauce should coat them without pooling.",
+        "Push the noodles to one side over medium-high heat. Pour the beaten eggs [14] into the cleared space and scramble, then fold through the noodles. Cook for about 2 minutes, until the eggs are set with no visible liquid.",
+        "Over high heat, return the cooked shrimp [7] and add the fresh mung bean sprouts [11] and garlic chives [10]. Toss for about 1 minute, until the shrimp are hot, the chives wilt and the sprouts are steaming hot but still crisp. Remove from the heat, taste a noodle, and serve immediately topped with the crushed roasted peanuts [12] and lime wedges [13] for squeezing."
+      ],
+      "equipment": [
+        "Large soaking bowl",
+        "Colander",
+        "Small saucepan",
+        "Wide wok or large nonstick frying pan",
+        "Spatula and tongs",
+        "Knife and chopping board",
+        "Small bowls",
+        "Measuring spoons and kitchen scale"
+      ],
+      "substitutions": [
+        "This is one practical Thai-style home version; household and vendor versions vary. Preserved radish adds characteristic sweetness and crunch but may be omitted if unavailable.",
+        "Timings are sequential: 20 minutes active preparation, 20 minutes soaking and 13 minutes cooking, for approximately 53 minutes elapsed. Package-specific noodle soaking times may change the total."
+      ],
+      "safetyNotes": [
+        "This AI draft is not kitchen-tested. No external source identifiers or product-specific directions were supplied.",
+        "Thaw frozen shrimp in the refrigerator. Keep raw shrimp separate from ready-to-eat ingredients, wash hands after handling them, and clean boards and utensils before reuse.",
+        "Cook shrimp until opaque throughout and eggs until fully set. Keep cooking if the observable doneness cues have not been reached.",
+        "Raw sprouts can carry harmful bacteria; rinsing does not eliminate that risk. For people at higher risk of foodborne illness, cook the sprouts thoroughly rather than leaving them lightly cooked.",
+        "Refrigerate leftovers promptly, within 2 hours, in shallow containers."
+      ],
+      "cuisine": "",
+      "diet": [],
+      "meals": [],
+      "privacy": "private",
+      "image": "",
+      "aiAssisted": true,
+      "provenance": "ai-generated",
+      "verificationStatus": "not-kitchen-tested",
+      "promptVersion": "recipe-generation-2026-11-09-title",
+      "schemaVersion": "recipe-schema-1",
+      "imageStatus": "pending"
+    },
+    "automatedProblems": [],
+    "status": "generated-unreviewed"
+  },
+  {
+    "request": "Chicken pho",
+    "elapsedMs": 42638,
+    "recipe": {
+      "title": "Chicken Pho (Phở Gà) — Vietnamese Chicken Noodle Soup",
+      "description": "AI-assisted draft · unreviewed. Times come from the durations in each step. Review ingredients, instructions and food handling before cooking.",
+      "servings": 4,
+      "prepMinutes": 25,
+      "cookMinutes": 65,
+      "waitMinutes": 10,
+      "minutes": 100,
+      "waitNote": "Plan ahead: 6.",
+      "ingredients": [
+        {
+          "name": "Yellow onion",
+          "amount": "200",
+          "unit": "g",
+          "note": "I1; peeled and halved through the root",
+          "alternatives": [
+            "200 g Shallots — Peeled and halved; gives a slightly sweeter broth."
+          ]
+        },
+        {
+          "name": "Fresh ginger",
+          "amount": "80",
+          "unit": "g",
+          "note": "I2; scrubbed and split lengthwise"
+        },
+        {
+          "name": "Whole coriander seeds",
+          "amount": "2",
+          "unit": "tsp",
+          "note": "I3; dried"
+        },
+        {
+          "name": "Star anise",
+          "amount": "2",
+          "unit": "pieces",
+          "note": "I4; dried, whole"
+        },
+        {
+          "name": "Cinnamon stick",
+          "amount": "1",
+          "unit": "piece",
+          "note": "I5; dried; approximately 5 cm long"
+        },
+        {
+          "name": "Chicken thighs",
+          "amount": "1200",
+          "unit": "g",
+          "note": "I6; raw, bone-in and skin-on; about 6 large thighs"
+        },
+        {
+          "name": "Water",
+          "amount": "2500",
+          "unit": "ml",
+          "note": "I7; plus additional water for cooking the noodles"
+        },
+        {
+          "name": "Salt",
+          "amount": "1",
+          "unit": "tsp",
+          "note": "I8; fine salt; start with half and reserve the remainder for adjustment"
+        },
+        {
+          "name": "White rock sugar",
+          "amount": "10",
+          "unit": "g",
+          "note": "I9; small pieces",
+          "alternatives": [
+            "8 g Granulated white sugar — Dissolves faster; adjust the final sweetness to taste."
+          ]
+        },
+        {
+          "name": "Fish sauce",
+          "amount": "2",
+          "unit": "tbsp",
+          "note": "I10; use initially, then adjust to taste"
+        },
+        {
+          "name": "Flat rice noodles for pho",
+          "amount": "300",
+          "unit": "g",
+          "note": "I11; dried bánh phở; choose a thin variety with a package cooking time of about 5–8 minutes",
+          "alternatives": [
+            "600 g Fresh pho rice noodles — Use fresh bánh phở; usually needs only a brief blanch according to the package."
+          ]
+        },
+        {
+          "name": "Spring onions",
+          "amount": "40",
+          "unit": "g",
+          "note": "I12; roots removed, thinly sliced"
+        },
+        {
+          "name": "Fresh coriander",
+          "amount": "20",
+          "unit": "g",
+          "note": "I13; washed and chopped"
+        },
+        {
+          "name": "Lime",
+          "amount": "1",
+          "unit": "piece",
+          "note": "I14; washed and cut into wedges",
+          "alternatives": [
+            "1 piece Lemon — Cut into wedges; gives a different citrus aroma."
+          ]
+        },
+        {
+          "name": "Fresh red chilli",
+          "amount": "1",
+          "unit": "piece",
+          "note": "I15; optional, washed and thinly sliced"
+        }
+      ],
+      "steps": [
+        "1. Prepare the ingredients for about 20 minutes, with no heat: halve the yellow onion (I1), split the fresh ginger (I2), and measure the dried coriander seeds (I3), dried star anise (I4) and dried cinnamon stick (I5). Slice the spring onions (I12), chop the fresh coriander (I13), and cut the lime (I14) and optional fresh red chilli (I15). Refrigerate the garnishes until serving. Keep the raw bone-in chicken thighs (I6) separate from the ready-to-eat ingredients; do not rinse the chicken.",
+        "2. Heat a dry heavy frying pan over medium-high heat and char the yellow onion (I1) and fresh ginger (I2) for about 10 minutes, turning occasionally. They are ready when the cut surfaces have dark brown patches and smell fragrant; they need not be soft throughout. Transfer to the stockpot.",
+        "3. Reduce the frying pan to medium-low heat. Toast the dried coriander seeds (I3), dried star anise (I4) and dried cinnamon stick (I5) for about 2 minutes, shaking frequently, until aromatic but not blackened. Add them to the stockpot.",
+        "4. Add the raw bone-in chicken thighs (I6), water (I7), half the salt (I8) and white rock sugar (I9) to the stockpot. Heat over high heat for about 10 minutes, until the liquid reaches a gentle boil. Skim off the pale foam, then immediately reduce the heat to low.",
+        "5. Simmer over low heat, partially covered, for about 35 minutes. Keep only small bubbles breaking the surface rather than a rolling boil, and skim as needed. The chicken thighs (I6) are done when the thickest meat reaches at least 74°C, measured away from the bone, and feels tender. Continue cooking if necessary; unusually large thighs may take longer.",
+        "6. Turn off the heat. Transfer the cooked chicken thighs (I6) to a clean plate and let them rest for about 10 minutes, until cool enough to handle. Keep the broth covered off the heat during this rest; these activities occur together within the same 10 minutes.",
+        "7. With no heat, work for about 5 minutes: remove the bones and, if preferred, the skin from the cooked chicken thighs (I6), then tear the meat into bite-size pieces. Strain the broth into a heatproof vessel and return it to the stockpot, discarding the spent onion, ginger and whole spices. The broth should be free of bones and spice fragments.",
+        "8. Over high heat, bring a separate saucepan of additional water (I7) to a boil and cook the dried flat pho rice noodles (I11) according to their package directions, allowing about 8 minutes for this stage. They should be flexible and tender with no hard centre; drain promptly. Meanwhile, return the strained broth to a gentle simmer over medium heat, add the fish sauce (I10), and taste. Add the reserved salt (I8) only as needed. Divide the noodles and cooked chicken among bowls, ladle over the steaming broth, and finish with the spring onions (I12) and fresh coriander (I13). Serve immediately with lime wedges (I14) and optional fresh red chilli (I15)."
+      ],
+      "equipment": [
+        "Large stockpot, approximately 5–6 litres",
+        "Heavy frying pan",
+        "Small saucepan for noodles",
+        "Fine-mesh strainer",
+        "Tongs and slotted spoon",
+        "Instant-read food thermometer",
+        "Knife and separate cutting boards for raw chicken and garnishes",
+        "Four large heatproof soup bowls"
+      ],
+      "substitutions": [
+        "This is a home-style Vietnamese phở gà draft with a clear chicken broth and restrained warm spices. Regional and household versions vary; the herbs and table accompaniments are not universal.",
+        "For a milder bowl, omit the optional chilli; this does not change the broth or noodle preparation."
+      ],
+      "safetyNotes": [
+        "This AI recipe draft is not kitchen-tested. No external source identifiers were supplied, so no external citations or source verification are claimed.",
+        "The estimated elapsed time is 100 minutes: 25 minutes active preparation, 65 minutes cooking and 10 minutes resting. Broth reheating and noodle cooking overlap in the final 8-minute cooking step; actual time depends on the cooker, chicken size and noodle package.",
+        "Keep raw chicken and its juices away from herbs, cooked noodles and serving utensils. Wash hands and clean contacted surfaces after handling raw chicken; do not wash the chicken.",
+        "Use a food thermometer to confirm that the chicken reaches at least 74°C in its thickest part, without touching bone.",
+        "Strain and ladle hot broth carefully, using stable heatproof vessels.",
+        "Refrigerate leftovers within 2 hours in shallow containers. Store noodles separately from broth when possible, and reheat leftover chicken and broth thoroughly to 74°C."
+      ],
+      "cuisine": "",
+      "diet": [],
+      "meals": [],
+      "privacy": "private",
+      "image": "",
+      "aiAssisted": true,
+      "provenance": "ai-generated",
+      "verificationStatus": "not-kitchen-tested",
+      "promptVersion": "recipe-generation-2026-11-09-title",
+      "schemaVersion": "recipe-schema-1",
+      "imageStatus": "pending"
+    },
+    "automatedProblems": [],
+    "status": "generated-unreviewed"
+  },
+  {
+    "request": "Mapo tofu",
+    "elapsedMs": 34356,
+    "recipe": {
+      "title": "Mapo tofu — Sichuan-style with beef",
+      "description": "AI-assisted draft · unreviewed. Times come from the durations in each step. Review ingredients, instructions and food handling before cooking.",
+      "servings": 4,
+      "prepMinutes": 15,
+      "cookMinutes": 15,
+      "waitMinutes": 0,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "name": "Soft tofu",
+          "amount": "600",
+          "unit": "g",
+          "note": "Ingredient 1. Refrigerated, water-packed tofu; drained and cut into 2 cm cubes. Soft rather than delicate silken tofu is easier to handle."
+        },
+        {
+          "name": "Garlic",
+          "amount": "3",
+          "unit": "cloves",
+          "note": "Ingredient 2. Peeled and finely chopped."
+        },
+        {
+          "name": "Fresh ginger",
+          "amount": "10",
+          "unit": "g",
+          "note": "Ingredient 3. Peeled and finely chopped."
+        },
+        {
+          "name": "Spring onions",
+          "amount": "2",
+          "unit": "stalks",
+          "note": "Ingredient 4. Thinly slice, keeping white and green parts separate.",
+          "alternatives": [
+            "25 g Chinese garlic greens — Thinly slice; add during the final 2 minutes for a stronger garlic flavour."
+          ]
+        },
+        {
+          "name": "Cornflour",
+          "amount": "2",
+          "unit": "tsp",
+          "note": "Ingredient 5. Cornstarch; stir with the cold water just before using.",
+          "alternatives": [
+            "1.5 tsp Potato starch — Makes a glossier sauce; add gradually and avoid prolonged boiling."
+          ]
+        },
+        {
+          "name": "Cold water",
+          "amount": "2",
+          "unit": "tbsp",
+          "note": "Ingredient 6. For the starch slurry."
+        },
+        {
+          "name": "Neutral cooking oil",
+          "amount": "2",
+          "unit": "tbsp",
+          "note": "Ingredient 7. Rapeseed or groundnut oil.",
+          "alternatives": [
+            "2 tbsp Sunflower oil — A similarly mild cooking oil."
+          ]
+        },
+        {
+          "name": "Raw minced beef",
+          "amount": "150",
+          "unit": "g",
+          "note": "Ingredient 8. Break into small crumbs while cooking.",
+          "alternatives": [
+            "150 g Raw minced pork — A common household variation; cook fully using the same method."
+          ]
+        },
+        {
+          "name": "Pixian doubanjiang",
+          "amount": "2",
+          "unit": "tbsp",
+          "note": "Ingredient 9. Fermented broad-bean and chilli paste; finely chop any large pieces. Saltiness and heat vary by brand."
+        },
+        {
+          "name": "Douchi",
+          "amount": "2",
+          "unit": "tsp",
+          "note": "Ingredient 10. Fermented salted black soybeans, not ordinary dried black beans; roughly chopped."
+        },
+        {
+          "name": "Ground dried Sichuan chilli",
+          "amount": "1",
+          "unit": "tsp",
+          "note": "Ingredient 11. Optional, for additional heat.",
+          "alternatives": [
+            "0.5 tsp Crushed dried red chilli flakes — Heat varies; start with this smaller amount. The sauce will be less finely textured."
+          ]
+        },
+        {
+          "name": "Unsalted chicken stock",
+          "amount": "250",
+          "unit": "ml",
+          "note": "Ingredient 12. Ready-to-use liquid stock.",
+          "alternatives": [
+            "250 ml Water — Produces a lighter sauce; the fermented seasonings still provide plenty of flavour."
+          ]
+        },
+        {
+          "name": "Light soy sauce",
+          "amount": "1",
+          "unit": "tsp",
+          "note": "Ingredient 13. Add only after tasting; the fermented ingredients may provide enough salt."
+        },
+        {
+          "name": "Ground Sichuan pepper",
+          "amount": "0.5",
+          "unit": "tsp",
+          "note": "Ingredient 14. Ground dried Sichuan pepper husks; adjust to taste for their citrus-like aroma and numbing sensation."
+        }
+      ],
+      "steps": [
+        "With the heat off, prepare the tofu (ingredient 1), garlic (2), fresh ginger (3), and spring onions (4) as listed, taking about 10 minutes. Keep the tofu cubes separate and intact; the aromatics should be finely chopped.",
+        "With the heat off, spend about 5 minutes measuring the remaining ingredients and chopping the Pixian doubanjiang (9) and fermented douchi (10). Mix the cornflour (5) with the cold water (6) until smooth. Keep the raw minced beef (8) separate from the prepared tofu and garnishes.",
+        "Heat the neutral cooking oil (7) in the wok over medium-high heat and add the raw minced beef (8). Cook for about 4 minutes, breaking it into fine crumbs, until lightly browned and cooked through; minced beef should reach 71°C.",
+        "Reduce to medium-low heat. Add the Pixian doubanjiang (9) and fermented douchi (10), stirring for the first minute. Add the garlic (2), fresh ginger (3), spring onion whites (4), and optional ground dried Sichuan chilli (11), then stir for another minute. This step takes about 2 minutes total; the oil should turn red and the mixture smell fragrant without the garlic scorching.",
+        "Add the ready-to-use unsalted chicken stock (12) and soft tofu cubes (1). Bring to a gentle simmer over medium heat, then reduce to medium-low and cook for about 7 minutes total. Gently push the sauce around the tofu rather than stirring vigorously. The tofu should be hot throughout and remain mostly intact. Taste the sauce with a clean spoon and add the light soy sauce (13) only if needed.",
+        "Stir the cornflour-and-water slurry (5 and 6) again, then drizzle it into the gently bubbling sauce over medium-low heat, adding only enough to lightly thicken it. Cook for about 2 minutes, gently moving the pan, until the sauce is glossy and coats the tofu rather than forming a stiff gravy. Turn off the heat, scatter over the spring onion greens (4) and ground Sichuan pepper (14), then taste and adjust the pepper before serving."
+      ],
+      "equipment": [
+        "Wide wok or deep frying pan",
+        "Spatula or broad spoon",
+        "Knife and chopping board",
+        "Small bowl",
+        "Measuring spoons and jug",
+        "Food thermometer"
+      ],
+      "substitutions": [
+        "For a meat-free household variation, replace the beef with 150 g finely chopped fresh shiitake mushrooms and use water or vegetable stock. Cook the mushrooms until their released moisture evaporates, allowing about 4 additional cooking minutes. Keep the tofu, doubanjiang, douchi, and Sichuan pepper."
+      ],
+      "safetyNotes": [
+        "This AI recipe draft is not kitchen-tested. No external source identifiers were supplied; this is a Sichuan-style home-cooking interpretation, and regional and household versions vary.",
+        "Elapsed time is about 30 minutes: 15 minutes active preparation plus 15 minutes cooking, with no resting or overlapping tasks.",
+        "Wash hands and clean utensils and surfaces after handling raw minced meat. Keep it separate from tofu and ready-to-eat garnishes.",
+        "Cook minced beef or the minced pork alternative to an internal temperature of 71°C.",
+        "Refrigerate leftovers promptly, within 2 hours, in shallow containers. Reheat until hot throughout.",
+        "Doubanjiang, douchi, and soy sauce vary in salt content; taste before adding the optional soy sauce. Check product labels for ingredients and allergens."
+      ],
+      "cuisine": "",
+      "diet": [],
+      "meals": [],
+      "privacy": "private",
+      "image": "",
+      "aiAssisted": true,
+      "provenance": "ai-generated",
+      "verificationStatus": "not-kitchen-tested",
+      "promptVersion": "recipe-generation-2026-11-09-title",
+      "schemaVersion": "recipe-schema-1",
+      "imageStatus": "pending"
+    },
+    "automatedProblems": [],
+    "status": "generated-unreviewed"
+  }
+]

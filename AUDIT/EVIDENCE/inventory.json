@@ -1,0 +1,6954 @@
+{
+  "routeFiles": [
+    "app/(auth)/_layout.tsx",
+    "app/(auth)/sign-in.tsx",
+    "app/(tabs)/_layout.tsx",
+    "app/(tabs)/challenges/[id].tsx",
+    "app/(tabs)/challenges/_layout.tsx",
+    "app/(tabs)/challenges/achievements.tsx",
+    "app/(tabs)/challenges/create.tsx",
+    "app/(tabs)/challenges/duet.tsx",
+    "app/(tabs)/challenges/events.tsx",
+    "app/(tabs)/challenges/feed.tsx",
+    "app/(tabs)/challenges/groups.tsx",
+    "app/(tabs)/challenges/index.tsx",
+    "app/(tabs)/cookbook/_layout.tsx",
+    "app/(tabs)/cookbook/add-recipe.tsx",
+    "app/(tabs)/cookbook/ai-recipe.tsx",
+    "app/(tabs)/cookbook/collections.tsx",
+    "app/(tabs)/cookbook/create.tsx",
+    "app/(tabs)/cookbook/edit/[id].tsx",
+    "app/(tabs)/cookbook/folder/[id].tsx",
+    "app/(tabs)/cookbook/index.tsx",
+    "app/(tabs)/cookbook/shopping.tsx",
+    "app/(tabs)/explore/_layout.tsx",
+    "app/(tabs)/explore/index.tsx",
+    "app/(tabs)/explore/kitchen.tsx",
+    "app/(tabs)/explore/nutrition/[id].tsx",
+    "app/(tabs)/explore/pantry-update.tsx",
+    "app/(tabs)/explore/recipe/[id].tsx",
+    "app/(tabs)/explore/story.tsx",
+    "app/(tabs)/home/_layout.tsx",
+    "app/(tabs)/home/ask.tsx",
+    "app/(tabs)/home/assistant.tsx",
+    "app/(tabs)/home/atlas.tsx",
+    "app/(tabs)/home/celebration.tsx",
+    "app/(tabs)/home/chef.tsx",
+    "app/(tabs)/home/cook-with.tsx",
+    "app/(tabs)/home/cuisines.tsx",
+    "app/(tabs)/home/discover.tsx",
+    "app/(tabs)/home/dish/[id].tsx",
+    "app/(tabs)/home/dishes.tsx",
+    "app/(tabs)/home/filters.tsx",
+    "app/(tabs)/home/index.tsx",
+    "app/(tabs)/home/ingredients-discovery.tsx",
+    "app/(tabs)/home/ingredients.tsx",
+    "app/(tabs)/home/meal-plan.tsx",
+    "app/(tabs)/home/meal.tsx",
+    "app/(tabs)/home/mystery-box.tsx",
+    "app/(tabs)/home/notifications.tsx",
+    "app/(tabs)/home/occasions.tsx",
+    "app/(tabs)/home/pantry.tsx",
+    "app/(tabs)/home/prep.tsx",
+    "app/(tabs)/home/preparing.tsx",
+    "app/(tabs)/home/recipe/[id].tsx",
+    "app/(tabs)/home/results.tsx",
+    "app/(tabs)/home/search.tsx",
+    "app/(tabs)/home/smoothie.tsx",
+    "app/(tabs)/home/spin.tsx",
+    "app/(tabs)/home/start-cook.tsx",
+    "app/(tabs)/home/tips.tsx",
+    "app/(tabs)/home/want.tsx",
+    "app/(tabs)/kitchen/_layout.tsx",
+    "app/(tabs)/kitchen/index.tsx",
+    "app/(tabs)/profile/_layout.tsx",
+    "app/(tabs)/profile/achievements.tsx",
+    "app/(tabs)/profile/chef-memory.tsx",
+    "app/(tabs)/profile/discovery.tsx",
+    "app/(tabs)/profile/index.tsx",
+    "app/(tabs)/profile/leaderboard.tsx",
+    "app/(tabs)/profile/life.tsx",
+    "app/(tabs)/profile/notifications.tsx",
+    "app/(tabs)/profile/pantry.tsx",
+    "app/(tabs)/profile/photos.tsx",
+    "app/(tabs)/profile/plan.tsx",
+    "app/(tabs)/profile/saved-posts.tsx",
+    "app/(tabs)/profile/saved.tsx",
+    "app/(tabs)/profile/settings.tsx",
+    "app/(tabs)/profile/tastes.tsx",
+    "app/(tabs)/profile/user/[id].tsx",
+    "app/_layout.tsx",
+    "app/admin/coverage.tsx",
+    "app/camera.tsx",
+    "app/chef/talk.tsx",
+    "app/cook/[id].tsx",
+    "app/dev/components.tsx",
+    "app/index.tsx",
+    "app/live/[id].tsx",
+    "app/onboarding.tsx",
+    "app/shorts.tsx",
+    "app/studio/[code].tsx",
+    "app/studio/chef/[username].tsx",
+    "app/studio/create.tsx",
+    "app/studio/host.tsx",
+    "app/studio/library.tsx",
+    "app/studio/me.tsx"
+  ],
+  "staticControls": [
+    {
+      "file": "app/shorts.tsx",
+      "line": 32,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 258,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 266,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 267,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 287,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 309,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 314,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 319,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 322,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 343,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 346,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 352,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 360,
+      "component": "Sheet",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 372,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 376,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 377,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 378,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 379,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 380,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 381,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 386,
+      "component": "Sheet",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 386,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 386,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 386,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 386,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 386,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 387,
+      "component": "Sheet",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 391,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 393,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 395,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/shorts.tsx",
+      "line": 396,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/onboarding.tsx",
+      "line": 60,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/onboarding.tsx",
+      "line": 93,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/onboarding.tsx",
+      "line": 95,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/onboarding.tsx",
+      "line": 104,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/onboarding.tsx",
+      "line": 109,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/onboarding.tsx",
+      "line": 117,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/onboarding.tsx",
+      "line": 118,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/camera.tsx",
+      "line": 35,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/host.tsx",
+      "line": 154,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/host.tsx",
+      "line": 186,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/host.tsx",
+      "line": 202,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/host.tsx",
+      "line": 217,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/host.tsx",
+      "line": 226,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/me.tsx",
+      "line": 59,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/me.tsx",
+      "line": 60,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/me.tsx",
+      "line": 62,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/me.tsx",
+      "line": 74,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 329,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 340,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 341,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 361,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 383,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 384,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 388,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 398,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 414,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 415,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 425,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 426,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 435,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 447,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 464,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 465,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 477,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 478,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 480,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 483,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 484,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 494,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 499,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 501,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 502,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 503,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 508,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 510,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 521,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 526,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 527,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 529,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 530,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 551,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 555,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 565,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 573,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 598,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 599,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 607,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 608,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 615,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 621,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 625,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 626,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 628,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 629,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 633,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 634,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 636,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 645,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 651,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 652,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 663,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 669,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 670,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 677,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 678,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 690,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 702,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 705,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 714,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 717,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 718,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 744,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/[code].tsx",
+      "line": 752,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/chef/[username].tsx",
+      "line": 57,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/chef/[username].tsx",
+      "line": 64,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/studio/chef/[username].tsx",
+      "line": 67,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/assistant.tsx",
+      "line": 150,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/assistant.tsx",
+      "line": 151,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/assistant.tsx",
+      "line": 155,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/assistant.tsx",
+      "line": 160,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/assistant.tsx",
+      "line": 161,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/assistant.tsx",
+      "line": 162,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/assistant.tsx",
+      "line": 165,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/assistant.tsx",
+      "line": 169,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/assistant.tsx",
+      "line": 169,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/assistant.tsx",
+      "line": 169,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/spin.tsx",
+      "line": 238,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/spin.tsx",
+      "line": 244,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/spin.tsx",
+      "line": 249,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/spin.tsx",
+      "line": 253,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/spin.tsx",
+      "line": 254,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/spin.tsx",
+      "line": 255,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/spin.tsx",
+      "line": 257,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/spin.tsx",
+      "line": 266,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/spin.tsx",
+      "line": 272,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/spin.tsx",
+      "line": 275,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/spin.tsx",
+      "line": 284,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/spin.tsx",
+      "line": 291,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/spin.tsx",
+      "line": 294,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/spin.tsx",
+      "line": 309,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/smoothie.tsx",
+      "line": 16,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/smoothie.tsx",
+      "line": 17,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/smoothie.tsx",
+      "line": 28,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 247,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 258,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 272,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 287,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 300,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 308,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 317,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 350,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 353,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 354,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 355,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 374,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 376,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 377,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 385,
+      "component": "Sheet",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 395,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 403,
+      "component": "Sheet",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 407,
+      "component": "Sheet",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 429,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 465,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 469,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 497,
+      "component": "Modal",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 500,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 504,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 518,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 523,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 531,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 538,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 540,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 549,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 552,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 553,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 559,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 569,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 571,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 573,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/meal-plan.tsx",
+      "line": 580,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/celebration.tsx",
+      "line": 53,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/celebration.tsx",
+      "line": 57,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/celebration.tsx",
+      "line": 57,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/celebration.tsx",
+      "line": 69,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/celebration.tsx",
+      "line": 78,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/want.tsx",
+      "line": 76,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/want.tsx",
+      "line": 84,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/cuisines.tsx",
+      "line": 33,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/cuisines.tsx",
+      "line": 34,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/cuisines.tsx",
+      "line": 34,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/cuisines.tsx",
+      "line": 37,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/cuisines.tsx",
+      "line": 38,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/cuisines.tsx",
+      "line": 41,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/cuisines.tsx",
+      "line": 42,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/prep.tsx",
+      "line": 59,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/home/prep.tsx",
+      "line": 65,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/challenges/create.tsx",
+      "line": 42,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/challenges/create.tsx",
+      "line": 52,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/challenges/duet.tsx",
+      "line": 29,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/challenges/[id].tsx",
+      "line": 43,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/cookbook/shopping.tsx",
+      "line": 44,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/cookbook/shopping.tsx",
+      "line": 51,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/cookbook/shopping.tsx",
+      "line": 52,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/cookbook/ai-recipe.tsx",
+      "line": 51,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/cookbook/ai-recipe.tsx",
+      "line": 53,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/cookbook/ai-recipe.tsx",
+      "line": 66,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/cookbook/collections.tsx",
+      "line": 39,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/cookbook/collections.tsx",
+      "line": 48,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/cookbook/folder/[id].tsx",
+      "line": 9,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/explore/story.tsx",
+      "line": 29,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/explore/story.tsx",
+      "line": 35,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/settings.tsx",
+      "line": 33,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/settings.tsx",
+      "line": 34,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/settings.tsx",
+      "line": 38,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/pantry.tsx",
+      "line": 158,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/pantry.tsx",
+      "line": 162,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/pantry.tsx",
+      "line": 164,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/pantry.tsx",
+      "line": 169,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/pantry.tsx",
+      "line": 176,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/pantry.tsx",
+      "line": 177,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/pantry.tsx",
+      "line": 194,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/pantry.tsx",
+      "line": 196,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/pantry.tsx",
+      "line": 206,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/pantry.tsx",
+      "line": 224,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/pantry.tsx",
+      "line": 225,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/pantry.tsx",
+      "line": 228,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/pantry.tsx",
+      "line": 230,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/pantry.tsx",
+      "line": 231,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/pantry.tsx",
+      "line": 232,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/pantry.tsx",
+      "line": 233,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/pantry.tsx",
+      "line": 243,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/tastes.tsx",
+      "line": 21,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/life.tsx",
+      "line": 85,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/life.tsx",
+      "line": 96,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/life.tsx",
+      "line": 106,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/life.tsx",
+      "line": 114,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/life.tsx",
+      "line": 120,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/life.tsx",
+      "line": 121,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/life.tsx",
+      "line": 128,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/life.tsx",
+      "line": 136,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/life.tsx",
+      "line": 143,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/life.tsx",
+      "line": 147,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/life.tsx",
+      "line": 153,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/life.tsx",
+      "line": 162,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/life.tsx",
+      "line": 163,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/life.tsx",
+      "line": 170,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/life.tsx",
+      "line": 178,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/life.tsx",
+      "line": 187,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/life.tsx",
+      "line": 192,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/notifications.tsx",
+      "line": 49,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/discovery.tsx",
+      "line": 10,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/discovery.tsx",
+      "line": 10,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/chef-memory.tsx",
+      "line": 40,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/user/[id].tsx",
+      "line": 22,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(tabs)/profile/user/[id].tsx",
+      "line": 24,
+      "component": "RecipeGrid",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/admin/coverage.tsx",
+      "line": 102,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 338,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 377,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 406,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 410,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 418,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 419,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 423,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 443,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 454,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 457,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 460,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 467,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 474,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 491,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 494,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 497,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 511,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 529,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 536,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 540,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 591,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 593,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 595,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 600,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 605,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 613,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 614,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 623,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/live/[id].tsx",
+      "line": 650,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/dev/components.tsx",
+      "line": 42,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/dev/components.tsx",
+      "line": 43,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/dev/components.tsx",
+      "line": 44,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/dev/components.tsx",
+      "line": 45,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/dev/components.tsx",
+      "line": 46,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/dev/components.tsx",
+      "line": 60,
+      "component": "RecipeCard",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/dev/components.tsx",
+      "line": 61,
+      "component": "RecipeCard",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/dev/components.tsx",
+      "line": 72,
+      "component": "Sheet",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/dev/components.tsx",
+      "line": 73,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(auth)/sign-in.tsx",
+      "line": 104,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(auth)/sign-in.tsx",
+      "line": 109,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(auth)/sign-in.tsx",
+      "line": 114,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(auth)/sign-in.tsx",
+      "line": 115,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(auth)/sign-in.tsx",
+      "line": 116,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "app/(auth)/sign-in.tsx",
+      "line": 117,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/Occasions.tsx",
+      "line": 40,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/Occasions.tsx",
+      "line": 51,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/Occasions.tsx",
+      "line": 92,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/Occasions.tsx",
+      "line": 96,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/Occasions.tsx",
+      "line": 97,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/Occasions.tsx",
+      "line": 138,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/Occasions.tsx",
+      "line": 139,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/Occasions.tsx",
+      "line": 140,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/Occasions.tsx",
+      "line": 148,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/FoodAtlas.tsx",
+      "line": 23,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/FoodAtlas.tsx",
+      "line": 43,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/FoodAtlas.tsx",
+      "line": 45,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/FoodAtlas.tsx",
+      "line": 46,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/FoodAtlas.tsx",
+      "line": 50,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/HomeScreen.tsx",
+      "line": 103,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/HomeScreen.tsx",
+      "line": 104,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/HomeScreen.tsx",
+      "line": 107,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/HomeScreen.tsx",
+      "line": 201,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/HomeScreen.tsx",
+      "line": 202,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/HomeScreen.tsx",
+      "line": 203,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/HomeScreen.tsx",
+      "line": 208,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/HomeScreen.tsx",
+      "line": 220,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/HomeScreen.tsx",
+      "line": 244,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/HomeScreen.tsx",
+      "line": 255,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/HomeScreen.tsx",
+      "line": 273,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/HomeScreen.tsx",
+      "line": 286,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/HomeScreen.tsx",
+      "line": 296,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/HomeScreen.tsx",
+      "line": 324,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/HomeScreen.tsx",
+      "line": 330,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/RecipeSlideshow.tsx",
+      "line": 41,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/RecipeSlideshow.tsx",
+      "line": 71,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/home/RecipeSlideshow.tsx",
+      "line": 79,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/DeviceCheck.tsx",
+      "line": 6,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/StudioCraft.tsx",
+      "line": 151,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/StudioCraft.tsx",
+      "line": 158,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/StudioCraft.tsx",
+      "line": 188,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/WebStage.web.tsx",
+      "line": 174,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/DeviceCheck.web.tsx",
+      "line": 5,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 516,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 517,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 518,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 519,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 521,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 527,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 528,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 529,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 530,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 532,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 535,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 539,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 540,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 541,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 547,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 553,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 554,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 559,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 560,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 562,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 567,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 569,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 570,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 571,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 576,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 579,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 580,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 581,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 591,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 592,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 596,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 597,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 598,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 599,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 601,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 603,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 611,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 614,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 615,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 617,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 617,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 617,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 618,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 619,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 619,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 619,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 619,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 623,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 629,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 631,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 631,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 631,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 632,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 633,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 637,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 638,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/studio/CookingVideoScreen.tsx",
+      "line": 639,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/pantry/AddGroceries.tsx",
+      "line": 330,
+      "component": "Modal",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/pantry/AddGroceries.tsx",
+      "line": 332,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/pantry/AddGroceries.tsx",
+      "line": 361,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/pantry/AddGroceries.tsx",
+      "line": 368,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/pantry/AddGroceries.tsx",
+      "line": 374,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/pantry/AddGroceries.tsx",
+      "line": 394,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/pantry/AddGroceries.tsx",
+      "line": 397,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/pantry/AddGroceries.tsx",
+      "line": 398,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/pantry/AddGroceries.tsx",
+      "line": 403,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/pantry/AddGroceries.tsx",
+      "line": 408,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/pantry/AddGroceries.tsx",
+      "line": 409,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/pantry/AddGroceries.tsx",
+      "line": 418,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/pantry/AddGroceries.tsx",
+      "line": 453,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/pantry/AddGroceries.tsx",
+      "line": 463,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/pantry/IngredientLink.tsx",
+      "line": 32,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/pantry/KitchenAdder.tsx",
+      "line": 69,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/pantry/KitchenAdder.tsx",
+      "line": 165,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/pantry/KitchenAdder.tsx",
+      "line": 169,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/pantry/KitchenAdder.tsx",
+      "line": 171,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/pantry/KitchenAdder.tsx",
+      "line": 176,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/plan/GroceryList.tsx",
+      "line": 50,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/plan/GroceryList.tsx",
+      "line": 61,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/plan/GroceryList.tsx",
+      "line": 77,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/plan/GroceryList.tsx",
+      "line": 85,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/plan/GroceryList.tsx",
+      "line": 86,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/plan/GroceryList.tsx",
+      "line": 92,
+      "component": "Sheet",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/plan/GroceryList.tsx",
+      "line": 92,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/plan/GroceryList.tsx",
+      "line": 92,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/plan/GroceryList.tsx",
+      "line": 102,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/TastePicker.tsx",
+      "line": 20,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/TastePicker.tsx",
+      "line": 21,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/TastePicker.tsx",
+      "line": 22,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/TastePicker.tsx",
+      "line": 23,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/TastePicker.tsx",
+      "line": 24,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 33,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 43,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 122,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 124,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 126,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 129,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 131,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 132,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 136,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 141,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 141,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 142,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 142,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 143,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 143,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 145,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 146,
+      "component": "Sheet",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 146,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 146,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 146,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 146,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 146,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 147,
+      "component": "Sheet",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 147,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 147,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 147,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 147,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/discovery/DiscoveryScreen.tsx",
+      "line": 147,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/agent/AskScreen.tsx",
+      "line": 87,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/agent/AskScreen.tsx",
+      "line": 92,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/agent/AskScreen.tsx",
+      "line": 97,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/agent/AskScreen.tsx",
+      "line": 102,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/agent/AskScreen.tsx",
+      "line": 103,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/agent/AskScreen.tsx",
+      "line": 110,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/agent/AskScreen.tsx",
+      "line": 115,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/agent/AskScreen.tsx",
+      "line": 116,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/agent/AskScreen.tsx",
+      "line": 120,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/agent/AskScreen.tsx",
+      "line": 121,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishFamily.tsx",
+      "line": 59,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DiscoveryModes.tsx",
+      "line": 5,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/MealScreen.tsx",
+      "line": 203,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/MealScreen.tsx",
+      "line": 204,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/MealScreen.tsx",
+      "line": 218,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/MealScreen.tsx",
+      "line": 228,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/MealScreen.tsx",
+      "line": 229,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/MealScreen.tsx",
+      "line": 231,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/MealScreen.tsx",
+      "line": 232,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/MealScreen.tsx",
+      "line": 233,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/MealScreen.tsx",
+      "line": 234,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/RecipeLookup.tsx",
+      "line": 18,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/RecipeLookup.tsx",
+      "line": 18,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/RecipeLookup.tsx",
+      "line": 18,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/RecipeLookup.tsx",
+      "line": 18,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 240,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 276,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 277,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 278,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 283,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 284,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 285,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 288,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 302,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 310,
+      "component": "Modal",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 310,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 312,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 313,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 314,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 315,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 316,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 318,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 320,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 322,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 322,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 322,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 322,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 322,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 325,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 327,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 328,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 329,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 330,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 332,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 333,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 335,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 336,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 341,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 343,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 355,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 356,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 356,
+      "component": "RecipeGrid",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 361,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 361,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 362,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 363,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 366,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 370,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 371,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 372,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 378,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 379,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 384,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 389,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 393,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 394,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 395,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 396,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 397,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 398,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 399,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 400,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 402,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 405,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 407,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 425,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 449,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/SearchScreen.tsx",
+      "line": 458,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/ScopedSearchInput.tsx",
+      "line": 8,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/ScopedSearchInput.tsx",
+      "line": 8,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishSuggest.tsx",
+      "line": 158,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishSuggest.tsx",
+      "line": 165,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishSuggest.tsx",
+      "line": 192,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishSuggest.tsx",
+      "line": 202,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishSuggest.tsx",
+      "line": 207,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishSuggest.tsx",
+      "line": 211,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishSuggest.tsx",
+      "line": 222,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishSuggest.tsx",
+      "line": 233,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishSuggest.tsx",
+      "line": 237,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishResults.tsx",
+      "line": 72,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishResults.tsx",
+      "line": 73,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishResults.tsx",
+      "line": 90,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishResults.tsx",
+      "line": 92,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishResults.tsx",
+      "line": 98,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishResults.tsx",
+      "line": 99,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishResults.tsx",
+      "line": 109,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishResults.tsx",
+      "line": 121,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishResults.tsx",
+      "line": 137,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/ExploreKitchen.tsx",
+      "line": 48,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/ExploreKitchen.tsx",
+      "line": 82,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/ExploreKitchen.tsx",
+      "line": 94,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/ExploreKitchen.tsx",
+      "line": 105,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/ExploreKitchen.tsx",
+      "line": 127,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/ExploreKitchen.tsx",
+      "line": 154,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/ExploreKitchen.tsx",
+      "line": 158,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/ExploreKitchen.tsx",
+      "line": 171,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/ExploreKitchen.tsx",
+      "line": 185,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/ExploreKitchen.tsx",
+      "line": 222,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/ExploreKitchen.tsx",
+      "line": 229,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/ExploreKitchen.tsx",
+      "line": 239,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/ExploreKitchen.tsx",
+      "line": 261,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishScreen.tsx",
+      "line": 98,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishScreen.tsx",
+      "line": 107,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishScreen.tsx",
+      "line": 108,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishScreen.tsx",
+      "line": 147,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishScreen.tsx",
+      "line": 161,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishScreen.tsx",
+      "line": 162,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishScreen.tsx",
+      "line": 163,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishScreen.tsx",
+      "line": 173,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishScreen.tsx",
+      "line": 175,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishScreen.tsx",
+      "line": 180,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishScreen.tsx",
+      "line": 185,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/DishScreen.tsx",
+      "line": 193,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/IngredientDiscoveryScreen.tsx",
+      "line": 64,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/IngredientDiscoveryScreen.tsx",
+      "line": 64,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/IngredientDiscoveryScreen.tsx",
+      "line": 64,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/IngredientDiscoveryScreen.tsx",
+      "line": 65,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/IngredientDiscoveryScreen.tsx",
+      "line": 67,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/IngredientDiscoveryScreen.tsx",
+      "line": 67,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/IngredientDiscoveryScreen.tsx",
+      "line": 71,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/IngredientDiscoveryScreen.tsx",
+      "line": 74,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/IngredientDiscoveryScreen.tsx",
+      "line": 74,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/IngredientDiscoveryScreen.tsx",
+      "line": 74,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/IngredientDiscoveryScreen.tsx",
+      "line": 76,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/IngredientDiscoveryScreen.tsx",
+      "line": 76,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/IngredientDiscoveryScreen.tsx",
+      "line": 76,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/IngredientDiscoveryScreen.tsx",
+      "line": 77,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/IngredientDiscoveryScreen.tsx",
+      "line": 78,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/IngredientDiscoveryScreen.tsx",
+      "line": 80,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/IngredientDiscoveryScreen.tsx",
+      "line": 81,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/IngredientDiscoveryScreen.tsx",
+      "line": 83,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/IngredientDiscoveryScreen.tsx",
+      "line": 91,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/IngredientDiscoveryScreen.tsx",
+      "line": 92,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/IngredientDiscoveryScreen.tsx",
+      "line": 93,
+      "component": "RecipeCard",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/IngredientDiscoveryScreen.tsx",
+      "line": 93,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/Autocomplete.tsx",
+      "line": 18,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/search/GeneratedDish.tsx",
+      "line": 150,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/voice/LiveVoiceCoach.tsx",
+      "line": 20,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/voice/LiveVoiceCoach.tsx",
+      "line": 20,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/voice/LiveVoiceCoach.tsx",
+      "line": 20,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/voice/LiveVoiceCoach.tsx",
+      "line": 20,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/voice/LiveVoiceCoach.tsx",
+      "line": 20,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/cook/CookingBoard.tsx",
+      "line": 67,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/cook/CookingBoard.tsx",
+      "line": 69,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/cook/CookingBoard.tsx",
+      "line": 86,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/cook/CookingBoard.tsx",
+      "line": 91,
+      "component": "Sheet",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/cook/CookingBoard.tsx",
+      "line": 95,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/cook/CookingBoard.tsx",
+      "line": 96,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/cook/CookingBoard.tsx",
+      "line": 131,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/cook/CookingBoard.tsx",
+      "line": 132,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/cook/CookingBoard.tsx",
+      "line": 142,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 39,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 40,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 44,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 48,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 48,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 49,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 50,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 53,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 54,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 54,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 56,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 56,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 57,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 57,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 58,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 59,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 59,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 60,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 60,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 61,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 62,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 63,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 63,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 64,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 65,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipeEditorScreen.tsx",
+      "line": 65,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipesScreen.tsx",
+      "line": 26,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipesScreen.tsx",
+      "line": 26,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipesScreen.tsx",
+      "line": 27,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipesScreen.tsx",
+      "line": 28,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipesScreen.tsx",
+      "line": 30,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipesScreen.tsx",
+      "line": 30,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipesScreen.tsx",
+      "line": 30,
+      "component": "RecipeGrid",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipesScreen.tsx",
+      "line": 36,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipesScreen.tsx",
+      "line": 42,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/RecipesScreen.tsx",
+      "line": 42,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/SaveSheet.tsx",
+      "line": 46,
+      "component": "Sheet",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/SaveSheet.tsx",
+      "line": 53,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/SaveSheet.tsx",
+      "line": 54,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/recipes/SaveSheet.tsx",
+      "line": 64,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/complete.tsx",
+      "line": 124,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/PlaceSearch.tsx",
+      "line": 92,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/PlaceSearch.tsx",
+      "line": 101,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/PlaceSearch.tsx",
+      "line": 115,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/PlaceSearch.tsx",
+      "line": 139,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/PlaceSearch.tsx",
+      "line": 140,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 79,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 248,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 258,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 274,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 278,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 290,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 350,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 369,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 385,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 390,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 391,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 391,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 412,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 427,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 441,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 458,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 460,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 480,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 486,
+      "component": "Sheet",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 486,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 486,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 486,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 487,
+      "component": "Sheet",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 488,
+      "component": "Sheet",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 491,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 492,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 493,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 494,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 495,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 496,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 500,
+      "component": "Sheet",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 504,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 505,
+      "component": "Choice",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 511,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 545,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 558,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 805,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 812,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 823,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 827,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 842,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 847,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 863,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 870,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 884,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 888,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 893,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 972,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 975,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/RecipeScreen.tsx",
+      "line": 1002,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/FoodResults.tsx",
+      "line": 172,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/FoodResults.tsx",
+      "line": 179,
+      "component": "RecipeGrid",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/FoodResults.tsx",
+      "line": 184,
+      "component": "RecipeGrid",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/FoodResults.tsx",
+      "line": 191,
+      "component": "RecipeGrid",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/FoodResults.tsx",
+      "line": 201,
+      "component": "RecipeGrid",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/FoodResults.tsx",
+      "line": 207,
+      "component": "RecipeGrid",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/FoodResults.tsx",
+      "line": 213,
+      "component": "RecipeGrid",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/FoodResults.tsx",
+      "line": 219,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/FoodResults.tsx",
+      "line": 223,
+      "component": "RecipeGrid",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/ui.tsx",
+      "line": 61,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/ui.tsx",
+      "line": 110,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/ui.tsx",
+      "line": 162,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/ui.tsx",
+      "line": 183,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/ui.tsx",
+      "line": 184,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/ui.tsx",
+      "line": 198,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/ui.tsx",
+      "line": 254,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/ui.tsx",
+      "line": 278,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/ui.tsx",
+      "line": 348,
+      "component": "RecipeCard",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/ui.tsx",
+      "line": 367,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/ui.tsx",
+      "line": 402,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/ui.tsx",
+      "line": 433,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/menu/ui.tsx",
+      "line": 450,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/kitchen/KitchenScreen.tsx",
+      "line": 39,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/kitchen/KitchenScreen.tsx",
+      "line": 54,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/kitchen/KitchenScreen.tsx",
+      "line": 74,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/kitchen/KitchenScreen.tsx",
+      "line": 84,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 476,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 480,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 488,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 493,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 493,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 494,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 498,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 507,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 508,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 511,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 512,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 524,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 525,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 526,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 531,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 540,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 550,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 552,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 553,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 561,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 571,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 573,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 574,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 577,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 585,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 591,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 592,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 597,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 601,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 606,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 607,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 609,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 617,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 618,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 619,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 624,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 630,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 653,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 660,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 662,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 668,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 679,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 681,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 682,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 683,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 685,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 691,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 692,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 693,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 694,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 697,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 698,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 699,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 706,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 708,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 709,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 710,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 720,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 722,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 728,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 731,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 732,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 733,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 738,
+      "component": "Sheet",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 738,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 738,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 739,
+      "component": "Sheet",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 739,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 739,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 739,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 739,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 739,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/FeedScreen.tsx",
+      "line": 761,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/GroupsBoard.tsx",
+      "line": 74,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/GroupsBoard.tsx",
+      "line": 108,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/GroupsBoard.tsx",
+      "line": 258,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/GroupsBoard.tsx",
+      "line": 264,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/GroupsBoard.tsx",
+      "line": 265,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/GroupsBoard.tsx",
+      "line": 277,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/features/community/GroupsBoard.tsx",
+      "line": 307,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Fields.tsx",
+      "line": 23,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Fields.tsx",
+      "line": 32,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Fields.tsx",
+      "line": 59,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Fields.tsx",
+      "line": 93,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Fields.tsx",
+      "line": 103,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Fields.tsx",
+      "line": 133,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/ScreenScaffold.tsx",
+      "line": 23,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Card.tsx",
+      "line": 54,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/PreviewAccessibility.tsx",
+      "line": 14,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Sheet.tsx",
+      "line": 9,
+      "component": "Modal",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Sheet.tsx",
+      "line": 10,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Sheet.tsx",
+      "line": 15,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Sheet.tsx",
+      "line": 26,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Chip.tsx",
+      "line": 27,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Chip.tsx",
+      "line": 37,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/BrandBar.tsx",
+      "line": 11,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/BrandBar.tsx",
+      "line": 30,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/BrandBar.tsx",
+      "line": 31,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Motion.tsx",
+      "line": 65,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Feedback.tsx",
+      "line": 60,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Feedback.tsx",
+      "line": 64,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Feedback.tsx",
+      "line": 92,
+      "component": "Modal",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Feedback.tsx",
+      "line": 93,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Feedback.tsx",
+      "line": 123,
+      "component": "Modal",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Feedback.tsx",
+      "line": 128,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Feedback.tsx",
+      "line": 129,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Feedback.tsx",
+      "line": 162,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Feedback.tsx",
+      "line": 179,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/ResultPager.tsx",
+      "line": 25,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Button.tsx",
+      "line": 45,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Button.tsx",
+      "line": 97,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/Button.tsx",
+      "line": 130,
+      "component": "Button",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/TabBar.tsx",
+      "line": 116,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/TabBar.tsx",
+      "line": 124,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/TabBar.tsx",
+      "line": 134,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/TabBar.tsx",
+      "line": 138,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/kit/TabBar.tsx",
+      "line": 165,
+      "component": "Pressable",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/RecipeDetailScreen.tsx",
+      "line": 374,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/FindByPantryScreen.tsx",
+      "line": 44,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/MyCookbookScreen.tsx",
+      "line": 186,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/MyCookbookScreen.tsx",
+      "line": 188,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/MyCookbookScreen.tsx",
+      "line": 199,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/MyCookbookScreen.tsx",
+      "line": 229,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/MyCookbookScreen.tsx",
+      "line": 256,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/MyCookbookScreen.tsx",
+      "line": 319,
+      "component": "Modal",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/MyCookbookScreen.tsx",
+      "line": 323,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/MyCookbookScreen.tsx",
+      "line": 360,
+      "component": "Modal",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/MyCookbookScreen.tsx",
+      "line": 383,
+      "component": "Modal",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/MyCookbookScreen.tsx",
+      "line": 391,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/MyCookbookScreen.tsx",
+      "line": 392,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/MyCookbookScreen.tsx",
+      "line": 403,
+      "component": "Modal",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/MyCookbookScreen.tsx",
+      "line": 407,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/MyCookbookScreen.tsx",
+      "line": 444,
+      "component": "Modal",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/AssistantScreen.tsx",
+      "line": 119,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/CookingModeScreen.tsx",
+      "line": 298,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/CookingModeScreen.tsx",
+      "line": 348,
+      "component": "Modal",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/CookingModeScreen.tsx",
+      "line": 372,
+      "component": "Modal",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/CookingModeScreen.tsx",
+      "line": 388,
+      "component": "Modal",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/CookingModeScreen.tsx",
+      "line": 409,
+      "component": "Modal",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/CookingModeScreen.tsx",
+      "line": 429,
+      "component": "Modal",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/CookingModeScreen.tsx",
+      "line": 531,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/MyPantryScreen.tsx",
+      "line": 324,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/MyPantryScreen.tsx",
+      "line": 448,
+      "component": "Modal",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/MyPantryScreen.tsx",
+      "line": 473,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/MyPantryScreen.tsx",
+      "line": 485,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/MyPantryScreen.tsx",
+      "line": 558,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/CreateScreen.tsx",
+      "line": 35,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/CreateScreen.tsx",
+      "line": 36,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/CreateScreen.tsx",
+      "line": 37,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/CreateScreen.tsx",
+      "line": 38,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/CreateScreen.tsx",
+      "line": 39,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/SpinToCookScreen.tsx",
+      "line": 150,
+      "component": "RecipeCard",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/ExploreScreen.tsx",
+      "line": 17,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/ShoppingListScreen.tsx",
+      "line": 326,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/MealPlanScreen.tsx",
+      "line": 32,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/MealPlanScreen.tsx",
+      "line": 33,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/MealPlanScreen.tsx",
+      "line": 34,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/HomeScreen.tsx",
+      "line": 79,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/HomeScreen.tsx",
+      "line": 437,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/HomeScreen.tsx",
+      "line": 611,
+      "component": "RecipeCard",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/SmoothieStudioScreen.tsx",
+      "line": 23,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/FindByIngredientsScreen.tsx",
+      "line": 44,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/Groups/CookingGroups.tsx",
+      "line": 109,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/CookingSession/LiveCookingSession.tsx",
+      "line": 738,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/CookingSession/LiveCookingSession.tsx",
+      "line": 763,
+      "component": "Modal",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/screens/CookingSession/LiveCookingSession.tsx",
+      "line": 764,
+      "component": "Modal",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/components/Features/MysteryBox.tsx",
+      "line": 130,
+      "component": "TextInput",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "src/components/Features/MysteryBox.tsx",
+      "line": 220,
+      "component": "Button",
+      "status": "NOT TESTED"
+    }
+  ],
+  "endpoints": [
+    {
+      "file": "backend/video-processing.js",
+      "line": 163,
+      "method": "GET",
+      "path": "/api/media/capabilities",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/video-processing.js",
+      "line": 164,
+      "method": "POST",
+      "path": "/api/media/jobs",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/video-processing.js",
+      "line": 174,
+      "method": "POST",
+      "path": "/api/media/compositions",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/video-processing.js",
+      "line": 195,
+      "method": "GET",
+      "path": "/api/media/jobs/:id",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/video-processing.js",
+      "line": 198,
+      "method": "POST",
+      "path": "/api/media/recipe-suggestion",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 377,
+      "method": "GET",
+      "path": "/api/system/health",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 382,
+      "method": "GET",
+      "path": "/api/system/quality",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 560,
+      "method": "GET",
+      "path": "/api/recipes",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 566,
+      "method": "GET",
+      "path": "/api/catalog/resolve",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 576,
+      "method": "GET",
+      "path": "/api/recipes/:id",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 590,
+      "method": "POST",
+      "path": "/api/recipes/:id/report",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 688,
+      "method": "GET",
+      "path": "/api/catalog/suggest",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 709,
+      "method": "GET",
+      "path": "/api/catalog/cuisines",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 736,
+      "method": "POST",
+      "path": "/api/catalog/pantry",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 789,
+      "method": "GET",
+      "path": "/api/catalog/quality",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 824,
+      "method": "POST",
+      "path": "/api/import/products",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 859,
+      "method": "GET",
+      "path": "/api/ingredients",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 876,
+      "method": "GET",
+      "path": "/api/ingredients/products",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 890,
+      "method": "GET",
+      "path": "/api/catalog/sources",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 924,
+      "method": "GET",
+      "path": "/api/health",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 928,
+      "method": "GET",
+      "path": "/api/catalog/coverage",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1027,
+      "method": "GET",
+      "path": "/api/catalog/home",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1044,
+      "method": "GET",
+      "path": "/api/catalog/search",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1164,
+      "method": "GET",
+      "path": "/api/search/suggest",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1165,
+      "method": "GET",
+      "path": "/api/search/dishes",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1167,
+      "method": "GET",
+      "path": "/api/countries/:code/atlas",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1181,
+      "method": "GET",
+      "path": "/api/search/stats",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1199,
+      "method": "GET",
+      "path": "/api/dishes/:id",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1211,
+      "method": "GET",
+      "path": "/api/discover",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1619,
+      "method": "GET",
+      "path": "/api/meals",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1632,
+      "method": "POST",
+      "path": "/api/meals",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1663,
+      "method": "POST",
+      "path": "/api/recipes/resolve",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1765,
+      "method": "GET",
+      "path": "/api/recipes/resolve/:key",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1789,
+      "method": "POST",
+      "path": "/api/recipes/search",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1840,
+      "method": "POST",
+      "path": "/api/recipes/family",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1863,
+      "method": "POST",
+      "path": "/api/challenges",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1879,
+      "method": "GET",
+      "path": "/api/challenges",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1883,
+      "method": "POST",
+      "path": "/api/challenges/:id/join",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1893,
+      "method": "GET",
+      "path": "/api/groups",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1898,
+      "method": "POST",
+      "path": "/api/groups",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1903,
+      "method": "POST",
+      "path": "/api/groups/:id/join",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1908,
+      "method": "POST",
+      "path": "/api/groups/:id/review",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1913,
+      "method": "POST",
+      "path": "/api/groups/:id/leave",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1918,
+      "method": "GET",
+      "path": "/api/groups/:id/members",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1927,
+      "method": "GET",
+      "path": "/api/events",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1973,
+      "method": "GET",
+      "path": "/api/live/sessions",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1978,
+      "method": "POST",
+      "path": "/api/live/sessions",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 1996,
+      "method": "GET",
+      "path": "/api/live/sessions/:code",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2002,
+      "method": "POST",
+      "path": "/api/live/sessions/:code/join",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2031,
+      "method": "POST",
+      "path": "/api/live/sessions/:code/step",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2044,
+      "method": "POST",
+      "path": "/api/live/sessions/:code/note",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2056,
+      "method": "POST",
+      "path": "/api/live/sessions/:code/invite",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2072,
+      "method": "POST",
+      "path": "/api/live/sessions/:code/comments",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2086,
+      "method": "GET",
+      "path": "/api/live/invites",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2100,
+      "method": "GET",
+      "path": "/api/kitchens",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2110,
+      "method": "POST",
+      "path": "/api/kitchens/:id/join",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2147,
+      "method": "POST",
+      "path": "/api/live/sessions/:code/pace",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2161,
+      "method": "POST",
+      "path": "/api/live/sessions/:code/timer",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2173,
+      "method": "POST",
+      "path": "/api/live/sessions/:code/leave",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2193,
+      "method": "POST",
+      "path": "/api/live/sessions/:code/report",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2467,
+      "method": "POST",
+      "path": "/api/recipes/private-draft",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2482,
+      "method": "POST",
+      "path": "/api/recipes/generateByFilters",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2495,
+      "method": "POST",
+      "path": "/api/recipes/generateByIngredients",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2543,
+      "method": "GET",
+      "path": "/api/images",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2550,
+      "method": "POST",
+      "path": "/api/recipes/:id/photo",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2618,
+      "method": "POST",
+      "path": "/api/images/enrich",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2656,
+      "method": "POST",
+      "path": "/api/images/:id",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2672,
+      "method": "POST",
+      "path": "/api/pantry/read",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2724,
+      "method": "GET",
+      "path": "/api/pantry/barcode/:code",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2760,
+      "method": "POST",
+      "path": "/api/mealplan/generate",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2780,
+      "method": "POST",
+      "path": "/api/celebrate/plan",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2790,
+      "method": "POST",
+      "path": "/api/events",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2797,
+      "method": "POST",
+      "path": "/api/agent/cook",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2811,
+      "method": "POST",
+      "path": "/api/agent",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2837,
+      "method": "POST",
+      "path": "/api/assistant/message",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2857,
+      "method": "POST",
+      "path": "/api/voice/realtime",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2865,
+      "method": "POST",
+      "path": "/api/voice/tts",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2890,
+      "method": "POST",
+      "path": "/api/voice/stt",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2911,
+      "method": "POST",
+      "path": "/api/livekit/token",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2931,
+      "method": "GET",
+      "path": "/api/library/recipes",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2932,
+      "method": "GET",
+      "path": "/api/library/recipes/:id",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2933,
+      "method": "POST",
+      "path": "/api/library/recipes",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2950,
+      "method": "POST",
+      "path": "/api/library/recipes/:id/remove",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2953,
+      "method": "POST",
+      "path": "/api/library/recipes/:id/like",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2957,
+      "method": "GET",
+      "path": "/api/library/recipes",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2963,
+      "method": "GET",
+      "path": "/api/library/recipes/:id",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2969,
+      "method": "POST",
+      "path": "/api/library/recipes",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2973,
+      "method": "POST",
+      "path": "/api/library/recipes/:id/remove",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2977,
+      "method": "POST",
+      "path": "/api/library/recipes/:id/like",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 2989,
+      "method": "POST",
+      "path": "/api/accounts/provision",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3007,
+      "method": "POST",
+      "path": "/api/accounts/register",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3027,
+      "method": "POST",
+      "path": "/api/accounts/login",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3043,
+      "method": "POST",
+      "path": "/api/accounts/logout",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3045,
+      "method": "GET",
+      "path": "/api/studio/board",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3052,
+      "method": "GET",
+      "path": "/api/studio/suggested-cooks",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3075,
+      "method": "GET",
+      "path": "/api/studio/people",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3088,
+      "method": "GET",
+      "path": "/api/studio/sessions",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3097,
+      "method": "POST",
+      "path": "/api/studio/sessions",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3105,
+      "method": "GET",
+      "path": "/api/studio/sessions/:code",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3109,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/join",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3116,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/start",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3123,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/end",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3130,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/comments",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3137,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/questions",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3144,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/pin",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3151,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/hide",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3158,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/block",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3165,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/stage/request",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3172,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/stage/review",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3179,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/stage/join",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3186,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/stage/leave",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3193,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/invite",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3200,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/invite/accept",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3207,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/invite/decline",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3214,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/step",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3221,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/pace",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3228,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/timer",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3235,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/follow-host",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3242,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/ingredients",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3249,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/rsvp",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3256,
+      "method": "POST",
+      "path": "/api/studio/follow",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3268,
+      "method": "POST",
+      "path": "/api/studio/contacts",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3272,
+      "method": "GET",
+      "path": "/api/studio/inbox",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3281,
+      "method": "POST",
+      "path": "/api/studio/profile",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3285,
+      "method": "GET",
+      "path": "/api/studio/profile/:username",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3294,
+      "method": "POST",
+      "path": "/api/studio/followers/remove",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3306,
+      "method": "POST",
+      "path": "/api/studio/follow/review",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3318,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/update",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3325,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/cancel",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3332,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/leave",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3339,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/react",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3346,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/report",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3353,
+      "method": "POST",
+      "path": "/api/studio/sessions/:code/rate",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3360,
+      "method": "GET",
+      "path": "/api/services/status",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3361,
+      "method": "POST",
+      "path": "/api/studio/:code/media",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3406,
+      "method": "GET",
+      "path": "/api/feed",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3415,
+      "method": "POST",
+      "path": "/api/feed",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3475,
+      "method": "POST",
+      "path": "/api/media/videos",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3509,
+      "method": "GET",
+      "path": "/api/feed/:id",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3514,
+      "method": "POST",
+      "path": "/api/feed/:id/like",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3519,
+      "method": "POST",
+      "path": "/api/feed/:id/comments",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3527,
+      "method": "POST",
+      "path": "/api/feed/:id/report",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3532,
+      "method": "DELETE",
+      "path": "/api/feed/:id",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3538,
+      "method": "GET",
+      "path": "/api/social/circle",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3539,
+      "method": "POST",
+      "path": "/api/social/follow",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3547,
+      "method": "GET",
+      "path": "/api/social/notifications",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3548,
+      "method": "GET",
+      "path": "/api/social/achievements",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3549,
+      "method": "GET",
+      "path": "/api/social/leaderboard",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3556,
+      "method": "GET",
+      "path": "/api/cookbook/folders",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3560,
+      "method": "POST",
+      "path": "/api/cookbook/folders",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3567,
+      "method": "PUT",
+      "path": "/api/cookbook/folders/:id",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3578,
+      "method": "DELETE",
+      "path": "/api/cookbook/folders/:id",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3586,
+      "method": "GET",
+      "path": "/api/cookbook/folders/:id/recipes",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3592,
+      "method": "POST",
+      "path": "/api/cookbook/folders/:id/recipes",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3600,
+      "method": "PUT",
+      "path": "/api/cookbook/recipes/:id",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3614,
+      "method": "DELETE",
+      "path": "/api/cookbook/recipes/:id",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/index.js",
+      "line": 3621,
+      "method": "GET",
+      "path": "/",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/studio-media.js",
+      "line": 133,
+      "method": "POST",
+      "path": "/api/media/label-review",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/studio-media.js",
+      "line": 153,
+      "method": "POST",
+      "path": "/api/media/photo-clips",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/studio-media.js",
+      "line": 174,
+      "method": "POST",
+      "path": "/api/media/audio",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/studio-media.js",
+      "line": 183,
+      "method": "GET",
+      "path": "/api/media/audio/:name",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/studio-media.js",
+      "line": 191,
+      "method": "POST",
+      "path": "/api/media/narration",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/studio-media.js",
+      "line": 203,
+      "method": "POST",
+      "path": "/api/media/captions",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/studio-media.js",
+      "line": 226,
+      "method": "POST",
+      "path": "/api/media/command-cuts",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/studio-media.js",
+      "line": 250,
+      "method": "POST",
+      "path": "/api/media/smart-edit",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/discovery-routes.js",
+      "line": 23,
+      "method": "GET",
+      "path": "/api/discovery/feed",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/discovery-routes.js",
+      "line": 39,
+      "method": "GET",
+      "path": "/api/discovery/preferences",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/discovery-routes.js",
+      "line": 40,
+      "method": "POST",
+      "path": "/api/discovery/preferences",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/discovery-routes.js",
+      "line": 41,
+      "method": "POST",
+      "path": "/api/discovery/reset",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/discovery-routes.js",
+      "line": 42,
+      "method": "GET",
+      "path": "/api/discovery/activity",
+      "status": "NOT TESTED"
+    },
+    {
+      "file": "backend/discovery-routes.js",
+      "line": 43,
+      "method": "POST",
+      "path": "/api/discovery/events",
+      "status": "NOT TESTED"
+    }
+  ],
+  "tables": [
+    {
+      "name": "cuisine_documents",
+      "file": "backend/database.js",
+      "line": 30
+    },
+    {
+      "name": "cuisine_search_terms",
+      "file": "backend/database.js",
+      "line": 31
+    },
+    {
+      "name": "cuisine_recipe_dishes",
+      "file": "backend/database.js",
+      "line": 37
+    },
+    {
+      "name": "cuisine_metadata",
+      "file": "backend/database.js",
+      "line": 39
+    },
+    {
+      "name": "cuisine_recipes",
+      "file": "backend/database.js",
+      "line": 40
+    },
+    {
+      "name": "cuisine_dishes",
+      "file": "backend/database.js",
+      "line": 53
+    },
+    {
+      "name": "cuisine_facets",
+      "file": "backend/database.js",
+      "line": 68
+    },
+    {
+      "name": "cuisine_recipe_facets",
+      "file": "backend/database.js",
+      "line": 69
+    },
+    {
+      "name": "cuisine_limits",
+      "file": "backend/database.js",
+      "line": 71
+    },
+    {
+      "name": "cuisine_auth_sessions",
+      "file": "backend/database.js",
+      "line": 72
+    },
+    {
+      "name": "cuisine_media_uploads",
+      "file": "backend/database.js",
+      "line": 73
+    },
+    {
+      "name": "cuisine_media_tickets",
+      "file": "backend/database.js",
+      "line": 74
+    },
+    {
+      "name": "cuisine_ingestion_jobs",
+      "file": "backend/database.js",
+      "line": 75
+    },
+    {
+      "name": "cuisine_ingestion_errors",
+      "file": "backend/database.js",
+      "line": 80
+    },
+    {
+      "name": "cuisine_products",
+      "file": "backend/database.js",
+      "line": 84
+    },
+    {
+      "name": "cuisine_ingredients",
+      "file": "backend/database.js",
+      "line": 90
+    },
+    {
+      "name": "cuisine_ingredient_aliases",
+      "file": "backend/database.js",
+      "line": 99
+    },
+    {
+      "name": "cuisine_ingredient_cuisines",
+      "file": "backend/database.js",
+      "line": 102
+    },
+    {
+      "name": "cuisine_ingredient_nutrition",
+      "file": "backend/database.js",
+      "line": 105
+    },
+    {
+      "name": "cuisine_ingredient_substitutions",
+      "file": "backend/database.js",
+      "line": 109
+    },
+    {
+      "name": "cuisine_ingredient_sources",
+      "file": "backend/database.js",
+      "line": 112
+    },
+    {
+      "name": "cuisine_retailers",
+      "file": "backend/database.js",
+      "line": 115
+    },
+    {
+      "name": "cuisine_events",
+      "file": "backend/database.js",
+      "line": 118
+    },
+    {
+      "name": "cuisine_recipe_memory",
+      "file": "backend/database.js",
+      "line": 124
+    },
+    {
+      "name": "cuisine_generation_jobs",
+      "file": "backend/database.js",
+      "line": 127
+    },
+    {
+      "name": "cuisine_recipe_checks",
+      "file": "backend/database.js",
+      "line": 138
+    },
+    {
+      "name": "cuisine_recipe_memory",
+      "file": "backend/serverless-startup.js",
+      "line": 7
+    },
+    {
+      "name": "cuisine_generation_jobs",
+      "file": "backend/serverless-startup.js",
+      "line": 8
+    }
+  ]
+}

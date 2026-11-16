@@ -54,12 +54,18 @@ describe('dish identity', () => {
   });
 
   it('recognizes name-only dishes without pretending a recipe is saved', () => {
-    for (const name of ['Githeri', 'Mofongo', 'Nasi lemak', 'Palak paneer', 'Shawarma', "Shepherd's pie", 'Bulgogi', 'Pozole', 'Moqueca', 'Okonomiyaki', 'Sinigang']) {
+    for (const name of ['Githeri', 'Mofongo', 'Nasi lemak', 'Palak paneer', 'Shawarma', 'Pozole', 'Okonomiyaki', 'Sinigang']) {
       const found = searchCatalog(recipes, { q: name });
       assert.equal(found.recipes.length, 0, name);
       assert.equal(found.dishes.some((dish) => dish.name.toLowerCase() === name.toLowerCase() && !dish.recipe), true, name);
       assert.equal(classifyQuery(name, recipes).status, 'resolving', name);
     }
+    // Shepherd's pie now has a written holiday recipe, which must win over a name-only entry.
+    assert.ok(searchCatalog(recipes, { q: "Shepherd's pie" }).recipes.some((recipe) => recipe.id === 'hol-shepherds-pie'));
+    // Bulgogi now has a written catalog recipe, which must win over a name-only entry.
+    assert.deepEqual(searchCatalog(recipes, { q: 'Bulgogi' }).recipes.map((recipe) => recipe.id), ['hol-bulgogi']);
+    // Moqueca shipped with a saved recipe, so its dish entry links to it instead of claiming none.
+    assert.equal(searchCatalog(recipes, { q: 'Moqueca' }).dishes.some((dish) => dish.name === 'Moqueca' && dish.recipe), true);
   });
 
   it('rejects an invalid draft and a draft for the wrong dish', () => {

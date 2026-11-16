@@ -69,6 +69,6 @@ export function countryNamed(rawText, word) {
   const folded = fold(word);
   if (!PROPER_ONLY.has(folded)) return hasWord(fold(normalized), word);
   const proper = folded.charAt(0).toUpperCase() + folded.slice(1);
-  const re = new RegExp(`(^|[^A-Za-z])${proper}(?![A-Za-z])(?!\\s+(?:pepper|peppers|chili|chilli|powder|relleno|con))`);
+  const re = new RegExp(`(^|[^A-Za-z])${proper}(?![A-Za-z])(?!\\s+(?:pepper|peppers|chili|chilli|powder|relleno|con|fowl|pig|pigs|hen|hens|sandwich|breast|meat|bird|birds|legs?))`);
   return re.test(normalized);
 }

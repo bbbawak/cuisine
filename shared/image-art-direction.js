@@ -3,7 +3,7 @@
 // version and a hash so every stored picture can be traced to the exact words that made it.
 import { createHash } from 'node:crypto';
 
-export const PROMPT_VERSION = 'cuisine-editorial-v3';
+export const PROMPT_VERSION = 'cuisine-editorial-v4';
 export const IMAGE_SIZE = '1536x1024';
 const BRIEF_LIMIT = 26000;
 
@@ -38,6 +38,24 @@ function dishForm(recipe) {
   if (/\b(salad|slaw|raw)\b/.test(text)) return { id: 'fresh', shot: 'a top-down angle on bright, fresh ingredients', serve: 'tossed and plated, fresh and bright' };
   if (/\b(cake|pie|tart|cookie|dessert|pudding|bread|pastry|dough|puff)\b/.test(text)) return { id: 'baked-sweet', shot: 'a 45 degree angle showing the crumb, crust or cut face', serve: 'sliced or broken open so the inside shows' };
   return { id: 'plated', shot: 'a 45 degree angle on the plated dish', serve: 'plated generously' };
+}
+
+// Dishes that image models often get wrong, with what must and must not appear. Matched on the recipe's own title.
+const DISH_RULES = [
+  { match: /\bjollof\b/i, rule: 'Jollof rice is long-grain rice cooked in a tomato, pepper and onion base, so the grains are separate and evenly red-orange throughout. It is not fried rice with vegetables mixed in, and not plain rice with sauce on top.' },
+  { match: /\bndol[eè]\b/i, rule: 'Ndolé is a thick stew of finely chopped bitterleaf cooked into ground peanut paste, dark green flecked with tan. It is not a leafy curry, a spinach soup, or a clear broth.' },
+  { match: /\begusi\b/i, rule: 'Egusi soup is thickened with ground melon seeds, which form soft, curd-like yellow clumps through the greens and sauce. Show only the greens and proteins this recipe lists.' },
+  { match: /\bacorn squash\b/i, rule: 'Show halved acorn squash with its dark green ribbed skin and roasted golden flesh, each half filled with the recipe\'s filling. No quinoa, cranberries, sausage or cheese unless the recipe lists them.' },
+  { match: /\bspatchcock\b/i, rule: 'A spatchcocked bird is flattened, backbone removed, lying flat on the pan. It must not look like a whole upright stuffed bird.' },
+  { match: /\bturkey breast\b/i, rule: 'Show a single roasted turkey breast, sliced or whole. Never a whole turkey.' },
+  { match: /\bturkey legs?\b/i, rule: 'Show roasted turkey legs only. Never a whole turkey.' },
+  { match: /\bsmoked turkey\b/i, rule: 'A smoked turkey has a deep mahogany, smoke-darkened skin, not the golden skin of an oven roast.' },
+  { match: /\bthi[eé]boudienne\b|\bthieb\b/i, rule: 'Thiéboudienne is broken rice cooked in a tomato fish stock, served with the whole fish and large vegetable pieces on top, on a shared platter.' },
+];
+
+export function dishRules(recipe) {
+  const title = String(recipe?.title || '');
+  return DISH_RULES.filter((item) => item.match.test(title)).map((item) => item.rule);
 }
 
 function ingredientRows(recipe) {
@@ -75,15 +93,26 @@ export function artDirection(recipe) {
     ingredients: ingredientRows(recipe), method: recipe.steps || [], optionalAccompaniments: recipe.accompaniments || [],
   });
   if (brief.length > BRIEF_LIMIT) throw new Error('The full recipe exceeds the image brief limit. Review it before generating; no ingredients or steps were silently removed.');
+  // Cuisine's premium editorial template, filled only from the recipe's own fields. A field the recipe does not
+  // record is left out rather than guessed.
+  const appearance = [recipe.description, (recipe.steps || []).slice(-1)[0]].filter(Boolean).join(' ');
   const prompt = [
-    `Premium editorial food photograph of the finished dish "${recipe.title}"${recipe.cuisine ? `, ${recipe.cuisine} cooking` : ''}.`,
-    'Infer exactly what the finished food looks like from every measured ingredient and every cooking step in the recipe below, not from the name alone.',
-    `Camera: ${form.shot}, 50mm lens, shallow depth of field, focus on the food. Light: soft natural window light from the side with gentle shadows, no flash and no harsh highlights. Style: realistic, appetizing, true color, visible texture such as sauce sheen, grain, char and crumb. A real photograph, not an illustration or a render.`,
-    `Serve it ${form.serve}, in ${style.vessel}, on ${style.surface}. Palette follows the food: ${style.palette}. Generous, honest portion; calm, uncluttered background.`,
-    show.length ? `The dish must clearly show: ${show.join(', ')}.` : '',
-    'Show only foods that are in this recipe. Do not add a side, garnish, drink or utensil that the recipe does not list. Do not swap this dish for a similar dish.',
-    `Never show: ${never.join(', ')}.`,
+    'Create a photorealistic, exceptionally beautiful, high-end editorial food photograph of the following exact prepared dish.',
+    `Dish: ${recipe.title}.`,
+    recipe.country ? `Country: ${recipe.country}.` : '',
+    recipe.cuisine ? `Cuisine: ${recipe.cuisine}.` : '',
+    recipe.variant ? `Regional variation: ${recipe.variant}.` : '',
+    show.length ? `Defining ingredients: ${show.join(', ')}.` : '',
+    `Preparation: ${(recipe.steps || []).join(' ')}`,
+    appearance ? `Expected appearance: ${appearance}` : '',
+    `Serving style: ${form.serve}, served on or in ${style.vessel}.`,
+    ...dishRules(recipe).map((rule) => `Dish identity: ${rule}`),
+    'Presentation: the finished dish must be clearly recognizable and faithful to this recipe: its defining ingredients, textures, cooking technique, color, shape and serving. Do not replace it with a similar dish from another cuisine. Do not add ingredients or garnishes the recipe does not list. Where the presentation is uncertain, use a neutral, believable arrangement instead of inventing cultural details.',
+    `Photography: premium international culinary magazine photography; elegant food styling; realistic textures with natural moisture, browning and surface detail; rich, true-to-life color (${style.palette}); soft directional daylight with controlled highlights and shadows; ${form.shot}; professional lens perspective and subtle, natural depth of field; on ${style.surface}; minimal, tasteful props; the food is the unmistakable hero.`,
+    'Framing: show enough of the finished food to identify it, with space around it so a wide card or a square thumbnail can be cropped without cutting off defining parts.',
+    `Strict exclusions: ${never.join(', ')}; unrelated dishes; incorrect toppings; artificial-looking food; exaggerated steam; plastic textures; random decorative ingredients; incorrect cultural props; duplicate plates; people; fantastical or impossible food.`,
     `Recipe: ${brief}`,
+    'Generate the image only.'
   ].filter(Boolean).join(' ');
   return {
     promptVersion: PROMPT_VERSION,
@@ -100,13 +129,18 @@ export function artDirection(recipe) {
 // What a person must confirm, looking at the picture beside the recipe, before it is approved.
 export function reviewChecklist(recipe) {
   const show = mustShow(recipe, 4);
+  const rules = dishRules(recipe);
   return [
-    { id: 'dish', label: `This is ${recipe?.title || 'the dish'}, not a similar dish.` },
-    { id: 'ingredients', label: show.length ? `The main foods are visible: ${show.join(', ')}.` : 'The main foods of the recipe are visible.' },
+    { id: 'dish', label: `Dish identity: this is ${recipe?.title || 'the dish'}, not a similar dish.` },
+    { id: 'ingredients', label: show.length ? `Defining ingredients are visible: ${show.join(', ')}.` : 'The defining ingredients of the recipe are visible.' },
+    { id: 'regional', label: rules.length ? `Regional appearance matches: ${rules[0]}` : 'The vessel, serving and appearance fit this dish\'s tradition, with no invented cultural details.' },
+    { id: 'method', label: 'The look matches the cooking method in the steps (for example roasted, simmered, fried, raw).' },
     { id: 'nothing-extra', label: 'No food, garnish or utensil appears that the recipe does not list.' },
-    { id: 'no-text', label: 'No text, logo, watermark, border or hands.' },
-    { id: 'plausible', label: 'The plating and portion look real for this dish.' },
-    { id: 'quality', label: 'The picture is sharp, well lit and free of visual glitches.' },
+    { id: 'realism', label: 'It looks like real food: no plastic textures, impossible shapes or exaggerated steam.' },
+    { id: 'composition', label: 'Composition: the food is the hero, the props are minimal, and there is one plate unless the recipe asks for more.' },
+    { id: 'quality', label: 'Sharpness and lighting: in focus where it matters, soft natural light, no glitches.' },
+    { id: 'crop', label: 'Responsive crop: the dish still reads as a wide card and as a square thumbnail.' },
+    { id: 'no-text', label: 'No text, logo, watermark, border, people or hands.' },
     { id: 'label', label: 'It is labeled as AI-generated, not as a photograph of this dish.' },
   ];
 }

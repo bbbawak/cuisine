@@ -14,11 +14,11 @@ import { createWorldSearch } from './world-search.js';
 import pg from 'pg';
 import { catalogRecord, classifications } from '../shared/catalog-model.js';
 import { foldSearch, searchCatalog, parseSearchIntent, browseCountry } from '../shared/catalog-search.js';
-import { fitsDiet, fitsTime } from '../shared/recipe-filters.js';
+import { filtersActive, fitsDiet, fitsFilters, fitsTime, recipeFilters } from '../shared/recipe-filters.js';
 import { spreadCuisines } from '../shared/cuisine.js';
 import { dishKnowledge } from '../shared/world.js';
 
-const tables = ['cuisine_documents','cuisine_metadata','cuisine_recipes','cuisine_dishes','cuisine_facets','cuisine_recipe_facets','cuisine_auth_sessions','cuisine_media_uploads','cuisine_media_tickets','cuisine_limits','cuisine_ingestion_jobs','cuisine_ingestion_errors','cuisine_products','cuisine_ingredient_aliases','cuisine_ingredient_cuisines','cuisine_ingredient_nutrition','cuisine_ingredient_substitutions','cuisine_ingredient_sources','cuisine_ingredients','cuisine_retailers','cuisine_recipe_checks','cuisine_events','cuisine_recipe_memory','cuisine_generation_jobs','cuisine_search_terms','cuisine_recipe_dishes'];
+const tables = ['cuisine_documents','cuisine_metadata','cuisine_recipes','cuisine_dishes','cuisine_facets','cuisine_recipe_facets','cuisine_auth_sessions','cuisine_media_uploads','cuisine_media_tickets','cuisine_limits','cuisine_ingestion_jobs','cuisine_ingestion_errors','cuisine_products','cuisine_ingredient_aliases','cuisine_ingredient_cuisines','cuisine_ingredient_nutrition','cuisine_ingredient_substitutions','cuisine_ingredient_sources','cuisine_ingredients','cuisine_retailers','cuisine_recipe_checks','cuisine_events','cuisine_recipe_memory','cuisine_generation_jobs','cuisine_search_terms','cuisine_recipe_dishes','cuisine_cook_sessions'];
 const tablePattern = new RegExp(`(?<![.\\w])(${tables.join('|')})\\b`, 'g');
 const qualify = (sql) => sql.replace(tablePattern, 'cuisine_runtime.$1');
 function processAlive(pid) {
@@ -141,10 +141,27 @@ create table if not exists cuisine_recipe_checks(
  checked_at timestamptz not null default now()
 );
 create index if not exists cuisine_session_expiry on cuisine_auth_sessions(expires_at);
+create table if not exists cuisine_cook_sessions(
+ account_id text not null, recipe_id text not null, session_id text not null, status text not null default 'active',
+ payload jsonb not null, version integer not null default 1, updated_at timestamptz not null default now(),
+ primary key(account_id, recipe_id)
+);
+create index if not exists cuisine_cook_sessions_updated on cuisine_cook_sessions(account_id, updated_at desc);
+alter table cuisine_cook_sessions enable row level security;
 `;
 const normalized = (value) => foldSearch(value).split(' ').filter(Boolean).map((word) => ({tomatoes:'tomato',potatoes:'potato',leaves:'leaf'}[word] || (word.length > 3 && word.endsWith('s') ? word.slice(0,-1) : word))).join(' ');
 const hash = (value) => createHash('sha256').update(value).digest('hex');
 const stores = ['accounts.json','creator-library.json','studio-sessions.json','feed.json','groups.json','generated-recipes.json','image-library.json','recommendations.json'];
+const personalStores = new Set(['accounts.json','creator-library.json','studio-sessions.json','feed.json','groups.json']);
+const PRODUCTION_DATABASE = 'krmxdqohgonudtllgzfm';
+
+// Local account and feed files are this computer's data. A new database does not copy them
+// unless a person opts in, and the production database never receives that copy.
+export function shouldImportStore(name, env = process.env) {
+  if (!personalStores.has(name)) return true;
+  if (String(env.DATABASE_URL || '').includes(PRODUCTION_DATABASE)) return false;
+  return env.CUISINE_IMPORT_PERSONAL === '1';
+}
 
 export async function openDatabase({ directory, connectionString, importDirectory }) {
   let engine; let query; let transaction; let lease; let lockFile;
@@ -157,8 +174,8 @@ export async function openDatabase({ directory, connectionString, importDirector
     const ssl = local ? false : {rejectUnauthorized:true, ...(fs.existsSync(caFile) ? {ca:fs.readFileSync(caFile)} : {})};
     // Community opens several signed-in requests together. One connection makes the later
     // session checks time out and look like a signed-out user.
-    // Supabase session mode allows 15 clients for the whole project. Each Vercel instance keeps one and releases it when the request is done.
-    engine = new pg.Pool({ connectionString: address.toString(), ssl, max: serverless ? 1 : 10, connectionTimeoutMillis: 8000, idleTimeoutMillis: serverless ? 1000 : 10000, allowExitOnIdle: Boolean(serverless) });
+    // Supabase session mode allows 15 clients for the whole project. Each Vercel instance keeps one client and returns it when idle. Ending the pool would make the next request on that instance fail.
+    engine = new pg.Pool({ connectionString: address.toString(), ssl, max: serverless ? 1 : 10, connectionTimeoutMillis: 8000, idleTimeoutMillis: serverless ? 1000 : 10000, allowExitOnIdle: false });
     // A long-lived lock fits one local API. Serverless instances come and go, so they share the hosted database.
     if (!serverless) {
       lease=await engine.connect();
@@ -216,6 +233,8 @@ export async function openDatabase({ directory, connectionString, importDirector
     close: async () => {if(connectionString){if(lease){await lease.query('select pg_advisory_unlock(721462839)');lease.release();}await engine.end();}else{await engine.close();if(lockFile&&fs.existsSync(lockFile))fs.unlinkSync(lockFile);}},
     async consumeLimit(key,limit,seconds){const windowStart=new Date(Math.floor(Date.now()/(seconds*1000))*seconds*1000).toISOString();const row=await query('insert into cuisine_limits values($1,$2,1) on conflict(key,window_start) do update set hits=cuisine_limits.hits+1 where cuisine_limits.hits<$3 returning hits',[key,windowStart,limit]);return row.rows.length>0;},
     async saveDocument(key,payload) { await query('insert into cuisine_documents values($1,$2::jsonb) on conflict(key) do update set payload=excluded.payload',[key,JSON.stringify(payload)]); },
+    async document(key) { return (await query('select payload from cuisine_documents where key=$1',[String(key)])).rows[0]?.payload || null; },
+    async documentsLike(prefix) { return (await query('select payload from cuisine_documents where key like $1 order by key limit 200',[`${String(prefix).replace(/[\\%_]/g,'')}%`])).rows.map((row)=>row.payload); },
     async documents() { return new Map((await query('select key,payload from cuisine_documents')).rows.map((row)=>[row.key,row.payload])); },
     async dishes() { return (await query('select doc from cuisine_dishes')).rows.map((row) => row.doc); },
     async homePicks(limit = 24) {
@@ -303,6 +322,9 @@ export async function openDatabase({ directory, connectionString, importDirector
       await query(`insert into cuisine_generation_jobs(cache_key, status, recipe_id, claimed_at) values($1,'ready',$2,now())
         on conflict(cache_key) do update set status='ready', recipe_id=excluded.recipe_id, detail='', pid=0, claimed_at=now()`,
       [String(key || '').slice(0, 200), String(recipeId || '').slice(0, 120)]);
+    },
+    async reopenGeneration(key) {
+      await query(`delete from cuisine_generation_jobs where cache_key=$1 and status<>'ready' and (status='failed' or (attempt>=3 and (pid=0 or claimed_at < now() - interval '15 seconds')))`, [String(key || '').slice(0, 200)]);
     },
     async failGeneration(key, detail = '') {
       await query(`update cuisine_generation_jobs set status='failed', recipe_id='', detail=$2, claimed_at=now(), pid=0 where cache_key=$1 and status<>'ready' and (pid=0 or (host=$3 and pid=$4))`, [String(key || '').slice(0, 200), String(detail || '').slice(0, 500), hostname(), process.pid]);
@@ -518,18 +540,19 @@ export async function openDatabase({ directory, connectionString, importDirector
         where.push(`exists(select 1 from unnest(ingredient_names) ingredient where to_tsvector('simple',ingredient) @@ ${param(tokens.split(' ').map((word)=>`'${word}':*`).join(' & '))}::tsquery)`);
       }
       const constraint=where.join(' and ');const constraintValues=[...values];
-      const limit=Math.min(50,Math.max(1,Math.floor(Number(options.limit)||12)));const offset=Math.max(0,Math.floor(Number(options.offset)||0));
+      const limit=Math.min(options.all===true?1000:50,Math.max(1,Math.floor(Number(options.limit)||12)));const offset=Math.max(0,Math.floor(Number(options.offset)||0));
       // Diet follows the ingredient list, and time follows the written total and any longer step.
       // A stored diet label does not put meat, fish, or unlabeled stock into a vegetarian result.
-      if(diet||diets.length||Number(time)>0){
+      const chosenFilters=recipeFilters({avoid:options.avoid,creator:options.creator,ai:options.ai,tested:options.tested});
+      if(diet||diets.length||Number(time)>0||filtersActive(chosenFilters)){
         const rows=(await query(`select doc from cuisine_recipes where ${constraint} and source<>'historical' order by title_sort,id`,values)).rows;
-        let docs=rows.map((row)=>row.doc).filter((doc)=>fitsDiet(doc,diet)&&diets.every(value=>fitsDiet(doc,value))&&fitsTime(doc,time));
+        let docs=rows.map((row)=>row.doc).filter((doc)=>fitsDiet(doc,diet)&&diets.every(value=>fitsDiet(doc,value))&&fitsFilters(doc,chosenFilters)&&fitsTime(doc,time));
         const needle=foldSearch(q);
         if(sort==='fastest')docs.sort((a,b)=>(Number(a.minutes)||2147483647)-(Number(b.minutes)||2147483647)||String(a.title).localeCompare(String(b.title)));
         else if(sort==='alphabetical')docs.sort((a,b)=>String(a.title).localeCompare(String(b.title)));
         else if(needle)docs.sort((a,b)=>{const score=(recipe)=>foldSearch(recipe.title)===needle?0:foldSearch(recipe.title).startsWith(needle)?1:2;return score(a)-score(b)||String(a.title).localeCompare(String(b.title));});
         else docs=spreadCuisines(docs);
-        const fingerprint=hash(JSON.stringify({q,cuisine,diet,diets,time,difficulty,meal,source,ingredients,country,sort,mode:'checked-filters'}));
+        const fingerprint=hash(JSON.stringify({q,cuisine,diet,diets,time,difficulty,meal,source,ingredients,country,sort,filters:chosenFilters,mode:'checked-filters'}));
         let start=offset;
         if(options.cursor){let cursor;try{cursor=JSON.parse(Buffer.from(String(options.cursor),'base64url').toString());}catch{throw Object.assign(new Error('Invalid search page.'),{status:400});}if(cursor.fingerprint!==fingerprint||!Number.isInteger(cursor.offset)||cursor.offset<0)throw Object.assign(new Error('Search changed. Start from the first page.'),{status:400});start=cursor.offset;}
         const hasMore=start+limit<docs.length;
@@ -578,7 +601,7 @@ export async function openDatabase({ directory, connectionString, importDirector
   const imported=(await query("select value from cuisine_metadata where key='legacy-import'")).rows.length;
   if(bootstrap && !imported){
     await transaction(async(tx)=>{
-      for(const name of stores){const file=path.join(importDirectory,name);if(!fs.existsSync(file))continue;const payload=JSON.parse(fs.readFileSync(file,'utf8'));await tx.query('insert into cuisine_documents values($1,$2::jsonb) on conflict do nothing',[name,JSON.stringify(payload)]);if(name==='creator-library.json')for(const recipe of payload.recipes||[])await db.putRecipe(recipe,'community',tx);}
+      for(const name of stores){if(!shouldImportStore(name))continue;const file=path.join(importDirectory,name);if(!fs.existsSync(file))continue;const payload=JSON.parse(fs.readFileSync(file,'utf8'));await tx.query('insert into cuisine_documents values($1,$2::jsonb) on conflict do nothing',[name,JSON.stringify(payload)]);if(name==='creator-library.json')for(const recipe of payload.recipes||[])await db.putRecipe(recipe,'community',tx);}
       await tx.query("insert into cuisine_metadata values('legacy-import','complete')");
     });
   }

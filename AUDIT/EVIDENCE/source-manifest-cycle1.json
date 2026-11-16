@@ -1,0 +1,2326 @@
+[
+  {
+    "file": "app/index.tsx",
+    "sha256": "0ef585f1c30b54d3357011d46dc98a28a5b1a7d679bcc9e85dcb20eaf38613ab"
+  },
+  {
+    "file": "app/shorts.tsx",
+    "sha256": "76a48378c9c03ab141df41f19092089a0559147be9b38f6bf5520ca75dd9ec94"
+  },
+  {
+    "file": "app/onboarding.tsx",
+    "sha256": "2d997c7f2b63ed922e960b0f691b35554563653688240ebaa2fbef2568e2d332"
+  },
+  {
+    "file": "app/_layout.tsx",
+    "sha256": "1fec1c9765b97042c12c516bff8be8bc7eb7be4fd0a69f7e5395ffce2310c1c6"
+  },
+  {
+    "file": "app/camera.tsx",
+    "sha256": "ade2332cda3e09fd567bd0f4dfa0dae825e7f98d4af2d75b6098e603346e5e9f"
+  },
+  {
+    "file": "app/studio/host.tsx",
+    "sha256": "aa142464e038bed1fbf9940ddbdcd9ace03751612b4250bd287e6ab2f14eed0b"
+  },
+  {
+    "file": "app/studio/me.tsx",
+    "sha256": "6badde14320e0d069827e7232f95877114daac3956571af6a3a40ff68512164a"
+  },
+  {
+    "file": "app/studio/create.tsx",
+    "sha256": "3c05d4c08115fb63e337c46e2249797b3f6aed936291dc13ed36949e4480823f"
+  },
+  {
+    "file": "app/studio/library.tsx",
+    "sha256": "2c9d5811a4cbe8cbbea8f8c63af8750cfb848da3f2d98ca653ab89647a9185c2"
+  },
+  {
+    "file": "app/studio/[code].tsx",
+    "sha256": "c238741263341203239e687f68ebbaca7285f8c875ad47bcb93022b061745366"
+  },
+  {
+    "file": "app/studio/chef/[username].tsx",
+    "sha256": "cd0a0080e18824ced3c4387c0d7dfdd00234189002c214e5ee72c449e7065805"
+  },
+  {
+    "file": "app/chef/talk.tsx",
+    "sha256": "606f987dde97884596ea009d957083f78b0d4d2df2a70f7fa71b677e0feb1614"
+  },
+  {
+    "file": "app/(tabs)/_layout.tsx",
+    "sha256": "9b07d9fbebff373f51b597d122ea463ee5a485839a2bc9a4c935bade2a10c960"
+  },
+  {
+    "file": "app/(tabs)/home/index.tsx",
+    "sha256": "7700478568211b2eaee86db61c3834b984d55b2d730542b2c0a32cad377c7142"
+  },
+  {
+    "file": "app/(tabs)/home/ask.tsx",
+    "sha256": "1b274c70b05b8e921bbc24dcb136d0d31c1fd0ac3b01c9c8afcc0a62fe05acb4"
+  },
+  {
+    "file": "app/(tabs)/home/discover.tsx",
+    "sha256": "6dfe085d8700620ad0f5fda798d93b4ce919f1e3c459b8c77746440b4e51b472"
+  },
+  {
+    "file": "app/(tabs)/home/results.tsx",
+    "sha256": "6e2d3c1a062d2c3c1a13b724416de1748de1a1de3e697e11a29eb4126df3afba"
+  },
+  {
+    "file": "app/(tabs)/home/pantry.tsx",
+    "sha256": "6d2c3fc99bface3f53f0b89c883cc9cf7cdd78e1a3a0e5cb2fd546dd7cff5fd8"
+  },
+  {
+    "file": "app/(tabs)/home/cook-with.tsx",
+    "sha256": "ba07af6d1d0999a3cd30fc11298c0bb4e774cf710c6c65d182d6845e50dd25ad"
+  },
+  {
+    "file": "app/(tabs)/home/occasions.tsx",
+    "sha256": "76c973c8ff8bc2ca765010a778ffc3a24e8d9e92dac9b47756a4246f95342f76"
+  },
+  {
+    "file": "app/(tabs)/home/filters.tsx",
+    "sha256": "2636f4d99803f761717840b3a5782edccc029a22679acd83928a310217b928f8"
+  },
+  {
+    "file": "app/(tabs)/home/assistant.tsx",
+    "sha256": "2200999f2b4fb580858f8f356cf68498d6f6ce1f021f30f2ffce3c2e8ef126c9"
+  },
+  {
+    "file": "app/(tabs)/home/search.tsx",
+    "sha256": "d03d4c967ed87f259da8db39bfda96175a28a42dd3e22ae547ed31955cdc98c4"
+  },
+  {
+    "file": "app/(tabs)/home/chef.tsx",
+    "sha256": "908547df37fc8194075c6556bd814c8617ddcf4f1341c08e6e615a9ee73bb1ee"
+  },
+  {
+    "file": "app/(tabs)/home/tips.tsx",
+    "sha256": "005b8916c74a92fd70f3051bf6c5dc142ab1aa469f8d10dd5a26e8138d8b015e"
+  },
+  {
+    "file": "app/(tabs)/home/dishes.tsx",
+    "sha256": "d03a2a61a2078b66e739f82bfe7421b9d336a4b6e8e94378b9a1f782ba371706"
+  },
+  {
+    "file": "app/(tabs)/home/ingredients.tsx",
+    "sha256": "6e2d3c1a062d2c3c1a13b724416de1748de1a1de3e697e11a29eb4126df3afba"
+  },
+  {
+    "file": "app/(tabs)/home/notifications.tsx",
+    "sha256": "228d8edf3ab3e594fff3bf9b56babb1bbcb392b7b9cbf7ea384648a80170f51d"
+  },
+  {
+    "file": "app/(tabs)/home/spin.tsx",
+    "sha256": "88cc7dbf4fbc7b4b0949da9602f5a1115af365f2f9a229012c1fba6fe8d2ac0b"
+  },
+  {
+    "file": "app/(tabs)/home/smoothie.tsx",
+    "sha256": "2833a924e7637c172e901892ae35ecff99e89c66fb96e41e20240347ea467823"
+  },
+  {
+    "file": "app/(tabs)/home/atlas.tsx",
+    "sha256": "fa1eb23313f06f9f2e97aff50a71c73905f5bbd97211a58f247a76b3b3d91469"
+  },
+  {
+    "file": "app/(tabs)/home/meal-plan.tsx",
+    "sha256": "228a6bfb0f1af660f8a0ee24015213e469fe56eaf9c7b61e7208266db7d326e2"
+  },
+  {
+    "file": "app/(tabs)/home/celebration.tsx",
+    "sha256": "844ce180043172d1b915edc664529c47a02dd96366830614908e927a0dc9f46c"
+  },
+  {
+    "file": "app/(tabs)/home/preparing.tsx",
+    "sha256": "9d06f2320c0e8fe2eb6de1bcb0cb26add06090a5b3673d4e2343e70705590968"
+  },
+  {
+    "file": "app/(tabs)/home/meal.tsx",
+    "sha256": "1fbc1d658fae5827539cda571e46766cd76b0c6e14461310baba2325dfd218ea"
+  },
+  {
+    "file": "app/(tabs)/home/want.tsx",
+    "sha256": "ddb23460db9202427649c3ecb2f30f5f86a09e5e15420e6c5a51a927249fab5f"
+  },
+  {
+    "file": "app/(tabs)/home/_layout.tsx",
+    "sha256": "198967cb6af8db3c33bb1816dc8a32c442e56559b1b101e74b3b664b86f39205"
+  },
+  {
+    "file": "app/(tabs)/home/mystery-box.tsx",
+    "sha256": "6e2d3c1a062d2c3c1a13b724416de1748de1a1de3e697e11a29eb4126df3afba"
+  },
+  {
+    "file": "app/(tabs)/home/cuisines.tsx",
+    "sha256": "42cd1f3589857348c1af2ead444ea37f5cb6bfbef3b142e49abb743d5afd521a"
+  },
+  {
+    "file": "app/(tabs)/home/ingredients-discovery.tsx",
+    "sha256": "2490335825857a3bd6dfd75a4a4a6e32f4121ebe87e9b72f190108250c35758c"
+  },
+  {
+    "file": "app/(tabs)/home/prep.tsx",
+    "sha256": "92be05d11321713b6b3932516d2634c2f2d5f49a9ddf7d2cfb70784d5df388da"
+  },
+  {
+    "file": "app/(tabs)/home/start-cook.tsx",
+    "sha256": "6fc55650148dfb76a70c2bb94a7bb8d7a0ed60aae6f8191b3c66dbe151232d66"
+  },
+  {
+    "file": "app/(tabs)/home/dish/[id].tsx",
+    "sha256": "ce37f6005d5e8361b330801e0e866f26fbbe6be1781e2a9fc6437d709479cf05"
+  },
+  {
+    "file": "app/(tabs)/home/recipe/[id].tsx",
+    "sha256": "b43b5ab15eea70ea899bce24348278d1f78a3ef28ba0d2380348eacb37734e9f"
+  },
+  {
+    "file": "app/(tabs)/challenges/index.tsx",
+    "sha256": "511f4fc9e575469497e3e0098a8c3650671aeb0df0a874816a2332076bc1bd9a"
+  },
+  {
+    "file": "app/(tabs)/challenges/feed.tsx",
+    "sha256": "1ae08a51e8314c2b20781b36304ed583c87395189d4de604bfb365be7dbbbeb2"
+  },
+  {
+    "file": "app/(tabs)/challenges/achievements.tsx",
+    "sha256": "c8ca96116a6d2e3e7e42b110ee099a0ab4e19c9f98077fff256a4e2ef2f196d9"
+  },
+  {
+    "file": "app/(tabs)/challenges/events.tsx",
+    "sha256": "5b37a587ca96dce1fc5c469f4446f587ece5721ee10621d06e83327a6c481ba5"
+  },
+  {
+    "file": "app/(tabs)/challenges/create.tsx",
+    "sha256": "70f64db66b4051c6759b4dddf7a3bb58080d8f46816de9f02ef81d6cd71f2d56"
+  },
+  {
+    "file": "app/(tabs)/challenges/duet.tsx",
+    "sha256": "ba1e2b280109f045640d89ff8195eec3bb99abef33cac258d71d4f3abd6c1d54"
+  },
+  {
+    "file": "app/(tabs)/challenges/_layout.tsx",
+    "sha256": "ba9dc93927f7c7620d3266d16ec3880c12737ad6870381a3fece09e2aa5ad7fc"
+  },
+  {
+    "file": "app/(tabs)/challenges/[id].tsx",
+    "sha256": "610197e8aedd3048a99ae68301efea0c420ed77da5e1fa6992560fcf7c941aab"
+  },
+  {
+    "file": "app/(tabs)/challenges/groups.tsx",
+    "sha256": "2d1d8bcab8fce1a25d5bb7ce0767832f82b3d4fa99043bb688f8a4f40f987f62"
+  },
+  {
+    "file": "app/(tabs)/cookbook/index.tsx",
+    "sha256": "766c50845a2edf10696d1b94244ccd2e219b25f164fe8ab068b0edeb46bb7603"
+  },
+  {
+    "file": "app/(tabs)/cookbook/add-recipe.tsx",
+    "sha256": "45c202ec2c9d38081173f1bcaf61d9ff6ee6fb5abb8133f301adf746a9b795a4"
+  },
+  {
+    "file": "app/(tabs)/cookbook/create.tsx",
+    "sha256": "65d08fcdf7a8a93e44ebc0ca6b5be1422406c790daceff2fd34c8118ff26f662"
+  },
+  {
+    "file": "app/(tabs)/cookbook/shopping.tsx",
+    "sha256": "0d64e025f723269e09239f792346c9126ad0e2dd448af9c40dc2b023f6eae955"
+  },
+  {
+    "file": "app/(tabs)/cookbook/_layout.tsx",
+    "sha256": "c8db10a95820f9fb8a9ace50fc6915d4c8b61ba13c8866eb53ce3f6ee41dc897"
+  },
+  {
+    "file": "app/(tabs)/cookbook/ai-recipe.tsx",
+    "sha256": "3fa613a0308166be50672aa44a73d8ce827b04503dbe14eb9140eb2f316f232c"
+  },
+  {
+    "file": "app/(tabs)/cookbook/collections.tsx",
+    "sha256": "36c8839f87e280c110342dcf5f2a7315ba4b838eb7f31574cbadd011024ccdb3"
+  },
+  {
+    "file": "app/(tabs)/cookbook/folder/[id].tsx",
+    "sha256": "6bb69ee200b39a5d5086e0dda8861ba278a400e6c57e699bd5a271915e53e2ab"
+  },
+  {
+    "file": "app/(tabs)/cookbook/edit/[id].tsx",
+    "sha256": "65d08fcdf7a8a93e44ebc0ca6b5be1422406c790daceff2fd34c8118ff26f662"
+  },
+  {
+    "file": "app/(tabs)/explore/index.tsx",
+    "sha256": "e38cddac203aa1ee40dc30d85eb073cf70329575acdba695e789e80f786922b2"
+  },
+  {
+    "file": "app/(tabs)/explore/pantry-update.tsx",
+    "sha256": "6d2c3fc99bface3f53f0b89c883cc9cf7cdd78e1a3a0e5cb2fd546dd7cff5fd8"
+  },
+  {
+    "file": "app/(tabs)/explore/_layout.tsx",
+    "sha256": "55b6a81c840e9f784c2ec399741cd6f5f5ed0a3040e30c01d68ee735a3fdcc40"
+  },
+  {
+    "file": "app/(tabs)/explore/story.tsx",
+    "sha256": "a347543fd84b6b5f860d0f7a5d3a2516eafaa0c0ba41f750d20652abc5250225"
+  },
+  {
+    "file": "app/(tabs)/explore/kitchen.tsx",
+    "sha256": "aea05a3df982beb227e345cfb6349a6a27afbaf6f7fa808f51b7d4f93f6e5f45"
+  },
+  {
+    "file": "app/(tabs)/explore/recipe/[id].tsx",
+    "sha256": "b43b5ab15eea70ea899bce24348278d1f78a3ef28ba0d2380348eacb37734e9f"
+  },
+  {
+    "file": "app/(tabs)/explore/nutrition/[id].tsx",
+    "sha256": "9542fcdb04b6e4383582c12ee86a2aa07f7df4f0fb84bd828a4fcbb744aeea4e"
+  },
+  {
+    "file": "app/(tabs)/profile/settings.tsx",
+    "sha256": "e87450ac658624b5f302501e5c527aaa322834c13bbc15b2c4986217332294cf"
+  },
+  {
+    "file": "app/(tabs)/profile/index.tsx",
+    "sha256": "8086aa6fdb89f2ee40ab79bf0820ecd1aed69bc8f1b37e0454527e01161b23b9"
+  },
+  {
+    "file": "app/(tabs)/profile/leaderboard.tsx",
+    "sha256": "e992933f9a8a3310449e5e777f53e8c9bbbdc26b27686288ca5b3f89ddc7d809"
+  },
+  {
+    "file": "app/(tabs)/profile/pantry.tsx",
+    "sha256": "4c07b6be14f3bad05dfe538c240a8100ef5954293f019aad50d2b3e5916a1890"
+  },
+  {
+    "file": "app/(tabs)/profile/tastes.tsx",
+    "sha256": "15609bff39186b78b48fdcc2f5d6316f7b524ce50b4ae0dc778dd94841e43d1c"
+  },
+  {
+    "file": "app/(tabs)/profile/achievements.tsx",
+    "sha256": "adaf86de7727a13e8824d3d7da9cd814424d27bd2867d2a0e974a98a2a93fe0b"
+  },
+  {
+    "file": "app/(tabs)/profile/saved.tsx",
+    "sha256": "b726e0edd53c48f23b10d18e1aad11547460693f828f37e143a92c19c337fb2a"
+  },
+  {
+    "file": "app/(tabs)/profile/life.tsx",
+    "sha256": "26c3fff344f5b6e7820bd72f792c6c39c73d08c17d095bc5dd78f402ac784c37"
+  },
+  {
+    "file": "app/(tabs)/profile/notifications.tsx",
+    "sha256": "b905fa2c6747d6d2e230b598a084fb83636fae5ae549746aacfe7535572f3606"
+  },
+  {
+    "file": "app/(tabs)/profile/discovery.tsx",
+    "sha256": "03e0d862e0f94b6cf8c4ad8346500b1d46f5b333acecaaa9ceaec76ea65da048"
+  },
+  {
+    "file": "app/(tabs)/profile/saved-posts.tsx",
+    "sha256": "8f066e77ec5a29e7d2438db3040fe26d5e539a3f912977f4b49d8096fe48f7c1"
+  },
+  {
+    "file": "app/(tabs)/profile/_layout.tsx",
+    "sha256": "ae558a7ed1ecf56376df1d294e94fce70fad9070e9ae45c03b4b0b4e16c68991"
+  },
+  {
+    "file": "app/(tabs)/profile/plan.tsx",
+    "sha256": "36937c5119412a103a4429624fc5ceba7e38efcb6fb98a99da8eae7967b70f1e"
+  },
+  {
+    "file": "app/(tabs)/profile/photos.tsx",
+    "sha256": "f8d28fc04ba11b4441178f45fb87205f6a20fc9688f1088246d2cdd6ba085442"
+  },
+  {
+    "file": "app/(tabs)/profile/chef-memory.tsx",
+    "sha256": "eb692deb2c69315cadf4092418be8592330587f216e66ebea26c219844e40102"
+  },
+  {
+    "file": "app/(tabs)/profile/user/[id].tsx",
+    "sha256": "be0acf7ceaceb4b18f83a1edb0b9a80e520661b3b43e3830a538eb6d2895952d"
+  },
+  {
+    "file": "app/(tabs)/kitchen/index.tsx",
+    "sha256": "87a44435a3712a5e2db4720d0c04f9c8e7c2e542cf1b5affce3b5761833b5eb0"
+  },
+  {
+    "file": "app/(tabs)/kitchen/_layout.tsx",
+    "sha256": "58062b7c943a6035db60828c163620efe7703fd14f554ce8b23911ea4649d484"
+  },
+  {
+    "file": "app/admin/coverage.tsx",
+    "sha256": "e545c79eb39b93636e8af42966d0816eda354ea9b95f45aefcd02f902a4603dc"
+  },
+  {
+    "file": "app/cook/[id].tsx",
+    "sha256": "28f539bd5092e9f262360c66f0fc2696213d9ade1893414a508357a04350da9f"
+  },
+  {
+    "file": "app/live/[id].tsx",
+    "sha256": "647fd09225c5681dcc4fc2e507883f9eafc2304199aa87e8a170acdb8d7addc9"
+  },
+  {
+    "file": "app/dev/components.tsx",
+    "sha256": "973924fe89d9cad7eb87fedd285714ee24f66a9f1621b269eaccba16ad917600"
+  },
+  {
+    "file": "app/(auth)/sign-in.tsx",
+    "sha256": "c845f8dca3cefdf1b55403121a7d14c253cdb9823b4a0be33b73790995213a33"
+  },
+  {
+    "file": "app/(auth)/_layout.tsx",
+    "sha256": "c2bcccfd2815bbc122a63eb413716e293d05166601eaf0418f46ce8d05b538f8"
+  },
+  {
+    "file": "src/types.ts",
+    "sha256": "37dafa9977b6a80b6bf2273b69debb0c87946c41c7d98b6a946d81b69bf7da9d"
+  },
+  {
+    "file": "src/types/index.ts",
+    "sha256": "7139a3dce4d81dc576a92b4225956648ffbec9698963f0fcc92cd246beb2427c"
+  },
+  {
+    "file": "src/features/home/Occasions.tsx",
+    "sha256": "f22673b50cc08ea34b3dbeb02257a09c8c9d5178d4f0431ec28870c12c5072f8"
+  },
+  {
+    "file": "src/features/home/FoodAtlas.tsx",
+    "sha256": "2fea7189a761954820bc01231b04b42b4a5fb1bea8007fc5ba255817a2c8a8d3"
+  },
+  {
+    "file": "src/features/home/HomeScreen.tsx",
+    "sha256": "6acdd8c497babadcba10b945c89de726f24334b9f35589671d97c9065c042aa5"
+  },
+  {
+    "file": "src/features/home/RecipeSlideshow.tsx",
+    "sha256": "0c4f54dcdbe082411818f9a6df21a73b2fb5187970ae61cadbf2afe9304a9491"
+  },
+  {
+    "file": "src/features/studio/DeviceCheck.tsx",
+    "sha256": "4f85336a55fabb82da738d69eaf8b669460807709964c6e11714d1e7927a2eb0"
+  },
+  {
+    "file": "src/features/studio/StudioCraft.tsx",
+    "sha256": "4776fae8e6db6ecf64019d32af4e75a7d9175ec555a6423385a4fb6babc52e87"
+  },
+  {
+    "file": "src/features/studio/WebStage.web.tsx",
+    "sha256": "d76219c2fb9cd68d5ff3d0014e956d9c8b8bb6a225f36a91384997e645164d16"
+  },
+  {
+    "file": "src/features/studio/DeviceCheck.web.tsx",
+    "sha256": "b729e7a410ef8e18e380b8a349028e9d6717a34c8751bceb731a21c067268a95"
+  },
+  {
+    "file": "src/features/studio/CookingVideoScreen.tsx",
+    "sha256": "96ef4b0520711b06d019591d84469964bd2c3e6dc9f5bf0c26b9d956e57127a3"
+  },
+  {
+    "file": "src/features/studio/stageTypes.ts",
+    "sha256": "2c84fc9cf90b90d1727eaf3babf828ceb4ce07d853a5b64f83edd983f27268a1"
+  },
+  {
+    "file": "src/features/studio/WebStage.tsx",
+    "sha256": "28e9fa831fbf938c76d9d8e3d1927be0f8ca582c7bd16225256fe38ee8ca27cc"
+  },
+  {
+    "file": "src/features/studio/ServiceReadiness.tsx",
+    "sha256": "20caa75ee5280d9ea4696a25ef1b3d22677ae0607c0391310af45c7158e54978"
+  },
+  {
+    "file": "src/features/pantry/AddGroceries.tsx",
+    "sha256": "7e25d9aa0392cde780acd877d7c60c34c4ef04ed02e89755d07b142cea1d9075"
+  },
+  {
+    "file": "src/features/pantry/IngredientLink.tsx",
+    "sha256": "21d407314ae9146d4809d926cd7cb9c3e953faf00f59dc0cb82c25645076793a"
+  },
+  {
+    "file": "src/features/pantry/KitchenAdder.tsx",
+    "sha256": "c600eb750d36f2e6bc84418602bfb17f64b578f83d7897adb665d78104849b0a"
+  },
+  {
+    "file": "src/features/plan/GroceryList.tsx",
+    "sha256": "5dc5e84c5bc55296ec0a51c5078ba4a56e0e5d92e62a29b308d4a2061c094d82"
+  },
+  {
+    "file": "src/features/discovery/TastePicker.tsx",
+    "sha256": "8d663b1a33cbc909889d38396df889a132e698c097de9057a8789d9f8c209925"
+  },
+  {
+    "file": "src/features/discovery/DiscoveryScreen.tsx",
+    "sha256": "43d85d02d8fdcf60e6aef8884c360bc5e0ac396f47c76f1d680eb924b6d80932"
+  },
+  {
+    "file": "src/features/discovery/useDiscoveryTracking.ts",
+    "sha256": "7c055de0043a6d092dedac2db3a1bd5c7f575e9866cb9f35fa4cb8a5fb9b2200"
+  },
+  {
+    "file": "src/features/agent/AskScreen.tsx",
+    "sha256": "0b701cf40d91b3061f4297c0951163f27f0f59ce6a79211f4dde8467474f7813"
+  },
+  {
+    "file": "src/features/search/DishFamily.tsx",
+    "sha256": "8c0147cbdaef249ecdee5b90d36b799d6706617b07bce527c423bc9bbb6ce8fd"
+  },
+  {
+    "file": "src/features/search/DiscoveryModes.tsx",
+    "sha256": "c11fb709f8c3b171b4dd4e1722e64dcfc4e160e481728f1fb61428151cbaff45"
+  },
+  {
+    "file": "src/features/search/FiltersEntry.tsx",
+    "sha256": "3e7c7a35c2031f5b9eaa1d7c3ca92bd4efc8ada0d2f508a783b1de7e248f2282"
+  },
+  {
+    "file": "src/features/search/MealScreen.tsx",
+    "sha256": "0a71cb71acb41690634c4481506c71a068c1170a8f2e8db69d14f393496285b9"
+  },
+  {
+    "file": "src/features/search/RecipeLookup.tsx",
+    "sha256": "c732cb5bbd51e88d46a3bfc2861fb75c38ba4f2e75affbe5c50e2032ad74789f"
+  },
+  {
+    "file": "src/features/search/SearchScreen.tsx",
+    "sha256": "f423b688c6ab0c171a13dd408dbb640f70e920100a47e3f57b3e1eb800fe3d6f"
+  },
+  {
+    "file": "src/features/search/ScopedSearchInput.tsx",
+    "sha256": "d6736d7f61973c7fda148b43a88b9b99512ae943db12cbe6d2a3f633b2f4bb10"
+  },
+  {
+    "file": "src/features/search/DishSuggest.tsx",
+    "sha256": "b74205f726f07b53191d92cd26b84d674c2bc6b838bcbebe6932bfe6e7913314"
+  },
+  {
+    "file": "src/features/search/DishResults.tsx",
+    "sha256": "20b2691cc3580647cbd2073ade05932b5beab1f2147b75878ce1cbb3fa5ca09b"
+  },
+  {
+    "file": "src/features/search/ExploreKitchen.tsx",
+    "sha256": "86289f05d023a59fe42b96319cb20729498bc1b5d3feadcc86ca349b6e9ae921"
+  },
+  {
+    "file": "src/features/search/DishScreen.tsx",
+    "sha256": "a2d0a45b0835288dd3ee15aef5fc4b0fab2d5f9ea1b99ea3b50bec0ff004827a"
+  },
+  {
+    "file": "src/features/search/IngredientDiscoveryScreen.tsx",
+    "sha256": "48601a2c63834d2cc0e4604d93deb528475e27625657dca17da9da55bf81c0fb"
+  },
+  {
+    "file": "src/features/search/Autocomplete.tsx",
+    "sha256": "97711170962aa0af049e3e11e84d4fab2a6b309b00034bd1cd7da81c6b6786ed"
+  },
+  {
+    "file": "src/features/search/usePantryInventory.ts",
+    "sha256": "0102bfbe19093525027d450a82d6fed9f7217872a0280dd472262622c1c2ba09"
+  },
+  {
+    "file": "src/features/search/GeneratedDish.tsx",
+    "sha256": "dc5cd3264265ce01e1693e78cfda80cadfa46473e8b04201e87009372a3f9698"
+  },
+  {
+    "file": "src/features/voice/LiveVoiceCoach.tsx",
+    "sha256": "a7c6f6b5c493558724e3d234acb75cfc6f21be0780128c40334a04c963b73d98"
+  },
+  {
+    "file": "src/features/cook/CookingBoard.tsx",
+    "sha256": "8accb61a7c64dbef5c9fbfc3bb411c95dcbf1a19e242eb9a8a48950665cdf757"
+  },
+  {
+    "file": "src/features/recipes/RecipeEditorScreen.tsx",
+    "sha256": "88fb463efc5048c9de0ca1636d5f72ac31494fd5e4adf3b9f77b3cf977639e7d"
+  },
+  {
+    "file": "src/features/recipes/RecipesScreen.tsx",
+    "sha256": "da0847606bb08050a8626b76abd3fb891fdaaefaea171e0c66b64f853b24a71a"
+  },
+  {
+    "file": "src/features/recipes/SaveSheet.tsx",
+    "sha256": "13cb1b850604aa4ccebfeec9ee8a11f0a8c8309f8a022582c7aa2b53197fee49"
+  },
+  {
+    "file": "src/features/menu/complete.tsx",
+    "sha256": "8d4893592092899127b361312c61fc6f964a2789ef781e976989f9f2985558dd"
+  },
+  {
+    "file": "src/features/menu/GatherFoods.tsx",
+    "sha256": "9ff5d2761a3bd05fee80ee3450ada09df7fc89306549502b7e721ea72799f2ad"
+  },
+  {
+    "file": "src/features/menu/tips.ts",
+    "sha256": "4371f2bc356b041b4c3b73075b05d3a8f92c045787552d657546c3a91e64abcb"
+  },
+  {
+    "file": "src/features/menu/PlaceSearch.tsx",
+    "sha256": "70663372bb82ba6b1fe6f594b4146605ad2a745ebd3cb66202dbdb4c47e3a275"
+  },
+  {
+    "file": "src/features/menu/RecipeScreen.tsx",
+    "sha256": "2d2266b7c261680dc50f60b989821bf2956cea247171d88622dfc44b9d8b6043"
+  },
+  {
+    "file": "src/features/menu/useRecipePhoto.ts",
+    "sha256": "42bdc096ecf5d630bf65e772cc42606be6ae3620ef32c3714c3e32e248772dfc"
+  },
+  {
+    "file": "src/features/menu/FoodResults.tsx",
+    "sha256": "dccbb72a666188dfaeca257b6d38a7906d52a0e884d44f87751d1a8a6f22e480"
+  },
+  {
+    "file": "src/features/menu/ui.tsx",
+    "sha256": "7d25ee5d9a51e9fb316ce898119d01a14faece1b21eb8ce9ebb952a2f0252c53"
+  },
+  {
+    "file": "src/features/kitchen/KitchenScreen.tsx",
+    "sha256": "7bdaf040e7693c4b1af854ce897d60eefcf3c356d2eea57199e5f17397967564"
+  },
+  {
+    "file": "src/features/community/FeedScreen.tsx",
+    "sha256": "fc1d28170a05763efabc493773c0c417a8d88b92e00d7f02dc4dbf2ddf8d3ff6"
+  },
+  {
+    "file": "src/features/community/Botanical.tsx",
+    "sha256": "53b6009224f4ec27031cf0eb47bd8a7077a5347c38bf80b752b721536bdd0aeb"
+  },
+  {
+    "file": "src/features/community/GroupsBoard.tsx",
+    "sha256": "b63e88880cf57a6e31482030562dbd7cba5fc4eaa125239878d399187d1e4f84"
+  },
+  {
+    "file": "src/navigation/index.tsx",
+    "sha256": "36efe4837cc64cebd14f82eb62884b267b5fef81031d31d34d0751908e7f6d73"
+  },
+  {
+    "file": "src/kit/useReduceMotion.ts",
+    "sha256": "d00a910e34c8d433eaa63183904ecf2efcc1e493bacf786d4483c3277a34cc99"
+  },
+  {
+    "file": "src/kit/Fields.tsx",
+    "sha256": "bbb4f61658c59322f936a6f216aec7f4c74ecbd9525b91d0fa0e9e0f41a84509"
+  },
+  {
+    "file": "src/kit/ScreenScaffold.tsx",
+    "sha256": "802c2afd98eef796ce3cb8f918b36ac4c602772aa918210af17721ba33a848d2"
+  },
+  {
+    "file": "src/kit/Bits.tsx",
+    "sha256": "fb4a5e7a6153204db76797106d92289015252ce933a23014eae1993aa59538c2"
+  },
+  {
+    "file": "src/kit/ReadinessBadge.tsx",
+    "sha256": "f4fcc23858cd5fe095fd972982c8c9b0def88c3c89466435798701da09d2b3e0"
+  },
+  {
+    "file": "src/kit/Card.tsx",
+    "sha256": "e88768bc08c39676dd72c61371ed718d1183d30f6b73c14a625f06b5f2d64597"
+  },
+  {
+    "file": "src/kit/PreviewAccessibility.tsx",
+    "sha256": "d537e49d2b626c988bf802615ed07cca5a92ecb942e93edc479a59b315a8f8f7"
+  },
+  {
+    "file": "src/kit/Icon.tsx",
+    "sha256": "7ec7ded73a397ce10b298e346048ef20276e208de6e6bc71b4484b1d7f3f6efc"
+  },
+  {
+    "file": "src/kit/Sheet.tsx",
+    "sha256": "3434b0335c09241121bc1edda7153225f88b486ee4699a36329e80674ca510c3"
+  },
+  {
+    "file": "src/kit/Chip.tsx",
+    "sha256": "551860e1097bc38cbec1e796e20297b89c1685af2e8d6d923dce4b191055a0ff"
+  },
+  {
+    "file": "src/kit/BrandBar.tsx",
+    "sha256": "ab84e7bc93de5b5ca57ec947c8af3916f766d31e01273a12f1603b0fab283ce6"
+  },
+  {
+    "file": "src/kit/Motion.tsx",
+    "sha256": "f47b5c590cf9cc9c29b422a6c2d6258553b68e10cd045b930dc52f135a21a724"
+  },
+  {
+    "file": "src/kit/Feedback.tsx",
+    "sha256": "3097ebb9ababa5a5b91f1158e9126d5bb80695247d5a4254621543c6ab53d30e"
+  },
+  {
+    "file": "src/kit/ResultPager.tsx",
+    "sha256": "d2be66ab2109fe95dfd77b4a1ce5ee4c9f817208bc637c7b58b2ac5864b605e6"
+  },
+  {
+    "file": "src/kit/Button.tsx",
+    "sha256": "9d63ac7b073398ee2aa44f578918063f768c55ffa085f86045e7b084bfc92576"
+  },
+  {
+    "file": "src/kit/PeopleStack.tsx",
+    "sha256": "2eba6214f35f4cdc0ef88aa7cbec23f564584dc1757b3370e1edde42fc09e7f2"
+  },
+  {
+    "file": "src/kit/TabBar.tsx",
+    "sha256": "d20e544350b1acef8310348e50c8c54bf4c1213798b451653fb240fd076f3a69"
+  },
+  {
+    "file": "src/kit/click.ts",
+    "sha256": "90f3b197d514e0384f7777c74867fa20426f813423e5721c2d20acc996aeb702"
+  },
+  {
+    "file": "src/utils/livekit.ts",
+    "sha256": "70995beb6634870e0fe247bcc4278262ebe6c3eb4651add5fe0f3782f2e6be1d"
+  },
+  {
+    "file": "src/utils/network.ts",
+    "sha256": "897e5cea60e0dc90d16175f8fb8ec7dc97f1d0674c46bc4e96ad3d0e1135b174"
+  },
+  {
+    "file": "src/utils/api.ts",
+    "sha256": "fddf2ccba2c8e3143f0d67b0f832df8203a449a9a284fabd0240d6ffb39f7af4"
+  },
+  {
+    "file": "src/utils/offline.ts",
+    "sha256": "31c056f2a870584e625b73246c536a7fa55b5ab2f67fe336e3e116c9993ba3e9"
+  },
+  {
+    "file": "src/utils/theme.ts",
+    "sha256": "6a0eebb55d3f89a0cf8a95b74b49994af034ccc3829806950c243e4b2aeca8d5"
+  },
+  {
+    "file": "src/utils/shoppingList.ts",
+    "sha256": "447648ad93c7ce3725bfa83da77c87eb4c997264d3881aa4b6bf579cb1071e55"
+  },
+  {
+    "file": "src/utils/mockData.ts",
+    "sha256": "d9480a3028788ad7de8f2c8617672b5141fff232c8cc47de5f4de9ac70b3e8c2"
+  },
+  {
+    "file": "src/screens/ChallengesScreen.tsx",
+    "sha256": "4b40f5ce12ada5ccc5ec72de10e41d0309bbb95d5c3a75cf11cd09098e5c6624"
+  },
+  {
+    "file": "src/screens/RecipeDetailScreen.tsx",
+    "sha256": "e3a70e3113ee448eaf2b0d45a2e77763a389d27e0d5cfe3b781a7114c5833b54"
+  },
+  {
+    "file": "src/screens/ChallengeDetailScreen.tsx",
+    "sha256": "78fd1b9229bd9690cd88a7d2a90f5b08254c4d27ebacca5d3bedaf69694dbe1e"
+  },
+  {
+    "file": "src/screens/AchievementsScreen.tsx",
+    "sha256": "a6db41a8e131cc041b6f61dcb1597d01ff953f1f89fe7fb913feaa02c027a84a"
+  },
+  {
+    "file": "src/screens/FindByPantryScreen.tsx",
+    "sha256": "5a911f44933a6d7da5e04a687a112e6a312ba4f074e2cb965090b69c72da2ac3"
+  },
+  {
+    "file": "src/screens/MyCookbookScreen.tsx",
+    "sha256": "7ec3ff68ba6e1e91d47e686d51ac7c6828e411b0254afe619b80c8337799a6af"
+  },
+  {
+    "file": "src/screens/AssistantScreen.tsx",
+    "sha256": "702c23d863559a8e70cd14619ecb636ace7f94823b9778126ba9dc7dd02bf359"
+  },
+  {
+    "file": "src/screens/CookingModeScreen.tsx",
+    "sha256": "1fec9cb85b1e1315224195abbee55e579c63fcf13fbd683ccfdd174be91766c5"
+  },
+  {
+    "file": "src/screens/NotificationsScreen.tsx",
+    "sha256": "a7b078c4927d1011271f095700f66873be8a3cf9e1c3c4a727507da258a93a0a"
+  },
+  {
+    "file": "src/screens/TestCookAlong.tsx",
+    "sha256": "b6d8cdcc1b1696d53eab23eb78c40ff33c722f38141707be3deff01d54d77956"
+  },
+  {
+    "file": "src/screens/RecipeResultScreen.tsx",
+    "sha256": "dbdc278abc7f39fd7422ec51aba7b2f487985d7500899a19c00708e88100f76e"
+  },
+  {
+    "file": "src/screens/MyPantryScreen.tsx",
+    "sha256": "8c94a55f338d0733cbd450e9962ee9c2662abdbf306b802ce29f4b816c73474f"
+  },
+  {
+    "file": "src/screens/CreateScreen.tsx",
+    "sha256": "0fc84a2d4d2133e0868d07b30167eb71df774205a88af66594d68c42ec90ee56"
+  },
+  {
+    "file": "src/screens/ProfileScreen.tsx",
+    "sha256": "3aea98b0677ff3e29215827e1380aa99db79e2b40b11ecf55d009df0f7b7e3e6"
+  },
+  {
+    "file": "src/screens/SpinToCookScreen.tsx",
+    "sha256": "51b7ba8b7dc718bb8f6a706b0a0b5d3bd8228c8d41260fd517d0546f6760a64c"
+  },
+  {
+    "file": "src/screens/ExploreScreen.tsx",
+    "sha256": "e184654c2c4ce1bf166289a8bb46f9d216a4411809943633e58636cf6841979a"
+  },
+  {
+    "file": "src/screens/ShoppingListScreen.tsx",
+    "sha256": "8eb659ef51e781fbf64986ac3b78d05b7944f3a16a13c8b2344a7549eb8aabbd"
+  },
+  {
+    "file": "src/screens/NutritionScreen.tsx",
+    "sha256": "72b98e48bfe36ec939a289d19e3c4a239ad7078fcc7b537e5fe1a32a04b9541e"
+  },
+  {
+    "file": "src/screens/SavedRecipesScreen.tsx",
+    "sha256": "e9a9cbe282e5ba132ea1b86c9ba005133791231317a12340304c6f77867ee30b"
+  },
+  {
+    "file": "src/screens/MealPlanScreen.tsx",
+    "sha256": "70c2dad2bed039c0579b14f3c114dbb47b3aaca167026a6db774a5409682ca0c"
+  },
+  {
+    "file": "src/screens/FindByFiltersScreen.tsx",
+    "sha256": "0d42e622a7dc41fb7bcb08816c31f50e880df035d01e6912a1e178c464a2bbf8"
+  },
+  {
+    "file": "src/screens/MysteryBoxScreen.tsx",
+    "sha256": "dc36c617e9db33db180582dc0d4646c26b21669795d449bc3cc7def8c8977cd2"
+  },
+  {
+    "file": "src/screens/HomeScreen.tsx",
+    "sha256": "6519b75339f72e25b13fcf4bc1b494289b4f61804c6825ea3259f587a3ebaf4e"
+  },
+  {
+    "file": "src/screens/SmoothieStudioScreen.tsx",
+    "sha256": "bac045448b20764de5c4adefbb9e2fd11fd98ab7e4464b2fb6f4904d038ef4ec"
+  },
+  {
+    "file": "src/screens/LeaderboardScreen.tsx",
+    "sha256": "72fa27098b5d69a3deddce255a7cc7446271cae09b64c8e4db20e3311a414d32"
+  },
+  {
+    "file": "src/screens/UserProfileScreen.tsx",
+    "sha256": "f14f96e23fd0856005aac7c80833b4c53fd9fa7d28973fe84ba68992481d4e91"
+  },
+  {
+    "file": "src/screens/FindByIngredientsScreen.tsx",
+    "sha256": "82e95cfc55d584a8ba8277c803048384ecfb2d3757618083629bf2a5e7239911"
+  },
+  {
+    "file": "src/screens/Achievements/CookingAchievements.tsx",
+    "sha256": "b7265d2cccc44d89c07805a65d64667dff78e4e3f2408a84d85cc65ba0b9971d"
+  },
+  {
+    "file": "src/screens/Groups/CookingGroups.tsx",
+    "sha256": "f5327e66eb142bb4aa040ae890f8040a4a9ebf972b9353d6656e2d83dba8cb87"
+  },
+  {
+    "file": "src/screens/__tests__/HomeScreen.test.tsx",
+    "sha256": "a32cf5c0d4fe82abd5c9b3ff74c9df96c23ed43e3d3015fa869b2eaaf25c7c20"
+  },
+  {
+    "file": "src/screens/SocialHub/CookingSocialHub.tsx",
+    "sha256": "405bb2215068b779ee3cd61dcb98db4d756bad544802fc97016d5b728adbd0eb"
+  },
+  {
+    "file": "src/screens/CookingSession/LiveCookingSession.tsx",
+    "sha256": "e4bbfc948294e2a70be2f95d5d05c1e6a08c3525bcb7a8e9e908e5174ebbf87b"
+  },
+  {
+    "file": "src/screens/CookingSession/LiveCookingSession.web.tsx",
+    "sha256": "4bf78e0dc6add4ba6f16d9c5a70ad2b8a968ed41db835c88f6fd8491d71916a7"
+  },
+  {
+    "file": "src/components/UI/Button.tsx",
+    "sha256": "6dd601db65f6ff7d3808c79fac74e112836c9d53cb486ed5235f0f02019652e8"
+  },
+  {
+    "file": "src/components/StoryStyles/StoryTransformer.tsx",
+    "sha256": "0a6bd65949c4348f8d2d3a1aa07a68ad653cb6b12e223178285d32891228803b"
+  },
+  {
+    "file": "src/components/Recipe/RecipeCard.tsx",
+    "sha256": "b9be3bb83b0ddfd0434b63817324a4ca24da0ecb086601bb3a7ffb2694bc6470"
+  },
+  {
+    "file": "src/components/Features/MysteryBox.tsx",
+    "sha256": "eeed82657a78ff67d1c0828bd538583598065cc4b8665bfdbad4b6b88f862bae"
+  },
+  {
+    "file": "src/components/Features/SpinWheel.tsx",
+    "sha256": "6e1214a0aa9ff13d23ef470185b5885c51c7e4a4b5fe4081c34e689ddd5af6d0"
+  },
+  {
+    "file": "src/theme/tokens.ts",
+    "sha256": "8dd4c4e2622660decf35098793f4763c52c8fbefa868507019ac9eff08f808e5"
+  },
+  {
+    "file": "src/theme/ThemeProvider.tsx",
+    "sha256": "c1df61e094b6b0051605758583b9b27ad9f3961fca1e8269c6371755c1a8adf5"
+  },
+  {
+    "file": "src/theme/typography.ts",
+    "sha256": "cb41ccbbd10a412fc87d7ebb85075f21475827e689e6416ae3d65c2f5559abda"
+  },
+  {
+    "file": "src/lib/recipeDrafts.ts",
+    "sha256": "eded60d1f257d5b5474045325e1071121afb618b44726193b982321fd36bc235"
+  },
+  {
+    "file": "src/lib/rank.ts",
+    "sha256": "c73c48a9fb75e61c6c744de762298f040fb207914891b40981df5c4182343194"
+  },
+  {
+    "file": "src/lib/accountAccess.ts",
+    "sha256": "1b5ab51d1d36927f2d4aa646a0e4be4e66579653419d7e291516a06eda13f75d"
+  },
+  {
+    "file": "src/lib/safety.ts",
+    "sha256": "df09dbeeb2e6dcf6adad950b9d48be4761b2553ad5973941580a3ef5ac35aa6d"
+  },
+  {
+    "file": "src/lib/photo.ts",
+    "sha256": "487d9d7c597c657e4a14d87d3821978d7849418d59e67a68f4e0b44fd6a9ea88"
+  },
+  {
+    "file": "src/lib/live.ts",
+    "sha256": "b92393a654f000202eff5359a8f17db01e2698caa53a1c6a863e0d0df3ce22dc"
+  },
+  {
+    "file": "src/lib/voiceTransport.ts",
+    "sha256": "2be6881c738d2593250aaf4bfc8c95170e74c88edc69f169c90a1da6cb8acbd1"
+  },
+  {
+    "file": "src/lib/http.ts",
+    "sha256": "37d07face921ca7327fcd0ebd96948f27d7779b1e0ee26e08be1347adbe10be6"
+  },
+  {
+    "file": "src/lib/nativeAudioSession.ts",
+    "sha256": "150ad8f3b71cd0f8734b719d2dc340765140fac7b8a151cab48d6c441f0ca71b"
+  },
+  {
+    "file": "src/lib/planGroceries.ts",
+    "sha256": "12f0e56ac494c9c6113e286776c4b555fc2bc4efb1598bf3d99b0bd83e40340b"
+  },
+  {
+    "file": "src/lib/supabase.tsx",
+    "sha256": "0ea83c7a372085efc23c3c4aed61d4525dec69dfa6adf3afb89c6c1ed207a7a5"
+  },
+  {
+    "file": "src/lib/feed.ts",
+    "sha256": "de2e0ef069167b54a04e37fe40415da753b875dc8d2a6c0168d3d64849fd5e8c"
+  },
+  {
+    "file": "src/lib/cookingSession.ts",
+    "sha256": "1835cf9aab27fdc143130257861141de1640174f349501571a259c34d309476f"
+  },
+  {
+    "file": "src/lib/kitchen.ts",
+    "sha256": "f28a2023e70879006ebce4d25ef9629961a74e05c4ae9112be39c31228273b18"
+  },
+  {
+    "file": "src/lib/pantryGroceries.ts",
+    "sha256": "c5c1774ca565e162a6c932766ea9f7341dd50c932516e89769f643cf2e490606"
+  },
+  {
+    "file": "src/lib/session.ts",
+    "sha256": "a12e47ae13ad510b759bf078e77f2ba476ee02a4eca489b3284d6b180a884f9f"
+  },
+  {
+    "file": "src/lib/deviceContacts.ts",
+    "sha256": "e5cd8ae58dd046238b1b8525e1f80250121f56b219978c020581d8a549669f39"
+  },
+  {
+    "file": "src/lib/resolveRecipe.ts",
+    "sha256": "93432897040c1d23104a2638d320d54d031873837b1b4214e55efad6d5b1a335"
+  },
+  {
+    "file": "src/lib/onboarding.ts",
+    "sha256": "68fd349d08737effc566da357ed4ba89d1ca08112ec5301cf0133a447f251cb0"
+  },
+  {
+    "file": "src/lib/deviceContacts.web.ts",
+    "sha256": "b7997e6fcdb7a30a8b4fe9fc715e33afcb69708bdc0743d9fd2960a3c918f253"
+  },
+  {
+    "file": "src/lib/events.ts",
+    "sha256": "71c53982bc41d731cd9e28133d4dba3ae6f9332018509e64c6a396701f4369d1"
+  },
+  {
+    "file": "src/lib/pantry.js",
+    "sha256": "2171b8319586638ee0bbbfabd410afd7cde6cfd57d6e883ccbda41da97aace15"
+  },
+  {
+    "file": "src/lib/accounts.ts",
+    "sha256": "5a181f8143bff466ca0752afaa23804344bc75fa5b7d03029097bfe4ff15d291"
+  },
+  {
+    "file": "src/lib/timer-alert.ts",
+    "sha256": "d7bc1bfa6103422aa5b02ac292288619c25af7890eb0ba5522f04e95930cc313"
+  },
+  {
+    "file": "src/lib/discovery.ts",
+    "sha256": "26db2310136820def4abb832203884ba6f2de4a6a814038a7a090687504f08ff"
+  },
+  {
+    "file": "src/lib/dishSearch.ts",
+    "sha256": "05f913d7417580873e9dfed7e62b16db10e1eda6ed4ae96bcf5f7df84e7433fd"
+  },
+  {
+    "file": "src/lib/marks.tsx",
+    "sha256": "cd1d271bb5ea510a8193e3b8791ef688e2809df14a913a76deb403a5ea78c156"
+  },
+  {
+    "file": "src/lib/library.ts",
+    "sha256": "1dec0bb1428fab31b37c33f8f8426dd6339152c8b4a6cb14fb891bf6bd7e5e9e"
+  },
+  {
+    "file": "src/lib/chefApi.ts",
+    "sha256": "b786163e597889e0351139cabf2eb8608edb464ee866ca981548f0bf2b751f5e"
+  },
+  {
+    "file": "src/lib/studio.ts",
+    "sha256": "ce43c4394a877f0ab39bce8f2f981c2fb0f8ae25161984d5b04dd30903233e92"
+  },
+  {
+    "file": "src/lib/shopping.ts",
+    "sha256": "ebdb5480ee0549b9c71131e8aa72bcb1e5549424945f23f258672e06413f2a1a"
+  },
+  {
+    "file": "src/lib/writeRecipe.ts",
+    "sha256": "1a57cfaaf53ece6219c7cb319c20059eafb7b233c1142207c1e9667a68c7009c"
+  },
+  {
+    "file": "src/lib/voiceTypes.ts",
+    "sha256": "4998bb4ed2dc63572e94ab5d6a70ab2d71b35542dab785a19a395096e7e8a2bf"
+  },
+  {
+    "file": "src/lib/media.ts",
+    "sha256": "6b31e10dd5e2020730425a479442f3e06f38d3fecac2eb44ada87582314bcff1"
+  },
+  {
+    "file": "src/lib/plan.ts",
+    "sha256": "934cfe30db157cfc26d0c5d5d11f9ad13b383ebaf4f59119d11c7741422ee72c"
+  },
+  {
+    "file": "src/lib/voiceTransport.web.ts",
+    "sha256": "89c6a70ab4cba87250c937926956f6d027ee3d30f2be878c206aaa4623730bf9"
+  },
+  {
+    "file": "src/lib/time.ts",
+    "sha256": "00173132fa1c84d5d1093562d14d5e596d1f038b64e4e25ec7409a40b11e1a4a"
+  },
+  {
+    "file": "src/lib/sync.ts",
+    "sha256": "081999e0d28c7cfab403f14ee572f0ee8fcac770e7da305b9c30441c0e21351d"
+  },
+  {
+    "file": "src/lib/catalog.ts",
+    "sha256": "7750be08b22a19f344bc177030276e4c1f3c3dc79393f8ecf3b0717f51fa8975"
+  },
+  {
+    "file": "src/data/testRecipe.ts",
+    "sha256": "b6594792813d2f39788fda62da21498e1610e45ddbcb431ee80d5bdcdfbf30c5"
+  },
+  {
+    "file": "shared/recipe-schema.js",
+    "sha256": "37c1651c71223b6dd2aba6dedc8a213249cb630a9d1aa5000b9f1bf957b41961"
+  },
+  {
+    "file": "shared/pantry-match.d.ts",
+    "sha256": "c72cadf583e42fbf425450d0219dfb14eca3b96bf03aab006bc7f187e08c74af"
+  },
+  {
+    "file": "shared/dish-suggestions.js",
+    "sha256": "80cec7646376cb633e33497f8a420f3278e32dd318a818ed3a7f9d7cde4c86b2"
+  },
+  {
+    "file": "shared/recipe-image.js",
+    "sha256": "2fab222186a3216e6d2ff83754413dae0e4d1e68c902273fb1d29f4fa65fca62"
+  },
+  {
+    "file": "shared/search-text.d.ts",
+    "sha256": "ec1b689c5feabb4f745e20ae406b04f36a905104d3149aa473eb9936e04a0aa6"
+  },
+  {
+    "file": "shared/plan-days.d.ts",
+    "sha256": "7f1077499db078b405c7c9c5fbe8fedd9fc0e61919513514b87ec043078a5984"
+  },
+  {
+    "file": "shared/recipe-image.d.ts",
+    "sha256": "773f002311e769a6669bf6812297e4b89be6b109f5239e650bb4857b3e9ee77d"
+  },
+  {
+    "file": "shared/food-safety-guidance.d.ts",
+    "sha256": "252c03974c60cb4677e4531f09ab0bc3810f97a1a6a3c4e0e6d731f917ae13ef"
+  },
+  {
+    "file": "shared/regional-preparations.js",
+    "sha256": "6d3aae164a0722090673d7522dff89580f94fd0c39d48e8313fce5e29c1cd785"
+  },
+  {
+    "file": "shared/household-notes.js",
+    "sha256": "bda82f86a6953bba2fee6651eb249f2beb5864eda0cd2802d1a54956f3de9773"
+  },
+  {
+    "file": "shared/recipe-return.js",
+    "sha256": "868808d6c9654b8554f3d1280619fdefa9a77a6f816c993572efa40eebd32688"
+  },
+  {
+    "file": "shared/kitchen-drop.js",
+    "sha256": "2f03de04a92cb59d196b7d9ebb05e5ecdbe558ac1503fcbd38bab83914ad57c7"
+  },
+  {
+    "file": "shared/recipe-image-key.js",
+    "sha256": "bc323e27a7b68cbca6f6d7a0aba03c03d02b50fe8a7fb2d194eb47636a3a831a"
+  },
+  {
+    "file": "shared/step-text.js",
+    "sha256": "4431fa850ffd42719ea7cbe623ae5fa5a4110f330d4a29961b94f4573dd701a3"
+  },
+  {
+    "file": "shared/wikidata-ingredients.js",
+    "sha256": "3992d86663fe33247a7545e16802b2ac8a679ac6fa293d8b09c296a8950c5801"
+  },
+  {
+    "file": "shared/quantity-display.js",
+    "sha256": "2310d4dcc8a16b9ab3d5cdf122ebdc3e06dcf39de93f98202773142d529b931b"
+  },
+  {
+    "file": "shared/dish-photo-fit.js",
+    "sha256": "b8f3988f3c63a5e30f4d6fde4f6a6561b75622341068e5c0fdbd29bd9539fd87"
+  },
+  {
+    "file": "shared/step-text.d.ts",
+    "sha256": "bc52f5e15287ccb3fa2f84c16bc566bab7d4d841c2a0a914e28c8ee3348c2449"
+  },
+  {
+    "file": "shared/discovery-picks.js",
+    "sha256": "dae1a785460f29293212437616991d98488699e6c1c090eae1454f36b1e26f85"
+  },
+  {
+    "file": "shared/post-food-tags.js",
+    "sha256": "cd3eafe2304a31da77d81870e599ce955dc3519e1248773f3ce3ca440428a2fc"
+  },
+  {
+    "file": "shared/dish-suggestions.d.ts",
+    "sha256": "7fbbc7f5887e30da404d08d22df125664092f3247454f9fdf545d337d961ad22"
+  },
+  {
+    "file": "shared/cook-timer.d.ts",
+    "sha256": "aed6d3a675b598da218bb85654644b606cfc0e54b6f19ee870d82e96f3161cad"
+  },
+  {
+    "file": "shared/food-atlas.js",
+    "sha256": "a1062578e7cf6b882bd00f401b5a8dcded107bdbfb9b0af8ed6b4aa5de98eb98"
+  },
+  {
+    "file": "shared/openfoodfacts.js",
+    "sha256": "076d9ae6a6de3b3519221b6dbe301b03008ebfa7a388ef80752d9bc8f10c6654"
+  },
+  {
+    "file": "shared/meal-recipes.js",
+    "sha256": "54fdd4710ee4fc1f93d0d24aba2a0f054d187039168ecc4e94cae41175424ae4"
+  },
+  {
+    "file": "shared/coverage.js",
+    "sha256": "0f785bd339d99a329bfb495745243df2c4371ce32f6cb4275e109a84c105057e"
+  },
+  {
+    "file": "shared/dish-photos.js",
+    "sha256": "db8be815e06b6c25893fb9d06c15b79ef55977293b92649e8b0c6c8b47e3f814"
+  },
+  {
+    "file": "shared/external-evidence.js",
+    "sha256": "2620dcf101c3e0aeb77302e96970140006beb7a126c3b98d668ed075e5e4160d"
+  },
+  {
+    "file": "shared/recipe-sources.js",
+    "sha256": "bd9de4e1f938484acc04f568f4c69b84a50be08d7a8a94738b3dcfef321d8187"
+  },
+  {
+    "file": "shared/catalog-model.js",
+    "sha256": "5ab03089d6461a9f6c2d3fe0a46b26cbed7b7845c4163de85dbcb075f0373c23"
+  },
+  {
+    "file": "shared/recipe-nutrition.js",
+    "sha256": "a08d29173f515e297d13d131183d0063870cbb9e8a719f44131b5183e2de40b3"
+  },
+  {
+    "file": "shared/ingredient-input.d.ts",
+    "sha256": "bd4091762dfebe1013b8fc46b7109b2f70868aaa5f435326c243bac05fcc2b8d"
+  },
+  {
+    "file": "shared/cuisine-events.js",
+    "sha256": "563e860f6524ff1ef5393223f228d1ca87ac13c3a5a532429c289cd460d16293"
+  },
+  {
+    "file": "shared/household-notes.d.ts",
+    "sha256": "9fe8a88ea85e625ffe9e8791bc8bbfdcdd6197f86390831e44f895fe52b4ce57"
+  },
+  {
+    "file": "shared/reference-plates.js",
+    "sha256": "229750d32dbd917026bdc0ad5ff6a935834948ec91f0cfde5e4bd3d8952e48f7"
+  },
+  {
+    "file": "shared/search-suggestions.d.ts",
+    "sha256": "0243f62510f443aa43836222f43e734bca67f536ab87473cd9ef1ca006e46544"
+  },
+  {
+    "file": "shared/country-browse.js",
+    "sha256": "a1d7da8ac3d1a09f85038206479856fc1d6f16396ab33714ab43ad105d27c8bf"
+  },
+  {
+    "file": "shared/cook-timer.js",
+    "sha256": "b9cab91d5c2b485576f707a536ba8a4207d58a2daa9ba00299fa9c4850601ffe"
+  },
+  {
+    "file": "shared/world.js",
+    "sha256": "73296a1d6da8191c4788966de8985c0a9d71ee19e8df427689915e14eafae8fb"
+  },
+  {
+    "file": "shared/search-text.js",
+    "sha256": "619a98de6760dd091ceef910d5365283b047e3446ce6764aa216e09c8d3f0df4"
+  },
+  {
+    "file": "shared/country-discovery.js",
+    "sha256": "db0b8f545ebdb647d4d4f6faa77fb9160bf7104ad8488d1cefbdfc8b05abf54f"
+  },
+  {
+    "file": "shared/ingredient-name.d.ts",
+    "sha256": "663d243966d658305c95c34ef4246f8dd2a0a5a4029ac666b120d166e8c6b828"
+  },
+  {
+    "file": "shared/recipe-filters.js",
+    "sha256": "fd8f7510143298bb5132623d6974aa46defbec7362eac23f23839680c9a04c1a"
+  },
+  {
+    "file": "shared/studio-edit.js",
+    "sha256": "4a9b5aac4badc624ff506e96069c683fe30316898e9d4f930da13477bf83282d"
+  },
+  {
+    "file": "shared/cook-flow.js",
+    "sha256": "e60b681d83eadbbca0abc59fe07476209165ad0db15f0d7cab655e5cdec83629"
+  },
+  {
+    "file": "shared/recipe-provenance.js",
+    "sha256": "493ecee562f7d8d45e32929c63c9d8fdfa3f7f6f60631b495697244b5dfdb7ac"
+  },
+  {
+    "file": "shared/meal-pairing.js",
+    "sha256": "11e15e0c563836e7050681f4cdd93d995c79bc51812ad181a8ebdc6011bf1d2d"
+  },
+  {
+    "file": "shared/readiness-status.d.ts",
+    "sha256": "5c2aabdc1853f13f1d1158173ddea574d36f2097adbef6b44dab619adcd6c28b"
+  },
+  {
+    "file": "shared/step-uses.d.ts",
+    "sha256": "06cda2ba5db1c77bff1084a75b774f81932dd1f95d948b4fbdf201e6f35085bd"
+  },
+  {
+    "file": "shared/shipped-recipes.js",
+    "sha256": "016d45d09f9169aa0f9dcd2465908449e73f0e560040557b3cf518b2406866cd"
+  },
+  {
+    "file": "shared/grocery-merge.js",
+    "sha256": "b53a2346dacd629e49f8fb7746aef4c968a830dfe5077a4fa5fd7a735ab00d28"
+  },
+  {
+    "file": "shared/country-regions.js",
+    "sha256": "bac068ea9ccd46926439adaac31d4de94c245bac5e9b70cbaa131a5ab162aeef"
+  },
+  {
+    "file": "shared/account-cache.js",
+    "sha256": "6fe74c003682091f4b3898af8d0ee4524543ed67d9083aef55e6d6732623e5dd"
+  },
+  {
+    "file": "shared/regional-preparations.d.ts",
+    "sha256": "3f0c1ee9238279f69bccf7244c8a75f605539928061a13a78c55d2ef8542d548"
+  },
+  {
+    "file": "shared/smoothie-guide.js",
+    "sha256": "dfaa502cdccbe34a739c7a98f1ea73c369b8b49e64fce51ffba9e694933d5027"
+  },
+  {
+    "file": "shared/ingredient-name.js",
+    "sha256": "e4812c82477f9bd8aad9d4e0f968aa6a6394d25338fe4797f2f319e216a30749"
+  },
+  {
+    "file": "shared/pantry-match.js",
+    "sha256": "a0dc03e1d23b2ae153f66b18a9a284d9f89b1f3ee826514ffe64ae6cc49946fd"
+  },
+  {
+    "file": "shared/dish-identity.js",
+    "sha256": "fb9ca4a5dedfd0e5e53419758645b0991a1ac88bd9831af6f8a6f1dbd0182070"
+  },
+  {
+    "file": "shared/catalog-regions.js",
+    "sha256": "5995d75ce61fdcfeefbf45aec8184e8779722242afc6b9c5cad4851cf907ae86"
+  },
+  {
+    "file": "shared/culinary-copy.js",
+    "sha256": "c557c9d64ef44ff9738ece78c1b076aa17c260de3a7a5ce092a2337884b7e205"
+  },
+  {
+    "file": "shared/ingredient-identity.js",
+    "sha256": "1639e55d4689dc603c9762297187690031b1fdef9991ae082c84577a43fcaedb"
+  },
+  {
+    "file": "shared/generated-dish-images.js",
+    "sha256": "e3286e0d924615a970d8b1afafb8ee0479776f5f5dbabbb63f5a6e197796b7cc"
+  },
+  {
+    "file": "shared/home-slideshow.d.ts",
+    "sha256": "9b83bba41b5a811aeae5d73106b06d34fc179f2b02260d70ab496793e65e39a1"
+  },
+  {
+    "file": "shared/catalog-model.d.ts",
+    "sha256": "ff96e5f1b7efe06743a8d855c7145f8f06f0c05e16ce21b17d0aba15a35dab50"
+  },
+  {
+    "file": "shared/recipe-quality.js",
+    "sha256": "fcfc442ed7c8c4692b2e1540865b68e3143251a243615df5dfab63cb300fce93"
+  },
+  {
+    "file": "shared/cuisine.js",
+    "sha256": "0181d217469bef0b9918d04f5320d1858f6b927ee4dfdb89ecf4132d326c2903"
+  },
+  {
+    "file": "shared/recipe-return.d.ts",
+    "sha256": "5c56df1afc96735b859d8909b1bdd8d00ca80fee2dbcb542a85b3aa725443ef9"
+  },
+  {
+    "file": "shared/card-photo.js",
+    "sha256": "234ab44626b73448c6fe5b546d7403233f0fce893f9963c7ed17e4244090422d"
+  },
+  {
+    "file": "shared/smoothie-guide.d.ts",
+    "sha256": "e16ed8fe9998cf57272323add15fac32aa204a2befa23d164e42307de4d1ad97"
+  },
+  {
+    "file": "shared/recipe-image-records.js",
+    "sha256": "2ac0ef3e409413303d4a7d65952d169434ff6a56144d74a0c8c2fd5e2e13ab68"
+  },
+  {
+    "file": "shared/food-discovery.js",
+    "sha256": "8bd1b322645fde592512a5410cd58d2144ae45e134e60cd51f4079a7b9c28034"
+  },
+  {
+    "file": "shared/catalog-search.js",
+    "sha256": "26d7a7541982b9e4d5823566083aab25327eb6c8b8c34516b91d74fadfa993da"
+  },
+  {
+    "file": "shared/discovery-picks.d.ts",
+    "sha256": "65180d97e1948f73bdc0620039404ee23dcd21af365387c544c7beaad325687d"
+  },
+  {
+    "file": "shared/licensed-dish-photo.js",
+    "sha256": "076fb22899881f1010cde6e2dac898d90d1e33067911ba1b1e07fa2f9f44021c"
+  },
+  {
+    "file": "shared/grocery-merge.d.ts",
+    "sha256": "953ea8b81213bc9aadb797814a7d4a082d323cdfcf290816c42a54e300b84c21"
+  },
+  {
+    "file": "shared/home-slideshow.js",
+    "sha256": "576b1b9e0a090086dfe7c325200b3275102a7eefb4fa7be3940a94f0b07afeab"
+  },
+  {
+    "file": "shared/featured-selection.d.ts",
+    "sha256": "f89fd99ec07f3539f30280f863116a56a912615875e3bf3e91b7e6839335ba4b"
+  },
+  {
+    "file": "shared/dish-preview.js",
+    "sha256": "b2bb0a254bbb7ca9384c8f393a366c8142b43b95ce548c9db5f951996d83733b"
+  },
+  {
+    "file": "shared/recipe-links.js",
+    "sha256": "f2c81ef0ef84b9aa9374192da50942e97940894412d7d9555b35563bc6667fe4"
+  },
+  {
+    "file": "shared/ingredient-photos.js",
+    "sha256": "fe036cfa85c85d9dec53ef1eb235e384a8a6da14bd2142b47c022d61834b82e3"
+  },
+  {
+    "file": "shared/country-demonyms.js",
+    "sha256": "c1f5e796c8ce48a5a3280773a6df2e5c38074ba668c2e9766274bfa250832491"
+  },
+  {
+    "file": "shared/recipe-nutrition.d.ts",
+    "sha256": "c4e71e7e3f624ec43907b8f800555eefebf3fca974f96793861f49f48c5a3438"
+  },
+  {
+    "file": "shared/cooking-intent.js",
+    "sha256": "383f6fc45c3cd45e9f3c0b67957f6f6071beb1e6e9b77805427a2d85b1eea670"
+  },
+  {
+    "file": "shared/country-recipes.js",
+    "sha256": "13f255074610b798857a5adb0d36b505e1d05a5cc3b10cd71180018584a8b651"
+  },
+  {
+    "file": "shared/featured-selection.js",
+    "sha256": "1c023b5ad83c8a494851b1a0e9028d09fbb16533a1ae6e7baeab1119805a3847"
+  },
+  {
+    "file": "shared/plan-days.js",
+    "sha256": "ecda51f0dd18a336b19040ed92b7e28d61bc010a99cbebb59a2ba9556a0578b7"
+  },
+  {
+    "file": "shared/generate-dish.js",
+    "sha256": "330806e4f00538035ec0ec8690cbb7129321061e8ce27ffbd17c7f25b929c305"
+  },
+  {
+    "file": "shared/ingredients.js",
+    "sha256": "55f83efec6729a7357e0afb7d48d459a748f1a2b43b3940213b5899a44974c80"
+  },
+  {
+    "file": "shared/cook-agent.js",
+    "sha256": "1e669ed9250f366f60b13204c65d1623e712b6f0807deef4e8b50f3dd83d7284"
+  },
+  {
+    "file": "shared/occasion-menus.d.ts",
+    "sha256": "32e7a787a1237c34a60c58faea22565461dfc95d3b2f4239bec3ec20b9dfb196"
+  },
+  {
+    "file": "shared/recipe-links.d.ts",
+    "sha256": "3628a76f8977207a327e5e8b49ca7cb4f9ddc3aa1ea816171603f378039c5d93"
+  },
+  {
+    "file": "shared/step-uses.js",
+    "sha256": "6fc1bc5c2d1a20b64fb6fb3340ef38126c46e1f018d587c7b38c0028cc697eba"
+  },
+  {
+    "file": "shared/meal-pairing.d.ts",
+    "sha256": "b42e30f1e33639b9cd5107675a04a642a0197c778b99bff8889c66dec23e552b"
+  },
+  {
+    "file": "shared/ingredient-photos.d.ts",
+    "sha256": "a4f7ef76b1805ba3e712435e8907824dbe10e67ebdc4819b582c869c5c28aae6"
+  },
+  {
+    "file": "shared/wikidata-cuisine-ingredients.js",
+    "sha256": "d186521dfc90dcb825c17e3afebabba5d42597d6ae012a3f8f04d5d41401cb1f"
+  },
+  {
+    "file": "shared/recipe-pipeline.js",
+    "sha256": "08c82cc2129f4f0175787f1b5f1a204cdfbf3affdd5781ec4457964848e1e627"
+  },
+  {
+    "file": "shared/usda-foods.js",
+    "sha256": "6319ed16062bd823398bfbc323edea267e353c028f1a20de7d9a4c03acdc6298"
+  },
+  {
+    "file": "shared/plated-photos.js",
+    "sha256": "0de30a2ec056f8f19529c4d87d094e033cee90317731334f735837147ec7e898"
+  },
+  {
+    "file": "shared/occasion-menus.js",
+    "sha256": "ec44bd0deef9882171a15d4555b6bb59e53f551062261d8fadd29eac49ee06c4"
+  },
+  {
+    "file": "shared/cuisine-versions.js",
+    "sha256": "15d2179327186bd1be0cee059d67e337b3c14ff137b18747d14d62fddc50d6c5"
+  },
+  {
+    "file": "shared/studio-facts.d.ts",
+    "sha256": "6cf41593f675ed0ae51eb64d6d9fd45aa1449a38680bafef7f4b5f386e8cbb6d"
+  },
+  {
+    "file": "shared/clip-text.js",
+    "sha256": "3b667cd298237f113194d264899df0034b9e448d99fb506aa8de0a869640a455"
+  },
+  {
+    "file": "shared/dish-recipe-plan.js",
+    "sha256": "0fde1fe82ef31003d79c4c2b6e33e12cc4da97597aafb0431ca45e3d36ab79a3"
+  },
+  {
+    "file": "shared/food-safety-guidance.js",
+    "sha256": "2ba3b90c9e8eee5152e2e59e005a920cdef52b8a80f2925c7eb27c7e51fe2002"
+  },
+  {
+    "file": "shared/recipe-memory.js",
+    "sha256": "fccf4806f78b8cc9a995926e90666b5037ca7a31628aabfc58cb76c9f02c4cdb"
+  },
+  {
+    "file": "shared/ingredient-input.js",
+    "sha256": "fbeaad0753c290d3d12a9bec4ad91ca7ec426bc2443fd1644975a37a88fb4d6c"
+  },
+  {
+    "file": "shared/search-access.js",
+    "sha256": "9c845dd828a5bdd2a473ceb4d041d9c37ebbc8fa6cab6f306f18f2e27172c478"
+  },
+  {
+    "file": "shared/starter-collection.js",
+    "sha256": "06c8eca067316268da6191c76e985953f0492b377e2c71e0eaa6d50439b733ed"
+  },
+  {
+    "file": "shared/dish-recipe-plan.d.ts",
+    "sha256": "f7237a2e150a8f2980ba164ecd665fa4891d0e46d7f2ed2b553fcaa4284f9b42"
+  },
+  {
+    "file": "shared/food-page.js",
+    "sha256": "0f86ef4e485c609fe57f16a965c872f687d3df559da9d83ae823d3269df15af6"
+  },
+  {
+    "file": "shared/recipe-audit.js",
+    "sha256": "958c929bf2005eda9de6b54e481ea4dd029ca64b6b87e547274aa45c7ec85283"
+  },
+  {
+    "file": "shared/quantity-display.d.ts",
+    "sha256": "1cb19ed6add9f09be57e06a9e40c34d7163e65bdd1c554943a58be676ab1ce8a"
+  },
+  {
+    "file": "shared/recipe-audit.d.ts",
+    "sha256": "e496046d605b5c6a92b73e086428a30cdb4348b50edc57a124d1566082fc86cb"
+  },
+  {
+    "file": "shared/clip-text.d.ts",
+    "sha256": "1a05b054d5417a63dd1efa99897501afd237b57cb0fdcc6e83c45da647016cbc"
+  },
+  {
+    "file": "shared/studio-facts.js",
+    "sha256": "83db07dfe5b58d59828be4540540c1fcc68e019c6ba4d6413ecaa74f77712140"
+  },
+  {
+    "file": "shared/search-suggestions.js",
+    "sha256": "6d4468f8661ce9fb9c1a6f7e47024e6a3fd317d5f56d4a9c7d049010518cf0fd"
+  },
+  {
+    "file": "shared/search-plan.js",
+    "sha256": "80e78e3bed0f63229b9ee1885af67d9b71c49cf4544c93cecf55fd8dbd49acf8"
+  },
+  {
+    "file": "shared/cook-cues.js",
+    "sha256": "127d8717978988064e619662459c1825d502795dde6ceeb3b3349b51763d8e3a"
+  },
+  {
+    "file": "shared/dish-families.js",
+    "sha256": "1acbf7b5a21414c851304c5cf44f6357477a7d70399499f4603df06df55324cc"
+  },
+  {
+    "file": "shared/commons-photo.js",
+    "sha256": "11223d6eb89162cf5c924e42c90dc227369357f68f06ba9ccd6a3f7398f47604"
+  },
+  {
+    "file": "shared/readiness-status.js",
+    "sha256": "22ec0a9210ccf83b598d672b50d06a34863a919f0ecc72822ee63dfd0efff0c1"
+  },
+  {
+    "file": "shared/catalog-search.d.ts",
+    "sha256": "971eb1fa015c30e11a189905dc30c85e6e3228630c47052868389b0ed647f384"
+  },
+  {
+    "file": "shared/draft-brief.js",
+    "sha256": "ae2e9352e0e859160b03e9877fbc5007f79d6f1117229f0d9e6d44b2e0c5f7c7"
+  },
+  {
+    "file": "shared/cook-flow.d.ts",
+    "sha256": "26e578adac74f33f537741b9b29076bb074366dbb5bb0de3a18f5d373b3c55ab"
+  },
+  {
+    "file": "shared/cuisine.d.ts",
+    "sha256": "00578f6663338e0fcc9dd710802908bcf7c8005f6d07eacf9881d0a6af63ba27"
+  },
+  {
+    "file": "backend/discovery-store.js",
+    "sha256": "45c09f5c6a84247ca79332f594feabf439096a3a389a17a069d6ec61cbd76b27"
+  },
+  {
+    "file": "backend/recommendations.js",
+    "sha256": "5c928c40ca31f8bf9c3f4345f0643edfda17f15dc56fe98d7288436fbe3588f9"
+  },
+  {
+    "file": "backend/fetch-world-names.mjs",
+    "sha256": "6bf6038fd3ebea7609b708c6a4c5dd4eabb1d98f3d91c089fee55f4364d0885c"
+  },
+  {
+    "file": "backend/database.js",
+    "sha256": "b1a88ffcb6ffb0182d6779a4452182b436562cd38ba3a1d26d0dbc28388ca505"
+  },
+  {
+    "file": "backend/live-media.js",
+    "sha256": "60756ef831d095afad52c0e9a1858cae64b42ffd17f228e140787268246f2c46"
+  },
+  {
+    "file": "backend/food-image.js",
+    "sha256": "6e0e2627f775bb8b255ce7e111812fc5618e1acfa6adccfd8babe07004f74f01"
+  },
+  {
+    "file": "backend/recipe-draft.js",
+    "sha256": "5818e4638187545926cce2cfda152775dda6501fbb6d887faa93ba025366a4d2"
+  },
+  {
+    "file": "backend/job-store.js",
+    "sha256": "54118976aeaef96760d672f012a2ee791acb8a9cf941d1e8297295e8b656c768"
+  },
+  {
+    "file": "backend/creator-library.js",
+    "sha256": "a4a2d3d07b658f50ca7fca8f14ade7fcae2a9ccd4fd91eb05454f903e09e30f2"
+  },
+  {
+    "file": "backend/places.js",
+    "sha256": "d9d1d10a8451b37bf65076b4a36a6d678aac019078f041cd33f3a2174863faff"
+  },
+  {
+    "file": "backend/starter-recipes.js",
+    "sha256": "70e28e7b0ffb69560b0adf233706532234cb6b82612bde038564f945f8eb8933"
+  },
+  {
+    "file": "backend/import-products-remote.mjs",
+    "sha256": "6c2ff762e56efe37a1c1bfe582db585b35845ec84e45c1591034fcec549683ad"
+  },
+  {
+    "file": "backend/voice-realtime.js",
+    "sha256": "f1ef9c96d2f16a5a29660dbe1fe013a22b488ef938df5c23a25e031459e037c1"
+  },
+  {
+    "file": "backend/video-recipe.js",
+    "sha256": "61c0edd0fe378c7b3f80a0c8b6d6dd74d5327996a26d0561914f369b63f1b291"
+  },
+  {
+    "file": "backend/serverless-startup.js",
+    "sha256": "eb585dd480a7c8fd160cb5335fe7bc09817601fef5f71310bf7305dff446b650"
+  },
+  {
+    "file": "backend/runtime.js",
+    "sha256": "e3e4ccaf6af2c809368f850325331a13c4a1571992ffe85c2acb753994d3709c"
+  },
+  {
+    "file": "backend/feed.js",
+    "sha256": "14d48628e0af1b54bbd9ccb96d1ae15fa039e198e6d3e7cf6e92eae3acc044e5"
+  },
+  {
+    "file": "backend/groups.js",
+    "sha256": "389a6b96f6a5431bcda6e60e8f9dc55a93da919c9e3e68086eff0c30be84b798"
+  },
+  {
+    "file": "backend/ingredient-seed.js",
+    "sha256": "1d615d69abe43b7cdc64685c4092b984ddfe580221defcabee1f89bffc38332a"
+  },
+  {
+    "file": "backend/world-search.js",
+    "sha256": "a67eb22eae60541446b3a5b22403ba30bf72ce963989a44a624ca87c8489596d"
+  },
+  {
+    "file": "backend/live-access.js",
+    "sha256": "fa48b446a3340dbb6e01bb60e32239d7315664b0c8e8e2b37fa8294b1aacbe19"
+  },
+  {
+    "file": "backend/catalog-import.js",
+    "sha256": "4b8bdd76a2718ad062840ebd72fe6d2ce60f47f89d2a72ad5b7bca8ac7c80975"
+  },
+  {
+    "file": "backend/catalog-sync.js",
+    "sha256": "1a823b1070ad0e8a89fd5594d20dde0c1e6414c39220fb99e6c59aaee70ebb6b"
+  },
+  {
+    "file": "backend/structured-recipe.js",
+    "sha256": "2333e6838fba8580c05656ce013ab1a122ec06f0e9b7fd861afe8329cafbae50"
+  },
+  {
+    "file": "backend/perf-synthetic.mjs",
+    "sha256": "78c9e2db988a424d7ae4a69eea297a8052649f0c16968727980211c257cf04aa"
+  },
+  {
+    "file": "backend/planner.js",
+    "sha256": "46d0a993ccefca7fcb85bc9bd5581f134af6e9c2d37dcfbb0d427a35e12e1903"
+  },
+  {
+    "file": "backend/world.js",
+    "sha256": "874646b485e94ff51b91589fa7f9880aa2d293c3a6201b1686fc3dbd56d691a6"
+  },
+  {
+    "file": "backend/studio-label-ai.js",
+    "sha256": "527794b57be45b9237a4e1af93b9ef384814f23d4b5d99c30e545f21f66395da"
+  },
+  {
+    "file": "backend/accounts.js",
+    "sha256": "a915be8bf2a0b9105480d2447ee464a4a761205bc838762565c8391e2e0cb04f"
+  },
+  {
+    "file": "backend/video-processing.js",
+    "sha256": "a3e52b395e888ef96838ece34c27e95b9ea71bb11e8401aafc4f775629966839"
+  },
+  {
+    "file": "backend/index.js",
+    "sha256": "04107fe6e6bdc323ffefc30bf6c701f709fb3a66f4fe69430b37078b41627b33"
+  },
+  {
+    "file": "backend/country-atlas.js",
+    "sha256": "cd3c16eeeadb67636c4353d0b049286c692ce4f49903c12dd56949a56f94e86a"
+  },
+  {
+    "file": "backend/fetch-cuisine-ingredients.mjs",
+    "sha256": "72df53aa9f4d21486eccd1046b93a20a733ce7d1eb2d28bd3dba3e8a5433ea60"
+  },
+  {
+    "file": "backend/collection-recipes.js",
+    "sha256": "90899c5221bb3670d909e1d38060c322ca6e3f8d6af261c650362b2173c98a02"
+  },
+  {
+    "file": "backend/ingest-openfoodfacts.mjs",
+    "sha256": "8c74755fe7f287381aa89ae47ae38acba492b3502882b4bd04b6891ae2086777"
+  },
+  {
+    "file": "backend/studio.js",
+    "sha256": "2ad49f1ab8cdb3950ab9841398023f4d3dd7f824c71dcfeba1c884a9df036772"
+  },
+  {
+    "file": "backend/image-backfill.js",
+    "sha256": "0f7444387fa94dd3936550c44681b89cedc624ef200df13d3c0986838823becb"
+  },
+  {
+    "file": "backend/historical-recipes.js",
+    "sha256": "3ccc2d9af1cafa579fe22f15af7c6607553254eba3a87b832a67e22233422402"
+  },
+  {
+    "file": "backend/catalog-search.js",
+    "sha256": "d655495970a1c11c4674ba36afd0c912617b9f0ab504caed0e5cae01ee66fb06"
+  },
+  {
+    "file": "backend/holiday-recipes.js",
+    "sha256": "fd27142c1088ed7f67bfc76c18375d6d2962d4cc512a01f7ec01714868fb7620"
+  },
+  {
+    "file": "backend/resolution-jobs.js",
+    "sha256": "95a04e3d2bf62fd0a51a22162d5e24f15203a259158fe6aafd0d0a8736915a1a"
+  },
+  {
+    "file": "backend/foods.js",
+    "sha256": "ca7706b2d2006dc3f5524f10ee48a68264cff64de22bcf31b11d7949ad8a4630"
+  },
+  {
+    "file": "backend/everyday-recipes.js",
+    "sha256": "4966674d43235e7f83a73c46c19d2ca9120e1fd68b0f735146254b3c696b7cd4"
+  },
+  {
+    "file": "backend/recipe-picture.js",
+    "sha256": "360c45dd449d22a35ed2ce10f2d0d7b79be898b359b76e2402431f65deda2f72"
+  },
+  {
+    "file": "backend/safety.js",
+    "sha256": "33e4895de2dd13fc25bc824d0e852941fb1ad3ba2179c0a9cf4615aa830abcaf"
+  },
+  {
+    "file": "backend/data.js",
+    "sha256": "248b87b6e959d4e1a10de9c46bdb20bc98ffb6f7d5615a2cd08df11f677ee722"
+  },
+  {
+    "file": "backend/integrity.js",
+    "sha256": "977cf5310dfd0df32b14f5091d77d99fb9324c55e78bfddbf4197f714e692af1"
+  },
+  {
+    "file": "backend/cuisine-versions.js",
+    "sha256": "8c18b91a239889ec991d53921980478d333a8d02431f42ec71d580895f2af2b3"
+  },
+  {
+    "file": "backend/planner.d.ts",
+    "sha256": "b34f46284e7821be4c4ac0f7f62245b7334d69b925bd6b0a1ca5d4cffe16eaef"
+  },
+  {
+    "file": "backend/rank.js",
+    "sha256": "55685cf2944ea23866e9be5a119a53f3b4b4adcd6b5427dd170dc257b4c9f171"
+  },
+  {
+    "file": "backend/ingest-wikidata.mjs",
+    "sha256": "29291a4e8c4fab5f91a1f01ce6b0bd517fce99dc39c807a6b63b474499cf7dc0"
+  },
+  {
+    "file": "backend/style-proposals.js",
+    "sha256": "3758672a59241f2e8711d9c04310e751d24c18bcc8b21f17d3057aec68f73db8"
+  },
+  {
+    "file": "backend/import-cuisine-pages.mjs",
+    "sha256": "3fdea4c19df31d459e935ecee388e816d41efb9b0397bc9234227e6dd9bb12a9"
+  },
+  {
+    "file": "backend/openai-models.js",
+    "sha256": "d10bd3d5b1397d621327973a8c45756254f7d0e6e07fb3d348c675cf36138004"
+  },
+  {
+    "file": "backend/timing.js",
+    "sha256": "3933a70829e56ed211dbfc4fd7bf0671db8999cbf1af2fb726d04e3b7953d38c"
+  },
+  {
+    "file": "backend/photo-storage.js",
+    "sha256": "85051a5bd0142e4bb39303b31b1d4d70884ed419af1fe32b2fab66e939320796"
+  },
+  {
+    "file": "backend/ingest-historical.mjs",
+    "sha256": "4d3342666fae5e5e7916e9c7b7097bfe1e072941667a4a1515820e6951cd7c22"
+  },
+  {
+    "file": "backend/matching.js",
+    "sha256": "71f5e1638d0056785a63b2fe191977b45c0316b2ecf3e0b8662dc25e6abf1de9"
+  },
+  {
+    "file": "backend/rebuild-search-index.mjs",
+    "sha256": "2576eb4aa8c777d6ebfaeefb7b62fa8b6ae597e604b6960a18ddae36486933c1"
+  },
+  {
+    "file": "backend/shared.js",
+    "sha256": "6844c64e1573d239e63e364ea46e921440857162f3f31c5b9081751d5c11b415"
+  },
+  {
+    "file": "backend/studio-media.js",
+    "sha256": "b49332873eb23fb1a56a0e5694ab5d128d3f8590f144d699c7509efe14c69342"
+  },
+  {
+    "file": "backend/generated-photos.js",
+    "sha256": "08a8fec4f0fba4321a06ae9fb514b837c695d216aa455badb276f4dba1e1bae3"
+  },
+  {
+    "file": "backend/family.js",
+    "sha256": "d2d999bcf6e3eee74786d4f229858266dcf73203225e7e5cf18c2e9e467b3aad"
+  },
+  {
+    "file": "backend/commons-photo.js",
+    "sha256": "e1ebc3e38028a199ea2aaecab9b7c07051873e842af31bdaf8cbf49e98e84b91"
+  },
+  {
+    "file": "backend/durable-store.js",
+    "sha256": "a8470d4d881d023751e6f52fd3741a0448cfcb0e5d5b6b769abf3770a80474f8"
+  },
+  {
+    "file": "backend/images.js",
+    "sha256": "edc4050f422846b673c22e2d3a54b2dfad6abcd0e25e51a28c44d4601d6200a3"
+  },
+  {
+    "file": "backend/agent.js",
+    "sha256": "12c3c80f54faa8a6ea3718d1d6ed9dda3ce106501d75fd0a1db99dbb996d8913"
+  },
+  {
+    "file": "backend/discovery-routes.js",
+    "sha256": "feb3e44f37c804d76a42d873ad0bbe0e700b3b553be739ace2cddc91aed5f524"
+  },
+  {
+    "file": "backend/assistant-input.js",
+    "sha256": "e12d4ddc331880c5236ce51faf49d1d594323c0030dd5a4942438b36948cacb6"
+  },
+  {
+    "file": "backend/start-local.cjs",
+    "sha256": "89e4d9ee3799c14096e95dc3dde12b697add316cb3a68559ad2852ade365b313"
+  },
+  {
+    "file": "backend/test/safety.test.js",
+    "sha256": "7f22da2e6f24457adec53ed28057a6983c86619f2c5771b0618ac7f7d54c5d44"
+  },
+  {
+    "file": "backend/test/agent.test.js",
+    "sha256": "56f709d4d591672fb0be2e15aadad569d88fe4b76bffcd859991645a4b018be0"
+  },
+  {
+    "file": "backend/test/historical-recipes.test.js",
+    "sha256": "c5c892abff0bf229332b5ce8e0511d4728125fc80d425f2fdcfd42ee84599851"
+  },
+  {
+    "file": "backend/test/eru-method.test.js",
+    "sha256": "a177e17bb18febcba4cb3783699c76aa85c5ac6f6e56dfc20d174e687975159b"
+  },
+  {
+    "file": "backend/test/quantity-display.test.js",
+    "sha256": "97ab03e67b1618d49c675045705b313439d9d9fae1fbab070646beceb6c9699d"
+  },
+  {
+    "file": "backend/test/studio-label-ai.test.js",
+    "sha256": "9dafe1ba1cf513f4d4ad8763915aa83b475affada5adaf37555f99789c1e6e93"
+  },
+  {
+    "file": "backend/test/plan-days.test.js",
+    "sha256": "5d149ee857074b6b605575b1863a1dd4d7e645a7a0cd6e4c1e3020044308f58e"
+  },
+  {
+    "file": "backend/test/feed.test.js",
+    "sha256": "6e1579a596bbc2c2e47f5bb2b613277d3655924c323984d6922df3beac5b6843"
+  },
+  {
+    "file": "backend/test/recipe-provenance.test.js",
+    "sha256": "5f543f37a6d8f515315d73609c527c4add4e7b3eb34f81f178d26725561bb1c7"
+  },
+  {
+    "file": "backend/test/library.test.js",
+    "sha256": "f67478490dc9b8a602a184a9a872b10da3814954584a0cefcb8fefe659cbd98d"
+  },
+  {
+    "file": "backend/test/meal-pairing.test.js",
+    "sha256": "74f8958cca02576f0e1922146d2d2629c650a3c1c8fb54943e6ebec08348b1d7"
+  },
+  {
+    "file": "backend/test/cuisine-versions.test.js",
+    "sha256": "65774963fc69742c6815c22d1cc039e15f3262dec8817f56cdf687f187e9b38d"
+  },
+  {
+    "file": "backend/test/external-evidence-integration.test.js",
+    "sha256": "c557f716c57451619083026abe404dda36eff5a0efb0cece19f467990e3001af"
+  },
+  {
+    "file": "backend/test/recipe-quality.test.js",
+    "sha256": "5526c2acedbf032c14c2de98d553c98c5070fd584527ece3ebdd2d3528e16ac0"
+  },
+  {
+    "file": "backend/test/country-article.test.js",
+    "sha256": "edca0dbee727b65a374936b753686edd65ee2d7f1e78d8ec6499de364e5ba2a5"
+  },
+  {
+    "file": "backend/test/cuisine-places.test.js",
+    "sha256": "0f2b657ccddb7e6d877fe40cb21769b8eb8238305a87da16279197e7c349e57f"
+  },
+  {
+    "file": "backend/test/readiness-status.test.js",
+    "sha256": "ee3daab91bf9e68e5c669d949f38362a9e263894248817dba992fc7ae35d6974"
+  },
+  {
+    "file": "backend/test/culinary-copy.test.js",
+    "sha256": "25c5ae5486745ec7d48d779752f9b9c0ef803519ab1b02bdbf155518d76ca77a"
+  },
+  {
+    "file": "backend/test/catalog-reliability.test.js",
+    "sha256": "b89d17d8e034959bc1002b739da88d37455ec2c4c041124380b56048155ee355"
+  },
+  {
+    "file": "backend/test/country-discovery.test.js",
+    "sha256": "2eddf2e5ad80e092720a5511d7988eb271bdaa003e9482c88fd60a0fc8db3c2c"
+  },
+  {
+    "file": "backend/test/search-access.test.js",
+    "sha256": "9b38613a44e7c38ca1efafad7ce4e491eb0235438b5a845d1dd6ebb52047a24d"
+  },
+  {
+    "file": "backend/test/country-recipes.test.js",
+    "sha256": "5547c75516a46564dff5605d23da292b8beb2c3d54f7d127d457d09f54a91cf3"
+  },
+  {
+    "file": "backend/test/foods.test.js",
+    "sha256": "cff3b12d4adfc7b6a721897c2d70fe58466e7c95a15f8bb3236c11b8d9c87437"
+  },
+  {
+    "file": "backend/test/pantry.test.js",
+    "sha256": "a3a05d8c174c38bdb47df49d3e0e073c619590fae08bc95df622b62791fa9485"
+  },
+  {
+    "file": "backend/test/discover.test.js",
+    "sha256": "35916ff2928fbb4e13d52a647a5b62ab6e8c8f000513bf68310b6c69a4f7eb65"
+  },
+  {
+    "file": "backend/test/technique-equipment.test.js",
+    "sha256": "8979cde34457d10b08fe72f69ad34b7edbd568c398a50e09306ac1765a57a5d5"
+  },
+  {
+    "file": "backend/test/recipe-sources.test.js",
+    "sha256": "53bf6fc3f68c757f8a1be5725fdf0556ea917998b80db718471f450dfd25beb2"
+  },
+  {
+    "file": "backend/test/film-labels.test.js",
+    "sha256": "5a4edddca2fb4de0c3042422424f604ac6ba3086f5a761fa2f6807b1d50e396c"
+  },
+  {
+    "file": "backend/test/recipe-filters.test.js",
+    "sha256": "48889352f5308f1d56890e5188da6671ae2655d67734021a7bfc8bd50b422557"
+  },
+  {
+    "file": "backend/test/shared.test.js",
+    "sha256": "fccf3e39be839b96d94506a92b950381eadc8c822f2d3222bb92a070e4ec94f4"
+  },
+  {
+    "file": "backend/test/featured-selection.test.js",
+    "sha256": "ac6311ec29401ba28b1915f555216f01b16915193c49f4b01bec188100c9f065"
+  },
+  {
+    "file": "backend/test/recipe-return.test.js",
+    "sha256": "fe501db52d05574497d9a632667c6fd31ad1badb522d7947c42793131940dccc"
+  },
+  {
+    "file": "backend/test/reported-workflows.test.js",
+    "sha256": "a0058767d60738385f1762c7de2917b1b52e008413b5cb58599c63b319df7a0b"
+  },
+  {
+    "file": "backend/test/global-catalog.test.js",
+    "sha256": "39b64c89852203866c24a528b986af298f32e48804aa170c944a56cbf3a34146"
+  },
+  {
+    "file": "backend/test/recipe-draft.test.js",
+    "sha256": "e0967af86000e3d029b01710db9bce90e4e733c4c7006ae25301518dfd66e98a"
+  },
+  {
+    "file": "backend/test/cook-cues.test.js",
+    "sha256": "129aeff38e5e7a864add6643ec0d6ef791b66dd1d43f5b721a68eff2056c08bc"
+  },
+  {
+    "file": "backend/test/allergen-diets.test.js",
+    "sha256": "ed412538fd701cbe6cbfad48efafee75868fc428caf522cc2ad4b21a63ebb36e"
+  },
+  {
+    "file": "backend/test/resolver-http.test.js",
+    "sha256": "ade9a35153b0061f13ec10f3f03d993cc32d26b7b8ae51fcd6b3c8692a3537c4"
+  },
+  {
+    "file": "backend/test/cook-agent.test.js",
+    "sha256": "ee5030948b497ea7958a0f0ba955a2fa052d14ba069cafd24d1097b48844d6a8"
+  },
+  {
+    "file": "backend/test/studio-workflow-http.test.js",
+    "sha256": "5923dcf242fe265018baa19d4205c9b3e77fe9093306ce2f5c66ed968319a4b0"
+  },
+  {
+    "file": "backend/test/studio-media.test.js",
+    "sha256": "16936c792dad94fbf03a3d5da486fb0ae8284f28854003e8506dc41aa36287ac"
+  },
+  {
+    "file": "backend/test/food-discovery.test.js",
+    "sha256": "85fa3ab10ea161cf3eda85f42d2e719956bbc6bca4e7c67515180e7f045661e1"
+  },
+  {
+    "file": "backend/test/discovery-feed-fallback.test.js",
+    "sha256": "d45ed9662966edac8400236fe16ae7a532155a73d3286b23a70bbc733362a026"
+  },
+  {
+    "file": "backend/test/commons-photo.test.js",
+    "sha256": "e0e31eeca42c99e333c8998165cd866ef3aab7eccf66160ad7c5cd7648583370"
+  },
+  {
+    "file": "backend/test/home-search-routing.test.js",
+    "sha256": "d0f092e11cc5f0e2e9b5881a089ac3f66a0a823422eda7d3c1c4da4c763b1687"
+  },
+  {
+    "file": "backend/test/country-atlas.test.js",
+    "sha256": "4a9c15c429c53c426241d7f6b3a336e5d17d5aa6d0ab279e82cb17152f3c3800"
+  },
+  {
+    "file": "backend/test/food-atlas.test.js",
+    "sha256": "9d1990a3ba78941ae7590a5f91d4c9424d54d7836dceaa3c79b170de1364daaf"
+  },
+  {
+    "file": "backend/test/identity-durability.test.js",
+    "sha256": "9f607818e8aa73bf353dff65f922c2dde059096f80f5948cd54f6202df19025e"
+  },
+  {
+    "file": "backend/test/food-group-exclusions.test.js",
+    "sha256": "820080474454cedf9be2babbc591145e038eacb559b7444c400ce21cad22dd8a"
+  },
+  {
+    "file": "backend/test/dish-families.test.js",
+    "sha256": "79f7d3296a75f7aa019da3166f83ba4f767ea9dbf90ac17f18713ce2e8272769"
+  },
+  {
+    "file": "backend/test/rank.test.js",
+    "sha256": "6943ed50327dc3d6db253a08deca736a30af25f2b5bca6d1ae1ed2e4a35ee84f"
+  },
+  {
+    "file": "backend/test/dish-preview.test.js",
+    "sha256": "d5ba73a7b106e6886f778b2528c97182e856e0412f473b654419d2098acb1574"
+  },
+  {
+    "file": "backend/test/meal-experience.test.js",
+    "sha256": "d82b2df6c33404820c7e7998f164a94e63bf29a5f185caa6ded1cc0cbbffa534"
+  },
+  {
+    "file": "backend/test/studio-account-authority.test.js",
+    "sha256": "d6f3fc4ee8ffeab9da38f5900f1f90559d050a93219ae3234c49245ec3479fa2"
+  },
+  {
+    "file": "backend/test/studio-facts.test.js",
+    "sha256": "bd0d136464ce77e878e5af9136a27fbe58964b286213595e93cd793da2ecbb07"
+  },
+  {
+    "file": "backend/test/job-store.test.js",
+    "sha256": "9ab18daa59de9993d92831aaacee7d1927e3da5bfbd68add4da399541b2ee909"
+  },
+  {
+    "file": "backend/test/starter-collection.test.js",
+    "sha256": "ab61c9238f14d831c9133ea4f8ab6485382415d274efb01f59c1786df95a2fd1"
+  },
+  {
+    "file": "backend/test/household-fractions.test.js",
+    "sha256": "f181d35818282e3f01d11e65476497421736c8aa9519bf144b3d1523b88167af"
+  },
+  {
+    "file": "backend/test/serverless-startup.test.js",
+    "sha256": "0fccc89b2fe1fe3bac17a1e86d1dd58f158be3ccc54e206ef8c64251ee51f754"
+  },
+  {
+    "file": "backend/test/generate-dish.test.js",
+    "sha256": "37f7538df9e4f5be7d1074d561d57ef78d90680beac3c1f7468449f4b84ae31f"
+  },
+  {
+    "file": "backend/test/test-env.js",
+    "sha256": "595d72bb890e596fdcb3afe587be0e81d8b2e2368fefb5a7c0ee8a2b291d5ed9"
+  },
+  {
+    "file": "backend/test/recipe-resolution.test.js",
+    "sha256": "8a15f3c04241a5d8dfa056836e6a796ac7650582fb3c51fd4df4d25fc1977d42"
+  },
+  {
+    "file": "backend/test/grocery-merge.test.js",
+    "sha256": "a40cf171521a2b4f268af017f86bc5b60df6a01f4b1aad33f7f8c6de7ceeda83"
+  },
+  {
+    "file": "backend/test/draft-brief.test.js",
+    "sha256": "06e61d8ec330dfe010b1c73d5c1adaa1d123e870894f3bbf0e8f08a975227fec"
+  },
+  {
+    "file": "backend/test/recipe-pipeline.test.js",
+    "sha256": "ed5c239140397c01653e56872897687bb8341397088678cfe8fa3e2d857f71b9"
+  },
+  {
+    "file": "backend/test/cook-flow.test.js",
+    "sha256": "bf72e9dd56a2769367b986c632df31ab1e326a4a31da500cc0919c34797e4307"
+  },
+  {
+    "file": "backend/test/recommendations.test.js",
+    "sha256": "1751ec77927a653dc23d6870f816f2bd4ceec8a0b847d91fde0b7ba6ddb484d7"
+  },
+  {
+    "file": "backend/test/audit-fixes.test.js",
+    "sha256": "0d653c76c188ac6f7f2a767634bb5766823ff10b07255eedf15544c828db3c3e"
+  },
+  {
+    "file": "backend/test/groups.test.js",
+    "sha256": "41b83964cd0103b105881db5c3248661d333fb4af1fc5137959658cb0b342ca0"
+  },
+  {
+    "file": "backend/test/cook-timer.test.js",
+    "sha256": "62aa72c5c194dba0bd9bf27eb6be4727ea98d16f6bdd301da44dde60964e8a80"
+  },
+  {
+    "file": "backend/test/live-media.test.js",
+    "sha256": "2e3352c9b554031c8e91f9badf5b92c04b93d2ecb8af6c3368b7b783e1387d6c"
+  },
+  {
+    "file": "backend/test/dish-suggestions.test.js",
+    "sha256": "089ed1e2c3a72b0cae61dc04fa7c2fc5ecd08b4dedcdb1c896dd80311a18df2c"
+  },
+  {
+    "file": "backend/test/trust-fixes.test.js",
+    "sha256": "a2f56543e205fb5653f80f67da128d6b4a9332bc7d3e49b4fdf0415294dd334f"
+  },
+  {
+    "file": "backend/test/staging-isolation.test.js",
+    "sha256": "eafb415fcc731663bd6db2824230217a8ef4f45b8944bf7db7f4614e2815d91c"
+  },
+  {
+    "file": "backend/test/assistant-input.test.js",
+    "sha256": "e68495754b66955c110d76b168e99bdb69a1a30014df408b8cb64e4b2c562194"
+  },
+  {
+    "file": "backend/test/home-slideshow.test.js",
+    "sha256": "3331a381f6cb39e8bcd178dbefb78690ac9d7526abd1ea6fc64bdcbd239d99a9"
+  },
+  {
+    "file": "backend/test/discovery-dietary-regressions.test.js",
+    "sha256": "e8404f793322764da4b421ec0d8938f86de946009ce5f18d3083f4ba8894e386"
+  },
+  {
+    "file": "backend/test/images.test.js",
+    "sha256": "a057517102066b9bb23dda020da99c72507cae2112d0595f93838ed1a038e499"
+  },
+  {
+    "file": "backend/test/regional-ingredients.test.js",
+    "sha256": "048214faf063499ec6aaa061b913ccb91101619b7eb4bf452ab6eafe8d32bb17"
+  },
+  {
+    "file": "backend/test/search-suggestions.test.js",
+    "sha256": "3d6b75c5e72c5ca412ad1e9355ebda41aacf66f81acc6c0172259a3421cc56c1"
+  },
+  {
+    "file": "backend/test/pantry-match.test.js",
+    "sha256": "0420ffd976f03ec3ea15ebf20f2eb021f548b60561d2b7297583d74c99172cf7"
+  },
+  {
+    "file": "backend/test/recipe-memory.test.js",
+    "sha256": "855368c6d7c9450eb6be8c90e0064285dd7948efb34bd4b7e1468c586bf9eb18"
+  },
+  {
+    "file": "backend/test/dish-identity.test.js",
+    "sha256": "ee6fcab8ce7b77b5c8a9dd7a164e2718b921e3ca2e48a618b393d0085e37682f"
+  },
+  {
+    "file": "backend/test/matching.test.js",
+    "sha256": "cef7d977ab8a1f54295e8a2c26738fdc13814367464665a755fb963dd6b47718"
+  },
+  {
+    "file": "backend/test/structured-recipe.test.js",
+    "sha256": "b6067bedf63849c607f8aa07eb39c545423c77f0b84f7489e5d8fc619ed5b84c"
+  },
+  {
+    "file": "backend/test/place-resolution.test.js",
+    "sha256": "7d6c46ec2adce25a268d05a7befddb827026c80f74455b0ebef898c40ae43fea"
+  },
+  {
+    "file": "backend/test/catalog-import.test.js",
+    "sha256": "9c269ddf7dd1c857abb838932b7631935c70a2c9b692c4abd1624dff264bf83b"
+  },
+  {
+    "file": "backend/test/family.test.js",
+    "sha256": "f1d0c7468a5e7cabe2edae7aac976113b0b3117304326d98f07cf81f0026ca17"
+  },
+  {
+    "file": "backend/test/timing.test.js",
+    "sha256": "188c8b5fb389249d4fb06bea8264f25fd3ca32bd446ccc1376ed93b1e2906fd2"
+  },
+  {
+    "file": "backend/test/studio-edit.test.js",
+    "sha256": "9fe4229f106f4e961e80d74cad2f2a19daa4b71ebe940c640e506ef761090799"
+  },
+  {
+    "file": "backend/test/catalog-search.test.js",
+    "sha256": "b36cabcbbc8fe08307b3c4b87f6ba1ef807405147f8cb42c20fc70ff9ab2216d"
+  },
+  {
+    "file": "backend/test/style-proposals.test.js",
+    "sha256": "7c1a1d056a1c569b5ef9abeb9450964f92292131e69f8b95ad8e2cc5c67bd82f"
+  },
+  {
+    "file": "backend/test/job-recovery.test.js",
+    "sha256": "08e746d1cb5af6ca8dc54a3196ff4151a1ee79d0f50e2fa38f96fdf520f04eb4"
+  },
+  {
+    "file": "backend/test/ingredients.test.js",
+    "sha256": "b08232a4e96ec83191aca78e583437900d8b31a02c39f5ba22acbec91f0422be"
+  },
+  {
+    "file": "backend/test/places.test.js",
+    "sha256": "fe1f8ddc1e3406797c9acd9631f9ff6ab9444b6f4fcf8d7e2642c60ec39acdd5"
+  },
+  {
+    "file": "backend/test/cooking-intent.test.js",
+    "sha256": "37178f1645d591516d075844b92bad96123a9ec81ab9e8dacf5a9015b71cc55d"
+  },
+  {
+    "file": "backend/test/licensed-photo.test.js",
+    "sha256": "7146cabb955ae5d643cefddfe312fbd31e8c782ebca51436a9540e8e63e51782"
+  },
+  {
+    "file": "backend/test/kitchen-drop.test.js",
+    "sha256": "e355cb92b28acdb16ce38b7c014736f91735fd33a1e21df74fe00ea1a413dba4"
+  },
+  {
+    "file": "backend/test/regional-preparations.test.js",
+    "sha256": "bb802bbf9044f1f557696d8b637459d89f9c026b9e5b1de44205fa77294a7fab"
+  },
+  {
+    "file": "backend/test/household-notes.test.js",
+    "sha256": "8296cffefc5c795e7b9f8ddfe8062afde0c80183b37348651364e81cf5b01913"
+  },
+  {
+    "file": "backend/test/card-photo.test.js",
+    "sha256": "7e75482fee99c755af842ba11df4a167c0647935c802bf56db77d5bb8893fc80"
+  },
+  {
+    "file": "backend/test/plated-photos.test.js",
+    "sha256": "c00ee0716674ce76abf3ce7a7dcedef957d1d7f7c197aea331f6f62d8a300c11"
+  },
+  {
+    "file": "backend/test/accounts.test.js",
+    "sha256": "f27b6bb70f7510352d038d4183753192965d020853d600fae84f2ea7cf4a461d"
+  },
+  {
+    "file": "backend/test/test-setup.js",
+    "sha256": "609659ce4c5012d914e805fbbae1068ad924534dc8a20cae0b4e7c9b7240f4c9"
+  },
+  {
+    "file": "backend/test/ingredient-seed.test.js",
+    "sha256": "729ca3a872dd962383614077511f4d96e21173ec05c87a25c7120bb695e308c1"
+  },
+  {
+    "file": "backend/test/country-browse.test.js",
+    "sha256": "389ba5f9d7abf5a79b23112f4ab6897fee1a8ce03fd511a54ee59ba1afc8ed57"
+  },
+  {
+    "file": "backend/test/video-recipe.test.js",
+    "sha256": "f2634da052d041c60a937b70de4be36faf230252589556ce779bee5a88697d09"
+  },
+  {
+    "file": "backend/test/openfoodfacts.test.js",
+    "sha256": "76abc775c56526420c9a48ab3c29086eada8bcfd3a89708c86a0ead65216b26a"
+  },
+  {
+    "file": "backend/test/external-evidence.test.js",
+    "sha256": "7ca7c1d22a4d387a1d9445963d32a1440868826fd41f759fa4cc3b13337ef01e"
+  },
+  {
+    "file": "backend/test/test-server.js",
+    "sha256": "f72d46658f20c2c4c66cb8df0374531944a4a812e2f8e1c71b0a47e81230dc46"
+  },
+  {
+    "file": "backend/test/discovery-picks.test.js",
+    "sha256": "3f7c0c20aacda4f28e7ebd4edf94292e2da186a74a6e28dd8bc2573fa8958b73"
+  },
+  {
+    "file": "backend/test/studio.test.js",
+    "sha256": "4e902a9a4b7da72d575cddfb07d78a66a90b1af406dd1a6ac97841fd9d145c71"
+  },
+  {
+    "file": "backend/test/ingredient-input.test.js",
+    "sha256": "5ee8bb9ab1afec887aaed1db5718a9e317a0031a667172c4ed627cb6df1be3ef"
+  },
+  {
+    "file": "backend/test/diet-title-claims.test.js",
+    "sha256": "4ef3f7a71b8ce22692ad5d4f7e94f38c28859672941130481ec8a94107409f54"
+  },
+  {
+    "file": "backend/test/community-notices.test.js",
+    "sha256": "a55c92b0597100edec5e4983aad23d8bdd148bd0de43c37741b0056653376121"
+  },
+  {
+    "file": "backend/test/audit-provenance.test.js",
+    "sha256": "129b74b0f9693e25da689135f4cdc63cb609687cbdc22be642aa84c726bdf50e"
+  },
+  {
+    "file": "backend/test/photo-storage.test.js",
+    "sha256": "c1c8a318b51e64376256420b980eb70a803aafcec9620abfb07908b9d3098a44"
+  },
+  {
+    "file": "backend/test/household-timer-phases.test.js",
+    "sha256": "8c63767d31f5150f3a1468fe259f6c03531226a2052ee073f15a6ba41eb5d70c"
+  },
+  {
+    "file": "backend/test/coverage.test.js",
+    "sha256": "52b8f9ce3c6b085031db80ca08838a87e50b427dc5e63a060587e5287609d621"
+  },
+  {
+    "file": "backend/test/planner.test.js",
+    "sha256": "c789ea40761726613f7716db91cde4d0eab606cf7bc3801fd04a655e6aeac030"
+  },
+  {
+    "file": "backend/test/recipe-nutrition.test.js",
+    "sha256": "aa482b7693646cebff163153918beb11c0f92692d7c341922a8f04025151b264"
+  },
+  {
+    "file": "backend/test/world-search.test.js",
+    "sha256": "9aff2ad791462630c6614863825ce1e9e2b24bedca25ced28a428982d1c630f9"
+  },
+  {
+    "file": "backend/test/smoothie-guide.test.js",
+    "sha256": "0422a1a0cc17f41ca749a03822de044fecdc75225eab540a5f077cb7200a350e"
+  },
+  {
+    "file": "backend/test/integrity.test.js",
+    "sha256": "fac6fa0c34bed3d384835eecd006b8ffe5c5d394c00cdf8a741b0abd921558cc"
+  },
+  {
+    "file": "backend/test/recipe-picture.test.js",
+    "sha256": "ebb266fd1e6e22dba40e1f95feea2d9100cffb48cfa153f7785d732465cb0225"
+  },
+  {
+    "file": "backend/test/data/test-recipe.js",
+    "sha256": "cabab2f8c6fd30d79f4395534ddfe893c7210234ebba2cd33495bc42a4ec774b"
+  },
+  {
+    "file": "backend/utils/cache.js",
+    "sha256": "f31f75c61c80cf143fdbd5a16afbcd160c650256984576238a6e4e51e46af90e"
+  },
+  {
+    "file": "backend/scripts/universal-search-corpus.mjs",
+    "sha256": "a49d9a5e51e883a3ec6860b5e9372f1af8eb469c7d4d8ef328e30fa07874e345"
+  },
+  {
+    "file": "backend/scripts/build-place-data.mjs",
+    "sha256": "de06ed9f71ddb6c473b01145862efff1e9800b2fb59fd445c65af1478fe4df7b"
+  },
+  {
+    "file": "backend/scripts/search-corpus.mjs",
+    "sha256": "03d0e27314c80648d47ffa608369ef8ca7a3f69d7d4151dc813a671f082a24b0"
+  },
+  {
+    "file": "backend/scripts/count-generate.mjs",
+    "sha256": "a7f034d0898df5353f4f317eeb6452cbd4130ceda1a94d73e16286850ca0135e"
+  },
+  {
+    "file": "backend/scripts/generate-sample.mjs",
+    "sha256": "524b8abecec1e1c5379b5ab47da77dddc88f3b10bd67963f34de1c7b48eacbd7"
+  }
+]

@@ -17,6 +17,8 @@ describe('plated dish photographs', () => {
     assert.equal(chooseLicensedPhoto('Green Curry'), null);
     assert.ok(unpicturedRecipes.has('curry'));
     assert.ok(unpicturedRecipes.has('maccheese'));
-    assert.ok(unpicturedRecipes.has('mbongotchobi'));
+    assert.equal(unpicturedRecipes.has('mbongotchobi'), false);
+    assert.equal(unpicturedRecipes.has('aglio'), false);
+    assert.equal(unpicturedRecipes.has('groundnut'), false);
   });
 });

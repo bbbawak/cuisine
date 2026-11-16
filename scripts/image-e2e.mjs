@@ -1,4 +1,4 @@
-// Controlled end-to-end check of the image pipeline on three dishes, in an isolated copy of the app.
+// Controlled end-to-end check of the image pipeline on four dishes, in an isolated copy of the app.
 // It makes NO paid request: the image service is replaced by a stand-in that draws a labeled test card, so this
 // proves that a candidate is saved, reviewed, published, served and displayed, and rolled back. It does not
 // prove that real generated images look good. Run: node scripts/image-e2e.mjs
@@ -28,7 +28,9 @@ const DISHES = [
   { id: 'jollof', label: 'Nigerian Jollof Rice' },
   { id: 'ndole', label: 'Cameroonian Ndole' },
   { id: 'hol-roast-turkey', label: 'Roast Turkey' },
+  { id: 'hol-stuffed-acorn-squash', label: 'Stuffed Acorn Squash' },
 ];
+const SEARCH_FOR = { 'hol-roast-turkey': 'roast turkey', 'hol-stuffed-acorn-squash': 'stuffed acorn squash' };
 const evidenceDir = path.join(root, 'docs/image-evidence');
 fs.mkdirSync(evidenceDir, { recursive: true });
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cuisine-image-e2e-'));
@@ -95,7 +97,7 @@ try {
   result.before = before;
   await stop(api);
 
-  // 2. Offline: queue the three recipes and run the real queue code with the stand-in image service.
+  // 2. Offline: queue the four recipes and run the real queue code with the stand-in image service.
   const byId = new Map([...seed, ...holidayRecipes].map((recipe) => [recipe.id, recipe]));
   const recipes = DISHES.map((dish) => byId.get(dish.id));
   // The ledger is kept in the app's database, the same way it is in production, so the offline run opens that database.
@@ -105,17 +107,17 @@ try {
   configureDurableStore(db, await db.documents());
   const ledger = createImageLedger({ file: path.join(data, 'image-ledger.json') });
   const queued = queueRecipes({ ledger, recipes, by: 'image-e2e' });
-  record('three recipes queued', queued.queued.length === 3, { queued });
+  record('four recipes queued', queued.queued.length === DISHES.length, { queued });
   let renders = 0;
   const run = await runQueue({
-    ledger, recipes, authorized: true, limit: 3, maxDollars: 1, estimateDollars: 0.1, by: 'image-e2e',
+    ledger, recipes, authorized: true, limit: DISHES.length, maxDollars: 1, estimateDollars: 0.1, by: 'image-e2e',
     storage: createImageStorage({ settings: null, localRoots: [webRoot] }),
     render: async (recipe) => { renders += 1; return { bytes: await testCard(recipe, renders + 10), model: 'stand-in (no paid request)', usage: null }; },
     budget: { reserve: () => ({ ok: true }), settle: () => {}, release: () => {} },
   });
   await flushDurableStore();
   await db.close();
-  record('queue run made three candidates, none published', run.processed.length === 3 && ledger.counts().generated === 3 && ledger.counts().published === 0, { run: { processed: run.processed.length, stopped: run.stopped }, counts: ledger.counts() });
+  record('queue run made a candidate for each dish, none published', run.processed.length === DISHES.length && ledger.counts().generated === DISHES.length && ledger.counts().published === 0, { run: { processed: run.processed.length, stopped: run.stopped }, counts: ledger.counts() });
 
   // 3. The running app: the candidates must NOT be shown yet.
   api = await startApi(reviewer);
@@ -126,7 +128,7 @@ try {
     record(`${dish.label}: candidate not shown before approval`, recipe.image === before[dish.id].image && !String(recipe.image).includes('managed'), { image: recipe.image });
   }
   const ledgerList = await call('GET', '/api/images/ledger', token);
-  record('reviewer sees three records awaiting review', ledgerList.status === 200 && ledgerList.body.counts.generated === 3, { status: ledgerList.status, counts: ledgerList.body.counts });
+  record('reviewer sees every record awaiting review', ledgerList.status === 200 && ledgerList.body.counts.generated === DISHES.length, { status: ledgerList.status, counts: ledgerList.body.counts });
   const anonymous = [(await call('GET', '/api/images/ledger')).status, (await call('POST', '/api/images/ledger/x/review', null, { decision: 'approve' })).status];
   record('a visitor without the reviewer role is refused', anonymous.every((status) => status === 401 || status === 403), { anonymous });
   const generate = await call('POST', '/api/images/ledger/generate', token, { authorizeSpend: true, maxDollars: 1, estimateDollars: 0.1 });
@@ -178,14 +180,35 @@ try {
     const bytes = Buffer.from(await served.arrayBuffer());
     const meta = await sharp(bytes).metadata();
     record(`${dish.label}: API serves the published picture and the file is a 1280px webp`, recipe.image.includes('-w1280.webp') && served.status === 200 && served.headers.get('content-type') === 'image/webp' && meta.width === 1280, { image: recipe.image, status: served.status, type: served.headers.get('content-type'), width: meta.width });
-    record(`${dish.label}: labeled AI-generated with its model, prompt version and three widths`, /AI-generated image/.test(recipe.imageLabel) && recipe.imageSource === 'generated' && recipe.imageVariants?.length === 3 && /v3/.test(recipe.imagePromptVersion || ''), { label: recipe.imageLabel, variants: recipe.imageVariants?.map((v) => v.width), promptVersion: recipe.imagePromptVersion });
-    const search = (await call('GET', `/api/catalog/search?q=${encodeURIComponent(dish.id === 'hol-roast-turkey' ? 'roast turkey' : dish.id)}&limit=12`)).body;
+    record(`${dish.label}: labeled AI-generated with its model, prompt version and three widths`, /AI-generated image/.test(recipe.imageLabel) && recipe.imageSource === 'generated' && recipe.imageVariants?.length === 3 && /v4/.test(recipe.imagePromptVersion || ''), { label: recipe.imageLabel, variants: recipe.imageVariants?.map((v) => v.width), promptVersion: recipe.imagePromptVersion });
+    const search = (await call('GET', `/api/catalog/search?q=${encodeURIComponent(SEARCH_FOR[dish.id] || dish.id)}&limit=12`)).body;
     const inSearch = (search.recipes || []).find((item) => item.id === dish.id);
     record(`${dish.label}: the same picture appears in search results`, !inSearch || inSearch.image === recipe.image, { search: inSearch?.image, recipe: recipe.image, foundInSearch: Boolean(inSearch) });
     for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
       const shot = await shoot(dish.id, 'published', viewport);
       record(`${dish.label}: published picture renders in the browser at ${viewport.width}px`, shot.images.some((img) => img.src === fileUrl && img.width === 1280 && img.complete) && shot.errors.length === 0, shot);
     }
+  }
+
+  // 5b. Start cooking the published Stuffed Acorn Squash: the steps and amounts are the recipe's own.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await context.addInitScript(() => localStorage.setItem('chefbuddy.onboarded', '1'));
+    const page = await context.newPage();
+    await page.route('http://localhost:5556/**', async (route) => { const response = await route.fetch({ url: route.request().url().replace('http://localhost:5556', API) }); await route.fulfill({ response }); });
+    const squash = await recipeNow('hol-stuffed-acorn-squash');
+    await page.goto(`${WEB}/home/recipe/hol-stuffed-acorn-squash`, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Start cooking', exact: true }).click();
+    await page.getByText('Step 1 of 3').waitFor({ timeout: 15000 });
+    const first = await page.locator('body').innerText();
+    await page.getByRole('button', { name: 'Next step', exact: true }).click();
+    await page.getByRole('button', { name: 'Next step', exact: true }).click();
+    const last = await page.locator('body').innerText();
+    await page.screenshot({ path: path.join(evidenceDir, 'acorn-squash-cooking-step3.png') });
+    await context.close();
+    record('Stuffed Acorn Squash: Cooking Mode shows the recipe\'s own steps and amounts after publication',
+      /part-cooks the squash/.test(first) && /quarter of the filling/.test(last) && /Step 3 of 3/.test(last) && squash.cookMinutes === 40 && squash.prepMinutes === 20,
+      { cookMinutes: squash.cookMinutes, prepMinutes: squash.prepMinutes });
   }
 
   // 6. Saved: restart the app and read it again.
@@ -224,4 +247,6 @@ try {
   fs.writeFileSync(path.join(evidenceDir, 'image-e2e-result.json'), JSON.stringify(result, null, 2));
   console.log(`\n${result.passed} passed, ${result.failed} failed. Evidence in docs/image-evidence/`);
   process.exitCode = result.failed ? 1 : 0;
+  // The isolated copy holds a full copy of the web build (hundreds of MB). Keep it only when asked.
+  if (!process.env.CUISINE_E2E_KEEP) fs.rmSync(tmp, { recursive: true, force: true });
 }

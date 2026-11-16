@@ -1,5 +1,6 @@
 import assert from 'assert';
-import { discover, dishRecords, matchDishes, mergeBundledDishes, recordedCountryCodes } from '../world.js';
+import { exactDishes } from '../../shared/dish-identity.js';
+import { catalogDishPage, discover, dishRecords, matchDishes, mergeBundledDishes, recordedCountryCodes } from '../world.js';
 
 describe('worldwide search', () => {
   it('lists countries from the first letter, including ones with no recipes', () => {
@@ -49,6 +50,13 @@ describe('worldwide search', () => {
     assert.ok(beans.includes('koki'));
     assert.ok(beans.includes('waakye'));
     assert.equal(matchDishes('central africa').some((dish) => dish.recipeId === 'koki'), true);
+    assert.deepEqual(matchDishes('koki corn').map((dish) => dish.name), ['Koki corn']);
+    assert.deepEqual(matchDishes('ekomba').map((dish) => dish.name), ['Ekomba']);
+    assert.equal(matchDishes('ekomba')[0].recipeId, 'recipe-ekomba');
+    assert.equal(catalogDishPage('ekomba').recipes[0].id, 'recipe-ekomba');
+    assert.equal(exactDishes('komba')[0].name, 'Ekomba');
+    assert.equal(matchDishes('kenyan beans and maize')[0].name, 'Githeri');
+    assert.equal(exactDishes('kenyan beans and maize')[0].name, 'Githeri');
     assert.equal(matchDishes('central africa').some((dish) => dish.recipeId === 'jollof'), true);
   });
 

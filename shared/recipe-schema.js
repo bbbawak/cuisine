@@ -3,7 +3,7 @@ import { fitsDiet, fitsTime } from './recipe-filters.js';
 import { recipeMatchKind, exactDishes, generatedTitleFits } from './dish-identity.js';
 import { recipeHasFood } from './cooking-intent.js';
 
-export const PROMPT_VERSION = 'recipe-generation-2026-11-09-title';
+export const PROMPT_VERSION = 'recipe-generation-2026-11-12-clear-steps';
 export const SCHEMA_VERSION = 'recipe-schema-1';
 
 export const RECIPE_SYSTEM_PROMPT = `You create detailed recipes for Cuisine.
@@ -15,6 +15,8 @@ Identify the requested dish and any specified regional variant. Never substitute
 Produce a practical, culturally appropriate preparation. Recognize that regional and household versions vary. Do not claim that one version is universally authentic.
 
 Provide a serving count; measured ingredients; preparation details; numbered cooking steps; heat levels; durations; observable doneness cues; and relevant equipment.
+
+Write every step so a 10-year-old can follow it while an adult handles the oven, the grill, raw meat, and hot oil. Name the pan or dish, the ingredient, the heat in plain words, about how long, and the look, smell, or feel that means it is ready. When an oven is used, give both °C and °F. For poultry and for reheated leftovers, the check is 74°C / 165°F in the thickest part, away from bone. Do not invent a temperature for a food that has no standard one. Do not instruct anyone to deep-fry a turkey.
 
 A plate that is only the named foods, with no aromatic, seasoning, sauce, or fresh finish, is a basic variation. Say that in the description. Do not present it as a complete seasoned dinner. A traditional dish that is simple on purpose stays that dish. Do not add ingredients only to make the list look longer.
 

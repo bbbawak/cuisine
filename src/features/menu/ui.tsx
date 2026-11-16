@@ -14,7 +14,8 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { cardTime } from '@/lib/time';
 import { mealExperience } from '../../../shared/recipe-quality';
 import { recipeSourceLine } from '../../../shared/recipe-provenance';
-import { cardPhoto } from '../../../shared/card-photo';
+import { usePhotoUri } from '@/kit/Photo';
+import { localVariant } from '../../../shared/card-photo';
 
 export function useLoad<T>(load: () => Promise<T>) {
   const [data, setData] = useState<T | null>(null);
@@ -22,12 +23,13 @@ export function useLoad<T>(load: () => Promise<T>) {
   const [loading, setLoading] = useState(true);
   const request = useRef(0);
   const mounted = useRef(false);
+  const held = useRef<T | null>(null);
   const reload = useCallback(() => {
     const id = ++request.current;
-    setLoading(true);
+    if (!held.current) setLoading(true);
     setError('');
     Promise.resolve().then(load)
-      .then((value) => { if (mounted.current && id === request.current) setData(value); })
+      .then((value) => { if (mounted.current && id === request.current) { held.current = value; setData(value); } })
       .catch(() => { if (mounted.current && id === request.current) setError('offline'); })
       .finally(() => { if (mounted.current && id === request.current) setLoading(false); });
   }, [load]);
@@ -55,17 +57,19 @@ export function Page({
   const { colors } = useTheme();
   const router = useRouter();
   const path = usePathname();
-  const tabRoot = ['/home', '/explore', '/home/meal-plan', '/kitchen', '/challenges', '/challenges/feed'].includes(path);
+  const { width } = useWindowDimensions();
+  const pageInset = width < 360 ? 12 : width < 720 ? 16 : width < 1024 ? 24 : 32;
+  const tabRoot = ['/home', '/explore', '/home/cook', '/home/discover', '/home/meal-plan', '/kitchen', '/challenges', '/challenges/feed'].includes(path);
   const showBack = !tabRoot && router.canGoBack();
   const backButton = (
-    <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={[styles.round, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={[styles.round, { backgroundColor: colors.accentSoft, borderWidth: 0 }]}>
       <View style={{ transform: [{ rotate: '180deg' }] }}>
         <Icon name="chev" color={colors.text} />
       </View>
     </Pressable>
   );
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: Platform.OS === 'web' ? 'transparent' : colors.background }} contentContainerStyle={styles.page}>
+    <ScrollView style={{ flex: 1, backgroundColor: Platform.OS === 'web' ? 'transparent' : colors.background }} contentContainerStyle={[styles.page, { width: '100%', maxWidth: '100%', paddingHorizontal: pageInset, boxSizing: 'border-box' } as object]}>
       <View style={[styles.column, wide ? styles.columnWide : null]}>
         <BrandBar />
         {showBack && bare ? backButton : null}
@@ -111,7 +115,7 @@ export function Status({
       </View>
     );
   }
-  if (empty) return <Text style={[styles.body, { color: colors.textMuted }]}>{empty}</Text>;
+  if (empty) return <View style={{ gap: 12, paddingVertical: 20 }}><Text style={[styles.body, { color: colors.textMuted }]}>{empty}</Text>{onRetry ? <Button label="Try again" variant="secondary" onPress={onRetry} /> : null}</View>;
   return <>{children}</>;
 }
 
@@ -148,14 +152,14 @@ function recipeKind(recipe: Recipe) {
 }
 
 export function RecipeCard({ recipe, href, wide, span, note, onOpen, detail, saved, onSave, onCook }: { recipe: Recipe; href: string; wide?: boolean; span?: 1 | 2 | 3; note?: string; onOpen?:()=>void; detail?: boolean; saved?: boolean; onSave?: () => void; onCook?: (recipe: Recipe) => void }) {
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   const router = useRouter();
   const reduce = useReduceMotion();
   const [lifted, setLifted] = useState(false);
   const [saveHot, setSaveHot] = useState(false);
   const open = onOpen || (() => recipe.source === 'historical' ? router.push({ pathname: '/explore', params: { q: archiveDishName(recipe), mode: 'all' } }) : router.push(href));
   const foods = (recipe.ingredients || []).slice(0, 3);
-  const ease = reduce ? undefined : ({ transitionProperty: 'transform, box-shadow', transitionDuration: '220ms' } as object);
+  const ease = reduce ? undefined : ({ transitionProperty: 'transform, box-shadow, opacity', transitionDuration: '220ms', transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' } as object);
   return (
     <View style={[styles.card, span === 3 ? styles.cardThird : span === 2 || wide ? styles.cardHalf : null]}>
       {/* The whole card opens on click; the title is the button for keyboards and screen readers, so Save and Cook are not buttons inside a button. */}
@@ -165,20 +169,21 @@ export function RecipeCard({ recipe, href, wide, span, note, onOpen, detail, sav
           styles.cardInner,
           ease,
           {
-            backgroundColor: colors.surface,
-            borderColor: colors.line,
-            shadowOpacity: scheme === 'dark' ? 0 : lifted ? 0.12 : 0.05,
-            shadowRadius: lifted ? 18 : 10,
-            transform: [{ translateY: lifted && !reduce ? -4 : 0 }],
+            backgroundColor: 'transparent',
+            borderColor: 'transparent',
+            shadowOpacity: 0,
+            shadowRadius: lifted ? 16 : 12,
+            shadowOffset: { width: 0, height: lifted ? 10 : 8 },
+            transform: [{ translateY: lifted && !reduce ? -3 : 0 }],
           },
         ]}
       >
-        <View style={{ overflow: 'hidden' }}>
-          <View style={[ease, { transform: [{ scale: lifted && !reduce ? 1.03 : 1 }] }]}>
+        <View style={{ overflow: 'hidden', borderRadius: 18 }}>
+          <View style={[ease, { transform: [{ scale: lifted && !reduce ? 1.025 : 1 }] }]}>
             <DishPhoto recipe={recipe} style={styles.photo} />
           </View>
-          {recipe.imageSource === 'generated' && recipe.image ? <View pointerEvents="none" accessible accessibilityLabel={recipe.imageLabel || 'AI-generated image. Not a photograph of this dish.'} style={{ position: 'absolute', left: 12, top: 12, flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, backgroundColor: 'rgba(28,40,34,0.72)', paddingHorizontal: 9, paddingVertical: 4 }}><Icon name="sparkle" size={12} color="#FFFFFF" /><Text style={{ color: '#FFFFFF', fontFamily: 'Figtree_600SemiBold', fontSize: 11 }}>AI image</Text></View> : null}
-          {lifted ? <View pointerEvents="none" style={{ position: 'absolute', left: 12, bottom: 12, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.94)', paddingHorizontal: 10, paddingVertical: 5 }}><Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 12 }}>{recipe.source === 'historical' ? 'Write recipe' : 'View recipe'}</Text></View> : null}
+          {recipe.imageSource === 'generated' && recipe.image ? <View pointerEvents="none" accessible accessibilityLabel={recipe.imageLabel || 'AI-generated image. Not a photograph of this dish.'} style={{ position: 'absolute', left: 12, top: 12, zIndex: 2, flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, backgroundColor: 'rgba(28,40,34,0.72)', paddingHorizontal: 9, paddingVertical: 4 }}><Icon name="sparkle" size={12} color="#FFFFFF" /><Text style={{ color: '#FFFFFF', fontFamily: 'Figtree_600SemiBold', fontSize: 11 }}>AI image</Text></View> : null}
+          <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[ease, { position: 'absolute', left: 12, bottom: 12, zIndex: 2, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.94)', paddingHorizontal: 10, paddingVertical: 5, opacity: lifted && !reduce ? 1 : 0, transform: [{ translateY: lifted && !reduce ? 0 : 8 }] }]}><Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 12 }}>{recipe.source === 'historical' ? 'Write recipe' : 'View recipe'}</Text></View>
         </View>
           {onSave ? <Pressable accessibilityRole="button" accessibilityLabel={saved ? `Remove ${recipe.title} from saved` : `Save ${recipe.title}`} accessibilityHint={saved ? 'Remove from saved recipes' : 'Save recipe'} accessibilityState={{ selected: Boolean(saved) }} onPress={(event) => { (event as { stopPropagation?: () => void }).stopPropagation?.(); onSave(); }} onHoverIn={() => setSaveHot(true)} onHoverOut={() => setSaveHot(false)} style={[styles.save, { backgroundColor: saveHot || saved ? colors.warningSoft : colors.surface, borderColor: colors.line, zIndex: 2 }]}><Icon name="heart" size={16} color={saved || saveHot ? colors.orange : colors.textMuted} />{saveHot ? <View style={[styles.tip, { backgroundColor: colors.text }]}><Text style={{ color: colors.surface, fontFamily: 'Figtree_600SemiBold', fontSize: 12 }}>{saved ? 'Saved' : 'Save recipe'}</Text></View> : null}</Pressable> : null}
         <Pressable accessibilityRole="button" accessibilityLabel={`Open ${recipe.title}`} onPress={(event) => { (event as { stopPropagation?: () => void }).stopPropagation?.(); open(); }}><Text style={[styles.cardTitle, { color: colors.text }]}>{recipe.title}</Text></Pressable>
@@ -202,34 +207,54 @@ export function RecipeCard({ recipe, href, wide, span, note, onOpen, detail, sav
   );
 }
 
+const warmed = new Set<string>();
+
+export function warmPhoto(uri?: string) {
+  if (!uri || warmed.has(uri)) return;
+  warmed.add(uri);
+  if (Platform.OS === 'web' && typeof document !== 'undefined') {
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'image';
+    // A shipped picture preloads the large copy that a hero or a wide card shows, not the 1 to 2 MB original.
+    link.href = localVariant(uri, 640) || uri;
+    document.head.appendChild(link);
+    return;
+  }
+  Image.prefetch(uri).catch(() => undefined);
+}
+
 const PLATES = [
-  { back: '#FDE7D3', ink: '#B4501C' },
-  { back: '#E7F2EA', ink: '#1B7A32' },
-  { back: '#FBE3E1', ink: '#A23B33' },
-  { back: '#FFF1C7', ink: '#8A5A00' },
-  { back: '#E3ECF7', ink: '#2F5E8C' },
+  { back: '#F1E9D9', ink: '#6F8064' },
+  { back: '#EEE9DB', ink: '#65795E' },
+  { back: '#F3EBDD', ink: '#6A7D65' },
 ];
 
 // Recipes without a photo get a warm plate with the dish's initial instead of an empty box.
 // Photos fade in over a soft placeholder instead of popping in; reduced motion shows them at once.
-export function FadeImage({ uri, label, style, onError }: { uri: string; label: string; style: object; onError?: () => void }) {
+export function FadeImage({ uri, label, style, onError, decorative, priority }: { uri: string; label: string; style: object; onError?: () => void; decorative?: boolean; priority?: boolean }) {
   const { colors } = useTheme();
   const reduce = useReduceMotion();
   const shown = React.useRef(new Animated.Value(Platform.OS === 'web' || reduce ? 1 : 0)).current;
   const [loaded, setLoaded] = useState(false);
-  const flat = StyleSheet.flatten(style) as { width?: number };
-  const sized = cardPhoto(uri, typeof flat?.width === 'number' ? flat.width : 480);
+  const flat = StyleSheet.flatten(style) as { width?: number; position?: string };
+  const photo = usePhotoUri(uri, typeof flat?.width === 'number' ? flat.width : priority ? 960 : 480);
+  const sized = photo.uri;
+  React.useEffect(() => { if (priority) warmPhoto(sized); }, [priority, sized]);
+  // A hero passes an absolute fill. Forcing relative here collapses that box to 0px,
+  // so the photograph loads and then never appears.
+  const filling = flat?.position === 'absolute';
   return (
-    <View style={[style, { overflow: 'hidden', position: 'relative', zIndex: 1, backgroundColor: loaded ? 'transparent' : colors.skeleton }]}>
-      <Animated.Image accessibilityLabel={label} resizeMode="cover" source={{ uri: sized }} onError={onError} onLoad={() => { setLoaded(true); if (Platform.OS !== 'web' && !reduce) Animated.timing(shown, { toValue: 1, duration: 420, useNativeDriver: false }).start(); }} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%', opacity: Platform.OS === 'web' ? 1 : shown, objectFit: 'cover' }]} {...(Platform.OS === 'web' ? { loading: 'lazy' } : {})} />
+    <View accessibilityElementsHidden={decorative} importantForAccessibility={decorative ? 'no-hide-descendants' : 'auto'} style={[style, { overflow: 'hidden', position: filling ? 'absolute' : 'relative', backgroundColor: loaded ? 'transparent' : colors.skeleton }]}>
+      <Animated.Image accessibilityLabel={decorative ? undefined : label} accessibilityElementsHidden={decorative} importantForAccessibility={decorative ? 'no' : 'auto'} alt={decorative ? '' : label} resizeMode="cover" source={{ uri: sized }} onError={() => { if (!photo.retried()) onError?.(); }} onLoad={() => { setLoaded(true); if (Platform.OS !== 'web' && !reduce) Animated.timing(shown, { toValue: 1, duration: 160, useNativeDriver: true }).start(); }} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%', opacity: Platform.OS === 'web' ? 1 : shown, objectFit: 'cover' }]} {...(Platform.OS === 'web' ? { loading: priority ? 'eager' : 'lazy' } : {})} />
     </View>
   );
 }
 
-export function DishPhoto({ recipe, style, small }: { recipe: Recipe; style: object; small?: boolean }) {
+export function DishPhoto({ recipe, style, small, decorative, priority }: { recipe: Recipe; style: object; small?: boolean; decorative?: boolean; priority?: boolean }) {
   const [failedImage, setFailedImage] = useState('');
   const generated = recipe.imageSource === 'generated';
-  if (recipe.image && failedImage !== recipe.image && (generated || !recipe.imageLevel || recipe.imageLevel <= 2)) return <FadeImage label={generated ? `${recipe.title}. AI-generated image, not a photograph of this dish.` : recipe.imageLevel === 2 ? `${recipe.title}, representative photograph` : recipe.title} uri={recipe.image} style={style} onError={() => setFailedImage(recipe.image || '')} />;
+  if (recipe.image && failedImage !== recipe.image && (generated || !recipe.imageLevel || recipe.imageLevel <= 2)) return <FadeImage priority={priority} decorative={decorative} label={generated ? `${recipe.title}. AI-generated image, not a photograph of this dish.` : recipe.imageLevel === 2 ? `${recipe.title}, representative photograph` : recipe.title} uri={recipe.image} style={style} onError={() => setFailedImage(recipe.image || '')} />;
   const seed = [...(recipe.title || '?')].reduce((sum, char) => sum + char.charCodeAt(0), 0);
   const plate = PLATES[seed % PLATES.length];
   return (
@@ -253,7 +278,7 @@ export function RecipeRail({ title, recipes, base = '/explore/recipe', onMore }:
           </Pressable>
         ) : null}
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 20 }} style={{ marginRight: -20 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 4 }}>
         {recipes.slice(0, 10).map((recipe, index) => (
           <Rise key={recipe.id || recipe.title} index={Math.min(index, 5)}><RailCard onPress={() => router.push(`${base}/${recipe.id}`)} label={recipe.title}>
             <DishPhoto recipe={recipe} style={styles.railPhoto} />
@@ -317,6 +342,7 @@ export function RecipeGrid({
   savedIds,
   onSave,
   onCook,
+  onOpen,
 }: {
   recipes: Recipe[];
   base?: string;
@@ -329,6 +355,7 @@ export function RecipeGrid({
   savedIds?: string[];
   onSave?: (recipe: Recipe) => void;
   onCook?: (recipe: Recipe) => void;
+  onOpen?: (recipe: Recipe) => void;
 }) {
   const page = useResultPage(recipes, 12, pageKey ?? `${recipes.length}:${recipes[0]?.id || ''}:${recipes[recipes.length - 1]?.id || ''}`);
   const { width } = useWindowDimensions();
@@ -340,7 +367,7 @@ export function RecipeGrid({
     <View style={{ gap: 16 }}>
     <View testID="recipe-results" style={styles.grid}>
       {page.items.map((recipe) => (
-        <RecipeCard key={recipe.id || recipe.title} recipe={recipe} href={`${base}/${recipe.id}${suffix}`} span={span} detail={detail} saved={savedIds?.includes(recipe.id)} onSave={onSave ? () => onSave(recipe) : undefined} onCook={onCook} note={noteFor?.(recipe)} />
+        <RecipeCard key={recipe.id || recipe.title} recipe={recipe} href={`${base}/${recipe.id}${suffix}`} span={span} detail={detail} saved={savedIds?.includes(recipe.id)} onSave={onSave ? () => onSave(recipe) : undefined} onCook={onCook} onOpen={onOpen ? () => onOpen(recipe) : undefined} note={noteFor?.(recipe)} />
       ))}
     </View>
     <ResultPager page={page} label="recipes" />
@@ -352,23 +379,26 @@ export function Choice({
   label,
   selected,
   onPress,
+  multi,
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
+  // A choice that can be picked together with others is a checkbox, not one option of a group.
+  multi?: boolean;
 }) {
   const { colors } = useTheme();
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={multi ? 'checkbox' : 'button'}
       accessibilityLabel={selected ? `${label}, selected` : label}
-      accessibilityState={{ selected }}
+      accessibilityState={multi ? { checked: selected } : { selected }}
       onPress={onPress}
       // Selected reads three ways: pale olive fill, olive border and a check. Solid olive stays for main actions.
-      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.chip, { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: selected ? colors.accentSoft : hovered || pressed ? colors.surfaceSoft : colors.surface, borderColor: selected ? colors.accent : colors.line, borderWidth: selected ? 1.5 : 1 }]}
+      style={({ pressed }: { pressed: boolean }) => [styles.chip, { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: selected ? colors.accentFill : pressed ? '#D7E0C6' : colors.accentSoft, borderWidth: 0 }]}
     >
-      {selected ? <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 13 }}>✓</Text> : null}
-      <Text style={{ flexShrink: 1, textAlign: 'center', color: colors.text, fontFamily: selected ? 'Figtree_600SemiBold' : 'Figtree_500Medium', fontSize: 14 }}>{label}</Text>
+      {selected ? <Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 13 }}>✓</Text> : null}
+      <Text style={{ flexShrink: 1, textAlign: 'center', color: selected ? colors.onAccent : colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -413,7 +443,7 @@ export function MenuGroup({ title, children }: { title?: string; children: React
   return (
     <View style={{ gap: 8 }}>
       {title ? <Text style={[styles.groupTitle, { color: colors.textMuted }]}>{title}</Text> : null}
-      <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+      <View style={[styles.group, { backgroundColor: 'transparent', borderWidth: 0 }]}>
         {rows.map((row, index) => (
           <View key={index} style={index ? { borderTopWidth: 1, borderTopColor: colors.line } : null}>{row}</View>
         ))}
@@ -461,8 +491,8 @@ export function MenuRow({ title, body, onPress }: { title: string; body?: string
 }
 
 const styles = StyleSheet.create({
-  page: { paddingHorizontal: 18, paddingTop: 16, paddingBottom: 88, alignItems: 'center' },
-  column: { width: '100%', maxWidth: 760, gap: 16 },
+  page: { width: '100%', paddingTop: 16, paddingBottom: 80, alignItems: 'center' },
+  column: { width: '100%', maxWidth: 760, gap: 20 },
   columnWide: { maxWidth: 1180 },
   round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.5 },
@@ -473,26 +503,27 @@ const styles = StyleSheet.create({
   card: { width: '100%', paddingBottom: 12, paddingHorizontal: 6 },
   cardHalf: { width: '50%', paddingHorizontal: 6 },
   cardThird: { width: '33.333%', paddingHorizontal: 6 },
-  save: { position: 'absolute', top: 10, right: 10, width: 34, height: 34, borderRadius: 17, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  save: { position: 'absolute', top: 10, right: 10, width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   tip: { position: 'absolute', top: 40, right: 0, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, width: 88 },
   cardInner: {
     flex: 1,
     borderRadius: 22,
-    borderWidth: 1,
+    borderWidth: 0,
     overflow: 'visible',
     paddingBottom: 14,
     shadowColor: elevation.color,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0,
+    shadowRadius: 0,
+    shadowOffset: { width: 0, height: 0 },
   },
-  photo: { width: '100%', aspectRatio: 4 / 3, backgroundColor: '#E7EBE7' },
+  photo: { width: '100%', aspectRatio: 1, backgroundColor: '#E7EBE7' },
   photoEmpty: { alignItems: 'center', justifyContent: 'center' },
   plate: { width: 64, height: 64, borderRadius: 32, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  railHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
-  railTitle: { fontFamily: 'Figtree_700Bold', fontSize: 21, lineHeight: 26, letterSpacing: -0.3 },
-  railPhoto: { width: 168, height: 132, borderRadius: 18, backgroundColor: '#E7EBE7' },
+  railHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 },
+  railTitle: { flexShrink: 1, minWidth: 0, fontFamily: 'Figtree_700Bold', fontSize: 21, lineHeight: 26, letterSpacing: -0.3 },
+  railPhoto: { width: 168, aspectRatio: 1, borderRadius: 18, backgroundColor: '#E7EBE7' },
   railName: { fontFamily: 'Figtree_700Bold', fontSize: 15, marginTop: 10 },
-  groupTitle: { fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase', marginLeft: 4 },
+  groupTitle: { fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 0, textTransform: 'none', marginLeft: 4 },
   group: { borderRadius: 20, borderWidth: 1, overflow: 'hidden' },
   groupRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, paddingVertical: 12, minHeight: 60 },
   groupIcon: { width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },

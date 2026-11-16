@@ -48,11 +48,24 @@ for (const width of [390, 1280]) {
   });
 }
 
-test('the five tabs open their sections and mark the active tab', async ({ page }) => {
+test('the mobile tabs navigate to valid destinations and show selected state', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/home');
-  for (const [label, heading] of [['Plan', 'Plan your week'], ['Kitchen', 'Kitchen'], ['Community', 'Community'], ['Discover', 'Discover'], ['Home', 'What are we cooking today?']]) {
-    await page.getByRole('button', { name: new RegExp(`^${label}`) }).last().click();
-    await expect(page.getByText(heading, { exact: true }).last()).toBeVisible();
+  const destinations = [
+    ['Discover', '/explore'],
+    ['Plan', '/home/meal-plan'],
+    ['Community', '/challenges/feed'],
+    ['Home', '/home'],
+  ];
+  for (const [label, route] of destinations) {
+    await page.getByRole('button', { name: new RegExp(`^${label}(?:, selected)?$`) }).last().click();
+    await expect(page).toHaveURL(new RegExp(route.replaceAll('/', '\\/')));
     await expect(page.getByRole('button', { name: `${label}, selected` })).toBeVisible();
   }
+  await page.getByRole('button', { name: /^More(?:, selected)?$/ }).last().click();
+  await expect(page.getByRole('button', { name: 'Studio' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Kitchen' })).toBeVisible();
+  await page.getByRole('button', { name: 'AI Chef' }).click();
+  await expect(page).toHaveURL(/\/home\/assistant/);
+  await expect(page.getByRole('button', { name: 'More, selected' })).toBeVisible();
 });

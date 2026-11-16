@@ -21,7 +21,8 @@ const byId = new Map(dishes.map((dish) => [dish.id, dish]));
 const countries = loadCountries();
 const context = { dishes, byId, countries };
 
-let requests = readFileSync(path.join(ROOT, 'requests', `${split}.v1.jsonl`), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
+const requestFile = args.requests ? path.resolve(args.requests) : path.join(ROOT, 'requests', `${split}.v1.jsonl`);
+let requests = readFileSync(requestFile, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
 if (only) requests = requests.filter((item) => only.has(item.category));
 if (perCategory) {
   // Deterministic stratified sample: within each category, the first N requests ordered by a hash of the request id.

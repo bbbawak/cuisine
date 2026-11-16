@@ -53,7 +53,7 @@ export function RecipeSlideshow({ recipes, wide, preferred = [] }: { recipes: Re
         <DishPhoto recipe={recipe} style={{ width: '100%', height: '100%' }} />
         <LinearGradient colors={['transparent', 'rgba(5,16,10,0.82)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 150, zIndex: 2 }} pointerEvents="none" />
         <View style={{ position: 'absolute', left: 18, right: 18, bottom: 16, gap: 6, zIndex: 3 }}>
-          <Text style={{ color: '#D3E594', fontFamily: 'Figtree_700Bold', fontSize: 11, letterSpacing: 1.1 }}>{[recipe.cuisine, cardTime(recipe)].filter(Boolean).join(' · ').toUpperCase()}</Text>
+          <Text style={{ color: '#D3E594', fontFamily: 'Figtree_700Bold', fontSize: 13, letterSpacing: 0 }}>{[recipe.cuisine, cardTime(recipe)].filter(Boolean).join(' · ')}</Text>
           <Text numberOfLines={2} style={{ color: '#FFFFFF', fontFamily: 'Figtree_700Bold', fontSize: 24, lineHeight: 28 }}>{recipe.title}</Text>
           <View pointerEvents="none" style={{ alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: '#B8D64A', justifyContent: 'center' }}>
             <Text style={{ color: '#17211A', fontFamily: 'Figtree_700Bold', fontSize: 14 }}>View recipe</Text>

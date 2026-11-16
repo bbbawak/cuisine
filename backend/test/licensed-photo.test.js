@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chooseLicensedPhoto } from '../../shared/licensed-dish-photo.js';
+import { chooseLicensedPhoto, explainPhotoCredit } from '../../shared/licensed-dish-photo.js';
 
 const photos = {
   jollof: { image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Jollof_Rice_with_Stew.jpg/1280px-Jollof_Rice_with_Stew.jpg', credit: 'Photo: Ada · CC BY-SA 4.0 · Wikimedia Commons', file: 'File:Jollof_Rice_with_Stew.jpg', article: 'https://en.wikipedia.org/wiki/Jollof_rice' },
@@ -20,6 +20,17 @@ describe('licensed dish photos', () => {
     assert.equal(chooseLicensedPhoto('Eru', photos), null);
     assert.equal(chooseLicensedPhoto('Ndole', photos), null);
     assert.equal(chooseLicensedPhoto('Sushi', photos), null);
+  });
+  it('keeps the shoyu ramen photograph and names the Latin credit as the photographer', () => {
+    const photo = chooseLicensedPhoto('Ramen');
+    assert.match(photo.file, /Shoyu_Ramen/i);
+    assert.match(photo.credit, /Photographer: Quercus acuta/);
+    assert.match(photo.credit, /photograph of Ramen/i);
+    assert.equal(explainPhotoCredit('Photo: Quercus acuta · CC BY-SA 4.0 · Wikimedia Commons', 'Ramen').includes('oak'), false);
+    const oak = { image: 'https://upload.wikimedia.org/wikipedia/commons/Quercus_acuta.jpg', credit: 'Photo: Quercus acuta · CC BY-SA 4.0', file: 'File:Quercus_acuta.jpg', article: 'https://en.wikipedia.org/wiki/Quercus_acuta' };
+    assert.equal(chooseLicensedPhoto('Ramen', { ramen: oak }), null);
+    assert.match(chooseLicensedPhoto('Chicken Shoyu Ramen').file, /Shoyu_Ramen/i);
+    assert.equal(chooseLicensedPhoto('Miso Ramen with Pork and Vegetables'), null);
   });
   it('rejects a Commons file that shows a different food', () => {
     assert.equal(chooseLicensedPhoto('Kwacoco', photos), null);

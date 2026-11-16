@@ -582,7 +582,7 @@ function Lobby({
   return (
     <View style={{ gap: 28, paddingTop: 28 }}>
       <View style={{ gap: 10 }}>
-        <Text style={[styles.kicker, { color: colors.textMuted }]}>COOK TOGETHER</Text>
+        <Text style={[styles.kicker, { color: colors.textMuted }]}>Cook together</Text>
         <Text style={[styles.title, { color: colors.text }]}>{recipe?.title || 'Same step'}</Text>
         <Text style={[styles.lede, { color: colors.textMuted }]}>Two kitchens. One step. Talk only if you want to.</Text>
       </View>

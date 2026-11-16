@@ -1,0 +1,21 @@
+{
+  "background_color": "#ffffff",
+  "display": "standalone",
+  "lang": "en",
+  "name": "Cuisine",
+  "short_name": "Cuisine",
+  "start_url": "/?utm_source=web_app_manifest",
+  "orientation": "portrait",
+  "related_applications": [
+    {
+      "platform": "itunes",
+      "id": "org.name.ChefBuddy"
+    },
+    {
+      "platform": "play",
+      "url": "http://play.google.com/store/apps/details?id=org.name.ChefBuddy",
+      "id": "org.name.ChefBuddy"
+    }
+  ],
+  "prefer_related_applications": true
+}

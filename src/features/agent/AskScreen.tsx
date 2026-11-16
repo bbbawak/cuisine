@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Photo } from '@/kit/Photo';
 import { formatMinutes } from '@/lib/time';
 import React, { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -90,7 +91,7 @@ export function AskScreen() {
           : <Rise key={index}><View style={{ gap: 12 }}>
             <Text style={[styles.body, { color: colors.text }]}>{turn.content}</Text>
             {turn.recipes?.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>{turn.recipes.map((recipe) => <Pressable key={recipe.id} accessibilityRole="button" accessibilityLabel={`Open ${recipe.title}`} onPress={() => router.push(`/home/recipe/${recipe.id}`)} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-              {recipe.image ? <Image source={{ uri: recipe.image }} style={styles.cardImage} /> : <View style={[styles.cardImage, { backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }]}><Icon name="leaf" color={colors.accent} /></View>}
+              {recipe.image ? <Photo uri={recipe.image} width={320} style={styles.cardImage} /> : <View style={[styles.cardImage, { backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }]}><Icon name="leaf" color={colors.accent} /></View>}
               <Text style={[styles.cardTitle, { color: colors.text }]}>{recipe.title}</Text>
               <Text style={[styles.cardMeta, { color: colors.textMuted, paddingHorizontal: 12 }]}>{[recipe.cuisine, recipe.minutes ? formatMinutes(recipe.minutes) : ''].filter(Boolean).join(' · ')}</Text>
             </Pressable>)}</ScrollView> : null}

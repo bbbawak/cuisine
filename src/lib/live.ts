@@ -1,4 +1,5 @@
 import { getApiUrl } from '@/utils/api';
+import { getSessionToken } from '@/lib/session';
 
 export type LiveRole = 'host' | 'friend' | 'viewer';
 
@@ -55,9 +56,11 @@ export function takeLive() {
 }
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${getApiUrl()}/api${path}`, {
+  const url = `${getApiUrl()}/api${path}`;
+  const token = await getSessionToken(url);
+  const response = await fetch(url, {
     ...init,
-    headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(init?.headers || {}) },
   });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(body.error || 'request failed');

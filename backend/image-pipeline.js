@@ -7,6 +7,41 @@ import { imageDollars } from './food-image.js';
 
 const RETRYABLE = [408, 429, 500, 502, 503, 504];
 const GENERATED_LABEL = 'AI-generated image. Not a photograph of this dish.';
+const PHOTO_CHECK = { id: 'license', label: 'The photo is freely licensed for reuse and the credit names the photographer and license.' };
+
+// What a reviewer must confirm. A licensed photograph also needs its license and credit confirmed.
+export function checklistFor(recipe, record) {
+  return [...reviewChecklist(recipe), ...(record?.source === 'photograph' ? [PHOTO_CHECK] : [])];
+}
+
+// Finds a freely licensed photograph for recipes that have no open picture record, and puts it up for review.
+// No paid service is called. `find(title)` returns { image, imageCredit, imageSource: 'photograph' } or null.
+export async function findPhotographs({ ledger, recipes, ids = null, find, fetchBytes, storage, limit = 10, by = 'system' }) {
+  if (typeof find !== 'function' || typeof fetchBytes !== 'function' || !storage) throw Object.assign(new Error('The photo finder or photo storage is not connected.'), { status: 503 });
+  const wanted = ids ? new Set(ids) : null;
+  const result = { found: [], none: [], rejected: [], skipped: [] };
+  for (const recipe of recipes) {
+    if (result.found.length + result.rejected.length >= limit) break;
+    if (wanted && !wanted.has(recipe.id)) continue;
+    if (!eligible(recipe) || ledger.forRecipe(recipe.id).some((record) => ['generated', 'approved', 'published'].includes(record.state))) { result.skipped.push(recipe.id); continue; }
+    const photo = await find(recipe.title);
+    if (!photo?.image || photo.imageSource !== 'photograph' || !photo.imageCredit) { result.none.push(recipe.id); continue; }
+    const bytes = await fetchBytes(photo.image);
+    const others = ledger.records.filter((item) => item.recipeId !== recipe.id && item.checks?.auto?.sha256).map((item) => ({ recipeId: item.recipeId, sha256: item.checks.auto.sha256, dhash: item.checks.auto.dhash }));
+    const checks = await checkImage(bytes, { others });
+    let files = null;
+    const key = contentKey(recipe);
+    if (checks.passed) {
+      const made = await makeFiles(bytes);
+      const stored = await storage.store(recipe.id, key, 'photograph', made);
+      files = { master: stored.master, width: made.master.width, height: made.master.height, variants: stored.variants, storage: storage.kind };
+    }
+    const license = (String(photo.imageCredit).match(/\b(?:CC0|CC BY(?:-SA)?(?: [0-9.]+)?|Public domain|GFDL)\b/i) || [])[0] || '';
+    const { record } = ledger.addCandidate(recipe, { key, credit: photo.imageCredit, license, sourceUrl: photo.image, files, checks }, by);
+    (record.state === 'rejected' ? result.rejected : result.found).push(record.id);
+  }
+  return result;
+}
 
 export const contentKey = (recipe) => recipeImageKey(recipe, PROMPT_VERSION);
 
@@ -87,7 +122,9 @@ export async function runQueue({ ledger, recipes, render, storage, budget, limit
       let made = null;
       if (checks.passed) {
         made = await makeFiles(rendered.bytes);
-        const stored = await storage.store(recipe.id, record.key, record.promptVersion, made);
+        // A regenerated picture gets its own file path. The files are cached for a year, so reusing a path would keep showing the rejected one.
+        const attempt = Number(String(record.id).split(':').pop()) || 1;
+        const stored = await storage.store(recipe.id, record.key, attempt > 1 ? `${record.promptVersion}-a${attempt}` : record.promptVersion, made);
         files = { master: stored.master, width: made.master.width, height: made.master.height, variants: stored.variants, storage: storage.kind };
       }
       const done = ledger.complete(record.id, { model: rendered.model, usage: rendered.usage, dollars, files, checks, direction: { promptHash: rendered.promptHash || record.promptHash, size: rendered.size || record.size } });
@@ -114,7 +151,7 @@ export async function runQueue({ ledger, recipes, render, storage, budget, limit
 export function reviewAndPublish({ ledger, id, recipe, reviewer, decision, checklist, notes, reason, current = null }) {
   if (decision === 'reject') return ledger.reject(id, { reviewer, reason });
   if (decision !== 'approve') return { error: 'decision-must-be-approve-or-reject' };
-  const approved = ledger.approve(id, { reviewer, checklist, items: reviewChecklist(recipe), notes });
+  const approved = ledger.approve(id, { reviewer, checklist, items: checklistFor(recipe, ledger.find(id)), notes });
   if (approved.error) return approved;
   return ledger.publish(id, { by: reviewer, replaces: current });
 }
@@ -124,10 +161,12 @@ export function reviewAndPublish({ ledger, id, recipe, reviewer, decision, check
 export function publishedView(record) {
   if (!record || record.state !== 'published' || !record.files?.variants?.length) return null;
   const hero = record.files.variants.find((variant) => variant.name === 'hero') || record.files.variants[record.files.variants.length - 1];
+  const photograph = record.source === 'photograph';
   return {
     image: hero.url,
-    imageSource: 'generated',
-    imageLabel: GENERATED_LABEL,
+    imageSource: photograph ? 'photograph' : 'generated',
+    imageLabel: photograph ? 'Licensed photograph of this dish, not of this exact preparation.' : GENERATED_LABEL,
+    ...(photograph ? { imageCredit: record.credit, imageLicense: record.license } : {}),
     imageModel: record.model,
     imageStatus: 'approved',
     imageLevel: 2,

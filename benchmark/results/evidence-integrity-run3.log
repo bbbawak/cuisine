@@ -1,2 +1,30 @@
 reading 564 of 564 pages (0 from checkpoint)
 batch retry 1 (429), waiting 45s
+batch retry 1 (429), waiting 45s
+batch retry 1 (429), waiting 45s
+{
+  "complete": true,
+  "dishes": 564,
+  "storedRecords": 564,
+  "liveRead": 564,
+  "missingEvidence": 0,
+  "notRead": 0,
+  "tally": {
+    "verified-A": 438,
+    "verified-B-identity-only": 42,
+    "manual-review": 24,
+    "no-usable-evidence": 60
+  },
+  "flagKinds": {
+    "shared-page": 24
+  },
+  "byStoredTier": {
+    "A/verified-A": 438,
+    "B/verified-B-identity-only": 42,
+    "A/manual-review": 18,
+    "C/no-usable-evidence": 60,
+    "B/manual-review": 6
+  },
+  "generatedAt": "2026-11-10T19:57:23.163Z",
+  "evidenceCheckedAt": "2026-11-10T19:48:41.687Z"
+}

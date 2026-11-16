@@ -94,7 +94,7 @@ export function recipeSourceLine(recipe) {
   const tested = item.verification === 'kitchen-tested' ? 'Kitchen-tested' : '';
   if (item.source === 'historical') return ['Imported', String(recipe.credit || recipe.sourceName || 'public-domain cookbook').replace(/^Historical public-domain text from /, '').split('.')[0].trim()].join(' · ');
   if (item.source === 'cuisine') return ['Editorial', item.creator && item.creator !== 'Cuisine' ? `By ${item.creator}` : 'Cuisine Kitchen', tested || 'Not kitchen-tested'].filter(Boolean).join(' · ');
-  if (item.source === 'ai') return tested ? ['AI-assisted', 'By Cuisine AI', tested].join(' · ') : [recipe.validation?.label || 'AI-generated', 'By Cuisine AI', recipe.validation?.label ? '' : 'Not kitchen-tested'].filter(Boolean).join(' · ');
+  if (item.source === 'ai') return tested ? `AI-assisted recipe · ${tested}` : 'AI-assisted recipe';
   const by = item.creator ? `By ${item.creator}` : '';
   return [item.label, by, tested].filter(Boolean).join(' · ');
 }
@@ -103,8 +103,7 @@ export function recipeDetailNote(recipe) {
   const item = recipeProvenance(recipe);
   if (item.source === 'ai') {
     if (item.verification === 'kitchen-tested') return 'AI-assisted recipe. A documented cooking test is on file. That test does not establish cultural authenticity.';
-    const label = recipe.validation?.label || 'AI-generated, not kitchen-tested';
-    return `${label}. This recipe was not cooked as a test. Automated checks do not establish authenticity or chef approval.`;
+    return 'AI-assisted recipe. Not kitchen-tested: this recipe was not cooked as a test. Automated checks do not establish authenticity or chef approval.';
   }
   if (item.source === 'chef') {
     const tested = item.verification === 'kitchen-tested' ? ' Kitchen-tested from a recorded cooking test.' : '';

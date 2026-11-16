@@ -1,4 +1,5 @@
 import { shouldWriteGeneratedDish } from '../../../shared/generate-dish';
+import { Photo } from '@/kit/Photo';
 import { resolvePublicRecipe, type ResolutionChoice } from '@/lib/resolveRecipe';
 import { formatMinutes } from '@/lib/time';
 import { countryOf } from '../../../shared/cuisine';
@@ -108,7 +109,7 @@ export function GeneratedDish({ query, enabled, onState }: { query: string; enab
       </View> : null}
       {phase === 'error' && !shown && note ? <View style={[styles.card, { backgroundColor: colors.errorSoft, borderColor: colors.errorSoft }]}><Text style={[styles.body, { color: colors.error }]}>{note}</Text><Action label="Try again" onPress={() => { remembered.delete(asked.toLowerCase()); setAttempt((value) => value + 1); }} /></View> : null}
       {shown ? <Rise><View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-        {shown.image ? <View style={styles.photoWrap}><Image accessibilityLabel={shown.imageLabel || (shown.imageSource === 'photograph' ? `${shown.title}. Wikimedia Commons photograph of this dish.` : `${shown.title}. AI-generated image, not a photograph of this dish.`)} source={{ uri: shown.image }} style={styles.photo} />{shown.imageSource === 'photograph' ? null : <View style={styles.photoBadge}><Icon name="sparkle" size={12} color="#FFFFFF" /><Text style={styles.photoBadgeText}>AI image</Text></View>}</View> : picturing ? <PhotoPending /> : null}
+        {shown.image ? <View style={styles.photoWrap}><Photo accessibilityLabel={shown.imageLabel || (shown.imageSource === 'photograph' ? `${shown.title}. Wikimedia Commons photograph of this dish.` : `${shown.title}. AI-generated image, not a photograph of this dish.`)} uri={shown.image} width={640} style={styles.photo} />{shown.imageSource === 'photograph' ? null : <View style={styles.photoBadge}><Icon name="sparkle" size={12} color="#FFFFFF" /><Text style={styles.photoBadgeText}>AI image</Text></View>}</View> : picturing ? <PhotoPending /> : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><Badge text={generatedLabel} /></View>
         <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{shown.title}</Text>
         {facts.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{facts.map((fact) => <View key={fact} style={[styles.fact, { backgroundColor: colors.surfaceSoft }]}><Text style={[styles.factText, { color: colors.text }]}>{fact}</Text></View>)}</View> : null}

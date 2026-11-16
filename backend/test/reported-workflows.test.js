@@ -27,6 +27,7 @@ describe('reported recipe and discovery workflows',()=>{
   const hit={id:'corn',name:'Corn Chaff',aliases:['cinrnchaff'],recipeId:'cornchaff',countryCodes:['CM']};
   const data={query:'cinrnchaff',didYouMean:'Corn Chaff'};
   assert.equal(submittedDishHit('cinrnchaff',data,[hit]),hit);
+  assert.equal(submittedDishHit('cameroon jellof',{query:'cameroon jellof',didYouMean:'Jollof',place:{code:'CM',name:'Cameroon'}},[{id:'jollof',name:'Jollof',countryCodes:['CM']}]),null,'a place qualifier keeps the search filtered');
   assert.equal(dishDestination(hit),'/home/recipe/cornchaff');
   assert.equal(submittedDishHit('breakfast under 10muns',{query:'breakfast under 10muns'},[hit]),null);
   assert.equal(unstoredDishSuggestion('breakfast under 10muns',{results:[],regional:[],related:[]}),null);

@@ -16,7 +16,7 @@ const draft = {
   ],
   steps: [
     { number: 1, text: 'Simmer canned maize and canned beans for 20 minutes, until hot.', ingredientIds: ['maize', 'beans'], minutes: 20, heat: 'low', doneness: 'hot throughout' },
-    { number: 2, text: 'Rest off the heat until the steam subsides.', ingredientIds: [], minutes: 5, heat: 'off', doneness: 'steam subsides' },
+    { number: 2, text: 'Rest the beans (beans) off the heat until the steam subsides.', ingredientIds: [], minutes: 5, heat: 'off', doneness: 'steam subsides' },
   ],
   prepMinutes: 5, cookMinutes: 20, restMinutes: 5, totalMinutes: 30,
   equipment: ['Saucepan'], sourceIds: ['catalog:githeri'],
@@ -38,6 +38,8 @@ describe('structured public recipes', () => {
     assert.equal(recipe.ingredients[0].note, 'drained');
     assert.deepEqual(recipe.structuredSteps[0].ingredientIds, ['maize', 'beans']);
     assert.match(recipe.steps[1], /5 minutes/);
+    assert.equal(recipe.steps[1].includes('(beans)'), false);
+    assert.equal(recipe.structuredSteps[1].text.includes('(beans)'), false);
     assert.equal(recipe.imageStatus, 'pending');
     assert.equal(recipe.verificationStatus, 'not-kitchen-tested');
   });
@@ -45,6 +47,8 @@ describe('structured public recipes', () => {
   it('rejects unsupported identity, region, timing and sources before saving', () => {
     assert.equal(validateStructuredRecipe({ ...draft, title: 'Githeri with greens' }, request).title, 'Githeri with greens');
     assert.throws(() => validateStructuredRecipe({ ...draft, title: 'Kimchi Fried Rice' }, request), /requested dish/);
+    assert.equal(validateStructuredRecipe({ ...draft, title: 'Gambian peanut stew', description: 'Domoda is a groundnut stew.', canonicalDishId: 'domoda', canonicalName: 'Domoda', region: '' }, { ...request, query: 'Domoda', canonicalDishId: 'domoda', region: '' }).title, 'Domoda');
+    assert.throws(() => validateStructuredRecipe({ ...draft, title: 'Groundnut soup', description: 'A peanut soup.', canonicalDishId: 'domoda', canonicalName: 'Domoda', region: '' }, { ...request, query: 'Domoda', canonicalDishId: 'domoda', region: '' }), /requested dish/);
     assert.throws(() => validateStructuredRecipe({ ...draft, title: 'Oven Githeri bake' }, request), /requested dish/);
     assert.throws(() => validateStructuredRecipe({ ...draft, region: 'Nigeria' }, request), /region was changed/);
     assert.throws(() => validateStructuredRecipe({ ...draft, totalMinutes: 35 }, request), /time/);

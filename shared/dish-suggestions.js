@@ -4,6 +4,7 @@ import { interpretCookingRequest } from './cooking-intent.js';
 import { matchFamily } from './dish-families.js';
 import { shouldWriteGeneratedDish } from './generate-dish.js';
 import { cuisinePlace, matchCountry } from './world.js';
+import { askedWords } from './dish-recipe-plan.js';
 
 // Presentation shared by every predictive dish-search entry point.
 export function dishSuggestionRows(data, limit = 10) {
@@ -26,10 +27,25 @@ export function viewAllDishesLabel(total) {
   return `View all ${count} matching ${count === 1 ? 'dish' : 'dishes'}`;
 }
 
-export function dishDestination(hit) {
+export function dishSearchCountry(query) {
+  return String(query || '').split(/\s+/).map(word => matchCountry(word) || cuisinePlace(word)).find(place => place?.code)?.code || '';
+}
+
+export function dishDestination(hit, query = '') {
+  const country = dishSearchCountry(query);
+  const specific = hit.dishId && askedWords(query, hit.name).length > 0;
+  if (specific) {
+    const params = new URLSearchParams();
+    if (country && (hit.countryCodes || []).includes(country)) params.set('country', country);
+    params.set('q', String(query || '').trim());
+    return `/home/dish/${encodeURIComponent(hit.dishId)}?${params.toString()}`;
+  }
+  if (country && hit.dishId && (hit.countryCodes || []).includes(country)) {
+    return `/home/dish/${encodeURIComponent(hit.dishId)}?country=${encodeURIComponent(country)}`;
+  }
   if(hit.recipeId && (hit.kind==='recipe'||hit.kind==='variation'||(hit.countryCodes||[]).length===1))return `/home/recipe/${encodeURIComponent(hit.recipeId)}`;
-  if (!hit.recipeId && hit.name) return `/home/preparing?q=${encodeURIComponent(hit.name)}`;
   if (hit.dishId) return `/home/dish/${encodeURIComponent(hit.dishId)}${hit.kind === 'variation' && hit.countryCodes?.[0] ? `?country=${encodeURIComponent(hit.countryCodes[0])}` : ''}`;
+  if (!hit.recipeId && hit.name) return `/home/preparing?q=${encodeURIComponent(hit.name)}`;
   if (!hit.recipeId) return `/explore?q=${encodeURIComponent(hit.name || '')}&mode=all`;
   return `/home/recipe/${encodeURIComponent(hit.recipeId)}`;
 }
@@ -44,6 +60,8 @@ export function unstoredDishSuggestion(query, data, loading = false) {
     || cooking.required.length || cooking.excluded.length || cooking.servings || cooking.technique
     || cooking.price || cooking.occasion || cooking.intent !== 'find_or_create_recipe') return null;
   const place = matchCountry(name) || (!/\s/.test(name) && cuisinePlace(name));
+  // "Show me Cameroonian dishes" or "Italian food" asks to browse a place. It is not a dish to write.
+  if (data.place?.code && (/^(?:show|find|give|list|browse|suggest|recommend|what|any|some)\b/i.test(name) || /\b(?:dishes|recipes|foods?|meals?|cuisine|cooking)\s*$/i.test(name))) return null;
   if (place || matchFamily(name) || !shouldWriteGeneratedDish(name, { place: Boolean(place) })) return null;
   const asked = foldSearch(name);
   const stored = [...(data.results || []), ...(data.regional || []), ...(data.related || [])];
@@ -77,5 +95,7 @@ export function submittedDishHit(query, data, rows = []) {
   if (exact) return exact;
   const corrected = compact(data.didYouMean || '');
   if (!corrected) return null;
+  // "cameroon jellof" keeps Cameroon: a corrected name with a place becomes a filtered search, not the generic dish.
+  if (data.place) return null;
   return rows.find(hit => compact(hit.name) === corrected && (!data.place || hit.countryCodes?.includes(data.place.code))) || null;
 }

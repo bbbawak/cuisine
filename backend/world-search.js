@@ -13,12 +13,28 @@
 // and reported as "Did you mean", never swapped silently for an unrelated dish.
 import { foldSearch, parseSearchIntent, searchEditDistance } from '../shared/catalog-search.js';
 import { classifications } from '../shared/catalog-model.js';
-import { countryByCode, cuisineNamesFor, matchCountry } from '../shared/world.js';
+import { catalogDishPage, countryByCode, cuisineNamesFor, dishRecords, matchCountry } from '../shared/world.js';
+import { browseCountry } from '../shared/country-browse.js';
 import { countryOf } from '../shared/cuisine.js';
 
-export const SEARCH_INDEX_VERSION = '4';
+export const SEARCH_INDEX_VERSION = '5';
 const MEALS = new Set(['breakfast', 'lunch', 'dinner', 'snack', 'dessert']);
 const STOP = new Set(['a', 'an', 'and', 'the', 'of', 'with', 'in', 'de', 'la', 'le', 'al', 'el', 'con', 'y', 'e', 'di']);
+
+// The database can be older than the dish list shipped with the app. A country page includes every
+// recorded dish for that country, without treating the database count as the size of the cuisine.
+function recordedCountryDishes(code, seenNames) {
+  return dishRecords()
+    .filter((dish) => (dish.countryCodes || []).includes(code) && !seenNames.has(foldSearch(dish.name)) && !(dish.aliases || []).some((alias) => seenNames.has(foldSearch(alias))))
+    .map((dish) => ({
+      kind: 'dish', id: `dish:${dish.id}`, dishId: dish.id, name: dish.name,
+      countries: dish.countries, countryCodes: dish.countryCodes || [], aliases: dish.aliases || [],
+      image: dish.image || '', imageCredit: dish.imageCredit || '', imageLabel: dish.imageLabel || '', imageSource: dish.imageSource || '',
+      recipeId: dish.recipeId || '', recipeCount: dish.recipeId ? 1 : 0, minutes: null,
+      recipeSource: dish.recipeId ? 'Cuisine kitchen' : '', ingredients: [], servings: null,
+      kinds: dish.kinds || [], summary: dish.summary || '',
+    }));
+}
 
 const recipeTerms = (recipe) => [...new Set([recipe.title, ...(recipe.aliases || [])].map((name) => String(name || '').trim()).filter(Boolean))];
 const dishTerms = (dish) => [...new Set([dish.name, ...(dish.aliases || [])].map((name) => String(name || '').trim()).filter(Boolean))];
@@ -157,7 +173,7 @@ export function createWorldSearch({ query, transaction }) {
     // A canonical dish with every recipe that cooks it, the countries that cook it, and related dishes.
     async dish(id) {
       const dish = (await query('select id, name, countries, country_codes, recipe_id, aliases, image_url, image_credit, meals, source, license, doc from cuisine_dishes where id=$1', [id])).rows[0];
-      if (!dish) return null;
+      if (!dish) return catalogDishPage(id);
       const recipeRows = (await query(`select r.doc from cuisine_recipe_dishes l join cuisine_recipes r on r.id = l.recipe_id
         where l.dish_id = $1 and r.published and r.source <> 'historical'`, [id])).rows.map((row) => row.doc)
         .sort((a, b) => (SOURCE_ORDER[a.source] ?? 3) - (SOURCE_ORDER[b.source] ?? 3) || String(a.title).localeCompare(String(b.title)));
@@ -169,7 +185,7 @@ export function createWorldSearch({ query, transaction }) {
       return {
         id: dish.id, name: dish.name, aliases: dish.aliases || [], countries, regional,
         image: dish.image_url || recipeRows[0]?.image || '', imageCredit: dish.image_url ? dish.image_credit : '',
-        description: dish.doc?.description || '', sourceUrl: dish.doc?.sourceUrl || '', source: dish.source, license: dish.license,
+        description: dish.doc?.description || dishRecords().find((item) => item.id === dish.id)?.summary || '', sourceUrl: dish.doc?.sourceUrl || '', source: dish.source, license: dish.license,
         meals: dish.meals || [], recipes: recipeRows.map((recipe) => ({ ...recipe, sourceLabel: sourceLabel(recipe.source) })),
         related: (dish.doc?.related || []).length ? (first.related || []) : [],
       };
@@ -207,10 +223,11 @@ export function createWorldSearch({ query, transaction }) {
       const started = performance.now();
       const limit = Math.min(50, Math.max(1, Math.floor(Number(options.limit) || 8)));
       const offset = Math.max(0, Math.floor(Number(options.offset) || 0));
-      const key = JSON.stringify([version, String(raw || '').trim().toLowerCase(), limit, offset, options.exact === true]);
+      const kind = String(options.kind || '').slice(0, 40);
+      const key = JSON.stringify([version, String(raw || '').trim().toLowerCase(), limit, offset, options.exact === true, kind]);
       const hit = cache.get(key);
       if (hit && hit.expires > Date.now()) { timings.push(performance.now() - started); if (timings.length > 500) timings.shift(); return { ...hit.value, cached: true, tookMs: Math.round((performance.now() - started) * 10) / 10 }; }
-      const value = await run(String(raw || ''), { limit, offset, exact: options.exact === true });
+      const value = await run(String(raw || ''), { limit, offset, exact: options.exact === true, kind });
       cache.set(key, { value, expires: Date.now() + 5 * 60 * 1000 });
       if (cache.size > 800) cache.delete(cache.keys().next().value);
       const took = performance.now() - started;
@@ -220,7 +237,7 @@ export function createWorldSearch({ query, transaction }) {
     },
   };
 
-  async function run(raw, { limit, offset, exact }) {
+  async function run(raw, { limit, offset, exact, kind }) {
     const asked = raw.trim().slice(0, 120);
     const intent = parseSearchIntent({ q: asked });
     let words = foldSearch(intent.q).split(' ').filter(Boolean);
@@ -314,7 +331,7 @@ export function createWorldSearch({ query, transaction }) {
       for (const row of recipeRows) add('recipe', row.id, 72, '');
     }
     if (place && !text) {
-      const params = [[place.code], [foldSearch(place.name)], meal ? [meal] : [], limit, offset];
+      const params = [[place.code], [foldSearch(place.name)], meal ? [meal] : []];
       const page = (await query(`with candidates as (
         select 'dish' as kind, id, name as title,
           exists (select 1 from cuisine_recipe_dishes l join cuisine_recipes r on r.id = l.recipe_id
@@ -333,12 +350,9 @@ export function createWorldSearch({ query, transaction }) {
             )
           order by r.title_sort, case r.source when 'catalog' then 0 when 'community' then 1 else 2 end, r.id
         ) unlinked
-      ), page as (
-        select * from candidates order by has_recipe desc, has_image desc, title, kind, id
-        limit $4 offset $5
       )
       select (select count(*)::int from candidates) as total,
-        coalesce((select jsonb_agg(to_jsonb(page) order by has_recipe desc, has_image desc, title, kind, id) from page), '[]'::jsonb) as items`, params)).rows[0];
+        coalesce((select jsonb_agg(to_jsonb(candidates) order by has_recipe desc, has_image desc, title, kind, id) from candidates), '[]'::jsonb) as items`, params)).rows[0];
       countryTotal = Number(page.total);
       for (const row of page.items) add(row.kind, row.id, 70, '');
       if (meal) mealUnrecorded = Number((await query("select count(*)::int as count from cuisine_dishes where country_codes @> $1::text[] and cardinality(meals) = 0", [[place.code]])).rows[0].count);
@@ -371,6 +385,26 @@ export function createWorldSearch({ query, transaction }) {
         entries.set(`recipe:${item.id}`, { kind: 'recipe', id: item.id, score: item.score, matched: item.matched });
       }
     }
+    // "Gambian Domoda with sweet potato" is a recipe for Domoda, not a second dish.
+    for (const [key, entry] of [...entries]) {
+      if (!key.startsWith('recipe:')) continue;
+      const recipe = recipes.get(entry.id);
+      if (!recipe || (dishOf.get(recipe.id) && dishes.has(dishOf.get(recipe.id)))) continue;
+      const title = foldSearch(recipe.title);
+      const matches = [...entries.values()].filter((item) => item.kind === 'dish').map((item) => dishes.get(item.id)).filter((dish) => {
+        if (!dish || (dish.source && dish.source === 'wikidata')) return false;
+        const name = foldSearch(dish.name);
+        if (name.length < 4 || !` ${title} `.includes(` ${name} `)) return false;
+        const names = (dish.country_codes || []).map((code) => foldSearch(countryByCode(code)?.name || ''));
+        const labels = classifications(recipe);
+        const recipeCountries = [...(labels.countries || []), ...(labels.cuisines || []), recipe.cuisine || ''].map((name) => foldSearch(name));
+        return names.some((name) => name && recipeCountries.includes(name));
+      });
+      if (matches.length !== 1) continue;
+      const dish = matches[0];
+      recipesOf.set(dish.id, [...new Set([...(recipesOf.get(dish.id) || []), recipe.id])]);
+      entries.delete(key);
+    }
     // Place filter for "Nigerian soup": keep dishes cooked there and recipes labelled with it.
     let list = [...entries.values()].map((entry) => {
       const dish = entry.kind === 'dish' ? dishes.get(entry.id) : null;
@@ -378,13 +412,30 @@ export function createWorldSearch({ query, transaction }) {
       return { ...entry, score: entry.score + bonus };
     });
     const seenNames = new Set();
+    const keptDishes = [];
     list = list.sort((a, b) => b.score - a.score).filter((entry) => {
       if (countryTotal !== null) return true;
-      const name = entry.kind === 'dish' ? `${foldSearch(dishes.get(entry.id).name)}|${(dishes.get(entry.id).country_codes || []).join(',')}` : `recipe|${foldSearch(recipes.get(entry.id).title)}`;
-      if (seenNames.has(name)) return false;
-      seenNames.add(name);
+      if (entry.kind !== 'dish') {
+        const name = `recipe|${foldSearch(recipes.get(entry.id).title)}`;
+        if (seenNames.has(name)) return false;
+        seenNames.add(name);
+        return true;
+      }
+      const dish = dishes.get(entry.id);
+      const name = foldSearch(dish.name);
+      const same = keptDishes.filter((item) => foldSearch(dishes.get(item.id).name) === name);
+      const curated = (row) => Boolean(row?.source && row.source !== 'wikidata');
+      if (same.length && curated(dish) && !same.some((item) => curated(dishes.get(item.id)))) {
+        for (const item of same) item.drop = true;
+        for (let index = keptDishes.length - 1; index >= 0; index -= 1) if (keptDishes[index].drop) keptDishes.splice(index, 1);
+      } else if (same.length) {
+        const priorCurated = same.some((item) => curated(dishes.get(item.id)));
+        const overlap = same.some((item) => (dishes.get(item.id).country_codes || []).some((code) => (dish.country_codes || []).includes(code)));
+        if (!curated(dish) || !priorCurated || overlap || !(dish.country_codes || []).length) return false;
+      }
+      keptDishes.push(entry);
       return true;
-    });
+    }).filter((entry) => !entry.drop);
     if (place && text) list = list.filter((entry) => entry.kind === 'dish' ? (dishes.get(entry.id).country_codes || []).includes(place.code) : classifications(recipes.get(entry.id)).countries.some((name) => foldSearch(name) === foldSearch(place.name)) || foldSearch(countryOf(recipes.get(entry.id).cuisine)) === foldSearch(place.name));
     if (meal && place && text) list = list.filter((entry) => entry.kind === 'recipe' ? (recipes.get(entry.id).meals || []).includes(meal) : (dishes.get(entry.id).meals || []).includes(meal));
 
@@ -418,11 +469,20 @@ export function createWorldSearch({ query, transaction }) {
     };
 
     if (countryTotal !== null) {
+      const presented = [...entries.values()].map(present);
+      const knownNames = new Map(dishRecords().map((dish) => [foldSearch(dish.name), dish]));
+      const recorded = presented.map((hit) => {
+        const dish = knownNames.get(foldSearch(hit.name));
+        return dish ? { ...hit, kinds: dish.kinds || [], summary: hit.summary || dish.summary || '' } : hit;
+      });
+      const seen = new Set(recorded.map((hit) => foldSearch(hit.name)));
+      const browsed = browseCountry([...recorded, ...recordedCountryDishes(place.code, seen)], { kind });
+      const shown = browsed.results.slice(offset, offset + limit);
       return {
         query: asked, corrected: '', didYouMean: '', place: { code: place.code, name: place.name },
-        meal, mealUnrecorded, results: [...entries.values()].map(present), regional: [], related: [],
-        total: countryTotal,
-        nextCursor: offset + limit < countryTotal ? Buffer.from(String(offset + limit)).toString('base64url') : null,
+        meal, mealUnrecorded, results: shown, regional: [], related: [], categories: browsed.categories,
+        total: browsed.total,
+        nextCursor: offset + limit < browsed.total ? Buffer.from(String(offset + limit)).toString('base64url') : null,
       };
     }
 

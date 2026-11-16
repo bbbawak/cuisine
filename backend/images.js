@@ -99,7 +99,7 @@ function publicView(record, level, ownId) {
     source: show ? record.source : '',
     status: show ? 'approved' : 'review',
     level: show ? (generated ? 2 : level) : 4,
-    label: generated ? GENERATED_LABEL : (show ? LABELS[level] : ''),
+    label: generated ? `${record.dish ? `${record.dish}. ` : ''}${GENERATED_LABEL}` : (show ? LABELS[level] : ''),
     attribution: show ? (record.attribution || '') : '',
     note: record?.note || '',
     model: show ? (record.model || '') : '',
@@ -182,7 +182,25 @@ export function createLibrary({ file } = {}) {
         const ownFile = String(recipe.image || '').startsWith('/photos/');
         const hidden = !existing?.url || existing.source === 'generated' || String(existing.url).includes('/food/') || (ownFile && /^https?:/i.test(String(existing.url)));
         if (existing) {
-          if (existing.source === 'generated' && String(existing.url).startsWith('/photos/') && !licensed) return;
+          if (generatedFile && existing.source !== 'generated') {
+            existing.url = recipe.image;
+            existing.source = 'generated';
+            existing.status = 'approved';
+            existing.model = recipe.imageModel || '';
+            existing.attribution = `Generated with ${existing.model || 'an image model'}`;
+            existing.note = GENERATED_LABEL;
+            existing.updatedAt = new Date().toISOString();
+            changed = true;
+            return;
+          }
+          if (existing.source === 'generated' && String(existing.url).startsWith('/photos/') && !licensed) {
+            if (generatedFile && recipe.image && !shared && existing.url !== recipe.image) {
+              existing.url = recipe.image;
+              existing.updatedAt = new Date().toISOString();
+              changed = true;
+            }
+            return;
+          }
           if (recipe.credit && existing.attribution !== recipe.credit) {
             existing.attribution = recipe.credit;
             existing.updatedAt = new Date().toISOString();
@@ -221,19 +239,31 @@ export function createLibrary({ file } = {}) {
     attach(recipe) {
       const identity = visualIdentity(recipe);
       let own = find(identity);
+      const plate = String(recipe.image || '');
+      const localPlate = plate.startsWith('/photos/') && !plate.includes('/food/');
+      const plateSource = recipe.imageSource === 'photograph' ? 'photograph' : 'generated';
+      const replaceGenerated = own && localPlate && own.source !== 'upload' && own.source !== 'photograph' && own.recipeId === identity.recipeId && own.url !== plate;
+      if (own && localPlate && (replaceGenerated || !own.url || own.status !== 'approved')) {
+        own.url = plate;
+        own.source = plateSource;
+        own.status = 'approved';
+        own.note = plateSource === 'generated' ? GENERATED_LABEL : own.note;
+        own.updatedAt = new Date().toISOString();
+        save();
+      }
       if (!own) {
         own = {
           id: `img-${identity.recipeId || 'new'}-${records.length + 1}`,
           ...identity,
-          url: '',
-          source: '',
-          status: 'needs-review',
+          url: localPlate ? plate : '',
+          source: localPlate ? plateSource : '',
+          status: localPlate ? 'approved' : 'needs-review',
           version: 1,
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
           uses: 0,
           attribution: '',
-          note: 'No approved photograph yet.',
+          note: localPlate ? (plateSource === 'generated' ? GENERATED_LABEL : '') : 'No approved photograph yet.',
         };
         records.push(own);
         save();
@@ -242,8 +272,17 @@ export function createLibrary({ file } = {}) {
       const sameDish = records.find((record) => realPhoto(record) && ingredientText(record.cuisine) === ingredientText(identity.cuisine) && related(record, identity));
       const similar = records.find((record) => realPhoto(record) && ingredientText(record.cuisine) !== ingredientText(identity.cuisine) && related(record, identity) && sharesFood(record, identity));
       const generatedRecord = records.find((record) => ownedGenerated(record) && record.recipeId === identity.recipeId);
+      // The recipe's current plate replaces an older generated file for that same dish.
+      if (generatedRecord && recipe.imageSource === 'generated' && localPlate && generatedRecord.url !== plate) {
+        generatedRecord.url = plate;
+        generatedRecord.model = recipe.imageModel || generatedRecord.model || '';
+        generatedRecord.attribution = `Generated with ${generatedRecord.model || 'an image model'}`;
+        generatedRecord.note = GENERATED_LABEL;
+        generatedRecord.updatedAt = new Date().toISOString();
+        save();
+      }
       const generated = generatedRecord ? { record: generatedRecord, level: 2 } : null;
-      const chosen = exact ? { record: exact, level: 1 } : sameDish ? { record: sameDish, level: 2 } : generated || (similar ? { record: similar, level: 3 } : { record: own, level: 4 });
+      const chosen = exact ? { record: exact, level: 1 } : generated ? generated : sameDish ? { record: sameDish, level: 2 } : (similar ? { record: similar, level: 3 } : { record: own, level: 4 });
       if (chosen.level < 4) chosen.record.uses += 1;
       return publicView(chosen.record, chosen.level, own.id);
     },
@@ -328,5 +367,5 @@ export function createLibrary({ file } = {}) {
 export function photoPrompt(recipe) {
   const brief = JSON.stringify({ title:recipe.title, dish:recipe.dish, cuisine:recipe.cuisine, variant:recipe.variant, servings:recipe.servings, ingredients:(recipe.ingredients||[]).map(item=>typeof item==='string'?item:{name:item.name,amount:item.amount,unit:item.unit,preparation:item.note||''}), method:recipe.steps||[], optionalAccompaniments:recipe.accompaniments||[] });
   if(brief.length>26000)throw new Error('The full recipe exceeds the image brief limit. Review it before generating; no ingredients or steps were silently removed.');
-  return `Create one photorealistic AI food illustration of the FINISHED recipe below. Infer its appearance from all measured ingredients and all cooking steps, not from its name alone. Warm natural side light; visible food texture; elegant ceramic plate or bowl; forest-green, cream, linen and warm neutral setting. Close-up, natural generous serving. Show only foods actually present in the finished preparation. Salt, flour, broth and raw ingredients do not need to be separately visible. Do not add side dishes or garnishes unless listed as optional accompaniments. No writing, watermark, logos, plastic sheen, extra steam or collage. Recipe: ${brief}`;
+  return `Make one sharp food photograph of the FINISHED dish, with the detail and natural color of a careful kitchen photograph. Infer the finished food from every measured ingredient and every cooking step, not from the name alone. Soft window light from the side, shallow focus on the food, real sauce sheen, grain, char, and crumb. A simple ceramic plate or bowl on linen. Close, generous serving. Show only foods that are in the finished dish. Salt, flour, broth, and raw ingredients do not need to appear on their own. Do not add a side, a garnish, a drink, or a utensil unless the recipe lists it. No text, watermark, logo, border, collage, plastic skin, or illustration look. Recipe: ${brief}`;
 }

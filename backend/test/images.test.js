@@ -24,6 +24,13 @@ function dish(overrides) {
 }
 
 describe('food photo library', () => {
+  it('uses the recipe file when an older generated picture is still on record', () => {
+    const library = createLibrary();
+    library.seed([dish({ id: 'hol-mashed-potatoes', title: 'Mashed Potatoes', cuisine: 'American', image: '/photos/dish-mashed-potatoes.png', imageSource: 'generated' })]);
+    const shown = library.attach(dish({ id: 'hol-mashed-potatoes', title: 'Mashed Potatoes', cuisine: 'American', image: '/photos/dish-mashed-potatoes.jpg', imageSource: 'generated' }));
+    assert.equal(shown.url, '/photos/dish-mashed-potatoes.jpg');
+  });
+
   it('reuses one approved photo for the same recipe, including a different serving count', () => {
     const library = createLibrary();
     library.seed([dish()]);
@@ -247,11 +254,11 @@ describe('food photo library', () => {
 });
 
 describe('image model choice', () => {
-  it('uses the low-cost model for a new dish and does not switch to a premium model', () => {
-    assert.equal(chooseImageRequest({ title: 'Koki' }).model, 'gpt-image-1-mini');
-    assert.equal(chooseImageRequest({ title: 'Koki', referenceImage: Buffer.from('photo') }).model, 'gpt-image-1-mini');
-    assert.equal(chooseImageRequest({ title: 'Eru' }).quality, 'low');
-    assert.equal(imageDollars({ output_tokens: 1000000, input_tokens: 0 }), 8);
+  it('uses the detailed image model for a new dish', () => {
+    assert.equal(chooseImageRequest({ title: 'Koki' }).model, 'gpt-image-2.6-sunburst');
+    assert.equal(chooseImageRequest({ title: 'Koki', referenceImage: Buffer.from('photo') }).model, 'gpt-image-2.6-sunburst');
+    assert.equal(chooseImageRequest({ title: 'Eru' }).quality, 'xhigh');
+    assert.equal(imageDollars({ output_tokens: 1000000, input_tokens: 0 }), 30);
     assert.equal(imageDollars({}), null);
   });
 });

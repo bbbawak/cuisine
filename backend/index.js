@@ -1,4 +1,6 @@
 import { postFoodTags } from '../shared/post-food-tags.js';
+import { isLiveMember, liveLobby } from './live-access.js';
+import { CURATED_SYNC_VERSION, curatedDishes, needsCuratedSync } from './catalog-sync.js';
 import { reviewStudioFootage } from './studio-label-ai.js';
 import { clipSentence } from '../shared/clip-text.js';
 import { assistantMessages } from './assistant-input.js';
@@ -7,32 +9,46 @@ import {searchSuggestions,normalizeSearch} from '../shared/search-suggestions.js
 import { previewDishes } from '../shared/dish-preview.js';
 import { cuisineListGap } from '../shared/cuisine-versions.js';
 import { styleGap } from '../shared/dish-families.js';
-import { proposeCuisineVersions } from './cuisine-versions.js';
+import { createRegionalDiscovery, foodVocabulary } from './regional-discovery.js';
+import { regionalLabel, regionalQuery, regionalView, versionTitle } from '../shared/regional-family.js';
+import { buildHomeFeed, cardOf, dayPartOf } from './home-feed.js';
+import { CONTINENTS, atlasContinent, atlasContinents } from '../shared/food-atlas.js';
+import { occasionMenus } from '../shared/occasion-menus.js';
 import { proposeStyles } from './style-proposals.js';
 import {generateRecipeDraft} from './recipe-draft.js';
 import { rankPantryRecipes, foodKey, pantryReadiness, sameFood } from '../shared/pantry-match.js';
 import { LIGHT_MODEL, RECIPE_MODEL, recipeModelOptions } from './openai-models.js';
+import { askAboutPhoto, checkPhoto } from './chef-photo.js';
+import { createCookSessions } from './cook-sessions.js';
 import { allergenNotes, applySafeCorrections, assessRecipe, auditRecipes, mealExperience } from '../shared/recipe-quality.js';
 import { accuracyCost, applyDefiningConstraint, identifyDish, retrieveEvidence, sameDish, validateRecipe, validationRecord } from '../shared/recipe-pipeline.js';
 import { assessEvidence, checkAgainstEvidence, gatherExternalEvidence, namesDish, tierLabel } from '../shared/external-evidence.js';
+import { openAIWebSearchEnabled, researchDish } from './openai-web-research.js';
 import { recipeRequest, recipeFitsRequest, rememberFlight } from '../shared/recipe-memory.js';
 import { applyCookingConstraints, interpretCookingRequest, recipeHasFood, stripRequestShell } from '../shared/cooking-intent.js';
 import { buildSearchPlan } from '../shared/search-plan.js';
-import { fitsDiet, fitsTime, verifiedDietLabels } from '../shared/recipe-filters.js';
-import { classifyQuery as classifyDish, generatedTitleFits, guardSearchResult, recipeMatchKind } from '../shared/dish-identity.js';
+import { filtersActive, fitsDiet, fitsFilters, fitsTime, recipeFilters, verifiedDietLabels } from '../shared/recipe-filters.js';
+import { classifyQuery as classifyDish, exactDishes, foldIdentity, generatedTitleFits, guardSearchResult, recipeMatchKind } from '../shared/dish-identity.js';
 import { acceptanceErrors, stampProvenance } from '../shared/recipe-schema.js';
 import { beginResolution, publicResolution, readResolution } from './resolution-jobs.js';
+import { buildAtlas } from './country-atlas.js';
 import { askStructuredRecipe } from './structured-recipe.js';
 import { recipeRecord } from '../shared/recipe-provenance.js';
 import { combineIngredients, mealPairing, mealTiming } from '../shared/meal-pairing.js';
 import { mealRecipeById, mealRecipeFor, mealRecipes } from '../shared/meal-recipes.js';
+import { shippedRecipeLinks, shippedRecipes, shippedRecipesForDish } from '../shared/shipped-recipes.js';
+import { holidayRecipes } from './holiday-recipes.js';
+import { shippedPicture, withoutMissingPicture } from './photo-assets.js';
+import { dishDescription, genericOrigin } from '../shared/culinary-copy.js';
 import { regionalPreparation } from '../shared/regional-preparations.js';
 import { withCountryRecipes } from '../shared/country-recipes.js';
 import { chooseLicensedPhoto } from '../shared/licensed-dish-photo.js';
 import { commonsDishPhoto } from './commons-photo.js';
 import { platedByTitle, platedPhoto } from '../shared/plated-photos.js';
+import { generatedDishImage } from '../shared/generated-dish-images.js';
 import { unpicturedRecipes } from '../shared/dish-photo-fit.js';
 import { referencePlate } from '../shared/reference-plates.js';
+import { preferLicensedPhoto } from '../shared/shown-photo.js';
 import { cardPhoto } from '../shared/card-photo.js';
 import { RECIPE_SOURCES } from '../shared/recipe-sources.js';
 import { labelPer100g, OPEN_FOOD_FACTS_ATTRIBUTION, productFromFields } from '../shared/openfoodfacts.js';
@@ -64,7 +80,15 @@ import { cleanPlaceText, cleanTitle } from './places.js';
 import { countryByCode, countryDirectory, cuisineNamesFor, cuisinePlace, discover as discoverWorld, dishKnowledge, dishRecords, matchCountry, matchDishes, mergeBundledDishes, recordedCountryCodes } from './world.js';
 import { countryCoverage } from '../shared/coverage.js';
 import { createLibrary } from './images.js';
-import { imageDollars, releaseImageBudget, renderFoodImage, reserveImageBudget, settleImageBudget, storeFoodImage } from './food-image.js';
+import { imageDollars, releaseImageBudget, renderFoodImage, reserveImageBudget, settleImageBudget } from './food-image.js';
+import { createImageLedger } from './image-ledger.js';
+import { createImageStorage } from './image-files.js';
+import { normalizeRecipe as normalizeForCooks } from '../shared/recipe-normalize.js';
+import { validateRecipe as checkContract } from '../shared/recipe-contract.js';
+import { publishedView, queueRecipes, reviewAndPublish, runQueue, contentKey, checklistFor } from './image-pipeline.js';
+import { imageReport } from './image-report.js';
+import { reviewChecklist } from '../shared/image-art-direction.js';
+import { makeRecipePicture } from './recipe-picture.js';
 import { generatedPhotos } from './generated-photos.js';
 import { makeAgentTools, runAgent } from './agent.js';
 import { mountStudioMedia } from './studio-media.js';
@@ -75,7 +99,7 @@ import { suggestVideoRecipe } from './video-recipe.js';
 import { mountVideoProcessing } from './video-processing.js';
 import { mountDiscovery } from './discovery-routes.js';
 import { registerGazetteer } from '../shared/food-discovery.js';
-import { cityNotice, parseSearchIntent, regionResult } from '../shared/catalog-search.js';
+import { cityNotice, isSideOrSweet, parseSearchIntent, regionResult, titlesMatchingDishWords } from '../shared/catalog-search.js';
 import { createGroups } from './groups.js';
 import {
   acceptInvite,
@@ -134,9 +158,12 @@ import { familyIsThin, freshFamily, mergeFamily, recipeKey } from './family.js';
 import { discoveryPicks } from '../shared/discovery-picks.js';
 import { publishedCatalog, cuisineDirectory } from '../shared/catalog-model.js';
 import { searchCatalog, foldSearch, mergeDishCatalog, nearSpelling, correctQuery } from './catalog-search.js';
+import { sameFoodGroup } from '../shared/catalog-search.js';
 import { decodeCursor } from './world-search.js';
 import { countryCount, countryOf, hasSharedIngredient, sharedFood, spreadCuisines } from './shared.js';
 import { groceryStore, isEdible } from '../src/lib/pantry.js';
+import { usageMiddleware, usageSummary } from './usage-meter.js';
+import { runChefAction } from './chef-actions.js';
 
 // Data files live beside the server unless DATA_DIR points elsewhere (tests use a throwaway folder,
 // so they never touch real accounts or posts). Vercel can only write to /tmp.
@@ -224,6 +251,42 @@ function persistStudio() {
   }
 }
 const photos = createLibrary({ file: photoFile });
+// Every picture Cuisine makes is recorded here. A recipe shows a generated picture only after it is published.
+const imageLedger = createImageLedger({ file: dataFile('image-ledger.json') });
+function imageStorage() {
+  const roots = String(process.env.CUISINE_IMAGE_LOCAL_ROOTS || '').split(',').map((item) => item.trim()).filter(Boolean);
+  const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  return createImageStorage({ localRoots: process.env.VERCEL ? [] : (roots.length ? roots : [path.join(repo, 'web'), path.join(repo, 'web-build')]) });
+}
+// Each server instance keeps the picture ledger in memory. A picture published or rolled back on one instance must
+// reach the others, so the ledger is read again from the shared database on a timer, on traffic, and before any
+// review action. The set of published pictures decides whether cached recipes are dropped.
+let ledgerSyncedAt = 0;
+let ledgerSyncing = null;
+const publishedSignature = () => imageLedger.records.filter((record) => record.state === 'published').map((record) => record.id).sort().join('|');
+async function syncImageLedger() {
+  if (!database) return false;
+  if (ledgerSyncing) return ledgerSyncing;
+  ledgerSyncing = (async () => {
+    try {
+      // A change made here is written to the database in the background. Wait for it first, or the older stored copy would undo it.
+      await flushDurableStore();
+      const stored = storedDocument(await database.query('select payload from cuisine_documents where key=$1', ['image-ledger.json']));
+      ledgerSyncedAt = Date.now();
+      if (!stored || !Array.isArray(stored.records)) return false;
+      const before = publishedSignature();
+      imageLedger.reload(stored.records);
+      rememberDocument('image-ledger.json', stored);
+      if (publishedSignature() !== before) presentedRecipes = new WeakMap();
+      return true;
+    } catch (error) {
+      console.error('Could not refresh the picture ledger:', error.message);
+      return false;
+    } finally { ledgerSyncing = null; }
+  })();
+  return ledgerSyncing;
+}
+if (database && !process.env.VERCEL) setInterval(() => { syncImageLedger(); }, 30_000).unref();
 const feedFile = dataFile('feed.json');
 const feed = createFeed({ file: feedFile, follows: () => studioStore.follows || [] });
 const groupFile = dataFile('groups.json');
@@ -248,7 +311,7 @@ async function refreshCommunityNow() {
   }
   return fresh;
 }
-photos.seed([...catalog.map(withRequiredIngredients), ...generatedPhotos]);
+photos.seed([...catalog.map(withRequiredIngredients), ...holidayRecipes, ...generatedPhotos]);
 
 function importAuthorized(headerToken) {
   const secret = String(process.env.CUISINE_IMPORT_TOKEN || '').trim();
@@ -275,6 +338,8 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 app.use(express.json({ limit: '8mb' }));
+app.use('/api', usageMiddleware());
+app.use((req, res, next) => { if (database && Date.now() - ledgerSyncedAt > 30_000) syncImageLedger(); next(); });
 if (database || process.env.VERCEL) {
   app.use('/api', async (req,res,next) => {
     if (!database) {
@@ -332,15 +397,19 @@ if (database || process.env.VERCEL) {
       if(['/accounts/register','/accounts/login'].includes(req.path)){const bucket=crypto.createHash('sha256').update(req.socket.remoteAddress||'local').digest('hex');if(!await database.consumeLimit(`${req.path}:${bucket}`,req.path.endsWith('register')?10:30,900))return res.status(429).json({error:'Too many account attempts. Please wait before trying again.'});}
       if(/^\/(social|cookbook)(\/|$)/.test(req.path))return res.status(410).json({error:'This older endpoint has been replaced by Community and your personal Cookbook.'});
       const publicAccount=/^\/accounts\/(register|login)$/.test(req.path);
+      const stagingHost = !String(process.env.DATABASE_URL || '').includes('krmxdqohgonudtllgzfm');
+      const stagingProvision = req.method === 'POST' && req.path === '/accounts/provision' && process.env.CUISINE_STAGING === '1' && stagingHost && process.env.CUISINE_PROVISION_KEY && String(req.headers['x-cuisine-provision-key'] || '') === process.env.CUISINE_PROVISION_KEY;
       // The cook planner reads the catalog and the pantry sent with the request. It uses no AI and stores nothing, so guests can use it.
       const publicPantryRead=req.method==='POST'&&['/catalog/pantry','/mealplan/generate','/agent/cook'].includes(req.path);
       const localImage=req.method==='POST'&&req.path==='/images/enrich'&&['127.0.0.1','::1','::ffff:127.0.0.1'].includes(String(req.socket.remoteAddress||''));
       const publicDish=req.method==='POST'&&((req.path==='/recipes/search'&&req.body?.single===true)||req.path==='/recipes/resolve');
+      const publicPhoto=req.method==='POST'&&/^\/recipes\/[^/]+\/photo$/.test(req.path);
       const publicMeal=req.method==='POST'&&req.path==='/meals'&&Boolean(mealPairing(req.body?.q));
       const catalogImport=req.method==='POST'&&(req.path==='/import/products'||req.path==='/api/import/products')&&importAuthorized(token);
       if(publicPantryRead){const bucket=crypto.createHash('sha256').update(req.socket.remoteAddress||'local').digest('hex');if(!await database.consumeLimit(`pantry-read:${bucket}`,120,60))return res.status(429).json({error:'Please wait before searching again.'});}
-      if((publicDish||publicMeal)&&!req.actor){const bucket=crypto.createHash('sha256').update(String(req.socket.remoteAddress||'local')).digest('hex');if(!await database.consumeLimit(`dish:${bucket}`,20,3600)||!await database.consumeLimit('generation:total',120,3600))return res.status(429).json({error:'Please wait before asking for another recipe.'});}
-      if (!['GET','HEAD','OPTIONS'].includes(req.method)&&!publicAccount&&!publicPantryRead&&!localImage&&!publicDish&&!publicMeal&&!catalogImport&&!req.actor) return res.status(401).json({error:'Sign in to save changes or use the cooking assistant.'});
+      if((publicDish||publicMeal||publicPhoto)&&!req.actor){const bucket=crypto.createHash('sha256').update(String(req.socket.remoteAddress||'local')).digest('hex');if(!await database.consumeLimit(`dish:${bucket}`,20,3600)||!await database.consumeLimit('generation:total',120,3600))return res.status(429).json({error:'Please wait before asking for another recipe.'});}
+      const provisionRoute = req.path === '/accounts/provision';
+      if (!['GET','HEAD','OPTIONS'].includes(req.method)&&!publicAccount&&!stagingProvision&&!provisionRoute&&!publicPantryRead&&!localImage&&!publicDish&&!publicMeal&&!publicPhoto&&!catalogImport&&!req.actor) return res.status(401).json({error:'Sign in to save changes or use the cooking assistant.'});
       if(req.actor&&req.method==='POST'&&(req.path==='/feed'||req.path.startsWith('/feed/')||req.path==='/studio/follow')&&!await database.consumeLimit(`social:${req.actor.id}`,60,60))return res.status(429).json({error:'Too many community updates. Please wait a moment.'});
       // A claimed viewer never grants access to another account's private records.
       req.query.personId=req.actor?.id||'';
@@ -361,7 +430,11 @@ if (database || process.env.VERCEL) {
     } catch {res.status(503).json({error:'Could not verify your session. Please try again.'});}
   });
 }
-app.get('/api/system/health', (req,res)=>res.json({ok:durableHealthy(),catalogVersion:2,storage:database?.engine||'json',authenticatedWrites:Boolean(database)}));
+app.get('/api/system/health', (req,res)=>{
+  const url = String(process.env.DATABASE_URL || '');
+  const databaseTarget = url.includes('ebvxalfksspuclrfstmh') ? 'staging' : url.includes('krmxdqohgonudtllgzfm') ? 'production' : url ? 'other' : 'local';
+  res.json({ok:durableHealthy(),catalogVersion:2,storage:database?.engine||'json',authenticatedWrites:Boolean(database),databaseTarget,staging:process.env.CUISINE_STAGING==='1'});
+});
 app.get('/api/system/quality', (req, res) => {
   const report = auditRecipes(catalog, []);
   const generated = [...generatedRecipes.values()];
@@ -396,7 +469,12 @@ function attachQuality(recipe) {
   const corrected = applySafeCorrections(named);
   const quality = assessRecipe(corrected.recipe);
   if (corrected.changes.length) quality.corrections = corrected.changes;
-  return { ...corrected.recipe, quality, allergenNotes: allergenNotes(corrected.recipe) };
+  // The recipe contract travels with the recipe so every screen can tell a cookable recipe from an incomplete draft.
+  // Stored recipes pass through here too, so they get the same slug, temperatures and equipment as the bundled ones.
+  const ready = normalizeForCooks(corrected.recipe);
+  const checked = checkContract(ready);
+  const contract = { status: checked.status, failed: checked.failed.map((item) => ({ id: item.id, detail: String(item.detail || '').slice(0, 200) })) };
+  return { ...ready, quality, contract, allergenNotes: allergenNotes(ready) };
 }
 
 function finishDescription(text) {
@@ -407,51 +485,23 @@ function finishDescription(text) {
   return value.replace(/\s+\S*$/, '');
 }
 
-function preferLicensedPhoto(recipe, photo) {
-  if (photo?.source === 'upload' && photo.url) return photo;
-  if (unpicturedRecipes.has(recipe.id)) return { ...photo, url: '', source: '', status: '', level: 0, label: '', attribution: '' };
-  if (photo?.source === 'photograph' && photo.url) return photo;
-  const plated = platedPhoto(recipe.id) || platedByTitle(recipe.title);
-  if (plated) return { ...photo, url: plated.image, source: 'photograph', status: 'approved', level: 2, label: `${recipe.title}. ${plated.label}`, attribution: plated.credit };
-  const reference = referencePlate(recipe.id);
-  if (reference) {
-    return { ...photo, url: reference.image, source: 'generated', status: 'approved', level: 2, label: `${recipe.title}. ${reference.label}`, attribution: '' };
-  }
-  if (String(photo?.url || '').startsWith('/photos/')) return photo;
-  if (photo?.source === 'photograph' && photo.url) return photo;
-  if (recipe.id === 'jollof-cm' || recipe.id === 'egusi-cm') return photo;
-  const licensed = chooseLicensedPhoto(recipe.title) || chooseLicensedPhoto(recipe.dish);
-  const own = String(recipe.image || '');
-  const commons = /^https:\/\/(?:upload|thumb)\.wikimedia\.org\//.test(own) ? { image: own, credit: recipe.imageCredit || recipe.credit || '' } : null;
-  const chosen = licensed || commons;
-  if (!chosen) return photo;
-  return {
-    ...photo,
-    url: chosen.image,
-    source: 'photograph',
-    status: 'approved',
-    level: 2,
-    label: licensed ? `${recipe.title}. Wikimedia Commons photograph of this dish, not a photograph of this exact preparation.` : (recipe.imageLabel || `${recipe.title}. Wikimedia Commons photograph of this dish, not a photograph of this exact preparation.`),
-    attribution: chosen.credit || '',
-  };
-}
-
 function present(recipe) {
   const written = recipe;
-  recipe = tidyIngredients(recipe);
+  recipe = normalizeForCooks(tidyIngredients(recipe));
   const full = withTiming(withRequiredIngredients(recipe));
   const place = knownCuisine(`${full.title} ${full.id}`, full.cuisine);
   const titled = place
     ? { ...full, title: cleanTitle(full.title, place), description: cleanPlaceText(full.description, place), cuisine: place }
     : full;
   const photo = preferLicensedPhoto(titled, photos.attach(titled));
-  return attachQuality({
-    ...titled,
-    ingredients: (titled.ingredients || []).map((item) => {
+  const described = { ...titled, description: dishDescription(titled), originNote: genericOrigin(titled.originNote) ? '' : titled.originNote };
+  return attachQuality(withoutMissingPicture({
+    ...described,
+    ingredients: (described.ingredients || []).map((item) => {
       const composition = ingredientRecord(item.name);
       return composition ? { ...item, composition } : item;
     }),
-    cuisine: cuisineName(titled.cuisine),
+    cuisine: cuisineName(described.cuisine),
     diet: verifiedDietLabels(written),
     nutrition: null,
     image: photo.url,
@@ -460,9 +510,9 @@ function present(recipe) {
     imageStatus: photo.status,
     imageLevel: photo.level,
     imageLabel: photo.label,
-    imageCredit: photo.attribution || titled.credit || '',
-    knowledge: shownKnowledge(dishKnowledge(titled.id)),
-  });
+    imageCredit: photo.attribution || described.credit || '',
+    knowledge: shownKnowledge(dishKnowledge(described.id)),
+  }));
 }
 
 // A recipe written for a search keeps the words typed, so "butter chicken" is shown as "Butter Chicken".
@@ -473,15 +523,29 @@ function dishTitle(title) {
   return text.split(/\s+/).map((word, index) => (index && SMALL_WORDS.has(word) ? word : word.charAt(0).toUpperCase() + word.slice(1))).join(' ');
 }
 
+// The recipes this deploy ships, by id. The shipped catalog wins over holiday, meal and shipped recipes of the same id.
+let shippedById;
+function shippedRecipeById(id) {
+  if (!shippedById) {
+    shippedById = new Map();
+    for (const recipe of [...catalog, ...holidayRecipes, ...mealRecipes(), ...shippedRecipes()]) if (recipe?.id && !shippedById.has(recipe.id)) shippedById.set(recipe.id, recipe);
+  }
+  return shippedById.get(id);
+}
+
 function withCurrentPhoto(stored) {
   stored = tidyIngredients(stored);
   if (!stored || typeof stored !== 'object') return stored;
+  // A database copy of a shipped recipe can carry the picture it had at the last sync. The shipped code decides it.
+  stored = shippedPicture(stored, shippedRecipeById(stored.id));
   // A stored recipe's total is never shown shorter than the times its own steps name.
   const timed = Array.isArray(stored.steps) && stored.steps.length ? withTiming(stored) : stored;
-  const readable = { ...timed, description: finishDescription(timed.description) };
+  const readable = { ...timed, description: dishDescription({ ...timed, description: finishDescription(timed.description) }), originNote: genericOrigin(timed.originNote) ? '' : timed.originNote };
   const recipe = readable.source === 'generated' ? { ...readable, title: dishTitle(readable.title) } : readable;
   const photo = preferLicensedPhoto(recipe, photos.attach(recipe));
-  return attachQuality({
+  // A published, reviewed picture from the image pipeline replaces whatever the recipe showed before.
+  const published = publishedView(imageLedger.publishedFor(recipe.id));
+  return attachQuality(withoutMissingPicture({
     ...recipe,
     image: photo.url,
     imageId: photo.id,
@@ -490,11 +554,38 @@ function withCurrentPhoto(stored) {
     imageLevel: photo.level,
     imageLabel: photo.label,
     imageCredit: photo.attribution || recipe.credit || recipe.imageCredit || '',
-  });
+    ...(published ? { ...published, imageCredit: '' } : {}),
+  }));
 }
 
-if (database) { for (const recipe of mealRecipes()) await database.putRecipe(present({ ...recipe, privacy: 'public', aiAssisted: true }), 'generated'); }
-if (database && !process.env.VERCEL) { for (const recipe of catalog.map(present)) await database.putRecipe(recipe, 'catalog'); await database.upsertDishes(dishRecords()); await database.settleSearchIndex(); try { await database.ensureSearch(); } catch (error) { console.error('Search index was not rebuilt:', error?.message || error); } await database.putIngredients(masterIngredients()); await database.putIngredientCatalog({ aliases: ingredientAliases(), cuisines: ingredientCuisines(), nutrition: ingredientNutrition(), sources: INGREDIENT_SOURCES }); await database.putRetailers(RETAILERS); await recordSourceLedger(); }
+if (database && !process.env.VERCEL) { for (const recipe of [...mealRecipes(), ...shippedRecipes(), ...holidayRecipes]) await database.putRecipe(present({ ...recipe, privacy: 'public', aiAssisted: true }), 'generated'); for (const link of shippedRecipeLinks()) await database.query('insert into cuisine_recipe_dishes(recipe_id,dish_id) values($1,$2) on conflict do nothing', [link.recipeId, link.dishId]); if (shippedRecipes().length || holidayRecipes.length) await database.settleSearchIndex(); }
+if (database && !process.env.VERCEL) {
+  const remote = Boolean(process.env.DATABASE_URL);
+  const stored = remote ? (await database.query("select value from cuisine_metadata where key='catalog_sync_version'")).rows[0]?.value : '';
+  if (!remote || needsCuratedSync(stored)) {
+    for (const recipe of catalog.map(present)) await database.putRecipe(recipe, 'catalog');
+    await database.upsertDishes(dishRecords());
+    await database.settleSearchIndex();
+    try { await database.ensureSearch(); } catch (error) { console.error('Search index was not rebuilt:', error?.message || error); }
+    await database.putIngredients(masterIngredients());
+    await database.putIngredientCatalog({ aliases: ingredientAliases(), cuisines: ingredientCuisines(), nutrition: ingredientNutrition(), sources: INGREDIENT_SOURCES });
+    await database.putRetailers(RETAILERS);
+    await recordSourceLedger();
+    if (remote) await database.query("insert into cuisine_metadata(key,value) values('catalog_sync_version',$1) on conflict(key) do update set value=excluded.value", [CURATED_SYNC_VERSION]);
+  }
+}
+if (database && process.env.VERCEL) {
+  try {
+    const stored = (await database.query("select value from cuisine_metadata where key='catalog_sync_version'")).rows[0]?.value;
+    if (needsCuratedSync(stored)) {
+      await database.upsertDishes(curatedDishes());
+      await database.settleSearchIndex();
+      await database.query("insert into cuisine_metadata(key,value) values('catalog_sync_version',$1) on conflict(key) do update set value=excluded.value", [CURATED_SYNC_VERSION]);
+    }
+  } catch (error) {
+    console.error('Curated catalog was not synced:', error?.message || error);
+  }
+}
 
 async function recordSourceLedger() {
   const rows = (await database.query("select source, count(*)::int as stored, count(*) filter (where published)::int as published from cuisine_recipes group by source")).rows;
@@ -535,12 +626,12 @@ app.get('/api/recipes/:id', async (req, res) => {
   if (stable) return res.json({ recipe: withCurrentPhoto(present({ ...stable, privacy: 'public' })) });
   const bundled = catalog.find((item) => item.id === req.params.id);
   if (bundled) return res.json({ recipe: withCurrentPhoto(present(bundled)) });
-  if(database){const recipe=await database.recipe(req.params.id);if(recipe)return res.json({recipe:withCurrentPhoto(recipe)});}
+  if(database){const recipe=await database.recipe(req.params.id);if(recipe)return res.json({recipe:(await regionalLabels([withCurrentPhoto(recipe)]))[0]});}
   const community = publishedCatalog([], creatorStore.recipes).find((item) => item.id === req.params.id);
   if (community) return res.json({ recipe: community });
   const recipe = catalog.find((item) => item.id === req.params.id) || generatedRecipes.get(req.params.id);
   if (!recipe) return res.status(404).json({ error: 'not found' });
-  res.json({ recipe: present(recipe) });
+  res.json({ recipe: (await regionalLabels([present(recipe)]))[0] });
 });
 
 app.post('/api/recipes/:id/report', async (req, res) => {
@@ -620,6 +711,9 @@ function resolveSearch(q) {
   if (searchAliases[compact]) return searchAliases[compact];
   const shared = sharedFood(q);
   if (!shared) return q.trim();
+  // Domoda is its own dish. A shared family such as groundnut soup does not replace it.
+  const own = exactDishes(q).find((dish) => foldIdentity(dish.name) !== foldIdentity(shared.name));
+  if (own && foldIdentity(q) === foldIdentity(own.name)) return q.trim();
   // "Ghanaian jollof" keeps its country: a regional recipe is its own recipe, not the Nigerian one.
   const lead = String(q).trim().split(/\s+/)[0] || '';
   const place = lead.length >= 4 && (matchCountry(lead) || matchCountry(countryOf(lead)));
@@ -650,7 +744,10 @@ app.get('/api/catalog/suggest', async (req, res) => {
       if (!await database.consumeLimit(`suggest:${bucket}`, 240 * RATE_LIMIT_SCALE, 60)) return res.json({ suggestions: [], related: [], corrected: '', total: 0, limited: true });
       const found = await database.searchWorld(q, { limit, offset });
       const indexed = (found.results || []).map(suggestionFromSearch);
-      const suggestions = indexed.length || offset || found.place ? indexed : searchSuggestions(q, [], limit);
+      // Known dish names still appear after the indexed results, so a matching recipe does not hide a dish the cook may mean.
+      const seenLabels = new Set(indexed.map((item) => String(item.label || '').toLowerCase()));
+      const named = offset || found.place ? [] : searchSuggestions(q, [], limit).filter((item) => !seenLabels.has(String(item.label || '').toLowerCase()));
+      const suggestions = [...indexed, ...named].slice(0, limit);
       const related = (found.related || []).map(suggestionFromSearch);
       return res.set('Server-Timing', `suggest;dur=${(performance.now() - started).toFixed(1)}`).set('Cache-Control', 'public, max-age=30').json({ suggestions, related, corrected: found.didYouMean || '', total: found.total || suggestions.length, nextCursor: found.nextCursor, tookMs: found.tookMs, cached: found.cached });
     }
@@ -667,15 +764,21 @@ app.get('/api/catalog/cuisines', async (req, res) => {
     const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 12));
     if (kind === 'countries' || kind === '') {
       const counts = new Map((database ? (await cachedCoverage()).rows : []).map((row) => [row.code, row]));
+      // Without the database, written recipes still count, from the published catalog itself.
+      const local = database ? [] : cuisineDirectory(publishedCatalog(catalog.map(present), creatorStore.recipes));
+      const localCountries = new Map(local.filter((entry) => entry.kind === 'countries').map((entry) => [foldSearch(entry.name), entry]));
       const countries = countryDirectory().filter((country) => !q || foldSearch(country.name).includes(q)).map((country) => {
         const row = counts.get(country.code) || {};
-        return { key: `countries:${country.code.toLowerCase()}`, kind: 'countries', name: country.name, code: country.code, dishes: Number(row.dishes) || 0, recipes: Number(row.with_recipe) || 0, recipeIds: [] };
-      });
+        const written = localCountries.get(foldSearch(country.name));
+        return { key: `countries:${country.code.toLowerCase()}`, kind: 'countries', name: country.name, code: country.code, dishes: Number(row.dishes) || 0, recipes: Number(row.with_recipe) || written?.recipeIds.length || 0, recipeIds: written?.recipeIds || [] };
+      })
+        // A country with neither a named dish nor a written recipe would open an empty page, so it is not listed.
+        .filter((country) => country.dishes > 0 || country.recipes > 0);
       if (kind === 'countries') {
         countries.sort((a, b) => b.dishes - a.dishes || a.name.localeCompare(b.name));
         return res.json({ version: 2, entries: countries.slice(offset, offset + limit), hasMore: offset + limit < countries.length });
       }
-      const facets = database ? await database.directory({ q: req.query.q || '', kind: '', offset: 0, limit: 200 }) : { entries: cuisineDirectory(publishedCatalog(catalog.map(present), creatorStore.recipes)) };
+      const facets = database ? await database.directory({ q: req.query.q || '', kind: '', offset: 0, limit: 200 }) : { entries: local };
       const rest = (facets.entries || []).filter((entry) => entry.kind !== 'countries');
       const entries = [...countries, ...rest].sort((a, b) => a.name.localeCompare(b.name) || a.kind.localeCompare(b.kind));
       return res.json({ version: 2, entries: entries.slice(offset, offset + limit), hasMore: offset + limit < entries.length });
@@ -897,7 +1000,7 @@ app.get('/api/catalog/coverage', async (req, res) => {
 });
 // Presenting a recipe attaches photos and ingredient facts. One search reads the whole catalog several times,
 // so each presented recipe is reused for a short time. A photo or recipe change shows up after the window.
-const presentedRecipes = new WeakMap();
+let presentedRecipes = new WeakMap();
 function presentCached(recipe) {
   const hit = presentedRecipes.get(recipe);
   const now = Date.now();
@@ -917,14 +1020,30 @@ async function runCatalogSearch(query) {
   }
   { const shell = stripRequestShell(originalQuery); if (shell && shell !== originalQuery.trim()) query = { ...query, q: shell }; }
   if (heard.constrained && heard.dish) query = { ...query, q: heard.dish, cookingResolved: true, diet: heard.diet || query.diet || '', time: heard.minutes || query.time || '' };
+  // One place decides the page. The list is complete and ordered by the time it gets here, so a recipe appears once, the
+  // total is the number of recipes a cook can actually reach by paging, and the next page starts where this one ended.
+  const paginate = (result) => {
+    if (!result || !Array.isArray(result.recipes) || query.discover || result.truncated) return result;
+    const seen = new Set();
+    const full = result.recipes.filter((recipe) => recipe?.id && !seen.has(recipe.id) && seen.add(recipe.id));
+    const size = Math.min(50, Math.max(1, Math.floor(Number(query.limit) || 12)));
+    const from = Math.max(0, Math.floor(Number(query.offset) || 0));
+    const { truncated, ...rest } = result;
+    const page = { ...rest, recipes: full.slice(from, from + size), total: full.length, hasMore: from + size < full.length, nextCursor: null };
+    // Kept in this process only: later steps add to the first page without repeating a recipe from a later one.
+    Object.defineProperty(page, 'fullIds', { value: new Set(full.map((recipe) => recipe.id)), enumerable: false });
+    return page;
+  };
   const deliver = (result) => {
     const constrained = heard.constrained ? applyCookingConstraints(result, heard) : result;
     // Last check on every path: a stored or generated recipe that breaks a diet, an allergen or a time limit named in
     // the words of the search is not shown, whichever route found it.
-    const diets = [...new Set([heard.diet, query.diet, ...(parseSearchIntent({ q: originalQuery }).diets || [])].filter(Boolean))];
+    // `diet` can hold several preferences, and the cook can also name ingredients to avoid, a creator, no AI, or a recorded test.
+    const diets = recipeFilters({ diets: [heard.diet, ...(parseSearchIntent({ q: originalQuery }).diets || [])], diet: query.diet }).diets;
+    const chosen = recipeFilters({ avoid: query.avoid, creator: query.creator, ai: query.ai, tested: query.tested });
     const leftOut = heard.excluded || [];
-    if (!(diets.length || leftOut.length || heard.minutes) || !Array.isArray(constrained.recipes)) return withPlan(constrained);
-    const recipes = constrained.recipes.filter((recipe) => diets.every((diet) => fitsDiet(recipe, diet)) && fitsTime(recipe, heard.minutes) && !leftOut.some((food) => recipeHasFood(recipe, food, true)));
+    if (!(diets.length || leftOut.length || heard.minutes || filtersActive(chosen)) || !Array.isArray(constrained.recipes)) return withPlan(constrained);
+    const recipes = constrained.recipes.filter((recipe) => diets.every((diet) => fitsDiet(recipe, diet)) && fitsFilters(recipe, chosen) && fitsTime(recipe, heard.minutes) && !leftOut.some((food) => recipeHasFood(recipe, food, true)));
     if (!recipes.length) return withPlan({ ...constrained, recipes, total: 0, notice: 'No saved recipe meets every part of this search. No constraint was dropped to fill this list.' });
     // A named dish listed beside the recipes is the traditional dish, which may not meet the diet that was asked for.
     const dishNote = diets.length && (constrained.dishes || []).length && !constrained.notice ? `The recipes shown meet ${diets.join(' and ')}. A dish listed with them is the traditional dish, which may not.` : '';
@@ -946,14 +1065,20 @@ async function runCatalogSearch(query) {
     || /\b(?:vegan|vegetarian|pescatarian|plant[- ]based|meatless|meat[- ]?free|coeliac|celiac)\b|\b(?:gluten|dairy|lactose|nut|peanut|tree[- ]?nut|egg|shellfish|fish|soy|sesame)[- ]?free\b/i.test(String(query.q || ''));
   if (reading.geographic?.code && String(query.q || '').trim() && !keepsLimits) query = { ...query, q: '', country: reading.geographic.code, placeResolved: true };
   const preview = reading.geographic ? reading : searchCatalog(catalog.map(presentCached), query);
+  if (preview.inspiration === 'thanksgiving') {
+    const photos = (preview.recipes || []).map(withCurrentPhoto);
+    return deliver(guardSearchResult(query.q, { ...preview, version: 2, recipes: photos, dishes: [], unrecorded: [], hasMore: false }));
+  }
   if (preview.ignored?.length && preview.focused) query = { ...query, q: preview.focused, country: query.country || preview.country?.code || '' };
-  if(database){const req={query};const result=await database.search(req.query);const local=searchCatalog([...catalog.map(presentCached),...[...generatedRecipes.values()].map(presentCached)],req.query);result.ignored=preview.ignored||[];const text=String(req.query.q||'').trim();const stored=text?await database.searchDishes(text,300):await database.dishes();const merged=await attachBrowseNames(withStoredDishes(local, stored, req.query), req.query);const seen=new Set((result.recipes||[]).map((recipe)=>recipe.id));const synonymMatches=(local.recipes||[]).filter((recipe)=>!seen.has(recipe.id));result.recipes=[...(result.recipes||[]),...synonymMatches].map(withCurrentPhoto);if(synonymMatches.length)result.total=Math.max(Number(result.total)||0,result.recipes.length);const localIds=new Set((local.recipes||[]).map((recipe)=>recipe.id));if(local.notice)result.notice=local.notice;if(!local.recipes.length&&local.notice){result.recipes=[];result.total=0;}else if(localIds.size&&(local.country||heard.excluded?.length||heard.excludedGear?.length||heard.technique||heard.diet||heard.minutes||heard.required?.length)){result.recipes=result.recipes.filter((recipe)=>localIds.has(recipe.id));for(const recipe of local.recipes){if(!result.recipes.some((item)=>item.id===recipe.id))result.recipes.push(withCurrentPhoto(recipe));}result.total=result.recipes.length;}if(local.corrected){result.corrected=result.corrected||local.corrected;result.asked=result.asked||local.asked||text;}result.completions=local.completions;result.longer=(local.longer||[]).map(withCurrentPhoto);result.excluded=(local.excluded||[]).map(withCurrentPhoto);result.dishes=(merged.dishes||[]).map(withDishPhoto);result.unrecorded=(merged.unrecorded||[]).map(withDishPhoto);if(!result.recipes.length){result.suggestions=local.suggestions;result.related=local.related;}result.relatedDishes=local.relatedDishes||[];result.geographic=local.geographic||preview.geographic||null;if(!result.notice&&cityNotice(result.geographic))result.notice=cityNotice(result.geographic);result.clarifications=local.clarifications||[];return deliver(guardSearchResult(result.corrected || query.q, result));}
+  if(database){const req={query};const result=await database.search({...req.query,offset:0,limit:1000,cursor:'',all:true});result.truncated=Boolean(result.hasMore);const local=searchCatalog([...catalog.map(presentCached),...[...generatedRecipes.values()].map(presentCached)],req.query);if(local.inspiration==='thanksgiving'){const photos=(local.recipes||[]).map(withCurrentPhoto);return deliver(guardSearchResult(query.q,{...local,version:2,recipes:photos,dishes:[],unrecorded:[],hasMore:false,notice:local.notice}));}result.ignored=preview.ignored||[];const text=String(req.query.q||'').trim();const stored=text?await database.searchDishes(text,300):await database.dishes();const merged=await attachBrowseNames(withStoredDishes(local, stored, req.query), req.query);const seen=new Set((result.recipes||[]).map((recipe)=>recipe.id));const synonymMatches=text?(local.recipes||[]).filter((recipe)=>!seen.has(recipe.id)):[];result.recipes=[...(result.recipes||[]),...synonymMatches].map(withCurrentPhoto);if(synonymMatches.length)result.total=Math.max(Number(result.total)||0,result.recipes.length);const localIds=new Set((local.recipes||[]).map((recipe)=>recipe.id));if(local.notice)result.notice=local.notice;if(!local.recipes.length&&local.notice){const kept=titlesMatchingDishWords(query.q,result.recipes||[]);result.recipes=kept.map(withCurrentPhoto);result.total=kept.length;if(kept.length)result.notice='Saved AI-assisted draft. Not kitchen-tested, and not a traditional menu.';}else if(localIds.size&&(local.country||heard.excluded?.length||heard.excludedGear?.length||heard.technique||heard.diet||heard.minutes||heard.required?.length)){const dbOnly=(result.recipes||[]).filter((recipe)=>!localIds.has(recipe.id));const dbFit=new Set(dbOnly.length?(searchCatalog(dbOnly,req.query).recipes||[]).map((recipe)=>recipe.id):[]);result.recipes=result.recipes.filter((recipe)=>localIds.has(recipe.id)||dbFit.has(recipe.id));for(const recipe of local.recipes){if(!result.recipes.some((item)=>item.id===recipe.id))result.recipes.push(withCurrentPhoto(recipe));}result.total=result.recipes.length;}if(local.corrected){result.corrected=result.corrected||local.corrected;result.asked=result.asked||local.asked||text;}const catalogLead=(local.recipes||[]).find((recipe)=>recipe.source!=='generated');const askedName=String(query.q||'').trim().toLowerCase();const leadTitle=String(catalogLead?.title||'').toLowerCase();if(catalogLead&&askedName&&(leadTitle===askedName||leadTitle.startsWith(`${askedName} `)||askedName.startsWith(`${leadTitle} `))){result.recipes=(result.recipes||[]).filter((recipe)=>recipe.source!=='generated'||String(recipe.cuisine||'').toLowerCase()===String(catalogLead.cuisine||'').toLowerCase());result.total=result.recipes.length;}result.completions=local.completions;result.longer=(local.longer||[]).map(withCurrentPhoto);result.excluded=(local.excluded||[]).map(withCurrentPhoto);result.dishes=(merged.dishes||[]).map(withDishPhoto);result.unrecorded=(merged.unrecorded||[]).map(withDishPhoto);if(!result.recipes.length){result.suggestions=local.suggestions;result.related=local.related;}result.relatedDishes=local.relatedDishes||[];result.geographic=local.geographic||preview.geographic||null;if(!result.notice&&cityNotice(result.geographic))result.notice=cityNotice(result.geographic);result.clarifications=local.clarifications||[];const holidayMeals=new Map(holidayRecipes.map((recipe)=>[recipe.id,{meals:recipe.meals,course:recipe.course}]));const beforeMeals=(result.recipes||[]).length;result.recipes=(result.recipes||[]).map((recipe)=>{const current=holidayMeals.get(recipe.id);return current?{...recipe,meals:current.meals,course:current.course}:recipe;});const spoken = parseSearchIntent({ q: originalQuery, meal: query.meal || '' });
+const spokenMeal = spoken.meal;
+if(query.meal||spokenMeal){const askedMeal=String(query.meal||spokenMeal);const allowed=new Set([...(local.recipes||[]),...(result.recipes||[])].filter((recipe)=>!isSideOrSweet(recipe.title)&&(recipe.meals||[]).includes(askedMeal)).map((recipe)=>recipe.id));if(!String(spoken.q||'').trim()){const offset=Math.max(0,Math.floor(Number(query.offset)||0));const limit=Math.min(50,Math.max(1,Math.floor(Number(query.limit)||12)));const mealIds=new Set();const meals=[...(local.recipes||[]),...(result.recipes||[])].filter((recipe)=>allowed.has(recipe.id)&&!mealIds.has(recipe.id)&&mealIds.add(recipe.id));result.recipes=meals.map(withCurrentPhoto);result.total=meals.length;}else{result.recipes=(result.recipes||[]).filter((recipe)=>allowed.has(recipe.id)).map(withCurrentPhoto);result.total=result.recipes.length;}}return paginate(deliver(guardSearchResult(result.corrected || query.q, result)));}
   const req = { query };
   const result = searchCatalog(publishedCatalog(catalog.map(presentCached), creatorStore.recipes), req.query);
   const offset = Math.max(0, Math.floor(Number(req.query.offset) || 0));
   const limit = Math.min(50, Math.max(1, Math.floor(Number(req.query.limit) || 12)));
-  const recipes = req.query.discover ? discoveryPicks(result.recipes, { limit, seed: String(req.query.discover).slice(0, 100) }) : result.recipes.slice(offset, offset + limit);
-  return deliver(guardSearchResult(result.corrected || req.query.q, { ...result, version: 2, recipes, dishes: (result.dishes || []).map(withDishPhoto), unrecorded: (result.unrecorded || []).map(withDishPhoto), hasMore: !req.query.discover && offset + limit < result.total }));
+  const recipes = req.query.discover ? discoveryPicks(result.recipes, { limit, seed: String(req.query.discover).slice(0, 100) }) : result.recipes;
+  return paginate(deliver(guardSearchResult(result.corrected || req.query.q, { ...result, version: 2, recipes, dishes: (result.dishes || []).map(withDishPhoto), unrecorded: (result.unrecorded || []).map(withDishPhoto), hasMore: false })));
 }
 
 function homeCard(recipe) {
@@ -994,13 +1119,159 @@ app.get('/api/catalog/home', async (req, res) => {
   }
 });
 
+// ---- Regional versions of one dish -------------------------------------------------------------------------------
+// Stored recipes come back at once. Live web search runs in the background, and callers poll /api/catalog/regional.
+const regionalMemory = new Map();
+const regionalStore = {
+  async get(key) { return database ? database.document(key) : regionalMemory.get(key) || null; },
+  async put(key, value) { if (database) await database.saveDocument(key, value); else regionalMemory.set(key, value); regionalSeen.delete(key); regionalFamilies.at = 0; },
+  async list(prefix) { return database ? database.documentsLike(prefix) : [...regionalMemory.entries()].filter(([key]) => key.startsWith(prefix)).map(([, value]) => value); },
+};
+const regionalSeen = new Map();
+let regionalEngine = null;
+const regionalFinder = () => (regionalEngine ||= createRegionalDiscovery({ openai, store: regionalStore, vocabulary: foodVocabulary(catalog) }));
+// A short memory of stored dishes, so labelling a page of recipes is not one database read per recipe.
+async function regionalDoc(key) {
+  const memo = regionalSeen.get(`regional-versions:${key}`);
+  if (memo && Date.now() - memo.at < 20000) return memo.doc;
+  const doc = await regionalStore.get(`regional-versions:${key}`).catch(() => null);
+  regionalSeen.set(`regional-versions:${key}`, { at: Date.now(), doc });
+  return doc;
+}
+let regionalFamilies = { at: 0, docs: new Map() };
+async function regionalLabels(recipes) {
+  if (!recipes.some((recipe) => recipe?.cuisine && (recipe.source === 'generated' || recipe.aiAssisted))) return recipes;
+  if (Date.now() - regionalFamilies.at > 20000) {
+    const all = await regionalStore.list('regional-versions:').catch(() => []);
+    regionalFamilies = { at: Date.now(), docs: new Map(all.filter((doc) => doc?.key).map((doc) => [doc.key, doc])) };
+  }
+  return recipes.map((recipe) => regionalLabel(recipe, regionalFamilies.docs));
+}
+// Stored recipes for a dish under every spelling of it: "okro soup" also finds a recipe titled "Okra Soup".
+async function regionalStored(rq) {
+  if (!database || !rq) return [];
+  const spellings = rq.words.reduce((all, word) => all.flatMap((prefix) => sameFoodGroup(word).map((variant) => [...prefix, variant])), [[]]).slice(0, 4);
+  const found = new Map();
+  for (const words of spellings) {
+    try { for (const recipe of (await database.search({ q: words.join(' '), limit: 60 })).recipes) found.set(recipe.id, recipe); } catch { /* one spelling failing leaves the others */ }
+  }
+  return [...found.values()];
+}
+const regionalStoredDishes = (asked) => regionalStored(regionalQuery(asked));
+const regionalWait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+async function regionalPayload(asked, query, { start = true, force = false } = {}) {
+  const typed = regionalQuery(asked);
+  if (!typed) return null;
+  const engine = regionalFinder();
+  const { rq: resolved } = await engine.resolve(typed);
+  const place = typed.place || countryByCode(String(query.country || '').slice(0, 2)) || null;
+  const chosen = recipeFilters({ diet: query.diet, avoid: query.avoid, creator: query.creator, ai: query.ai, tested: query.tested });
+  const time = Number(query.time) || 0;
+  const filtered = filtersActive(chosen) || Boolean(time || query.meal || query.difficulty);
+  const stored = (await regionalStored(resolved)).map(withCurrentPhoto);
+  const kept = stored.filter((recipe) => fitsFilters(recipe, chosen) && fitsTime(recipe, time) && (!query.meal || (recipe.meals || []).includes(query.meal)) && (!query.difficulty || foldSearch(recipe.difficulty) === foldSearch(query.difficulty)));
+  const labelled = await regionalLabels(kept);
+  let discovery = { state: 'idle' };
+  let started = null;
+  // Places that stored recipes are filed under are leads to check, never evidence.
+  const leads = [...new Set(stored.map((recipe) => cuisinePlace(recipe.cuisine)?.name).filter(Boolean))];
+  if (start) started = engine.ensure(asked, { force, leads });
+  if (started) {
+    const settled = await Promise.race([started.promise, regionalWait(250).then(() => null)]);
+    discovery = settled ? { state: settled.state === 'fresh' ? 'complete' : settled.state, message: settled.message || '' } : { state: 'running' };
+  } else if (engine.isRunning(asked)) discovery = { state: 'running' };
+  const doc = (await engine.resolve(typed)).doc;
+  const last = (doc?.searches || []).at(-1);
+  if (discovery.state === 'idle' && last) discovery = { state: last.state === 'error' ? 'error' : last.state, message: last.error || '' };
+  const view = regionalView({ query: doc?.base || asked, doc, recipes: labelled, allRecipes: stored, place, filtered, discovery });
+  if (!view) return null;
+  const nothingFor = place && !view.versions.length && last && ['complete', 'partial'].includes(last.state) ? `No retrieved source supports a ${place.name} version yet. That does not show that none exists.` : '';
+  return {
+    ...view,
+    discovery: {
+      ...discovery,
+      checkedAt: last?.at || '',
+      checked: Boolean(last),
+      rejected: (last?.rejected || []).length,
+      unverified: (last?.rejected || []).slice(0, 8).map((item) => ({ place: item.place, reason: item.reason })),
+      retryable: ['error', 'limited', 'partial'].includes(discovery.state) || (discovery.state === 'complete' && Boolean(nothingFor)),
+      note: nothingFor || (view.heldBack ? `${view.heldBack} sourced ${view.heldBack === 1 ? 'version has' : 'versions have'} no written recipe to check against your filters, so ${view.heldBack === 1 ? 'it is' : 'they are'} not shown.` : ''),
+    },
+  };
+}
+// The front page: shelves built from the same searches Explore runs, so every count matches the page behind "See all".
+const homeFeedCache = new Map();
+const homeAtlas = (() => { let table = null; return (code) => { if (!table) table = new Map(CONTINENTS.flatMap((name) => atlasContinent(name)?.countries || []).map((row) => [row.code, row])); return table.get(String(code || '').toUpperCase()) || null; }; })();
+// "Surprise me": one pictured dish from the whole catalog, never the one the cook just saw.
+app.get('/api/home/surprise', (req, res) => {
+  if (!searchAllowed(req)) return res.status(429).json({ error: 'Please wait a moment before trying again.' });
+  const skip = new Set(String(req.query.exclude || '').split(',').filter(Boolean).slice(0, 40));
+  const pool = catalog.filter((recipe) => recipe.id && recipe.image && recipe.steps?.length && recipe.ingredients?.length && !skip.has(recipe.id));
+  if (!pool.length) return res.status(404).json({ error: 'No dish to suggest right now.' });
+  const pick = withCurrentPhoto(presentCached(pool[Math.floor(Math.random() * pool.length)]));
+  res.set('Cache-Control', 'no-store').json({ dish: cardOf(pick), pool: pool.length });
+});
+
+app.get('/api/home/feed', async (req, res) => {
+  try {
+    if (!searchAllowed(req)) return res.status(429).json({ error: 'Please wait a moment before loading again.' });
+    const now = new Date();
+    const hour = Number.isFinite(Number(req.query.hour)) && req.query.hour !== '' ? Math.min(23, Math.max(0, Math.floor(Number(req.query.hour)))) : undefined;
+    const country = /^[A-Za-z]{2}$/.test(String(req.query.country || '')) ? String(req.query.country).toUpperCase() : '';
+    const key = `${now.toISOString().slice(0, 13)}|${dayPartOf(hour)}|${country}`;
+    const hit = homeFeedCache.get(key);
+    if (hit && Date.now() - hit.at < 5 * 60 * 1000) return res.set('Cache-Control', 'public, max-age=60').json(hit.feed);
+    const byId = new Map(catalog.map((recipe) => [recipe.id, presentCached(recipe)]));
+    const feedBody = await buildHomeFeed({
+      now,
+      hour,
+      country,
+      recipes: [...byId.values()],
+      search: async (params) => { const found = await runCatalogSearch(Object.fromEntries(Object.entries(params).map(([name, value]) => [name, String(value)]))); return { total: found.total, recipes: (found.recipes || []).map(withCurrentPhoto) }; },
+      atlasCountry: homeAtlas,
+      atlasTotals: () => { const rows = atlasContinents(); return { dishes: rows.reduce((sum, row) => sum + row.dishes, 0), countries: CONTINENTS.flatMap((name) => atlasContinent(name)?.countries || []).filter((row) => row.dishes > 0).length }; },
+      occasion: (menu) => { const sections = (occasionMenus[menu] || []).map(([name, list]) => [name, list.filter((id) => byId.has(id)).map((id) => withCurrentPhoto(byId.get(id)))]).filter(([, list]) => list.length); const ids = new Set(sections.flatMap(([, list]) => list.map((recipe) => recipe.id))); return { total: ids.size, sections, recipes: sections.flatMap(([, list]) => list) }; },
+      clips: async () => {
+        const out = { clips: [], recipes: { total: 0, items: [] } };
+        try {
+          const page = feed.page({}, 'foryou', { limit: 6, kind: 'video' });
+          out.clips = (page.posts || []).filter((post) => post.video && !post.removed).slice(0, 6).map((post) => ({ id: post.id, title: String(post.text || '').slice(0, 120), author: post.authorName || '', username: post.username || '', poster: (post.photos || [])[0] || '', recipeId: post.recipeId || '' }));
+        } catch { /* no clips yet */ }
+        try {
+          if (database) { const community = await database.search({ source: 'community', limit: 6 }); out.recipes = { total: Number(community.total) || 0, items: (community.recipes || []).filter((recipe) => recipe.image).slice(0, 6).map((recipe) => cardOf(withCurrentPhoto(recipe))) }; }
+        } catch { /* none yet */ }
+        return out;
+      },
+    });
+    homeFeedCache.set(key, { at: Date.now(), feed: feedBody });
+    if (homeFeedCache.size > 40) homeFeedCache.delete(homeFeedCache.keys().next().value);
+    res.set('Cache-Control', 'public, max-age=60').json(feedBody);
+  } catch (error) {
+    console.error('Home feed failed:', error.message);
+    res.status(503).json({ error: 'Could not load the front page.' });
+  }
+});
+
+app.get('/api/catalog/regional', async (req, res) => {
+  try {
+    if (!searchAllowed(req)) return res.status(429).json({ error: 'Please wait a moment before searching again.' });
+    const asked = String(req.query.q || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+    if (!asked) return res.json({ regional: null });
+    res.set('Cache-Control', 'no-store');
+    res.json({ regional: await regionalPayload(asked, req.query, { start: true, force: req.query.retry === '1' }) });
+  } catch (error) {
+    console.error('Regional versions failed:', error.message);
+    res.status(503).json({ error: 'Could not load regional versions.' });
+  }
+});
+
 app.get('/api/catalog/search', async (req, res) => {
   try {
     // A query in quotes is searched exactly as typed, with no spelling correction.
     const quoted = /^"[^"]+"$/.test(String(req.query.q || '').trim());
     const query = quoted ? { ...req.query, q: String(req.query.q).trim().slice(1, -1) } : req.query;
     let result = await runCatalogSearch(query);
-    if (result.unsupportedConstraints?.length) return res.json(result);
+    if (result.unsupportedConstraints?.length || result.inspiration === 'thanksgiving') return res.json(result);
     const asked = String(query.q || '').trim();
     const written = (recipes) => (recipes || []).filter((recipe) => recipe.source !== 'generated' && recipe.source !== 'historical');
     const heardLimits = interpretCookingRequest(asked);
@@ -1018,7 +1289,8 @@ app.get('/api/catalog/search', async (req, res) => {
     }
     const request = interpretCookingRequest(asked);
     const plainDish = request.intent === 'find_or_create_recipe' && !request.price && !request.occasion && !request.technique && !request.excluded?.length && !request.diet && !request.minutes;
-    if (!quoted && plainDish && styleGap(asked, result.recipes) && process.env.OPENAI_API_KEY && !query.country && !query.diet && !query.meal && !Number(query.time)) {
+    const firstPage = !(Math.floor(Number(query.offset) || 0) > 0);
+    if (!quoted && firstPage && plainDish && styleGap(asked, result.recipes) && process.env.OPENAI_API_KEY && !query.country && !query.diet && !query.avoid && !query.creator && !query.ai && !query.tested && !query.meal && !Number(query.time)) {
       try { result.proposed = await proposeStyles(openai, asked); }
       catch (error) { console.error('Style proposal failed:', error.message); result.proposed = []; }
       const linked = [];
@@ -1028,26 +1300,18 @@ app.get('/api/catalog/search', async (req, res) => {
         if (hit) linked.push(withCurrentPhoto(hit));
       }
       if (linked.length) {
-        const seen = new Set((result.recipes || []).map((recipe) => recipe.id));
-        result.recipes = [...linked.filter((recipe) => !seen.has(recipe.id)), ...(result.recipes || [])];
-        result.total = Math.max(Number(result.total) || 0, result.recipes.length);
+        const seen = result.fullIds || new Set((result.recipes || []).map((recipe) => recipe.id));
+        const added = linked.filter((recipe) => !seen.has(recipe.id));
+        result.recipes = [...added, ...(result.recipes || [])];
+        result.total = (Number(result.total) || 0) + added.length;
       }
     }
-    if (!quoted && plainDish && !styleGap(asked, result.recipes) && cuisineListGap(asked, result.recipes) && process.env.OPENAI_API_KEY && !query.country && !query.diet && !query.meal && !Number(query.time)) {
-      try { result.versions = await proposeCuisineVersions(openai, asked); }
-      catch (error) { console.error('Cuisine versions failed:', error.message); result.versions = []; }
-      const linked = [];
-      for (const version of result.versions || []) {
-        const saved = database ? (await database.search({ q: asked, limit: 8 })).recipes : [];
-        const hit = (saved || []).find((recipe) => sameDish(asked, recipe.title) && foldSearch(countryOf(recipe.cuisine)) === foldSearch(version.place));
-        if (hit) linked.push(withCurrentPhoto(hit));
-      }
-      if (linked.length) {
-        const seen = new Set((result.recipes || []).map((recipe) => recipe.id));
-        result.recipes = [...linked.filter((recipe) => !seen.has(recipe.id)), ...(result.recipes || [])];
-        result.total = Math.max(Number(result.total) || 0, result.recipes.length);
-      }
+    if (!quoted && firstPage && plainDish && regionalQuery(asked) && !styleGap(asked, result.recipes) && cuisineListGap(asked, []) && written(await regionalStoredDishes(asked)).length === 0) {
+      try { result.regional = await regionalPayload(asked, query, { start: true }); }
+      catch (error) { console.error('Regional versions failed:', error.message); result.regional = null; }
     }
+    if (result.recipes?.length) { try { result.recipes = await regionalLabels(result.recipes); } catch { /* labels are additive */ } }
+    if (result.excluded?.length) { try { result.excluded = await regionalLabels(result.excluded); } catch { /* labels are additive */ } }
     res.json(result);
   } catch (error) {
     res.status(error.status || 503).json({ error: error.status ? error.message : 'Could not search recipes.' });
@@ -1074,7 +1338,7 @@ async function worldSearch(req, res, { limit, offset }) {
   const exact = /^"[^"]+"$/.test(q.trim());
   try {
     const asked = exact ? q.trim().slice(1, -1) : q;
-    let found = await database.searchWorld(asked, { limit, offset, exact });
+    let found = await database.searchWorld(asked, { limit, offset, exact, kind: String(req.query.kind || '').slice(0, 40) });
     // "tapa lapa" is one dish name written with a space. It counts only when the joined spelling names a dish exactly.
     if (!exact && !offset && !found.total && !found.results?.length && /^[\p{L}]{3,} [\p{L}]{3,}$/u.test(asked.trim())) {
       const joined = asked.trim().replace(/ /g, '');
@@ -1100,8 +1364,14 @@ const withDishImage = (entry) => {
   const plated = platedByTitle(entry.name) || platedPhoto(entry.recipeId);
   if (plated) return { ...entry, image: plated.image, imageSource: 'photograph', imageLabel: `${entry.name}. ${plated.label}`, imageCredit: plated.credit };
   if (String(entry.image || '').startsWith('/photos/')) return entry;
+  const made = generatedDishImage(entry.name);
+  if (made) return { ...entry, image: made, imageSource: 'generated', imageLabel: `${entry.name}. AI-generated illustration, not a photograph of this dish.`, imageCredit: '' };
   const recipePlate = catalog.find((item) => item.id === entry.recipeId || String(item.title || '').toLowerCase() === String(entry.name || '').toLowerCase());
-  if (recipePlate && String(recipePlate.image || '').startsWith('/photos/')) return { ...entry, image: recipePlate.image, imageSource: 'generated', imageLabel: `${entry.name}. Styled plate, not a photograph of this exact preparation.`, imageCredit: '' };
+  if (recipePlate && String(recipePlate.image || '').startsWith('/photos/')) {
+    const generated = recipePlate.imageSource === 'generated';
+    const note = generated ? (recipePlate.imageLabel || 'AI-generated illustration, not a photograph of this dish.') : (recipePlate.credit ? 'Photograph.' : '');
+    return { ...entry, image: recipePlate.image, imageSource: generated ? 'generated' : 'photograph', imageLabel: note ? `${entry.name}. ${note}` : entry.name, imageCredit: recipePlate.credit || '' };
+  }
   const licensed = chooseLicensedPhoto(entry.name);
   if (licensed) return { ...entry, image: licensed.image, imageSource: 'photograph', imageLabel: `${entry.name}. Wikimedia Commons photograph of this dish.`, imageCredit: licensed.credit };
   let image = String(entry.image || '');
@@ -1110,6 +1380,21 @@ const withDishImage = (entry) => {
 };
 app.get('/api/search/suggest', (req, res) => worldSearch(req, res, { limit: Math.min(10, Math.max(1, Number(req.query.limit) || 8)), offset: 0 }));
 app.get('/api/search/dishes', (req, res) => worldSearch(req, res, { limit: Math.min(50, Math.max(1, Number(req.query.limit) || 20)), offset: decodeCursor(req.query.cursor) }));
+// A country page: indexed dishes first, then documented candidates, in one cursor. See country-atlas.js for what each list means.
+app.get('/api/countries/:code/atlas', async (req, res) => {
+  const country = countryByCode(String(req.params.code || '').slice(0, 2));
+  if (!country) return res.status(404).json({ error: 'That country is not in Cuisine.' });
+  if (!database?.searchWorld) return res.status(503).json({ error: 'Country pages need the database.' });
+  try {
+    const atlas = await buildAtlas({ country, cursor: req.query.cursor, limit: req.query.limit, searchWorld: (q, options) => database.searchWorld(q, options) });
+    if (atlas.error) return res.status(atlas.status).json({ error: atlas.error });
+    res.set('Cache-Control', 'private, max-age=30');
+    res.json({ ...atlas, results: atlas.results.map((entry) => entry.kind === 'candidate' ? entry : withDishImage(entry)) });
+  } catch (error) {
+    console.error('Country atlas failed:', error.message);
+    res.status(503).json({ error: 'Could not load this country. Please try again.' });
+  }
+});
 app.get('/api/search/stats', (_req, res) => res.json(database?.world ? database.world.stats() : { samples: 0 }));
 function withRecordedCountries(dish) {
   if (!dish) return dish;
@@ -1131,8 +1416,10 @@ function withRecordedCountries(dish) {
 app.get('/api/dishes/:id', async (req, res) => {
   if (!database?.world) return res.status(503).json({ error: 'Dish pages need the database.' });
   try {
-    const dish = withCountryRecipes(withRecordedCountries(await database.world.dish(String(req.params.id).slice(0, 120))), catalog);
-    if (!dish) return res.status(404).json({ error: 'That dish is not in the catalog.' });
+    const loaded = withCountryRecipes(withRecordedCountries(await database.world.dish(String(req.params.id).slice(0, 120))), catalog);
+    if (!loaded) return res.status(404).json({ error: 'That dish is not in the catalog.' });
+    const have = new Set((loaded.recipes || []).map((recipe) => recipe.id));
+    const dish = { ...loaded, recipes: [...(loaded.recipes || []), ...shippedRecipesForDish(loaded.id).filter((recipe) => !have.has(recipe.id))] };
     res.json({ dish: { ...withDishImage(dish), recipes: dish.recipes.map(present), related: dish.related.map(withDishImage) } });
   } catch (error) {
     console.error('Dish page failed:', error.message);
@@ -1180,12 +1467,7 @@ async function storeGenerated(recipe) {
     catch (error) { console.error('Could not store recipe check:', error.code || error.name); }
   }
   if (!kept.image && process.env.NODE_ENV !== 'test') {
-    void commonsDishPhoto(kept.title).then(async (photo) => {
-      if (!photo?.image || generatedRecipes.get(kept.id) !== kept) return;
-      const next = { ...kept, ...photo };
-      if (database) await database.putRecipe(next, 'generated');
-      if (generatedRecipes.get(kept.id) === kept) generatedRecipes.set(kept.id, next);
-    }).catch((error) => console.error('Could not attach recipe photo:', error.code || error.name));
+    void scheduleDishPicture(kept).catch((error) => console.error('Could not attach recipe photo:', error.code || error.name));
   }
   return { ...kept, persisted: true };
 }
@@ -1238,13 +1520,41 @@ function draftOptions(raw) {
 
 // Outside evidence is read before the model is asked. A catalog recipe already has stored evidence, so it is skipped.
 // A failing source never stops the draft. The tier tells the cook how much stands behind it.
+async function regionalEvidenceFor(q, placeName) {
+  const rq = regionalQuery(q);
+  const where = cuisinePlace(placeName);
+  if (!rq || !where) return [];
+  const version = (await regionalDoc(rq.key))?.versions?.[where.code];
+  if (!version) return [];
+  const adjective = cuisineNamesFor(where.code)[0] || where.name;
+  return version.sources.map((source) => ({
+    kind: 'external', adapter: `web:${source.publisher}`, id: source.url, title: rq.base, url: source.url, license: 'Citation only. Recipe text was not copied.', retrievedAt: source.retrievedAt,
+    claims: { aliases: [rq.base, `${where.name} ${rq.base}`, `${adjective} ${rq.base}`, q], description: String(version.summary || '').slice(0, 200), countries: [where.name], ingredients: (source.foods || []).slice(0, 20) },
+  }));
+}
+
 async function externalEvidenceFor(q, evidence, options = {}) {
   const stored = evidence.sources.some((source) => source.kind === 'catalog');
   if (stored || options.skipExternalEvidence || process.env.CUISINE_EXTERNAL_EVIDENCE === '0') {
     return { gathered: { sources: [], adapters: [] }, assessment: assessEvidence(q, { sources: [], adapters: [], storedVerified: false, dishRecord: evidence.sources[0] || null }) };
   }
   const gathered = await gatherExternalEvidence(q, { timeoutMs: 4000 });
-  return { gathered, assessment: assessEvidence(q, { ...gathered, dishRecord: evidence.sources.find((source) => source.kind === 'shared-food') || null }) };
+  // A retrieved page that ties this dish to the chosen place is evidence for that place, and nothing more.
+  const regionalSources = options.place ? await regionalEvidenceFor(q, options.place) : [];
+  if (regionalSources.length) { gathered.sources = [...gathered.sources, ...regionalSources]; gathered.adapters = [...(gathered.adapters || []), { adapter: 'regional-web', ok: true, ms: 0, error: '', count: regionalSources.length }]; }
+  let assessment = assessEvidence(q, { ...gathered, dishRecord: evidence.sources.find((source) => source.kind === 'shared-food') || null });
+  if (openAIWebSearchEnabled() && assessment.tier === 'insufficient') {
+    try {
+      const research = await researchDish(openai, q);
+      gathered.sources = [...gathered.sources, ...research.sources];
+      gathered.adapters = [...(gathered.adapters || []), { adapter: 'openai-web', ok: true, ms: 0, error: research.sources.length ? '' : research.reason, count: research.sources.length }];
+      assessment = assessEvidence(q, { ...gathered, dishRecord: evidence.sources.find((source) => source.kind === 'shared-food') || null });
+    } catch (error) {
+      gathered.adapters = [...(gathered.adapters || []), { adapter: 'openai-web', ok: false, ms: 0, error: String(error?.message || 'Web search failed.').slice(0, 120), count: 0 }];
+      assessment = assessEvidence(q, { ...gathered, dishRecord: evidence.sources.find((source) => source.kind === 'shared-food') || null });
+    }
+  }
+  return { gathered, assessment };
 }
 
 async function writeChecked(q, options = {}) {
@@ -1297,8 +1607,12 @@ async function writeChecked(q, options = {}) {
         .map((finding) => finding.message).join(' ');
       if (!repair) break;
     } catch (error) {
-      if (error.category !== 'validation' || attempt === 1) throw error;
-      repair = error.message;
+      const known = classifyDish(q);
+      const namedDish = known.status === 'resolving' && known.dish?.name;
+      if (attempt === 1 || (error.category !== 'validation' && !(error.category === 'clarification' && namedDish))) throw error;
+      repair = namedDish
+        ? `The dish is ${known.dish.name}. Put "${known.dish.name}" in the title and write that recipe. Do not ask the cook to choose, and do not switch to a related dish.`
+        : error.message;
     }
   }
   if (!checked) throw Object.assign(new Error('A complete recipe could not be prepared.'), { status: 422, category: 'validation' });
@@ -1333,9 +1647,20 @@ async function writeChecked(q, options = {}) {
     recipe.cuisine = chosen.place;
     const context = regionalPreparation(q, chosen.place);
     if (context) recipe.regionalContext = { ...context, version: 1 };
-    recipe.description = `AI-assisted draft · Regional accuracy unverified · Not kitchen-tested. ${recipe.description || ''}`.replace(/\s+/g, ' ').trim();
+    if (!recipe.originNote) recipe.originNote = 'The regional fit of this draft was not checked against a stored culinary source.';
   } else if (recipe.record.evidence === 'unsupported') {
-    recipe.description = `AI-assisted draft · No stored culinary source matched this request · Not kitchen-tested. ${recipe.description || ''}`.replace(/\s+/g, ' ').trim();
+    if (!recipe.originNote) recipe.originNote = 'No stored culinary source matched this request.';
+  }
+  // The recipe contract is the last gate for a new recipe. Identity fields (id, cuisine, page address) and the
+  // provenance stamp are set elsewhere and are not judged here. A draft that fails a cooking check is not saved,
+  // so a cook never opens a recipe with an unused ingredient, an amount that cannot be scaled or no doneness cue.
+  const contract = checkContract(normalizeForCooks({ ...recipe, slug: recipe.slug || recipe.id }));
+  const COOKING_CHECKS = new Set(['ingredient-amounts', 'scaling', 'culinary-checks', 'equipment', 'total-time', 'temperature-units', 'meat-doneness', 'specific-description']);
+  const unmet = contract.failed.filter((item) => COOKING_CHECKS.has(item.id));
+  if (unmet.length) {
+    console.info(`recipe-resolution stage=failed match=generated category=validation contract=${unmet.map((item) => item.id).join(',')}`);
+    const reason = unmet.slice(0, 2).map((item) => String(item.detail || item.id)).join(' ');
+    throw Object.assign(new Error(`The draft did not meet the recipe standard, so it was not saved. ${reason}`.trim()), { status: 422, category: 'validation' });
   }
   return recipe;
 }
@@ -1586,7 +1911,7 @@ function resolutionError(error) {
   if (error?.category === 'clarification') return { status: 'needs_clarification', clarifications: error.clarifications || [], error: text, retry: false, category: 'clarification' };
   if (error?.category === 'storage' || error?.status === 507 || /could not be saved|no space|enospc/i.test(text)) return { status: 'failed', error: text || 'The recipe could not be saved. Nothing was marked as saved.', retry: true, category: 'storage' };
   if (/not configured/i.test(text)) return { status: 'failed', error: 'The recipe service is not configured. This dish was not marked as missing.', retry: false, category: 'provider' };
-  if (/quota|rate|too many/i.test(text)) return { status: 'failed', error: 'The recipe service is busy. Wait and try again.', retry: true, category: 'quota' };
+  if (/quota|rate|too many|credits remaining|\b429\b/i.test(text)) return { status: 'failed', error: 'The recipe service could not write this dish right now. Try again later.', retry: true, category: 'quota' };
   if (/timed out|timeout/i.test(text)) return { status: 'failed', error: 'The recipe service took too long. Try again.', retry: true, category: 'timeout' };
   if (error?.status === 422 || error?.category === 'validation' || error?.category === 'evidence') return { status: 'failed', error: text || 'The draft did not pass checks, so it was not saved.', retry: true, category: error?.category || 'validation' };
   return { status: 'failed', error: 'A recipe could not be prepared. Try again.', retry: true, category: 'provider' };
@@ -1660,7 +1985,7 @@ async function performResolution(asked, body, dishQuery, plan, cooking, started)
     return { status: 'ready', recipe, persisted: recipe.persisted !== false };
   } catch (error) {
     const failed = resolutionError(error);
-    console.info(`recipe-resolution stage=${failed.status} match=${route.match || 'generated'} category=${failed.category} ms=${Date.now() - started}`);
+    console.info(`recipe-resolution stage=${failed.status} match=${route.match || 'generated'} category=${failed.category} reason=${String(error?.message || '').replace(/\s+/g, ' ').slice(0, 160)} ms=${Number.isFinite(started) ? Date.now() - started : 0}`);
     return failed;
   }
 }
@@ -1673,7 +1998,7 @@ function startSavedJob(row) {
   if (!asked) return;
   const jobId = row.jobId || row.job_id || crypto.createHash('sha256').update(String(row.key || row.cache_key || asked)).digest('hex');
   beginResolution(jobId, async () => {
-    const result = await performResolution(asked, parsed.body || {});
+    const result = await performResolution(asked, parsed.body || {}, undefined, undefined, undefined, Date.now());
     const cacheKey = row.key || row.cache_key;
     if (cacheKey && result?.status === 'ready' && result.recipe?.id) await finishJob(cacheKey, result.recipe.id).catch(() => undefined);
     else if (cacheKey && result?.status === 'failed') await failJob(cacheKey, result.error || '').catch(() => undefined);
@@ -1694,7 +2019,7 @@ function recipeFromJob(row) {
 
 app.get('/api/recipes/resolve/:key', async (req, res) => {
   const job = readResolution(req.params.key);
-  if (job && (job.status === 'ready' || job.status === 'needs_clarification' || job.status === 'failed')) return res.json(publicResolution(job));
+  if (job && (job.status === 'ready' || job.status === 'needs_clarification')) return res.json(publicResolution(job));
   const row = await readJob(req.params.key).catch(() => null);
   if (row?.status === 'ready') {
     const recipe = recipeFromJob(row) || (database?.recipe ? await database.recipe(row.recipe_id || row.recipeId).catch(() => null) : null);
@@ -1702,7 +2027,7 @@ app.get('/api/recipes/resolve/:key', async (req, res) => {
   }
   if (row?.status === 'failed') {
     const attempts = Number(row.attempt || 0);
-    return res.json({ status: 'failed', stage: 'failed', jobId: req.params.key, recipe: null, recipes: [], clarifications: [], error: row.detail || 'The recipe could not be prepared.', retry: attempts < 3, category: 'provider', persisted: false });
+    return res.json({ status: 'failed', stage: 'failed', jobId: req.params.key, recipe: null, recipes: [], clarifications: [], error: row.detail || 'The recipe could not be prepared.', retry: attempts < 3, category: job?.category || 'provider', persisted: false });
   }
   if (row?.status === 'claimed' || row?.status === 'queued') {
     if (jobNeedsResume(row)) void resumeSavedJobs();
@@ -1901,7 +2226,8 @@ function pushLive(code) {
 }
 
 app.get('/api/live/sessions', (req, res) => {
-  res.json({ sessions: [...liveSessions.values()].map(presentSession) });
+  const id = req.actor?.id || '';
+  res.json({ sessions: [...liveSessions.values()].filter((session) => isLiveMember(session, id)).map(presentSession) });
 });
 
 app.post('/api/live/sessions', (req, res) => {
@@ -1925,7 +2251,7 @@ app.post('/api/live/sessions', (req, res) => {
 app.get('/api/live/sessions/:code', (req, res) => {
   const session = liveSessions.get(String(req.params.code || '').toUpperCase());
   if (!session) return res.status(404).json({ error: 'That cook is not open.' });
-  res.json({ session: presentSession(session) });
+  res.json({ session: isLiveMember(session, req.actor?.id) ? presentSession(session) : liveLobby(session) });
 });
 
 app.post('/api/live/sessions/:code/join', (req, res) => {
@@ -2264,6 +2590,7 @@ Write like a careful home cook explaining the dish to a friend.
 Return JSON only with this shape: ${shape}
 ${countLine}
 Every step names the ingredient, the heat or technique, and how you know it is ready.
+Write each step so a 10-year-old can follow it while an adult handles the oven, the grill, raw meat, and hot oil. Name the pan, the amount, the heat in plain words, about how long, and what it looks, smells, or feels like when it is ready. When an oven is used, give both °C and °F. For poultry and reheated leftovers, doneness is 74°C / 165°F away from bone. Do not invent a temperature. Do not tell anyone to deep-fry a turkey.
 Times must be realistic for a home cook. prepMinutes is chopping, mixing, and shaping. cookMinutes is time on the heat or in the oven. waitMinutes is soaking, marinating, rising, chilling, or resting, and waitNote says what it is (for example "Soak the beans overnight"). minutes is prepMinutes + cookMinutes + waitMinutes.
 Any step that takes longer than a minute says roughly how long, for example "about 20 minutes". Dried beans, peas, and corn need hours of soaking and long boiling; never hide that time.
 Do not write "Prep the ingredients", "Cook until done", "Serve and enjoy", or "Mix everything together" as a step.
@@ -2474,58 +2801,152 @@ app.get('/api/images', (req, res) => {
 });
 
 // A recipe with no picture gets a credited Commons photograph of that dish when one exists.
-// The paid image model is not called from here.
+// A generated recipe with no photograph gets one plate from its ingredients and steps.
+// That plate is labeled as generated. It is not stored as a photograph of the dish.
 app.post('/api/recipes/:id/photo', async (req, res) => {
   const id = String(req.params.id || '').slice(0, 200);
   const recipe = generatedRecipes.get(id) || catalog.find((item) => item.id === id) || (database ? await database.recipe(id).catch(() => null) : null);
   if (!recipe) return res.status(404).json({ error: 'That recipe is not published.' });
-  const shown = withCurrentPhoto(recipe);
-  if (shown.image) return res.json({ image: shown.image, imageLabel: shown.imageLabel, imageSource: shown.imageSource, imageCredit: shown.imageCredit || '', reused: true });
-  const found = await commonsDishPhoto(shown.title || recipe.title).catch(() => null);
-  if (found?.image) {
-    if (generatedRecipes.has(id)) generatedRecipes.set(id, { ...generatedRecipes.get(id), ...found });
-    return res.json({ ...found, reused: false });
-  }
-  res.json({ image: '', imageSource: '', imageLabel: 'No photograph on file.' });
-});
-
-let imageJob = null;
-app.post('/api/images/enrich', async (req, res) => {
-  if (process.env.VERCEL) return res.status(403).json({ error: 'Generated images are stored with the site files. This temporary server cannot keep them.' });
-  const remote = String(req.socket.remoteAddress || '');
-  if (remote !== '127.0.0.1' && remote !== '::1' && remote !== '::ffff:127.0.0.1') return res.status(403).json({ error: 'Image enrichment runs on this computer only.' });
-  if (!process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY === 'your_openai_api_key_here') return res.status(503).json({ error: 'The image service is not configured.' });
-  const id = String(req.body?.id || '').replace(/[^a-z0-9-]/gi, '');
-  const recipe = catalog.find((item) => item.id === id);
-  if (!recipe) return res.status(404).json({ error: 'That recipe is not in the catalog.' });
-  const current = photos.attach(withRequiredIngredients(recipe));
-  if (current.url) return res.json({ image: current, reused: true });
-  if (imageJob) return res.status(409).json({ error: 'An image is already being made.' });
-  const budgetFile = path.join(path.dirname(fileURLToPath(import.meta.url)), '.runtime', 'image-budget.json');
-  const budget = reserveImageBudget(budgetFile, process.env.CUISINE_IMAGE_BUDGET || 1);
-  if (!budget.ok) return res.status(429).json({ error: `The image budget is ${budget.limit} for now. ${budget.spent} already made. No further images were requested.` });
-  imageJob = (async () => {
-    try {
-      const rendered = await renderFoodImage(openai, recipe);
-      settleImageBudget(budgetFile, imageDollars(rendered.usage));
-      const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-      const url = storeFoodImage(rendered.bytes, id, rendered.ext, [path.join(root, 'web'), path.join(root, 'web-build')]);
-      const saved = photos.acceptGenerated(current.id, url, rendered.model);
-      if (!saved) throw new Error('The image could not be attached to the recipe.');
-      return photos.attach(withRequiredIngredients(recipe));
-    } catch (error) {
-      releaseImageBudget(budgetFile);
-      throw error;
-    } finally {
-      imageJob = null;
-    }
-  })();
   try {
-    res.json({ image: await imageJob, reused: false });
+    const picture = await scheduleDishPicture(recipe);
+    res.json(picture);
   } catch (error) {
     const message = String(error?.message || 'Image generation failed.').replace(/sk-[A-Za-z0-9_-]+/g, 'sk-…');
     res.status(error.status || 502).json({ error: message });
   }
+});
+
+function imageBudgetFile() {
+  return path.join(path.dirname(fileURLToPath(import.meta.url)), '.runtime', 'image-budget.json');
+}
+
+async function rememberDishPicture(recipe, picture) {
+  const current = generatedRecipes.get(recipe.id) || recipe;
+  if (current.image && picture.imageSource !== 'photograph') return;
+  const next = {
+    ...current,
+    image: picture.image,
+    imageSource: picture.imageSource || current.imageSource || '',
+    imageLabel: picture.imageLabel || current.imageLabel || '',
+    imageCredit: picture.imageCredit || picture.credit || current.imageCredit || '',
+    imageModel: picture.imageModel || current.imageModel || '',
+    imageStatus: picture.image ? 'approved' : (current.imageStatus || ''),
+  };
+  if (generatedRecipes.has(recipe.id) || recipe.source === 'generated') generatedRecipes.set(recipe.id, next);
+  try {
+    if (database && (recipe.source === 'generated' || generatedRecipes.has(recipe.id))) {
+      await database.putRecipe({ ...next, privacy: next.privacy || 'public', aiAssisted: true }, 'generated');
+    } else if (recipe.source === 'generated') saveGenerated(true);
+  } catch (error) {
+    console.error('Could not store recipe picture:', error.code || error.name);
+  }
+}
+
+// A page view never starts a paid image. A recipe with no picture gets a credited Commons photograph when one
+// exists, and otherwise a place in the image queue. A person approves the picture before cooks see it.
+async function scheduleDishPicture(recipe) {
+  const shown = withCurrentPhoto(recipe);
+  const picture = await makeRecipePicture(shown, {
+    current: shown.image ? { image: shown.image, imageLabel: shown.imageLabel, imageSource: shown.imageSource, imageCredit: shown.imageCredit || '' } : null,
+    commons: (title) => commonsDishPhoto(title),
+    allowModel: false,
+    remember: rememberDishPicture,
+  });
+  if (picture.image) return picture;
+  const queued = queueRecipes({ ledger: imageLedger, recipes: [recipe], by: 'page-view' });
+  return { ...picture, queued: queued.queued.length + queued.existing.length > 0, imageLabel: 'No picture yet. One is queued and will appear after it is reviewed.' };
+}
+
+app.post('/api/images/enrich', (req, res) => res.status(410).json({ error: 'Replaced. Queue recipes, then generate, review and publish through /api/images/ledger.' }));
+
+function imageReviewer(req, res) {
+  const reviewers = String(process.env.CUISINE_PHOTO_REVIEWERS || '').split(',').map((id) => id.trim()).filter(Boolean);
+  if (!req.actor || !reviewers.includes(req.actor.id)) { res.status(403).json({ error: 'Photo review is restricted to authorized reviewers.' }); return null; }
+  return req.actor;
+}
+
+function allRecipes() {
+  const byId = new Map();
+  for (const recipe of [...catalog, ...holidayRecipes, ...generatedRecipes.values()]) if (recipe?.id && !byId.has(recipe.id)) byId.set(recipe.id, recipe);
+  return [...byId.values()];
+}
+
+app.get('/api/images/ledger', async (req, res) => {
+  if (!imageReviewer(req, res)) return;
+  await syncImageLedger();
+  const state = String(req.query.state || '');
+  const recipeId = String(req.query.recipe || '');
+  const records = imageLedger.records.filter((record) => (!state || record.state === state) && (!recipeId || record.recipeId === recipeId)).slice(-200);
+  res.json({ counts: imageLedger.counts(), dollarsRecorded: imageLedger.dollarsSpent(), records, storage: imageStorage().kind });
+});
+
+app.get('/api/images/report', (req, res) => {
+  if (!imageReviewer(req, res)) return;
+  const report = imageReport({ recipes: allRecipes(), libraryRecords: photos.records, ledger: imageLedger, roots: [path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'web')], holidayIds: holidayRecipes.map((recipe) => recipe.id) });
+  const { rows, ...summary } = report;
+  res.json(req.query.rows ? { ...summary, rows } : summary);
+});
+
+// Free: puts recipes in the queue. Nothing is generated.
+app.post('/api/images/ledger/queue', async (req, res) => {
+  const actor = imageReviewer(req, res);
+  if (!actor) return;
+  await syncImageLedger();
+  const ids = Array.isArray(req.body?.ids) ? req.body.ids.map(String).slice(0, 500) : null;
+  if (!ids && req.body?.all !== true) return res.status(400).json({ error: 'Send ids, or all: true.' });
+  const queued = queueRecipes({ ledger: imageLedger, recipes: allRecipes(), ids, by: actor.id });
+  await flushDurableStore();
+  res.json(queued);
+});
+
+// Spends money. Needs the server switch, the key, the reviewer, an explicit authorization, and a cap for this run.
+app.post('/api/images/ledger/generate', async (req, res) => {
+  const actor = imageReviewer(req, res);
+  if (!actor) return;
+  const key = process.env.OPENAI_API_KEY;
+  if (process.env.CUISINE_IMAGE_GENERATION !== 'approved') return res.status(403).json({ error: 'Picture generation is switched off on this server. No request was made.' });
+  await syncImageLedger();
+  if (!key || key === 'your_openai_api_key_here') return res.status(503).json({ error: 'The image service is not configured.' });
+  try {
+    const run = await runQueue({
+      ledger: imageLedger, recipes: allRecipes(), storage: imageStorage(), by: actor.id,
+      authorized: req.body?.authorizeSpend === true, limit: Math.min(5, Math.max(1, Number(req.body?.limit) || 1)),
+      maxDollars: Number(req.body?.maxDollars), estimateDollars: Number(req.body?.estimateDollars),
+      render: (recipe) => renderFoodImage(openai, recipe, { format: 'webp' }),
+      budget: { reserve: () => reserveImageBudget(imageBudgetFile()), settle: (usage) => settleImageBudget(imageBudgetFile(), imageDollars(usage)), release: () => releaseImageBudget(imageBudgetFile()) },
+    });
+    res.json(run);
+  } catch (error) {
+    res.status(error.status || 502).json({ error: String(error?.message || 'Generation failed.').replace(/sk-[A-Za-z0-9_-]+/g, 'sk-…') });
+  }
+});
+
+// Approve (and publish) or reject one candidate. Approval needs every item on the recipe's checklist ticked.
+app.post('/api/images/ledger/:id/review', async (req, res) => {
+  const actor = imageReviewer(req, res);
+  if (!actor) return;
+  await syncImageLedger();
+  const record = imageLedger.find(String(req.params.id));
+  if (!record) return res.status(404).json({ error: 'No such picture record.' });
+  const recipe = allRecipes().find((item) => item.id === record.recipeId);
+  if (!recipe) return res.status(404).json({ error: 'That recipe is no longer published.' });
+  const shown = photos.attach(recipe);
+  const outcome = reviewAndPublish({ ledger: imageLedger, id: record.id, recipe, reviewer: actor.id, decision: String(req.body?.decision || ''), checklist: req.body?.checklist || {}, notes: String(req.body?.notes || ''), reason: String(req.body?.reason || ''), current: { image: shown.url || '', source: shown.source || '', label: shown.label || '' } });
+  if (outcome.error) return res.status(409).json(outcome);
+  presentedRecipes = new WeakMap();
+  await flushDurableStore();
+  res.json({ record: outcome.record, checklist: checklistFor(recipe, outcome.record) });
+});
+
+app.post('/api/images/ledger/rollback', async (req, res) => {
+  const actor = imageReviewer(req, res);
+  if (!actor) return;
+  await syncImageLedger();
+  const outcome = imageLedger.withdraw(String(req.body?.recipeId || ''), { by: actor.id, reason: String(req.body?.reason || '') });
+  if (outcome.error) return res.status(409).json(outcome);
+  presentedRecipes = new WeakMap();
+  await flushDurableStore();
+  res.json(outcome);
 });
 
 app.post('/api/images/:id', async (req, res) => {
@@ -2669,16 +3090,111 @@ app.post('/api/events', async (req, res) => {
   if (database) { try { await database.putEvent(event); } catch { return res.status(503).json({ error: 'The event could not be saved.' }); } }
   res.json({ ok: true, id: event.id });
 });
+// The deterministic Chef planner. No model, no login, nothing stored. The device sends what the cook chose to share (pantry,
+// saved allergies and diets, optional country, optional taste signals) and gets a proposal back.
+const cleanLife = (value) => (value && typeof value === 'object' && !Array.isArray(value) && JSON.stringify(value).length <= 20000 ? value : null);
+const cleanPantry = (list) => (Array.isArray(list) ? list : []).slice(0, 80).filter((row) => row && typeof row.name === 'string').map((row) => ({ name: String(row.name).slice(0, 80), amount: String(row.amount || '').slice(0, 24), unit: String(row.unit || '').slice(0, 24), uncertain: Boolean(row.uncertain), updatedAt: String(row.updatedAt || '').slice(0, 40), purchased: String(row.purchased || '').slice(0, 40) }));
 app.post('/api/agent/cook', (req, res) => {
   const message = String(req.body?.message || '').trim().slice(0, 500);
   if (!message) return res.status(400).json({ error: 'Say what you want to cook.' });
-  const request = readCookRequest(message);
+  const request = readCookRequest(message, { country: String(req.body?.country || '').slice(0, 60) });
   const recipeId = String(req.body?.recipeId || '').slice(0, 80);
   if (!isCookPlan(request, recipeId)) return res.json({ kind: 'talk' });
-  const pantry = Array.isArray(req.body?.pantry) ? req.body.pantry.slice(0, 80).filter((row) => row && typeof row.name === 'string').map((row) => ({ name: String(row.name).slice(0, 80), amount: String(row.amount || '').slice(0, 24), unit: String(row.unit || '').slice(0, 24), uncertain: Boolean(row.uncertain) })) : [];
-  const recipes = catalog.filter((recipe) => Array.isArray(recipe.ingredients) && recipe.ingredients.length);
-  res.json({ kind: 'plan', proposal: proposeCook(request, recipes, pantry, recipeId) });
+  const pantry = cleanPantry(req.body?.pantry);
+  const life = cleanLife(req.body?.life);
+  let recipes = catalog.filter((recipe) => Array.isArray(recipe.ingredients) && recipe.ingredients.length);
+  // Saved allergies, diets and dislikes are hard limits, the same as in search. A recipe that breaks them is never an answer.
+  let blocked = 0;
+  if (life) {
+    if (recipeId) {
+      const asked = recipes.find((recipe) => recipe.id === recipeId);
+      const why = asked ? blockReason(asked, life) : '';
+      if (why) return res.json({ kind: 'plan', proposal: { understood: { place: '', region: '', meal: '', minutes: null, ingredients: [], gearMissing: [], diets: [], pantryItems: pantry.length, stale: [] }, notes: [why], options: [], longer: [], actions: [] } });
+    }
+    const before = recipes.length;
+    recipes = recipes.filter((recipe) => !blockReason(recipe, life));
+    blocked = before - recipes.length;
+  }
+  const proposal = proposeCook(request, recipes, pantry, recipeId, { signals: req.body?.signals });
+  if (blocked) proposal.notes.push(`${blocked} published dishes were left out because of the allergies, diets or dislikes saved in your profile.`);
+  res.json({ kind: 'plan', proposal });
 });
+
+function chefDeps(req, life, pantry) {
+  const published = () => catalog.filter((recipe) => Array.isArray(recipe.ingredients) && recipe.ingredients.length && !(life && blockReason(recipe, life)));
+  return {
+    pantry,
+    country: String(req.body?.country || '').slice(0, 60),
+    signals: req.body?.signals,
+    recipes: async () => published(),
+    recipe: async (id) => { const recipe = database ? withCurrentPhoto(await database.recipe(String(id))) : catalog.map(present).find((item) => item.id === id) || null; return recipe && !(life && blockReason(recipe, life)) ? recipe : null; },
+    search: async (options) => (database ? (await database.search({ ...options, limit: 12 })).recipes.map(withCurrentPhoto) : searchCatalog(publishedCatalog(catalog.map(present), creatorStore.recipes), options).recipes).filter((recipe) => !(life && blockReason(recipe, life))),
+  };
+}
+
+// One validated door for model-driven actions. Reads run here. Device and confirm actions come back as requests.
+app.post('/api/chef/action', async (req, res) => {
+  const who = req.actor?.id || crypto.createHash('sha256').update(req.socket.remoteAddress || 'local').digest('hex').slice(0, 24);
+  if (database && !await database.consumeLimit(`chef-action:${who}`, 120, 60)) return res.status(429).json({ ok: false, code: 'rate_limited', error: 'That was a lot of requests. Please wait a moment.' });
+  const life = cleanLife(req.body?.life);
+  const deps = chefDeps(req, life, cleanPantry(req.body?.pantry));
+  const outcome = await runChefAction(req.body?.action, req.body?.args, deps);
+  const status = outcome.ok ? 200 : outcome.code === 'not_found' || outcome.code === 'no_such_step' ? 404 : outcome.code === 'failed' ? 502 : 400;
+  res.set('Cache-Control', 'no-store').status(status).json(outcome);
+});
+
+// One photo, one question, chosen by the cook. It is read once and never written anywhere. It describes what is visible
+// and never says food is done or safe. The check of the file comes first, so a bad upload never reaches the model.
+app.post('/api/chef/photo', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const checked = checkPhoto(req.body?.image);
+  if (!checked.ok) return res.status(400).json({ ok: false, error: checked.error });
+  if (!process.env.OPENAI_API_KEY) return res.status(503).json({ ok: false, error: 'Photo help is not available right now. Use the written step and a food thermometer.' });
+  const who = req.actor?.id || crypto.createHash('sha256').update(req.socket.remoteAddress || 'local').digest('hex').slice(0, 24);
+  if (database && !await database.consumeLimit(`chef-photo:${who}`, 12, 3600)) return res.status(429).json({ ok: false, error: 'You have shared a lot of photos this hour. Please try again later.' });
+  try {
+    const out = await askAboutPhoto({ client: openai, model: LIGHT_MODEL, image: req.body.image, question: String(req.body?.question || '').slice(0, 300), step: String(req.body?.step || '').slice(0, 600), title: String(req.body?.title || '').slice(0, 120) });
+    res.json({ ok: true, ...out });
+  } catch (error) {
+    console.error('Photo help failed:', error.message);
+    res.status(502).json({ ok: false, error: 'The photo could not be read. Use the written step and a food thermometer. Nothing was saved.' });
+  }
+});
+
+// Cook sessions for a signed-in cook, so a cook can resume on another device. See backend/cook-sessions.js for what is and is not kept.
+let cookSessionStore = null;
+const cookSessionGate = async (req, res) => {
+  const cookSessions = database ? (cookSessionStore ||= createCookSessions(database)) : null;
+  if (!req.actor) { res.status(401).json({ error: 'Sign in to keep your cooking progress across devices.' }); return false; }
+  if (!cookSessions) { res.status(503).json({ error: 'Saving progress across devices is not available right now. Your progress is still kept on this device.' }); return false; }
+  if (!await database.consumeLimit(`cook-session:${req.actor.id}`, 240, 60)) { res.status(429).json({ error: 'Too many updates. Please wait a moment.' }); return false; }
+  res.set('Cache-Control', 'no-store');
+  return true;
+};
+const cookSessions = { list: (...a) => cookSessionStore.list(...a), get: (...a) => cookSessionStore.get(...a), put: (...a) => cookSessionStore.put(...a), remove: (...a) => cookSessionStore.remove(...a) };
+app.get('/api/cook-sessions', async (req, res) => {
+  if (!await cookSessionGate(req, res)) return;
+  res.json({ sessions: await cookSessions.list(req.actor.id) });
+});
+app.get('/api/cook-sessions/:recipeId', async (req, res) => {
+  if (!await cookSessionGate(req, res)) return;
+  const session = await cookSessions.get(req.actor.id, String(req.params.recipeId).slice(0, 80));
+  return session ? res.json({ session }) : res.status(404).json({ error: 'No saved cook for this recipe.' });
+});
+app.put('/api/cook-sessions/:recipeId', async (req, res) => {
+  if (!await cookSessionGate(req, res)) return;
+  const out = await cookSessions.put(req.actor.id, String(req.params.recipeId).slice(0, 80), req.body?.session, req.body?.baseVersion);
+  const { status, ...body } = out;
+  res.status(status).json(body);
+});
+app.delete('/api/cook-sessions/:recipeId', async (req, res) => {
+  if (!await cookSessionGate(req, res)) return;
+  const { status, ...body } = await cookSessions.remove(req.actor.id, String(req.params.recipeId).slice(0, 80));
+  res.status(status).json(body);
+});
+
+// Counts and timings only. No account, address, question, pantry or audio is in it.
+app.get('/api/system/usage', (req, res) => res.set('Cache-Control', 'no-store').json({ scope: 'this server instance, today', routes: usageSummary() }));
 
 // Conversational Assistant Endpoint
 // The cooking agent: reads through the same services the app uses and returns proposals the cook
@@ -2701,7 +3217,11 @@ app.post('/api/agent', async (req, res) => {
   // A dish with no published recipe is written once, saved, and reused, the same way search does it.
   const writeRecipe = async (dish) => { const [recipe] = await availableDish(dish); return recipe ? { ...recipe, householdConflict: blockReason(recipe, life) || '' } : null; };
   try {
-    const tools = makeAgentTools({ searchRecipes, getRecipe, pantryReadiness, findCooks, writeRecipe, sameFood, pantry });
+    // Writing a recipe is something the cook asks for, in words or with a yes to an offer. A search that finds nothing is not that.
+    const lastAssistant = [...(Array.isArray(req.body?.history) ? req.body.history : [])].reverse().find((line) => line?.role === 'assistant')?.content || '';
+    const allowWrite = /\b(write|create|generate|draft|invent|make up|ai[- ]?(?:written|assisted|draft|recipe))\b/i.test(message) || (/^(yes|yeah|yep|sure|ok|okay|please|go ahead|do it)\b/i.test(message) && /\b(draft|write|AI)\b/.test(String(lastAssistant)));
+    const runAction = (name, args) => runChefAction(name, args, chefDeps(req, life, pantry));
+    const tools = makeAgentTools({ searchRecipes, getRecipe, pantryReadiness, findCooks, writeRecipe, runAction, allowWrite, sameFood, pantry });
     const result = await runAgent({ openai, model: LIGHT_MODEL, message, history: Array.isArray(req.body?.history) ? req.body.history : [], context: { recipeId: req.body?.context?.recipeId }, tools, pantry });
     res.set('Cache-Control', 'no-store').json(result);
   } catch (error) {
@@ -2860,6 +3380,24 @@ app.post('/api/library/recipes/:id/like', (req, res) => {
 
 
 }
+
+app.post('/api/accounts/provision', async (req, res) => {
+  const stagingHost = !String(process.env.DATABASE_URL || '').includes('krmxdqohgonudtllgzfm');
+  if (process.env.CUISINE_STAGING !== '1' || !stagingHost || !process.env.CUISINE_PROVISION_KEY) return res.status(404).json({ error: 'Not found.' });
+  if (String(req.headers['x-cuisine-provision-key'] || '') !== process.env.CUISINE_PROVISION_KEY) return res.status(403).json({ error: 'Provisioning is not authorized.' });
+  try {
+    if (database) await loadPeople();
+    const account = registerAccount(accountStore, req.body || {});
+    saveProfile(studioStore, { personId: account.id, name: account.name, username: account.username, bio: '', isPrivate: req.body?.isPrivate === true });
+    saveAccounts(accountFile, accountStore);
+    persistStudio();
+    await flushDurableStore();
+    const sessionToken = database ? await database.issueSession(account.id) : undefined;
+    res.json({ account, sessionToken });
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.message || 'Could not provision that account.' });
+  }
+});
 
 app.post('/api/accounts/register', async (req, res) => {
   try {
@@ -3214,7 +3752,7 @@ app.post('/api/studio/sessions/:code/rate', (req, res) => {
   });
 });
 
-app.get('/api/services/status',async(req,res)=>{const live=await liveMedia.health();res.json({live,voice:{configured:Boolean(process.env.OPENAI_API_KEY),model:'gpt-realtime'},recipes:{model:RECIPE_MODEL,routine:LIGHT_MODEL},images:{everyday:'gpt-image-1-mini',quality:'low',monthlyDollars:25,note:'A stored photograph is shown first. A missing picture uses the low-cost image model only while the monthly amount is under $25. The dollar amount is counted from tokens the image service reports. A stored photograph is reused for the same dish. No cook review of generated food pictures has been run.'},database:{status:database?'ready':'legacy',provider:database?.engine||'json',hosted:database?.engine==='postgresql'},api:{hosting:process.env.VERCEL?'serverless':'persistent',realtime:!process.env.VERCEL},uploads:{provider:'local',hosted:false}});});
+app.get('/api/services/status',async(req,res)=>{const live=await liveMedia.health();res.json({live,voice:{configured:Boolean(process.env.OPENAI_API_KEY),model:'gpt-realtime'},recipes:{model:RECIPE_MODEL,routine:LIGHT_MODEL},images:{everyday:'gpt-image-2.6-sunburst',quality:'xhigh',monthlyDollars:25,note:'A stored photograph is shown first. A missing picture uses the detailed image model only while the monthly amount is under $25. The dollar amount is counted from tokens the image service reports. A stored photograph is reused for the same dish. A generated picture is labeled as generated. No cook review of generated food pictures has been run.'},database:{status:database?'ready':'legacy',provider:database?.engine||'json',hosted:database?.engine==='postgresql'},api:{hosting:process.env.VERCEL?'serverless':'persistent',realtime:!process.env.VERCEL},uploads:{provider:'local',hosted:false}});});
 app.post('/api/studio/:code/media',async(req,res)=>{try{if(database&&!await database.consumeLimit(`live-token:${req.actor.id}`,30,60))return res.status(429).json({error:'Wait a moment before reconnecting.'});res.json(await liveMedia.grant(req.params.code,{...req.body,watchId:req.actor?.id||req.body?.watchId}));}catch(error){res.status(error.status||503).json({error:error.status?error.message:'Live video could not connect. Please try again.'});}});
 
 const follows = [

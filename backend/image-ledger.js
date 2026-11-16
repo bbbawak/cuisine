@@ -61,6 +61,14 @@ export function createImageLedger({ file, clock = now } = {}) {
 
   return {
     records,
+    // Replaces the records with a newer copy read from the shared database. Several server instances can be running,
+    // and each keeps its own copy in memory, so a picture published on one has to be picked up by the others.
+    reload(next) {
+      if (!Array.isArray(next)) return false;
+      records.splice(0, records.length, ...structuredClone(next));
+      recoverLeases();
+      return true;
+    },
     find,
     forRecipe: (recipeId) => records.filter((record) => record.recipeId === recipeId),
     publishedFor: (recipeId) => records.find((record) => record.recipeId === recipeId && record.state === 'published') || null,
@@ -95,6 +103,31 @@ export function createImageLedger({ file, clock = now } = {}) {
         publishedAt: '',
         replaces: null,
         history: [{ at: clock(), event: 'queued', by }],
+      };
+      records.push(record);
+      save();
+      return { record, created: true };
+    },
+
+    // A licensed photograph found for a recipe (for example on Wikimedia Commons) enters review like a generated
+    // picture. It costs nothing, keeps its credit and license, and is shown only after a person approves it.
+    addCandidate(recipe, { key, credit, license = '', sourceUrl = '', files, checks }, by = 'system') {
+      if (!recipe?.id) throw new Error('A recipe id is required.');
+      if (!credit) throw new Error('A licensed photograph needs its credit.');
+      const open = records.find((record) => record.recipeId === recipe.id && record.source === 'photograph' && record.sourceUrl === sourceUrl && OPEN.has(record.state));
+      if (open) return { record: open, created: false };
+      const passed = Boolean(checks?.passed);
+      const record = {
+        id: `${recipe.id}:${key}:photo:${records.filter((item) => item.recipeId === recipe.id && item.source === 'photograph').length + 1}`,
+        recipeId: recipe.id, title: recipe.title || '', key, promptVersion: 'photograph', promptHash: '',
+        state: passed ? 'generated' : 'rejected', source: 'photograph', model: '', size: '',
+        credit: String(credit).slice(0, 300), license: String(license).slice(0, 80), sourceUrl: String(sourceUrl).slice(0, 500),
+        attempts: 1, cost: { dollars: 0, measured: true }, usage: null,
+        createdAt: clock(), updatedAt: clock(), leaseUntil: '', lastError: '',
+        files: passed ? files : null, checks: { auto: checks, vision: null },
+        review: passed ? null : { decision: 'reject', reviewer: 'automatic checks', at: clock(), reason: (checks?.issues || []).join(', ') },
+        publishedAt: '', replaces: null,
+        history: [{ at: clock(), event: passed ? 'photo-found' : 'rejected', by }],
       };
       records.push(record);
       save();

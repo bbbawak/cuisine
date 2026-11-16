@@ -21,8 +21,10 @@ export function mountDiscovery(app,{file,database,feed,catalog,studioStore,listS
       ...listSessions(studioStore,who).filter(s=>['live','scheduled'].includes(s.status)).map(session=>({id:`live:${session.code}`,kind:'live',session,following:followed.has(session.hostId)}))];
   }
   app.get('/api/discovery/feed',async(req,res)=>{
+    // mode is declared here so the fallback below can name it. Declaring it inside try made the catch throw, and the request became a 503.
+    const mode=MODES.includes(req.query.mode)?req.query.mode:'foryou';
     try {
-    const mode=MODES.includes(req.query.mode)?req.query.mode:'foryou';let profile;try{profile=req.actor?store.get(req.actor.id):cleanProfile(JSON.parse(String(req.query.preferences||'{}').slice(0,100000)));}catch{return res.status(400).json({error:'Invalid discovery preferences.'});}
+    let profile;try{profile=req.actor?store.get(req.actor.id):cleanProfile(JSON.parse(String(req.query.preferences||'{}').slice(0,100000)));}catch{return res.status(400).json({error:'Invalid discovery preferences.'});}
     const seed=String(req.query.seed||new Date().toISOString().slice(0,10)).slice(0,100);const limit=Math.min(24,Math.max(1,Number(req.query.limit)||12));const videoOnly=req.query.format==='reels';const signature=createHash('sha256').update(JSON.stringify([mode,seed,videoOnly,profile.interests])).digest('hex');
     let exclude=[];if(req.query.cursor){try{const c=JSON.parse(Buffer.from(String(req.query.cursor),'base64url'));if(c.signature!==signature||!Array.isArray(c.exclude)||c.exclude.length>1000)throw Error();exclude=c.exclude;}catch{return res.status(400).json({error:'Your recommendations changed. Refresh to continue.'});}}
     let pantry=[];try{const raw=JSON.parse(String(req.query.pantry||'[]').slice(0,12000));pantry=Array.isArray(raw)?raw.filter(x=>typeof x==='string').slice(0,100):[];}catch{return res.status(400).json({error:'Invalid pantry filter.'});}

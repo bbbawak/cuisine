@@ -44,6 +44,17 @@ function sumSteps(steps, named) {
   return named.reduce((sum, value, index) => sum + (alongside(steps[index]) ? 0 : value), 0);
 }
 
+function hasUnnamedWait(steps, named) {
+  return steps.some((step, index) => {
+    // "Chilled butter" and "the rest of the salt" are not waiting steps.
+    const text = step
+      .replace(/\b(?:was|already|previously)\s+(?:refrigerated|chilled)\b/gi, '')
+      .replace(/\bchilled\b/gi, '')
+      .replace(/\bthe rest (?:of|on top|underneath|on the side)\b/gi, '');
+    return WAITING.test(text) && !named[index];
+  });
+}
+
 export function timingOf(recipe) {
   const steps = (recipe?.steps || []).map((step) => String(step || ''));
   const named = steps.map(stepMinutes);
@@ -56,7 +67,7 @@ export function timingOf(recipe) {
     // A written split that is shorter than its own steps is not trusted; the steps decide below.
     if (prep + cook + wait >= fromSteps) return { minutes: prep + cook + wait, prepMinutes: prep, cookMinutes: cook, waitMinutes: wait, waitNote: recipe.waitNote || '', timeSource: 'written', stepMinutes: named };
   }
-  const unnamedWait = steps.some((step, index) => WAITING.test(step.replace(/\b(?:was|already|previously)\s+(?:refrigerated|chilled)\b/gi, '')) && !named[index]);
+  const unnamedWait = hasUnnamedWait(steps, named);
   if (stated && stated >= fromSteps) {
     return { minutes: stated, timeSource: 'stated', timeNote: unnamedWait ? 'A step asks you to soak, marinate, or rest without saying for how long. That time is not in the total.' : '', stepMinutes: named };
   }
@@ -80,6 +91,6 @@ export function timingIssues(recipe) {
     ? (Number(recipe.prepMinutes) || 0) + (Number(recipe.cookMinutes) || 0) + (Number(recipe.waitMinutes) || 0)
     : Number(recipe?.minutes) || 0;
   if (total && fromSteps > total) issues.push(`The total time (${total} min) is shorter than the ${fromSteps} minutes the steps name.`);
-  if (steps.some((step, index) => WAITING.test(step.replace(/\b(?:was|already|previously)\s+(?:refrigerated|chilled)\b/gi, '')) && !named[index])) issues.push('A step asks for soaking, marinating, or resting without saying how long.');
+  if (hasUnnamedWait(steps, named)) issues.push('A step asks for soaking, marinating, or resting without saying how long.');
   return issues;
 }

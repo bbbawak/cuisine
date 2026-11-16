@@ -1,3 +1,4 @@
+import { occasionMenuIds } from '../shared/occasion-menus.js';
 import { canPlanAsDinner, mealExperience } from '../shared/recipe-quality.js';
 import { cuisineName } from './matching.js';
 import { withTiming } from './timing.js';
@@ -321,23 +322,39 @@ export function planMeals(recipes, input = {}) {
   };
 }
 
+function servesOccasion(recipe, name) {
+  const want = String(name || '').toLowerCase();
+  const aliases = want === 'birthdays' ? ['birthdays', 'birthday'] : want === 'weddings' ? ['weddings', 'wedding'] : [want];
+  return (recipe.tags || []).some((tag) => {
+    const text = String(tag).toLowerCase();
+    if (!text.startsWith('occasion:')) return false;
+    return aliases.includes(text.slice('occasion:'.length).trim());
+  });
+}
+
 export function planOccasion(recipes, input = {}) {
   const occasion = String(input.occasion || '').trim().slice(0, 80) || 'Your celebration';
   const guests = Number(input.guests);
   const screened = screenRecipes(recipes, input.life);
   const maxMinutes = Number(input.maxMinutes) || Number(input.life?.maxMinutes) || 0;
-  let ready = screened.kept.filter((recipe) => hasIngredients(recipe) && servesMeal(recipe, 'dinner'));
-  if (maxMinutes) ready = ready.filter((recipe) => { const total = withTiming(recipe).minutes; return total && total <= maxMinutes; });
+  const kept = new Map(screened.kept.map((recipe) => [recipe.id, recipe]));
+  const listed = occasionMenuIds(occasion).map((id) => kept.get(id)).filter((recipe) => recipe && hasIngredients(recipe));
+  const tagged = screened.kept.filter((recipe) => hasIngredients(recipe) && servesOccasion(recipe, occasion));
+  let ready = listed.length ? listed : tagged.length ? tagged : screened.kept.filter((recipe) => hasIngredients(recipe) && servesMeal(recipe, 'dinner'));
+  if (maxMinutes && !listed.length) ready = ready.filter((recipe) => { const total = withTiming(recipe).minutes; return total && total <= maxMinutes; });
   const ranked = ready
     .map((recipe) => ({ recipe, score: 0 }))
-    .sort((a, b) => String(a.recipe.title).localeCompare(String(b.recipe.title)));
-  const picked = pickSpread(ranked, 4).map((choice, index) => card(choice.recipe, index + 1, '', '', false, /unknown/i.test(screened.note)
+    .sort((a, b) => listed.length ? 0 : String(a.recipe.title).localeCompare(String(b.recipe.title)));
+  const choices = listed.length || tagged.length ? ranked : pickSpread(ranked, 4);
+  const picked = choices.map((choice, index) => card(choice.recipe, index + 1, '', '', false, /unknown/i.test(screened.note)
     ? 'Ingredient names did not match the saved allergens. Cross-contact, shared equipment, and manufacturing are unknown.'
     : ''));
   const longest = picked.slice().sort((a, b) => (b.minutes || 0) - (a.minutes || 0))[0];
   const guestCount = Number.isFinite(guests) && guests > 0 ? Math.min(100, Math.round(guests)) : null;
   const note = [
-    'Choose the dishes you want for your gathering. These are menu ideas, not a traditional menu inferred from the occasion name.',
+    listed.length || tagged.length
+      ? `Suggested dishes commonly served for ${occasion}. This is not every food people cook for it, and these recipes are not kitchen-tested.`
+      : 'Choose the dishes you want for your gathering. These are menu ideas, not a traditional menu inferred from the occasion name.',
     'Recipe pages show their written servings. Grocery quantities use the guest count for the dishes you select.',
     'Prices are not on these recipes, so a budget is not applied.',
     screened.note,

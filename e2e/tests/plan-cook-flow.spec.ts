@@ -17,7 +17,7 @@ test('Plan hands a meal to Cook and completion updates only that slot', async ({
   const plan = await stored<{ cooked: string[] }>(page, 'chefbuddy.mealPlan');
   expect(plan.cooked).toEqual(['1:dinner']);
   expect(await stored(page, 'chefbuddy.cook')).toBeNull();
-  await page.getByRole('button', { name: 'Done', exact: true }).click();
+  await page.getByRole('button', { name: 'Return home', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Cook Miso Soup', exact: true })).toHaveCount(0);
   await page.goto('/home/meal-plan');
   await expect(page.getByText(/cooked ✓/)).toBeVisible();
@@ -34,7 +34,7 @@ test('Cook leads with the recipe in progress and can stop it without touching th
   }, [plan, { recipeId: 'shakshuka', title: 'Shakshuka', step: 2 }]);
   await page.goto('/home/cook-with');
   await expect(page.getByText('In progress · Step 3', { exact: true })).toBeVisible();
-  await expect(page.getByText('Also today', { exact: true })).toBeVisible();
+  // Home's compact card shows one meal at a time; the rest of today stays in Plan.
   await page.getByRole('button', { name: 'Stop cooking Shakshuka', exact: true }).click();
   await page.getByRole('button', { name: 'Stop cooking', exact: true }).click();
   await expect(page.getByText('Up next · Dinner', { exact: true })).toBeVisible();

@@ -23,5 +23,7 @@ describe('where a dish is cooked', () => {
     assert.equal(knownCuisine('Korean Ramen', 'Korean'), '');
     assert.equal(knownCuisine('Suya', ''), 'Nigeria');
     assert.equal(knownCuisine('Waakye', 'Nigerian'), 'Ghana');
+    assert.equal(knownCuisine('Domoda', ''), 'Gambia');
+    assert.equal(knownCuisine('Groundnut Soup', 'Ghana'), '');
   });
 });

@@ -60,6 +60,7 @@ export default function SignInScreen() {
         return;
       }
       toast.success(mode === 'in' ? 'Signed in.' : 'Account created.');
+      router.replace(destination);
       return;
     }
     if (username.trim().length < 3 || password.length < 8 || (mode === 'up' && !name.trim())) {

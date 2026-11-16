@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { usePress } from '@/kit/Motion';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, size } from '@/theme/tokens';
+import { size } from '@/theme/tokens';
 import { type } from '@/theme/typography';
 
 type Variant = 'primary' | 'secondary' | 'destructive';
@@ -30,7 +30,7 @@ export function Button({
   onPress,
   ...rest
 }: ButtonProps) {
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   const press = usePress();
   const off = disabled || loading;
   const background =
@@ -57,14 +57,9 @@ export function Button({
           styles.button,
           press.style,
           {
-            backgroundColor: off ? colors.skeleton : background,
-            borderWidth: variant === 'secondary' ? 1 : 0,
-            borderColor: colors.line,
+            backgroundColor: off ? colors.skeleton : variant === 'secondary' ? colors.accentSoft : background,
+            borderWidth: 0,
             opacity: off ? 0.7 : 1,
-            shadowColor: variant === 'primary' && !off && scheme === 'light' ? colors.accentFill : 'transparent',
-            shadowOpacity: variant === 'primary' && !off && scheme === 'light' ? 0.16 : 0,
-            shadowRadius: 12,
-            shadowOffset: { width: 0, height: 6 },
           },
         ]}
       >
@@ -112,7 +107,7 @@ export function IconButton({
 const styles = StyleSheet.create({
   button: {
     height: size.button,
-    borderRadius: radius.button,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 22,

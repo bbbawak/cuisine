@@ -1,7 +1,7 @@
 import { pantryReadiness } from '../../../shared/pantry-match';
 import { addPantryGroceries } from '@/lib/pantryGroceries';
 import { quantity } from '@/lib/planGroceries';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Button } from '@/kit/Button';
@@ -14,7 +14,8 @@ import { formatMinutes } from '@/lib/time';
 export default function CelebrationScreen() {
   const { colors } = useTheme();
   const router = useRouter();
-  const [occasion, setOccasion] = useState('');
+  const params = useLocalSearchParams<{ occasion?: string }>();
+  const [occasion, setOccasion] = useState(() => String(params.occasion || '').slice(0, 120));
   const [guests, setGuests] = useState('8');
   const [selectedDishes,setSelectedDishes]=useState<string[]>([]);
   const [adding,setAdding]=useState(false);
@@ -46,7 +47,7 @@ export default function CelebrationScreen() {
   }
 
   return (
-    <Page title="Plan an occasion" subtitle="Menu ideas from published recipes. Review the dishes and portions for your guests.">
+    <Page title="Plan an occasion" subtitle="Suggested dishes people commonly cook for this occasion. Not every tradition, and not kitchen-tested. Review the dishes and portions for your guests.">
       <Field label="Occasion" value={occasion} onChangeText={setOccasion} placeholder="Name your gathering" />
       <Field label="Guests" value={guests} onChangeText={setGuests} placeholder="8" />
       <Button label="Plan the menu" loading={busy} onPress={plan} />

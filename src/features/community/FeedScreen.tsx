@@ -16,6 +16,7 @@ import { RecipeLookup } from '@/features/search/RecipeLookup';
 import { BrandBar } from '@/kit/BrandBar';
 import { Status, useLoad } from '@/features/menu/ui';
 import { Rise, Tap } from '@/kit/Motion';
+import { VerifiedMark } from '@/kit/VerifiedCreator';
 import { playClick } from '@/kit/click';
 import { chefApi } from '@/lib/chefApi';
 import { Audience, feedCall, Post, threadComments, POST_KINDS, PostKind } from '@/lib/feed';
@@ -473,7 +474,7 @@ export function FeedScreen() {
             <Text style={[styles.sub, { color: colors.washMuted }]}>Share a dish, swap ideas, and find your people.</Text>
           </View>
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-          <Pressable accessibilityRole="button" accessibilityLabel={writing ? 'Close composer' : 'Create post'} onPress={() => { playClick(); if (!postLane) { switchLane('foryou'); setWriting(true); } else setWriting((value) => !value); }} style={[styles.green, { backgroundColor: colors.lime }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={writing ? 'Close composer' : 'Create post'} onPress={() => { playClick(); if (!postLane) { switchLane('foryou'); setWriting(true); } else setWriting((value) => !value); }} style={[styles.green, { backgroundColor: colors.washInk }]}>
             <Icon name={writing ? 'close' : 'plus'} color={colors.wash} size={18}/><Text style={[styles.greenText, { color: colors.wash }]}>{writing ? 'Close' : 'Create'}</Text>
           </Pressable>
           {/* Cuisine Studio makes a cooking video; Create writes a post. */}
@@ -485,8 +486,8 @@ export function FeedScreen() {
 
         <ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.tabs, { borderBottomColor: colors.line }]}>
           {LANES.filter((item) => item.id !== 'videos' || lane === 'videos').map((item) => (
-            <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: lane === item.id }} accessibilityLabel={lane === item.id ? `${item.label}, selected` : item.label} onPress={() => { playClick(); switchLane(item.id); }} style={({ pressed }) => [styles.tab, { backgroundColor: lane === item.id ? colors.accentFill : pressed ? colors.surfaceSoft : colors.surface, borderColor: lane === item.id ? colors.accentFill : colors.line }]}>
-              <Text style={[styles.laneText, { color: lane === item.id ? colors.onAccent : colors.textMuted }]}>{item.label}</Text>
+            <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: lane === item.id }} accessibilityLabel={lane === item.id ? `${item.label}, selected` : item.label} onPress={() => { playClick(); switchLane(item.id); }} style={({ pressed }) => [styles.tab, { backgroundColor: lane === item.id ? colors.accentFill : pressed ? '#D7E0C6' : colors.accentSoft, borderColor: 'transparent' }]}>
+              <Text style={[styles.laneText, { color: lane === item.id ? colors.onAccent : colors.text }]}>{item.label}</Text>
             </Pressable>
           ))}
         </ScrollView>
@@ -504,7 +505,7 @@ export function FeedScreen() {
         {postLane && !writing ? <>
           <View style={styles.composePrompt}>
             <View style={styles.avatar}><Text style={styles.avatarText}>{(you?.name || 'C').charAt(0)}</Text></View>
-            <Pressable accessibilityRole="button" accessibilityLabel="Share something you cooked" onPress={()=>setWriting(true)} style={{flex:1,paddingVertical:14}}><Text style={styles.promptText}>What’s cooking{you?.username ? `, ${you.name.split(' ')[0]}` : ''}?</Text></Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="Share a dish I made" onPress={()=>setWriting(true)} style={{flex:1,paddingVertical:14}}><Text style={styles.promptText}>Share a dish I made{you?.username ? `, ${you.name.split(' ')[0]}` : ''}</Text></Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel="Share a cooking photo" onPress={()=>{setWriting(true);addPhoto();}} style={styles.tool}><Icon name="image" color={colors.accent} size={21}/></Pressable>
           </View>
           <View style={styles.discoveryLinks}>
@@ -652,6 +653,7 @@ export function FeedScreen() {
                   <View style={styles.avatar}><Text style={styles.avatarText}>{(post.authorName || 'C').slice(0, 1).toUpperCase()}</Text></View>
                   <Pressable accessibilityRole="button" accessibilityLabel={`${post.authorName} profile`} onPress={() => post.username && router.push(`/studio/chef/${post.username}`)} style={{ flex: 1 }}>
                     <Text style={styles.authorName}>{post.authorName}</Text>
+                    <VerifiedMark username={post.username} />
                     <Text style={styles.meta}>@{post.username} · {ago(post.createdAt)}{post.audience!=='public'?` · ${AUDIENCES.find(item=>item.id===post.audience)?.label}`:''}</Text>
                   </Pressable>
                   {you?.id !== post.authorId && post.username ? (
@@ -660,7 +662,7 @@ export function FeedScreen() {
                   <Pressable accessibilityRole="button" accessibilityLabel={moreId===post.id?'Close more actions':'More actions'} accessibilityState={{expanded:moreId===post.id}} onPress={()=>setMoreId(moreId===post.id?'':post.id)} style={styles.iconAction}><Icon name="more" color={colors.textMuted}/></Pressable>
                 </View>
                 {post.sourcePost?<Pressable accessibilityRole="button" onPress={()=>router.push(post.sourcePost?.video?`/shorts?start=${post.sourcePost.id}`:`/challenges/feed?post=${post.sourcePost?.id}`)} style={{paddingHorizontal:20,paddingVertical:8}}><Text style={styles.action}>In response to {post.sourcePost.authorName} · View original</Text></Pressable>:null}
-                {post.kind && post.kind !== 'meal' ? <Text style={[styles.meta, { paddingHorizontal:20, color: colors.accent, fontFamily: 'Figtree_700Bold', textTransform: 'uppercase', letterSpacing: 0.6 }]}>{POST_KINDS.find((item) => item.id === post.kind)?.label.replace(/^A /, '')}</Text> : null}
+                {post.kind && post.kind !== 'meal' ? <Text style={[styles.meta, { paddingHorizontal:20, color: colors.accent, fontFamily: 'Figtree_700Bold', textTransform: 'none', letterSpacing: 0 }]}>{POST_KINDS.find((item) => item.id === post.kind)?.label.replace(/^A /, '')}</Text> : null}
                 {post.text ? <Text style={[styles.body,{paddingHorizontal:20,paddingBottom:4,fontSize:16,lineHeight:25}]}>{post.text}</Text> : null}
                 {post.meal || post.cuisine || post.minutes ? <Text style={[styles.meta, { paddingHorizontal: 20, paddingBottom: 8 }]}>{[post.meal, post.cuisine, post.minutes ? `${post.minutes} min` : ''].filter(Boolean).join(' · ')}</Text> : null}
                 <PostPhotos photos={post.photos} author={post.authorName}/>
@@ -727,7 +729,7 @@ export function FeedScreen() {
         {desktop?<View style={styles.sidebar}>
           <View style={styles.sideProfile}><View style={[styles.avatar,{width:48,height:48}]}><Icon name="user" color={colors.accent} size={22}/></View><View style={{flex:1,gap:4}}><Text style={styles.authorName}>{you?.username?you.name:'Your kitchen, connected'}</Text><Pressable accessibilityRole="button" onPress={()=>router.push(you?.username?'/studio/me':'/sign-in')}><Text style={styles.discoveryText}>{you?.username?`@${you.username}`:'Sign in or join Cuisine →'}</Text></Pressable></View></View>
           <View style={styles.sidebarDivider}/>
-          <Text style={styles.sideEyebrow}>BETTER TOGETHER</Text>
+          <Text style={styles.sideEyebrow}>Better together</Text>
           <LinearGradient colors={[colors.accentSoft,colors.surface]} style={styles.sideFeature}><Icon name="hat" color={colors.accent} size={28}/><Text style={styles.sideTitle}>Pull up a chair.</Text><Text style={styles.body}>One recipe. Different kitchens. Cook something together, wherever you are.</Text><Pressable accessibilityRole="button" onPress={()=>switchLane('live')} style={styles.sideLink}><Text style={styles.discoveryText}>Explore cooking rooms</Text><Icon name="chev" color={colors.accent} size={16}/></Pressable></LinearGradient>
           <Pressable accessibilityRole="button" onPress={()=>switchLane('groups')} style={styles.sideNav}><Icon name="users" size={20} color={colors.textMuted}/><View style={{flex:1}}><Text style={styles.authorName}>Find your cooking circle</Text><Text style={styles.meta}>Groups for shared interests</Text></View><Icon name="chev" size={16} color={colors.textMuted}/></Pressable>
           <Pressable accessibilityRole="button" onPress={()=>{setWriting(true);setLane('foryou');addVideo();}} style={styles.sideNav}><Icon name="play" size={20} color={colors.textMuted}/><View style={{flex:1}}><Text style={styles.authorName}>Share a cooking reel</Text><Text style={styles.meta}>A little of your kitchen, in motion</Text></View><Icon name="chev" size={16} color={colors.textMuted}/></Pressable>
@@ -773,9 +775,9 @@ function SessionList({ title, empty, items, onOpen }: { title: string; empty: st
 function makeStyles(c: ThemeColors) {
   return StyleSheet.create({
   tools:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},tool:{flexDirection:'row',alignItems:'center',gap:7,minHeight:44,paddingHorizontal:3},
-  composePrompt:{flexDirection:'row',alignItems:'center',gap:12,paddingHorizontal:14,paddingVertical:4,borderWidth:1,borderColor:c.line,backgroundColor:c.surface,borderRadius:18,shadowColor:c.text,shadowOpacity:0.04,shadowRadius:10,shadowOffset:{width:0,height:3},elevation:1},promptText:{color:c.textMuted,fontFamily:'Figtree_400Regular',fontSize:15},discoveryLinks:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},discoveryText:{color:c.accent,fontFamily:'Figtree_600SemiBold',fontSize:12},
-  postCard:{backgroundColor:c.surface,borderRadius:22,borderWidth:1,borderColor:c.line,overflow:'hidden',gap:10,marginBottom:4,shadowColor:c.text,shadowOpacity:0.06,shadowRadius:16,shadowOffset:{width:0,height:6},elevation:2},authorName:{color:c.text,fontFamily:'Figtree_700Bold',fontSize:14,lineHeight:20},iconAction:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center'},recipeLink:{flexDirection:'row',gap:12,alignItems:'center',marginHorizontal:16,padding:14,borderRadius:14,backgroundColor:c.surfaceSoft},recipeIcon:{width:40,height:40,borderRadius:12,backgroundColor:c.accentSoft,alignItems:'center',justifyContent:'center'},socialActions:{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:12,paddingBottom:10},socialButton:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,minHeight:44,minWidth:44},socialCount:{color:c.text,fontFamily:'Figtree_600SemiBold',fontSize:12},expanded:{gap:10,backgroundColor:c.surfaceSoft,padding:20,borderTopWidth:1,borderTopColor:c.line},
-  emptyFeed:{alignItems:'center',paddingHorizontal:28,paddingVertical:42,gap:16,borderWidth:1,borderColor:c.line,borderRadius:24,backgroundColor:c.surface},emptyArt:{width:76,height:76,borderRadius:28,backgroundColor:c.accentSoft,alignItems:'center',justifyContent:'center',marginBottom:4},emptyTitle:{color:c.text,fontFamily:'Figtree_700Bold',fontSize:26,lineHeight:33,textAlign:'center',maxWidth:360},emptyBody:{color:c.textMuted,fontFamily:'Figtree_400Regular',fontSize:14,lineHeight:23,textAlign:'center',maxWidth:340},
+  composePrompt:{flexDirection:'row',alignItems:'center',gap:12,paddingHorizontal:14,paddingVertical:4,borderWidth:0,backgroundColor:c.surface,borderRadius:999,shadowOpacity:0,elevation:0},promptText:{color:c.textMuted,fontFamily:'Figtree_400Regular',fontSize:15},discoveryLinks:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},discoveryText:{color:c.accent,fontFamily:'Figtree_600SemiBold',fontSize:12},
+  postCard:{backgroundColor:'transparent',borderRadius:22,borderWidth:0,overflow:'hidden',gap:10,marginBottom:4,shadowOpacity:0,elevation:0},authorName:{color:c.text,fontFamily:'Figtree_700Bold',fontSize:14,lineHeight:20},iconAction:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center'},recipeLink:{flexDirection:'row',gap:12,alignItems:'center',marginHorizontal:16,padding:14,borderRadius:14,backgroundColor:c.surfaceSoft},recipeIcon:{width:40,height:40,borderRadius:12,backgroundColor:c.accentSoft,alignItems:'center',justifyContent:'center'},socialActions:{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:12,paddingBottom:10},socialButton:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,minHeight:44,minWidth:44},socialCount:{color:c.text,fontFamily:'Figtree_600SemiBold',fontSize:12},expanded:{gap:10,backgroundColor:c.surfaceSoft,padding:20,borderTopWidth:1,borderTopColor:c.line},
+  emptyFeed:{alignItems:'center',paddingHorizontal:28,paddingVertical:42,gap:16,borderWidth:0,borderRadius:24,backgroundColor:c.accentSoft},emptyArt:{width:76,height:76,borderRadius:28,backgroundColor:c.surface,alignItems:'center',justifyContent:'center',marginBottom:4},emptyTitle:{color:c.text,fontFamily:'Figtree_700Bold',fontSize:26,lineHeight:33,textAlign:'center',maxWidth:360},emptyBody:{color:c.textMuted,fontFamily:'Figtree_400Regular',fontSize:14,lineHeight:23,textAlign:'center',maxWidth:340},
   sidebar:{width:300,gap:20,paddingTop:10},sideProfile:{flexDirection:'row',alignItems:'center',gap:12},sidebarDivider:{height:1,backgroundColor:c.line,marginVertical:2},sideEyebrow:{fontFamily:'Figtree_600SemiBold',fontSize:10,letterSpacing:1.8,color:c.textMuted},sideFeature:{borderRadius:22,padding:24,gap:14},sideTitle:{color:c.text,fontFamily:'Figtree_700Bold',fontSize:29,letterSpacing:-.5},sideLink:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:44},sideNav:{flexDirection:'row',alignItems:'center',gap:12,minHeight:70,paddingHorizontal:8},sideFooter:{color:c.textMuted,fontFamily:'Figtree_400Regular',fontSize:11,lineHeight:19,paddingHorizontal:8},
   videoTile: { width: '31.5%', aspectRatio: 9 / 16, borderRadius: 16, overflow: 'hidden', backgroundColor: c.wash, justifyContent: 'flex-end' },
   videoShade: { padding: 8, backgroundColor: 'rgba(0,0,0,0.35)', gap: 2 },
@@ -795,7 +797,7 @@ function makeStyles(c: ThemeColors) {
   title: { color: c.text, fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.5 },
   sub: { color: c.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 22 },
   lanes: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  lane: { borderRadius: 16, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface, paddingHorizontal: 12, paddingVertical: 8, minHeight: 44, justifyContent: 'center' },
+  lane: { borderRadius: 999, borderWidth: 0, backgroundColor: c.accentSoft, paddingHorizontal: 14, paddingVertical: 8, minHeight: 44, justifyContent: 'center' },
   laneOn: { backgroundColor: c.accentFill, borderColor: c.accentFill },
   laneText: { color: c.text, fontFamily: 'Figtree_700Bold', fontSize: 14 },
   laneTextOn: { color: '#FFFFFF' },

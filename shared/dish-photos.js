@@ -9,10 +9,10 @@ export const DISH_PHOTOS = {
   "article": "https://fr.wikipedia.org/wiki/Ekwang"
  },
  "ekoki": {
-  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/D%C3%A9gustation_de_koki.jpg/1280px-D%C3%A9gustation_de_koki.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-  "credit": "Photo: FranckYN · CC0 · Wikimedia Commons",
+  "image": "/photos/koki.jpg",
+  "credit": "Photo: Adesolive · CC0 · Wikimedia Commons",
   "license": "CC0",
-  "file": "https://commons.wikimedia.org/wiki/File:D%C3%A9gustation_de_koki.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Koki_Beans.jpg",
   "article": "https://fr.wikipedia.org/wiki/Koki"
  },
  "achu": {
@@ -478,10 +478,10 @@ export const DISH_PHOTOS = {
   "article": "https://en.wikipedia.org/wiki/Ndol%C3%A9"
  },
  "egusi-soup": {
-  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/EGUSI.JPG/1280px-EGUSI.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-  "credit": "Photo: Zz411 at English Wikipedia · CC BY-SA 3.0 · Wikimedia Commons",
-  "license": "CC BY-SA 3.0",
-  "file": "https://commons.wikimedia.org/wiki/File:EGUSI.JPG",
+  "image": "/photos/egusi-soup-onyenachi64.jpg",
+  "credit": "Photo: Onyenachi64 · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Egusi_soup_with_pounded_yam_and_assorted_meats.jpg",
   "article": "https://en.wikipedia.org/wiki/Egusi"
  },
  "jollof": {

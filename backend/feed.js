@@ -34,7 +34,7 @@ function samePerson(row, person) {
   if (!person?.id) return false;
   if (row.hostId) return row.hostId === person.id;
   if (person.username && row.hostUsername && row.hostUsername === person.username) return true;
-  if (person.name && row.hostName && row.hostName.trim().toLowerCase() === person.name.trim().toLowerCase()) return true;
+  // A shared display name does not establish a private-content relationship.
   return false;
 }
 
@@ -164,6 +164,11 @@ export function createFeed({ file, follows: followRows } = {}) {
     },
     create(author, input) {
       if (!author?.id || !author.username) throw problem(403, 'Create an account from Profile before posting.');
+      const requestId = String(input.requestId || '').trim().slice(0, 80);
+      if (requestId) {
+        const existing = posts.find((post) => post.authorId === author.id && post.requestId === requestId);
+        if (existing) return present(existing, { id: author.id, name: author.name, username: author.username }, rows());
+      }
       const text = String(input.text || '').trim().slice(0, 500);
       const photos = (Array.isArray(input.photos) ? input.photos : []).map((item) => String(item || '')).filter(Boolean).slice(0, 3);
       const video = input.video && typeof input.video === 'object' ? { url: String(input.video.url || '') } : null;
@@ -188,6 +193,7 @@ export function createFeed({ file, follows: followRows } = {}) {
         recipeTitle: String(input.recipeTitle || '').trim().slice(0, 80),
         ...postFoodTags(input),
         audience,
+        requestId: requestId || '',
         createdAt: new Date().toISOString(),
         likes: [],
         comments: [],
