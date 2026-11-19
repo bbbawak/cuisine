@@ -18,6 +18,14 @@ const FILLER_ONLY = /^(?:um+|uh+|erm+|hmm+|ah+|oh+|mhm+|mm+|yeah|yep|ok|okay|so|
 
 const EXPLICIT_LOOKUP = /\b(?:open (?:a |the )?recipe|show (?:me )?(?:a |the )?recipe|look up|find (?:me )?(?:a |the )?recipe|how (?:do|can|to) (?:i |you )?(?:make|cook|prepare)|walk me through|recipe for)\b/i;
 
+const DIRECTED_ASK = /\b(?:i want|what (?:can|should|do you think)|can you|could you|help me|show me|open|make me|how (?:do|can|to)|remind|tell everyone|wait|repeat|instead)\b/i;
+
+const COOK_CONTROL = /\b(?:wait|stop|pause|hold on|next|continue|repeat|sauce|sticking|burning|fire|smoke)\b/i;
+
+const SIDE_CONVERSATION = /\b(?:did you see|have you seen|tell (?:him|her|them|mom|dad)|pick up the kids|my boss|the game|last night|traffic|school run|call (?:him|her|them)|he said|she said|we should go|let'?s go|coming over)\b/i;
+
+const SESSION_MODES = new Set(['ideas', 'surprise', 'ask', 'guide', 'recipe', 'mic_check', 'decide', 'clarify_hear_or_eat', 'serious']);
+
 function fold(text) {
   return String(text || '')
     .toLowerCase()
@@ -32,11 +40,90 @@ function wordCount(text) {
   return fold(text).split(/\s+/).filter(Boolean).length;
 }
 
+function isFollowUpSession({ active = false, priorMode = '' } = {}) {
+  return Boolean(active) || SESSION_MODES.has(String(priorMode || ''));
+}
+
+function relatedToThread(text, { spoken = '', ideas = [] } = {}) {
+  const t = fold(text);
+  if (!t) return false;
+  if (/\b(?:first|second|third|1st|2nd|3rd|that one|the other one|this one)\b/i.test(t)) return true;
+  const hints = [];
+  if (spoken) hints.push(fold(spoken));
+  for (const idea of ideas || []) {
+    const name = fold(idea);
+    if (name) hints.push(name);
+  }
+  for (const hint of hints) {
+    if (!hint) continue;
+    // Shared content words with what she just said / offered (skip tiny glue words).
+    const tw = t.split(/\s+/).filter((w) => w.length > 3);
+    const hw = new Set(hint.split(/\s+/).filter((w) => w.length > 3));
+    let hit = 0;
+    for (const w of tw) if (hw.has(w)) hit += 1;
+    if (hit >= 1 && (KITCHEN.test(t) || hit >= 2)) return true;
+    if (hint.length >= 4 && t.includes(hint)) return true;
+    // Distinctive shortlist token (“lentil” → Red Lentil Soup).
+    for (const w of hint.split(/\s+/)) {
+      if (w.length >= 5 && new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(t)) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Whether speech is aimed at Chloe or continues the open cooking thread.
+ * Room chatter aimed at someone else must stay silent.
+ */
+export function isDirectedOrRelated(text, ctx = {}) {
+  const raw = String(text || '').trim();
+  if (!raw) return { ok: false, reason: 'empty' };
+
+  const bare = stripChefAddress(raw) || raw;
+  const t = fold(bare);
+  const addressed = DIRECTED.test(fold(raw));
+  const directedAsk = DIRECTED_ASK.test(t);
+  const followUp = isFollowUpSession(ctx);
+
+  if (!t || FILLER_ONLY.test(t)) return { ok: false, reason: 'filler' };
+  if (isLikelyTtsEcho(raw, ctx.spoken || '')) return { ok: false, reason: 'tts_echo' };
+  if (BACKGROUND.test(t) && !EXPLICIT_LOOKUP.test(t) && !COOK_CONTROL.test(t) && !addressed) {
+    return { ok: false, reason: 'background' };
+  }
+  if (SIDE_CONVERSATION.test(t) && !addressed && !directedAsk && !EXPLICIT_LOOKUP.test(t)) {
+    return { ok: false, reason: 'side_conversation' };
+  }
+
+  if (addressed || directedAsk || EXPLICIT_LOOKUP.test(t) || COOK_CONTROL.test(t)) {
+    return { ok: true, reason: addressed ? 'addressed' : 'directed' };
+  }
+  if (isMicCheck(raw) || isMicCheck(bare) || isFakeHearDish(raw) || isFakeHearDish(bare)) {
+    return { ok: true, reason: 'mic_check' };
+  }
+  // Bare hello / “hey Chloe” — not “hey mom” or other room greetings.
+  if (/^(?:hello|hi|hey|how are you)(?:\s+(?:there|chloe|chef))?\s*$/i.test(t)) {
+    return { ok: true, reason: 'greeting' };
+  }
+  if (/^(?:hey|hi|hello)\s+(?:chloe|chef)\b/i.test(t)) return { ok: true, reason: 'greeting' };
+
+  if (followUp) {
+    if (relatedToThread(t, ctx)) return { ok: true, reason: 'related_thread' };
+    if (KITCHEN.test(t) && wordCount(t) <= 10) return { ok: true, reason: 'related_kitchen' };
+    if (/^(?:yes|no|next|continue|stop|pause)$/i.test(t)) return { ok: true, reason: 'related_ack' };
+  }
+
+  if (!followUp && KITCHEN.test(t) && (directedAsk || wordCount(t) <= 6)) {
+    return { ok: true, reason: 'kitchen_open' };
+  }
+
+  return { ok: false, reason: followUp ? 'undirected_during_session' : 'undirected' };
+}
+
 /**
  * Whether a finalized mic transcript should become a Chloe turn at all.
  * Reject → stay silent and keep listening (NYLAA stay_silent equivalent).
  */
-export function shouldAcceptVoiceTurn(text, { active = false, priorMode = '' } = {}) {
+export function shouldAcceptVoiceTurn(text, { active = false, priorMode = '', spoken = '', ideas = [] } = {}) {
   const raw = String(text || '').trim();
   if (!raw) return { ok: false, reason: 'empty' };
 
@@ -50,8 +137,8 @@ export function shouldAcceptVoiceTurn(text, { active = false, priorMode = '' } =
   // Trailing unfinished thought — wait for more audio; do not reply yet.
   if (UNFINISHED.test(raw) || UNFINISHED.test(t)) return { ok: false, reason: 'unfinished', hold: true };
 
-  // Background / news / TV — never interrupt, even mid-cook.
-  if (BACKGROUND.test(t) && !EXPLICIT_LOOKUP.test(t) && !/\b(?:wait|pause|help|sauce|sticking|burning|fire|smoke)\b/i.test(t)) {
+  // Background / news / TV — never answer, even mid-cook.
+  if (BACKGROUND.test(t) && !EXPLICIT_LOOKUP.test(t) && !COOK_CONTROL.test(t)) {
     return { ok: false, reason: 'background' };
   }
 
@@ -61,8 +148,14 @@ export function shouldAcceptVoiceTurn(text, { active = false, priorMode = '' } =
   }
 
   const addressed = DIRECTED.test(fold(raw));
-  const directedAsk = /\b(?:i want|what (?:can|should|do you think)|can you|could you|help me|show me|open|make me|how (?:do|can|to)|remind|tell everyone|wait|repeat)\b/i.test(t);
-  const followUp = active || ['ideas', 'surprise', 'ask', 'guide', 'recipe'].includes(String(priorMode || ''));
+  const directedAsk = DIRECTED_ASK.test(t);
+  const followUp = isFollowUpSession({ active, priorMode });
+  const relating = isDirectedOrRelated(raw, { active, priorMode, spoken, ideas });
+
+  // Side conversation in the room — never answer.
+  if (!relating.ok && (relating.reason === 'side_conversation' || relating.reason === 'undirected' || relating.reason === 'undirected_during_session' || relating.reason === 'background')) {
+    return { ok: false, reason: relating.reason };
+  }
 
   // Ad copy / ambient chatter with food words (“chips and flavors…”) — not a Chloe turn.
   if (
@@ -75,18 +168,14 @@ export function shouldAcceptVoiceTurn(text, { active = false, priorMode = '' } =
     return { ok: false, reason: 'ambient_food_words' };
   }
 
-  if (!addressed && !followUp && !KITCHEN.test(t) && !directedAsk && !/^(?:hello|hi|hey|how are you)\b/i.test(t) && wordCount(t) >= 4) {
-    return { ok: false, reason: 'undirected' };
-  }
+  if (!relating.ok) return { ok: false, reason: relating.reason || 'undirected' };
 
   // Mid-conversation ambient without a directed ask still stays silent.
-  if (followUp && wordCount(t) >= 6 && !addressed && !directedAsk && !EXPLICIT_LOOKUP.test(t) && !/\b(?:wait|pause|next|yes|no|repeat|sauce|sticking|burning)\b/i.test(t)) {
-    if (/\b(?:chips|flavors?|on sale|whole family|breaking news)\b/i.test(t)) {
-      return { ok: false, reason: 'ambient_during_session' };
-    }
+  if (followUp && wordCount(t) >= 6 && !addressed && !directedAsk && !EXPLICIT_LOOKUP.test(t) && !COOK_CONTROL.test(t) && !relatedToThread(t, { spoken, ideas }) && !KITCHEN.test(t)) {
+    return { ok: false, reason: 'ambient_during_session' };
   }
 
-  return { ok: true, reason: 'accept' };
+  return { ok: true, reason: relating.reason || 'accept' };
 }
 
 /**
@@ -132,4 +221,104 @@ export function mergeVoiceFragments(previous, next) {
   if (a.toLowerCase().includes(b.toLowerCase())) return a;
   if (b.toLowerCase().includes(a.toLowerCase())) return b;
   return `${a} ${b}`.replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * True when the mic likely heard Chloe's own TTS (speaker bleed), not the cook.
+ * Used so barge-in does not cut her for her own echo.
+ */
+export function isLikelyTtsEcho(heard, spoken) {
+  const a = fold(heard);
+  const b = fold(spoken);
+  if (!a || !b || a.length < 4) return false;
+  if (b.includes(a) && a.length >= 6) return true;
+  if (a.includes(b) && b.length >= 12) return true;
+  const aw = a.split(/\s+/).filter(Boolean);
+  const bw = new Set(b.split(/\s+/).filter(Boolean));
+  if (!aw.length) return false;
+  let hit = 0;
+  for (const w of aw) {
+    if (w.length > 2 && bw.has(w)) hit += 1;
+  }
+  return hit >= Math.max(2, Math.ceil(aw.length * 0.65));
+}
+
+/**
+ * Remove Chloe's own playback from a mic transcript.
+ * Speaker bleed often prepends her last line to the cook's real ask —
+ * that glued text must never become a "You" turn.
+ */
+export function stripTtsEcho(heard, spoken) {
+  const raw = String(heard || '').trim();
+  const said = String(spoken || '').trim();
+  if (!raw) return '';
+  if (!said) return raw;
+
+  // Always tokenize via fold so "signed-in" and punctuation stay aligned with lead counts.
+  const aw = fold(raw).split(/\s+/).filter(Boolean);
+  const bw = fold(said).split(/\s+/).filter(Boolean);
+  if (!aw.length) return '';
+
+  // Shared leading words (exact ASR of her opener), or her full line glued before the cook.
+  let lead = 0;
+  while (lead < aw.length && lead < bw.length && aw[lead] === bw[lead]) lead += 1;
+  // Mic often captures her entire previous reply, then the cook — peel the whole spoken line.
+  if (lead < bw.length && aw.length > bw.length) {
+    const spokenFold = bw.join(' ');
+    const heardFold = aw.join(' ');
+    if (heardFold.startsWith(spokenFold)) lead = bw.length;
+  }
+
+  // Or a long prefix of the heard text that appears anywhere in what she said.
+  if (lead < 3) {
+    const spokenFold = bw.join(' ');
+    for (let len = Math.min(aw.length, bw.length, 16); len >= 4; len -= 1) {
+      const prefix = aw.slice(0, len).join(' ');
+      if (spokenFold.includes(prefix)) {
+        lead = len;
+        break;
+      }
+    }
+  }
+
+  if (lead >= 3) {
+    const rest = aw.slice(lead).join(' ').trim();
+    if (!rest || isLikelyTtsEcho(rest, said)) return '';
+    return rest;
+  }
+
+  // Pure echo of her playback with no leftover cook speech.
+  if (isLikelyTtsEcho(raw, said)) return '';
+
+  // High overall overlap with her line and little leftover kitchen ask → drop.
+  const saidSet = new Set(bw.filter((w) => w.length > 2));
+  let hit = 0;
+  for (const w of aw) if (w.length > 2 && saidSet.has(w)) hit += 1;
+  if (aw.length >= 5 && hit / Math.max(1, aw.filter((w) => w.length > 2).length) >= 0.7) return '';
+
+  return raw;
+}
+
+/**
+ * Whether live mic text while Chloe is speaking should cut her off and listen.
+ * Only when the cook is talking to her or continuing the open thread —
+ * room chatter that is not for her must not cut her or get an answer.
+ */
+export function shouldBargeInOnSpeech(heard, spoken = '', ctx = {}) {
+  const raw = String(heard || '').trim();
+  if (!raw) return false;
+
+  const context = {
+    active: Boolean(ctx.active),
+    priorMode: ctx.priorMode || '',
+    spoken: spoken || ctx.spoken || '',
+    ideas: Array.isArray(ctx.ideas) ? ctx.ideas : [],
+  };
+
+  // Hard cook-control cut-ins even mid-sentence.
+  const t = fold(stripChefAddress(raw) || raw);
+  if (/^(?:wait|stop|pause|hold on)\b/i.test(t)) return true;
+
+  const relating = isDirectedOrRelated(raw, context);
+  return Boolean(relating.ok);
 }

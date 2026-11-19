@@ -7,7 +7,7 @@ import { CHLOE_SYSTEM } from './chloe-system.js';
 /** Public name of Cuisine’s AI chef. */
 export const CHEF_NAME = 'Chloe';
 
-/** Full Chloe persona — shared by dock lines, /api/agent, and assistant chat. */
+/** Full Chloe persona, shared by dock lines, /api/agent, and assistant chat. */
 export const CHEF_PERSONA = CHLOE_SYSTEM;
 
 // Words that mean "this is not the moment for a joke".
@@ -18,32 +18,32 @@ const hash = (text) => [...String(text || '')].reduce((sum, char) => (sum * 31 +
 const pick = (pool, seed) => pool[hash(seed) % pool.length];
 const plural = (n, one, many) => (n === 1 ? one : many);
 
-export const GREETING = 'Hey — I’m Chloe. What are we cooking? Name a dish, what’s in the fridge, or just say “what should I cook?” and I’ll dig in with you. If something is on fire, say so first.';
+export const GREETING = 'Hey, I’m Chloe. What are we cooking? Name a dish, what’s in the fridge, or just say “what should I cook?” and I’ll dig in with you. If something is on fire, say so first.';
 
-/** Strip a leading or trailing “Chloe,” / “Chef” address so routing hears the real ask. */
+/** Strip a leading or trailing “Chloe, ” / “Chef” address so routing hears the real ask. */
 export function stripChefAddress(text) {
   return String(text || '')
-    .replace(/^\s*(?:hey|hi|hello|yo)[,!\s]+/i, '')
-    .replace(/^\s*chloe\b[,!\s]*/i, '')
-    .replace(/^\s*(?:hey|hi|hello|yo)[,!\s]+chloe\b[,!\s]*/i, '')
-    .replace(/[,!\s]+(?:chef|chloe)\s*[.!?]*$/i, '')
+    .replace(/^\s*(?:hey|hi|hello|yo)[, !\s]+/i, '')
+    .replace(/^\s*chloe\b[, !\s]*/i, '')
+    .replace(/^\s*(?:hey|hi|hello|yo)[, !\s]+chloe\b[, !\s]*/i, '')
+    .replace(/[, !\s]+(?:chef|chloe)\s*[.!?]*$/i, '')
     .replace(/\b(?:chef|chloe)\s*$/i, '')
     .trim();
 }
 
-// “Hey”, “hi”, “yo”, “Hey Chloe” — not a dish name. Answer like a person, never search for a recipe called that.
+// “Hey”, “hi”, “yo”, “Hey Chloe”, not a dish name. Answer like a person, never search for a recipe called that.
 const HELLO_ASK = /^(?:hey|hi|hello|howdy|yo|sup|hiya|heya|good\s+(?:morning|afternoon|evening)|what'?s\s+up|whats\s+up)(?:\s+(?:there|chef|chloe|nala|cuisine))?[.!?]*$/i;
 export const isCasualHello = (text) => HELLO_ASK.test(String(text || '').trim()) || HELLO_ASK.test(stripChefAddress(text));
 
-// “Hey Chloe, how are you?” / “I’m so tired” — conversation, never a dish titled that.
-const HOW_ARE_YOU = /^(?:(?:hey|hi|hello|hiya|heya|yo)[,!.]?\s+)?(?:chloe[,!.]?\s+)?(?:how(?:'s|s| are| is)?\s+(?:you(?:\s+(?:doing|feeling))?|it\s+going|everything|your\s+day|things)|what(?:'s|s| is)\s+up|how\s+do\s+you\s+do)(?:\s*[.!?…]*)?$/i;
-// Bare tired/bored only — “I’m tired and want something easy” is a cooking ask, not small talk.
+// “Hey Chloe, how are you?” / “I’m so tired”, conversation, never a dish titled that.
+const HOW_ARE_YOU = /^(?:(?:hey|hi|hello|hiya|heya|yo)[, !.]?\s+)?(?:chloe[, !.]?\s+)?(?:how(?:'s|s| are| is)?\s+(?:you(?:\s+(?:doing|feeling))?|it\s+going|everything|your\s+day|things)|what(?:'s|s| is)\s+up|how\s+do\s+you\s+do)(?:\s*[.!?…]*)?$/i;
+// Bare tired/bored only, “I’m tired and want something easy” is a cooking ask, not small talk.
 const SMALL_TALK = /^(?:i(?:['’]?m| am)\s+(?:so\s+)?(?:tired|exhausted|stressed|bored)(?:\s+today)?|long\s+day(?:\s+today)?)(?:\s*[.!?…]*)?$/i;
-// “Done”, “thanks”, “ok” — acknowledgments, never a recipe called Done.
+// “Done”, “thanks”, “ok”, acknowledgments, never a recipe called Done.
 const ACK = /^(?:done|ok(?:ay)?|cool|nice|great|perfect|got it|thanks(?: you)?|thank you|thx|cheers|bye|goodbye|later)(?:\s*[.!?…]*)?$/i;
 const FOOD_WORD = /\b(?:cook|recipe|make|bake|fry|boil|jollof|eru|ndol[eé]?|dinner|lunch|breakfast|ingredient|pantry|stock|servings?|fufu|soup|stew)\b/i;
 
-/** Mic / hearing / presence checks — never a dish title. */
+/** Mic / hearing / presence checks, never a dish title. */
 const MIC_CHECK_CORE = /^(?:can you hear me|could you hear me|can you hear(?: that| this| us)?|are you (?:there|listening|getting (?:my |the )?audio)|are you getting my audio|you (?:there|listening)|did you (?:get|catch|hear) that|you got that|is this (?:thing )?on|testing(?:\s+(?:the\s+)?(?:mic|microphone|audio))?|mic(?:rophone)? check|audio check|let me know what i can hear|what (?:can|could) i hear|can i (?:be )?hear(?:d)?)\s*[.!?]*$/i;
 
 function bareVoiceText(text) {
@@ -80,7 +80,7 @@ export function splitMicCheckRequest(text) {
   const asked = String(text || '').trim();
   if (!asked) return null;
   const split = asked.match(
-    /^(?:(?:hey|hi|hello|yo)[,!\s]+)?(?:chloe[,!\s]+)?(?:can you hear me|could you hear me|are you (?:there|listening)|mic(?:rophone)? check|testing(?:\s+(?:the\s+)?(?:mic|microphone))|let me know what i can hear)[.!?;:]+\s*(.+)$/i,
+    /^(?:(?:hey|hi|hello|yo)[, !\s]+)?(?:chloe[, !\s]+)?(?:can you hear me|could you hear me|are you (?:there|listening)|mic(?:rophone)? check|testing(?:\s+(?:the\s+)?(?:mic|microphone))|let me know what i can hear)[.!?;:]+\s*(.+)$/i,
   );
   if (split?.[1]?.trim()) {
     const rest = split[1].trim();
@@ -103,12 +103,25 @@ export function clarifyHearOrEatLine() {
   return 'Did you mean whether I can hear you, or are you asking for more ideas on what to eat?';
 }
 
-/** Concrete picks for “what do you think I can eat?” — recommend one. */
+/** Concrete picks for “what do you think I can eat?”, recommend one. */
 export function mealIdeasLine() {
   return 'I’d go with egg fried rice if you want something quick. If you want something cozy, try red lentil soup, or make black bean quesadillas if you’re craving something crispy.';
 }
 
-/** “Are you hungry?” / “are you there?” — chef-directed banter, not a dish title or meal search. */
+/** Category shortlist lines, spoken and concrete. */
+export function categoryIdeasLine({ category = '', countryName = '', pick = '', ideas = [] } = {}) {
+  const label = String(category || 'meal').toLowerCase();
+  if (/soup/i.test(label) && /ital/i.test(String(countryName || ''))) {
+    return 'I’d go with pasta e fagioli if you want something hearty. Minestrone is a good pick if you’re in the mood for a vegetable soup.';
+  }
+  if (pick && ideas.length >= 2) {
+    return `I’d go with ${pick}. Also good: ${ideas.filter((name) => name !== pick).slice(0, 2).join(', ')}.`;
+  }
+  if (pick) return `I’d go with ${pick}.`;
+  return `I can shortlist a few ${countryName ? `${countryName} ` : ''}${label} ideas. Want something quick, cozy, or from your pantry?`;
+}
+
+/** “Are you hungry?” / “are you there?”, chef-directed banter, not a dish title or meal search. */
 export function isChefDirectedChat(text) {
   const asked = String(text || '').trim();
   if (!asked || asked.length > 160) return false;
@@ -144,38 +157,38 @@ export function isSocialConversation(text) {
   return false;
 }
 
-// “Walk me through the steps” / “where do I start” after a dish is in play — not a new search.
+// “Walk me through the steps” / “where do I start” after a dish is in play, not a new search.
 const WALK = /^(?:walk me through(?: the)?(?: steps?)?|walk through\b.*|guide me(?: through(?: (?:it|this|that|the steps?))?)?|start cooking(?: (?:it|this|that))?|let'?s cook(?: (?:it|this|that))?|cook (?:it|this|that)|show me (?:the )?steps|open (?:the )?steps|how do i (?:make|cook) (?:it|this|that)|take me through(?: it| this| that| the steps?)?|where (?:do|should) (?:i|we) start(?: (?:with|on|cooking))?(?: (?:it|this|that))?)\b/i;
 export const isWalkThrough = (text) => WALK.test(String(text || '').trim());
 
 const HELLO = [
-  'Hey — Chloe here. Hungry, stuck, or just saying hi? Tell me a dish, what’s in the fridge, or “what should I cook?”',
-  'Hi — I’m Chloe. Name a dish, list a few foods, or ask what to cook and we’ll go from there.',
-  'Hello. What are you in the mood for — a dish, ingredients, or ideas for tonight?',
+  'Hey, Chloe here. Hungry, stuck, or just saying hi? Tell me a dish, what’s in the fridge, or “what should I cook?”',
+  'Hi, I’m Chloe. Name a dish, list a few foods, or ask what to cook and we’ll go from there.',
+  'Hello. What are you in the mood for, a dish, ingredients, or ideas for tonight?',
 ];
 
 const ACK_LINE = [
   'Got it. Want another dish, a tweak, or shall we keep cooking?',
-  'Alright. Name the next move — a recipe, what’s in the fridge, or “what should I cook?”',
+  'Alright. Name the next move, a recipe, what’s in the fridge, or “what should I cook?”',
   'Noted. Hungry for something else, or ready to dig into a dish?',
 ];
 
 const HOWDY = [
-  "Hey! I’m doing great — especially now that someone’s here to talk food. How’s your day going? Are we cooking something, looking for inspiration, or just chatting?",
-  'Good — thanks for asking. Want ideas for tonight, help with a dish, or shall we just talk kitchen for a bit?',
-  "I’m well, thanks. If you’re tired, we can keep it easy — or tell me what you’re craving and I’ll meet you there.",
+  "Hey! I’m doing great, especially now that someone’s here to talk food. How’s your day going? Are we cooking something, looking for inspiration, or just chatting?",
+  'Good, thanks for asking. Want ideas for tonight, help with a dish, or shall we just talk kitchen for a bit?',
+  "I’m well, thanks. If you’re tired, we can keep it easy, or tell me what you’re craving and I’ll meet you there.",
 ];
 
 const TIRED = [
   'Long day? Then we’re not spending two hours in the kitchen unless you want to. Want something comforting in about 20 minutes?',
-  'Noted — low energy mode. Quick comfort food, or just chat until you’re ready?',
+  'Noted, low energy mode. Quick comfort food, or just chat until you’re ready?',
 ];
 
 const PAUSE_LINE = 'Paused. Say “Chloe, continue” or “next step” when you’re ready.';
-const CONTINUE_LINE = 'Continuing — I’m with you. Say the next step, or tell me what you need.';
+const CONTINUE_LINE = 'Continuing, I’m with you. Say the next step, or tell me what you need.';
 
 const LISTENING = [
-  'I’m listening — go ahead, the pans can wait.',
+  'I’m listening, go ahead, the pans can wait.',
   'Listening. Say it like you would to a friend in the kitchen.',
   'Go on, I’m all ears. Mostly ears. A little bit hungry.',
 ];
@@ -188,8 +201,8 @@ const FOUND = [
 ];
 
 const NONE = [
-  (asked) => `I don’t have “${asked}” written yet — here’s the closest I found. Want me to draft an AI-assisted version?`,
-  (asked) => `No exact recipe called “${asked}” yet. Closest matches below — or I can write a draft if you want.`,
+  (asked) => `I don’t have “${asked}” written yet, here’s the closest I found. Want me to draft an AI-assisted version?`,
+  (asked) => `No exact recipe called “${asked}” yet. Closest matches below, or I can write a draft if you want.`,
   (asked) => `“${asked}” isn’t on the shelf yet. Here is what is closest.`,
 ];
 
@@ -210,13 +223,13 @@ const TROUBLE = [
 
 const SUGGEST = [
   (n, meal) => n > 0
-    ? `Here are a few ${meal} ideas from the catalog to start with — tap one, or tell me a cuisine, time, or mood and I’ll narrow it.`
+    ? `Here are a few ${meal} ideas from the catalog to start with, tap one, or tell me a cuisine, time, or mood and I’ll narrow it.`
     : `I am still thinking about ${meal}. Try “Find me ${meal}”, or name an ingredient.`,
   (n, meal) => n > 0
     ? `Hungry? A short shortlist for ${meal}. Open one, or say “soup”, “something spicy”, or what’s in the fridge.`
     : `Nothing neat for ${meal} yet. Name a country or an ingredient and I will hunt.`,
   (n, meal) => n > 0
-    ? `A focused set of ${meal} picks — not every recipe in the catalog. Which direction: quick, comfort, or a country?`
+    ? `A focused set of ${meal} picks, not every recipe in the catalog. Which direction: quick, comfort, or a country?`
     : `I came up empty for ${meal}. Tell me what is in the fridge, or how much time you have.`,
 ];
 
@@ -244,7 +257,7 @@ export function chefLine(kind, { asked = '', total = 0, meal = '', spoken = fals
     if (HOW_ARE_YOU.test(asked) || HOW_ARE_YOU.test(stripChefAddress(asked))) return pick(HOWDY, seed);
     if (isChefDirectedChat(asked) && /hungry/i.test(asked)) {
       return pick([
-        'Always a little — occupational hazard. Are you hungry, stuck on what to cook, or just saying hi?',
+        'Always a little, occupational hazard. Are you hungry, stuck on what to cook, or just saying hi?',
         'Starving for a good idea, maybe. Want me to pick something, or are we just chatting?',
         'Chronically snack-curious. Tell me a craving, what’s in the fridge, or say “what should I cook?”',
       ], seed);

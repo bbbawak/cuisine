@@ -13,7 +13,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { onAssistantRequest, type AssistantRequest } from '@/features/assistant/openAssistant';
+import { onAssistantRequest, setChloeModeOpen, type AssistantRequest } from '@/features/assistant/openAssistant';
 import { Icon } from '@/kit/Icon';
 import { useReduceMotion } from '@/kit/useReduceMotion';
 import { speakEnglish, stopEnglishVoice, unlockEnglishVoice, interruptEnglishVoice } from '@/lib/englishVoice';
@@ -21,7 +21,7 @@ import { requestJson } from '@/lib/http';
 import { kitchen } from '@/lib/kitchen';
 import { getApiUrl } from '@/utils/api';
 import { clarifyingQuestion, emptyChloeSession, mergeChloeSession, shouldOfferAllergyAsk } from '../../../shared/chloe-session.js';
-import { GREETING, CHEF_NAME, chefLine, clarifyHearOrEatLine, isFakeHearDish, isMicCheck, isSeriousTalk, isSocialConversation, mealIdeasLine, micCheckLine, seriousLine, splitMicCheckRequest } from '../../../shared/chef-voice.js';
+import { GREETING, CHEF_NAME, categoryIdeasLine, chefLine, clarifyHearOrEatLine, isFakeHearDish, isMicCheck, isSeriousTalk, isSocialConversation, mealIdeasLine, micCheckLine, seriousLine, splitMicCheckRequest } from '../../../shared/chef-voice.js';
 import {
   DECIDE_PROMPT,
   decideAskCuisineLine,
@@ -31,7 +31,7 @@ import {
   interpretChefChatTurn,
   isUndecidedCookAsk,
 } from '../../../shared/chef-turn.js';
-import { canDispatchRecipeLookup, mergeVoiceFragments, shouldAcceptVoiceTurn } from '../../../shared/chloe-voice-gate.js';
+import { canDispatchRecipeLookup, isLikelyTtsEcho, mergeVoiceFragments, shouldAcceptVoiceTurn, shouldBargeInOnSpeech, stripTtsEcho } from '../../../shared/chloe-voice-gate.js';
 
 type VoicePhase = 'idle' | 'listening' | 'thinking' | 'speaking' | 'paused' | 'camera' | 'offline';
 type Line = { id: number; role: 'user' | 'chloe'; text: string };
@@ -49,20 +49,25 @@ type SpeechListener = {
 
 const THREAD_KEY = 'cuisine.chloe.mode.thread.v1';
 const SESSION_KEY = 'cuisine.chloe.mode.session.v1';
-const GOLD = '#E8B86D';
-const PINK = '#E8A0C0';
-const INK = '#F6F0E6';
+/** Atelier craft palette, forest night, lime signal, warm ivory (not purple AI). */
+const NIGHT = '#070B09';
+const FOREST = '#0F3D32';
+const LIME = '#CBE06A';
+const GOLD = '#D9BE8C';
+const IVORY = '#F3F5F1';
+const MUTED = 'rgba(243,245,241,0.58)';
+const WAVE_HEIGHTS = [0.28, 0.48, 0.72, 0.95, 0.62, 0.88, 0.4, 0.7, 0.52, 0.82, 0.35, 0.6];
 
 function voiceError(kind: string) {
-  if (kind === 'not-allowed' || kind === 'service-not-allowed') return 'Microphone blocked — allow it in site settings, or type.';
-  if (kind === 'no-speech') return 'Nothing heard — tap the mic and try again.';
-  if (kind === 'network') return 'Voice is offline — type instead.';
+  if (kind === 'not-allowed' || kind === 'service-not-allowed') return 'Microphone blocked, allow it in site settings, or type.';
+  if (kind === 'no-speech') return 'Nothing heard, tap the mic and try again.';
+  if (kind === 'network') return 'Voice is offline, type instead.';
   if (kind === 'aborted') return '';
-  return 'Voice did not catch that — try again or type.';
+  return 'Voice did not catch that, try again or type.';
 }
 
 /**
- * Immersive full-screen Chloe Mode — storyboard voice experience.
+ * Immersive full-screen Chloe Mode, storyboard voice experience.
  * Preserves return route; does not destroy conversation on Back.
  */
 export function ChloeMode() {
@@ -88,12 +93,16 @@ export function ChloeMode() {
   const streamRef = useRef<MediaStream | null>(null);
   const keepListening = useRef(true);
   const speakEpoch = useRef(0);
+  const speakingRef = useRef(false);
+  const lastSpoken = useRef('');
   const voiceBuffer = useRef('');
   const voiceSettle = useRef<ReturnType<typeof setTimeout> | null>(null);
   const answeringVoice = useRef(false);
   const pulse = useRef(new Animated.Value(0)).current;
   const glow = useRef(new Animated.Value(0.4)).current;
+  const wave = useRef(new Animated.Value(0.35)).current;
   const fade = useRef(new Animated.Value(0)).current;
+  const stageLift = useRef(new Animated.Value(18)).current;
 
   const stopMic = () => {
     if (voiceSettle.current) {
@@ -128,6 +137,11 @@ export function ChloeMode() {
   }, []);
 
   useEffect(() => {
+    setChloeModeOpen(open);
+    return () => { if (open) setChloeModeOpen(false); };
+  }, [open]);
+
+  useEffect(() => {
     if (!open) return;
     AsyncStorage.setItem(THREAD_KEY, JSON.stringify(lines.slice(-40))).catch(() => undefined);
     AsyncStorage.setItem(SESSION_KEY, JSON.stringify(sessionRef.current)).catch(() => undefined);
@@ -137,30 +151,56 @@ export function ChloeMode() {
     if (!open || reduce) {
       pulse.stopAnimation();
       glow.stopAnimation();
+      wave.stopAnimation();
       return undefined;
     }
+    const live = phase === 'listening' || phase === 'speaking' || phase === 'thinking';
     const loop = Animated.loop(Animated.sequence([
-      Animated.timing(pulse, { toValue: 1, duration: 1600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-      Animated.timing(pulse, { toValue: 0, duration: 1600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: 1, duration: phase === 'speaking' ? 1100 : 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: 0, duration: phase === 'speaking' ? 1100 : 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
     ]));
     const glowLoop = Animated.loop(Animated.sequence([
-      Animated.timing(glow, { toValue: phase === 'speaking' ? 1 : 0.7, duration: 900, useNativeDriver: true }),
-      Animated.timing(glow, { toValue: 0.35, duration: 900, useNativeDriver: true }),
+      Animated.timing(glow, { toValue: phase === 'speaking' ? 1 : live ? 0.78 : 0.5, duration: 900, useNativeDriver: true }),
+      Animated.timing(glow, { toValue: 0.32, duration: 900, useNativeDriver: true }),
+    ]));
+    const waveLoop = Animated.loop(Animated.sequence([
+      Animated.timing(wave, { toValue: live ? 1 : 0.4, duration: phase === 'speaking' ? 420 : 780, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      Animated.timing(wave, { toValue: live ? 0.38 : 0.28, duration: phase === 'speaking' ? 420 : 780, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
     ]));
     loop.start();
     glowLoop.start();
-    return () => { loop.stop(); glowLoop.stop(); };
-  }, [open, reduce, phase, pulse, glow]);
+    waveLoop.start();
+    return () => { loop.stop(); glowLoop.stop(); waveLoop.stop(); };
+  }, [open, reduce, phase, pulse, glow, wave]);
+
+  useEffect(() => {
+    if (!open || reduce) {
+      stageLift.setValue(0);
+      return;
+    }
+    stageLift.setValue(22);
+    Animated.timing(stageLift, { toValue: 0, duration: 640, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [open, reduce, stageLift]);
 
   const speak = (text: string, thenListen = true) => {
     if (!text?.trim()) return;
     const epoch = ++speakEpoch.current;
+    lastSpoken.current = text;
+    speakingRef.current = true;
     setPhase('speaking');
     unlockEnglishVoice();
+    // Natural barge-in: keep the ear open while she talks, no tap to cut in.
+    if (thenListen && keepListening.current) {
+      setTimeout(() => {
+        if (epoch !== speakEpoch.current || !speakingRef.current || !keepListening.current) return;
+        startListening({ earOnly: true });
+      }, 380);
+    }
     speakEnglish(text)
       .catch(() => undefined)
       .finally(() => {
-        if (epoch !== speakEpoch.current) return; // barged in — leave mic/phase alone
+        if (epoch !== speakEpoch.current) return; // barged in, leave mic/phase alone
+        speakingRef.current = false;
         if (!keepListening.current) {
           setPhase('paused');
           return;
@@ -204,7 +244,7 @@ export function ChloeMode() {
       const prior = (sessionRef.current as { lastTurn?: { kind?: string; mode?: string; ideas?: string[] } })?.lastTurn || null;
       const folded = content.toLowerCase().replace(/[^a-z0-9\s']/g, ' ').replace(/\s+/g, ' ').trim();
 
-      // Hard early exits — never announce a recipe-card lookup for these.
+      // Hard early exits, never announce a recipe-card lookup for these.
       if (/^(?:hey |hi |hello )?(?:chloe[, ]+)?(?:can you hear me|are you getting my audio|mic check|testing)\b/.test(folded)) {
         finish(micCheckLine({ spoken, cooking }), { kind: 'chat', mode: 'mic_check', original: content }, true);
         return;
@@ -233,7 +273,7 @@ export function ChloeMode() {
         return;
       }
       if (/^(?:um+|uh+|hmm+|erm+)\s*$/.test(folded)) {
-        finish('No rush — ask what you can eat and I’ll pick a few ideas, or name a dish.', { kind: 'chat', mode: 'clarify', original: content });
+        finish('No rush, ask what you can eat and I’ll pick a few ideas, or name a dish.', { kind: 'chat', mode: 'clarify', original: content });
         return;
       }
       if (
@@ -279,7 +319,7 @@ export function ChloeMode() {
             15000,
           );
           (sessionRef.current as { pendingMessage?: unknown }).pendingMessage = undefined;
-          const line = sent.reply || (sent.sent ? 'Delivered.' : 'That message did not go through — nothing was sent.');
+          const line = sent.reply || (sent.sent ? 'Delivered.' : 'That message did not go through, nothing was sent.');
           push('chloe', line);
           speak(line);
         } catch {
@@ -291,7 +331,7 @@ export function ChloeMode() {
       }
       if (/^(?:no|cancel|never mind|don'?t send)\b/i.test(content) && (sessionRef.current as { pendingMessage?: unknown }).pendingMessage) {
         (sessionRef.current as { pendingMessage?: unknown }).pendingMessage = undefined;
-        const line = 'Canceled — nothing was sent.';
+        const line = 'Canceled, nothing was sent.';
         push('chloe', line);
         speak(line);
         return;
@@ -339,17 +379,17 @@ export function ChloeMode() {
         const more = names.length > 6 ? ` and ${names.length - 6} more` : '';
         const line = turn.mode === 'access'
           ? (names.length
-            ? `Yes — I can see your Cuisine pantry on this device. You’ve got ${names.length} item${names.length === 1 ? '' : 's'}${preview ? `: ${preview}${more}` : ''}. Want ideas from what’s there?`
-            : 'Yes — I can read your Cuisine pantry on this device, but it’s empty right now. Add a few foods in My Pantry, or tell me what’s in the fridge.')
+            ? `Yes, I can see your Cuisine pantry on this device. You’ve got ${names.length} item${names.length === 1 ? '' : 's'}${preview ? `: ${preview}${more}` : ''}. Want ideas from what’s there?`
+            : 'Yes, I can read your Cuisine pantry on this device, but it’s empty right now. Add a few foods in My Pantry, or tell me what’s in the fridge.')
           : (names.length
-            ? `Using your pantry — ${names.length} item${names.length === 1 ? '' : 's'}${preview ? `: ${preview}${more}` : ''}. Say what you feel like, or ask what you can cook.`
+            ? `Using your pantry, ${names.length} item${names.length === 1 ? '' : 's'}${preview ? `: ${preview}${more}` : ''}. Say what you feel like, or ask what you can cook.`
             : 'Your pantry looks empty on this device. Add foods in My Pantry, or list a few ingredients.');
         push('chloe', line);
         speak(line);
         return;
       }
       if (turn.kind === 'pantry_check') {
-        const line = 'Which dish are we checking against your pantry? Name it and I’ll compare — I won’t invent what’s in your fridge.';
+        const line = 'Which dish are we checking against your pantry? Name it and I’ll compare, I won’t invent what’s in your fridge.';
         push('chloe', line);
         speak(line);
         return;
@@ -363,6 +403,27 @@ export function ChloeMode() {
           mode: 'ideas',
           ideas: (turn as { ideas?: string[] }).ideas || ['Egg Fried Rice', 'Red Lentil Soup', 'Black Bean Quesadillas'],
           pick: (turn as { pick?: string }).pick || 'Egg Fried Rice',
+        };
+        push('chloe', line);
+        speak(line);
+        return;
+      }
+      if (turn.kind === 'recommend_category' || (turn.kind === 'decide' && turn.mode === 'category')) {
+        const constraints = (turn as { constraints?: { countryName?: string } }).constraints || {};
+        const ideas = Array.isArray((turn as { ideas?: string[] }).ideas) ? (turn as { ideas: string[] }).ideas : [];
+        const pick = String((turn as { pick?: string }).pick || ideas[0] || '');
+        const line = categoryIdeasLine({
+          category: String((turn as { categoryLabel?: string; category?: string }).categoryLabel || (turn as { category?: string }).category || ''),
+          countryName: constraints.countryName || '',
+          pick,
+          ideas,
+        });
+        (sessionRef.current as { lastTurn?: unknown }).lastTurn = {
+          ...turn,
+          kind: 'recommend_category',
+          mode: 'category',
+          ideas: ideas.length ? ideas : undefined,
+          pick: pick || undefined,
         };
         push('chloe', line);
         speak(line);
@@ -399,7 +460,7 @@ export function ChloeMode() {
         return;
       }
       if (turn.kind === 'guide') {
-        const line = 'Let’s start with the dish we just picked. I’ll walk the heat, the timing, and how you know it’s ready — open the recipe card or say the dish name if you want a different one.';
+        const line = 'Let’s start with the dish we just picked. I’ll walk the heat, the timing, and how you know it’s ready, open the recipe card or say the dish name if you want a different one.';
         push('chloe', line);
         speak(line);
         return;
@@ -412,7 +473,7 @@ export function ChloeMode() {
           const tired = /quick|easy/i.test(String(constraints.mood || '')) || (constraints.minutes != null && constraints.minutes <= 30);
           const line = tired
             ? 'Let’s keep it easy tonight. If you’ve got eggs and bread, I’d make scrambled eggs on toast. Ten minutes, one pan. Want to start, use your pantry, or hear another idea?'
-            : `What sounds right for ${constraints.meal || 'tonight'} — something quick, from your pantry, or a surprise?`;
+            : `What sounds right for ${constraints.meal || 'tonight'}, something quick, from your pantry, or a surprise?`;
           push('chloe', line);
           speak(line);
           return;
@@ -463,7 +524,7 @@ export function ChloeMode() {
         replyText = micCheckLine({ spoken, cooking });
       } else if (shouldOfferAllergyAsk(sessionRef.current, askText)) {
         sessionRef.current = mergeChloeSession(sessionRef.current, { allergyAsked: true });
-        replyText = clarifyingQuestion(sessionRef.current) || 'Before we start — any allergies or ingredients I should avoid?';
+        replyText = clarifyingQuestion(sessionRef.current) || 'Before we start, any allergies or ingredients I should avoid?';
       } else {
         // Conversation-first: answer with GPT. Do not announce “finding a recipe card”.
         const clarify = clarifyingQuestion(sessionRef.current);
@@ -499,16 +560,16 @@ export function ChloeMode() {
           replyText = result.reply;
           if (clarify && !sessionRef.current.allergyAsked) replyText = `${replyText} ${clarify}`;
         } else if (turn.kind === 'draft') {
-          replyText = `I can draft an AI-assisted ${turn.dish || 'recipe'} — labeled, not kitchen-tested. Want me to open the draft flow?`;
+          replyText = `I can draft an AI-assisted ${turn.dish || 'recipe'}, labeled, not kitchen-tested. Want me to open the draft flow?`;
         } else if (turn.kind === 'recipe' && turn.dish && canDispatchRecipeLookup(askText, turn)) {
-          // Clear retrieval intent only — never announce a catalog card hunt.
-          replyText = `Got it — ${String(turn.dish).replace(/\b(?:chef|chloe)\b$/i, '').trim()}. Want the steps, a quicker version, or something else with that?`;
+          // Clear retrieval intent only, never announce a catalog card hunt.
+          replyText = `Got it, ${String(turn.dish).replace(/\b(?:chef|chloe)\b$/i, '').trim()}. Want the steps, a quicker version, or something else with that?`;
         } else if (turn.kind === 'recipe') {
           replyText = mealIdeasLine();
         } else if (turn.kind === 'decide') {
           replyText = mealIdeasLine();
         } else {
-          replyText = 'Tell me a dish, what’s in the fridge, or how much time you have — I’ll meet you there.';
+          replyText = 'Tell me a dish, what’s in the fridge, or how much time you have, I’ll meet you there.';
         }
         if (/look up|finds the card/i.test(replyText)) replyText = mealIdeasLine();
       }
@@ -528,12 +589,18 @@ export function ChloeMode() {
     }
   };
 
-  const startListening = () => {
-    if (recognizer.current) return; // already open — no retap needed
-    if (answeringVoice.current || busy) return;
-    speakEpoch.current += 1;
+  const startListening = (opts: { earOnly?: boolean } = {}) => {
+    const earOnly = Boolean(opts.earOnly);
+    if (recognizer.current) return; // already open, no retap needed
+    if (answeringVoice.current) return;
+    if (busy && !earOnly) return;
+    if (!earOnly) {
+      // Explicit listen / tap: cut any leftover TTS, then hear.
+      speakEpoch.current += 1;
+      speakingRef.current = false;
+      interruptEnglishVoice();
+    }
     unlockEnglishVoice();
-    interruptEnglishVoice();
     setNote('');
     const scope = (Platform.OS === 'web' ? window : null) as unknown as {
       SpeechRecognition?: new () => SpeechListener;
@@ -541,7 +608,7 @@ export function ChloeMode() {
     } | null;
     const Ctor = scope?.SpeechRecognition || scope?.webkitSpeechRecognition;
     if (!Ctor) {
-      setNote('This browser cannot hear you — use the keyboard.');
+      setNote('This browser cannot hear you, use the keyboard.');
       setTyping(true);
       return;
     }
@@ -558,29 +625,57 @@ export function ChloeMode() {
         if (keepListening.current && !recognizer.current) setTimeout(() => startListening(), 400);
         return;
       }
-      const prior = (sessionRef.current as { lastTurn?: { mode?: string; kind?: string } })?.lastTurn;
-      const gate = shouldAcceptVoiceTurn(text, {
+      // Strip Chloe's own playback before any user turn is created.
+      const cleaned = stripTtsEcho(text, lastSpoken.current);
+      if (!cleaned || isLikelyTtsEcho(cleaned, lastSpoken.current)) {
+        if (keepListening.current && !recognizer.current) setTimeout(() => startListening(), 400);
+        return;
+      }
+      const prior = (sessionRef.current as { lastTurn?: { mode?: string; kind?: string; ideas?: string[] } })?.lastTurn;
+      const sessionCtx = {
         active: Boolean(sessionRef.current?.activeRecipeId || prior?.kind === 'guide' || lines.length > 1),
         priorMode: prior?.mode || '',
-      });
+        spoken: lastSpoken.current,
+        ideas: Array.isArray(prior?.ideas) ? prior.ideas : [],
+      };
+      const gate = shouldAcceptVoiceTurn(cleaned, sessionCtx);
       if (!gate.ok) {
-        // stay_silent — background / unfinished / undirected. Keep listening; do not speak or look up.
+        // stay_silent, side talk / background / unfinished. Keep listening; never answer.
         if (gate.hold) {
-          voiceBuffer.current = text; // wait for the rest of the thought
+          voiceBuffer.current = cleaned; // wait for the rest of the thought
         }
         if (keepListening.current && !recognizer.current) setTimeout(() => startListening(), 400);
         return;
       }
       answeringVoice.current = true;
       stopMic();
-      void answer(text, true).finally(() => {
+      void answer(cleaned, true).finally(() => {
         answeringVoice.current = false;
       });
+    };
+    const cutInIfSpeaking = (live: string) => {
+      if (!speakingRef.current) return;
+      const cleaned = stripTtsEcho(live, lastSpoken.current);
+      if (!cleaned) return;
+      const prior = (sessionRef.current as { lastTurn?: { mode?: string; kind?: string; ideas?: string[] } })?.lastTurn;
+      const ok = shouldBargeInOnSpeech(cleaned, lastSpoken.current, {
+        active: Boolean(sessionRef.current?.activeRecipeId || prior?.kind === 'guide' || lines.length > 1),
+        priorMode: prior?.mode || '',
+        ideas: Array.isArray(prior?.ideas) ? prior.ideas : [],
+      });
+      if (!ok) return;
+      speakEpoch.current += 1;
+      speakingRef.current = false;
+      interruptEnglishVoice();
+      setPhase('listening');
     };
     heard.onresult = (event) => {
       const parts = Array.from(event.results || []) as Array<{ isFinal?: boolean; 0?: { transcript?: string } }>;
       const live = parts.map((part) => part[0]?.transcript || '').join(' ').trim();
-      setInterim(live);
+      const cleanedLive = stripTtsEcho(live, lastSpoken.current);
+      setInterim(cleanedLive || '');
+      // While she talks: real cook speech stops her immediately; TTS echo is ignored.
+      if (cleanedLive) cutInIfSpeaking(cleanedLive);
       // Interim never submits. Only finalized segments accumulate, then we wait for silence.
       let gotFinal = false;
       for (const part of parts) {
@@ -592,14 +687,17 @@ export function ChloeMode() {
       }
       if (!gotFinal) return;
       if (voiceSettle.current) clearTimeout(voiceSettle.current);
-      // Trailing “I mean, because…” / thinking pause — give them room before we answer.
+      // Trailing “I mean, because…” / thinking pause, give them room before we answer.
       const holdMs = /(?:i mean|because|so|and then|um+|uh+)\s*$/i.test(voiceBuffer.current) ? 2200 : 1100;
       voiceSettle.current = setTimeout(flushVoice, holdMs);
     };
     heard.onerror = (event) => {
       const kind = event?.error || '';
       if (kind === 'aborted' || kind === 'no-speech') {
-        if (keepListening.current) setTimeout(() => startListening(), 450);
+        if (keepListening.current && !answeringVoice.current) {
+          const again = speakingRef.current ? { earOnly: true } : {};
+          setTimeout(() => startListening(again), 450);
+        }
         return;
       }
       setNote(voiceError(kind));
@@ -612,19 +710,20 @@ export function ChloeMode() {
         return;
       }
       if (keepListening.current && !answeringVoice.current) {
-        setPhase('idle');
-        setTimeout(() => startListening(), 450);
+        if (!speakingRef.current) setPhase('idle');
+        const again = speakingRef.current ? { earOnly: true } : {};
+        setTimeout(() => startListening(again), 450);
         return;
       }
-      setPhase('idle');
+      if (!speakingRef.current) setPhase('idle');
     };
     try {
       recognizer.current = heard;
       heard.start();
-      setPhase('listening');
       keepListening.current = true;
+      if (!earOnly) setPhase('listening');
     } catch {
-      setNote('Microphone could not start — type instead.');
+      setNote('Microphone could not start, type instead.');
       setTyping(true);
     }
   };
@@ -635,7 +734,7 @@ export function ChloeMode() {
       keepListening.current = false;
       stopMic();
       setPhase('paused');
-      setNote('Paused — tap the mic when you want to talk again.');
+      setNote('Paused. Tap the circle when you want to talk again.');
       return;
     }
     keepListening.current = true;
@@ -752,13 +851,13 @@ export function ChloeMode() {
       if (items.length) {
         sessionRef.current = mergeChloeSession(sessionRef.current, {
           pantry: [...new Set([...(sessionRef.current.pantry || []), ...items])].slice(0, 40),
-          visionNote: 'Still photo only — not live vision.',
+          visionNote: 'Still photo only, not live vision.',
         });
       }
       const reply = look.reply
         || look.observation
         || (items.length
-          ? `From this still photo I can see: ${items.slice(0, 6).join(', ')}. I cannot confirm doneness or safety from appearance alone — what’s the internal temperature if this is meat?`
+          ? `From this still photo I can see: ${items.slice(0, 6).join(', ')}. I cannot confirm doneness or safety from appearance alone, what’s the internal temperature if this is meat?`
           : 'I could not clearly identify food in that still photo. Describe what you see, or try a sharper shot of the label.');
       push('user', draft.trim() || 'Chloe, look at this.');
       push('chloe', reply);
@@ -777,86 +876,134 @@ export function ChloeMode() {
   if (!open) return null;
 
   const statusLabel = {
-    idle: 'Ready',
-    listening: 'Listening… I’m with you',
-    thinking: 'Thinking…',
-    speaking: 'Speaking… tap mic to cut in',
-    paused: 'Paused — tap mic to talk',
-    camera: 'Camera — still photo',
+    idle: 'Ready when you are',
+    listening: 'Listening, I’m with you',
+    thinking: 'Thinking with you…',
+    speaking: 'Speaking, just talk to cut in',
+    paused: 'Paused. Tap to talk again',
+    camera: 'Still photo, not live vision',
     offline: 'Connection interrupted',
   }[phase];
 
-  const orbScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, phase === 'speaking' ? 1.08 : 1.04] });
-  const orbOpacity = glow;
+  const live = phase === 'listening' || phase === 'speaking' || phase === 'thinking';
+  const micLive = phase === 'listening' || phase === 'speaking';
+  const lastChloe = [...lines].reverse().find((line) => line.role === 'chloe');
+  const history = lines.filter((line) => line.id !== lastChloe?.id).slice(-8);
+  const orbScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, phase === 'speaking' ? 1.07 : 1.035] });
+  const ringScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] });
+  const ringOpacity = glow.interpolate({ inputRange: [0.32, 1], outputRange: [0.2, 0.55] });
+  const signal = phase === 'speaking' ? GOLD : phase === 'listening' ? LIME : phase === 'thinking' ? '#9CC9AE' : 'rgba(243,245,241,0.35)';
+
+  const resetThread = () => {
+    interruptEnglishVoice();
+    stopMic();
+    setLines([]);
+    setInterim('');
+    setNote('');
+    setDraft('');
+    AsyncStorage.multiRemove([THREAD_KEY, SESSION_KEY]).catch(() => undefined);
+    sessionRef.current = emptyChloeSession();
+    const hello = GREETING;
+    push('chloe', hello);
+    keepListening.current = true;
+    setPhase('idle');
+    speak(hello, true);
+  };
+
+  const onMicPress = () => {
+    if (phase === 'speaking' || phase === 'thinking' || (phase === 'listening' && speakingRef.current)) {
+      keepListening.current = false;
+      speakEpoch.current += 1;
+      speakingRef.current = false;
+      interruptEnglishVoice();
+      stopMic();
+      setBusy(false);
+      setPhase('paused');
+      setNote('Paused. Tap the circle when you want to talk again.');
+      return;
+    }
+    if (phase === 'paused') {
+      keepListening.current = true;
+      setPhase('idle');
+      setNote('');
+      startListening();
+      return;
+    }
+    listen();
+  };
 
   return (
     <Animated.View
       accessibilityViewIsModal
-      style={[styles.root, { opacity: fade, paddingTop: insets.top + 8, paddingBottom: Math.max(insets.bottom, 12) }]}
+      style={[styles.root, { opacity: fade, paddingTop: insets.top + 10, paddingBottom: Math.max(insets.bottom, 16) }]}
     >
-      <View style={styles.mist} pointerEvents="none" />
+      <View style={styles.atmosphere} pointerEvents="none" />
+      <View style={styles.vignette} pointerEvents="none" />
+
       <View style={styles.topRow}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Back to Cuisine" onPress={closeMode} style={styles.back} hitSlop={8}>
-          <Text style={styles.backText}>← Back</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Back to Cuisine" onPress={closeMode} style={styles.topBtn} hitSlop={8}>
+          <Text style={styles.topBtnText}>Back</Text>
         </Pressable>
         <Text accessibilityRole="header" style={styles.brand}>{CHEF_NAME}</Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Start a new chat"
-          onPress={() => {
-            interruptEnglishVoice();
-            stopMic();
-            setLines([]);
-            setInterim('');
-            setNote('');
-            setDraft('');
-            AsyncStorage.multiRemove([THREAD_KEY, SESSION_KEY]).catch(() => undefined);
-            sessionRef.current = emptyChloeSession();
-            const hello = GREETING;
-            push('chloe', hello);
-            keepListening.current = true;
-            setPhase('idle');
-            speak(hello, true);
-          }}
-          style={styles.back}
-          hitSlop={8}
-        >
-          <Text style={styles.backText}>New</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Start a new chat" onPress={resetThread} style={styles.topBtn} hitSlop={8}>
+          <Text style={styles.topBtnText}>New</Text>
         </Pressable>
       </View>
 
-      <View style={styles.stage}>
-        <Animated.View style={[styles.orbWrap, { transform: [{ scale: reduce ? 1 : orbScale }], opacity: reduce ? 0.9 : orbOpacity }]}>
-          <View style={[styles.orbOuter, phase === 'speaking' && styles.orbSpeaking, phase === 'listening' && styles.orbListening]} />
-          <View style={styles.orbMid} />
-          <View style={styles.orbCore}>
-            <Icon name={phase === 'paused' ? 'pause' : 'mic'} size={28} color="#1A1208" />
-          </View>
-        </Animated.View>
-        <Text accessibilityLiveRegion="polite" style={styles.status}>{entering ? 'Waking up…' : statusLabel}</Text>
+      <Animated.View style={[styles.stage, { transform: [{ translateY: reduce ? 0 : stageLift }] }]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={micLive ? 'Pause Chloe' : phase === 'paused' ? 'Resume listening' : 'Talk with Chloe'}
+          onPress={onMicPress}
+          style={styles.presenceHit}
+        >
+          <Animated.View style={[styles.presence, { transform: [{ scale: reduce ? 1 : orbScale }], opacity: reduce ? 0.94 : glow }]}>
+            <Animated.View style={[styles.ringOuter, { borderColor: signal, transform: [{ scale: reduce ? 1 : ringScale }], opacity: reduce ? 0.35 : ringOpacity }]} />
+            <View style={[styles.ringMid, { borderColor: phase === 'speaking' ? 'rgba(217,190,140,0.4)' : 'rgba(203,224,106,0.32)' }]} />
+            <View style={[styles.core, {
+              backgroundColor: phase === 'paused' ? 'rgba(243,245,241,0.16)' : micLive ? LIME : GOLD,
+            }]}>
+              <View style={styles.waveInCore} accessibilityLabel={phase === 'speaking' ? 'Speaking' : 'Listening'}>
+                {(phase === 'paused' ? [0.35, 0.35, 0.35, 0.35, 0.35] : WAVE_HEIGHTS.slice(0, 7)).map((height, i) => (
+                  <Animated.View
+                    key={i}
+                    style={{
+                      width: 3,
+                      height: 22 * height,
+                      borderRadius: 99,
+                      backgroundColor: phase === 'paused' ? IVORY : '#10160F',
+                      opacity: phase === 'paused' ? 0.45 : live ? wave : 0.55,
+                      transform: [{ scaleY: reduce || !live || phase === 'paused' ? 1 : wave }],
+                    }}
+                  />
+                ))}
+              </View>
+            </View>
+          </Animated.View>
+        </Pressable>
 
-        <View style={styles.wave} accessibilityLabel={phase === 'speaking' ? 'Speaking waveform' : 'Listening waveform'}>
-          {phase === 'speaking' ? (
-            <View style={styles.liquidWave}>
-              {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-                <View key={i} style={[styles.liquidBar, { height: 8 + ((i * 7) % 18), backgroundColor: i % 2 ? PINK : GOLD, opacity: 0.55 + (i % 3) * 0.15 }]} />
-              ))}
-            </View>
-          ) : (
-            <View style={styles.dotWave}>
-              {Array.from({ length: 28 }).map((_, i) => (
-                <View key={i} style={[styles.dot, { opacity: phase === 'listening' ? 0.35 + (i % 5) * 0.12 : 0.22 }]} />
-              ))}
-            </View>
-          )}
+        <View style={styles.statusRow} accessibilityLiveRegion="polite">
+          <View style={[styles.livePip, { backgroundColor: live ? signal : 'rgba(243,245,241,0.25)' }]} />
+          <Text style={styles.status}>{entering ? 'Waking up…' : statusLabel}</Text>
         </View>
-      </View>
+      </Animated.View>
 
-      <ScrollView style={styles.transcript} contentContainerStyle={{ gap: 10, paddingBottom: 12 }} accessibilityLabel="Conversation">
-        {lines.slice(-12).map((line) => (
-          <View key={line.id} style={[styles.bubble, line.role === 'user' ? styles.userBubble : styles.chloeBubble]}>
-            <Text style={styles.bubbleText}>{line.text}</Text>
-          </View>
+      <ScrollView
+        style={styles.transcript}
+        contentContainerStyle={styles.transcriptInner}
+        accessibilityLabel="Conversation"
+        showsVerticalScrollIndicator={false}
+      >
+        {lastChloe ? (
+          <Text style={styles.featureText}>{lastChloe.text}</Text>
+        ) : null}
+        {history.map((line) => (
+          <Text
+            key={line.id}
+            style={[styles.lineText, line.role === 'user' ? styles.lineUser : styles.lineChloe]}
+          >
+            {line.role === 'user' ? `You  ${line.text}` : line.text}
+          </Text>
         ))}
         {interim ? <Text style={styles.interim}>{interim}</Text> : null}
         {note ? <Text style={styles.note}>{note}</Text> : null}
@@ -864,9 +1011,9 @@ export function ChloeMode() {
 
       {cameraOn ? (
         <View style={styles.cameraPanel}>
-          <Text style={styles.cameraNote}>Still photo only — Chloe does not claim continuous live vision. She will not certify food as safe from appearance alone.</Text>
+          <Text style={styles.cameraNote}>Still photo only. Chloe will not certify food as safe from appearance alone.</Text>
           {/* @ts-expect-error web video */}
-          <video ref={videoRef} muted playsInline style={{ width: '100%', maxHeight: 180, borderRadius: 16, objectFit: 'cover', backgroundColor: '#111' }} />
+          <video ref={videoRef} muted playsInline style={{ width: '100%', maxHeight: 180, borderRadius: 18, objectFit: 'cover', backgroundColor: '#0A0D0B' }} />
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Pressable accessibilityRole="button" onPress={() => void captureLook()} style={styles.captureBtn}>
               <Text style={styles.captureText}>{busy ? 'Reading…' : 'Show Chloe'}</Text>
@@ -884,46 +1031,26 @@ export function ChloeMode() {
             accessibilityLabel="Type to Chloe"
             value={draft}
             onChangeText={setDraft}
-            placeholder="Type instead…"
-            placeholderTextColor="rgba(246,240,230,0.45)"
+            placeholder="Type to Chloe…"
+            placeholderTextColor="rgba(243,245,241,0.4)"
             style={styles.input}
             onSubmitEditing={() => { void answer(draft, false); setTyping(false); }}
           />
           <Pressable accessibilityRole="button" accessibilityLabel="Send" onPress={() => { void answer(draft, false); setTyping(false); }} style={styles.send}>
-            <Icon name="sparkle" size={18} color="#1A1208" />
+            <Icon name="sparkle" size={18} color="#10160F" />
           </Pressable>
         </View>
       ) : null}
 
-      <View style={styles.controls}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Show Chloe the camera" onPress={() => void startCamera()} style={styles.sideBtn}>
-          <Icon name="camera" size={22} color={INK} />
+      <View style={styles.tools}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Show Chloe the camera" onPress={() => void startCamera()} style={styles.toolBtn} hitSlop={6}>
+          <Icon name="camera" size={18} color={MUTED} />
+          <Text style={styles.toolLabel}>Show</Text>
         </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={phase === 'speaking' || phase === 'listening' ? 'Pause Chloe' : 'Talk to Chloe'}
-          onPress={() => {
-            if (phase === 'speaking' || phase === 'thinking') {
-              keepListening.current = true;
-              setBusy(false);
-              startListening();
-              return;
-            }
-            if (phase === 'paused') {
-              keepListening.current = true;
-              setPhase('idle');
-              setNote('');
-              startListening();
-              return;
-            }
-            listen();
-          }}
-          style={[styles.micBtn, (phase === 'listening' || phase === 'speaking') && styles.micActive]}
-        >
-          <Icon name={phase === 'paused' ? 'pause' : 'mic'} size={28} color="#1A1208" />
-        </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Type instead" onPress={() => setTyping((value) => !value)} style={styles.sideBtn}>
-          <Icon name="pen" size={22} color={INK} />
+        <View style={styles.toolRule} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Type instead" onPress={() => setTyping((value) => !value)} style={styles.toolBtn} hitSlop={6}>
+          <Icon name="pen" size={18} color={MUTED} />
+          <Text style={styles.toolLabel}>Type</Text>
         </Pressable>
       </View>
     </Animated.View>
@@ -933,111 +1060,144 @@ export function ChloeMode() {
 const styles = StyleSheet.create({
   root: {
     ...StyleSheet.absoluteFillObject,
-    zIndex: 2000,
-    backgroundColor: '#07060A',
-    paddingHorizontal: 18,
+    zIndex: 5000,
+    backgroundColor: NIGHT,
+    paddingHorizontal: 20,
+    ...(Platform.OS === 'web' ? {
+      position: 'fixed',
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0,
+      width: '100vw',
+      height: '100dvh',
+    } as object : null),
   },
-  mist: {
+  atmosphere: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: NIGHT,
+    ...(Platform.OS === 'web' ? {
+      backgroundImage: [
+        'radial-gradient(ellipse 80% 55% at 50% 18%, rgba(15,61,50,0.85), transparent 70%)',
+        'radial-gradient(ellipse 70% 45% at 50% 88%, rgba(203,224,106,0.12), transparent 60%)',
+        'radial-gradient(ellipse 50% 35% at 78% 42%, rgba(217,190,140,0.12), transparent 55%)',
+        'linear-gradient(180deg, #070B09 0%, #0A1210 48%, #070B09 100%)',
+      ].join(', '),
+    } as object : null),
+  },
+  vignette: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: 'transparent',
-    // Warm atmospheric wash — restrained, not a purple AI cliché.
     ...(Platform.OS === 'web' ? {
-      backgroundImage: 'radial-gradient(ellipse at 50% 30%, rgba(232,184,109,0.18), transparent 55%), radial-gradient(ellipse at 50% 100%, rgba(232,160,192,0.12), transparent 45%)',
+      backgroundImage: 'radial-gradient(ellipse at center, transparent 38%, rgba(0,0,0,0.55) 100%)',
     } as object : null),
   },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
-  back: { minHeight: 44, justifyContent: 'center', paddingRight: 8 },
-  backText: { color: 'rgba(246,240,230,0.78)', fontFamily: 'Figtree_600SemiBold', fontSize: 14 },
-  brand: { color: INK, fontFamily: 'Fraunces_600SemiBold', fontSize: 18, letterSpacing: -0.3 },
-  stage: { alignItems: 'center', paddingTop: 18, gap: 8 },
-  orbWrap: { width: 168, height: 168, alignItems: 'center', justifyContent: 'center' },
-  orbOuter: {
+  topBtn: { minHeight: 44, justifyContent: 'center', minWidth: 64 },
+  topBtnText: { color: MUTED, fontFamily: 'Figtree_600SemiBold', fontSize: 15 },
+  brand: {
+    color: IVORY,
+    fontFamily: 'Figtree_700Bold',
+    fontSize: 22,
+    letterSpacing: -0.4,
+  },
+  stage: { alignItems: 'center', paddingTop: 28, gap: 14 },
+  presenceHit: { alignItems: 'center', justifyContent: 'center' },
+  presence: { width: 180, height: 180, alignItems: 'center', justifyContent: 'center' },
+  ringOuter: {
     position: 'absolute',
-    width: 168,
-    height: 168,
-    borderRadius: 84,
+    width: 180,
+    height: 180,
+    borderRadius: 90,
     borderWidth: 1.5,
-    borderColor: 'rgba(232,184,109,0.45)',
-    backgroundColor: 'rgba(232,184,109,0.06)',
-    shadowColor: GOLD,
-    shadowOpacity: 0.55,
-    shadowRadius: 28,
+    backgroundColor: 'rgba(15,61,50,0.3)',
   },
-  orbListening: { borderColor: 'rgba(232,184,109,0.75)' },
-  orbSpeaking: { borderColor: 'rgba(232,160,192,0.7)', shadowColor: PINK },
-  orbMid: {
+  ringMid: {
     position: 'absolute',
-    width: 118,
-    height: 118,
-    borderRadius: 59,
+    width: 128,
+    height: 128,
+    borderRadius: 64,
     borderWidth: 1,
-    borderColor: 'rgba(232,160,192,0.35)',
-    backgroundColor: 'rgba(232,160,192,0.08)',
+    backgroundColor: 'rgba(203,224,106,0.05)',
   },
-  orbCore: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: GOLD,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  name: { color: INK, fontFamily: 'Fraunces_600SemiBold', fontSize: 34, letterSpacing: -0.6, marginTop: 6 },
-  status: { color: 'rgba(246,240,230,0.62)', fontFamily: 'Figtree_500Medium', fontSize: 15 },
-  wave: { width: '78%', maxWidth: 320, height: 28, marginTop: 10, justifyContent: 'center' },
-  dotWave: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: 'rgba(246,240,230,0.55)' },
-  liquidWave: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, height: 28 },
-  liquidBar: { width: 6, borderRadius: 4 },
-  transcript: { flexGrow: 1, flexShrink: 1, marginTop: 12, maxHeight: 220 },
-  bubble: { borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, gap: 4 },
-  userBubble: { alignSelf: 'flex-end', maxWidth: '88%', backgroundColor: 'rgba(232,184,109,0.18)' },
-  chloeBubble: { alignSelf: 'stretch', backgroundColor: 'rgba(255,255,255,0.06)' },
-  bubbleLabel: { color: 'rgba(246,240,230,0.45)', fontFamily: 'Figtree_600SemiBold', fontSize: 11, letterSpacing: 1 },
-  bubbleText: { color: INK, fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 23 },
-  interim: { color: 'rgba(246,240,230,0.55)', fontFamily: 'Figtree_500Medium', fontSize: 14, fontStyle: 'italic' },
-  note: { color: '#F0C9A0', fontFamily: 'Figtree_500Medium', fontSize: 13, lineHeight: 18 },
-  cameraPanel: { gap: 10, marginBottom: 10, padding: 12, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.06)' },
-  cameraNote: { color: 'rgba(246,240,230,0.7)', fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18 },
-  captureBtn: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: GOLD, justifyContent: 'center' },
-  captureText: { color: '#1A1208', fontFamily: 'Figtree_700Bold', fontSize: 14 },
-  secondaryBtn: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderColor: 'rgba(246,240,230,0.25)', justifyContent: 'center' },
-  secondaryText: { color: INK, fontFamily: 'Figtree_600SemiBold', fontSize: 14 },
-  typeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
-  input: {
-    flex: 1,
-    minHeight: 48,
-    borderRadius: 24,
-    paddingHorizontal: 16,
-    color: INK,
-    fontFamily: 'Figtree_400Regular',
-    fontSize: 16,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(246,240,230,0.12)',
-  },
-  send: { width: 48, height: 48, borderRadius: 24, backgroundColor: GOLD, alignItems: 'center', justifyContent: 'center' },
-  controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 28, paddingTop: 6 },
-  sideBtn: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(246,240,230,0.14)',
-  },
-  micBtn: {
+  core: {
     width: 78,
     height: 78,
     borderRadius: 39,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: GOLD,
-    shadowColor: GOLD,
-    shadowOpacity: 0.55,
-    shadowRadius: 18,
+    shadowColor: LIME,
+    shadowOpacity: 0.4,
+    shadowRadius: 24,
   },
-  micActive: { backgroundColor: PINK, shadowColor: PINK },
+  waveInCore: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 3,
+    height: 28,
+  },
+  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  livePip: { width: 7, height: 7, borderRadius: 4 },
+  status: { color: MUTED, fontFamily: 'Figtree_500Medium', fontSize: 15 },
+  transcript: { flexGrow: 1, flexShrink: 1, marginTop: 28, maxHeight: 280 },
+  transcriptInner: { gap: 14, paddingBottom: 12, paddingHorizontal: 4 },
+  featureText: {
+    color: IVORY,
+    fontFamily: 'Figtree_600SemiBold',
+    fontSize: 22,
+    letterSpacing: -0.3,
+    lineHeight: 30,
+  },
+  lineUser: { alignSelf: 'flex-end', textAlign: 'right', color: GOLD },
+  lineChloe: { alignSelf: 'flex-start', color: 'rgba(243,245,241,0.72)' },
+  lineText: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22, maxWidth: '92%' },
+  interim: { color: LIME, fontFamily: 'Figtree_500Medium', fontSize: 15, lineHeight: 22 },
+  note: { color: GOLD, fontFamily: 'Figtree_500Medium', fontSize: 13, lineHeight: 18 },
+  cameraPanel: {
+    gap: 10,
+    marginBottom: 10,
+    padding: 14,
+    borderRadius: 18,
+    backgroundColor: 'rgba(23,28,25,0.72)',
+    borderWidth: 1,
+    borderColor: 'rgba(243,245,241,0.08)',
+  },
+  cameraNote: { color: MUTED, fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18 },
+  captureBtn: { minHeight: 44, paddingHorizontal: 16, borderRadius: 14, backgroundColor: LIME, justifyContent: 'center' },
+  captureText: { color: '#10160F', fontFamily: 'Figtree_700Bold', fontSize: 14 },
+  secondaryBtn: {
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(243,245,241,0.2)',
+    justifyContent: 'center',
+  },
+  secondaryText: { color: IVORY, fontFamily: 'Figtree_600SemiBold', fontSize: 14 },
+  typeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
+  input: {
+    flex: 1,
+    minHeight: 52,
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    color: IVORY,
+    fontFamily: 'Figtree_400Regular',
+    fontSize: 16,
+    backgroundColor: 'rgba(23,28,25,0.85)',
+    borderWidth: 1,
+    borderColor: 'rgba(243,245,241,0.12)',
+  },
+  send: { width: 52, height: 52, borderRadius: 16, backgroundColor: LIME, alignItems: 'center', justifyContent: 'center' },
+  tools: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 18,
+    paddingTop: 10,
+    minHeight: 48,
+  },
+  toolBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 8 },
+  toolLabel: { color: MUTED, fontFamily: 'Figtree_600SemiBold', fontSize: 14 },
+  toolRule: { width: 1, height: 16, backgroundColor: 'rgba(243,245,241,0.18)' },
 });

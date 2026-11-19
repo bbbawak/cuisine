@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
-import { canDispatchRecipeLookup, mergeVoiceFragments, shouldAcceptVoiceTurn } from '../../shared/chloe-voice-gate.js';
+import {
+  canDispatchRecipeLookup,
+  isLikelyTtsEcho,
+  mergeVoiceFragments,
+  shouldAcceptVoiceTurn,
+  shouldBargeInOnSpeech,
+  stripTtsEcho,
+} from '../../shared/chloe-voice-gate.js';
 import { interpretChefChatTurn } from '../../shared/chef-turn.js';
+import { categoryIdeasLine } from '../../shared/chef-voice.js';
 
 describe('Chloe voice gate (hands-free listening)', () => {
   it('rejects unfinished and background transcripts — stay silent', () => {
@@ -52,5 +60,60 @@ describe('Chloe voice gate (hands-free listening)', () => {
 
   it('merges short speech fragments', () => {
     assert.equal(mergeVoiceFragments('I want to eat', 'corn Chef'), 'I want to eat corn Chef');
+  });
+
+  it('cuts in on real speech, not TTS echo or filler', () => {
+    const spoken = 'Yep, I can hear you. What do you want to cook?';
+    const session = { priorMode: 'ideas', ideas: ['Egg Fried Rice', 'Red Lentil Soup', 'Black Bean Quesadillas'] };
+    assert.equal(isLikelyTtsEcho('Yep I can hear you', spoken), true);
+    assert.equal(shouldBargeInOnSpeech('Yep I can hear you', spoken, session), false);
+    assert.equal(shouldBargeInOnSpeech('um', spoken, session), false);
+    assert.equal(shouldBargeInOnSpeech('wait', spoken, session), true);
+    assert.equal(shouldBargeInOnSpeech('Hey Chloe', spoken, session), true);
+    assert.equal(shouldBargeInOnSpeech('What can I eat instead', spoken, session), true);
+    assert.equal(shouldBargeInOnSpeech('corn', spoken, session), true);
+    assert.equal(shouldBargeInOnSpeech('the second one', spoken, session), true);
+  });
+
+  it('stays silent on side conversation; answers related cut-ins', () => {
+    const session = { priorMode: 'ideas', spoken: 'Egg fried rice, red lentil soup, or black bean quesadillas.', ideas: ['Egg Fried Rice', 'Red Lentil Soup', 'Black Bean Quesadillas'] };
+    assert.equal(shouldAcceptVoiceTurn('Did you see the game last night', session).ok, false);
+    assert.equal(shouldAcceptVoiceTurn('Tell mom I will pick up the kids', session).ok, false);
+    assert.equal(shouldBargeInOnSpeech('Did you see the game last night', session.spoken, session), false);
+    assert.equal(shouldAcceptVoiceTurn('Show me the second one', session).ok, true);
+    assert.equal(shouldAcceptVoiceTurn('Something with lentil', session).ok, true);
+    assert.equal(shouldAcceptVoiceTurn('Hey Chloe what about corn', session).ok, true);
+    assert.equal(shouldBargeInOnSpeech('hey mom are you ready', session.spoken, session), false);
+  });
+
+  it('strips Chloe TTS bleed so her words never become a You turn', () => {
+    const prompt = 'Tell me a dish you want to cook, or say what is in your fridge.';
+    assert.equal(stripTtsEcho(prompt, prompt), '');
+    assert.match(stripTtsEcho(`${prompt} I want to eat some Italian soup`, prompt), /italian soup/i);
+    assert.doesNotMatch(stripTtsEcho(`${prompt} I want to eat some Italian soup`, prompt), /tell me a dish/i);
+    const community = 'Community actions need a signed-in account. I won’t invent friends or pretend a message was sent.';
+    assert.equal(stripTtsEcho(community, community), '');
+    assert.match(
+      stripTtsEcho(`${community} I want an Italian soup`, community),
+      /i want an italian soup/i,
+    );
+    assert.match(stripTtsEcho("Hi I'm Chloe How you doing", "Hi, I'm Chloe. Ask me what to cook."), /how you doing/i);
+  });
+
+  it('routes clean Italian soup asks to pasta e fagioli without account', () => {
+    const turn = interpretChefChatTurn('I want an Italian soup');
+    assert.equal(turn.kind, 'recommend_category');
+    assert.equal(turn.mode, 'category');
+    assert.match(String(turn.pick || ''), /pasta e fagioli/i);
+    assert.ok((turn.ideas || []).some((name) => /minestrone/i.test(name)));
+    const line = categoryIdeasLine({
+      category: turn.categoryLabel || turn.category,
+      countryName: turn.constraints?.countryName || 'Italian',
+      pick: turn.pick,
+      ideas: turn.ideas,
+    });
+    assert.match(line, /pasta e fagioli/i);
+    assert.match(line, /minestrone/i);
+    assert.notEqual(interpretChefChatTurn('Tell me a dish you want to cook').kind, 'account');
   });
 });

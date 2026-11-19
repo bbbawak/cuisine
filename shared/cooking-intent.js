@@ -213,6 +213,7 @@ export function interpretCookingRequest(input, previous = null) {
       tags: conversational.tags || [],
       mood: conversational.mood || '',
       country: conversational.country || '',
+      countryName: conversational.countryName || '',
       queryHint: conversational.queryHint || '',
       reason: conversational.reason,
     });

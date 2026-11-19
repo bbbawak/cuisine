@@ -1,8 +1,29 @@
-// The AI Chef panel lives once, in the app shell. Anything that wants it open, such as the microphone in the search box,
-// asks for it here, so no screen has to import the panel itself.
-export type AssistantRequest = { text?: string; listen?: boolean };
+// Chloe lives once in the app shell. Mic entries ask here so screens never import the panel.
+export type AssistantRequest = {
+  text?: string;
+  listen?: boolean;
+  /** Full-screen Chloe Mode (storyboard immersive voice). Default true for listen. */
+  immersive?: boolean;
+  returnTo?: { pathname?: string; scrollY?: number; q?: string };
+};
 type Listener = (request: AssistantRequest) => void;
 const listeners = new Set<Listener>();
+type OpenWatcher = (open: boolean) => void;
+const openWatchers = new Set<OpenWatcher>();
+let chloeModeOpen = false;
+
+/** Tab chrome hides while immersive Chloe covers the screen. */
+export function setChloeModeOpen(open: boolean) {
+  if (chloeModeOpen === open) return;
+  chloeModeOpen = open;
+  openWatchers.forEach((watch) => watch(open));
+}
+
+export function onChloeModeOpenChange(watch: OpenWatcher) {
+  openWatchers.add(watch);
+  watch(chloeModeOpen);
+  return () => { openWatchers.delete(watch); };
+}
 
 export function onAssistantRequest(listener: Listener) {
   listeners.add(listener);
@@ -14,4 +35,9 @@ export function openAssistant(request: AssistantRequest = {}) {
   if (!listeners.size) return false;
   listeners.forEach((listener) => listener(request));
   return true;
+}
+
+/** Open immersive Chloe Mode (mic-first). Falls back to dock/assistant if nothing is mounted. */
+export function openChloeMode(request: Omit<AssistantRequest, 'immersive'> = {}) {
+  return openAssistant({ listen: true, immersive: true, ...request });
 }

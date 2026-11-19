@@ -186,12 +186,25 @@ describe('Chef chat turn routing', () => {
     const sendName = interpretChefChatTurn('How many friends do I have in Cuisine, and can you send Jacinta a message?');
     assert.equal(sendName.kind, 'account');
     assert.ok((sendName.intents || []).some((item) => item.action === 'message' && /jacinta/i.test(item.name || '')));
+    // “Tell me a dish…” and her own community TTS must never open account/community.
+    assert.notEqual(interpretChefChatTurn('Tell me a dish you want to cook').kind, 'account');
+    assert.notEqual(interpretChefChatTurn('Community actions need a signed-in account. I won’t invent friends or pretend a message was sent.').kind, 'account');
     assert.equal(interpretChefChatTurn('Just surprise me').kind, 'decide');
     assert.equal(interpretChefChatTurn('Just surprise me').mode, 'surprise');
     const access = interpretChefChatTurn('Do you have access to my pantry');
     assert.equal(access.kind, 'pantry');
     assert.equal(access.mode, 'access');
     assert.equal(interpretChefChatTurn('Can you see my fridge?').kind, 'pantry');
+  });
+
+  it('recommends Italian soup ideas without treating the ask as community', () => {
+    const turn = interpretChefChatTurn('I want an Italian soup');
+    assert.equal(turn.kind, 'recommend_category');
+    assert.equal(turn.mode, 'category');
+    assert.match(String(turn.pick || ''), /pasta e fagioli/i);
+    assert.ok((turn.ideas || []).some((name) => /minestrone/i.test(name)));
+    const glued = interpretChefChatTurn('I want to eat some Italian soup');
+    assert.equal(glued.kind, 'recommend_category');
   });
 
   it('ranks tired picks by active effort and drops holiday roasts', () => {

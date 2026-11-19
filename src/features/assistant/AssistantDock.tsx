@@ -16,7 +16,8 @@ import { getApiUrl } from '@/utils/api';
 import { kitchen } from '@/lib/kitchen';
 import { speakEnglish, stopEnglishVoice, unlockEnglishVoice, interruptEnglishVoice } from '@/lib/englishVoice';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GREETING, chefLine, clarifyHearOrEatLine, isCasualHello, isSeriousTalk, isSocialConversation, isWalkThrough, mealForHour, mealIdeasLine, micCheckLine, seriousLine } from '../../../shared/chef-voice';
+import { isLikelyTtsEcho, shouldAcceptVoiceTurn, shouldBargeInOnSpeech, stripTtsEcho } from '../../../shared/chloe-voice-gate';
+import { GREETING, categoryIdeasLine, chefLine, clarifyHearOrEatLine, isCasualHello, isSeriousTalk, isSocialConversation, isWalkThrough, mealForHour, mealIdeasLine, micCheckLine, seriousLine } from '../../../shared/chef-voice';
 import { interpretCookingRequest } from '../../../shared/cooking-intent';
 import { priorChefIntent, recommendationCopy, RECOMMENDATION_LIMIT } from '../../../shared/chef-conversation';
 import {
@@ -93,12 +94,12 @@ const focusFromThread = (turns: Turn[]): Focus | null => {
 };
 
 function voiceErrorNote(kind: string) {
-  if (kind === 'not-allowed' || kind === 'service-not-allowed') return 'Microphone blocked — allow it in site settings, or type.';
-  if (kind === 'no-speech') return 'Nothing heard — tap the mic and try again.';
-  if (kind === 'network') return 'Voice is offline right now — type instead.';
+  if (kind === 'not-allowed' || kind === 'service-not-allowed') return 'Microphone blocked, allow it in site settings, or type.';
+  if (kind === 'no-speech') return 'Nothing heard, tap the mic and try again.';
+  if (kind === 'network') return 'Voice is offline right now, type instead.';
   if (kind === 'aborted') return '';
-  if (kind === 'audio-capture') return 'No microphone found — type instead.';
-  return 'Voice did not catch that — try again or type.';
+  if (kind === 'audio-capture') return 'No microphone found, type instead.';
+  return 'Voice did not catch that, try again or type.';
 }
 
 export function AssistantDock() {
@@ -119,6 +120,8 @@ export function AssistantDock() {
   const kitchenAsk = useRef<{ food: string; pending: boolean } | null>(null);
   const keepTalking = useRef(false);
   const speakEpoch = useRef(0);
+  const speakingRef = useRef(false);
+  const lastSpoken = useRef('');
   const [hearing, setHearing] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [heardNote, setHeardNote] = useState('');
@@ -129,6 +132,7 @@ export function AssistantDock() {
   const stopListening = () => { try { recognizer.current?.abort?.(); recognizer.current?.stop(); } catch { /* already stopped */ } recognizer.current = null; setHearing(false); };
   const bargeIn = () => {
     speakEpoch.current += 1;
+    speakingRef.current = false;
     setSpeaking(false);
     interruptEnglishVoice();
   };
@@ -145,7 +149,7 @@ export function AssistantDock() {
           next.current = Math.max(Number(parsed.next) || 1, ...turns.map((item) => Number(item.id) || 0)) + 1;
           if (parsed.focus?.id) focus.current = parsed.focus;
         }
-      } catch { /* corrupt cache — start empty */ }
+      } catch { /* corrupt cache, start empty */ }
       setThreadReady(true);
     }).catch(() => setThreadReady(true));
     return () => { alive = false; };
@@ -196,44 +200,87 @@ export function AssistantDock() {
     }
     // Typed and spoken replies both use ElevenLabs when Sound is on.
     const epoch = ++speakEpoch.current;
+    lastSpoken.current = value;
+    speakingRef.current = true;
     unlockEnglishVoice();
     setSpeaking(true);
+    // Natural barge-in: open the ear while she talks, cook just speaks to cut in.
+    if (thenListen && keepTalking.current) {
+      setTimeout(() => {
+        if (epoch !== speakEpoch.current || !speakingRef.current || !keepTalking.current) return;
+        listenRef.current({ earOnly: true });
+      }, 380);
+    }
     speakEnglish(value, 1)
       .catch(() => undefined)
       .finally(() => {
-        if (epoch !== speakEpoch.current) return; // interrupted — do not steal the mic
+        if (epoch !== speakEpoch.current) return; // interrupted, do not steal the mic
+        speakingRef.current = false;
         setSpeaking(false);
         if (thenListen && keepTalking.current && aloudRef.current) setTimeout(() => listenRef.current(), 350);
       });
   };
 
-  const listen = () => {
-    if (hearing) { stopListening(); return; }
+  const listen = (opts: { earOnly?: boolean } = {}) => {
+    const earOnly = Boolean(opts.earOnly);
+    if (hearing && !earOnly) { stopListening(); return; }
+    if (hearing) return; // ear already open under speech
     setHeardNote('');
-    bargeIn();
+    if (!earOnly) bargeIn();
     unlockEnglishVoice();
     const scope = (Platform.OS === 'web' ? window : null) as unknown as { SpeechRecognition?: new () => SpeechListener; webkitSpeechRecognition?: new () => SpeechListener } | null;
     const Ctor = scope?.SpeechRecognition || scope?.webkitSpeechRecognition;
-    if (!Ctor) { setHeardNote('This browser cannot hear you — type instead.'); return; }
+    if (!Ctor) { setHeardNote('This browser cannot hear you, type instead.'); return; }
     const heard = new Ctor();
-    heard.lang = 'en-US'; heard.interimResults = true; heard.maxAlternatives = 1; heard.continuous = false;
+    heard.lang = 'en-US'; heard.interimResults = true; heard.maxAlternatives = 1;
+    heard.continuous = Boolean(earOnly || keepTalking.current);
     let said = '';
     heard.onresult = (event) => {
       said = Array.from(event.results).map((part) => part[0]?.transcript || '').join(' ').trim();
-      if (said) setText(said);
+      const cleanedLive = stripTtsEcho(said, lastSpoken.current);
+      if (cleanedLive) setText(cleanedLive);
+      else if (said) setText('');
+      if (speakingRef.current && cleanedLive && shouldBargeInOnSpeech(cleanedLive, lastSpoken.current, {
+        active: Boolean(focus.current?.id || thread.length > 1),
+        priorMode: priorChefChat(thread)?.mode || '',
+      })) {
+        bargeIn();
+      }
     };
     heard.onerror = (event) => {
-      setHeardNote(voiceErrorNote(event?.error || ''));
+      const kind = event?.error || '';
+      if (kind === 'aborted' || kind === 'no-speech') {
+        if (keepTalking.current && speakingRef.current) setTimeout(() => listenRef.current({ earOnly: true }), 400);
+        return;
+      }
+      setHeardNote(voiceErrorNote(kind));
     };
     heard.onend = () => {
       recognizer.current = null;
       setHearing(false);
-      if (said) {
+      const cleaned = stripTtsEcho(said, lastSpoken.current);
+      if (cleaned && !isLikelyTtsEcho(cleaned, lastSpoken.current)) {
+        // Side talk / undirected room chat, stay silent; do not open a turn.
+        const prior = priorChefChat(thread);
+        const gate = shouldAcceptVoiceTurn(cleaned, {
+          active: Boolean(focus.current?.id || thread.length > 1),
+          priorMode: prior?.mode || '',
+          spoken: lastSpoken.current,
+          ideas: Array.isArray(prior?.ideas) ? prior.ideas : [],
+        });
+        if (!gate.ok) {
+          if (keepTalking.current) setTimeout(() => listenRef.current(speakingRef.current ? { earOnly: true } : {}), 400);
+          return;
+        }
         if (speech()) { aloudRef.current = true; setAloud(true); keepTalking.current = true; }
-        void askRef.current(said, true);
+        void askRef.current(cleaned, true);
+        return;
+      }
+      if (keepTalking.current && speakingRef.current) {
+        setTimeout(() => listenRef.current({ earOnly: true }), 400);
       }
     };
-    try { recognizer.current = heard; heard.start(); setHearing(true); } catch { recognizer.current = null; setHeardNote('Microphone could not start — type instead.'); }
+    try { recognizer.current = heard; heard.start(); setHearing(true); } catch { recognizer.current = null; setHeardNote('Microphone could not start, type instead.'); }
   };
   const listenRef = useRef(listen); listenRef.current = listen;
   useEffect(() => onAssistantRequest((request) => {
@@ -337,7 +384,7 @@ export function AssistantDock() {
 
   const startCook = (recipe: Focus, spoken = false) => {
     rememberFocus(recipe);
-    const nextTurn = turn('chef', `Let’s cook ${recipe.title}. I’ll open the steps — stop me anytime if something looks off.`, { answer: { asked: recipe.title, found: { total: 1, recipes: [] }, foods: [], focus: recipe } });
+    const nextTurn = turn('chef', `Let’s cook ${recipe.title}. I’ll open the steps, stop me anytime if something looks off.`, { answer: { asked: recipe.title, found: { total: 1, recipes: [] }, foods: [], focus: recipe } });
     setThread((list) => [...list, nextTurn]);
     if (spoken || aloudRef.current) say(nextTurn.text, false);
     go(cookHref(recipe.id));
@@ -357,7 +404,7 @@ export function AssistantDock() {
     const reply = (nextTurn: Turn, listenAfter = spoken || keepTalking.current) => {
       if (id !== latest.current) return;
       setThread([...history, nextTurn]);
-      // Speak whenever Sound is on — not only after microphone turns.
+      // Speak whenever Sound is on, not only after microphone turns.
       if (aloudRef.current || spoken) say(nextTurn.text, listenAfter && !nextTurn.answer?.pantry);
     };
     try {
@@ -365,7 +412,7 @@ export function AssistantDock() {
       const chatTurn = interpretChefChatTurn(asked, { previous: chatPrior });
 
       if (chatTurn.kind === 'chat' || isSocialConversation(asked) || isCasualHello(asked)) {
-        // Instant local reply — never catalog lookup or recipe generation for banter / mic checks.
+        // Instant local reply, never catalog lookup or recipe generation for banter / mic checks.
         const cooking = Boolean(focus.current?.id);
         const line = chatTurn.mode === 'clarify_hear_or_eat'
           ? clarifyHearOrEatLine()
@@ -412,7 +459,7 @@ export function AssistantDock() {
             const count = Number(circle.count) || 0;
             bits.push(count === 0
               ? 'You’re not following anyone as an accepted community friend yet.'
-              : `You have ${count} friend${count === 1 ? '' : 's'} in your Cuisine community${circle.friends?.length ? ` — including ${circle.friends.slice(0, 3).map((item) => item.name).join(', ')}` : ''}.`);
+              : `You have ${count} friend${count === 1 ? '' : 's'} in your Cuisine community${circle.friends?.length ? `, including ${circle.friends.slice(0, 3).map((item) => item.name).join(', ')}` : ''}.`);
           }
           const messageIntent = intents.find((item) => item.action === 'message');
           if (messageIntent?.name) {
@@ -432,11 +479,11 @@ export function AssistantDock() {
             }
           }
           if (intents.some((item) => item.action === 'saved_recipes')) {
-            bits.push('I can open your saved recipes — tap below.');
+            bits.push('I can open your saved recipes, tap below.');
             actions.push({ label: 'Open saved recipes', ask: 'OPEN_SAVED' });
           }
           if (intents.some((item) => item.action === 'reminder_unsupported')) {
-            bits.push('Reminders aren’t wired to device notifications yet — I won’t pretend I set one.');
+            bits.push('Reminders aren’t wired to device notifications yet, I won’t pretend I set one.');
           }
           reply(turn('chef', bits.join(' ') || 'Tell me what you need in your Cuisine account.', {
             answer: {
@@ -447,7 +494,7 @@ export function AssistantDock() {
         } catch (reason) {
           const needsAccount = /sign in/i.test(reason instanceof Error ? reason.message : '') || (reason as { status?: number }).status === 401;
           reply(turn('chef', needsAccount
-            ? 'Community details need a signed-in account. Sign in and ask me again — I won’t invent friends or messages.'
+            ? 'Community details need a signed-in account. Sign in and ask me again, I won’t invent friends or messages.'
             : 'I couldn’t reach your community just now. Try again in a moment.', {
             signIn: needsAccount,
             answer: { asked, found: { total: 0, recipes: [] }, foods: [], chefTurn: chatTurn },
@@ -467,7 +514,7 @@ export function AssistantDock() {
             'Could not send that message.',
             15000,
           );
-          reply(turn('chef', sent.reply || (sent.sent ? 'Delivered.' : 'That message did not go through — nothing was sent.'), {
+          reply(turn('chef', sent.reply || (sent.sent ? 'Delivered.' : 'That message did not go through, nothing was sent.'), {
             answer: { asked, found: { total: 0, recipes: [] }, foods: [] },
           }));
         } catch {
@@ -507,7 +554,7 @@ export function AssistantDock() {
           return;
         }
         if (index >= steps.length) {
-          reply(turn('chef', `That’s the last step for ${current.title}. You’re done — taste and adjust salt if you need to.`, {
+          reply(turn('chef', `That’s the last step for ${current.title}. You’re done, taste and adjust salt if you need to.`, {
             answer: {
               asked, found: { total: 1, recipes: loaded ? [loaded] : [] }, foods: [], focus: current,
               decideActions: [{ label: 'Open full recipe', ask: `OPEN_RECIPE:${current.id}` }],
@@ -527,14 +574,14 @@ export function AssistantDock() {
         return;
       }
       if (/^(?:never mind|cancel|don'?t send)\b/i.test(asked)) {
-        reply(turn('chef', 'Canceled — nothing was sent. What should we cook, or who should we reach instead?'));
+        reply(turn('chef', 'Canceled, nothing was sent. What should we cook, or who should we reach instead?'));
         return;
       }
 
       if (chatTurn.kind === 'pantry_check') {
         const current = focus.current || focusFromThread(history);
         if (!current?.id) {
-          reply(turn('chef', 'Which dish are we checking — name it, or pick one from earlier, and I’ll compare it to your pantry.', {
+          reply(turn('chef', 'Which dish are we checking, name it, or pick one from earlier, and I’ll compare it to your pantry.', {
             answer: { asked, found: { total: 0, recipes: [] }, foods: [], chefTurn: chatTurn, decideActions: [
               { label: 'Use my pantry', ask: 'Use my pantry' },
               { label: 'What should I cook?', ask: 'What should I cook?' },
@@ -550,7 +597,7 @@ export function AssistantDock() {
             answer: { asked, found: { total: 1, recipes: [] }, foods: [], focus: current, chefTurn: chatTurn },
           }));
         } catch {
-          reply(turn('chef', `Open ${current.title} and I’ll help compare ingredients — or say Use my pantry.`, {
+          reply(turn('chef', `Open ${current.title} and I’ll help compare ingredients, or say Use my pantry.`, {
             answer: { asked, found: { total: 0, recipes: [] }, foods: [], focus: current, pantry: true, chefTurn: chatTurn },
           }));
         }
@@ -574,7 +621,7 @@ export function AssistantDock() {
         await chloeConfirmPantryAmount('tortillas', amount).catch(() => null);
         kitchenAsk.current = { food: 'tortillas', pending: false };
         const stock = await kitchen.pantry().catch(() => []);
-        reply(turn('chef', `Got it — ${amount} tortillas on hand. I updated the grocery list so Monday won’t buy more.`, {
+        reply(turn('chef', `Got it, ${amount} tortillas on hand. I updated the grocery list so Monday won’t buy more.`, {
           answer: {
             asked, found: { total: 0, recipes: [] }, foods: ['tortillas'],
             decideActions: [
@@ -591,7 +638,7 @@ export function AssistantDock() {
           const result = await chloeSaveWeekPlan(asked);
           if (!result) {
             go('/home/meal-plan');
-            reply(turn('chef', 'I’ve opened your Week Plan — name the dishes and days and I’ll save them.'));
+            reply(turn('chef', 'I’ve opened your Week Plan, name the dishes and days and I’ll save them.'));
             return;
           }
           const stock = await kitchen.pantry().catch(() => []);
@@ -616,7 +663,7 @@ export function AssistantDock() {
           return;
         }
         if (chatTurn.mode === 'move') {
-          // “I have four. Move Eru…” — confirm stock first when a clue was pending.
+          // “I have four. Move Eru…”, confirm stock first when a clue was pending.
           const haveAmount = asked.match(/\bi have\s+(\d+)\b/i)?.[1];
           if (haveAmount && (kitchenAsk.current?.food === 'tortillas' || /tortilla/i.test(asked))) {
             await chloeConfirmPantryAmount('tortillas', haveAmount).catch(() => null);
@@ -629,7 +676,7 @@ export function AssistantDock() {
             const buy = await chloeQueryWeekPlan(`read me what I need to buy for ${result.meal?.title || 'it'}`);
             if (buy?.line) line = `${line} ${buy.line.replace(/^[^.]+\.\s*/, '')}`;
           } else if (haveAmount) {
-            line = `Noted — ${haveAmount} tortillas on hand. ${line}`;
+            line = `Noted, ${haveAmount} tortillas on hand. ${line}`;
           }
           reply(turn('chef', line, {
             chefTurn: chatTurn,
@@ -673,6 +720,32 @@ export function AssistantDock() {
         return;
       }
 
+      if (chatTurn.kind === 'recommend_category' || (chatTurn.kind === 'decide' && chatTurn.mode === 'category')) {
+        const ideas = Array.isArray((chatTurn as { ideas?: string[] }).ideas) ? (chatTurn as { ideas: string[] }).ideas : [];
+        const pick = String((chatTurn as { pick?: string }).pick || ideas[0] || '');
+        const constraints = (chatTurn.constraints || {}) as { countryName?: string };
+        const label = String((chatTurn as { categoryLabel?: string; category?: string }).categoryLabel || (chatTurn as { category?: string }).category || 'meal');
+        const line = categoryIdeasLine({
+          category: label,
+          countryName: constraints.countryName || '',
+          pick,
+          ideas,
+        });
+        reply(turn('chef', line, {
+          chefTurn: chatTurn,
+          answer: {
+            asked,
+            found: { total: ideas.length, recipes: [] },
+            foods: [],
+            suggest: true,
+            meal: '',
+            chefTurn: chatTurn,
+            decideActions: (ideas.length ? ideas : [pick].filter(Boolean)).slice(0, 3).map((name) => ({ label: name, ask: `How do I make ${name}?` })),
+          },
+        }));
+        return;
+      }
+
       if (chatTurn.kind === 'decide' && chatTurn.mode === 'ask') {
         const stock = await kitchen.pantry().catch(() => []);
         const tortillaClue = purchaseClue(stock, 'tortilla') || (pantryHas(stock, 'tortilla') ? { name: 'tortillas', purchased: '', uncertain: true } : null);
@@ -685,7 +758,7 @@ export function AssistantDock() {
             answer: {
               asked, found: { total: 0, recipes: [] }, foods: ['black beans', 'tortillas'], suggest: true, chefTurn: chatTurn,
               decideActions: [
-                { label: 'Yes — use them', ask: 'Yes I still have tortillas, just for me and I am tired' },
+                { label: 'Yes, use them', ask: 'Yes I still have tortillas, just for me and I am tired' },
                 { label: 'No tortillas left', ask: 'No tortillas left, just for me and I am tired' },
                 { label: 'Surprise me', ask: 'Surprise me' },
               ],
@@ -712,7 +785,7 @@ export function AssistantDock() {
         if (noCheese && !excludedFoods.current.includes('cheese')) excludedFoods.current.push('cheese');
         const outOf = asked.match(/\b(?:i(?:'m| am) out of|i don'?t have)\s+([a-z][a-z\s-]{1,30})/i);
         if (outOf?.[1]) {
-          const food = outOf[1].replace(/[,.].*$/, '').trim().toLowerCase();
+          const food = outOf[1].replace(/[, .].*$/, '').trim().toLowerCase();
           if (food && !excludedFoods.current.includes(food)) excludedFoods.current.push(food);
           if (/tortilla/i.test(food)) kitchenAsk.current = { food: 'tortillas', pending: false };
         }
@@ -778,8 +851,8 @@ export function AssistantDock() {
         const more = names.length > 6 ? ` and ${names.length - 6} more` : '';
         if (chatTurn.mode === 'access') {
           const line = names.length
-            ? `Yes — I can see your Cuisine pantry on this device. You’ve got ${names.length} item${names.length === 1 ? '' : 's'}${preview ? `: ${preview}${more}` : ''}. Want ideas from what’s there?`
-            : 'Yes — I can read your Cuisine pantry on this device, but it’s empty right now. Add a few foods in My Pantry, or tell me what’s in the fridge.';
+            ? `Yes, I can see your Cuisine pantry on this device. You’ve got ${names.length} item${names.length === 1 ? '' : 's'}${preview ? `: ${preview}${more}` : ''}. Want ideas from what’s there?`
+            : 'Yes, I can read your Cuisine pantry on this device, but it’s empty right now. Add a few foods in My Pantry, or tell me what’s in the fridge.';
           reply(turn('chef', line, {
             answer: {
               asked, found: { total: 0, recipes: [] }, foods: names.slice(0, 12), pantry: true, chefTurn: chatTurn,
@@ -791,7 +864,7 @@ export function AssistantDock() {
           return;
         }
         reply(turn('chef', names.length
-          ? `Got it — using your pantry (${names.length} item${names.length === 1 ? '' : 's'}${preview ? `: ${preview}${more}` : ''}). I’ll match real recipes to what you have.`
+          ? `Got it, using your pantry (${names.length} item${names.length === 1 ? '' : 's'}${preview ? `: ${preview}${more}` : ''}). I’ll match real recipes to what you have.`
           : 'Your pantry looks empty on this device. Add foods in My Pantry, or list a few ingredients and I’ll work from that.', {
           answer: { asked, found: { total: 0, recipes: [], notice: chatTurn.reason }, foods: names.slice(0, 12), pantry: true, chefTurn: chatTurn },
         }), false);
@@ -800,7 +873,7 @@ export function AssistantDock() {
       }
       if (chatTurn.kind === 'draft') {
         const dish = String(chatTurn.dish || 'this dish');
-        reply(turn('chef', `I can draft an AI-assisted ${dish} recipe — labeled, not kitchen-tested.`, {
+        reply(turn('chef', `I can draft an AI-assisted ${dish} recipe, labeled, not kitchen-tested.`, {
           answer: { asked, found: { total: 0, recipes: [] }, foods: [], chefTurn: chatTurn },
         }));
         go(`/cookbook/ai-recipe?q=${encodeURIComponent(dish)}`);
@@ -809,7 +882,7 @@ export function AssistantDock() {
       if (chatTurn.kind === 'troubleshoot') {
         const current = focus.current || focusFromThread(history);
         const dishBit = current?.title ? ` on ${current.title}` : '';
-        reply(turn('chef', `Pause${dishBit}. Tell me what you’re seeing — too watery, splitting, burning, missing a lid, or running late — and I’ll adjust the next steps from here.`, {
+        reply(turn('chef', `Pause${dishBit}. Tell me what you’re seeing, too watery, splitting, burning, missing a lid, or running late, and I’ll adjust the next steps from here.`, {
           chefTurn: chatTurn,
           answer: {
             asked,
@@ -869,7 +942,7 @@ export function AssistantDock() {
           kitchenAsk.current = { food: 'tortillas', pending: false };
         }
 
-        // Purchase clue only — ask before counting tortillas as stock.
+        // Purchase clue only, ask before counting tortillas as stock.
         if (
           tortillaClue
           && !noTortillas
@@ -885,7 +958,7 @@ export function AssistantDock() {
             answer: {
               asked, found: { total: 0, recipes: [] }, foods: useUp.length ? useUp : ['tortillas'], suggest: true, chefTurn: chatTurn,
               decideActions: [
-                { label: 'Yes — use them', ask: 'Yes I still have tortillas' },
+                { label: 'Yes, use them', ask: 'Yes I still have tortillas' },
                 { label: 'No tortillas left', ask: 'No tortillas left' },
                 { label: 'Surprise me', ask: 'Surprise me' },
               ],
@@ -937,7 +1010,7 @@ export function AssistantDock() {
           }));
         };
 
-        // Microwave / no-store / use-up — never slip in a stovetop dinner.
+        // Microwave / no-store / use-up, never slip in a stovetop dinner.
         if (microwaveOnly || kitchenLimits.noShop || useUp.some((food) => /spinach/i.test(food))) {
           let ranked = rankChloePicks(TIRED_FALLBACKS as Recipe[], {
             maxActive: 15,
@@ -959,7 +1032,7 @@ export function AssistantDock() {
           if (localPick) {
             const spinach = useUp.some((food) => /spinach/i.test(food)) || /spinach/i.test(localPick.title);
             const line = localPick.id === 'chloe-microwave-spinach'
-              ? 'No tortillas — we’ll use the spinach you’ve got. Microwave spinach bowl: wilt the spinach, crack an egg on top, and finish in the microwave. About 8 minutes, one bowl.'
+              ? 'No tortillas, we’ll use the spinach you’ve got. Microwave spinach bowl: wilt the spinach, crack an egg on top, and finish in the microwave. About 8 minutes, one bowl.'
               : localPick.id === 'chloe-microwave-spinach-beans'
                 ? 'Different idea, same kitchen: microwave the beans, wilt the spinach on top, and eat from the bowl. Still microwave-only.'
                 : localPick.id === 'chloe-microwave-oats'
@@ -968,7 +1041,7 @@ export function AssistantDock() {
             offerLocal(localPick, line, spinach ? ['spinach'] : (localPick.ingredients || []).map((item) => item.name).slice(0, 2));
             return;
           }
-          reply(turn('chef', 'With microwave-only and no shopping, I need one more confirmed ingredient — do you still have an egg, beans, or oats?', {
+          reply(turn('chef', 'With microwave-only and no shopping, I need one more confirmed ingredient, do you still have an egg, beans, or oats?', {
             chefTurn: chatTurn,
             answer: {
               asked, found: { total: 0, recipes: [] }, foods: useUp, chefTurn: chatTurn,
@@ -1154,7 +1227,7 @@ export function AssistantDock() {
           ? (lastRecipes.find((recipe) => recipe.id === current.id) || current)
           : lastRecipes[0];
         if (!pick?.id && !pick?.title) {
-          reply(turn('chef', 'Which dish should we start — name it, or tap Start cooking on a card.'));
+          reply(turn('chef', 'Which dish should we start, name it, or tap Start cooking on a card.'));
           return;
         }
         rememberFocus({ id: String(pick.id), title: String(pick.title || 'this dish') });
@@ -1269,7 +1342,7 @@ export function AssistantDock() {
         return;
       }
       if (intent.intent === 'pantry') {
-        reply(turn('chef', 'Sure — let’s see what your pantry can make. I’ll compare your saved foods to real recipes.', {
+        reply(turn('chef', 'Sure, let’s see what your pantry can make. I’ll compare your saved foods to real recipes.', {
           answer: { asked, found: { total: 0, recipes: [], notice: intent.reason }, foods: [], pantry: true },
         }), false);
         return;
@@ -1323,7 +1396,7 @@ export function AssistantDock() {
           const soft = await search(softBits, softExtra).catch(() => null);
           if (soft && Number(soft.found.total) > 0) {
             soft.found.notice = intent.reason
-              || `No exact match for every food — here are ${intent.countryName || 'those'} dishes you can adapt with ${foods.slice(0, 3).join(', ')}.`;
+              || `No exact match for every food, here are ${intent.countryName || 'those'} dishes you can adapt with ${foods.slice(0, 3).join(', ')}.`;
             answer = soft;
           }
         }
@@ -1361,7 +1434,7 @@ export function AssistantDock() {
   const pickRecipe = (recipe: Recipe) => {
     const nextFocus = { id: recipe.id, title: recipe.title };
     rememberFocus(nextFocus);
-    const nextTurn = turn('chef', `Got it — ${recipe.title}. Want me to walk you through the steps, or open the full recipe?`, {
+    const nextTurn = turn('chef', `Got it, ${recipe.title}. Want me to walk you through the steps, or open the full recipe?`, {
       answer: { asked: recipe.title, found: { total: 1, recipes: [recipe] }, foods: [], focus: nextFocus },
     });
     setThread((list) => [...list, nextTurn]);
@@ -1458,8 +1531,10 @@ export function AssistantDock() {
     <View style={{ gap: 8 }}>
       {hearing ? (
         <View style={[styles.talking, { backgroundColor: colors.accentSoft }]}>
-          <ChefVoiceMeter state="listening" compact />
-          <Text accessibilityLiveRegion="polite" style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 14, flex: 1 }}>{chefLine('listening', { asked: String(thread.length) })}</Text>
+          <ChefVoiceMeter state={speaking ? 'speaking' : 'listening'} compact />
+          <Text accessibilityLiveRegion="polite" style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 14, flex: 1 }}>
+            {speaking ? 'Speaking… just talk to cut in' : chefLine('listening', { asked: String(thread.length) })}
+          </Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Stop listening" onPress={stopListening} style={[styles.round, { backgroundColor: colors.accentFill }]}>
             <Icon name="close" size={18} color={colors.onAccent} />
           </Pressable>
@@ -1468,7 +1543,7 @@ export function AssistantDock() {
       {speaking && !hearing ? (
         <View style={[styles.talking, { backgroundColor: colors.accentSoft }]}>
           <ChefVoiceMeter state="speaking" compact />
-          <Text accessibilityLiveRegion="polite" style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 14, flex: 1 }}>Chloe is speaking — tap to interrupt</Text>
+          <Text accessibilityLiveRegion="polite" style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 14, flex: 1 }}>Chloe is speaking, just talk to cut in</Text>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Interrupt Chloe"
@@ -1534,7 +1609,7 @@ export function AssistantDock() {
               unlockEnglishVoice();
               const last = [...thread].reverse().find((item) => item.role === 'chef');
               if (last?.text) say(last.text, false);
-              else setHeardNote('Sound on — Chloe will speak her next reply.');
+              else setHeardNote('Sound on, Chloe will speak her next reply.');
             }
           }}
           style={{ alignSelf: 'flex-start', minHeight: 40, borderRadius: 20, paddingHorizontal: 14, justifyContent: 'center', backgroundColor: aloud ? colors.accentFill : colors.surfaceSoft }}

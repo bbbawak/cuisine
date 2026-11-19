@@ -22,7 +22,7 @@ function fold(text) {
 }
 
 function tidyDish(name) {
-  return String(name || '').replace(/[?!.,:;]+$/g, '').replace(/\s+/g, ' ').trim();
+  return String(name || '').replace(/[?!., :;]+$/g, '').replace(/\s+/g, ' ').trim();
 }
 
 export function isCookHunger(text) {
@@ -47,7 +47,7 @@ export function isUndecidedCookAsk(text) {
     || /^(?:help me plan|plan (?:dinner|lunch|a meal|something))\b/.test(t);
 }
 
-/** Guests / friends over — planning, never a dish titled “friends over”. */
+/** Guests / friends over, planning, never a dish titled “friends over”. */
 export function isGuestPlanAsk(text) {
   const t = fold(text);
   return /\b(?:friends?|guests?|people)\s+over\b/.test(t)
@@ -56,7 +56,7 @@ export function isGuestPlanAsk(text) {
     || /\b(?:dinner|lunch) (?:party|for (?:friends?|guests?))\b/.test(t);
 }
 
-/** “Do I have everything for that soup?” — pantry readiness, not a recipe title. */
+/** “Do I have everything for that soup?”, pantry readiness, not a recipe title. */
 export function isPantryReadinessAsk(text) {
   const t = fold(text);
   return /\b(?:have|got) everything\b/.test(t)
@@ -66,19 +66,36 @@ export function isPantryReadinessAsk(text) {
     || /\benough (?:ingredients?|to (?:cook|make))\b/.test(t);
 }
 
+const MESSAGE_NAME_STOP = /^(?:me|you|us|him|her|them|it|someone|somebody|anyone|anybody|everyone|everybody|this|that|was|were|been|being|a|an|the|to|for|about|what|when|where|why|how|dinner|lunch|breakfast)$/i;
+
+/** True when “message/tell X” names a real person, not “tell me a dish” or TTS echo junk. */
+export function isPersonMessageAsk(text) {
+  const original = String(text || '').trim();
+  const t = fold(stripChefAddress(original));
+  if (!t) return false;
+  if (/\btell me\b|\bmessage me\b|\btext me\b|\bping me\b|\btell us\b/.test(t)) return false;
+  if (/\bsend (?:a )?(?:message|note|dm) to\b/.test(t)) return true;
+  if (/\bsend\s+[a-z][a-z'-]{1,30}\s+a\s+(?:message|note|dm)\b/.test(t)) return true;
+  const hit = t.match(/\b(?:message|text|tell|ping)\s+([a-z][a-z'-]{1,30})\b/);
+  if (!hit) return false;
+  return !MESSAGE_NAME_STOP.test(hit[1]);
+}
+
 /**
- * Account / community actions — never recipe search.
+ * Account / community actions, never recipe search.
  * e.g. friend count, message Jacinta, saved recipes.
  */
 export function isAccountAsk(text) {
   const t = fold(stripChefAddress(text));
   if (!t) return false;
+  // Chloe's own community/sign-in playback must never re-enter as an account ask.
+  if (/\bcommunity actions need\b|\bsigned[- ]in account\b|\bpretend a message was sent\b|\binvent friends\b/.test(t)) {
+    return false;
+  }
   return /\bhow many (?:friends?|followers?)\b/.test(t)
     || /\b(?:my )?(?:friends?|followers?) (?:count|list|in (?:cuisine|my )?community)\b/.test(t)
     || /\bfriends? (?:do )?i have\b/.test(t)
-    || /\bsend (?:a )?(?:message|note|dm) to\b/.test(t)
-    || /\bsend\s+[a-z][a-z'-]{1,30}\s+a\s+(?:message|note|dm)\b/.test(t)
-    || /\b(?:message|text|tell|ping)\s+[a-z][a-z'-]{1,30}\b/.test(t)
+    || isPersonMessageAsk(t)
     || /\bmy saved recipes\b|\brecipes? (?:i|i've|i have) saved\b/.test(t)
     || /\bwho liked (?:my|the)\b/.test(t)
     || /\bremind me to\b/.test(t);
@@ -92,21 +109,24 @@ export function parseAccountIntents(text) {
     intents.push({ action: 'friends_count' });
   }
   // “send Jacinta a message…”, “send a message to Jacinta…”, “tell Jacinta dinner is at five”
-  const msg = original.match(/\bsend\s+([A-Za-z][A-Za-z'-]{1,40})\s+a\s+(?:message|note|dm)\b(?:\s+(?:that\s+|saying\s+|about\s+)?(.+?))?[?!.]*$/i)
-    || original.match(/\b(?:send (?:a )?(?:message|note|dm) to|message|tell|text|ping)\s+([A-Za-z][A-Za-z'-]{1,40})\b(?:\s+(?:that\s+|saying\s+)?(.+?))?[?!.]*$/i)
-    || original.match(/\b(?:message|tell)\s+([A-Za-z][A-Za-z'-]{1,40})\b(.{0,120})$/i);
-  if (msg) {
-    const name = String(msg[1] || '').replace(/[,.!?]+$/, '').trim();
-    let body = String(msg[2] || '').replace(/^(?:that\s+|to\s+say\s+|saying\s+|about\s+)/i, '').trim();
-    if (!body || /^(?:and\b|can you\b|\?)/i.test(body)) {
-      const after = original.slice(original.toLowerCase().indexOf(name.toLowerCase()) + name.length).replace(/^[\s,]+/, '');
-      const dinner = after.match(/\b(?:dinner|lunch|brunch).{0,40}\b(?:at\s+)?(\d{1,2}(?::\d{2})?\s*(?:am|pm)?|\d{1,2})\b/i);
-      if (dinner) body = `${dinner[0].replace(/\s+/g, ' ').trim()}.`;
-      else if (/\bdinner\b/i.test(after)) body = 'Dinner plans — more details coming.';
-      else body = '';
-    }
-    if (name && !/^(?:me|you|us|them|her|him|someone|a)$/i.test(name)) {
-      intents.push({ action: 'message', name, body: body.slice(0, 280) });
+  // Never “tell me a dish” or TTS echo “message was sent”.
+  if (isPersonMessageAsk(original)) {
+    const msg = original.match(/\bsend\s+([A-Za-z][A-Za-z'-]{1,40})\s+a\s+(?:message|note|dm)\b(?:\s+(?:that\s+|saying\s+|about\s+)?(.+?))?[?!.]*$/i)
+      || original.match(/\b(?:send (?:a )?(?:message|note|dm) to|message|tell|text|ping)\s+([A-Za-z][A-Za-z'-]{1,40})\b(?:\s+(?:that\s+|saying\s+)?(.+?))?[?!.]*$/i)
+      || original.match(/\b(?:message|tell)\s+([A-Za-z][A-Za-z'-]{1,40})\b(.{0,120})$/i);
+    if (msg) {
+      const name = String(msg[1] || '').replace(/[, .!?]+$/, '').trim();
+      let body = String(msg[2] || '').replace(/^(?:that\s+|to\s+say\s+|saying\s+|about\s+)/i, '').trim();
+      if (!body || /^(?:and\b|can you\b|\?)/i.test(body)) {
+        const after = original.slice(original.toLowerCase().indexOf(name.toLowerCase()) + name.length).replace(/^[\s,]+/, '');
+        const dinner = after.match(/\b(?:dinner|lunch|brunch).{0,40}\b(?:at\s+)?(\d{1,2}(?::\d{2})?\s*(?:am|pm)?|\d{1,2})\b/i);
+        if (dinner) body = `${dinner[0].replace(/\s+/g, ' ').trim()}.`;
+        else if (/\bdinner\b/i.test(after)) body = 'Dinner plans, more details coming.';
+        else body = '';
+      }
+      if (name && !MESSAGE_NAME_STOP.test(fold(name))) {
+        intents.push({ action: 'message', name, body: body.slice(0, 280) });
+      }
     }
   }
   if (/\bmy saved recipes\b|\brecipes? (?:i|i've|i have) saved\b/.test(t)) intents.push({ action: 'saved_recipes' });
@@ -200,7 +220,7 @@ function parseConstraints(text, base = {}) {
     physical: [...(base.physical || [])],
     budget: base.budget || null,
     diet: base.diet || '',
-    // Occasion planning memory — preserved across clarifying turns.
+    // Occasion planning memory, preserved across clarifying turns.
     guests: base.guests || null,
     when: base.when || '',
     occasion: base.occasion || '',
@@ -251,7 +271,7 @@ function parseConstraints(text, base = {}) {
   if (budget) next.budget = Number(budget[1] || budget[2]);
 
   // “Use up my spinach” / “use my spinach” / leftover Monday’s chicken.
-  const useUp = [...spoken.matchAll(/\b(?:use up|use|finish)\s+(?:my |the |monday'?s |tuesday'?s |wednesday'?s |thursday'?s |friday'?s |saturday'?s |sunday'?s |leftover )?([a-z][a-z\s-]{1,40}?)(?:\s*(?:,|and|tonight|today|\.|$))/gi)];
+  const useUp = [...spoken.matchAll(/\b(?:use up|use|finish)\s+(?:my |the |monday'?s |tuesday'?s |wednesday'?s |thursday'?s |friday'?s |saturday'?s |sunday'?s |leftover )?([a-z][a-z\s-]{1,40}?)(?:\s*(?:, |and|tonight|today|\.|$))/gi)];
   for (const match of useUp) {
     const food = tidyDish(match[1]).replace(/^(?:an?|the|some)\s+/i, '');
     if (food && food.length < 40 && !/^(?:pantry|fridge|kitchen|microwave|store)\b/i.test(food) && !next.required.map(fold).includes(fold(food))) {
@@ -259,7 +279,7 @@ function parseConstraints(text, base = {}) {
     }
   }
 
-  // “not spicy” / “no spicy” — mild preference, never mood=spicy.
+  // “not spicy” / “no spicy”, mild preference, never mood=spicy.
   if (/\b(?:not|no|without|less)\s+spic(?:y|iness)\b/i.test(spoken) || /\bmild(?:ly)?\b/i.test(spoken)) {
     next.mood = next.mood === 'quick' ? 'quick' : 'mild';
     if (!next.excluded.map(fold).includes('spicy')) next.excluded.push('spicy');
@@ -300,12 +320,12 @@ function constraintsActive(c = {}) {
   );
 }
 
-/** Cooking went wrong — pause the walkthrough and diagnose. */
+/** Cooking went wrong, pause the walkthrough and diagnose. */
 export function isTroubleshootAsk(text) {
   const t = fold(softenSpeechTypos(text));
   if (!t) return false;
   return /\b(?:sauce is (?:splitting|broken|curdl)|(?:too much|too little) (?:water|salt|oil|liquid)|(?:it'?s|food is) burning|i (?:don'?t|do not) have a lid|running late|i'?m late|this (?:looks|smells|tastes) wrong|i added too much|i overcooked|it'?s too (?:salty|watery|dry|thick|thin))\b/.test(t)
-    || /^(?:help|wait|stop|pause)[,!]?\s+(?:this|my|the)\b/.test(t) && /\b(?:burn|split|wrong|late|water|salt)\b/.test(t);
+    || /^(?:help|wait|stop|pause)[, !]?\s+(?:this|my|the)\b/.test(t) && /\b(?:burn|split|wrong|late|water|salt)\b/.test(t);
 }
 
 /**
@@ -314,25 +334,25 @@ export function isTroubleshootAsk(text) {
  */
 export function interpretChefChatTurn(input, context = {}) {
   const original = String(input || '').trim().slice(0, 200);
-  if (!original) return { kind: 'empty', original: '', reason: 'Say anything — a craving, a dish, or just hi.' };
+  if (!original) return { kind: 'empty', original: '', reason: 'Say anything, a craving, a dish, or just hi.' };
 
   const previous = context.previous || null;
   const priorConstraints = previous?.constraints || {};
   const addressed = stripChefAddress(original) || original;
   const softened = softenSpeechTypos(addressed);
 
-  // Unfinished thought / filler — never a dish title (typed or voice).
-  if (/^(?:i mean|because|so|and then|um+|uh+|erm+|hmm+)(?:[.…,\s]*)$/i.test(softened) || /(?:\bi mean\b|\bbecause\b)\s*[.…]*$/i.test(softened) && softened.split(/\s+/).length <= 4) {
+  // Unfinished thought / filler, never a dish title (typed or voice).
+  if (/^(?:i mean|because|so|and then|um+|uh+|erm+|hmm+)(?:[.…, \s]*)$/i.test(softened) || /(?:\bi mean\b|\bbecause\b)\s*[.…]*$/i.test(softened) && softened.split(/\s+/).length <= 4) {
     return {
       kind: 'chat',
       mode: 'clarify',
       original,
       constraints: priorConstraints,
-      reason: 'Unfinished thought — wait or ask once; do not search.',
+      reason: 'Unfinished thought, wait or ask once; do not search.',
     };
   }
 
-  // Off-kitchen news / celebs / politics — conversation refuse, never a dish title.
+  // Off-kitchen news / celebs / politics, conversation refuse, never a dish title.
   {
     const kitchenish = /\b(?:cook|recipe|make|eat|dinner|lunch|breakfast|ingredient|pantry|dish|meal|food)\b/i.test(softened);
     if (
@@ -347,7 +367,7 @@ export function interpretChefChatTurn(input, context = {}) {
         mode: 'off_topic',
         original,
         constraints: priorConstraints,
-        reason: 'Outside cooking — answer briefly and steer back to the kitchen.',
+        reason: 'Outside cooking, answer briefly and steer back to the kitchen.',
       };
     }
   }
@@ -374,7 +394,7 @@ export function interpretChefChatTurn(input, context = {}) {
     }
   }
 
-  // Dinner is going wrong — pause guidance and diagnose before ranking a new dish.
+  // Dinner is going wrong, pause guidance and diagnose before ranking a new dish.
   if (isTroubleshootAsk(original) || isTroubleshootAsk(softened)) {
     return {
       kind: 'troubleshoot',
@@ -384,13 +404,13 @@ export function interpretChefChatTurn(input, context = {}) {
     };
   }
 
-  // Mic checks / presence — never a dish search. Combined asks keep only the cooking part.
+  // Mic checks / presence, never a dish search. Combined asks keep only the cooking part.
   {
     const split = splitMicCheckRequest(original) || splitMicCheckRequest(softened) || splitMicCheckRequest(addressed);
     const hearish = isMicCheck(original) || isMicCheck(softened) || isMicCheck(addressed)
       || isFakeHearDish(original) || isFakeHearDish(softened) || isFakeHearDish(addressed)
       || (split && !split.rest);
-    // After meal ideas, “what I can hear” may mean audio OR more food ideas — ask once.
+    // After meal ideas, “what I can hear” may mean audio OR more food ideas, ask once.
     if (
       hearish
       && previous
@@ -403,7 +423,7 @@ export function interpretChefChatTurn(input, context = {}) {
         mode: 'clarify_hear_or_eat',
         original,
         constraints: priorConstraints,
-        reason: 'Ambiguous hear/eat follow-up after meal ideas — ask one clarifying question.',
+        reason: 'Ambiguous hear/eat follow-up after meal ideas, ask one clarifying question.',
       };
     }
     if (split && !split.rest) {
@@ -412,7 +432,7 @@ export function interpretChefChatTurn(input, context = {}) {
         mode: 'mic_check',
         original,
         constraints: priorConstraints,
-        reason: 'Microphone or presence check — acknowledge only, no recipe lookup.',
+        reason: 'Microphone or presence check, acknowledge only, no recipe lookup.',
       };
     }
     if (split?.rest && !context._micSplit) {
@@ -432,12 +452,12 @@ export function interpretChefChatTurn(input, context = {}) {
         mode: 'mic_check',
         original,
         constraints: priorConstraints,
-        reason: 'Microphone or presence check — acknowledge only, no recipe lookup.',
+        reason: 'Microphone or presence check, acknowledge only, no recipe lookup.',
       };
     }
   }
 
-  // Week Plan authorize / move / query — same records the Plan UI reads and edits.
+  // Week Plan authorize / move / query, same records the Plan UI reads and edits.
   {
     const savePlan = parseWeekPlanSave(softened) || parseWeekPlanSave(original);
     if (savePlan?.placements?.length) {
@@ -503,16 +523,16 @@ export function interpretChefChatTurn(input, context = {}) {
       mode: 'surprise',
       original,
       constraints: { ...constraints, meal: constraints.meal || mealForHour(), guests: constraints.guests || 1 },
-      reason: 'Purchase clue answered — pick from confirmed ingredients and kitchen limits.',
+      reason: 'Purchase clue answered, pick from confirmed ingredients and kitchen limits.',
     };
   }
 
-  // Hard kitchen reality in one breath — microwave-only, no store, use-up foods, exhausted.
+  // Hard kitchen reality in one breath, microwave-only, no store, use-up foods, exhausted.
   // Only when THIS message introduces those limits (not when prior constraints alone remain).
   {
     const fresh = parseConstraints(softened, {});
     const kitchenConstraints = parseGuestDetails(softened, parseConstraints(softened, priorConstraints));
-    // Fresh hard limits only — “no oven” alone stays a narrow revise when a plan is open.
+    // Fresh hard limits only, “no oven” alone stays a narrow revise when a plan is open.
     const thisTurnKitchen = Boolean(
       (fresh.gearRequired || []).includes('microwave')
       || fresh.noShop
@@ -530,12 +550,12 @@ export function interpretChefChatTurn(input, context = {}) {
         mode: 'surprise',
         original,
         constraints: { ...kitchenConstraints, meal: kitchenConstraints.meal || mealForHour(), guests: kitchenConstraints.guests || 1 },
-        reason: 'Cook with the kitchen and ingredients they actually have — one feasible meal.',
+        reason: 'Cook with the kitchen and ingredients they actually have, one feasible meal.',
       };
     }
   }
 
-  // Pantry access / use — before banter, so “Do you have access to my pantry?” is never small talk.
+  // Pantry access / use, before banter, so “Do you have access to my pantry?” is never small talk.
   if (isPantryAsk(softened) || isPantryAsk(original) || isPantryAsk(addressed)) {
     const mode = pantryAskMode(softened) || pantryAskMode(original) || 'use';
     return {
@@ -554,11 +574,11 @@ export function interpretChefChatTurn(input, context = {}) {
       kind: 'chat',
       original,
       constraints: priorConstraints,
-      reason: 'Casual conversation — no catalog lookup.',
+      reason: 'Casual conversation, no catalog lookup.',
     };
   }
 
-  // Account / community — never treat as a dish title.
+  // Account / community, never treat as a dish title.
   if (isAccountAsk(original) || isAccountAsk(addressed)) {
     const intents = parseAccountIntents(original);
     return {
@@ -567,7 +587,7 @@ export function interpretChefChatTurn(input, context = {}) {
       original,
       intents,
       constraints: priorConstraints,
-      reason: 'Account or community request — not a recipe search.',
+      reason: 'Account or community request, not a recipe search.',
     };
   }
 
@@ -593,7 +613,7 @@ export function interpretChefChatTurn(input, context = {}) {
       constraints,
       reason: constraints.guests
         ? 'Planning a guest meal with what we know.'
-        : 'Ask how many guests — one high-value clarifying question.',
+        : 'Ask how many guests, one high-value clarifying question.',
     };
   }
 
@@ -620,14 +640,14 @@ export function interpretChefChatTurn(input, context = {}) {
   }
 
   // Follow-ups after an open decide: “something quicker”, “no fish”, “make it vegetarian”, “no oven”.
-  // Do not steal clarifying answers (“just for me and I’m tired”) into a filter revise — those become a pick.
+  // Do not steal clarifying answers (“just for me and I’m tired”) into a filter revise, those become a pick.
   if (previous && ['decide', 'narrow', 'suggest', 'recommend_category', 'recipe'].includes(previous.kind)) {
     const clarifyingModes = ['ask', 'ask_guests', 'ask_time', 'ask_cuisine', 'ask_meal', 'ideas'];
     const preferenceAnswer = /\bjust (?:me|myself|for me)\b/i.test(softened)
       || /\b(?:tired|tire|friends? over|guests?|date night|family)\b/i.test(softened)
       || /\bfor \d+\s*(?:people|guests?|friends?)?\b/i.test(softened);
     const answeringClarify = clarifyingModes.includes(previous.mode) && preferenceAnswer;
-    // After meal ideas, “just for me / I’m tired” is a pick with limits — not a narrow filter revise.
+    // After meal ideas, “just for me / I’m tired” is a pick with limits, not a narrow filter revise.
     if (answeringClarify && (previous.mode === 'ideas' || previous.mode === 'ask')) {
       const constraints = parseGuestDetails(softened, parseConstraints(softened, priorConstraints));
       if (/\bjust (?:me|myself|for me)\b/i.test(softened)) constraints.guests = 1;
@@ -641,7 +661,7 @@ export function interpretChefChatTurn(input, context = {}) {
         original,
         constraints: { ...constraints, meal: constraints.meal || mealForHour() },
         ideas: previous.ideas,
-        reason: 'Preference answer after ideas — pick a meal that fits.',
+        reason: 'Preference answer after ideas, pick a meal that fits.',
       };
     }
     if (
@@ -674,7 +694,7 @@ export function interpretChefChatTurn(input, context = {}) {
         mode: 'surprise',
         original,
         constraints: { ...constraints, meal: constraints.meal || mealForHour() },
-        reason: 'Guest count known — recommend a plan.',
+        reason: 'Guest count known, recommend a plan.',
       };
     }
     return {
@@ -719,7 +739,7 @@ export function interpretChefChatTurn(input, context = {}) {
     };
   }
 
-  // “Show me the second one” after meal ideas / a shortlist — pick by ordinal, don’t invent a dish title.
+  // “Show me the second one” after meal ideas / a shortlist, pick by ordinal, don’t invent a dish title.
   {
     const ideas = Array.isArray(previous?.ideas) ? previous.ideas.filter(Boolean) : [];
     const ordinal = softened.match(/\b(?:the\s+)?(first|second|third|1st|2nd|3rd|one|two|three|#?\s*[123])\b/i);
@@ -746,7 +766,7 @@ export function interpretChefChatTurn(input, context = {}) {
     }
   }
 
-  // After a shortlist is already on the table — walk / start / name the dish → cook it, don’t re-pitch.
+  // After a shortlist is already on the table, walk / start / name the dish → cook it, don’t re-pitch.
   if (previous?.mode === 'surprise' || previous?.mode === 'ideas' || previous?.kind === 'narrow' || previous?.kind === 'recipe') {
     if (isWalkThrough(original) || isWalkThrough(softened) || isWalkThrough(addressed)) {
       return {
@@ -758,7 +778,7 @@ export function interpretChefChatTurn(input, context = {}) {
     }
   }
 
-  // Preference chip answers while clarifying — never when we already recommended (surprise).
+  // Preference chip answers while clarifying, never when we already recommended (surprise).
   const clarifying = ['ask', 'ask_guests', 'ask_time', 'ask_cuisine', 'ask_meal'].includes(previous?.mode);
   if (clarifying) {
     const t = fold(softened);
@@ -791,7 +811,7 @@ export function interpretChefChatTurn(input, context = {}) {
           mode: 'surprise',
           original,
           constraints: { ...constraints, meal: constraints.meal || mealForHour() },
-          reason: 'Surprise — stop clarifying and recommend.',
+          reason: 'Surprise, stop clarifying and recommend.',
         };
       }
       return {
@@ -805,10 +825,11 @@ export function interpretChefChatTurn(input, context = {}) {
   }
 
   // A constrained craving without a named dish (“Something Cameroonian and quick”).
+  // Category asks (“I want an Italian soup”) keep recommend_category below — do not collapse to surprise.
   if (hasConstraintSignal(softened) && !/\bhow (?:do|can|to)\b/i.test(softened) && !isDraftAsk(softened)) {
     const probe = interpretCookingRequest(original, previous?.cooking || null);
     const named = tidyDish(probe.dish || '');
-    if (!named || probe.intent === 'suggest') {
+    if (probe.intent !== 'recommend_category' && (!named || probe.intent === 'suggest')) {
       const constraints = parseConstraints(softened, priorConstraints);
       if (constraintsActive(constraints)) {
         return {
@@ -823,7 +844,7 @@ export function interpretChefChatTurn(input, context = {}) {
     }
   }
 
-  // Named dish / technique / foods — reuse cooking-intent (same as Explore search semantics).
+  // Named dish / technique / foods, reuse cooking-intent (same as Explore search semantics).
   const cooking = interpretCookingRequest(softened, previous?.cooking || null);
   if (cooking.intent === 'social') {
     return { kind: 'chat', original, constraints: priorConstraints, reason: cooking.reason };
@@ -831,7 +852,7 @@ export function interpretChefChatTurn(input, context = {}) {
   if (cooking.intent === 'pantry') {
     return { kind: 'pantry', original, constraints: priorConstraints, reason: cooking.reason };
   }
-  // “I have chicken, tomatoes, and rice” — plan from foods, do not invent a dish title from the sentence.
+  // “I have chicken, tomatoes, and rice”, plan from foods, do not invent a dish title from the sentence.
   if ((cooking.required || []).length && !tidyDish(cooking.dish || '')) {
     const constraints = parseConstraints(softened, {
       ...priorConstraints,
@@ -851,14 +872,16 @@ export function interpretChefChatTurn(input, context = {}) {
     };
   }
   if (cooking.intent === 'suggest' || cooking.intent === 'recommend_category') {
+    const place = cuisinePlace(softened) || cuisinePlace(original);
     const constraints = parseConstraints(softened, {
       ...priorConstraints,
       meal: cooking.meal || priorConstraints.meal || '',
-      country: cooking.country || priorConstraints.country || '',
-      countryName: cooking.countryName || priorConstraints.countryName || '',
+      country: cooking.country || place?.code || priorConstraints.country || '',
+      countryName: cooking.countryName || place?.name || priorConstraints.countryName || '',
       minutes: cooking.minutes || priorConstraints.minutes || null,
       mood: cooking.mood || priorConstraints.mood || '',
     });
+    const italianSoup = cooking.category === 'soup' && /ital/i.test(`${constraints.countryName || ''} ${constraints.country || ''} ${softened}`);
     return {
       kind: cooking.intent === 'recommend_category' ? 'recommend_category' : 'decide',
       mode: cooking.intent === 'recommend_category' ? 'category' : 'surprise',
@@ -867,6 +890,8 @@ export function interpretChefChatTurn(input, context = {}) {
       cooking,
       category: cooking.category,
       categoryLabel: cooking.categoryLabel,
+      ideas: italianSoup ? ['Pasta e fagioli', 'Minestrone', 'Tortellini in brodo'] : undefined,
+      pick: italianSoup ? 'Pasta e fagioli' : undefined,
       reason: cooking.reason,
     };
   }
@@ -875,7 +900,7 @@ export function interpretChefChatTurn(input, context = {}) {
   }
 
   const dish = tidyDish(cooking.dish || '');
-  // Require clear recipe evidence — never turn unresolved banter into a dish lookup.
+  // Require clear recipe evidence, never turn unresolved banter into a dish lookup.
   const tooThin = !dish || dish.length < 2 || /^(?:x+|ok|hmm+|uh+|um+)$/i.test(dish);
   const candidate = {
     kind: 'recipe',
@@ -900,7 +925,7 @@ export function interpretChefChatTurn(input, context = {}) {
         original,
         constraints: priorConstraints,
         cooking,
-        reason: 'No recipe intent — do not search.',
+        reason: 'No recipe intent, do not search.',
       };
     }
     return {
@@ -909,7 +934,7 @@ export function interpretChefChatTurn(input, context = {}) {
       original,
       constraints: priorConstraints,
       cooking,
-      reason: 'No clear recipe retrieval intent — ask once instead of searching.',
+      reason: 'No clear recipe retrieval intent, ask once instead of searching.',
     };
   }
   return {
@@ -989,7 +1014,7 @@ export function decideAskGuestsLine() {
 }
 
 export function decideAskCuisineLine() {
-  return 'Any country or cuisine calling you — Cameroonian, Italian, something else — or say Surprise me and I’ll pick.';
+  return 'Any country or cuisine calling you, Cameroonian, Italian, something else, or say Surprise me and I’ll pick.';
 }
 
 export function decideAskMealLine() {
@@ -998,7 +1023,7 @@ export function decideAskMealLine() {
 
 export function decideAskTimeLine(constraints = {}) {
   if (constraints.when === 'tomorrow') {
-    return 'How much time will you have to cook — about 30 minutes, or do you have longer to enjoy it?';
+    return 'How much time will you have to cook, about 30 minutes, or do you have longer to enjoy it?';
   }
   return 'How much time do you have? Are we making something quick, or do you have time to enjoy cooking?';
 }
@@ -1007,7 +1032,7 @@ export function chatBanterLine(asked = '') {
   const t = fold(asked);
   if (/hungry/.test(t)) {
     return [
-      'Always a little — occupational hazard. Are you hungry, stuck on what to cook, or just saying hi?',
+      'Always a little, occupational hazard. Are you hungry, stuck on what to cook, or just saying hi?',
       'Starving for a good idea, maybe. Want me to pick something, or are we just chatting?',
       'Chronically snack-curious. Tell me a craving, what’s in the fridge, or say “what should I cook?”',
     ][Math.abs([...t].reduce((s, c) => s + c.charCodeAt(0), 0)) % 3];
@@ -1015,5 +1040,5 @@ export function chatBanterLine(asked = '') {
   if (/there|ready|busy|ok|okay|well|good/.test(t)) {
     return 'Right here. Craving something specific, or want me to help you decide?';
   }
-  return 'Hey — I’m here. We can chat, pick dinner, or dig into a dish whenever you’re ready.';
+  return 'Hey, I’m here. We can chat, pick dinner, or dig into a dish whenever you’re ready.';
 }
