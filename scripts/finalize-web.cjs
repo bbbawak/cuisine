@@ -27,4 +27,8 @@ html = html.replace('</head>', `${early}</head>`);
 html = html.replace(/<title>[^<]*<\/title>/, '<title>Cuisine — Find a meal. Cook with confidence.</title>');
 html = html.replace(/(property="og:title" content=")[^"]+(")/, '$1Cuisine — Find a meal. Cook with confidence.$2');
 html = html.replace(/(name="twitter:title" content=")[^"]+(")/, '$1Cuisine — Find a meal. Cook with confidence.$2');
+// Bust stale shells so Chloe Mode picks up conversation routing after deploy.
+if (!html.includes('http-equiv="Cache-Control"')) {
+  html = html.replace('</head>', '<meta http-equiv="Cache-Control" content="no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"></head>');
+}
 fs.writeFileSync(indexPath, html);

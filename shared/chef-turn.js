@@ -320,6 +320,26 @@ export function interpretChefChatTurn(input, context = {}) {
   const addressed = stripChefAddress(original) || original;
   const softened = softenSpeechTypos(addressed);
 
+  // Off-kitchen news / celebs / politics — conversation refuse, never a dish title.
+  {
+    const kitchenish = /\b(?:cook|recipe|make|eat|dinner|lunch|breakfast|ingredient|pantry|dish|meal|food)\b/i.test(softened);
+    if (
+      !kitchenish
+      && (
+        /\b(?:nvidia|jensen huang|ceo|compromised|election|bitcoin|crypto|stock market|war in|president)\b/i.test(softened)
+        || /\b(?:when did you learn|did you hear that|breaking news)\b/i.test(softened)
+      )
+    ) {
+      return {
+        kind: 'chat',
+        mode: 'off_topic',
+        original,
+        constraints: priorConstraints,
+        reason: 'Outside cooking — answer briefly and steer back to the kitchen.',
+      };
+    }
+  }
+
   // Dinner is going wrong — pause guidance and diagnose before ranking a new dish.
   if (isTroubleshootAsk(original) || isTroubleshootAsk(softened)) {
     return {

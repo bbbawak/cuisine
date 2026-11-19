@@ -178,16 +178,63 @@ export function ChloeMode() {
     setPhase('thinking');
     setInterim('');
     push('user', content);
+
+    const finish = (line: string, turn: Record<string, unknown>, thenListen = spoken || keepListening.current) => {
+      (sessionRef.current as { lastTurn?: unknown }).lastTurn = turn;
+      push('chloe', line);
+      speak(line, thenListen);
+    };
+
     try {
       if (isSeriousTalk(content)) {
-        const line = seriousLine(content);
-        push('chloe', line);
-        speak(line);
+        finish(seriousLine(content), { kind: 'chat', mode: 'serious', original: content });
         return;
       }
 
       const cooking = Boolean(sessionRef.current?.activeRecipeId || sessionRef.current?.lastTurn?.kind === 'guide');
       const prior = (sessionRef.current as { lastTurn?: { kind?: string; mode?: string; ideas?: string[] } })?.lastTurn || null;
+      const folded = content.toLowerCase().replace(/[^a-z0-9\s']/g, ' ').replace(/\s+/g, ' ').trim();
+
+      // Hard early exits — never announce a recipe-card lookup for these.
+      if (/^(?:hey |hi |hello )?(?:chloe[, ]+)?(?:can you hear me|are you getting my audio|mic check|testing)\b/.test(folded)) {
+        finish(micCheckLine({ spoken, cooking }), { kind: 'chat', mode: 'mic_check', original: content }, true);
+        return;
+      }
+      if (/what do you think i can (?:eat|cook|make)|what (?:should|can) i (?:eat|cook)|i(?:'m| am) hungry|give me (?:ideas|options)/.test(folded)) {
+        finish(mealIdeasLine(), {
+          kind: 'decide',
+          mode: 'ideas',
+          original: content,
+          ideas: ['Egg Fried Rice', 'Red Lentil Soup', 'Black Bean Quesadillas'],
+          pick: 'Egg Fried Rice',
+        });
+        return;
+      }
+      if (
+        /\bhear\b/.test(folded)
+        && prior
+        && (prior.mode === 'ideas' || prior.mode === 'surprise' || prior.mode === 'ask')
+        && !/\b(?:are you|can you|could you|did you|audio|mic)\b/.test(folded)
+      ) {
+        finish(clarifyHearOrEatLine(), { kind: 'chat', mode: 'clarify_hear_or_eat', original: content });
+        return;
+      }
+      if (/^(?:let me know what i can hear|what (?:can|could) i hear)\b/.test(folded)) {
+        finish(micCheckLine({ spoken, cooking }), { kind: 'chat', mode: 'mic_check', original: content }, true);
+        return;
+      }
+      if (/^(?:um+|uh+|hmm+|erm+)\s*$/.test(folded)) {
+        finish('No rush — ask what you can eat and I’ll pick a few ideas, or name a dish.', { kind: 'chat', mode: 'clarify', original: content });
+        return;
+      }
+      if (
+        !/\b(?:cook|recipe|make|eat|dinner|lunch|food|dish|meal)\b/.test(folded)
+        && /\b(?:nvidia|jensen|huang|ceo|compromised|election|bitcoin|crypto|president)\b/.test(folded)
+      ) {
+        finish('That’s outside the kitchen for me. Want a quick meal idea, or a dish to walk through?', { kind: 'chat', mode: 'off_topic', original: content });
+        return;
+      }
+
       // Never let hearing / mic checks become a dish search. After meal ideas, ambiguous “hear”
       // goes through the shared router so we can clarify hear-vs-eat once.
       const micSplit = splitMicCheckRequest(content);
@@ -201,11 +248,7 @@ export function ChloeMode() {
         !hearAfterIdeas
         && ((micSplit && !micSplit.rest) || isMicCheck(content) || isFakeHearDish(content) || (isSocialConversation(content) && /\bhear\b/i.test(content)))
       ) {
-        const line = micCheckLine({ spoken, cooking });
-        const turn = { kind: 'chat', mode: 'mic_check', original: content };
-        (sessionRef.current as { lastTurn?: unknown }).lastTurn = turn;
-        push('chloe', line);
-        speak(line, true);
+        finish(micCheckLine({ spoken, cooking }), { kind: 'chat', mode: 'mic_check', original: content }, true);
         return;
       }
       const askText = micSplit?.rest && !hearAfterIdeas ? micSplit.rest : content;
@@ -388,9 +431,11 @@ export function ChloeMode() {
           ? clarifyHearOrEatLine()
           : turn.mode === 'mic_check'
             ? micCheckLine({ spoken, cooking })
-            : turn.mode === 'clarify'
-              ? 'Tell me a dish you want, or ask what you can eat and I’ll pick a few ideas.'
-              : chefLine('hello', { asked: content, spoken, cooking });
+            : turn.mode === 'off_topic'
+              ? 'That’s outside the kitchen for me. Want a quick meal idea, or a dish to walk through?'
+              : turn.mode === 'clarify'
+                ? 'Tell me a dish you want, or ask what you can eat and I’ll pick a few ideas.'
+                : chefLine('hello', { asked: content, spoken, cooking });
         push('chloe', line);
         speak(line);
         return;
@@ -447,11 +492,16 @@ export function ChloeMode() {
         } else if (turn.kind === 'draft') {
           replyText = `I can draft an AI-assisted ${turn.dish || 'recipe'} — labeled, not kitchen-tested. Want me to open the draft flow?`;
         } else if (turn.kind === 'recipe' && turn.dish) {
-          replyText = `Got it — ${turn.dish}. Want a quick way to cook it, a cozy version, or a few other ideas with that?`;
+          // Never say “Cuisine finds the card” — keep talking about the food.
+          replyText = `Got it — ${String(turn.dish).replace(/\b(?:chef|chloe)\b$/i, '').trim()}. Want a quick way to cook it, a cozy version, or a few other ideas with that?`;
         } else if (turn.kind === 'decide') {
           replyText = mealIdeasLine();
         } else {
           replyText = 'Tell me a dish, what’s in the fridge, or how much time you have — I’ll meet you there.';
+        }
+        // Absolute guard: never leak the old card-lookup line even if something reintroduces it.
+        if (/look up|finds the card/i.test(replyText)) {
+          replyText = mealIdeasLine();
         }
       }
 
@@ -681,7 +731,7 @@ export function ChloeMode() {
 
   const statusLabel = {
     idle: 'Ready',
-    listening: 'Listening… just talk',
+    listening: 'Listening… talk anytime',
     thinking: 'Thinking…',
     speaking: 'Speaking… tap mic to cut in',
     paused: 'Paused — tap mic to talk',
