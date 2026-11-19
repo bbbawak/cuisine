@@ -568,11 +568,28 @@ export function interpretChefChatTurn(input, context = {}) {
   // Follow-ups after an open decide: “something quicker”, “no fish”, “make it vegetarian”, “no oven”.
   // Do not steal clarifying answers (“just for me and I’m tired”) into a filter revise — those become a pick.
   if (previous && ['decide', 'narrow', 'suggest', 'recommend_category', 'recipe'].includes(previous.kind)) {
-    const clarifyingModes = ['ask', 'ask_guests', 'ask_time', 'ask_cuisine', 'ask_meal'];
-    const answeringClarify = clarifyingModes.includes(previous.mode)
-      && (/\bjust (?:me|myself|for me)\b/i.test(softened)
-        || /\b(?:tired|tire|friends? over|guests?|date night|family)\b/i.test(softened)
-        || /\bfor \d+\s*(?:people|guests?|friends?)?\b/i.test(softened));
+    const clarifyingModes = ['ask', 'ask_guests', 'ask_time', 'ask_cuisine', 'ask_meal', 'ideas'];
+    const preferenceAnswer = /\bjust (?:me|myself|for me)\b/i.test(softened)
+      || /\b(?:tired|tire|friends? over|guests?|date night|family)\b/i.test(softened)
+      || /\bfor \d+\s*(?:people|guests?|friends?)?\b/i.test(softened);
+    const answeringClarify = clarifyingModes.includes(previous.mode) && preferenceAnswer;
+    // After meal ideas, “just for me / I’m tired” is a pick with limits — not a narrow filter revise.
+    if (answeringClarify && (previous.mode === 'ideas' || previous.mode === 'ask')) {
+      const constraints = parseGuestDetails(softened, parseConstraints(softened, priorConstraints));
+      if (/\bjust (?:me|myself|for me)\b/i.test(softened)) constraints.guests = 1;
+      if (/\b(?:tired|tire|easy|simple|quick|comfort|long day)\b/i.test(softened)) {
+        constraints.mood = 'quick';
+        constraints.minutes = constraints.minutes || QUICK_MINUTES;
+      }
+      return {
+        kind: 'decide',
+        mode: 'surprise',
+        original,
+        constraints: { ...constraints, meal: constraints.meal || mealForHour() },
+        ideas: previous.ideas,
+        reason: 'Preference answer after ideas — pick a meal that fits.',
+      };
+    }
     if (
       !answeringClarify
       && (
@@ -805,7 +822,8 @@ export function interpretChefChatTurn(input, context = {}) {
 
   const dish = tidyDish(cooking.dish || '');
   // Require clear recipe evidence — never turn unresolved banter into a dish lookup.
-  if (!dish || isFakeHearDish(dish) || isMicCheck(dish) || cooking.intent === 'undecided') {
+  const tooThin = !dish || dish.length < 2 || /^(?:x+|ok|hmm+|uh+|um+)$/i.test(dish);
+  if (tooThin || isFakeHearDish(dish) || isMicCheck(dish) || cooking.intent === 'undecided') {
     return {
       kind: 'chat',
       mode: 'clarify',

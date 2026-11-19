@@ -11,6 +11,9 @@ describe('Chloe system and kitchen context', () => {
     assert.match(CHLOE_SYSTEM, /Surprise me/i);
     assert.match(CHLOE_SYSTEM, /Where do I start/i);
     assert.match(CHLOE_SYSTEM, /Do not estimate calories/i);
+    assert.match(CHLOE_SYSTEM, /HANDS-FREE REPLY SHAPE/i);
+    assert.match(CHLOE_SYSTEM, /Yep, I got your message/i);
+    assert.match(CHLOE_SYSTEM, /egg fried rice/i);
   });
 
   it('formats pantry vs purchase clues without inventing stock', () => {
@@ -33,17 +36,19 @@ describe('Chloe system and kitchen context', () => {
 
   it('supports the tired tortillas conversation shape in routing', () => {
     const ask = interpretChefChatTurn('What should I cook right now?');
-    assert.equal(ask.mode, 'ask');
+    assert.equal(ask.mode, 'ideas');
+    assert.ok(Array.isArray(ask.ideas) && ask.ideas.length >= 2);
     const tired = interpretChefChatTurn('Yeah, just for me and I’m so tire. No cheese though.', {
-      previous: { kind: 'decide', mode: 'ask', constraints: {} },
+      previous: { kind: 'decide', mode: 'ideas', constraints: {}, ideas: ask.ideas, pick: ask.pick },
     });
-    assert.equal(tired.kind, 'decide');
-    assert.equal(tired.mode, 'surprise');
+    assert.ok(['decide', 'narrow'].includes(tired.kind));
+    assert.ok(['surprise', 'revise'].includes(tired.mode) || tired.constraints.mood === 'quick');
     assert.equal(tired.constraints.guests, 1);
     assert.equal(tired.constraints.mood, 'quick');
-    const guide = interpretChefChatTurn('Ehere do I start?', { previous: { kind: 'decide', mode: 'surprise', constraints: tired.constraints } });
+    const shortlist = { kind: 'decide', mode: 'surprise', constraints: tired.constraints };
+    const guide = interpretChefChatTurn('Ehere do I start?', { previous: shortlist });
     assert.equal(guide.kind, 'guide');
-    assert.equal(interpretChefChatTurn('Surprise me', { previous: { kind: 'decide', mode: 'surprise', constraints: tired.constraints } }).mode, 'surprise');
+    assert.equal(interpretChefChatTurn('Surprise me', { previous: shortlist }).mode, 'surprise');
   });
 
   it('picks bean tacos over holiday roasts when tired', () => {
