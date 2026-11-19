@@ -6,10 +6,11 @@ import { recipeForServings } from '../shared/pantry-match.js';
 import { searchSourceLeads } from '../shared/source-registry.js';
 import { CHLOE_SYSTEM, CHLOE_TOOL_RULES, formatChloeKitchenContext } from '../shared/chloe-system.js';
 import { interpretChefChatTurn } from '../shared/chef-turn.js';
+import { canDispatchRecipeLookup } from '../shared/chloe-voice-gate.js';
 import { clarifyHearOrEatLine, mealIdeasLine, micCheckLine } from '../shared/chef-voice.js';
 
 export const AGENT_TOOLS = [
-  { name: 'search_recipes', description: 'Search published Cuisine recipes by a named dish, ingredient, cuisine, country or tradition. Never use for greetings, mic/audio checks, or “what can I eat” advice — answer those in words first.', parameters: { type: 'object', properties: { query: { type: 'string', description: 'Dish, ingredient, cuisine or country words' }, max_minutes: { type: 'integer', description: 'Total time limit including waiting' }, meal: { type: 'string', enum: ['breakfast', 'lunch', 'dinner'] }, diet: { type: 'string' } }, required: ['query'] } },
+  { name: 'search_recipes', description: 'Search published Cuisine recipes only when the cook clearly asked to open/find a named dish or ingredient search. Never use for greetings, mic checks, background speech, news, or bare “what can I eat” — answer those in words. A food word inside an unrelated sentence is not enough.', parameters: { type: 'object', properties: { query: { type: 'string', description: 'Dish, ingredient, cuisine or country words' }, max_minutes: { type: 'integer', description: 'Total time limit including waiting' }, meal: { type: 'string', enum: ['breakfast', 'lunch', 'dinner'] }, diet: { type: 'string' } }, required: ['query'] } },
   { name: 'find_pantry_recipes', description: "Find published recipes that use the foods in the cook's saved pantry, ranked by how many pantry foods each uses and how little is missing. Use for 'what can I make with what I have', for foods the cook names, and for planning several meals (count up to 7).", parameters: { type: 'object', properties: { foods: { type: 'array', items: { type: 'string' }, description: 'Foods the cook named, if any. Leave empty to use the whole saved pantry.' }, max_minutes: { type: 'integer', description: 'Total time limit including waiting' }, meal: { type: 'string', enum: ['breakfast', 'lunch', 'dinner', 'snack', ''] }, count: { type: 'integer', description: 'How many different recipes, 1 to 7' } } } },
   { name: 'write_recipe', description: 'Write an AI recipe for a named dish. Only when the cook asked you to write or create one, or said yes after you offered. It is saved for every cook, labeled AI-generated and not kitchen-tested. A search that finds nothing is not a request to write.', parameters: { type: 'object', properties: { dish: { type: 'string', description: 'The dish name, e.g. "Butter chicken"' } }, required: ['dish'] } },
   { name: 'get_recipe', description: 'Get one recipe with ingredients, steps and times, scaled to servings when given.', parameters: { type: 'object', properties: { recipe_id: { type: 'string' }, servings: { type: 'integer' } }, required: ['recipe_id'] } },
@@ -233,13 +234,29 @@ export async function runAgent({ openai, model, message, history = [], context =
       const recipes = [...tools.seen.values()].filter((recipe) => shown.has(recipe.id)).slice(0, 6).map((recipe) => ({ id: recipe.id, title: recipe.title, cuisine: recipe.cuisine || '', minutes: Number(recipe.minutes) || null, image: recipe.image || '', source: recipe.source || '' }));
       return { reply: text(reply.content, 2000), recipes, cooks, actions: dedupe(actions), used };
     }
+    const routed = interpretChefChatTurn(message, { previous: priorFromHistory(history, context) });
+    const recipeTools = new Set(['search_recipes', 'write_recipe', 'discover_recipes', 'get_recipe', 'recommend_recipes']);
     for (const call of reply.tool_calls) {
       const name = call.function?.name;
       let args = {};
       try { args = JSON.parse(call.function?.arguments || '{}'); } catch { args = {}; }
       let result;
       if (typeof tools[name] !== 'function' || name === 'seen') result = { error: 'Unknown tool.' };
-      else {
+      else if (
+        recipeTools.has(name)
+        && !canDispatchRecipeLookup(message, {
+          kind: 'recipe',
+          dish: args.query || args.dish || args.request || routed.dish || '',
+          original: message,
+          ideas: routed.ideas,
+        })
+        && routed.kind !== 'recipe'
+        && routed.kind !== 'draft'
+        && !(routed.kind === 'decide' && (routed.mode === 'surprise' || routed.mode === 'ideas') && name === 'recommend_recipes')
+        && !(routed.kind === 'pantry' && (name === 'find_pantry_recipes' || name === 'search_recipes'))
+      ) {
+        result = { error: 'No recipe retrieval intent — reply in conversation without looking up a card.', blocked: true };
+      } else {
         try { result = await tools[name](args); } catch { result = { error: 'That lookup failed.' }; }
       }
       used.push(name);

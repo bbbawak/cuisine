@@ -4,6 +4,7 @@
 
 import { cuisinePlace } from './world.js';
 import { isCasualHello, isChefDirectedChat, isFakeHearDish, isMicCheck, isSocialConversation, isWalkThrough, mealForHour, splitMicCheckRequest, stripChefAddress } from './chef-voice.js';
+import { canDispatchRecipeLookup } from './chloe-voice-gate.js';
 import { interpretCookingRequest, QUICK_MINUTES } from './cooking-intent.js';
 import { softenSpeechTypos } from './chef-conversation.js';
 import { parseWeekPlanMove, parseWeekPlanQuery, parseWeekPlanSave } from './week-plan-agent.js';
@@ -789,6 +790,24 @@ export function interpretChefChatTurn(input, context = {}) {
     }
   }
 
+  // Explicit “open/show a recipe for X” — dish is X, not the whole sentence.
+  {
+    const open = softened.match(/\b(?:open|show(?:\s+me)?)\s+(?:a\s+|the\s+)?recipe(?:\s+for)?\s+(.+)$/i)
+      || softened.match(/\brecipe\s+for\s+(.+)$/i);
+    if (open?.[1]) {
+      const dish = tidyDish(open[1].replace(/\b(?:please|chef|chloe)\b/gi, ' '));
+      if (dish && canDispatchRecipeLookup(original, { kind: 'recipe', dish, original })) {
+        return {
+          kind: 'recipe',
+          original,
+          dish,
+          constraints: priorConstraints,
+          reason: `Opening the recipe for ${dish}.`,
+        };
+      }
+    }
+  }
+
   // Named dish / technique / foods — reuse cooking-intent (same as Explore search semantics).
   const cooking = interpretCookingRequest(softened, previous?.cooking || null);
   if (cooking.intent === 'social') {
@@ -843,14 +862,39 @@ export function interpretChefChatTurn(input, context = {}) {
   const dish = tidyDish(cooking.dish || '');
   // Require clear recipe evidence — never turn unresolved banter into a dish lookup.
   const tooThin = !dish || dish.length < 2 || /^(?:x+|ok|hmm+|uh+|um+)$/i.test(dish);
-  if (tooThin || isFakeHearDish(dish) || isMicCheck(dish) || cooking.intent === 'undecided') {
+  const candidate = {
+    kind: 'recipe',
+    original,
+    dish,
+    constraints: priorConstraints,
+    cooking: { ...cooking, dish },
+    ideas: previous?.ideas,
+  };
+  if (
+    tooThin
+    || isFakeHearDish(dish)
+    || isMicCheck(dish)
+    || cooking.intent === 'undecided'
+    || !canDispatchRecipeLookup(original, candidate)
+  ) {
+    // Long non-kitchen sentences become stay-silent chat; short unclear → one clarify.
+    if (fold(original).split(/\s+/).length >= 8 && !/\b(?:cook|recipe|make|eat|dinner|lunch|dish|meal)\b/i.test(original)) {
+      return {
+        kind: 'chat',
+        mode: 'off_topic',
+        original,
+        constraints: priorConstraints,
+        cooking,
+        reason: 'No recipe intent — do not search.',
+      };
+    }
     return {
       kind: 'chat',
       mode: 'clarify',
       original,
       constraints: priorConstraints,
       cooking,
-      reason: 'No clear dish named — ask once instead of searching.',
+      reason: 'No clear recipe retrieval intent — ask once instead of searching.',
     };
   }
   return {
@@ -869,7 +913,7 @@ export function interpretChefChatTurn(input, context = {}) {
       diet: cooking.diet || priorConstraints.diet || '',
     }),
     cooking: { ...cooking, dish },
-    reason: `Looking up guidance for ${dish}.`,
+    reason: `Recipe guidance for ${dish}.`,
   };
 }
 

@@ -31,6 +31,7 @@ import {
   interpretChefChatTurn,
   isUndecidedCookAsk,
 } from '../../../shared/chef-turn.js';
+import { canDispatchRecipeLookup, mergeVoiceFragments, shouldAcceptVoiceTurn } from '../../../shared/chloe-voice-gate.js';
 
 type VoicePhase = 'idle' | 'listening' | 'thinking' | 'speaking' | 'paused' | 'camera' | 'offline';
 type Line = { id: number; role: 'user' | 'chloe'; text: string };
@@ -87,11 +88,19 @@ export function ChloeMode() {
   const streamRef = useRef<MediaStream | null>(null);
   const keepListening = useRef(true);
   const speakEpoch = useRef(0);
+  const voiceBuffer = useRef('');
+  const voiceSettle = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const answeringVoice = useRef(false);
   const pulse = useRef(new Animated.Value(0)).current;
   const glow = useRef(new Animated.Value(0.4)).current;
   const fade = useRef(new Animated.Value(0)).current;
 
   const stopMic = () => {
+    if (voiceSettle.current) {
+      clearTimeout(voiceSettle.current);
+      voiceSettle.current = null;
+    }
+    voiceBuffer.current = '';
     try { recognizer.current?.abort?.(); recognizer.current?.stop(); } catch { /* already stopped */ }
     recognizer.current = null;
   };
@@ -491,18 +500,17 @@ export function ChloeMode() {
           if (clarify && !sessionRef.current.allergyAsked) replyText = `${replyText} ${clarify}`;
         } else if (turn.kind === 'draft') {
           replyText = `I can draft an AI-assisted ${turn.dish || 'recipe'} — labeled, not kitchen-tested. Want me to open the draft flow?`;
-        } else if (turn.kind === 'recipe' && turn.dish) {
-          // Never say “Cuisine finds the card” — keep talking about the food.
-          replyText = `Got it — ${String(turn.dish).replace(/\b(?:chef|chloe)\b$/i, '').trim()}. Want a quick way to cook it, a cozy version, or a few other ideas with that?`;
+        } else if (turn.kind === 'recipe' && turn.dish && canDispatchRecipeLookup(askText, turn)) {
+          // Clear retrieval intent only — never announce a catalog card hunt.
+          replyText = `Got it — ${String(turn.dish).replace(/\b(?:chef|chloe)\b$/i, '').trim()}. Want the steps, a quicker version, or something else with that?`;
+        } else if (turn.kind === 'recipe') {
+          replyText = mealIdeasLine();
         } else if (turn.kind === 'decide') {
           replyText = mealIdeasLine();
         } else {
           replyText = 'Tell me a dish, what’s in the fridge, or how much time you have — I’ll meet you there.';
         }
-        // Absolute guard: never leak the old card-lookup line even if something reintroduces it.
-        if (/look up|finds the card/i.test(replyText)) {
-          replyText = mealIdeasLine();
-        }
+        if (/look up|finds the card/i.test(replyText)) replyText = mealIdeasLine();
       }
 
       if ((turn as { micAck?: boolean }).micAck && replyText) {
@@ -522,6 +530,7 @@ export function ChloeMode() {
 
   const startListening = () => {
     if (recognizer.current) return; // already open — no retap needed
+    if (answeringVoice.current || busy) return;
     speakEpoch.current += 1;
     unlockEnglishVoice();
     interruptEnglishVoice();
@@ -539,19 +548,57 @@ export function ChloeMode() {
     const heard = new Ctor();
     heard.lang = 'en-US';
     heard.interimResults = true;
-    heard.continuous = false;
-    let finalText = '';
+    heard.continuous = true; // keep the ear open; settle timer decides when a turn is done
+    const flushVoice = () => {
+      voiceSettle.current = null;
+      const text = voiceBuffer.current.trim();
+      voiceBuffer.current = '';
+      setInterim('');
+      if (!text || answeringVoice.current) {
+        if (keepListening.current && !recognizer.current) setTimeout(() => startListening(), 400);
+        return;
+      }
+      const prior = (sessionRef.current as { lastTurn?: { mode?: string; kind?: string } })?.lastTurn;
+      const gate = shouldAcceptVoiceTurn(text, {
+        active: Boolean(sessionRef.current?.activeRecipeId || prior?.kind === 'guide' || lines.length > 1),
+        priorMode: prior?.mode || '',
+      });
+      if (!gate.ok) {
+        // stay_silent — background / unfinished / undirected. Keep listening; do not speak or look up.
+        if (gate.hold) {
+          voiceBuffer.current = text; // wait for the rest of the thought
+        }
+        if (keepListening.current && !recognizer.current) setTimeout(() => startListening(), 400);
+        return;
+      }
+      answeringVoice.current = true;
+      stopMic();
+      void answer(text, true).finally(() => {
+        answeringVoice.current = false;
+      });
+    };
     heard.onresult = (event) => {
-      const parts = Array.from(event.results || []);
+      const parts = Array.from(event.results || []) as Array<{ isFinal?: boolean; 0?: { transcript?: string } }>;
       const live = parts.map((part) => part[0]?.transcript || '').join(' ').trim();
       setInterim(live);
-      const last = parts[parts.length - 1] as { isFinal?: boolean; 0?: { transcript?: string } };
-      if (last?.isFinal) finalText = live;
+      // Interim never submits. Only finalized segments accumulate, then we wait for silence.
+      let gotFinal = false;
+      for (const part of parts) {
+        if (!part?.isFinal) continue;
+        const piece = String(part[0]?.transcript || '').trim();
+        if (!piece) continue;
+        voiceBuffer.current = mergeVoiceFragments(voiceBuffer.current, piece);
+        gotFinal = true;
+      }
+      if (!gotFinal) return;
+      if (voiceSettle.current) clearTimeout(voiceSettle.current);
+      // Trailing “I mean, because…” / thinking pause — give them room before we answer.
+      const holdMs = /(?:i mean|because|so|and then|um+|uh+)\s*$/i.test(voiceBuffer.current) ? 2200 : 1100;
+      voiceSettle.current = setTimeout(flushVoice, holdMs);
     };
     heard.onerror = (event) => {
       const kind = event?.error || '';
       if (kind === 'aborted' || kind === 'no-speech') {
-        // Keep the conversation open — re-arm the mic without a tap.
         if (keepListening.current) setTimeout(() => startListening(), 450);
         return;
       }
@@ -559,12 +606,12 @@ export function ChloeMode() {
     };
     heard.onend = () => {
       recognizer.current = null;
-      setInterim('');
-      if (finalText) {
-        void answer(finalText, true);
+      // If we still have buffered finals, the settle timer will flush; otherwise re-arm.
+      if (!voiceSettle.current && voiceBuffer.current.trim()) {
+        voiceSettle.current = setTimeout(flushVoice, 400);
         return;
       }
-      if (keepListening.current) {
+      if (keepListening.current && !answeringVoice.current) {
         setPhase('idle');
         setTimeout(() => startListening(), 450);
         return;
@@ -731,7 +778,7 @@ export function ChloeMode() {
 
   const statusLabel = {
     idle: 'Ready',
-    listening: 'Listening… talk anytime',
+    listening: 'Listening… I’m with you',
     thinking: 'Thinking…',
     speaking: 'Speaking… tap mic to cut in',
     paused: 'Paused — tap mic to talk',
