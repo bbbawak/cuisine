@@ -11,9 +11,9 @@ describe('Chloe system and kitchen context', () => {
     assert.match(CHLOE_SYSTEM, /Surprise me/i);
     assert.match(CHLOE_SYSTEM, /Where do I start/i);
     assert.match(CHLOE_SYSTEM, /Do not estimate calories/i);
-    assert.match(CHLOE_SYSTEM, /HANDS-FREE REPLY SHAPE/i);
-    assert.match(CHLOE_SYSTEM, /Yep, I got your message/i);
-    assert.match(CHLOE_SYSTEM, /egg fried rice/i);
+    assert.match(CHLOE_SYSTEM, /THIS REPLY · HANDS-FREE|HEARD/i);
+    assert.match(CHLOE_SYSTEM, /Yep, I (?:got your message|can hear you)/i);
+    assert.match(CHLOE_SYSTEM, /MEAL DECISION|HOW YOU HELP IN HANDS-FREE/i);
   });
 
   it('formats pantry vs purchase clues without inventing stock', () => {

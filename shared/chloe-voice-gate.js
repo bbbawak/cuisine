@@ -50,27 +50,40 @@ export function shouldAcceptVoiceTurn(text, { active = false, priorMode = '' } =
   // Trailing unfinished thought — wait for more audio; do not reply yet.
   if (UNFINISHED.test(raw) || UNFINISHED.test(t)) return { ok: false, reason: 'unfinished', hold: true };
 
-  // Background / news / TV — never interrupt.
-  if (BACKGROUND.test(t) && !EXPLICIT_LOOKUP.test(t)) return { ok: false, reason: 'background' };
+  // Background / news / TV — never interrupt, even mid-cook.
+  if (BACKGROUND.test(t) && !EXPLICIT_LOOKUP.test(t) && !/\b(?:wait|pause|help|sauce|sticking|burning|fire|smoke)\b/i.test(t)) {
+    return { ok: false, reason: 'background' };
+  }
 
   // Single gibberish token that is not a known short ack during cook.
   if (wordCount(t) === 1 && !/^(?:yes|no|next|pause|continue|stop|hello|hi|hey)$/i.test(t) && !KITCHEN.test(t)) {
     return { ok: false, reason: 'too_thin' };
   }
 
-  // Long sentence with a food word but no cooking ask → not a turn for Chloe
-  // unless they addressed her or we're mid-conversation / cook.
   const addressed = DIRECTED.test(fold(raw));
+  const directedAsk = /\b(?:i want|what (?:can|should|do you think)|can you|could you|help me|show me|open|make me|how (?:do|can|to)|remind|tell everyone|wait|repeat)\b/i.test(t);
   const followUp = active || ['ideas', 'surprise', 'ask', 'guide', 'recipe'].includes(String(priorMode || ''));
-  if (wordCount(t) >= 8 && KITCHEN.test(t) && !EXPLICIT_LOOKUP.test(t) && !addressed && !followUp) {
-    // e.g. ad copy mentioning “chips” and “flavors”
-    if (!/\b(?:i want|what (?:can|should)|can you|help me|show me|open|make me)\b/i.test(t)) {
-      return { ok: false, reason: 'ambient_food_words' };
-    }
+
+  // Ad copy / ambient chatter with food words (“chips and flavors…”) — not a Chloe turn.
+  if (
+    wordCount(t) >= 5
+    && !EXPLICIT_LOOKUP.test(t)
+    && !addressed
+    && !directedAsk
+    && (/\b(?:chips|flavors?|flavour|on sale|commercial|subscribe|for the whole family)\b/i.test(t) || (KITCHEN.test(t) && !followUp))
+  ) {
+    return { ok: false, reason: 'ambient_food_words' };
   }
 
-  if (!addressed && !followUp && !KITCHEN.test(t) && !/^(?:hello|hi|hey|how are you)\b/i.test(t) && wordCount(t) >= 4) {
+  if (!addressed && !followUp && !KITCHEN.test(t) && !directedAsk && !/^(?:hello|hi|hey|how are you)\b/i.test(t) && wordCount(t) >= 4) {
     return { ok: false, reason: 'undirected' };
+  }
+
+  // Mid-conversation ambient without a directed ask still stays silent.
+  if (followUp && wordCount(t) >= 6 && !addressed && !directedAsk && !EXPLICIT_LOOKUP.test(t) && !/\b(?:wait|pause|next|yes|no|repeat|sauce|sticking|burning)\b/i.test(t)) {
+    if (/\b(?:chips|flavors?|on sale|whole family|breaking news)\b/i.test(t)) {
+      return { ok: false, reason: 'ambient_during_session' };
+    }
   }
 
   return { ok: true, reason: 'accept' };

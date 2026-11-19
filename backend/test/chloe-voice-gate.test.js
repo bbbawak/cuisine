@@ -9,6 +9,7 @@ describe('Chloe voice gate (hands-free listening)', () => {
     assert.equal(shouldAcceptVoiceTurn('Breaking news about Nvidia CEO Jensen Huang may have been compromised').ok, false);
     assert.equal(shouldAcceptVoiceTurn('um').ok, false);
     assert.equal(shouldAcceptVoiceTurn('').ok, false);
+    assert.equal(shouldAcceptVoiceTurn('chips and flavors for the whole family this weekend on sale', { active: true, priorMode: 'ideas' }).ok, false);
   });
 
   it('accepts mic checks, meal advice, and corn cravings', () => {

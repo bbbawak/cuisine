@@ -28,7 +28,7 @@ describe('Chef chat turn routing', () => {
     assert.equal(mic.kind, 'chat');
     assert.equal(mic.mode, 'mic_check');
     assert.notEqual(mic.kind, 'recipe');
-    assert.match(micCheckLine({ spoken: true }), /got your message/i);
+    assert.match(micCheckLine({ spoken: true }), /can hear you/i);
     assert.match(micCheckLine({ spoken: false }), /got your message/i);
     assert.equal(interpretChefChatTurn('Are you getting my audio?').mode, 'mic_check');
 

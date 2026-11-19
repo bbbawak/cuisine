@@ -321,6 +321,17 @@ export function interpretChefChatTurn(input, context = {}) {
   const addressed = stripChefAddress(original) || original;
   const softened = softenSpeechTypos(addressed);
 
+  // Unfinished thought / filler — never a dish title (typed or voice).
+  if (/^(?:i mean|because|so|and then|um+|uh+|erm+|hmm+)(?:[.…,\s]*)$/i.test(softened) || /(?:\bi mean\b|\bbecause\b)\s*[.…]*$/i.test(softened) && softened.split(/\s+/).length <= 4) {
+    return {
+      kind: 'chat',
+      mode: 'clarify',
+      original,
+      constraints: priorConstraints,
+      reason: 'Unfinished thought — wait or ask once; do not search.',
+    };
+  }
+
   // Off-kitchen news / celebs / politics — conversation refuse, never a dish title.
   {
     const kitchenish = /\b(?:cook|recipe|make|eat|dinner|lunch|breakfast|ingredient|pantry|dish|meal|food)\b/i.test(softened);
@@ -338,6 +349,28 @@ export function interpretChefChatTurn(input, context = {}) {
         constraints: priorConstraints,
         reason: 'Outside cooking — answer briefly and steer back to the kitchen.',
       };
+    }
+  }
+
+  // Explicit “open/show a recipe for X” before any follow-up revise can steal the turn.
+  // Do not treat “make that recipe for six people” as a dish named “six people”.
+  {
+    const open = softened.match(/\b(?:open|show(?:\s+me)?)\s+(?:a\s+|the\s+)?recipe(?:\s+for)?\s+(.+)$/i);
+    if (open?.[1] && !/\bfor\s+\d+\s*(?:people|servings?|guests?)?\s*$/i.test(softened)) {
+      const dish = tidyDish(open[1].replace(/\b(?:please|chef|chloe)\b/gi, ' '));
+      if (
+        dish
+        && !/^\d+\s*(?:people|servings?|guests?)?$/i.test(dish)
+        && canDispatchRecipeLookup(original, { kind: 'recipe', dish, original })
+      ) {
+        return {
+          kind: 'recipe',
+          original,
+          dish,
+          constraints: priorConstraints,
+          reason: `Opening the recipe for ${dish}.`,
+        };
+      }
     }
   }
 
@@ -785,24 +818,6 @@ export function interpretChefChatTurn(input, context = {}) {
           constraints: { ...constraints, meal: constraints.meal || mealForHour() },
           cooking: probe,
           reason: 'Choosing a few dishes that match those preferences.',
-        };
-      }
-    }
-  }
-
-  // Explicit “open/show a recipe for X” — dish is X, not the whole sentence.
-  {
-    const open = softened.match(/\b(?:open|show(?:\s+me)?)\s+(?:a\s+|the\s+)?recipe(?:\s+for)?\s+(.+)$/i)
-      || softened.match(/\brecipe\s+for\s+(.+)$/i);
-    if (open?.[1]) {
-      const dish = tidyDish(open[1].replace(/\b(?:please|chef|chloe)\b/gi, ' '));
-      if (dish && canDispatchRecipeLookup(original, { kind: 'recipe', dish, original })) {
-        return {
-          kind: 'recipe',
-          original,
-          dish,
-          constraints: priorConstraints,
-          reason: `Opening the recipe for ${dish}.`,
         };
       }
     }

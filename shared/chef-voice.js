@@ -93,9 +93,9 @@ export function splitMicCheckRequest(text) {
 /** Spoken vs typed mic-check acknowledgments. */
 export function micCheckLine({ spoken = false, cooking = false } = {}) {
   if (cooking) {
-    return spoken ? 'Yep, I caught that. Ready when you are.' : 'Got it — still here. Ready when you are.';
+    return spoken ? 'Yep, I can hear you. Ready when you are.' : 'Yep, I got your message. Ready when you are.';
   }
-  if (spoken) return 'Yep, I got your message. What’s up?';
+  if (spoken) return 'Yep, I can hear you.';
   return 'Yep, I got your message.';
 }
 
