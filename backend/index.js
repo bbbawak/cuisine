@@ -41,7 +41,7 @@ import { combineIngredients, mealPairing, mealTiming } from '../shared/meal-pair
 import { mealRecipeById, mealRecipeFor, mealRecipes } from '../shared/meal-recipes.js';
 import { shippedRecipeLinks, shippedRecipes, shippedRecipesForDish } from '../shared/shipped-recipes.js';
 import { holidayRecipes } from './holiday-recipes.js';
-import { shippedPicture, withoutMissingPicture } from './photo-assets.js';
+import { photoIsShipped, shippedPicture, withoutMissingPicture } from './photo-assets.js';
 import { dishDescription, genericOrigin } from '../shared/culinary-copy.js';
 import { regionalPreparation } from '../shared/regional-preparations.js';
 import { withCountryRecipes } from '../shared/country-recipes.js';
@@ -118,6 +118,8 @@ import {
   inbox,
   notify,
   listFriends,
+  sendCommunityMessage,
+  listCommunityMessages,
   matchContacts,
   invitePerson,
   joinSession,
@@ -138,6 +140,7 @@ import {
   reviewStage,
   rsvp,
   saveProfile,
+  setCookShelf,
   personState,
   searchProfiles,
   saveStudio,
@@ -405,15 +408,18 @@ if (database || process.env.VERCEL) {
       const stagingProvision = req.method === 'POST' && req.path === '/accounts/provision' && process.env.CUISINE_STAGING === '1' && stagingHost && process.env.CUISINE_PROVISION_KEY && String(req.headers['x-cuisine-provision-key'] || '') === process.env.CUISINE_PROVISION_KEY;
       // The cook planner reads the catalog and the pantry sent with the request. It uses no AI and stores nothing, so guests can use it.
       const publicPantryRead=req.method==='POST'&&['/catalog/pantry','/mealplan/generate','/agent/cook'].includes(req.path);
+      // Cuisine Chef TTS is speech playback only — guests may hear the English voice (rate-limited).
+      const publicVoiceTts=req.method==='POST'&&(req.path==='/voice/tts'||req.path==='/api/voice/tts');
       const localImage=req.method==='POST'&&req.path==='/images/enrich'&&['127.0.0.1','::1','::ffff:127.0.0.1'].includes(String(req.socket.remoteAddress||''));
       const publicDish=req.method==='POST'&&((req.path==='/recipes/search'&&req.body?.single===true)||req.path==='/recipes/resolve');
       const publicPhoto=req.method==='POST'&&/^\/recipes\/[^/]+\/photo$/.test(req.path);
       const publicMeal=req.method==='POST'&&req.path==='/meals'&&Boolean(mealPairing(req.body?.q));
       const catalogImport=req.method==='POST'&&(req.path==='/import/products'||req.path==='/api/import/products')&&importAuthorized(token);
       if(publicPantryRead){const bucket=crypto.createHash('sha256').update(req.socket.remoteAddress||'local').digest('hex');if(!await database.consumeLimit(`pantry-read:${bucket}`,120,60))return res.status(429).json({error:'Please wait before searching again.'});}
+      if(publicVoiceTts&&!req.actor){const bucket=crypto.createHash('sha256').update(String(req.socket.remoteAddress||'local')).digest('hex');if(!await database.consumeLimit(`voice-tts:${bucket}`,40,3600))return res.status(429).json({error:'Please wait before asking Cuisine to speak again.'});}
       if((publicDish||publicMeal||publicPhoto)&&!req.actor){const bucket=crypto.createHash('sha256').update(String(req.socket.remoteAddress||'local')).digest('hex');if(!await database.consumeLimit(`dish:${bucket}`,20,3600)||!await database.consumeLimit('generation:total',120,3600))return res.status(429).json({error:'Please wait before asking for another recipe.'});}
       const provisionRoute = req.path === '/accounts/provision';
-      if (!['GET','HEAD','OPTIONS'].includes(req.method)&&!publicAccount&&!stagingProvision&&!provisionRoute&&!publicPantryRead&&!localImage&&!publicDish&&!publicMeal&&!publicPhoto&&!catalogImport&&!req.actor) return res.status(401).json({error:'Sign in to save changes or use the cooking assistant.'});
+      if (!['GET','HEAD','OPTIONS'].includes(req.method)&&!publicAccount&&!stagingProvision&&!provisionRoute&&!publicPantryRead&&!publicVoiceTts&&!localImage&&!publicDish&&!publicMeal&&!publicPhoto&&!catalogImport&&!req.actor) return res.status(401).json({error:'Sign in to save changes or use the cooking assistant.'});
       if(req.actor&&req.method==='POST'&&(req.path==='/feed'||req.path.startsWith('/feed/')||req.path==='/studio/follow')&&!await database.consumeLimit(`social:${req.actor.id}`,60,60))return res.status(429).json({error:'Too many community updates. Please wait a moment.'});
       // A claimed viewer never grants access to another account's private records.
       req.query.personId=req.actor?.id||'';
@@ -549,16 +555,22 @@ function withCurrentPhoto(stored) {
   const photo = preferLicensedPhoto(recipe, photos.attach(recipe));
   // A published, reviewed picture from the image pipeline replaces whatever the recipe showed before.
   const published = publishedView(imageLedger.publishedFor(recipe.id));
+  // Never attach a “similar dish” (level ≥ 3) URL — cooks must not see another recipe’s plate as this one.
+  // Keep a shipped local `/photos/…` file that already belongs to this recipe (do not blank Eru-style plates).
+  const ownShipped = recipe.image && photoIsShipped(recipe.image) ? recipe.image : '';
+  const level = Number(published?.imageLevel ?? photo.level) || 0;
+  const similarOnly = level >= 3 && (published?.imageSource || photo.source) !== 'generated';
+  const image = similarOnly ? (ownShipped || '') : (published?.image || photo.url || ownShipped || '');
   return attachQuality(withoutMissingPicture({
     ...recipe,
-    image: photo.url,
+    image,
     imageId: photo.id,
-    imageSource: photo.source,
+    imageSource: similarOnly && !ownShipped ? '' : (published?.imageSource || photo.source || (ownShipped ? 'licensed' : '')),
     imageStatus: photo.status,
-    imageLevel: photo.level,
-    imageLabel: photo.label,
-    imageCredit: photo.attribution || recipe.credit || recipe.imageCredit || '',
-    ...(published ? { ...published, imageCredit: '' } : {}),
+    imageLevel: similarOnly && ownShipped ? Math.min(level, 2) : level,
+    imageLabel: similarOnly && !ownShipped ? '' : (published?.imageLabel || photo.label),
+    imageCredit: similarOnly && !ownShipped ? '' : (photo.attribution || recipe.credit || recipe.imageCredit || ''),
+    ...(published && !(similarOnly && !ownShipped) ? { ...published, image: image || published.image, imageCredit: '' } : {}),
   }));
 }
 
@@ -3053,6 +3065,59 @@ app.post('/api/pantry/read', async (req, res) => {
   }
 });
 
+// Chloe Mode vision: still photo only. Never certify food safety from appearance.
+const CHLOE_LOOK = [
+  'You are Chloe, Cuisine’s AI chef, looking at ONE still kitchen photo (not live video).',
+  'Return JSON only: {"items":[{"name":"","uncertain":true}],"observation":"","reply":"","safety":"uncertain|caution|unknown"}.',
+  'Identify readable labels, spices, ingredients, and cooking equipment you can actually see.',
+  'If the spice or food is ambiguous, set uncertain true and ask for the label — do not guess.',
+  'Never say the food is safe to eat or fully cooked based on appearance. Prefer asking for internal temperature or storage time.',
+  'Do not invent expiration dates, storage history, or temperatures. If blurry, say so.',
+  'reply is Chloe speaking: patient, clear English, subtle French warmth, under 70 words, no jokes if safety is involved.',
+].join(' ');
+
+app.post('/api/chloe/look', async (req, res) => {
+  const image = String(req.body?.image || '');
+  const ask = String(req.body?.ask || 'What do you see?').slice(0, 400);
+  if (!image.startsWith('data:image/')) return res.status(400).json({ error: 'Choose a JPEG, PNG, or WebP photo.' });
+  if (image.length > 5500000) return res.status(400).json({ error: 'That photo is too large. Use one under 4 MB.' });
+  if (!process.env.OPENAI_API_KEY) return res.status(503).json({ error: 'Vision is not configured.' });
+  try {
+    const response = await openai.chat.completions.create({
+      model: LIGHT_MODEL,
+      response_format: { type: 'json_object' },
+      max_tokens: 500,
+      temperature: 0.2,
+      messages: [{
+        role: 'user',
+        content: [
+          { type: 'text', text: `${CHLOE_LOOK}\nCook asked: ${ask}` },
+          { type: 'image_url', image_url: { url: image } },
+        ],
+      }],
+    });
+    const parsed = JSON.parse(response.choices[0].message.content || '{}');
+    const items = (Array.isArray(parsed.items) ? parsed.items : []).slice(0, 20).map((item) => ({
+      name: String(item.name || '').replace(/\s+/g, ' ').trim().slice(0, 80),
+      uncertain: item.uncertain !== false,
+    })).filter((item) => item.name);
+    const reply = String(parsed.reply || parsed.observation || '').replace(/\s+/g, ' ').trim().slice(0, 600)
+      || (items.length
+        ? `From this still photo I can see ${items.slice(0, 5).map((item) => item.name).join(', ')}. I cannot confirm doneness or safety from appearance alone.`
+        : 'I could not clearly identify food in that still photo. Try a sharper label shot, or describe what you see.');
+    res.set('Cache-Control', 'no-store').json({
+      items,
+      observation: String(parsed.observation || '').slice(0, 400),
+      reply,
+      safety: ['uncertain', 'caution', 'unknown'].includes(parsed.safety) ? parsed.safety : 'unknown',
+      mode: 'still-photo',
+    });
+  } catch (error) {
+    console.error('Chloe look failed:', error.message);
+    res.status(502).json({ error: 'Chloe could not read that photo. Describe what you see instead.' });
+  }
+});
+
 function barcodeBody(product) {
   return {
     found: true,
@@ -3277,10 +3342,18 @@ app.post('/api/agent', async (req, res) => {
   if (!message || message.length > 1200) return res.status(400).json({ error: 'Ask in up to 1200 characters.' });
   const who = req.actor?.id || crypto.createHash('sha256').update(req.socket.remoteAddress || 'local').digest('hex').slice(0, 24);
   if (database && !await database.consumeLimit(`agent:${who}`, 40, 3600)) return res.status(429).json({ error: 'You have asked a lot this hour. Please try again later.' });
-  const pantry = (Array.isArray(req.body?.pantry) ? req.body.pantry : []).slice(0, 200).map((item) => ({ name: String(item?.name || '').slice(0, 80), amount: String(item?.amount ?? '').slice(0, 20), unit: String(item?.unit || '').slice(0, 20) })).filter((item) => item.name);
+  const pantry = (Array.isArray(req.body?.pantry) ? req.body.pantry : []).slice(0, 200).map((item) => ({
+    name: String(item?.name || '').slice(0, 80),
+    amount: String(item?.amount ?? '').slice(0, 20),
+    unit: String(item?.unit || '').slice(0, 20),
+    purchased: String(item?.purchased || '').slice(0, 32),
+    expires: String(item?.expires || '').slice(0, 32),
+    uncertain: Boolean(item?.uncertain),
+  })).filter((item) => item.name);
   // Saved allergies, diets and dislikes are hard filters: the agent never sees a recipe that breaks them
   // in search, and a recipe opened by id carries the conflict so the reply can say so.
   const life = req.body?.life && JSON.stringify(req.body.life).length <= 20000 ? req.body.life : null;
+  const session = req.body?.context && typeof req.body.context === 'object' ? req.body.context : {};
   const searchRecipes = async (options) => (database
     ? (await database.search({ ...options, limit: 12 })).recipes.map(withCurrentPhoto)
     : searchCatalog(publishedCatalog(catalog.map(present), creatorStore.recipes), options).recipes).filter((recipe) => !blockReason(recipe, life));
@@ -3294,7 +3367,28 @@ app.post('/api/agent', async (req, res) => {
     const allowWrite = /\b(write|create|generate|draft|invent|make up|ai[- ]?(?:written|assisted|draft|recipe))\b/i.test(message) || (/^(yes|yeah|yep|sure|ok|okay|please|go ahead|do it)\b/i.test(message) && /\b(draft|write|AI)\b/.test(String(lastAssistant)));
     const runAction = (name, args) => runChefAction(name, args, chefDeps(req, life, pantry));
     const tools = makeAgentTools({ searchRecipes, getRecipe, pantryReadiness, findCooks, writeRecipe, runAction, allowWrite, sameFood, pantry });
-    const result = await runAgent({ openai, model: LIGHT_MODEL, message, history: Array.isArray(req.body?.history) ? req.body.history : [], context: { recipeId: req.body?.context?.recipeId }, tools, pantry });
+    const result = await runAgent({
+      openai,
+      model: LIGHT_MODEL,
+      message,
+      history: Array.isArray(req.body?.history) ? req.body.history : [],
+      context: {
+        recipeId: session.recipeId,
+        step: session.step,
+        guests: session.guests,
+        mood: session.mood,
+        minutes: session.minutes,
+        suggestedIds: Array.isArray(session.suggestedIds) ? session.suggestedIds.slice(0, 20) : [],
+        declined: Array.isArray(session.declined) ? session.declined.slice(0, 20) : [],
+        excludedFoods: Array.isArray(session.excludedFoods) ? session.excludedFoods.slice(0, 20) : [],
+        lastTurn: session.lastTurn && typeof session.lastTurn === 'object' ? session.lastTurn : undefined,
+      },
+      tools,
+      pantry,
+      life,
+      budgetMs: 22000,
+      maxRounds: 3,
+    });
     res.set('Cache-Control', 'no-store').json(result);
   } catch (error) {
     res.status(502).json({ error: 'The assistant could not answer just now. Please try again.' });
@@ -3329,28 +3423,58 @@ app.post('/api/voice/realtime',async(req,res)=>{
  res.setHeader('Cache-Control','no-store');res.json(await createVoiceSecret({apiKey:process.env.OPENAI_API_KEY,accountId:req.actor?.id,recipe,step:req.body.step}));}catch(error){res.status(error.status||503).json({error:error.status?error.message:'Live voice is temporarily unavailable.'});}
 });
 
-// ElevenLabs Text-to-Speech (TTS) Endpoint
+// English Cuisine Chef voice. Voice id is not secret. API key stays on the server.
+// Laura (Parisian) — warm, conversational French-accent English for Cuisine Chef. Audition before locking forever.
+const ENGLISH_VOICE_ID = process.env.ELEVENLABS_VOICE_ID || 'MmafIMKg28Wr0yMh8CEB';
+const ENGLISH_VOICE_MODEL = process.env.ELEVENLABS_MODEL_ID || 'eleven_multilingual_v2';
+
+/** Light prosody for spoken Chef replies — punctuation pauses, never invents meaning. */
+function spokenForVoice(raw) {
+  return String(raw || '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/([.!?])\s+/g, '$1 ... ')
+    .replace(/([:;])\s+/g, '$1 ... ')
+    .replace(/\s*—\s*/g, ' ... ')
+    .replace(/\s*–\s*/g, ' ... ')
+    .replace(/,\s+/g, ', ')
+    .replace(/(\.\.\.\s*){2,}/g, '... ')
+    .slice(0, 2500);
+}
+
 app.post('/api/voice/tts', async (req, res) => {
-  const { text, voice = 'Rachel', model = 'eleven_monolingual_v1' } = req.body;
+  const text = spokenForVoice(req.body?.text);
+  if (!text) return res.status(400).json({ error: 'There is nothing to say.' });
+  if (!process.env.ELEVENLABS_API_KEY) return res.status(503).json({ error: 'English voice is not configured.' });
   try {
     const response = await axios({
       method: 'POST',
-      url: `https://api.elevenlabs.io/v1/text-to-speech/${voice}`,
+      url: `https://api.elevenlabs.io/v1/text-to-speech/${ENGLISH_VOICE_ID}`,
+      timeout: 25000,
       headers: {
         'xi-api-key': process.env.ELEVENLABS_API_KEY,
         'Content-Type': 'application/json',
+        Accept: 'audio/mpeg',
       },
       data: {
         text,
-        model_id: model,
+        model_id: ENGLISH_VOICE_MODEL,
+        language_code: 'en',
+        voice_settings: {
+          stability: 0.42,
+          similarity_boost: 0.82,
+          style: 0.35,
+          use_speaker_boost: true,
+        },
       },
       responseType: 'arraybuffer',
     });
-    // Return audio as base64 for frontend to play
-    const audioBase64 = Buffer.from(response.data, 'binary').toString('base64');
-    res.json({ audioBase64 });
+    const audioBase64 = Buffer.from(response.data).toString('base64');
+    res.json({ audioBase64, voice: 'elevenlabs', voiceId: ENGLISH_VOICE_ID, model: ENGLISH_VOICE_MODEL });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    const detail = error?.response?.status || error?.code || 'unavailable';
+    console.warn('voice/tts failed', detail);
+    res.status(503).json({ error: 'English voice is unavailable right now.' });
   }
 });
 
@@ -3746,6 +3870,99 @@ app.get('/api/studio/inbox', async (req, res) => {
   }
 });
 
+// Chloe account tools — friends count from signed-in graph + confirmable private community messages.
+app.get('/api/chloe/circle', async (req, res) => {
+  if (!req.actor?.id) return res.status(401).json({ error: 'Sign in to see your Cuisine community.' });
+  try {
+    await refreshCommunity();
+    const friends = listFriends(studioStore, req.actor.id);
+    const following = (studioStore.follows || []).filter((row) => row.followerId === req.actor.id && row.status === 'accepted').length;
+    const inbox = listCommunityMessages(studioStore, req.actor.id).slice(0, 12);
+    res.set('Cache-Control', 'no-store').json({
+      count: friends.length,
+      following,
+      friends: friends.slice(0, 40),
+      messages: inbox,
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message || 'Could not load your community circle.' });
+  }
+});
+
+app.post('/api/chloe/message', async (req, res) => {
+  if (!req.actor?.id) return res.status(401).json({ error: 'Sign in before Chloe can send a message.' });
+  const name = String(req.body?.name || '').trim().slice(0, 40);
+  const body = String(req.body?.body || '').trim().slice(0, 280);
+  const confirm = req.body?.confirm === true;
+  if (!name) return res.status(400).json({ error: 'Name who you want to reach.' });
+  try {
+    await refreshCommunity();
+    const friends = listFriends(studioStore, req.actor.id);
+    const matches = friends.filter((item) => String(item.name || '').toLowerCase() === name.toLowerCase()
+      || String(item.username || '').toLowerCase() === name.toLowerCase()
+      || String(item.name || '').toLowerCase().startsWith(name.toLowerCase()));
+    const people = searchProfiles(studioStore, name, req.actor.id, accountStore.accounts || []);
+    const publicHits = (people || []).filter((item) => item?.username || item?.name).slice(0, 5);
+    if (!matches.length && !publicHits.length) {
+      return res.json({
+        sent: false,
+        reason: 'not_found',
+        reply: `I couldn’t find ${name} in your Cuisine community. Check the spelling, or follow them first — I won’t invent people.`,
+      });
+    }
+    if (matches.length > 1 || (!matches.length && publicHits.length > 1)) {
+      const options = (matches.length ? matches : publicHits).map((item) => item.name || item.username).filter(Boolean);
+      return res.json({
+        sent: false,
+        reason: 'ambiguous',
+        options,
+        reply: `I found more than one ${name}: ${options.slice(0, 4).join(', ')}. Which one?`,
+      });
+    }
+    const target = matches[0] || publicHits[0];
+    const preview = body || 'Thinking of you from Cuisine!';
+    if (!confirm) {
+      return res.json({
+        sent: false,
+        reason: 'confirm',
+        recipient: { name: target.name || name, username: target.username || '' },
+        preview,
+        reply: `I found ${target.name || name}${target.username ? ` (@${target.username})` : ''}. Shall I send: “${preview}”? Say yes and I’ll deliver it.`,
+      });
+    }
+    const foldName = (value) => String(value || '').trim().toLowerCase();
+    const profile = (studioStore.profiles || []).find((item) => foldName(item.username) === foldName(target.username)
+      || foldName(item.name) === foldName(target.name));
+    const recipientId = profile?.id || target.id || (studioStore.follows || []).find((row) => row.followerId === req.actor.id
+      && (foldName(row.hostUsername) === foldName(target.username) || foldName(row.hostName) === foldName(target.name)))?.hostId;
+    if (!recipientId) {
+      return res.json({
+        sent: false,
+        reason: 'no_id',
+        reply: `I can see ${target.name || name}, but I don’t have a deliverable inbox for them yet. Open their profile to connect — I won’t claim a send without delivery.`,
+      });
+    }
+    const row = sendCommunityMessage(studioStore, {
+      fromId: req.actor.id,
+      fromName: req.actor.name || 'Someone',
+      toId: recipientId,
+      toName: target.name || name,
+      body: preview,
+    });
+    persistStudio();
+    await flushDurableStore();
+    res.json({
+      sent: true,
+      messageId: row.id,
+      recipient: { name: target.name || name, username: target.username || '', id: recipientId },
+      preview,
+      reply: `Delivered to ${target.name || name}. They’ll see it in their Cuisine inbox and community updates.`,
+    });
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.message || 'Could not send that message.' });
+  }
+});
+
 app.post('/api/studio/profile', (req, res) => {
   studioSend(res, () => ({ profile: saveProfile(studioStore, req.body || {}) }));
 });
@@ -3756,6 +3973,21 @@ app.get('/api/studio/profile/:username', async (req, res) => {
     res.json({ profile: profileFor(studioStore, req.params.username, String(req.query.personId || ''), fresh.accounts) });
   } catch (error) {
     res.status(error.status || 500).json({ error: error.message || 'No account uses that username.' });
+  }
+});
+
+// Publishes the cook's saved recipes, hearted dishes, and collections for followers to see.
+app.post('/api/studio/shelf', async (req, res) => {
+  try {
+    await refreshCommunity();
+    const personId = String(req.actor?.id || req.body?.personId || '').trim();
+    if (!personId) return res.status(401).json({ error: 'Sign in before sharing a shelf.' });
+    const shelf = setCookShelf(studioStore, personId, req.body || {});
+    persistStudio();
+    await flushDurableStore();
+    res.json({ shelf });
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.message || 'Could not update that shelf.' });
   }
 });
 

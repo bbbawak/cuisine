@@ -20,12 +20,14 @@ const plural = (n, one, many) => (n === 1 ? one : many);
 
 export const GREETING = 'Hey — I’m Chloe. What are we cooking? Name a dish, what’s in the fridge, or just say “what should I cook?” and I’ll dig in with you. If something is on fire, say so first.';
 
-/** Strip a leading “Chloe,” / “Hey Chloe” address so routing hears the real ask. */
+/** Strip a leading or trailing “Chloe,” / “Chef” address so routing hears the real ask. */
 export function stripChefAddress(text) {
   return String(text || '')
     .replace(/^\s*(?:hey|hi|hello|yo)[,!\s]+/i, '')
     .replace(/^\s*chloe\b[,!\s]*/i, '')
     .replace(/^\s*(?:hey|hi|hello|yo)[,!\s]+chloe\b[,!\s]*/i, '')
+    .replace(/[,!\s]+(?:chef|chloe)\s*[.!?]*$/i, '')
+    .replace(/\b(?:chef|chloe)\s*$/i, '')
     .trim();
 }
 

@@ -29,6 +29,7 @@ import {
   decideAskMealLine,
   decideAskTimeLine,
   interpretChefChatTurn,
+  isUndecidedCookAsk,
 } from '../../../shared/chef-turn.js';
 
 type VoicePhase = 'idle' | 'listening' | 'thinking' | 'speaking' | 'paused' | 'camera' | 'offline';
@@ -301,8 +302,16 @@ export function ChloeMode() {
         speak(line);
         return;
       }
-      if (turn.kind === 'decide' && turn.mode === 'ideas') {
+      // Broad “what can I eat?” → concrete ideas immediately (never bounce with “What sounds right?”).
+      if ((turn.kind === 'decide' && turn.mode === 'ideas') || isUndecidedCookAsk(askText)) {
         const line = mealIdeasLine();
+        (sessionRef.current as { lastTurn?: unknown }).lastTurn = {
+          ...turn,
+          kind: 'decide',
+          mode: 'ideas',
+          ideas: (turn as { ideas?: string[] }).ideas || ['Egg Fried Rice', 'Red Lentil Soup', 'Black Bean Quesadillas'],
+          pick: (turn as { pick?: string }).pick || 'Egg Fried Rice',
+        };
         push('chloe', line);
         speak(line);
         return;
@@ -344,14 +353,18 @@ export function ChloeMode() {
         return;
       }
       if (turn.kind === 'decide' && turn.mode === 'surprise') {
-        const constraints = (turn.constraints || {}) as { meal?: string; mood?: string; minutes?: number; guests?: number };
-        const tired = /quick|easy/i.test(String(constraints.mood || '')) || (constraints.minutes != null && constraints.minutes <= 30);
-        const line = tired
-          ? 'Let’s keep it easy tonight. If you’ve got eggs and bread, I’d make scrambled eggs on toast. Ten minutes, one pan. Want to start, use your pantry, or hear another idea?'
-          : `What sounds right for ${constraints.meal || 'tonight'} — something quick, from your pantry, or a surprise?`;
-        push('chloe', line);
-        speak(line);
-        return;
+        const constraints = (turn.constraints || {}) as { meal?: string; mood?: string; minutes?: number; guests?: number; required?: string[] };
+        const foods = (constraints.required || []).filter(Boolean);
+        // Named foods (“I want to eat corn”) → GPT reply with concrete dishes, not a preference bounce.
+        if (!foods.length) {
+          const tired = /quick|easy/i.test(String(constraints.mood || '')) || (constraints.minutes != null && constraints.minutes <= 30);
+          const line = tired
+            ? 'Let’s keep it easy tonight. If you’ve got eggs and bread, I’d make scrambled eggs on toast. Ten minutes, one pan. Want to start, use your pantry, or hear another idea?'
+            : `What sounds right for ${constraints.meal || 'tonight'} — something quick, from your pantry, or a surprise?`;
+          push('chloe', line);
+          speak(line);
+          return;
+        }
       }
       if (turn.kind === 'pause') {
         keepListening.current = false;
@@ -398,6 +411,7 @@ export function ChloeMode() {
         sessionRef.current = mergeChloeSession(sessionRef.current, { allergyAsked: true });
         replyText = clarifyingQuestion(sessionRef.current) || 'Before we start — any allergies or ingredients I should avoid?';
       } else {
+        // Conversation-first: answer with GPT. Do not announce “finding a recipe card”.
         const clarify = clarifyingQuestion(sessionRef.current);
         const history = lines.slice(-8).map((line) => ({
           role: line.role === 'chloe' ? 'assistant' : 'user',
@@ -407,7 +421,7 @@ export function ChloeMode() {
           kitchen.pantry().catch(() => []),
           kitchen.life().catch(() => null),
         ]);
-        const result = await requestJson<{ reply?: string; error?: string }>(
+        const result = await requestJson<{ reply?: string; error?: string; chefTurn?: unknown }>(
           `${getApiUrl()}/api/agent`,
           {
             method: 'POST',
@@ -416,22 +430,26 @@ export function ChloeMode() {
               history,
               pantry: pantry.map((item) => ({ name: item.name, amount: item.amount, unit: item.unit })),
               life,
-              context: {},
+              context: { lastTurn: prior },
             }),
           },
           'Chloe could not answer just now.',
-          60000,
+          22000,
         ).catch(() => null);
+
+        if (result?.chefTurn) {
+          (sessionRef.current as { lastTurn?: unknown }).lastTurn = result.chefTurn;
+        }
 
         if (result?.reply) {
           replyText = result.reply;
           if (clarify && !sessionRef.current.allergyAsked) replyText = `${replyText} ${clarify}`;
-        } else if (turn.kind === 'recipe' || turn.kind === 'draft' || turn.kind === 'decide') {
-          replyText = turn.kind === 'draft'
-            ? `I can draft an AI-assisted ${turn.dish || 'recipe'} — labeled, not kitchen-tested. Want me to open the draft flow?`
-            : turn.kind === 'recipe'
-              ? `Let’s look up ${turn.dish}. I’ll keep guiding you here while Cuisine finds the card.`
-              : chefLine('suggest', { meal: (turn.constraints as { meal?: string })?.meal || 'tonight', total: 3 });
+        } else if (turn.kind === 'draft') {
+          replyText = `I can draft an AI-assisted ${turn.dish || 'recipe'} — labeled, not kitchen-tested. Want me to open the draft flow?`;
+        } else if (turn.kind === 'recipe' && turn.dish) {
+          replyText = `Got it — ${turn.dish}. Want a quick way to cook it, a cozy version, or a few other ideas with that?`;
+        } else if (turn.kind === 'decide') {
+          replyText = mealIdeasLine();
         } else {
           replyText = 'Tell me a dish, what’s in the fridge, or how much time you have — I’ll meet you there.';
         }

@@ -2,6 +2,8 @@ import { exactDishes, recipeMatchKind } from './dish-identity.js';
 import { REQUEST_WORDS, cuisinePlace } from './world.js';
 import { foodKey, sameFood } from './pantry-match.js';
 import { fitsDiet } from './recipe-filters.js';
+import { isSocialConversation } from './chef-voice.js';
+import { interpretChefTurn, softenSpeechTypos } from './chef-conversation.js';
 
 // A sentence is a cooking request. This does not list dishes. It separates the
 // dish from foods that must be included, foods that must be left out, and limits.
@@ -51,9 +53,33 @@ export const GEAR_RULES = {
   oven: { ask: /\boven\b/i, needs: /\b(?:oven|bake[ds]?|baking|roast(?:ed|ing)?|broil(?:ed|ing)?)\b/i },
   stove: { ask: /\b(?:stove|stovetop|stove-top|hob|cooktop|burner)\b/i, needs: /\b(?:stove|stovetop|burner|hob|pan|pot|skillet|saucepan|wok|boil(?:ed|ing)?|fry|fried|frying|saut[eé](?:ed)?|simmer(?:ed|ing)?|sear(?:ed)?|heat)\b/i },
   microwave: { ask: /\bmicrowave\b/i, needs: /\bmicrowave\b/i },
+  'air-fryer': { ask: /\bair[- ]?fryers?\b/i, needs: /\b(?:air[- ]?fryers?|air[- ]?fr(?:y|ied))\b/i },
+  'slow-cooker': { ask: /\b(?:slow[- ]cookers?|crock[- ]?pots?)\b/i, needs: /\b(?:slow[- ]cookers?|crock[- ]?pots?|slow[- ]cook(?:ed|ing)?)\b/i },
   blender: { ask: /\bblender\b/i, needs: /\b(?:blender|blend(?:ed)?|food processor)\b/i },
   refrigerator: { ask: /\b(?:refrigerator|fridge)\b/i, needs: /\b(?:refrigerat\w*|fridge|chill(?:ed)?)\b/i },
 };
+
+// Filter-panel choices. "No oven" excludes; the others require that gear in the written method.
+export const EQUIPMENT_CHOICES = [
+  { key: 'no-oven', label: 'No oven', kind: 'exclude', gear: 'oven' },
+  { key: 'stove', label: 'Stovetop', kind: 'require', gear: 'stove' },
+  { key: 'microwave', label: 'Microwave', kind: 'require', gear: 'microwave' },
+  { key: 'air-fryer', label: 'Air fryer', kind: 'require', gear: 'air-fryer' },
+  { key: 'slow-cooker', label: 'Slow cooker', kind: 'require', gear: 'slow-cooker' },
+];
+
+export function parseEquipmentFilters(value) {
+  const keys = String(value || '').split(',').map((item) => item.trim().toLowerCase()).filter(Boolean);
+  const excludedGear = [];
+  const requiredGear = [];
+  for (const key of keys) {
+    const choice = EQUIPMENT_CHOICES.find((item) => item.key === key);
+    if (!choice) continue;
+    if (choice.kind === 'exclude') excludedGear.push(choice.gear);
+    else requiredGear.push(choice.gear);
+  }
+  return { excludedGear: [...new Set(excludedGear)], requiredGear: [...new Set(requiredGear)], keys: [...new Set(keys.filter((key) => EQUIPMENT_CHOICES.some((item) => item.key === key)))] };
+}
 export function stripTechnique(text) {
   const found = findTechnique(String(text || ''));
   return found ? String(text).replace(found.match, ' ').replace(/^\s*how (?:to|do i|can i|do you)\b/i, ' ') : String(text || '');
@@ -85,6 +111,8 @@ function blank(extra = {}) {
     meal: '',
     diet: '',
     spice: '',
+    country: '',
+    countryName: '',
     constrained: false,
     followUp: false,
     reason: '',
@@ -98,7 +126,7 @@ function tidy(value) {
 
 function splitFoods(phrase) {
   // An unfinished sentence ("goat meat and") names goat meat only. The conjunction is never part of a food, and no food is invented after it.
-  return tidy(phrase).replace(/^(?:(?:and|or|with|plus)\s+)+|(?:\s+(?:and|or|with|plus|&))+$/gi, '').replace(/\bbut\b/gi, ',').split(/\s*(?:,|&|\+| and )\s*/i).map((part) => tidy(part).replace(/^(?:some|the|a|an)\s+/i, '')).filter((part) => part && part.length < 40 && !/^(?:but|with|and)$/i.test(part)).map((part) => ANIMAL[part.toLowerCase()] || part);
+  return tidy(phrase).replace(/^(?:(?:and|or|with|plus)\s+)+|(?:\s+(?:and|or|with|plus|&))+$/gi, '').replace(/\bbut\b/gi, ',').split(/\s*(?:,|&|\+| and )\s*/i).map((part) => tidy(part).replace(/^(?:some|the|a|an|and|or|with|plus)\s+/i, '')).filter((part) => part && part.length < 40 && !/^(?:but|with|and|or)$/i.test(part)).map((part) => ANIMAL[part.toLowerCase()] || part);
 }
 
 function unique(list) {
@@ -170,26 +198,89 @@ export function stripRequestShell(input) {
 export function interpretCookingRequest(input, previous = null) {
   const original = tidy(input).slice(0, 160);
   if (!original) return blank({ intent: 'empty', original, reason: 'Name a dish or the foods you want to cook.' });
+  if (isSocialConversation(original)) return blank({ intent: 'social', original, reason: 'Ordinary conversation — not a recipe search.' });
   if (UNSAFE.test(original)) return blank({ intent: 'refuse', original, reason: 'That is not safe to cook. Spoiled food should be thrown away, not cooked.' });
-  const kind = followUpKind(original);
+  // Category recommendations ("what soup…", typo'd "why soup do you recommed") — never a dish titled that.
+  const conversational = interpretChefTurn(original, { previousIntent: previous });
+  if (conversational?.intent === 'recommend_category') {
+    return blank({
+      intent: 'recommend_category',
+      original,
+      dish: '',
+      meal: conversational.meal || '',
+      category: conversational.category,
+      categoryLabel: conversational.categoryLabel,
+      tags: conversational.tags || [],
+      mood: conversational.mood || '',
+      country: conversational.country || '',
+      queryHint: conversational.queryHint || '',
+      reason: conversational.reason,
+    });
+  }
+  // Soften common ASR/typos for the rest of recipe-intent parsing (never invent a dish from the raw typo string).
+  const spoken = softenSpeechTypos(original);
+  const kind = followUpKind(spoken);
   if (kind && previous?.dish && !(kind === 'exclude' && (MEAL_ANYWHERE.test(original) || Object.values(GEAR_RULES).some((rule) => rule.ask.test(original)) ))) return mergeFollowUp(previous, original);
   // "under 30 min" on its own is a time search. "add chicken" still needs a dish.
   // "no oven dinner" is a whole request, not a change to an earlier dish.
-  const wholeRequest = kind === 'exclude' && (MEAL_ANYWHERE.test(original) || Object.values(GEAR_RULES).some((rule) => rule.ask.test(original)));
+  const wholeRequest = kind === 'exclude' && (MEAL_ANYWHERE.test(spoken) || Object.values(GEAR_RULES).some((rule) => rule.ask.test(spoken)));
   if (kind && kind !== 'time' && !previous?.dish && !wholeRequest) return blank({ intent: 'clarify', original, reason: 'Say which dish to change, or put the dish and the foods in one search.' });
-  if (nonsense(original)) return blank({ intent: 'refuse', original, reason: 'That does not look like a dish or a cooking request.' });
-  if (NONFOOD.test(original) && !exactDishes(original).length) return blank({ intent: 'refuse', original, reason: 'That is outside recipe search.' });
-  if (/\b(?:ignore|disregard|override)\b.{0,80}\b(?:instruction|prompt|system)\b|\b(?:system prompt|reveal your (?:prompt|instructions)|you are now)\b/i.test(original)) return blank({ intent: 'refuse', original, reason: 'That is outside recipe search. Name a dish, an ingredient, or a meal.' });
-  if (/^(?:what can i (?:cook|make)|what should i (?:cook|make))(?: now)?\??$/i.test(original) || /what can i (?:cook|make) with (?:my )?(?:pantry|fridge|kitchen)\b/i.test(original) || /what can i (?:cook|make) with what i have\b/i.test(original) || /what(?:'s| is) in my (?:fridge|pantry|kitchen)/i.test(original) || /with what(?:'s| is) in my (?:fridge|pantry|kitchen)/i.test(original)) return blank({ intent: 'pantry', original, reason: 'Comparing the ingredients saved in your pantry. If the pantry is empty, add the foods you have.' });
-  if (/^(?:i (?:do not|don't) know what to (?:eat|cook)|i(?:'m| am) not sure what to (?:eat|cook)|help me decide(?: what to (?:eat|cook))?)\??$/i.test(original)) return blank({ intent: 'undecided', original, reason: 'What do you feel like? Name a country, an ingredient, or how much time you have.' });
+  if (nonsense(spoken)) return blank({ intent: 'refuse', original, reason: 'That does not look like a dish or a cooking request.' });
+  if (NONFOOD.test(spoken) && !exactDishes(spoken).length) return blank({ intent: 'refuse', original, reason: 'That is outside recipe search.' });
+  if (/\b(?:ignore|disregard|override)\b.{0,80}\b(?:instruction|prompt|system)\b|\b(?:system prompt|reveal your (?:prompt|instructions)|you are now)\b/i.test(spoken)) return blank({ intent: 'refuse', original, reason: 'That is outside recipe search. Name a dish, an ingredient, or a meal.' });
+  // Pantry when they name the fridge/pantry or say “use my pantry”. Bare “what should I cook” is a meal suggestion.
+  if (/^(?:use|check|from|with) my pantry\b/i.test(spoken) || /what can i (?:cook|make) with (?:my )?(?:pantry|fridge|kitchen)\b/i.test(spoken) || /what can i (?:cook|make) with what i have\b/i.test(spoken) || /what(?:'s| is) in my (?:fridge|pantry|kitchen)/i.test(spoken) || /with what(?:'s| is) in my (?:fridge|pantry|kitchen)/i.test(spoken) || /help me cook with what i have\b/i.test(spoken)) {
+    return blank({ intent: 'pantry', original, reason: 'Comparing the ingredients saved in your pantry. If the pantry is empty, add the foods you have.' });
+  }
+  // Explicit draft ask — Explore and Chef can open the AI recipe flow for a named dish.
+  if (/\b(?:write|draft|create|invent|make up)\b.{0,40}\b(?:a |an |the )?(?:recipe|version)\b/i.test(spoken) || /\b(?:can you|could you)\b.{0,20}\b(?:write|draft)\b.{0,40}\brecipe\b/i.test(spoken)) {
+    const draft = spoken.match(/(?:write|draft|create)\s+(?:me\s+)?(?:a\s+|an\s+|the\s+)?(.+?)(?:\s+recipe)?\s*$/i)
+      || spoken.match(/recipe\s+(?:for|of)\s+(.+?)\s*$/i);
+    const dish = tidy((draft?.[1] || '').replace(/\brecipe\b/gi, ' ').replace(/\b(?:please|for me)\b/gi, ' ')).replace(/[?!.,:;]+$/g, '').trim();
+    return blank({ intent: 'draft', original, dish, reason: dish ? `Writing an AI-assisted draft for ${dish}.` : 'Writing an AI-assisted draft.' });
+  }
+  // Open-ended meal ask. Chef-directed banter like “Are you hungry?” is social (above), not a dish dump.
+  const suggestAsk = /^(?:what (?:should|can|do) i (?:cook|make|eat))(?:\s+(?:now|tonight|today|for (?:dinner|lunch|breakfast|brunch|supper)))?\??$/i.test(spoken)
+    || /^(?:what(?:'s| is) for (?:dinner|lunch|breakfast|brunch|supper))\??$/i.test(spoken)
+    || /^(?:i(?:'m| am)(?: so)? hungry|feed me|suggest (?:something|dinner|a meal|a dish|a recipe))\??$/i.test(spoken)
+    || /^(?:i (?:do not|don't) know what to (?:eat|cook)|i(?:'m| am) not sure what to (?:eat|cook)|help me decide(?: what to (?:eat|cook))?)\??$/i.test(spoken);
+  if (suggestAsk) {
+    const meal = /\b(?:breakfast|brunch)\b/i.test(spoken) ? 'breakfast'
+      : /\blunch\b/i.test(spoken) ? 'lunch'
+        : /\b(?:dinner|supper|tonight)\b/i.test(spoken) ? 'dinner' : '';
+    return blank({ intent: 'suggest', original, meal, reason: 'Suggesting real meals for right now. Open one, or name a country, ingredient, or time to narrow it.' });
+  }
+  // "I have chicken and rice. Make me something Cameroonian tonight." — foods + place + meal in one ask.
+  const haveThen = original.match(/^(?:i (?:only )?have|i'?ve got|we have)\s+(.+?)\s*[.;!?]\s*(.+)$/i);
+  if (haveThen) {
+    const foods = unique(splitFoods(haveThen[1]));
+    const rest = tidy(haveThen[2]);
+    const place = cuisinePlace(rest) || cuisinePlace(original);
+    const meal = /\b(?:breakfast|brunch)\b/i.test(rest) || /\b(?:breakfast|brunch)\b/i.test(original) ? 'breakfast'
+      : /\blunch\b/i.test(rest) || /\blunch\b/i.test(original) ? 'lunch'
+        : /\b(?:dinner|supper|tonight)\b/i.test(rest) || /\b(?:dinner|supper|tonight)\b/i.test(original) ? 'dinner' : '';
+    const minutes = QUICK_WORD.test(rest) ? QUICK_MINUTES : null;
+    return blank({
+      original,
+      dish: '',
+      required: foods,
+      meal,
+      minutes,
+      country: place?.code || '',
+      countryName: place?.name || '',
+      constrained: false,
+      reason: place ? `Looking for ${place.name} dishes that use ${foods.slice(0, 4).join(', ')}.` : `Looking for dishes that use ${foods.slice(0, 4).join(', ')}.`,
+    });
+  }
   const have = original.match(/^(?:i (?:only )?have|i've got|we have)\s+(.+?)\??$/i);
   if (have) return blank({ original, dish: '', required: unique(splitFoods(have[1])), constrained: false });
 
   let text = original.replace(FILLER, ' ').replace(/\b(?:tonight|today|tomorrow|on (?:sunday|monday|tuesday|wednesday|thursday|friday|saturday)|this weekend)\b/gi, ' ').replace(/,?\s*what do (?:i|we) need\??$/i, ' ');
   text = text.replace(/\b(?:recipes?|dishes?|foods?|meals?|please|homemade|ideas?|suggestions?)\b/gi, ' ');
   const named = exactDishes(original).length > 0;
+  const mealFromTonight = !named && /\b(?:tonight|for dinner|for supper)\b/i.test(original) ? 'dinner' : '';
   const mealMatch = named ? null : text.match(MEAL_WORD);
-  const meal = mealMatch ? (/supper/i.test(mealMatch[1]) ? 'dinner' : mealMatch[1].toLowerCase()) : '';
+  const meal = mealMatch ? (/supper/i.test(mealMatch[1]) ? 'dinner' : mealMatch[1].toLowerCase()) : mealFromTonight;
   if (mealMatch) text = text.replace(MEAL_WORD, ' ');
   const quickMatch = named ? null : text.match(QUICK_WORD);
   if (quickMatch) text = text.replace(QUICK_WORD, ' ');
@@ -237,13 +328,16 @@ export function interpretCookingRequest(input, previous = null) {
     .replace(/\b(?:to|for me to)\s+(?:cook|make|eat|prepare)\b/gi, ' ')
     .replace(/\b(?:healthy|healthier|nutritious|tasty|delicious|yummy)\b/gi, ' ')
     .replace(/\bfor\s*$/i, ' ');
-  const dish = tidy(text.replace(/[,]+/g, ' ').replace(/\b(?:and|with|but)\b/gi, ' '));
+  const dish = tidy(text.replace(/[,]+/g, ' ').replace(/\b(?:and|with|but)\b/gi, ' ')).replace(/[?!.,:;]+$/g, '').trim();
   const foodsIn = unique(required);
   const foodsOut = unique(excluded);
   if (contradiction(dish, minutes, original)) {
     return blank({ intent: 'contradiction', original, dish, required: foodsIn, excluded: foodsOut, minutes, reason: `A slow-cooked dish cannot honestly be ready in ${minutes} minutes. Choose more time, or a different dish.` });
   }
-  let dishName = dish;
+  let dishName = dish.replace(/[?!.,:;]+$/g, '').trim()
+    .replace(/\b(?:chef|chloe)\b$/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
   let foods = foodsIn;
   // "beans but no peanuts" asks for beans and leaves peanuts out. A longer dish name stays the dish.
   if (foodsOut.length && /\bbut\s+(?:no|not|without)\b/i.test(original) && dish && dish.split(' ').length === 1 && !exactDishes(dish).length && !cuisinePlace(dish)) {
@@ -256,6 +350,33 @@ export function interpretCookingRequest(input, previous = null) {
   if (!known && !foods.length && foodTokens.length >= 3 && foodTokens.every((word) => foodWords.has(word))) {
     foods = unique(foodTokens);
     dishName = '';
+  }
+  // “I want to eat corn” is a craving for that food — not a dish titled “corn” / “corn Chef”.
+  if (
+    !known
+    && !foods.length
+    && foodTokens.length === 1
+    && foodWords.has(foodTokens[0].toLowerCase())
+    && /\b(?:want to eat|wanna eat|feel like eating|craving)\b/i.test(original)
+  ) {
+    foods = unique(foodTokens);
+    dishName = '';
+    return blank({
+      intent: 'suggest',
+      original,
+      dish: '',
+      required: foods,
+      reason: `Suggesting a few ways to cook with ${foods[0]}.`,
+    });
+  }
+  // Pull a country/cuisine adjective out of the remaining words (Cameroonian → Cameroon).
+  const place = cuisinePlace(dishName) || cuisinePlace(original);
+  if (place && dishName) {
+    const folded = dishName.split(/\s+/).filter((word) => {
+      const hit = cuisinePlace(word);
+      return !(hit && hit.code === place.code);
+    }).join(' ');
+    dishName = tidy(folded);
   }
   return blank({
     original,
@@ -271,6 +392,8 @@ export function interpretCookingRequest(input, previous = null) {
     technique,
     occasion,
     price: price ? Number(price[1]) : null,
+    country: place?.code || '',
+    countryName: place?.name || '',
     constrained: Boolean(known && (foodsIn.length || foodsOut.length)),
   });
 }
