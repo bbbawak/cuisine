@@ -4,6 +4,7 @@ import { artDirection, IMAGE_SIZE } from '../shared/image-art-direction.js';
 
 export const IMAGE_EVERYDAY = 'gpt-image-2.6-sunburst';
 export const IMAGE_QUALITY = 'xhigh';
+// Hard monthly ceiling for paid picture generation. Raising it needs the owner's approval.
 export const IMAGE_MONTHLY_DOLLARS = 25;
 
 export function chooseImageRequest() {

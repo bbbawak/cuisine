@@ -21,6 +21,8 @@ describe('cuisine versions', () => {
   it('lists cuisines for okro soup and keeps tomato rice on published recipes', () => {
     assert.equal(cuisineListGap('miso ramen', []), false);
     assert.equal(cuisineListGap('okro soup', []), true);
+    assert.equal(cuisineListGap('pizza fries', []), false);
+    assert.equal(cuisineListGap('loaded pizza fries', []), false);
     assert.equal(cuisineListGap('henryhey', []), false);
     assert.equal(cuisineListGap('okro soup', [{ title: 'Okro Soup', cuisine: 'Nigerian', source: 'generated' }]), true);
     const tomato = searchCatalog(recipes, { q: 'tomato rice' });

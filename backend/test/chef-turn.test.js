@@ -9,10 +9,23 @@ import {
   priorChefChat,
 } from '../../shared/chef-turn.js';
 import { activeMinutes, isHeavyLift, rankChloePicks } from '../../shared/chloe-recommend.js';
-import { isMicCheck, isSocialConversation, micCheckLine } from '../../shared/chef-voice.js';
+import { chefLine, isMicCheck, isSocialConversation, micCheckLine } from '../../shared/chef-voice.js';
 import { interpretCookingRequest } from '../../shared/cooking-intent.js';
 
 describe('Chef chat turn routing', () => {
+  it('treats Hey Chlo as a greeting, never a dish called Chlo', () => {
+    for (const text of ['Hey Chlo', 'Hey Chloe', 'Chlo', 'Chloe']) {
+      const turn = interpretChefChatTurn(text);
+      assert.equal(turn.kind, 'chat', text);
+      assert.notEqual(turn.kind, 'recipe', text);
+      assert.equal(turn.dish, undefined, text);
+      assert.equal(interpretCookingRequest(text).intent, 'social', text);
+      assert.equal(interpretCookingRequest(text).dish, '', text);
+    }
+    const line = chefLine('hello', { asked: 'Hey Chlo' });
+    assert.doesNotMatch(line, /skillet|kitchen-tested|Chlo card/i);
+  });
+
   it('routes Are you hungry? to chat with zero catalog intent', () => {
     const turn = interpretChefChatTurn('Are you hungry?');
     assert.equal(turn.kind, 'chat');
@@ -195,6 +208,21 @@ describe('Chef chat turn routing', () => {
     assert.equal(access.kind, 'pantry');
     assert.equal(access.mode, 'access');
     assert.equal(interpretChefChatTurn('Can you see my fridge?').kind, 'pantry');
+  });
+
+  it('talks through butternut squash soup instead of opening a recipe', () => {
+    const asked = interpretChefChatTurn('help me make butternut squash soup');
+    assert.equal(asked.kind, 'cook_talk');
+    assert.match(String(asked.dish || ''), /butternut squash soup/i);
+    const heard = interpretChefChatTurn('can you help me make butenu squash soup');
+    assert.equal(heard.kind, 'cook_talk');
+    assert.match(String(heard.dish || ''), /butternut squash soup/i);
+    assert.equal(interpretChefChatTurn('How do I make Eru?').kind, 'recipe');
+    assert.equal(interpretChefChatTurn('I want an Italian soup').kind, 'recommend_category');
+    const italian = interpretChefChatTurn('I want an Italian soup');
+    const secondSoup = interpretChefChatTurn('Open the second one', { previous: italian });
+    assert.equal(secondSoup.kind, 'recipe');
+    assert.match(String(secondSoup.dish || ''), /minestrone/i);
   });
 
   it('recommends Italian soup ideas without treating the ask as community', () => {

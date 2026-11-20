@@ -13,7 +13,7 @@ export async function requestJson<T>(url: string, init: RequestInit = {}, fallba
       if (response.ok) throw new Error('The server returned an unreadable response. Please try again.');
       return {};
     });
-    if (!response.ok) throw Object.assign(new Error(typeof body?.error === 'string' ? body.error : fallback), { status: response.status });
+    if (!response.ok) throw Object.assign(new Error(typeof body?.error === 'string' ? body.error : fallback), { status: response.status, body });
     return body as T;
   } catch (error) {
     if (controller.signal.aborted && !init.signal?.aborted) throw new Error('The request took too long. Please try again.');

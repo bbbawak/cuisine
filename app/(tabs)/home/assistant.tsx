@@ -3,7 +3,7 @@ import { formatMinutes } from '@/lib/time';
 import React, { useEffect, useRef, useState } from 'react';
 import { Linking, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { LiveVoiceCoach } from '@/features/voice/LiveVoiceCoach';
+import { openChloeMode } from '@/features/assistant/openAssistant';
 import { Button } from '@/kit/Button';
 import { chefApi } from '@/lib/chefApi';
 import { kitchen, PantryItem } from '@/lib/kitchen';
@@ -42,7 +42,7 @@ import {
   wantsPantryCheck,
   wantsSavePlan,
 } from '../../../shared/chef-session';
-import { CHEF_NAME, chefLine, mealForHour, mealIdeasLine } from '../../../shared/chef-voice';
+import { CHEF_NAME, chefLine, isCasualHello, isChefNameOnly, isSocialConversation, mealForHour, mealIdeasLine } from '../../../shared/chef-voice';
 import { recipes as writtenRecipes } from '../../../backend/data.js';
 import type { Recipe } from '@/lib/chefApi';
 import { getApiUrl } from '@/utils/api';
@@ -50,27 +50,17 @@ import { pantryReadiness } from '../../../shared/pantry-match';
 import { recordEvent } from '@/lib/events';
 import { Page } from '@/features/menu/ui';
 import { Icon } from '@/kit/Icon';
-import { Waveform } from '@/kit/Waveform';
 import { useTheme } from '@/theme/ThemeProvider';
 
 type Line = { role: 'user' | 'assistant'; content: string; chefTurn?: Record<string, unknown> };
 type CookOption = { id: string; title: string; cuisine: string; minutes: number | null; author: string; label: string; why?: string[]; missing: { name: string; text: string }[]; unknown: string[] };
 type CookProposal = { understood: { store?: boolean; signals?: { cooked: number; saved: number; dismissed: number }; place: string; region?: string; meal?: string; gearMissing?: string[]; diets?: string[]; minutes: number | null; ingredients: string[]; pantryItems?: number; stale?: string[] }; notes: string[]; options: CookOption[]; longer: CookOption[] };
-type Heard = {
-  lang: string;
-  start: () => void;
-  onresult: ((event: { results: { 0?: { 0?: { transcript?: string } } } }) => void) | null;
-  onerror: (() => void) | null;
-};
-
 export function AssistantChat({ title, subtitle, voice = false }: { title: string; subtitle: string; voice?: boolean }) {
   const { colors } = useTheme();
   const [text, setText] = useState('');
-  const [voiceOpen, setVoiceOpen] = useState(false);
   const [lines, setLines] = useState<Line[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [hearing, setHearing] = useState(false);
   const [proposal, setProposal] = useState<CookProposal | null>(null);
   // Published recipes that match the question, shown when the assistant cannot answer.
   const [fallback, setFallback] = useState<Recipe[]>([]);
@@ -217,7 +207,7 @@ export function AssistantChat({ title, subtitle, voice = false }: { title: strin
     setFallback([]);
     setDecideActions([]);
     try {
-      const previous = (chefMemoryTurn.current || [...history].reverse().find((line) => line.chefTurn)?.chefTurn || null) as Parameters<typeof interpretChefChatTurn>[1] extends { previous?: infer P } ? P : null;
+      const previous = (chefMemoryTurn.current || [...history].reverse().find((line) => line.chefTurn)?.chefTurn || null) as (Record<string, any> & { constraints?: Record<string, any> }) | null;
       const turn = interpretChefChatTurn(content, { previous });
       const plan = planRef.current;
 
@@ -583,6 +573,15 @@ export function AssistantChat({ title, subtitle, voice = false }: { title: strin
 
       if (turn.kind === 'recipe') {
         const dish = String(turn.dish || content);
+        if (isCasualHello(content) || isSocialConversation(content) || isChefNameOnly(dish) || isChefNameOnly(content)) {
+          reply(history, chefLine('hello', { asked: content }), { ...turn, kind: 'chat' }, {
+            actions: [
+              { label: 'What should I cook?', ask: 'What should I cook?' },
+              { label: 'Use my pantry', ask: 'Use my pantry' },
+            ],
+          });
+          return;
+        }
         const found = await searchPublishedCatalog({ q: dish } as never, 0).catch(() => ({ recipes: [] as Recipe[] }));
         const picks = (found.recipes || []).filter((recipe: Recipe) => recipe.source !== 'historical' && (recipe.steps || []).length > 0).slice(0, 3);
         if (picks.length) {
@@ -673,30 +672,8 @@ export function AssistantChat({ title, subtitle, voice = false }: { title: strin
   }
 
   function speak() {
-    if (Platform.OS !== 'web') {
-      setError('Voice typing is available in the browser.');
-      return;
-    }
-    const recognition = window as unknown as { SpeechRecognition?: new () => Heard; webkitSpeechRecognition?: new () => Heard };
-    const Ctor = recognition.SpeechRecognition || recognition.webkitSpeechRecognition;
-    if (!Ctor) {
-      setError('This browser cannot hear you. Type the question instead.');
-      return;
-    }
-    const heard = new Ctor();
-    heard.lang = 'en-US';
-    heard.onresult = (event) => {
-      const said = event.results[0]?.[0]?.transcript || '';
-      setHearing(false);
-      if (said) send(said);
-    };
-    heard.onerror = () => {
-      setHearing(false);
-      setError('The microphone did not catch that. Type the question instead.');
-    };
-    setHearing(true);
-    setError('');
-    heard.start();
+    stopEnglishVoice();
+    openChloeMode({ recipeId: params.recipe, history: lines.map(({ role, content }) => ({ role, text: content })) });
   }
 
   useEffect(() => {
@@ -728,13 +705,13 @@ export function AssistantChat({ title, subtitle, voice = false }: { title: strin
   return (
     <Page title={title} subtitle={subtitle} bare>
       <View style={{ alignItems: 'center', gap: 14, paddingTop: quiet ? 4 : 20 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={hearing ? 'Listening' : 'Start microphone'} accessibilityState={{ busy: hearing }} onPress={speak} style={{ width: quiet ? 72 : 132, height: quiet ? 72 : 132, borderRadius: 999, backgroundColor: colors.forest, alignItems: 'center', justifyContent: 'center', borderWidth: 6, borderColor: hearing ? colors.terracotta : colors.accentSoft }}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Talk with Chloe" onPress={speak} style={{ width: quiet ? 72 : 132, height: quiet ? 72 : 132, borderRadius: 999, backgroundColor: colors.forest, alignItems: 'center', justifyContent: 'center', borderWidth: 6, borderColor: colors.accentSoft }}>
           <View style={{ width: quiet ? 28 : 36, height: quiet ? 28 : 36, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="mic" size={quiet ? 26 : 34} color={colors.onAccent} />
           </View>
         </Pressable>
-        <Waveform active={hearing} color={colors.forest} />
-        <Text accessibilityLiveRegion="polite" style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 15 }}>{hearing ? 'Listening…' : busy ? 'Thinking…' : 'Tap the microphone, or type below.'}</Text>
+
+        <Text accessibilityLiveRegion="polite" style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 15 }}>{busy ? 'Thinking…' : 'Tap to talk, or type below.'}</Text>
       </View>
       <View style={{ alignItems: 'center', gap: 8, paddingTop: 0, paddingHorizontal: 12, backgroundColor: colors.surface, borderRadius: 22 }}>
         <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: quiet ? 22 : 32, lineHeight: quiet ? 28 : 38, textAlign: 'center' }}>{quiet ? `Chat with ${CHEF_NAME}` : `Hey — I’m ${CHEF_NAME}. What are we cooking?`}</Text>
@@ -833,14 +810,10 @@ export function AssistantChat({ title, subtitle, voice = false }: { title: strin
       </View>
       <View style={{ minHeight: 60, borderRadius: 999, borderWidth: 1, borderColor: colors.glassLine, backgroundColor: colors.clearLightStrong, paddingLeft: 18, paddingRight: 6, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <TextInput accessibilityLabel="Type a cooking question" value={text} onChangeText={(value) => setText(value.slice(0, 2000))} onSubmitEditing={() => send()} placeholder="Type instead..." placeholderTextColor={colors.textMuted} style={{ flex: 1, minHeight: 48, color: colors.text, fontFamily: 'Figtree_400Regular', fontSize: 16, outlineStyle: 'none' } as object} />
-        <Pressable accessibilityRole="button" accessibilityLabel={hearing ? 'Listening' : 'Speak instead'} onPress={speak} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name="mic" size={20} color={colors.textMuted} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Speak with Chloe" onPress={speak} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name="mic" size={20} color={colors.textMuted} /></Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="Send" onPress={() => send()} style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentFill }}><Icon name="sparkle" size={20} color={colors.lime} /></Pressable>
       </View>
-      {/* Live voice is a separate, longer conversation, so it stays folded until the cook opens it. */}
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: voiceOpen }} onPress={() => setVoiceOpen((open) => !open)} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
-        <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold', fontSize: 15 }}>{voiceOpen ? 'Hide live voice' : 'Talk it through with live voice'}</Text>
-      </Pressable>
-      {voiceOpen ? <LiveVoiceCoach/> : null}
+
       {!error && fallback.length ? (
         <View style={{ gap: 6 }}>
           <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>Open one of these</Text>
@@ -862,5 +835,5 @@ export function AssistantChat({ title, subtitle, voice = false }: { title: strin
 export default function AssistantScreen() {
   const params = useLocalSearchParams<{ voice?: string }>();
   const voice = params.voice === '1';
-  return <AssistantChat voice={voice} title={voice ? `Talk to ${CHEF_NAME}` : `Ask ${CHEF_NAME}`} subtitle={voice ? 'Tap Start microphone and allow it. Say a dish, a time, or what you have.' : 'Ask for a dish, a cuisine, a time limit, or what to make with your pantry.'} />;
+  return <AssistantChat voice={voice} title={voice ? `Talk to ${CHEF_NAME}` : `Ask ${CHEF_NAME}`} subtitle={voice ? 'Tap to talk with Chloe about a dish, your pantry, or what you want to cook tonight.' : 'Ask for a dish, a cuisine, a time limit, or what to make with your pantry.'} />;
 }

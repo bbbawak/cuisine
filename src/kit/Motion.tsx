@@ -28,22 +28,41 @@ export function usePress() {
 
 export function Rise({ index = 0, children }: { index?: number; children: React.ReactNode }) {
   const reduce = useReduceMotion();
-  const shift = useRef(new Animated.Value(reduce ? 0 : 6)).current;
-  void index;
+  const shift = useRef(new Animated.Value(reduce ? 0 : 14)).current;
+  const fade = useRef(new Animated.Value(reduce ? 1 : 0)).current;
 
   useEffect(() => {
-    if (reduce) return undefined;
-    const motion = Animated.timing(shift, {
-      toValue: 0,
-      duration: 160,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    });
+    if (reduce) {
+      shift.setValue(0);
+      fade.setValue(1);
+      return undefined;
+    }
+    const delay = Math.min(Math.max(0, index), 8) * 50;
+    const motion = Animated.parallel([
+      Animated.timing(shift, {
+        toValue: 0,
+        duration: motionTokens.card,
+        delay,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.timing(fade, {
+        toValue: 1,
+        duration: motionTokens.card,
+        delay,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+    ]);
     motion.start();
     return () => motion.stop();
-  }, [reduce, shift]);
+  }, [fade, index, reduce, shift]);
 
-  return <Animated.View style={{ transform: [{ translateY: shift }] }}>{children}</Animated.View>;
+  return (
+    <Animated.View style={{ opacity: fade, transform: [{ translateY: shift }] }}>
+      {children}
+    </Animated.View>
+  );
 }
 
 type TapProps = Omit<PressableProps, 'style'> & {

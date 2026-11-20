@@ -1,5 +1,5 @@
 /**
- * Chloe meal picks — rank for effort, servings, and “don’t repeat yourself”.
+ * Chloe meal picks, rank for effort, servings, and “don’t repeat yourself”.
  * Catalog search still finds candidates; this layer decides what a tired cook should hear.
  */
 
@@ -50,7 +50,7 @@ export function recipeBreaksKitchen(recipe, constraints = {}) {
 }
 
 /**
- * Rank candidates for Chloe. Tired / quick → maxActive ~20–25, exclude prior ids.
+ * Rank candidates for Chloe. Tired / quick → maxActive ~20,25, exclude prior ids.
  */
 export function rankChloePicks(recipes, options = {}) {
   const {
@@ -117,7 +117,7 @@ export function chloePickLine(recipe, context = {}) {
     return `${tired ? 'Let’s keep it easy tonight. ' : 'Keeping it simple for one. '}${hedge}I’d make ${title}. ${timeBit.replace(/^about /, 'About ')}, low effort${tired ? ', one tired cook' : ''}.`;
   }
   if (guests >= 2) {
-    return `For ${guests}, I’d go with ${title}. ${timeBit.replace(/^about /, 'About ')} of active cooking — impressive without trapping you all evening.`;
+    return `For ${guests}, I’d go with ${title}. ${timeBit.replace(/^about /, 'About ')} of active cooking, impressive without trapping you all evening.`;
   }
   return `I’d go with ${title}. ${timeBit.replace(/^about /, 'About ')}. Want me to start you on step one?`;
 }
@@ -128,7 +128,7 @@ export function pantryHas(pantry, needle) {
   return (pantry || []).some((item) => String(item?.name || '').toLowerCase().includes(want));
 }
 
-/** Purchase clue vs confirmed stock — for Chloe’s first kitchen question. */
+/** Purchase clue vs confirmed stock, for Chloe’s first kitchen question. */
 export function purchaseClue(pantry, needle) {
   const want = String(needle || '').toLowerCase();
   const row = (pantry || []).find((item) => String(item?.name || '').toLowerCase().includes(want) && item?.purchased);
@@ -155,7 +155,7 @@ export const TIRED_FALLBACKS = [
     steps: [
       'Put the spinach in a microwave-safe bowl. Microwave on high for about 90 seconds, until it wilts and looks dark green and glossy.',
       'Crack an egg on top, pierce the yolk once with a fork, and microwave 45 to 60 seconds more until the white is set.',
-      'Add a pinch of salt. Sit and eat from the bowl — no stove, no chopping.',
+      'Add a pinch of salt. Sit and eat from the bowl, no stove, no chopping.',
     ],
   },
   {
@@ -176,7 +176,7 @@ export const TIRED_FALLBACKS = [
     steps: [
       'Drain a small scoop of black beans into a microwave-safe bowl. Microwave on high about 60 seconds until hot.',
       'Pile the spinach on top and microwave another 60 to 90 seconds until the leaves wilt into the beans.',
-      'Stir with a pinch of salt. Eat from the bowl — microwave only.',
+      'Stir with a pinch of salt. Eat from the bowl, microwave only.',
     ],
   },
   {
@@ -218,7 +218,7 @@ export const TIRED_FALLBACKS = [
     steps: [
       'Drain the beans and put about half a cup in a bowl. Mash them with a fork and a pinch of salt. Leave them a little chunky.',
       'Spread the mash onto two tortillas, fold them, and crisp both sides in a lightly oiled skillet over medium heat until the tortilla is golden, about 2 minutes a side.',
-      'Eat hot. Add salsa or hot sauce if you have it — no cheese needed.',
+      'Eat hot. Add salsa or hot sauce if you have it, no cheese needed.',
     ],
   },
   {

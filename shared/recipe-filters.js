@@ -240,10 +240,10 @@ export const DIET_CHOICES = [
   { key: 'pescatarian', label: 'Pescatarian', note: 'Fish and shellfish are fine. No land meat or poultry.' },
   { key: 'gluten-free', label: 'Gluten-free', note: 'No wheat, barley, rye, or packaged foods whose grain is unknown.' },
   { key: 'dairy-free', label: 'Dairy-free', note: 'No milk, cream, butter, cheese or yogurt.' },
-  { key: 'low-carb', label: 'Keto / low-carb', note: `No starchy or sugary staple listed (rice, flour, bread, potato, beans, sugar, fruit juice and similar). A recipe with a recorded nutrition panel needs ${LOW_CARB_GRAMS} g or less carbohydrate per serving. Not a measured carb count.` },
-  { key: 'high-protein', label: 'High-protein', note: `At least ${HIGH_PROTEIN_GRAMS} g protein per serving. Counted from meat, fish, dry beans, lentils, tofu or tempeh listed by weight, using the lowest typical protein for each food, or from a recorded nutrition panel.` },
-  { key: 'halal', label: 'Halal', note: 'No pork, alcohol or gelatin. Meat only when the recipe says its meat is halal. Not a certificate.' },
-  { key: 'kosher', label: 'Kosher', note: 'No pork, shellfish, unscaled fish or gelatin, and no meat with dairy. Meat only when the recipe says its meat is kosher. Not a certificate.' },
+  { key: 'low-carb', label: 'Keto / low-carb', note: `Calculated from the written recipe: no starchy or sugary staple (rice, flour, bread, potato, beans, sugar, fruit juice and similar). If a nutrition panel is recorded, carbohydrate must be ${LOW_CARB_GRAMS} g or less per serving. Cuisine does not invent a carb count from missing amounts.` },
+  { key: 'high-protein', label: 'High-protein', note: `Calculated as at least ${HIGH_PROTEIN_GRAMS} g protein per serving. Counted from meat, fish, dry beans, lentils, tofu or tempeh listed by weight (lowest typical protein), or from a recorded nutrition panel. Unweighed foods do not count.` },
+  { key: 'halal', label: 'Halal', note: 'Cuisine checks ingredient and method names for pork, alcohol, gelatin, and blood. Land meat is kept only when the recipe itself is labelled halal. Uncertain slaughter, gelatin source, or shared equipment cannot be verified from a recipe card — this is a name screen, not a certificate.' },
+  { key: 'kosher', label: 'Kosher', note: 'Cuisine checks names for pork, shellfish, unscaled fish, gelatin, blood, and meat cooked with dairy. Land meat is kept only when the recipe is labelled kosher. Uncertain preparation or shared kitchens cannot be verified — this is a name screen, not a hechsher.' },
 ];
 
 export const AVOID_CHOICES = [

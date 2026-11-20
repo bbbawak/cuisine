@@ -10,7 +10,9 @@ import { validateAction } from './chef-actions.js';
 // Tools that read or change the live cook session on the cook's device. One handler, `cooking.run(name, args)`, carries them out.
 export const COOK_TOOLS = ['get_cooking_session', 'get_current_step', 'get_recipe_ingredients', 'get_readiness_criteria', 'repeat_step', 'pause_cooking', 'resume_cooking', 'get_active_timers', 'cancel_timer', 'record_user_observation', 'record_temperature', 'check_food_safety', 'check_ingredient_substitution', 'suggest_recipe_adjustment', 'request_camera_capture', 'analyze_cooking_image', 'finish_cooking_session'];
 
-export const LIVE_TOOL_NAMES = ['search_recipes', 'compare_recipe_ingredients', 'recommend_recipes', 'discover_recipes', 'get_recipe_step', 'get_my_kitchen', 'advance_step', 'create_timer', 'update_shopping_list', 'save_recipe', ...COOK_TOOLS];
+export const DINNER_TOOLS = ['plan_dinner', 'get_dinner_plan', 'update_dinner_dish', 'start_dinner_timer', 'cancel_dinner_timer'];
+
+export const LIVE_TOOL_NAMES = ['search_recipes', 'compare_recipe_ingredients', 'recommend_recipes', 'discover_recipes', 'get_recipe_step', 'get_my_kitchen', 'advance_step', 'create_timer', 'update_shopping_list', 'save_recipe', 'draft_cuisine_message', 'get_pantry_expiries', 'get_week_plan', 'suggest_week_meals', 'draft_week_meals', ...COOK_TOOLS, ...DINNER_TOOLS];
 
 const MAX_ARGUMENTS = 2000;
 const NOTHING = ' Nothing was changed.';
@@ -25,6 +27,15 @@ export function parseToolCall(event) {
   if (raw.length > MAX_ARGUMENTS) return { callId, name, args: null, error: 'The request was too long.' };
   if (raw.trim()) { try { args = JSON.parse(raw); } catch { return { callId, name, args: null, error: 'The request could not be read.' }; } }
   return { callId, name, args };
+}
+
+// Argument events may arrive before a response is cancelled by an interruption.
+export function completedVoiceCalls(event) {
+  if (event?.type !== 'response.done' || event.response?.status !== 'completed' || !Array.isArray(event.response.output)) return [];
+  return event.response.output
+    .filter((item) => item?.type === 'function_call')
+    .map((item) => parseToolCall({ ...item, type: 'response.function_call_arguments.done' }))
+    .filter(Boolean);
 }
 
 // handlers: { read(name,args) -> {ok,result|error}, kitchen() -> {ok,result|error}, cooking?: { advance(direction) -> {ok,step,total}|{ok:false,error}, timer(seconds,label) -> {ok,...} }, confirm(name,args) -> boolean }
@@ -46,6 +57,21 @@ export async function runLiveTool(call, handlers, seen = new Set()) {
       if (checked.name === 'get_my_kitchen') {
         const out = await handlers.kitchen?.();
         return done(out?.ok ? { ok: true, ...out.result } : { ok: false, error: out?.error || 'My Kitchen is not available.' });
+      }
+      if (checked.name === 'request_camera_capture' && handlers.requestPhoto) {
+        return done(await handlers.requestPhoto(checked.args.subject || ''));
+      }
+      if (checked.name === 'draft_cuisine_message') {
+        return done(await handlers.draftMessage?.(checked.args.recipient, checked.args.body) || { ok: false, error: 'Open Chloe to prepare a Cuisine message.' });
+      }
+      if (checked.name === 'get_pantry_expiries') {
+        return done(await handlers.expiries?.() || { ok: false, error: 'Pantry dates are unavailable here.' });
+      }
+      if (['get_week_plan', 'suggest_week_meals', 'draft_week_meals'].includes(checked.name)) {
+        return done(await handlers.week?.(checked.name, checked.args) || { ok: false, error: 'Open Chloe to use the weekly planner.' });
+      }
+      if (DINNER_TOOLS.includes(checked.name)) {
+        return done(handlers.dinner ? await handlers.dinner(checked.name, checked.args) : { ok: false, error: 'Open Chloe to coordinate dinner.' });
       }
       if (!handlers.cooking) return done({ ok: false, code: 'not_cooking', error: 'Cook Mode is not open, so there is no step or timer to change. Tell the cook to open a recipe and start cooking.' + NOTHING });
       if (checked.name === 'advance_step') {

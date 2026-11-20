@@ -1,45 +1,63 @@
 # Cuisine design system
 
-Recorded from `src/theme/tokens.ts` after the ivory and forest-green pass. These are the values the app reads. They are not a claim that every screen was rebuilt.
+Source of truth: `src/theme/tokens.ts`, `src/theme/typography.ts`, `src/kit/*`.
 
-## Color
+**Product framing:** intelligence-first culinary OS — command surfaces and capability paths before recipe grids. See `CUISINE_PRODUCT_TRANSFORMATION.md`.
 
-Light:
+## Brand colors (Atelier)
 
-| Token | Value | Use |
-|---|---|---|
-| background | `#F8F7F1` | Page |
-| surface | `#FFFFFF` | Cards and fields |
-| surfaceSoft | `#F0F0E8` | Secondary ivory |
-| text | `#173B2B` | Primary text |
-| textMuted | `#52665B` | Supporting text |
-| line | `#E4E6DE` | Borders |
-| accent / accentFill | `#173B2B` | Primary actions |
-| onAccent | `#FFFFFF` | Text on those actions |
-| accentSoft | `#E5EBD6` | Sage chips and selected rows |
-| lime | `#CBE86B` | Small marks only. Not body text. |
-| wash | `#102C20` | Dark green surfaces, including the AI Chef microphone |
+| Token | Light | Role |
+| --- | --- | --- |
+| ivory / background | `#FAFAF7` | Page |
+| surface | `#FFFFFF` | Cards, fields |
+| surfaceSoft / linen | `#F0F2EC` | Soft panels, tab tracks |
+| charcoal / text | `#121814` | Primary text |
+| textMuted | `#5A635C` | Supporting text |
+| herb / accent | `#0F3D32` | Primary actions, focus |
+| onAccent | `#FFFFFF` | Text on herb |
+| accentSoft | `#E2EBE6` | Selected chips |
+| terracotta | `#8B5A3C` | Sparse culinary accent (mic, rare marks) |
+| lime | `#CBE06A` | Small marks only |
+| wash | `#0F1C16` | Immersive cook surfaces |
 
-Dark mode uses `#0E1C16` pages, `#173B2B` cards, and a lime primary button with `#102C20` text so the button stays readable.
+Avoid purple AI gradients and cream+terracotta template looks. Terracotta is sparse, not a theme.
 
-Success, warning, and danger each have a text color and a soft background. Focus is `#173B2B` in light mode and `#CBE86B` in dark mode.
+## Typography
 
-## Type
+- Display / editorial: Fraunces 600
+- Interface: Figtree 400 / 500 / 600 / 700
+- Hierarchy via `src/theme/typography.ts` (`display`, `section`, `body`, `meta`)
 
-One family is loaded: Figtree, weights 400, 500, 600, and 700. Body copy on the rebuilt screens is 16px. Home and Explore headings are 32px on a phone and about 44px on a wide screen. Cooking steps are 28px.
+## Geometry
 
-Fraunces is listed in package.json and is not loaded.
+| Token | Value |
+| --- | --- |
+| space.screen | 20 |
+| space.section | 48 |
+| radius.card | 16 |
+| radius.button / pills | 999 for actions |
+| size.button | 48 |
+| size.touch | 44 |
 
-## Space, radius, motion
+## Motion
 
-Spacing tokens: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64. Page padding token is 20. Card radius is 20. Touch targets on the new chips, microphone, and cooking completion actions are at least 44px.
+| Token | ms |
+| --- | --- |
+| micro | 160 |
+| tab | 220 |
+| sheet | 260 |
+| card | 240 |
 
-Motion: press feedback 140ms, cards and tabs 200ms, sheets 240ms, step changes 220ms. `Rise` and `usePress` already skip motion when the system asks for reduced motion.
+`usePress`, `Rise`, and `ChefVoiceMeter` respect `prefers-reduced-motion`.
 
-## Navigation
+## Layout variants
 
-Desktop sidebar is 248px.
+| Variant | Use |
+| --- | --- |
+| Editorial discovery | Home, Explore, country shelves |
+| Recipe detail | `/home/recipe/[id]` |
+| Focused cooking | `/cook`, HandsFree |
+| Creator workspace | `/studio/*` |
+| Account | `/profile` |
 
-Phone bar: Home, Discover (`/explore`), Plan, Community, More.
-
-More opens Studio, Kitchen, AI Chef, Clips (`/home/discover`), Groceries, and You. Those routes were not removed.
+All variants share tokens, TabBar conventions, and Cuisine Chef identity.

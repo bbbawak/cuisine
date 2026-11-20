@@ -8,6 +8,7 @@ import { CHLOE_SYSTEM, CHLOE_TOOL_RULES, formatChloeKitchenContext } from '../sh
 import { interpretChefChatTurn } from '../shared/chef-turn.js';
 import { canDispatchRecipeLookup } from '../shared/chloe-voice-gate.js';
 import { clarifyHearOrEatLine, mealIdeasLine, micCheckLine } from '../shared/chef-voice.js';
+import { advanceCookGuide, formatLiveCookContext } from '../shared/cook-guide.js';
 
 export const AGENT_TOOLS = [
   { name: 'search_recipes', description: 'Search published Cuisine recipes only when the cook clearly asked to open/find a named dish or ingredient search. Never use for greetings, mic checks, background speech, news, or bare “what can I eat” — answer those in words. A food word inside an unrelated sentence is not enough.', parameters: { type: 'object', properties: { query: { type: 'string', description: 'Dish, ingredient, cuisine or country words' }, max_minutes: { type: 'integer', description: 'Total time limit including waiting' }, meal: { type: 'string', enum: ['breakfast', 'lunch', 'dinner'] }, diet: { type: 'string' } }, required: ['query'] } },
@@ -201,7 +202,35 @@ function priorFromHistory(history = [], context = {}) {
 // Runs the tool loop. Returns the reply plus everything the screen needs to render real cards.
 export async function runAgent({ openai, model, message, history = [], context = {}, tools, pantry = [], life = null, budgetMs = 45000, maxRounds = 5, spoken = false }) {
   const started = Date.now();
-  const local = resolveChloeLocalReply(message, { previous: priorFromHistory(history, context), spoken });
+  const previousTurn = priorFromHistory(history, context);
+  const guided = advanceCookGuide(message, previousTurn);
+  if (guided) {
+    const actions = guided.openHref ? [{ type: 'start_cooking', recipeId: guided.recipeId, title: guided.turn.dish }] : [];
+    // Opening a card is an action. Everything else is the model's conversation.
+    // A slow or failed model keeps the known step so the cook is not left with silence.
+    if (!guided.openHref && openai?.chat?.completions?.create) {
+      try {
+        const known = formatLiveCookContext(guided.turn?.cook);
+        const response = await Promise.race([
+          openai.chat.completions.create({
+            model,
+            temperature: 0.4,
+            max_tokens: 280,
+            messages: [
+              { role: 'system', content: `${SYSTEM}\n\nYou are in a live cooking conversation. Answer in your own words. Improvise from what they just said. Do not call tools for ordinary coaching, teaching, or a correction.\n${known}` },
+              ...history.slice(spoken ? -40 : -6).map((line) => ({ role: line.role === 'assistant' ? 'assistant' : 'user', content: text(line.content, 800) })),
+              { role: 'user', content: text(message, 1200) },
+            ],
+          }, { timeout: 4000, maxRetries: 0 }),
+          new Promise((_, reject) => { setTimeout(() => reject(new Error('slow')), 1500); }),
+        ]);
+        const said = text(response?.choices?.[0]?.message?.content, 800);
+        if (said) return { reply: said, recipes: [], cooks: [], actions, used: [], chefTurn: guided.turn };
+      } catch { /* the known step is the fallback */ }
+    }
+    return { reply: guided.say, recipes: [], cooks: [], actions, used: guided.used || [], chefTurn: guided.turn };
+  }
+  const local = resolveChloeLocalReply(message, { previous: previousTurn, spoken });
   if (local) return local;
   const where = formatChloeKitchenContext({
     pantry,
@@ -219,7 +248,7 @@ export async function runAgent({ openai, model, message, history = [], context =
   });
   const messages = [
     { role: 'system', content: `${SYSTEM}\n${where}` },
-    ...history.slice(-6).map((line) => ({ role: line.role === 'assistant' ? 'assistant' : 'user', content: text(line.content, 1200) })),
+    ...history.slice(spoken ? -40 : -6).map((line) => ({ role: line.role === 'assistant' ? 'assistant' : 'user', content: text(line.content, 1200) })),
     { role: 'user', content: text(message, 1200) },
   ];
   const actions = [], cooks = [], shown = new Set(), used = [];

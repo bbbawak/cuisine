@@ -42,7 +42,7 @@ describe('search intent', () => {
 describe('cooking steps', () => {
   it('gives Tom Yum a quantity and a separate timer for each timed phase', () => {
     const recipe = recipes.find((item) => item.id === 'tomyum');
-    const stock = recipe.steps.find((step) => /chicken stock/.test(step));
+    const stock = recipe.steps.find((step) => /chicken (?:stock|broth)/.test(step));
     const vegetables = recipe.steps.find((step) => /mushrooms/.test(step) && /Simmer 4 minutes/.test(step));
     const shrimp = recipe.steps.find((step) => /shrimp/.test(step) && /2 to 3 minutes/.test(step));
     assert.ok(stepMentions(stock, recipe.ingredients).some((item) => item.value === 1000));

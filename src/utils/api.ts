@@ -23,6 +23,11 @@ export const getApiUrl = () => {
     const value=document.querySelector('meta[name="cuisine-api-origin"]')?.getAttribute('content');
     if(value){try{const url=new URL(value);if(url.protocol==='https:'||(url.protocol==='http:'&&['localhost','127.0.0.1'].includes(url.hostname)))return url.origin;}catch{}}
   }
+  if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    // Deployed pages always talk to their own origin. A local EXPO_PUBLIC_API_URL must not override that.
+    if (host && host !== 'localhost' && host !== '127.0.0.1') return window.location.origin;
+  }
   if (process.env.EXPO_PUBLIC_API_URL) {
     const configured=process.env.EXPO_PUBLIC_API_URL.replace(/\/$/, '');
     if (Platform.OS === 'android') return configured.replace('://localhost:', '://10.0.2.2:');
@@ -509,6 +514,39 @@ export async function generateMealPlan(goals: string, days: number, preferences:
     console.error('Error generating meal plan:', error);
     throw error;
   }
+}
+
+export async function textToSpeech(text: string) {
+  const token = await getSessionToken(getApiUrl());
+  const res = await fetch(`${getApiUrl()}/api/voice/tts`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify({ text }),
+  });
+  if (!res.ok) throw new Error('English voice is unavailable.');
+  return res.json() as Promise<{ audioBase64: string }>;
+}
+
+export async function speechToText(audioBase64: string) {
+  const token = await getSessionToken(getApiUrl());
+  const res = await fetch(`${getApiUrl()}/api/voice/stt`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify({ audioBase64 }),
+  });
+  if (!res.ok) throw new Error('Speech could not be transcribed.');
+  return res.json() as Promise<{ transcript: string }>;
+}
+
+export async function assistantMessage(messages: { role: string; content: string }[]) {
+  const token = await getSessionToken(getApiUrl());
+  const res = await fetch(`${getApiUrl()}/api/assistant/message`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify({ messages }),
+  });
+  if (!res.ok) throw new Error('The assistant could not answer.');
+  return res.json() as Promise<{ reply: string }>;
 }
 
 export async function getLeaderboard() {

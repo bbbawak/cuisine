@@ -23,6 +23,14 @@ describe('Cuisine agent', () => {
     const openai = scripted([{ role: 'assistant', content: 'should not run' }]);
     const blocked = await runAgent({ openai, model: 'm', message: 'Hey Chloe, can you hear me?', tools: tools() });
     assert.equal(openai.sent.length, 0);
+    const soup = scripted([{ role: 'assistant', content: 'Peel, cube, soften, simmer, blend.' }]);
+    const helped = await runAgent({ openai: soup, model: 'm', message: 'help me make butenu squash soup', tools: tools() });
+    assert.equal(soup.sent[0].tools, undefined);
+    assert.equal(helped.reply, 'Peel, cube, soften, simmer, blend.');
+    assert.equal(helped.chefTurn.dish, 'Butternut squash soup');
+    assert.deepEqual(helped.actions, []);
+    assert.deepEqual(helped.recipes, []);
+    assert.deepEqual(helped.used, []);
     assert.match(blocked.reply, /got your message/i);
   });
   it('offers only read tools and proposals, never direct writes to the kitchen', () => {

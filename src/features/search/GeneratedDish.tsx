@@ -101,7 +101,7 @@ export function GeneratedDish({ query, enabled, onState }: { query: string; enab
         <Badge text="AI recipe" />
         <Text style={[styles.title, { color: colors.text }]}>{asked}</Text>
         <Text style={[styles.body, { color: colors.textMuted }]}>{note}</Text>
-        <Action label="Sign in to get this recipe" onPress={() => router.push({ pathname: '/sign-in', params: { returnTo: `/explore?q=${encodeURIComponent(asked)}&mode=all` } })} />
+        <Action label="Sign in to find or draft this recipe" onPress={() => router.push({ pathname: '/sign-in', params: { returnTo: `/explore?q=${encodeURIComponent(asked)}&mode=all` } })} />
       </View> : null}
       {phase === 'choose' && !shown ? <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
         <Text style={[styles.title, { color: colors.text }]}>{note}</Text>
@@ -159,24 +159,81 @@ function PhotoPending() {
   const reduce = useReduceMotion();
   const pulse = React.useRef(new Animated.Value(0.6)).current;
   useEffect(() => { if (reduce) return undefined; const loop = Animated.loop(Animated.sequence([Animated.timing(pulse, { toValue: 1, duration: 800, useNativeDriver: false }), Animated.timing(pulse, { toValue: 0.6, duration: 800, useNativeDriver: false })])); loop.start(); return () => loop.stop(); }, [pulse, reduce]);
-  return <Animated.View accessibilityLabel="Making a picture of this recipe" style={[styles.photoWrap, { backgroundColor: colors.skeleton, opacity: pulse, alignItems: 'center', justifyContent: 'center', gap: 6 }]}><Icon name="image" size={24} color={colors.textMuted} /><Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>Making a picture…</Text></Animated.View>;
+  return <Animated.View accessibilityLabel="Looking for a photograph of this recipe" style={[styles.photoWrap, { backgroundColor: colors.skeleton, opacity: pulse, alignItems: 'center', justifyContent: 'center', gap: 6 }]}><Icon name="image" size={24} color={colors.textMuted} /><Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>Looking for a photograph…</Text></Animated.View>;
 }
 
-// Shown while the recipe is written. The bar sweeps; it does not claim a percentage.
+const WRITE_STEPS = [
+  { at: 0, label: 'Checking Cuisine for a published recipe' },
+  { at: 3, label: 'Gathering ingredients and amounts' },
+  { at: 8, label: 'Writing clear cooking steps' },
+  { at: 16, label: 'Checking times, heat, and food safety' },
+  { at: 28, label: 'Almost ready — opening the recipe next' },
+];
+
+// Shown while the recipe is written. Stages advance by elapsed time; the bar never claims a fake %.
 function Writing({ dish }: { dish: string }) {
   const { colors } = useTheme();
   const reduce = useReduceMotion();
   const sweep = React.useRef(new Animated.Value(0)).current;
+  const pulse = React.useRef(new Animated.Value(0.55)).current;
   const [seconds, setSeconds] = useState(0);
   useEffect(() => { const timer = setInterval(() => setSeconds((value) => value + 1), 1000); return () => clearInterval(timer); }, []);
-  useEffect(() => { if (reduce) return undefined; const loop = Animated.loop(Animated.timing(sweep, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.cubic), useNativeDriver: false })); loop.start(); return () => loop.stop(); }, [reduce, sweep]);
+  useEffect(() => {
+    if (reduce) return undefined;
+    const loop = Animated.loop(Animated.timing(sweep, { toValue: 1, duration: 1600, easing: Easing.inOut(Easing.cubic), useNativeDriver: false }));
+    const glow = Animated.loop(Animated.sequence([
+      Animated.timing(pulse, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
+      Animated.timing(pulse, { toValue: 0.55, duration: 900, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
+    ]));
+    loop.start();
+    glow.start();
+    return () => { loop.stop(); glow.stop(); };
+  }, [pulse, reduce, sweep]);
   const name = dish.split(/\s+/).map((word) => word ? word.charAt(0).toUpperCase() + word.slice(1) : word).join(' ');
-  return <View accessibilityLiveRegion="polite" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-    <Badge text="Writing with AI" />
-    <Text style={[styles.title, { color: colors.text }]}>{name}</Text>
-    <Text style={[styles.body, { color: colors.textMuted }]}>Preparing your {name} recipe… {seconds}s</Text>
-    <View style={[styles.track, { backgroundColor: colors.surfaceSoft }]}>{reduce ? <View style={[styles.bar, { backgroundColor: colors.accent, left: 0, width: '100%', opacity: 0.35 }]} /> : <Animated.View style={[styles.bar, { backgroundColor: colors.accent, left: sweep.interpolate({ inputRange: [0, 1], outputRange: ['-35%', '100%'] }) }]} />}</View>
-  </View>;
+  const active = [...WRITE_STEPS].reverse().find((step) => seconds >= step.at) || WRITE_STEPS[0];
+  const doneCount = WRITE_STEPS.filter((step) => seconds >= step.at).length;
+  return (
+    <View accessibilityLiveRegion="polite" accessibilityLabel={`Writing ${name}. ${active.label}. ${seconds} seconds elapsed.`} style={[styles.card, styles.writeCard, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+      <View style={styles.writeHero}>
+        <Animated.View style={[styles.writeOrb, { backgroundColor: colors.accentSoft, opacity: reduce ? 1 : pulse }]}>
+          <Icon name="sparkle" size={22} color={colors.accent} />
+        </Animated.View>
+        <View style={{ flex: 1, gap: 4, minWidth: 0 }}>
+          <Badge text="Writing your recipe" />
+          <Text style={[styles.title, { color: colors.text, fontSize: 24, lineHeight: 30 }]}>{name}</Text>
+        </View>
+      </View>
+      <Text style={[styles.body, { color: colors.text, fontFamily: 'Figtree_600SemiBold' }]}>{active.label}</Text>
+      <Text style={[styles.small, { color: colors.textMuted }]}>Usually under a minute. AI-assisted · not kitchen-tested · {seconds}s</Text>
+      <View style={[styles.track, { backgroundColor: colors.surfaceSoft }]}>
+        {reduce
+          ? <View style={[styles.bar, { backgroundColor: colors.accent, left: 0, width: `${Math.min(92, 18 + doneCount * 16)}%`, opacity: 0.55 }]} />
+          : <Animated.View style={[styles.bar, { backgroundColor: colors.accent, left: sweep.interpolate({ inputRange: [0, 1], outputRange: ['-40%', '100%'] }) }]} />}
+      </View>
+      <View style={{ gap: 8 }}>
+        {WRITE_STEPS.map((step) => {
+          const done = seconds >= step.at;
+          const current = step.label === active.label;
+          return (
+            <View key={step.label} style={styles.writeStep}>
+              <View style={[styles.writeDot, { backgroundColor: done ? colors.accentFill : colors.surfaceSoft, borderColor: current ? colors.accent : 'transparent' }]}>
+                {done ? <Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 11, lineHeight: 12 }}>✓</Text> : null}
+              </View>
+              <Text style={[styles.small, { color: current ? colors.text : colors.textMuted, fontFamily: current ? 'Figtree_700Bold' : 'Figtree_500Medium', flex: 1 }]}>{step.label}</Text>
+            </View>
+          );
+        })}
+      </View>
+      <View style={{ gap: 8 }}>
+        <Text style={[styles.small, { color: colors.textMuted, fontFamily: 'Figtree_600SemiBold' }]}>Recipe preview</Text>
+        <View style={{ gap: 6 }}>
+          {[0.92, 0.78, 0.84, 0.64].map((width, index) => (
+            <Animated.View key={index} style={[styles.skeletonLine, { width: `${width * 100}%` as `${number}%`, backgroundColor: colors.skeleton, opacity: reduce ? 0.7 : pulse }]} />
+          ))}
+        </View>
+      </View>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -201,4 +258,10 @@ const styles = StyleSheet.create({
   action: { alignSelf: 'flex-start', minHeight: 48, borderRadius: 24, paddingHorizontal: 22, flexDirection: 'row', alignItems: 'center', gap: 8 },
   track: { height: 6, borderRadius: 3, overflow: 'hidden' },
   bar: { position: 'absolute', top: 0, bottom: 0, width: '35%', borderRadius: 3 },
+  writeCard: { gap: 16, paddingVertical: 22 },
+  writeHero: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  writeOrb: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  writeStep: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  writeDot: { width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
+  skeletonLine: { height: 10, borderRadius: 6 },
 });

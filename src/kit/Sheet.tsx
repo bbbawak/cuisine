@@ -13,7 +13,7 @@ export function Sheet({ visible, onClose, title, children, placement='bottom', f
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable accessibilityLabel="Close" onPress={onClose} style={styles.scrim} />
-      <View style={[styles.sheet, { backgroundColor: colors.background },useSideSheet ? { left: undefined, right: 20, top: 80, bottom: 24, width: Math.min(360, width - 40), maxHeight: undefined, borderRadius: 24 } : null]}>
+      <View style={[styles.sheet, { backgroundColor: colors.surface }, useSideSheet ? { left: undefined, right: 20, top: 80, bottom: 24, width: Math.min(360, width - 40), maxHeight: undefined, borderRadius: 24 } : null]}>
         <View style={[styles.grab, { backgroundColor: colors.line }]} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Text numberOfLines={1} style={[styles.title, { color: colors.text }]}>{title}</Text>

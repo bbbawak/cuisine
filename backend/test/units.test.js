@@ -32,6 +32,8 @@ describe('display units', () => {
     assert.equal(addOtherTemperature('Preheat to 350 °F.', 'metric'), 'Preheat to 175°C (350°F).');
     assert.equal(addOtherTemperature('Cook chicken to 165°F (74°C).', 'metric'), 'Cook chicken to 165°F (74°C).');
     assert.equal(addOtherTemperature('Cook chicken to 74°C (165°F).', 'us'), 'Cook chicken to 74°C (165°F).');
+    assert.equal(addOtherTemperature('the meat reads 63°C / 145°F on a food thermometer', 'metric'), 'the meat reads 63°C / 145°F on a food thermometer');
+    assert.equal(addOtherTemperature('the meat reads 63°C / 145°F on a food thermometer', 'us'), 'the meat reads 63°C / 145°F on a food thermometer');
     assert.equal(addOtherTemperature('Bake at 200°C.', 'written'), 'Bake at 200°C.');
     assert.equal(addOtherTemperature('Heat to 200°F.', 'us'), 'Heat to 200°F.');
     assert.equal(addOtherTemperature('Simmer 20 minutes.', 'us'), 'Simmer 20 minutes.');

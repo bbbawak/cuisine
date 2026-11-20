@@ -2,6 +2,7 @@
 // A passing check is not a kitchen test and is not proof that a dish is traditional.
 
 import { applySafeCorrections, assessRecipe } from './recipe-quality.js';
+import { stemWord } from './word-stem.js';
 
 const EXTRA = new Set(['hearty', 'classic', 'simple', 'easy', 'homemade', 'home', 'style', 'best']);
 const POULTRY = /\b(chicken|turkey|duck)\b/i;
@@ -41,7 +42,7 @@ function wordsOf(value) {
 }
 
 function stem(words) {
-  return words.map((word) => (word.length > 3 && word.endsWith('s') ? word.slice(0, -1) : word));
+  return words.map((word) => stemWord(word));
 }
 
 export function sameDish(left, right) {

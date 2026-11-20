@@ -1,0 +1,12 @@
+# Cuisine audit — bug register
+
+Environment: chefbuddy-gamma (read-only for writes unless separately authorized). Local Expo web often returns Error / port conflicts — write QA blocked until stable local/staging accounts.
+
+| ID | Priority | Area | Summary | Repro | Expected | Actual | Root cause | Retest |
+|---|---|---|---|---|---|---|---|---|
+| AUDIT-001 | P0 | Explore / Home dinner | Easy dinner browse included fritters, salads, appetizers (Accara, Beef Carpaccio) and inflated count to 353 | Home → See all Tonight made easy → Explore `meal=dinner&difficulty=Easy&time=45` | Dinner mains only; count matches edible dinners | Accara first; salads/fritters tagged lunch+dinner | Bulk country fills tag snacks as dinner; `isSideOrSweet` only checked titles; 24h Home localStorage could keep old shelf | **FIXED AND RETESTED** — `isMealSide` + remember key `v4`. Home + API show **62** easy dinners; Baked Salmon first; Carpaccio gone from shelf. |
+| AUDIT-002 | P1 | Cameroon counts | Home cookable count lagged Explore `country=CM` | Home Cameroon card vs API search | Cookable = Explore country search; named can stay atlas max | Home: 49 cookable vs API 55; browse named 58 vs atlas 60 | World cards used `cuisinePlace` only; Explore uses classifications | **FIXED AND RETESTED (cookable)** — Home API now **55** cookable / **60** named; Explore CM **55**. Soft gap remains: dishes browse showed 58 vs atlas 60. |
+| AUDIT-003 | P0 | Explore hard-load NL | Hard-load vegetarian dinner beans/no peanuts/no oven blanked | Hard-load Explore with full NL `q` | Page mounts with chips | Blank root (mealPairing hijack) | `mealPairing` split on “and” for constraint queries | **FIXED AND RETESTED** earlier session — CONSTRAINT guard in `meal-pairing.js` + `seedFromQuery` |
+| AUDIT-004 | P1 | Local web | `localhost:19009/home` Error document; Expo fights ports 19006/19007 | Open local Expo web | App shell loads | Title Error, empty root | Stale Expo / webpack port mismatch | BLOCKED — local write journeys blocked |
+| AUDIT-005 | P2 | Community write | Full post/like/follow/audience matrix needs 2 QA accounts on staging | — | Account A/B release test | Not run on production (writes) | Prod read-only policy | BLOCKED pending staging QA accounts |
+| AUDIT-006 | P2 | Classic Italian Polenta | Tagged `side dish` still in dinner before second deploy | dinner Easy search | Excluded from dinner browse | Appeared before tag regex | tag was `side dish` not `side` | Fix shipped in follow-up deploy (`/\bside(?:\s+dish)?\b/`) — retest after alias |

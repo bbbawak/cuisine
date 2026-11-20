@@ -526,8 +526,8 @@ export default function StudioScreen() {
           <Button label="Add missing items to shopping" variant="secondary" onPress={shopMissing} />
           <Button label="Open the recipe" variant="secondary" onPress={() => router.push(`/home/recipe/${recipe.id}`)} />
           {coachOpen&&session?.status==='live'?<LiveVoiceCoach context={{roomCode:String(code),recipeId:recipe?.id,step:joined?myStep:hostStep}} beforeStart={beforePrivateVoice} onActiveChange={privateVoiceChanged}/>:null}
-          <TextInput value={ask} onChangeText={setAsk} placeholder="Ask ChefBuddy about this step" placeholderTextColor={colors.textMuted} style={{ color: colors.text, borderBottomColor: colors.line, borderBottomWidth: 1, paddingVertical: 8 }} />
-          <Button label="Ask ChefBuddy" variant="secondary" onPress={async () => {
+          <TextInput value={ask} onChangeText={setAsk} placeholder="Ask Cuisine Chef about this step" placeholderTextColor={colors.textMuted} style={{ color: colors.text, borderBottomColor: colors.line, borderBottomWidth: 1, paddingVertical: 8 }} />
+          <Button label="Ask Cuisine Chef" variant="secondary" onPress={async () => {
             if (!ask.trim()) return;
             try {
               const body = await chefApi.assistant([{ role: 'user', content: `I am cooking ${recipe.title}. Current step: ${steps[joined ? myStep : hostStep] || 'the start'}. ${ask.trim()}` }]);
@@ -539,7 +539,7 @@ export default function StudioScreen() {
           }} />
           {reply ? (
             <View style={{ gap: 4 }}>
-              <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold' }}>ChefBuddy, separate from the host</Text>
+              <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold' }}>Cuisine Chef, separate from the host</Text>
               <Text style={{ color: colors.text, lineHeight: 20 }}>{reply}</Text>
             </View>
           ) : null}

@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Button } from '@/kit/Button';
+import { ChefVoiceMeter, type ChefVoiceState } from '@/kit/Premium';
 import { useTheme } from '@/theme/ThemeProvider';
 import {
   HELP_LINE, handleUtterance, initialVoiceState, normalize, parseVoiceCommand, speakable, spokenDuration,
@@ -9,6 +10,7 @@ import {
 } from '../../../shared/hands-free';
 import { assessReadiness, type Criteria, type Evidence } from '../../../shared/readiness';
 import { ReadinessPanel } from '@/features/voice/ReadinessPanel';
+import { speakEnglish, stopEnglishVoice } from '@/lib/englishVoice';
 
 // The voice layer sits on top of Cook Mode. It hears the cook, turns what it heard into one of a fixed set of commands
 // (shared/hands-free.js), and asks Cook Mode to do the work. Every command also has a button on this card or on Cook Mode.
@@ -53,6 +55,7 @@ export type HandsFreeProps = {
   onAddTimer: (seconds: number, label: string) => void;
   onCancelTimer: (id: string | 'all') => void;
   onFinish: () => void;
+  liveMic?: boolean;
   onCoach: (question?: string) => void;
   children?: React.ReactNode;
   onClose: () => void;
@@ -88,6 +91,16 @@ const LABELS: Record<Phase, string> = {
   nomic: 'No microphone found · use the buttons or type a command',
   error: 'Speech recognition stopped · tap the microphone to try again',
 };
+
+function chefState(phase: Phase, thinking: boolean): ChefVoiceState {
+  if (thinking) return 'thinking';
+  if (phase === 'listening') return 'listening';
+  if (phase === 'speaking') return 'speaking';
+  if (phase === 'starting') return 'connecting';
+  if (phase === 'paused') return 'paused';
+  if (phase === 'denied' || phase === 'unsupported' || phase === 'offline' || phase === 'nomic' || phase === 'error') return 'error';
+  return 'idle';
+}
 
 export function HandsFree(props: HandsFreeProps) {
   const { colors } = useTheme();
@@ -147,21 +160,15 @@ export function HandsFree(props: HandsFreeProps) {
 
   const stopSpeaking = useCallback(() => {
     speaking.current = '';
-    if (canSpeak()) window.speechSynthesis.cancel();
+    stopEnglishVoice();
   }, []);
 
   const speak = useCallback((text: string) => {
-    if (!text || !speechOutRef.current || !canSpeak()) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = voiceRef.current.rate;
-    utterance.lang = typeof navigator !== 'undefined' && navigator.language ? navigator.language : 'en-US';
+    if (!text || !speechOutRef.current) return;
     speaking.current = text;
-    utterance.onstart = () => { if (wanted.current) setPhase((value) => (value === 'listening' ? 'speaking' : value)); };
+    if (wanted.current) setPhase((value) => (value === 'listening' ? 'speaking' : value));
     const finish = () => { speaking.current = ''; setPhase((value) => (value === 'speaking' ? 'listening' : value)); };
-    utterance.onend = finish;
-    utterance.onerror = finish;
-    window.speechSynthesis.speak(utterance);
+    speakEnglish(text, Math.min(1.02, Math.max(0.95, voiceRef.current.rate || 1))).then(finish, finish);
   }, []);
 
   const log = useCallback((heard: string, said: string, status: string) => {
@@ -277,6 +284,7 @@ export function HandsFree(props: HandsFreeProps) {
   }, [hear, turnOff]);
 
   const toggleMic = () => {
+    if (props.liveMic) { turnOff('off'); props.onCoach(); return; }
     if (wanted.current) { turnOff('off'); return; }
     if (!prefsRef.current.consented) { setAskingConsent(true); return; }
     pausedRef.current = false;
@@ -284,7 +292,7 @@ export function HandsFree(props: HandsFreeProps) {
   };
 
   // Leaving Cook Mode, closing the card, or hiding the tab always releases the microphone.
-  useEffect(() => () => { wanted.current = false; try { recognition.current?.abort(); } catch { /* none */ } if (canSpeak()) window.speechSynthesis.cancel(); latest.current.onListeningChange?.(false); }, []);
+  useEffect(() => () => { wanted.current = false; try { recognition.current?.abort(); } catch { /* none */ } stopEnglishVoice(); latest.current.onListeningChange?.(false); }, []);
   useEffect(() => {
     if (typeof document === 'undefined') return undefined;
     const onHide = () => { if (document.visibilityState === 'hidden' && wanted.current) turnOff('off'); };
@@ -380,7 +388,7 @@ export function HandsFree(props: HandsFreeProps) {
   const coachCard = coachOffer ? (
     <View accessibilityRole="alert" style={{ gap: 8, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface }}>
       <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', lineHeight: 20 }}>AI Chef live voice can answer: “{coachOffer}”</Text>
-      <Text style={{ color: colors.textMuted, fontSize: 13, lineHeight: 19 }}>Live voice uses your microphone and sends audio to OpenAI. Your hands-free microphone turns off when it opens, and live voice still waits for you to press Start.</Text>
+      <Text style={{ color: colors.textMuted, fontSize: 13, lineHeight: 19 }}>Live voice uses your microphone and sends audio to OpenAI.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {pill('Open live voice', () => { const question = coachOffer; setCoachOffer(null); turnOff('off'); latest.current.onCoach(question || undefined); }, 'coach-open')}
         {pill('Not now', () => setCoachOffer(null), 'coach-dismiss')}
@@ -388,21 +396,24 @@ export function HandsFree(props: HandsFreeProps) {
     </View>
   ) : null;
 
+  const meter = chefState(phase, false);
+
   if (!expanded && !askingConsent) {
     const last = turns[0];
     return (
-      <View accessibilityLabel="Cuisine AI Chef" style={{ borderRadius: 18, backgroundColor: colors.surfaceSoft, borderWidth: 1, borderColor: colors.line, overflow: 'hidden', flexShrink: 1, minHeight: 0 }}>
+      <View accessibilityLabel="Cuisine Chef" style={{ borderRadius: 18, backgroundColor: colors.surfaceSoft, borderWidth: 1, borderColor: colors.line, overflow: 'hidden', flexShrink: 1, minHeight: 0 }}>
       {/* Pinned: the microphone, the modes and the main buttons never scroll away or sit under anything. */}
       <View style={{ gap: 8, padding: 12 }}>
+        <ChefVoiceMeter state={meter} compact />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Pressable accessibilityRole="button" accessibilityLabel={wanted.current || active ? 'Turn microphone off' : 'Turn microphone on'} accessibilityState={{ selected: active }} disabled={phase === 'unsupported' || !prefsLoaded} onPress={toggleMic}
+          <Pressable accessibilityRole="button" accessibilityLabel={props.liveMic ? 'Talk with Chloe' : wanted.current || active ? 'Turn microphone off' : 'Turn microphone on'} accessibilityState={{ selected: active }} disabled={!props.liveMic && (phase === 'unsupported' || !prefsLoaded)} onPress={toggleMic}
             style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? colors.accentFill : colors.surface, borderWidth: 2, borderColor: active ? colors.accentFill : colors.line }}>
-            <Text style={{ color: active ? colors.onAccent : colors.text, fontFamily: 'Figtree_700Bold', fontSize: 11 }}>{active ? 'Mic on' : 'Mic off'}</Text>
+            <Text style={{ color: active ? colors.onAccent : colors.text, fontFamily: 'Figtree_700Bold', fontSize: 11 }}>{props.liveMic ? 'Talk' : active ? 'Mic on' : 'Mic off'}</Text>
           </Pressable>
           <View style={{ flex: 1, gap: 2 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: dot }} />
-              <Text accessibilityLiveRegion="polite" numberOfLines={2} style={{ flex: 1, color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>{LABELS[phase]}</Text>
+              <Text accessibilityLiveRegion="polite" numberOfLines={2} style={{ flex: 1, color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>{props.liveMic && phase === 'unsupported' ? 'Type a command or talk with Chloe' : LABELS[phase]}</Text>
             </View>
             {interim ? <Text numberOfLines={1} style={{ color: colors.textMuted, fontStyle: 'italic', fontSize: 13 }}>Hearing: “{interim}”</Text> : null}
           </View>
@@ -436,31 +447,34 @@ export function HandsFree(props: HandsFreeProps) {
           </Text>
         ) : null}
         {voice.mode === 'coach' ? readiness : null}
+        {props.children}
       </ScrollView>
       </View>
     );
   }
 
   return (
-    <View accessibilityLabel="Cuisine AI Chef" style={{ borderRadius: 18, backgroundColor: colors.surfaceSoft, borderWidth: 1, borderColor: colors.line, overflow: 'hidden', flexShrink: 1, minHeight: 0 }}>
+    <View accessibilityLabel="Cuisine Chef" style={{ borderRadius: 18, backgroundColor: colors.surfaceSoft, borderWidth: 1, borderColor: colors.line, overflow: 'hidden', flexShrink: 1, minHeight: 0 }}>
       {/* Pinned: the microphone, the mode, and the text box never scroll out of reach. */}
       <View style={{ gap: 8, padding: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Pressable accessibilityRole="button" accessibilityLabel={wanted.current || active ? 'Turn microphone off' : 'Turn microphone on'} accessibilityState={{ selected: active }} disabled={phase === 'unsupported' || !prefsLoaded} onPress={toggleMic}
+          <Pressable accessibilityRole="button" accessibilityLabel={props.liveMic ? 'Talk with Chloe' : wanted.current || active ? 'Turn microphone off' : 'Turn microphone on'} accessibilityState={{ selected: active }} disabled={!props.liveMic && (phase === 'unsupported' || !prefsLoaded)} onPress={toggleMic}
             style={{ width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? colors.accentFill : colors.surface, borderWidth: 2, borderColor: active ? colors.accentFill : colors.line, opacity: phase === 'unsupported' ? 0.5 : 1 }}>
-            <Text style={{ color: active ? colors.onAccent : colors.text, fontFamily: 'Figtree_700Bold', fontSize: 12 }}>{active ? 'Mic on' : 'Mic off'}</Text>
+            <Text style={{ color: active ? colors.onAccent : colors.text, fontFamily: 'Figtree_700Bold', fontSize: 12 }}>{props.liveMic ? 'Talk' : active ? 'Mic on' : 'Mic off'}</Text>
           </Pressable>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 17 }}>Cuisine AI Chef</Text>
+            <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 17 }}>Chloe</Text>
+            <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 12 }}>Your cooking companion</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: dot }} />
-              <Text accessibilityLiveRegion="polite" numberOfLines={2} style={{ flex: 1, color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 13, lineHeight: 18 }}>{LABELS[phase]}</Text>
+              <Text accessibilityLiveRegion="polite" numberOfLines={2} style={{ flex: 1, color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 13, lineHeight: 18 }}>{props.liveMic && phase === 'unsupported' ? 'Type a command or talk with Chloe' : LABELS[phase]}</Text>
             </View>
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Close Cuisine AI Chef" onPress={() => { turnOff('off'); props.onClose(); }} style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' }}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Close Chloe" onPress={() => { turnOff('off'); props.onClose(); }} style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ color: colors.textMuted, fontSize: 22 }}>×</Text>
           </Pressable>
         </View>
+        <ChefVoiceMeter state={meter} />
         {interim ? <Text numberOfLines={1} style={{ color: colors.textMuted, fontStyle: 'italic' }}>Hearing: “{interim}”</Text> : null}
         {pending?.type === 'confirm' ? (
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>

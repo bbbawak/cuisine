@@ -330,7 +330,9 @@ export function isTroubleshootAsk(text) {
 
 /**
  * Interpret one Chef chat turn with conversation memory.
- * @returns {{ kind: string, original: string, mode?: string, constraints?: object, dish?: string, cooking?: object, reason?: string }}
+ * @param {string} input
+ * @param {{ previous?: (Record<string, any> | null) } & Record<string, any>} [context]
+ * @returns {{ kind: string, original: string, mode?: string, constraints?: Record<string, any>, dish?: string, cooking?: Record<string, any>, reason?: string } & Record<string, any>}
  */
 export function interpretChefChatTurn(input, context = {}) {
   const original = String(input || '').trim().slice(0, 200);
@@ -900,6 +902,22 @@ export function interpretChefChatTurn(input, context = {}) {
   }
 
   const dish = tidyDish(cooking.dish || '');
+  // “Help me make butternut squash soup” is spoken coaching, like a voice chat. Do not open a recipe page.
+  const wantsSpokenHelp = /\b(?:help me|can you help(?: me)?|could you help(?: me)?|walk me through|talk me through)\b/i.test(softened)
+    && /\b(?:make|cook|prepare)\b/i.test(softened)
+    || /\bi (?:want|need|would like|'d like) to (?:make|cook|prepare)\b/i.test(softened);
+  const spokenDish = dish.replace(/^(?:help me|can you help me|could you help me)\s+(?:make|cook|prepare)\s+/i, '').trim();
+  if (wantsSpokenHelp && spokenDish && spokenDish.split(/\s+/).length >= 2 && !/^(?:soup|stew|salad|pasta|rice)$/i.test(spokenDish)) {
+    return {
+      kind: 'cook_talk',
+      mode: 'speak',
+      original,
+      dish: spokenDish,
+      constraints: priorConstraints,
+      cooking: { ...cooking, dish: spokenDish },
+      reason: `Spoken cooking help for ${spokenDish}. Stay in the voice chat.`,
+    };
+  }
   // Require clear recipe evidence, never turn unresolved banter into a dish lookup.
   const tooThin = !dish || dish.length < 2 || /^(?:x+|ok|hmm+|uh+|um+)$/i.test(dish);
   const candidate = {

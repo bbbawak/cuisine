@@ -37,7 +37,7 @@ describe('named dishes from tomato, onion, rice, spinach, chicken, eggs, and gar
     assert.equal(match.status, 'explore');
     assert.ok(match.missing.some((name) => /pepper/i.test(name)));
     assert.ok(match.missing.some((name) => /paste/i.test(name)));
-    assert.ok(match.missing.some((name) => /stock/i.test(name)));
+    assert.ok(match.missing.some((name) => /stock|broth/i.test(name)));
   });
 
   it('does not mark ndole ready when bitterleaf and peanut butter are missing', () => {

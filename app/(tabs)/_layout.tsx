@@ -13,7 +13,9 @@ export default function TabsLayout() {
       tabBar={(props) => <TabBar {...props} />}
       sceneContainerStyle={{
         backgroundColor: 'transparent',
-        marginTop: wide ? 64 : 0,
+        marginTop: 0,
+        // Room for the wide-screen sidebar, so it never covers a page.
+        marginLeft: wide ? 248 : 0,
         // The bottom tab bar already reserves its own height.
         marginBottom: 0,
       }}
@@ -21,6 +23,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="home" options={{ title: 'Home' }} />
       <Tabs.Screen name="explore" options={{ title: 'Explore' }} />
+      <Tabs.Screen name="menu" options={{ title: 'More' }} />
       <Tabs.Screen name="kitchen" options={{ title: 'Kitchen' }} />
       <Tabs.Screen name="cookbook" options={{ title: 'My Cookbook' }} />
       <Tabs.Screen name="challenges" options={{ title: 'Challenges' }} />

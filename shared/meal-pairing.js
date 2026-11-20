@@ -44,12 +44,16 @@ function titleCase(value) {
   return String(value || '').split(' ').filter(Boolean).map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 }
 
+// Filters, diets, and gear limits stay on Explore. They are not a second dish name.
+const CONSTRAINT = /\b(no|without|avoid|free of|gluten[- ]?free|dairy[- ]?free|nut[- ]?free|vegetarian|vegan|halal|kosher|oven|stove|microwave|air[- ]?fryer|slow[- ]?cooker|breakfast|lunch|dinner|snack)\b|,/;
+
 export function mealPairing(query) {
   const text = tidy(withoutTime(query));
   if (!text) return null;
   const known = KNOWN.find((item) => item.test(text));
   if (known) return { id: known.id, title: known.title, summary: known.summary, dishes: known.dishes.map((dish) => ({ ...dish })) };
   if (ONE_DISH.test(text)) return null;
+  if (CONSTRAINT.test(text)) return null;
   const parts = text.split(/\s+and\s+/).map((part) => part.replace(/^(a|an|some|the)\s+/, '').trim());
   if (parts.length !== 2 || parts.some((part) => part.length < 3 || part.length > 40 || /^(with|for|under|vegetarian|vegan|quick)$/.test(part))) return null;
   // "chicken and rice under 30 minutes" is one search. A meal needs two dish names, such as "tomato soup and grilled cheese".

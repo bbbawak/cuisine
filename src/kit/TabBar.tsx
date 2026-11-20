@@ -1,82 +1,80 @@
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { usePathname, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Animated, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, IconName } from '@/kit/Icon';
 import { usePress } from '@/kit/Motion';
-import { AssistantDock } from '@/features/assistant/AssistantDock';
-import { ChloeMode } from '@/features/assistant/ChloeMode';
-import { onChloeModeOpenChange, openChloeMode } from '@/features/assistant/openAssistant';
 import { Sheet, SheetRow } from '@/kit/Sheet';
 import { useTheme } from '@/theme/ThemeProvider';
+import { AssistantDock } from '@/features/assistant/AssistantDock';
+import { onChloeModeOpenChange, openChloeMode } from '@/features/assistant/openAssistant';
 
-// Four primary destinations + Menu hub (Create/Studio lives inside Menu so the bar stays readable).
-// Phone: bottom bar. Wide screen: top bar with Cuisine wordmark and the same hierarchy.
+// Phone: Home, Discover, Plan, and Community stay visible. Studio, Kitchen, and AI Chef
+// open from More so those destinations stay one tap away on a narrow bar.
 const ITEMS: { key: string; label: string; href: string; icon: IconName }[] = [
-  { key: 'home', label: 'Today', href: '/home', icon: 'home' },
-  { key: 'explore', label: 'Explore', href: '/explore', icon: 'explore' },
-  { key: 'menu', label: 'Menu', href: '/menu', icon: 'list' },
-  { key: 'kitchen', label: 'You', href: '/kitchen', icon: 'user' },
+  { key: 'home', label: 'Home', href: '/home', icon: 'home' },
+  { key: 'discover', label: 'Discover', href: '/explore', icon: 'explore' },
+  { key: 'plan', label: 'Plan', href: '/home/meal-plan', icon: 'cal' },
+  { key: 'community', label: 'Community', href: '/challenges/feed', icon: 'users' },
+  { key: 'more', label: 'More', href: '', icon: 'more' },
 ];
 
-// Overflow sheet mirrors the full Menu page (Create included).
-const MORE_GROUPS: { title: string; items: { label: string; detail: string; href: string; icon: IconName }[] }[] = [
-  { title: 'Cook', items: [
-    { label: 'Start cooking', detail: 'Recipes and active sessions', href: '/home/cook', icon: 'utensils' },
-    { label: 'Ask Chloe', detail: 'Talk it through while you cook', href: '/home/assistant', icon: 'mic' },
-    { label: 'Meal plan', detail: 'Choose meals for the week', href: '/home/meal-plan', icon: 'cal' },
-    { label: 'Groceries', detail: 'What is still missing', href: '/cookbook/shopping', icon: 'cart' },
-    { label: 'Pantry', detail: 'Food you already have', href: '/profile/pantry', icon: 'basket' },
-  ] },
-  { title: 'Discover', items: [
-    { label: 'Countries & cuisines', detail: 'Browse the world of food', href: '/home/atlas', icon: 'explore' },
-    { label: 'Occasions', detail: 'Holiday and celebration menus', href: '/home/occasions', icon: 'star' },
-    { label: 'Clips', detail: 'Short cooking videos', href: '/home/discover', icon: 'play' },
-    { label: 'Community', detail: 'Posts and challenges from other cooks', href: '/challenges/feed', icon: 'users' },
-  ] },
-  { title: 'Create', items: [
-    { label: 'Studio', detail: 'Record, import, and edit cooking video', href: '/studio/create', icon: 'camera' },
-    { label: 'Host Cook Together', detail: 'Invite friends into a private room', href: '/studio/host', icon: 'users' },
-    { label: 'Write a recipe', detail: 'Add your own or adapt one you saved', href: '/cookbook/create', icon: 'pen' },
-  ] },
-  { title: 'You', items: [
-    { label: 'Saved recipes', detail: 'Your cookbook', href: '/cookbook?section=saved', icon: 'bookmark' },
-    { label: 'Collections', detail: 'Your cookbook folders', href: '/cookbook', icon: 'book' },
-    { label: 'My Kitchen', detail: 'Pantry, plans, shopping, saved', href: '/kitchen', icon: 'hat' },
-    { label: 'Profile', detail: 'Preferences and settings', href: '/profile', icon: 'user' },
-    { label: 'Notifications', detail: 'Replies, follows, and reminders', href: '/home/notifications', icon: 'bell' },
-  ] },
+const MORE: { label: string; detail: string; href: string; icon: IconName }[] = [
+  { label: 'Studio', detail: 'Record and edit a cooking video', href: '/studio/create', icon: 'camera' },
+  { label: 'Kitchen', detail: 'Pantry, groceries, and saved recipes', href: '/kitchen', icon: 'basket' },
+  { label: 'AI Chef', detail: 'Ask while you cook', href: '/home/assistant', icon: 'mic' },
+  { label: 'Clips', detail: 'Short cooking videos', href: '/home/discover', icon: 'play' },
+  { label: 'Groceries', detail: 'What is still missing', href: '/cookbook/shopping', icon: 'cart' },
+  { label: 'You', detail: 'Profile and settings', href: '/profile', icon: 'user' },
 ];
 
-const WIDE_ITEMS = [
-  { key: 'home', label: 'Today', href: '/home', icon: 'home' as IconName },
-  { key: 'explore', label: 'Explore', href: '/explore', icon: 'explore' as IconName },
-  { key: 'menu', label: 'Menu', href: '/menu', icon: 'list' as IconName },
-  { key: 'kitchen', label: 'You', href: '/kitchen', icon: 'user' as IconName },
-];
-
-const STUDIO = ['/studio', '/home/discover', '/shorts'];
-const MENU = ['/menu', '/studio', '/home/discover', '/shorts'];
-const KITCHEN = ['/kitchen', '/home/cook', '/cook', '/home/start-cook', '/home/cook-with', '/home/ingredients', '/home/ingredients-discovery', '/home/results', '/home/pantry', '/profile/pantry', '/explore/pantry-update', '/camera', '/profile/life', '/home/meal-plan', '/home/prep', '/profile/plan', '/home/meal', '/home/mystery-box', '/home/spin', '/home/preparing', '/home/smoothie', '/home/tips', '/cookbook/shopping', '/home/assistant', '/chef', '/cookbook', '/profile/saved'];
-const MORE_ROOTS = ['/profile', '/home/occasions', '/home/celebration', '/home/notifications', '/challenges', '/live', '/profile/leaderboard'];
-const EXPLORE = ['/explore', '/home/atlas', '/home/dishes', '/home/dish', '/home/search', '/home/cuisines', '/home/filters', '/explore/kitchen', '/explore/story'];
-const ELSEWHERE = ['/sign-in'];
+// Which tab a screen belongs to. Cooking mode, recipes and Discover keep the tab they were opened from
+// in spirit: recipes are part of Explore, cooking help and Discover are part of Home.
+const PLAN = ['/home/meal-plan', '/home/prep', '/profile/plan'];
+const OCCASIONS = ['/home/occasions', '/home/celebration'];
+const AI = ['/home/assistant', '/chef/talk'];
+const GROCERIES = ['/cookbook/shopping'];
+const STUDIO = ['/studio'];
+const SAVED = ['/cookbook', '/profile/saved', '/profile/saved-posts'];
+const KITCHEN = ['/kitchen', '/home/pantry', '/profile/pantry', '/explore/pantry-update', '/home/ingredients', '/home/ingredients-discovery', '/home/results', '/camera', '/profile/life'];
+const COMMUNITY = ['/challenges', '/explore/kitchen', '/explore/story', '/live', '/shorts'];
+const EXPLORE = ['/explore', '/home/atlas', '/home/dishes', '/home/dish', '/home/search'];
+const ELSEWHERE = ['/home/notifications', '/sign-in'];
 
 function under(pathname: string, roots: string[]) {
   return roots.some((root) => pathname === root || pathname.startsWith(root.endsWith('/') ? root : `${root}/`));
 }
 
 function section(pathname: string) {
-  if (pathname === '/home' || pathname === '/') return 'home';
-  // Studio/Create opens from Menu — highlight Menu while you are creating.
-  if (under(pathname, MENU)) return 'menu';
-  if (under(pathname, STUDIO)) return 'menu';
-  if (under(pathname, EXPLORE)) return 'explore';
-  if (under(pathname, KITCHEN)) return 'kitchen';
-  if (under(pathname, MORE_ROOTS)) return 'kitchen';
+  if (under(pathname, PLAN)) return 'plan';
+  if (under(pathname, COMMUNITY)) return 'community';
+  if (under(pathname, STUDIO) || under(pathname, KITCHEN) || under(pathname, AI) || under(pathname, GROCERIES) || under(pathname, SAVED) || pathname === '/home/discover' || pathname.startsWith('/home/discover/') || pathname.startsWith('/profile')) return 'more';
+  if (pathname === '/explore' || pathname.startsWith('/explore/') || under(pathname, EXPLORE)) return 'discover';
   if (under(pathname, ELSEWHERE)) return '';
   return 'home';
+}
+
+function selected(pathname: string, key: string) {
+  return section(pathname) === key;
+}
+
+// The desktop sidebar lists each destination on its own. A phone tab groups several routes together, so the sidebar uses the real path.
+function sidebarSelected(pathname: string, key: string) {
+  if (key === 'home') return pathname === '/home' || pathname === '/' || pathname.startsWith('/home/recipe') || pathname.startsWith('/cook');
+  if (key === 'explore') return false;
+  if (key === 'discover') return pathname === '/explore' || pathname.startsWith('/explore/') || pathname.startsWith('/home/atlas') || pathname.startsWith('/home/dishes') || pathname.startsWith('/home/dish') || pathname.startsWith('/home/search') || pathname.startsWith('/home/cuisines');
+  if (key === 'clips') return pathname === '/home/discover' || pathname.startsWith('/home/discover/');
+  if (key === 'plan') return under(pathname, PLAN);
+  if (key === 'kitchen') return under(pathname, KITCHEN);
+  if (key === 'groceries') return under(pathname, GROCERIES);
+  if (key === 'community') return under(pathname, COMMUNITY);
+  if (key === 'studio') return under(pathname, STUDIO);
+  if (key === 'saved') return under(pathname, SAVED);
+  if (key === 'occasions') return under(pathname, OCCASIONS);
+  if (key === 'ai') return under(pathname, AI);
+  if (key === 'profile') return pathname === '/profile' || pathname.startsWith('/profile/');
+  return false;
 }
 
 export function TabBar(_props: BottomTabBarProps) {
@@ -87,97 +85,109 @@ export function TabBar(_props: BottomTabBarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [moreOpen, setMoreOpen] = useState(false);
+  // While Chloe Mode is open, the bar hides so there is one voice control on screen.
   const [chloeOpen, setChloeOpen] = useState(false);
   useEffect(() => onChloeModeOpenChange(setChloeOpen), []);
-  const place = section(pathname);
-  const on = place;
-  const open = (key: string, href: string) => {
-    // Menu is the full hub page. Second tap on You still opens the quick overflow sheet.
-    if (key === 'kitchen' && on === 'kitchen') { setMoreOpen(true); return; }
-    router.push(href as never);
-  };
-  const more = (
-    <Sheet visible={moreOpen} onClose={() => setMoreOpen(false)} title="Quick menu" placement="side">
-      <SheetRow icon="list" label="Open full Menu" detail="Cook, Discover, Create, You" onPress={() => { setMoreOpen(false); router.push('/menu' as never); }} />
-      {MORE_GROUPS.map((group) => (
-        <View key={group.title} style={{ gap: 2, marginTop: 8 }}>
-          <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase', paddingHorizontal: 10, paddingVertical: 4 }}>{group.title}</Text>
-          {group.items.map((item) => (
-            <SheetRow key={item.href} icon={item.icon} label={item.label} detail={item.detail} onPress={() => { setMoreOpen(false); router.push(item.href as never); }} />
-          ))}
-        </View>
-      ))}
-    </Sheet>
-  );
+  const talk = () => { if (!openChloeMode({ returnTo: { pathname } })) router.push('/home/assistant?voice=1' as never); };
+  // Menu and sidebar links go to their pages, including the AI Chef page. The mic opens Chloe Mode.
+  const go = (href: string) => router.push(href as never);
 
-  // Solid ivory chrome on pages. Clear glass is reserved for overlays on food photos.
-  // Hide chrome while Chloe Mode is open so there is only one voice control on screen.
-  if (wide) {
-    return (
-      <>
-        {!chloeOpen ? (
-          <View {...({ dataSet: { chrome: 'true' } } as object)} style={[styles.top, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Cuisine home" onPress={() => router.push('/home')} style={styles.brand}>
-              <Icon name="hat" color={colors.forest} size={22} />
-              <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 22, letterSpacing: -0.6 }}>cuisine<Text style={{ color: colors.terracotta }}>.</Text></Text>
-            </Pressable>
-            <View style={styles.topLinks}>
-              {WIDE_ITEMS.map((item) => {
-                const current = on === item.key;
-                return (
-                  <Pressable key={item.key} accessibilityRole="button" accessibilityState={{ selected: current }} accessibilityLabel={current ? `${item.label}, selected` : item.label} onPress={() => open(item.key, item.href)} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.topLink, { backgroundColor: current ? colors.accentSoft : hovered || pressed ? colors.surfaceSoft : 'transparent' }]}>
-                    <Text style={{ color: current ? colors.forest : colors.text, fontFamily: current ? 'Figtree_700Bold' : 'Figtree_600SemiBold', fontSize: 15 }}>{item.label}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Ask Chloe"
-              onPress={() => { if (!openChloeMode({ returnTo: { pathname } })) router.push('/home/assistant?voice=1' as never); }}
-              style={[styles.avatar, { backgroundColor: colors.terracotta }]}
-            >
-              <Icon name="mic" size={18} color={colors.onCta} />
-            </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel="Your profile and kitchen" onPress={() => router.push('/profile')} style={[styles.avatar, { backgroundColor: colors.accentSoft }]}><Icon name="user" size={18} color={colors.forest} /></Pressable>
-            {more}
-          </View>
-        ) : null}
-        <AssistantDock />
-        <ChloeMode />
-      </>
-    );
-  }
+  const assistants = <AssistantDock />;
+  if (wide) return <>{!chloeOpen ? <Sidebar pathname={pathname} onOpen={go} onTalk={talk} /> : null}{assistants}</>;
 
   return (
-    <>
-      {!chloeOpen ? (
-        <View
-          {...({ dataSet: { chrome: 'true' } } as object)}
-          style={[styles.bar, { backgroundColor: colors.surface, borderColor: colors.line, paddingBottom: Math.max(insets.bottom, 8) }]}
-        >
-          {ITEMS.slice(0, 2).map((item) => (
-            <TabItem key={item.key} item={item} on={on === item.key} wide={false} narrow={width < 380} onOpen={() => open(item.key, item.href)} />
-          ))}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Ask Chloe"
-            onPress={() => { if (!openChloeMode({ returnTo: { pathname } })) router.push('/home/assistant?voice=1' as never); }}
-            style={styles.chloeMic}
-          >
-            <View style={[styles.chloeMicInner, { backgroundColor: colors.terracotta, shadowColor: colors.terracotta }]}>
-              <Icon name="mic" size={22} color={colors.onCta} />
-            </View>
-          </Pressable>
-          {ITEMS.slice(2).map((item) => (
-            <TabItem key={item.key} item={item} on={on === item.key} wide={false} narrow={width < 380} onOpen={() => open(item.key, item.href)} />
-          ))}
-          {more}
+    <>{!chloeOpen ? (<View
+      {...({ dataSet: { chrome: 'true' } } as object)}
+      style={[
+        styles.bar,
+        {
+          backgroundColor: colors.background,
+          borderColor: 'transparent',
+          paddingBottom: Math.max(insets.bottom, 8),
+        },
+      ]}
+    >
+      {ITEMS.map((item, index) => (
+        <React.Fragment key={item.key}>
+          {index === 2 ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Ask Chloe" onPress={talk} style={styles.mic}>
+              <View style={[styles.micInner, { backgroundColor: colors.cta }]}>
+                <Icon name="mic" size={22} color={colors.onCta} />
+              </View>
+            </Pressable>
+          ) : null}
+          <TabItem
+            item={item}
+            on={selected(pathname, item.key)}
+            wide={false}
+            narrow={width < 380}
+            onOpen={() => (item.key === 'more' ? setMoreOpen(true) : router.push(item.href))}
+          />
+        </React.Fragment>
+      ))}
+      <Sheet visible={moreOpen} onClose={() => setMoreOpen(false)} title="More">
+        {MORE.map((item) => (
+          <SheetRow key={item.href} icon={item.icon} label={item.label} detail={item.detail} onPress={() => { setMoreOpen(false); go(item.href); }} />
+        ))}
+      </Sheet>
+    </View>) : null}{assistants}</>
+  );
+}
+
+const SIDE_PRIMARY: { key: string; label: string; access: string; href: string; icon: IconName }[] = [
+  { key: 'home', label: 'Home', access: 'Home', href: '/home', icon: 'home' },
+  { key: 'discover', label: 'Discover', access: 'Discover', href: '/explore', icon: 'explore' },
+  { key: 'ai', label: 'AI Chef', access: 'AI Chef', href: '/home/assistant', icon: 'mic' },
+  { key: 'plan', label: 'Plan', access: 'Plan', href: '/home/meal-plan', icon: 'cal' },
+  { key: 'kitchen', label: 'Kitchen', access: 'Kitchen', href: '/kitchen', icon: 'basket' },
+  { key: 'community', label: 'Community', access: 'Community', href: '/challenges/feed', icon: 'users' },
+  { key: 'studio', label: 'Studio', access: 'Studio', href: '/studio/create', icon: 'camera' },
+];
+
+const SIDE_SECONDARY: { key: string; label: string; access: string; href: string; icon: IconName }[] = [
+  { key: 'groceries', label: 'Groceries', access: 'Grocery List', href: '/cookbook/shopping', icon: 'cart' },
+  { key: 'saved', label: 'Saved recipes', access: 'Saved recipes', href: '/cookbook?section=saved', icon: 'bookmark' },
+  { key: 'occasions', label: 'Occasions', access: 'Occasions', href: '/home/occasions', icon: 'cal' },
+  { key: 'clips', label: 'Clips', access: 'Clips', href: '/home/discover', icon: 'play' },
+  { key: 'profile', label: 'You', access: 'You', href: '/profile', icon: 'user' },
+];
+
+function Sidebar({ pathname, onOpen, onTalk }: { pathname: string; onOpen: (href: string) => void; onTalk: () => void }) {
+  const { colors } = useTheme();
+  const router = useRouter();
+  const link = (item: (typeof SIDE_PRIMARY)[number]) => {
+    const on = sidebarSelected(pathname, item.key);
+    return (
+      <Pressable key={item.key} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={on ? `${item.access}, selected` : item.access} onPress={() => onOpen(item.href)} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({ minHeight: 44, borderRadius: 12, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: on ? colors.accentSoft : hovered || pressed ? colors.surfaceSoft : 'transparent' })}>
+        <Icon name={item.icon} size={18} color={on ? colors.accent : colors.textMuted} />
+        <Text style={{ color: on ? colors.accent : colors.text, fontFamily: on ? 'Figtree_700Bold' : 'Figtree_600SemiBold', fontSize: 14 }}>{item.label}</Text>
+      </Pressable>
+    );
+  };
+  return (
+    <View {...({ dataSet: { chrome: 'true' } } as object)} style={[styles.side, { backgroundColor: colors.background, borderColor: colors.line }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Cuisine home" onPress={() => router.push('/home')} style={styles.brand}>
+        <Icon name="hat" color={colors.text} size={22} />
+        <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 22, letterSpacing: -0.6 }}>cuisine<Text style={{ color: colors.olive }}>.</Text></Text>
+      </Pressable>
+      <Animated.ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 12 }} showsVerticalScrollIndicator={false}>
+        <Text style={[styles.group, { color: colors.textMuted }]}>Discover and cook</Text>
+        {SIDE_PRIMARY.map(link)}
+        <Text style={[styles.group, { color: colors.textMuted }]}>Your space</Text>
+        {SIDE_SECONDARY.map(link)}
+      </Animated.ScrollView>
+      <Pressable accessibilityRole="button" accessibilityLabel="Ask Chloe" onPress={onTalk} style={[styles.promo, { backgroundColor: colors.accentFill }]}>
+        <Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 16, lineHeight: 21 }}>More than recipes.</Text>
+        <Text style={{ color: colors.washMuted, fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18, marginTop: 4 }}>Explore the world, one meal at a time.</Text>
+      </Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Your profile and kitchen" onPress={() => router.push('/profile')} style={[styles.account, { borderColor: colors.line }]}>
+        <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name="user" size={16} color={colors.accent} /></View>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 13 }}>Your kitchen</Text>
+          <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 12 }}>Profile</Text>
         </View>
-      ) : null}
-      <AssistantDock />
-      <ChloeMode />
-    </>
+      </Pressable>
+    </View>
   );
 }
 
@@ -222,24 +232,6 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     flexDirection: 'row',
     paddingTop: 6,
-    alignItems: 'flex-end',
-  },
-  chloeMic: {
-    width: 72,
-    minHeight: 56,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: -18,
-  },
-  chloeMicInner: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
   },
   tab: {
     flex: 1,
@@ -248,13 +240,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 2,
   },
+  mic: { width: 64, alignItems: 'center', justifyContent: 'center', minHeight: 56 },
+  micInner: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   iconWrap: { minWidth: 44, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   label: { fontFamily: 'Figtree_600SemiBold', fontSize: 11 },
-  top: { position: 'absolute', top: 0, left: 0, right: 0, height: 64, zIndex: 20, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 28, borderBottomWidth: 1 },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingRight: 24 },
-  topLinks: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 },
-  topLink: { minHeight: 44, borderRadius: 999, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center' },
-  avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  top: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 64,
+    zIndex: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 20,
+    borderBottomWidth: 1,
+  },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 8, paddingBottom: 16 },
+  side: { position: 'absolute', top: 0, bottom: 0, left: 0, width: 248, borderRightWidth: 1, paddingHorizontal: 14, paddingTop: 22, paddingBottom: 14, zIndex: 20 },
+  group: { fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 0, textTransform: 'none', marginTop: 16, marginBottom: 6, marginLeft: 12 },
+  promo: { borderRadius: 16, padding: 14, marginBottom: 10 },
+  account: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, borderTopWidth: 1, paddingTop: 10 },
   rail: {
     position: 'absolute',
     top: 0,
@@ -281,7 +288,7 @@ export function WithNavigation({ children }: { children: React.ReactNode }) {
   const wide = width >= 1024;
   return (
     <View style={{ flex: 1 }}>
-      <View style={{ flex: 1, marginTop: wide ? 64 : 0 }}>{children}</View>
+      <View style={{ flex: 1, marginLeft: wide ? 248 : 0 }}>{children}</View>
       <TabBar {...({} as BottomTabBarProps)} />
     </View>
   );

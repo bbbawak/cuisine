@@ -117,7 +117,7 @@ export function HomeSearch({ onDark }: { onDark?: boolean }) {
     if (Number(heard.time) > 0) asked.set('time', String(heard.time));
     if (heard.meal) asked.set('meal', heard.meal);
     if (heard.diet) asked.set('diet', heard.diet);
-    if ((heard.avoid || []).length) asked.set('avoid', heard.avoid.join(','));
+    if ((heard.avoid || []).length) asked.set('avoid', (heard.avoid || []).join(','));
     if (request.excluded?.length) asked.set('avoid', [...new Set([...(heard.avoid || []), ...request.excluded])].join(','));
     router.push(`/explore?${asked.toString()}`);
   };

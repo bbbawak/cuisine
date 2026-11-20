@@ -10,7 +10,7 @@ export function problem(status, error) {
 }
 
 export function createStudio() {
-  return { sessions: [], follows: [], profiles: [], notices: [] };
+  return { sessions: [], follows: [], profiles: [], notices: [], messages: [], shelves: {} };
 }
 
 export function loadStudio(file) {
@@ -21,6 +21,8 @@ export function loadStudio(file) {
       follows: Array.isArray(parsed.follows) ? parsed.follows : [],
       profiles: Array.isArray(parsed.profiles) ? parsed.profiles : [],
       notices: Array.isArray(parsed.notices) ? parsed.notices : [],
+      messages: Array.isArray(parsed.messages) ? parsed.messages : [],
+      shelves: parsed.shelves && typeof parsed.shelves === 'object' ? parsed.shelves : {},
     };
   } catch {
     return createStudio();
@@ -28,12 +30,14 @@ export function loadStudio(file) {
 }
 
 export function saveStudio(file, store) {
-  if (writeJsonStore(file, { sessions: store.sessions, follows: store.follows, profiles: store.profiles || [], notices: store.notices || [] })) return;
+  if (writeJsonStore(file, { sessions: store.sessions, follows: store.follows, profiles: store.profiles || [], notices: store.notices || [], messages: store.messages || [], shelves: store.shelves || {} })) return;
   fs.writeFileSync(file, JSON.stringify({
     sessions: store.sessions.slice(0, 80),
     follows: store.follows.slice(-500),
     profiles: store.profiles || [],
     notices: (store.notices || []).slice(0, 200),
+    messages: (store.messages || []).slice(0, 400),
+    shelves: store.shelves || {},
   }));
 }
 
@@ -127,6 +131,47 @@ export function notify(store, personId, text, code, extra = {}) {
     at: Date.now(),
   });
   store.notices = store.notices.slice(0, 200);
+}
+
+/** Private community messages between signed-in Cuisine users (friend / follow graph). */
+export function sendCommunityMessage(store, { fromId, fromName, toId, toName, body }) {
+  const text = String(body || '').trim().slice(0, 280);
+  const sender = String(fromId || '').trim();
+  const recipient = String(toId || '').trim();
+  if (!sender || !recipient) throw problem(400, 'Sender and recipient are required.');
+  if (!text) throw problem(400, 'Write a short message first.');
+  if (sender === recipient) throw problem(400, 'Pick someone else to message.');
+  store.messages = Array.isArray(store.messages) ? store.messages : [];
+  const row = {
+    id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    fromId: sender,
+    fromName: String(fromName || '').slice(0, 40),
+    toId: recipient,
+    toName: String(toName || '').slice(0, 40),
+    body: text,
+    at: Date.now(),
+    read: false,
+  };
+  store.messages.unshift(row);
+  store.messages = store.messages.slice(0, 400);
+  notify(store, recipient, `${row.fromName || 'Someone'}: ${text}`, '', {
+    kind: 'message',
+    personName: row.fromName,
+    key: `msg-${row.id}`,
+  });
+  return row;
+}
+
+export function listCommunityMessages(store, personId, { withId } = {}) {
+  const you = String(personId || '').trim();
+  if (!you) return [];
+  return (store.messages || [])
+    .filter((row) => {
+      if (row.toId !== you && row.fromId !== you) return false;
+      if (withId) return row.toId === withId || row.fromId === withId;
+      return true;
+    })
+    .slice(0, 80);
 }
 
 function tellFollowers(store, session, kind) {
@@ -760,8 +805,13 @@ export function listFriends(store, personId) {
     .filter((row) => row.followerId === String(personId || '') && row.status === 'accepted')
     .map((row) => {
       const profile = profileOfHost(store, row);
-      return { name: profile?.name || row.hostName, username: profile?.username || row.hostUsername || '' };
-    });
+      return {
+        id: profile?.id || row.hostId || '',
+        name: profile?.name || row.hostName,
+        username: profile?.username || row.hostUsername || '',
+      };
+    })
+    .filter((row) => row.id || row.name);
 }
 
 export function inbox(store, input) {
@@ -898,6 +948,8 @@ export function profileFor(store, username, viewerId, accounts = []) {
   const youPending = store.follows.some((row) => row.followerId === viewerId && row.status === 'pending' && rowForProfile(row, profile));
   const owner = viewerId === profile.id;
   const seePeople = owner || youFollow || profile.isPrivate !== true;
+  const shelf = (store.shelves || {})[profile.id] || { share: true, saved: [], hearted: [], collections: [] };
+  const seeShelf = Boolean(shelf.share !== false) && (owner || youFollow || profile.isPrivate !== true);
   return {
     name: profile.name,
     username: profile.username,
@@ -909,9 +961,44 @@ export function profileFor(store, username, viewerId, accounts = []) {
     following: seePeople ? following.slice(0, 40).map((row) => named(row, 'hostId', 'hostName')).filter((item) => item.name) : [],
     youFollow,
     youPending,
-    ...(owner ? { phone: profile.phone || '', notifyLive: profile.notifyLive !== false } : {}),
+    ...(owner ? { phone: profile.phone || '', notifyLive: profile.notifyLive !== false, shareShelf: shelf.share !== false } : {}),
+    saved: seeShelf ? (shelf.saved || []).slice(0, 24) : [],
+    hearted: seeShelf ? (shelf.hearted || []).slice(0, 24) : [],
+    collections: seeShelf ? (shelf.collections || []).slice(0, 12) : [],
     sessions: profile.isPrivate && !youFollow && viewerId !== profile.id ? [] : sessions.map(card),
   };
+}
+
+function shelfRecipe(item) {
+  const id = String(item?.id || '').trim().slice(0, 120);
+  const title = String(item?.title || '').trim().slice(0, 120);
+  if (!id || !title) return null;
+  return { id, title };
+}
+
+function shelfCollection(item) {
+  const id = String(item?.id || '').trim().slice(0, 80);
+  const name = String(item?.name || '').trim().slice(0, 80);
+  const count = Math.max(0, Math.min(500, Number(item?.count) || 0));
+  if (!id || !name) return null;
+  return { id, name, count };
+}
+
+// Followers can see saved recipes, hearted dishes, and named collections when the cook shares their shelf.
+export function setCookShelf(store, personId, input = {}) {
+  const id = String(personId || '').trim();
+  if (!id) throw problem(400, 'Sign in before sharing a shelf.');
+  store.shelves = store.shelves || {};
+  const previous = store.shelves[id] || { share: true, saved: [], hearted: [], collections: [] };
+  const next = {
+    share: input.share === undefined ? previous.share !== false : input.share !== false,
+    saved: (Array.isArray(input.saved) ? input.saved : previous.saved).map(shelfRecipe).filter(Boolean).slice(0, 40),
+    hearted: (Array.isArray(input.hearted) ? input.hearted : previous.hearted).map(shelfRecipe).filter(Boolean).slice(0, 40),
+    collections: (Array.isArray(input.collections) ? input.collections : previous.collections).map(shelfCollection).filter(Boolean).slice(0, 20),
+    updatedAt: new Date().toISOString(),
+  };
+  store.shelves[id] = next;
+  return next;
 }
 
 export function removeFollower(store, hostId, followerId) {

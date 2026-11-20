@@ -23,6 +23,8 @@ export type Ingredient = {
 export type Nutrition = { calories: number; protein: number; carbs: number; fat: number };
 export type Recipe = {
   cookingNotes?: string;
+  // How faithful the recipe is to the dish it names, and why it differs.
+  preparationStyle?: string; adaptationNote?: string;
   storageGuidance?: string[];
   aiAssisted?:boolean; substitutions?:string[]; safetyNotes?:string[];
   validation?: { label?: string; confidence?: string; proof?: string; evidenceNote?: string; scores?: Record<string, string> };
@@ -248,7 +250,7 @@ function withCatalogFallback(
 }
 
 export type PlanFood = { name: string; amount: string; unit: string };
-export type PlanDay = { cookFor?: number; recipeServings?: number; recipeUpdatedAt?: string; day: number; meal?: 'breakfast' | 'lunch' | 'dinner'; id: string; title: string; cuisine: string; minutes: number; prepMinutes?: number; cookMinutes?: number; waitMinutes?: number; waitNote?: string; why: string; experience?: string; check?: string; ingredients?: PlanFood[] };
+export type PlanDay = { kind?: 'leftovers' | 'out'; cooksAfter?: number; assignedCook?: string; cookFor?: number; recipeServings?: number; recipeUpdatedAt?: string; day: number; meal?: 'breakfast' | 'lunch' | 'dinner'; id: string; title: string; cuisine: string; minutes: number; prepMinutes?: number; cookMinutes?: number; waitMinutes?: number; waitNote?: string; why: string; experience?: string; check?: string; ingredients?: PlanFood[] };
 export type PlanProtein = { grams: number | null; note: string };
 
 // A recipe someone wrote into their cookbook has no cuisine, time, or photo unless they gave one,
@@ -341,7 +343,7 @@ export const chefApi = {
     loadPublishedCatalog().then(({recipes})=>planOccasion(recipes,body)),
   assistant: (messages: { role: string; content: string }[]) =>
     call<{ reply: string }>('/assistant/message', { method: 'POST', body: JSON.stringify({ messages }) }),
-  liveVoice: (context: {recipeId?:string;roomCode?:string;step?:number}={}) => call<{ token: string; model: string;expiresAt?:number }>('/voice/realtime', { method: 'POST', body: JSON.stringify(context) }),
+  liveVoice: (context: {recipeId?:string;roomCode?:string;step?:number;mode?:'chloe';cook?:Record<string, unknown> | null;context?:{history:{role:'user'|'assistant';text:string}[];diet:string}}={}) => call<{ token: string; model: string;expiresAt?:number }>('/voice/realtime', { method: 'POST', body: JSON.stringify(context) }),
   challenges: () => call<{ challenges: Challenge[] }>('/challenges'),
   joinChallenge: (id: string) => call<{ success: boolean }>(`/challenges/${id}/join`, { method: 'POST', body: '{}' }),
   createChallenge: (body: { title: string; description: string; difficulty: string }) =>

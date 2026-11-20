@@ -1,3 +1,4 @@
+import { createInstacartList } from './grocery-checkout.js';
 import { postFoodTags } from '../shared/post-food-tags.js';
 import { CHEF_PERSONA, isSeriousTalk } from '../shared/chef-voice.js';
 import { isLiveMember, liveLobby } from './live-access.js';
@@ -416,7 +417,7 @@ if (database || process.env.VERCEL) {
       const publicMeal=req.method==='POST'&&req.path==='/meals'&&Boolean(mealPairing(req.body?.q));
       const catalogImport=req.method==='POST'&&(req.path==='/import/products'||req.path==='/api/import/products')&&importAuthorized(token);
       if(publicPantryRead){const bucket=crypto.createHash('sha256').update(req.socket.remoteAddress||'local').digest('hex');if(!await database.consumeLimit(`pantry-read:${bucket}`,120,60))return res.status(429).json({error:'Please wait before searching again.'});}
-      if(publicVoiceTts&&!req.actor){const bucket=crypto.createHash('sha256').update(String(req.socket.remoteAddress||'local')).digest('hex');if(!await database.consumeLimit(`voice-tts:${bucket}`,40,3600))return res.status(429).json({error:'Please wait before asking Cuisine to speak again.'});}
+      if(publicVoiceTts&&!req.actor){const bucket=crypto.createHash('sha256').update(String(req.socket.remoteAddress||'local')).digest('hex');if(!await database.consumeLimit(`voice-tts:${bucket}`,150,3600))return res.status(429).json({error:'Please wait before asking Cuisine to speak again.'});}
       if((publicDish||publicMeal||publicPhoto)&&!req.actor){const bucket=crypto.createHash('sha256').update(String(req.socket.remoteAddress||'local')).digest('hex');if(!await database.consumeLimit(`dish:${bucket}`,20,3600)||!await database.consumeLimit('generation:total',120,3600))return res.status(429).json({error:'Please wait before asking for another recipe.'});}
       const provisionRoute = req.path === '/accounts/provision';
       if (!['GET','HEAD','OPTIONS'].includes(req.method)&&!publicAccount&&!stagingProvision&&!provisionRoute&&!publicPantryRead&&!publicVoiceTts&&!localImage&&!publicDish&&!publicMeal&&!publicPhoto&&!catalogImport&&!req.actor) return res.status(401).json({error:'Sign in to save changes or use the cooking assistant.'});
@@ -1050,7 +1051,12 @@ async function runCatalogSearch(query) {
   // One place decides the page. The list is complete and ordered by the time it gets here, so a recipe appears once, the
   // total is the number of recipes a cook can actually reach by paging, and the next page starts where this one ended.
   const paginate = (result) => {
-    if (!result || !Array.isArray(result.recipes) || query.discover || result.truncated) return result;
+    if (!result || !Array.isArray(result.recipes) || result.truncated) return result;
+    // Discover asks for a small varied handful (one per region), not the whole list.
+    if (query.discover) {
+      const size = Math.min(50, Math.max(1, Math.floor(Number(query.limit) || 12)));
+      return { ...result, recipes: discoveryPicks(result.recipes, { limit: size, seed: String(query.discover).slice(0, 100) }), hasMore: false, nextCursor: null };
+    }
     const seen = new Set();
     const full = result.recipes.filter((recipe) => recipe?.id && !seen.has(recipe.id) && seen.add(recipe.id));
     const size = Math.min(50, Math.max(1, Math.floor(Number(query.limit) || 12)));
@@ -3250,6 +3256,23 @@ function chefDeps(req, life, pantry) {
 }
 
 // One validated door for model-driven actions. Reads run here. Device and confirm actions come back as requests.
+app.post('/api/shopping/instacart', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  if (!req.actor) return res.status(401).json({ error: 'Sign in to Cuisine to transfer your list.' });
+  if (!process.env.INSTACART_API_KEY?.trim()) return res.status(503).json({ error: 'List transfer to Instacart is unavailable. You can still browse stores below.' });
+  try {
+    if (database && !await database.consumeLimit(`shopping-handoff:${req.actor.id}`, 20, 3600)) {
+      return res.status(429).json({ error: 'Too many list transfers. Please try again later.' });
+    }
+    res.json(await createInstacartList(req.body?.items, {
+      apiKey: process.env.INSTACART_API_KEY,
+      development: process.env.INSTACART_ENV === 'development',
+    }));
+  } catch (error) {
+    res.status(error.status || 502).json({ error: error.status ? error.message : 'Couldn’t prepare your Instacart list. Please try again.' });
+  }
+});
+
 app.post('/api/chef/action', async (req, res) => {
   const who = req.actor?.id || crypto.createHash('sha256').update(req.socket.remoteAddress || 'local').digest('hex').slice(0, 24);
   if (database && !await database.consumeLimit(`chef-action:${who}`, 120, 60)) return res.status(429).json({ ok: false, code: 'rate_limited', error: 'That was a lot of requests. Please wait a moment.' });
@@ -3337,11 +3360,11 @@ app.get('/api/system/usage', (req, res) => res.set('Cache-Control', 'no-store').
 // The cooking agent: reads through the same services the app uses and returns proposals the cook
 // approves. The pantry comes from the cook's device with this request and is not stored.
 app.post('/api/agent', async (req, res) => {
-  if (!process.env.OPENAI_API_KEY) return res.status(503).json({ error: 'The Cuisine assistant is not configured.' });
+  if (!process.env.OPENAI_API_KEY) return res.status(503).json({ error: 'The Cuisine assistant is not configured.', reason: 'not_configured' });
   const message = String(req.body?.message || '').trim();
   if (!message || message.length > 1200) return res.status(400).json({ error: 'Ask in up to 1200 characters.' });
   const who = req.actor?.id || crypto.createHash('sha256').update(req.socket.remoteAddress || 'local').digest('hex').slice(0, 24);
-  if (database && !await database.consumeLimit(`agent:${who}`, 40, 3600)) return res.status(429).json({ error: 'You have asked a lot this hour. Please try again later.' });
+  if (database && !await database.consumeLimit(`agent:${who}`, 40, 3600)) return res.status(429).json({ error: 'You have asked a lot this hour. Please try again later.', reason: 'limit' });
   const pantry = (Array.isArray(req.body?.pantry) ? req.body.pantry : []).slice(0, 200).map((item) => ({
     name: String(item?.name || '').slice(0, 80),
     amount: String(item?.amount ?? '').slice(0, 20),
@@ -3386,12 +3409,16 @@ app.post('/api/agent', async (req, res) => {
       tools,
       pantry,
       life,
+      spoken: req.body?.spoken === true,
       budgetMs: 22000,
       maxRounds: 3,
     });
     res.set('Cache-Control', 'no-store').json(result);
   } catch (error) {
-    res.status(502).json({ error: 'The assistant could not answer just now. Please try again.' });
+    // An empty OpenAI balance is named, so Chloe can say why she is using short built-in answers.
+    const credit = Number(error?.status) === 429 && /insufficient_quota|credit_balance|billing/i.test(`${error?.code || ''} ${error?.error?.code || ''} ${error?.message || ''}`);
+    if (credit) console.warn('agent: OpenAI account has no credit');
+    res.status(credit ? 503 : 502).json({ error: credit ? 'The AI service is out of credit.' : 'The assistant could not answer just now. Please try again.', reason: credit ? 'ai_credit' : 'unavailable' });
   }
 });
 
@@ -3420,13 +3447,15 @@ app.post('/api/voice/realtime',async(req,res)=>{
  if(!process.env.OPENAI_API_KEY)return res.status(503).json({error:'Live voice is not configured.'});
  try{let recipe=null;if(req.body.roomCode){const session=presentStudio(studioStore,String(req.body.roomCode),{personId:req.actor?.id||req.body.personId,name:req.actor?.name||req.body.name});recipe=session.guide?{title:session.guide.title,ingredients:session.guide.ingredients,steps:session.guide.steps,servings:session.guide.servings}:null;}
  if(!recipe&&req.body.recipeId){recipe=database?await database.recipe(String(req.body.recipeId),true):catalog.find(r=>r.id===req.body.recipeId);const approved=studioStore.follows.some(f=>f.followerId===req.actor?.id&&f.hostId===recipe?.ownerId&&f.status==='accepted');if(!recipe||(recipe.source==='community'&&recipe.privacy!=='public'&&recipe.ownerId!==req.actor?.id&&!(recipe.privacy==='followers'&&approved)))return res.status(404).json({error:'That recipe is not available to your voice coach.'});}
- res.setHeader('Cache-Control','no-store');res.json(await createVoiceSecret({apiKey:process.env.OPENAI_API_KEY,accountId:req.actor?.id,recipe,step:req.body.step}));}catch(error){res.status(error.status||503).json({error:error.status?error.message:'Live voice is temporarily unavailable.'});}
+ const cook=req.body?.cook&&typeof req.body.cook==='object'?req.body.cook:null;res.setHeader('Cache-Control','no-store');res.json(await createVoiceSecret({apiKey:process.env.OPENAI_API_KEY,accountId:req.actor?.id,recipe,step:req.body.step,mode:req.body.mode==='chloe'?'chloe':'',name:String(req.actor?.name||'').slice(0,60),cook,context:req.body.mode==='chloe'?req.body.context:null}));}catch(error){res.status(error.status||503).json({error:error.status?error.message:'Live voice is temporarily unavailable.'});}
 });
 
 // English Cuisine Chef voice. Voice id is not secret. API key stays on the server.
 // Laura (Parisian) — warm, conversational French-accent English for Cuisine Chef. Audition before locking forever.
 const ENGLISH_VOICE_ID = process.env.ELEVENLABS_VOICE_ID || 'MmafIMKg28Wr0yMh8CEB';
-const ENGLISH_VOICE_MODEL = process.env.ELEVENLABS_MODEL_ID || 'eleven_multilingual_v2';
+// Flash is ElevenLabs' low-latency model for conversation. The highest-quality model took several seconds per
+// reply, long enough for the app to fall back to the device voice. ELEVENLABS_MODEL_ID still overrides it.
+const ENGLISH_VOICE_MODEL = process.env.ELEVENLABS_MODEL_ID || 'eleven_flash_v2_5';
 
 /** Light prosody for spoken Chef replies — punctuation pauses, never invents meaning. */
 function spokenForVoice(raw) {
@@ -3445,12 +3474,12 @@ function spokenForVoice(raw) {
 app.post('/api/voice/tts', async (req, res) => {
   const text = spokenForVoice(req.body?.text);
   if (!text) return res.status(400).json({ error: 'There is nothing to say.' });
-  if (!process.env.ELEVENLABS_API_KEY) return res.status(503).json({ error: 'English voice is not configured.' });
+  if (!process.env.ELEVENLABS_API_KEY) return res.status(503).json({ error: 'English voice is not configured.', reason: 'not_configured' });
   try {
     const response = await axios({
       method: 'POST',
       url: `https://api.elevenlabs.io/v1/text-to-speech/${ENGLISH_VOICE_ID}`,
-      timeout: 25000,
+      timeout: 12000,
       headers: {
         'xi-api-key': process.env.ELEVENLABS_API_KEY,
         'Content-Type': 'application/json',
@@ -3472,9 +3501,15 @@ app.post('/api/voice/tts', async (req, res) => {
     const audioBase64 = Buffer.from(response.data).toString('base64');
     res.json({ audioBase64, voice: 'elevenlabs', voiceId: ENGLISH_VOICE_ID, model: ENGLISH_VOICE_MODEL });
   } catch (error) {
-    const detail = error?.response?.status || error?.code || 'unavailable';
-    console.warn('voice/tts failed', detail);
-    res.status(503).json({ error: 'English voice is unavailable right now.' });
+    const status = Number(error?.response?.status) || 0;
+    const detail = status || error?.code || 'unavailable';
+    // A named reason lets Chloe say why she is using the device voice, instead of silently sounding robotic.
+    const reason = status === 401 || status === 403 ? 'rejected'
+      : status === 402 || status === 429 ? 'quota'
+        : error?.code === 'ECONNABORTED' || error?.code === 'ETIMEDOUT' ? 'timeout'
+          : 'unavailable';
+    console.warn('voice/tts failed', detail, reason);
+    res.status(503).json({ error: 'English voice is unavailable right now.', reason });
   }
 });
 
@@ -3891,18 +3926,22 @@ app.get('/api/chloe/circle', async (req, res) => {
 
 app.post('/api/chloe/message', async (req, res) => {
   if (!req.actor?.id) return res.status(401).json({ error: 'Sign in before Chloe can send a message.' });
-  const name = String(req.body?.name || '').trim().slice(0, 40);
+  const name = String(req.body?.name || '').trim().replace(/^@/, '').slice(0, 40);
   const body = String(req.body?.body || '').trim().slice(0, 280);
   const confirm = req.body?.confirm === true;
   if (!name) return res.status(400).json({ error: 'Name who you want to reach.' });
   try {
     await refreshCommunity();
     const friends = listFriends(studioStore, req.actor.id);
-    const matches = friends.filter((item) => String(item.name || '').toLowerCase() === name.toLowerCase()
+    const exact = friends.filter((item) => String(item.username || '').toLowerCase() === name.toLowerCase() || String(item.name || '').toLowerCase() === name.toLowerCase());
+    const matches = exact.length ? exact : friends.filter((item) => String(item.name || '').toLowerCase() === name.toLowerCase()
       || String(item.username || '').toLowerCase() === name.toLowerCase()
       || String(item.name || '').toLowerCase().startsWith(name.toLowerCase()));
     const people = searchProfiles(studioStore, name, req.actor.id, accountStore.accounts || []);
-    const publicHits = (people || []).filter((item) => item?.username || item?.name).slice(0, 5);
+    const candidates = (people || []).filter((item) => item?.username || item?.name);
+    const exactPublic = candidates.filter((item) => String(item.username || '').toLowerCase() === name.toLowerCase()
+      || String(item.name || '').toLowerCase() === name.toLowerCase());
+    const publicHits = (exactPublic.length ? exactPublic : candidates).slice(0, 5);
     if (!matches.length && !publicHits.length) {
       return res.json({
         sent: false,
@@ -3921,20 +3960,21 @@ app.post('/api/chloe/message', async (req, res) => {
     }
     const target = matches[0] || publicHits[0];
     const preview = body || 'Thinking of you from Cuisine!';
+    const targetUsername = String(target.username || '').trim().toLowerCase();
+    const profile = targetUsername && (studioStore.profiles || []).find((item) => String(item.username || '').toLowerCase() === targetUsername);
+    const recipientId = target.id || profile?.id;
+    if (confirm && req.body?.expectedRecipientId && req.body.expectedRecipientId !== recipientId) {
+      return res.status(409).json({ sent: false, error: 'The recipient changed. Review a new message before sending.' });
+    }
     if (!confirm) {
       return res.json({
         sent: false,
         reason: 'confirm',
-        recipient: { name: target.name || name, username: target.username || '' },
+        recipient: { name: target.name || name, username: target.username || '', id: recipientId },
         preview,
         reply: `I found ${target.name || name}${target.username ? ` (@${target.username})` : ''}. Shall I send: “${preview}”? Say yes and I’ll deliver it.`,
       });
     }
-    const foldName = (value) => String(value || '').trim().toLowerCase();
-    const profile = (studioStore.profiles || []).find((item) => foldName(item.username) === foldName(target.username)
-      || foldName(item.name) === foldName(target.name));
-    const recipientId = profile?.id || target.id || (studioStore.follows || []).find((row) => row.followerId === req.actor.id
-      && (foldName(row.hostUsername) === foldName(target.username) || foldName(row.hostName) === foldName(target.name)))?.hostId;
     if (!recipientId) {
       return res.json({
         sent: false,

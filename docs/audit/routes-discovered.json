@@ -1,0 +1,350 @@
+[
+  {
+    "file": "app/(auth)/sign-in.tsx",
+    "route": "/sign-in"
+  },
+  {
+    "file": "app/(tabs)/challenges/[id].tsx",
+    "route": "/challenges/[id]"
+  },
+  {
+    "file": "app/(tabs)/challenges/achievements.tsx",
+    "route": "/challenges/achievements"
+  },
+  {
+    "file": "app/(tabs)/challenges/create.tsx",
+    "route": "/challenges/create"
+  },
+  {
+    "file": "app/(tabs)/challenges/duet.tsx",
+    "route": "/challenges/duet"
+  },
+  {
+    "file": "app/(tabs)/challenges/events.tsx",
+    "route": "/challenges/events"
+  },
+  {
+    "file": "app/(tabs)/challenges/feed.tsx",
+    "route": "/challenges/feed"
+  },
+  {
+    "file": "app/(tabs)/challenges/groups.tsx",
+    "route": "/challenges/groups"
+  },
+  {
+    "file": "app/(tabs)/challenges/index.tsx",
+    "route": "/challenges"
+  },
+  {
+    "file": "app/(tabs)/cookbook/add-recipe.tsx",
+    "route": "/cookbook/add-recipe"
+  },
+  {
+    "file": "app/(tabs)/cookbook/ai-recipe.tsx",
+    "route": "/cookbook/ai-recipe"
+  },
+  {
+    "file": "app/(tabs)/cookbook/collections.tsx",
+    "route": "/cookbook/collections"
+  },
+  {
+    "file": "app/(tabs)/cookbook/create.tsx",
+    "route": "/cookbook/create"
+  },
+  {
+    "file": "app/(tabs)/cookbook/edit/[id].tsx",
+    "route": "/cookbook/edit/[id]"
+  },
+  {
+    "file": "app/(tabs)/cookbook/folder/[id].tsx",
+    "route": "/cookbook/folder/[id]"
+  },
+  {
+    "file": "app/(tabs)/cookbook/index.tsx",
+    "route": "/cookbook"
+  },
+  {
+    "file": "app/(tabs)/cookbook/shopping.tsx",
+    "route": "/cookbook/shopping"
+  },
+  {
+    "file": "app/(tabs)/explore/index.tsx",
+    "route": "/explore"
+  },
+  {
+    "file": "app/(tabs)/explore/kitchen.tsx",
+    "route": "/explore/kitchen"
+  },
+  {
+    "file": "app/(tabs)/explore/nutrition/[id].tsx",
+    "route": "/explore/nutrition/[id]"
+  },
+  {
+    "file": "app/(tabs)/explore/pantry-update.tsx",
+    "route": "/explore/pantry-update"
+  },
+  {
+    "file": "app/(tabs)/explore/recipe/[id].tsx",
+    "route": "/explore/recipe/[id]"
+  },
+  {
+    "file": "app/(tabs)/explore/story.tsx",
+    "route": "/explore/story"
+  },
+  {
+    "file": "app/(tabs)/home/ask.tsx",
+    "route": "/home/ask"
+  },
+  {
+    "file": "app/(tabs)/home/assistant.tsx",
+    "route": "/home/assistant"
+  },
+  {
+    "file": "app/(tabs)/home/atlas.tsx",
+    "route": "/home/atlas"
+  },
+  {
+    "file": "app/(tabs)/home/celebration.tsx",
+    "route": "/home/celebration"
+  },
+  {
+    "file": "app/(tabs)/home/chef.tsx",
+    "route": "/home/chef"
+  },
+  {
+    "file": "app/(tabs)/home/cook-with.tsx",
+    "route": "/home/cook-with"
+  },
+  {
+    "file": "app/(tabs)/home/cook.tsx",
+    "route": "/home/cook"
+  },
+  {
+    "file": "app/(tabs)/home/cuisines.tsx",
+    "route": "/home/cuisines"
+  },
+  {
+    "file": "app/(tabs)/home/discover.tsx",
+    "route": "/home/discover"
+  },
+  {
+    "file": "app/(tabs)/home/dish/[id].tsx",
+    "route": "/home/dish/[id]"
+  },
+  {
+    "file": "app/(tabs)/home/dishes.tsx",
+    "route": "/home/dishes"
+  },
+  {
+    "file": "app/(tabs)/home/filters.tsx",
+    "route": "/home/filters"
+  },
+  {
+    "file": "app/(tabs)/home/index.tsx",
+    "route": "/home"
+  },
+  {
+    "file": "app/(tabs)/home/ingredients-discovery.tsx",
+    "route": "/home/ingredients-discovery"
+  },
+  {
+    "file": "app/(tabs)/home/ingredients.tsx",
+    "route": "/home/ingredients"
+  },
+  {
+    "file": "app/(tabs)/home/meal-plan.tsx",
+    "route": "/home/meal-plan"
+  },
+  {
+    "file": "app/(tabs)/home/meal.tsx",
+    "route": "/home/meal"
+  },
+  {
+    "file": "app/(tabs)/home/mystery-box.tsx",
+    "route": "/home/mystery-box"
+  },
+  {
+    "file": "app/(tabs)/home/notifications.tsx",
+    "route": "/home/notifications"
+  },
+  {
+    "file": "app/(tabs)/home/occasions.tsx",
+    "route": "/home/occasions"
+  },
+  {
+    "file": "app/(tabs)/home/pantry.tsx",
+    "route": "/home/pantry"
+  },
+  {
+    "file": "app/(tabs)/home/prep.tsx",
+    "route": "/home/prep"
+  },
+  {
+    "file": "app/(tabs)/home/preparing.tsx",
+    "route": "/home/preparing"
+  },
+  {
+    "file": "app/(tabs)/home/recipe/[id].tsx",
+    "route": "/home/recipe/[id]"
+  },
+  {
+    "file": "app/(tabs)/home/results.tsx",
+    "route": "/home/results"
+  },
+  {
+    "file": "app/(tabs)/home/search.tsx",
+    "route": "/home/search"
+  },
+  {
+    "file": "app/(tabs)/home/smoothie.tsx",
+    "route": "/home/smoothie"
+  },
+  {
+    "file": "app/(tabs)/home/spin.tsx",
+    "route": "/home/spin"
+  },
+  {
+    "file": "app/(tabs)/home/start-cook.tsx",
+    "route": "/home/start-cook"
+  },
+  {
+    "file": "app/(tabs)/home/tips.tsx",
+    "route": "/home/tips"
+  },
+  {
+    "file": "app/(tabs)/home/want.tsx",
+    "route": "/home/want"
+  },
+  {
+    "file": "app/(tabs)/kitchen/index.tsx",
+    "route": "/kitchen"
+  },
+  {
+    "file": "app/(tabs)/profile/achievements.tsx",
+    "route": "/profile/achievements"
+  },
+  {
+    "file": "app/(tabs)/profile/chef-memory.tsx",
+    "route": "/profile/chef-memory"
+  },
+  {
+    "file": "app/(tabs)/profile/discovery.tsx",
+    "route": "/profile/discovery"
+  },
+  {
+    "file": "app/(tabs)/profile/index.tsx",
+    "route": "/profile"
+  },
+  {
+    "file": "app/(tabs)/profile/leaderboard.tsx",
+    "route": "/profile/leaderboard"
+  },
+  {
+    "file": "app/(tabs)/profile/life.tsx",
+    "route": "/profile/life"
+  },
+  {
+    "file": "app/(tabs)/profile/notifications.tsx",
+    "route": "/profile/notifications"
+  },
+  {
+    "file": "app/(tabs)/profile/pantry.tsx",
+    "route": "/profile/pantry"
+  },
+  {
+    "file": "app/(tabs)/profile/photos.tsx",
+    "route": "/profile/photos"
+  },
+  {
+    "file": "app/(tabs)/profile/plan.tsx",
+    "route": "/profile/plan"
+  },
+  {
+    "file": "app/(tabs)/profile/saved-posts.tsx",
+    "route": "/profile/saved-posts"
+  },
+  {
+    "file": "app/(tabs)/profile/saved.tsx",
+    "route": "/profile/saved"
+  },
+  {
+    "file": "app/(tabs)/profile/settings.tsx",
+    "route": "/profile/settings"
+  },
+  {
+    "file": "app/(tabs)/profile/tastes.tsx",
+    "route": "/profile/tastes"
+  },
+  {
+    "file": "app/(tabs)/profile/user/[id].tsx",
+    "route": "/profile/user/[id]"
+  },
+  {
+    "file": "app/[...missing].tsx",
+    "route": "/[...missing]"
+  },
+  {
+    "file": "app/admin/coverage.tsx",
+    "route": "/admin/coverage"
+  },
+  {
+    "file": "app/camera.tsx",
+    "route": "/camera"
+  },
+  {
+    "file": "app/chef/talk.tsx",
+    "route": "/chef/talk"
+  },
+  {
+    "file": "app/cook/[id].tsx",
+    "route": "/cook/[id]"
+  },
+  {
+    "file": "app/dev/components.tsx",
+    "route": "/dev/components"
+  },
+  {
+    "file": "app/dev/directions.tsx",
+    "route": "/dev/directions"
+  },
+  {
+    "file": "app/index.tsx",
+    "route": "/"
+  },
+  {
+    "file": "app/live/[id].tsx",
+    "route": "/live/[id]"
+  },
+  {
+    "file": "app/onboarding.tsx",
+    "route": "/onboarding"
+  },
+  {
+    "file": "app/shorts.tsx",
+    "route": "/shorts"
+  },
+  {
+    "file": "app/studio/[code].tsx",
+    "route": "/studio/[code]"
+  },
+  {
+    "file": "app/studio/chef/[username].tsx",
+    "route": "/studio/chef/[username]"
+  },
+  {
+    "file": "app/studio/create.tsx",
+    "route": "/studio/create"
+  },
+  {
+    "file": "app/studio/host.tsx",
+    "route": "/studio/host"
+  },
+  {
+    "file": "app/studio/library.tsx",
+    "route": "/studio/library"
+  },
+  {
+    "file": "app/studio/me.tsx",
+    "route": "/studio/me"
+  }
+]

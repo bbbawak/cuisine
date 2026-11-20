@@ -5,7 +5,7 @@ const hit = (name, extra = {}) => ({ id: name, name, image: '', recipeId: '', co
 
 describe('country browse', () => {
   const japan = [
-    hit('Miso soup', { recipeId: 'miso', image: '/photos/miso.png' }),
+    hit('Miso soup', { recipeId: 'miso', image: '/photos/miso.jpg' }),
     hit('Chirashi'),
     hit('Maki'),
     hit('Salmon Nigiri Sushi'),

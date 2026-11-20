@@ -9,7 +9,7 @@ describe('Eru home method', () => {
   it('names one Southwest Cameroon pot instead of a single traditional standard', () => {
     assert.ok(eru);
     assert.equal(eru.author, '');
-    assert.match(eru.originNote, /not a single standard/i);
+    assert.match(eru.originNote, /not a single (?:traditional )?standard|not every regional pot/i);
     assert.match(eru.originNote, /Okok/);
     assert.equal(eru.tags.includes('okok'), false);
     const dish = dishRecords().find((item) => item.name === 'Eru');

@@ -21,6 +21,7 @@ import { playClick } from '@/kit/click';
 import { chefApi } from '@/lib/chefApi';
 import { Audience, feedCall, Post, threadComments, POST_KINDS, PostKind } from '@/lib/feed';
 import { kitchen } from '@/lib/kitchen';
+import { publishCookShelf } from '@/lib/publishShelf';
 import { studioApi, studioYou, StudioCard } from '@/lib/studio';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/tokens';
@@ -340,6 +341,9 @@ export function FeedScreen() {
     }
     const result = await feedCall<{post: Post}>(`/feed/${post.id}/like`, { method: 'POST', body: JSON.stringify({ personId: you.id }) });
     setUpdates(current => ({...current, [post.id]: {...post,...result.post}}));
+    if (result.post?.liked && post.recipeId) {
+      void publishCookShelf([], [{ id: post.recipeId, title: post.recipeTitle || post.recipeId }]).catch(() => undefined);
+    }
   }
 
   async function comment(post: Post) {
@@ -466,20 +470,20 @@ export function FeedScreen() {
         <View style={styles.main}>
         <View style={{ gap: 8 }}>
         <BrandBar />
-        <View style={[styles.author, { flexWrap: 'wrap', rowGap: 8, backgroundColor: colors.wash, borderRadius: 22, padding: 18 }]}>
+        <View style={[styles.author, { flexWrap: 'wrap', rowGap: 8, backgroundColor: colors.midnight, borderRadius: 22, padding: 18 }]}>
           {/* The title keeps its own line on narrow phones instead of breaking mid-word. */}
           <View style={{ flex: 1, minWidth: 200, gap: 4 }}>
-            <Text style={[styles.kicker, { color: colors.lime }]}>COOK BETTER, TOGETHER</Text>
-            <Text accessibilityRole="header" style={[styles.title, { color: colors.washInk }]}>Community</Text>
+            <Text style={[styles.kicker, { color: colors.terracotta }]}>COOK BETTER, TOGETHER</Text>
+            <Text accessibilityRole="header" style={[styles.title, { color: colors.ivory }]}>Community</Text>
             <Text style={[styles.sub, { color: colors.washMuted }]}>Share a dish, swap ideas, and find your people.</Text>
           </View>
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-          <Pressable accessibilityRole="button" accessibilityLabel={writing ? 'Close composer' : 'Create post'} onPress={() => { playClick(); if (!postLane) { switchLane('foryou'); setWriting(true); } else setWriting((value) => !value); }} style={[styles.green, { backgroundColor: colors.washInk }]}>
-            <Icon name={writing ? 'close' : 'plus'} color={colors.wash} size={18}/><Text style={[styles.greenText, { color: colors.wash }]}>{writing ? 'Close' : 'Create'}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={writing ? 'Close composer' : 'Create post'} onPress={() => { playClick(); if (!postLane) { switchLane('foryou'); setWriting(true); } else setWriting((value) => !value); }} style={[styles.green, { backgroundColor: colors.terracotta }]}>
+            <Icon name={writing ? 'close' : 'plus'} color={colors.onCta} size={18}/><Text style={[styles.greenText, { color: colors.onCta }]}>{writing ? 'Close' : 'Create'}</Text>
           </Pressable>
           {/* Cuisine Studio makes a cooking video; Create writes a post. */}
-          <Pressable accessibilityRole="button" accessibilityLabel="Open Cuisine Studio to make a cooking video" onPress={() => { playClick(); router.push('/studio/create'); }} style={({ pressed }) => ({ minHeight: 44, borderRadius: 22, borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)', backgroundColor: pressed ? 'rgba(255,255,255,0.08)' : 'transparent', paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 6 })}>
-            <Icon name="camera" color={colors.washInk} size={18}/><Text style={{ color: colors.washInk, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Studio</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Open Cuisine Studio to make a cooking video" onPress={() => { playClick(); router.push('/studio/create'); }} style={({ pressed }) => ({ minHeight: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.glassLine, backgroundColor: pressed ? 'rgba(255,255,255,0.08)' : 'transparent', paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 6 })}>
+            <Icon name="camera" color={colors.ivory} size={18}/><Text style={{ color: colors.ivory, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Studio</Text>
           </Pressable>
           </View>
         </View>

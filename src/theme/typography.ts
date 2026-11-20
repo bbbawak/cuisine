@@ -1,5 +1,6 @@
 import { TextStyle } from 'react-native';
 
+// Atelier type system: Fraunces for brand/hero only; Figtree for UI and cook-step reading.
 export const fontFamily = {
   display: 'Figtree_700Bold',
   displayBold: 'Figtree_700Bold',
@@ -7,33 +8,44 @@ export const fontFamily = {
   bodyMedium: 'Figtree_500Medium',
   bodySemi: 'Figtree_600SemiBold',
   bodyBold: 'Figtree_700Bold',
-  // The editorial serif: recipe titles and the step being cooked. Never for small text.
-  serif: 'Fraunces_600SemiBold',
+  serif: 'Figtree_700Bold',
 } as const;
 
 export const type = {
-  display: {
-    fontFamily: fontFamily.display,
-    fontSize: 30,
-    lineHeight: 36,
+  brand: {
+    fontFamily: fontFamily.serif,
+    fontSize: 28,
+    lineHeight: 32,
     letterSpacing: -0.6,
+  } satisfies TextStyle,
+  hero: {
+    fontFamily: fontFamily.serif,
+    fontSize: 44,
+    lineHeight: 50,
+    letterSpacing: -1.2,
+  } satisfies TextStyle,
+  display: {
+    fontFamily: fontFamily.serif,
+    fontSize: 34,
+    lineHeight: 40,
+    letterSpacing: -0.8,
   } satisfies TextStyle,
   section: {
     fontFamily: fontFamily.display,
-    fontSize: 19,
-    lineHeight: 24,
-    letterSpacing: -0.38,
+    fontSize: 22,
+    lineHeight: 28,
+    letterSpacing: -0.4,
   } satisfies TextStyle,
   body: {
     fontFamily: fontFamily.body,
     fontSize: 16,
-    lineHeight: 22,
+    lineHeight: 24,
   } satisfies TextStyle,
   cooking: {
-    fontFamily: fontFamily.serif,
+    fontFamily: fontFamily.bodySemi,
     fontSize: 26,
     lineHeight: 34,
-    letterSpacing: -0.3,
+    letterSpacing: -0.2,
   } satisfies TextStyle,
   editorial: {
     fontFamily: fontFamily.serif,
@@ -45,5 +57,13 @@ export const type = {
     fontFamily: fontFamily.bodySemi,
     fontSize: 13,
     lineHeight: 18,
+    letterSpacing: 0.2,
+  } satisfies TextStyle,
+  label: {
+    fontFamily: fontFamily.bodySemi,
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
   } satisfies TextStyle,
 } as const;

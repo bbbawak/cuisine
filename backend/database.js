@@ -565,7 +565,7 @@ export async function openDatabase({ directory, connectionString, importDirector
       const constraint=where.join(' and ');const constraintValues=[...values];
       const limit=Math.min(options.all===true?1000:50,Math.max(1,Math.floor(Number(options.limit)||12)));const offset=Math.max(0,Math.floor(Number(options.offset)||0));
       // Diet follows the ingredient list, and time follows the written total and any longer step.
-      // A stored diet label does not put meat, fish, or unlabeled stock into a vegetarian result.
+      // A stored diet label does not put meat, fish, or unlabeled broth into a vegetarian result.
       const chosenFilters=recipeFilters({avoid:options.avoid,creator:options.creator,ai:options.ai,tested:options.tested});
       if(diet||diets.length||Number(time)>0||filtersActive(chosenFilters)){
         const rows=(await query(`select doc from cuisine_recipes where ${constraint} and source<>'historical' order by title_sort,id`,values)).rows;

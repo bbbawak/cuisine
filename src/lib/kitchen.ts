@@ -32,6 +32,7 @@ export type PlanPrefs = { servings: number; goals: string[]; diets: string[]; al
 
 const PANTRY = 'chefbuddy.pantry';
 const SAVED = 'chefbuddy.saved';
+const HEARTED = 'chefbuddy.hearted';
 const SAVED_POSTS = 'chefbuddy.savedPosts';
 const SHOP = 'chefbuddy.shop';
 const NOTES = 'chefbuddy.chefNotes';
@@ -89,8 +90,8 @@ export const kitchen = {
 
   discoveryPrefs: () => read<{assumeStaples:boolean}>('chefbuddy.discoveryPrefs',{assumeStaples:false}),
   saveDiscoveryPrefs: (preferences:{assumeStaples:boolean}) => store('chefbuddy.discoveryPrefs',JSON.stringify(preferences)),
-  pantry: async () => (await read<PantryItem[]>(PANTRY, [])).map((item) => ({ ...item, location: item.location || 'pantry', unit: item.unit || '', amount: item.amount || '' })),
-  savePantry: (items: PantryItem[]) => store(PANTRY, JSON.stringify(items)),
+  pantry: async () => (await read<PantryItem[]>(PANTRY, [])).map((item) => ({ ...item, location: item.location || 'pantry', unit: String(item.unit ?? ''), amount: String(item.amount ?? '') })),
+  savePantry: (items: PantryItem[]) => store(PANTRY, JSON.stringify(items.map((item) => ({ ...item, amount: String(item.amount ?? ''), unit: String(item.unit ?? '') })))),
   pantryLog: () => read<PantryLog[]>(PANTRY_LOG, []),
   commitPantry: async (items: PantryItem[], label: string, key?: string) => {
     const before = await read<PantryItem[]>(PANTRY, []);
@@ -114,6 +115,8 @@ export const kitchen = {
   },
   saved: async () => [...new Set((await read<string[]>(SAVED, [])).filter(id=>typeof id==='string'&&id))],
   saveSaved: (ids: string[]) => store(SAVED, JSON.stringify([...new Set(ids)])),
+  hearted: async () => (await read<{ id: string; title: string }[]>(HEARTED, [])).filter((item) => item?.id && item?.title).slice(0, 40),
+  saveHearted: (items: { id: string; title: string }[]) => store(HEARTED, JSON.stringify(items.filter((item) => item?.id && item?.title).slice(0, 40))),
   savedPosts: () => read<string[]>(SAVED_POSTS, []),
   saveSavedPosts: (ids: string[]) => store(SAVED_POSTS, JSON.stringify([...new Set(ids)])),
   shop: () => read<ShopItem[]>(SHOP, []),

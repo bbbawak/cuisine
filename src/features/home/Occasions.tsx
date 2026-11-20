@@ -125,7 +125,8 @@ function OccasionCards({ titles }: { titles: string[] }) {
 }
 
 export function Occasions() {
-  const { collection } = useLocalSearchParams<{ collection?: string }>();
+  const params = useLocalSearchParams<{ collection?: string | string[] }>();
+  const collection = Array.isArray(params.collection) ? params.collection[0] : params.collection;
   const title = groups.flatMap(group => group.titles).find(name => slug(name) === collection);
   return title ? <Collection key={title} title={title} /> : <Directory />;
 }
@@ -208,8 +209,12 @@ function Collection({ title }: { title: string }) {
   const ask = (q: string) => router.push({ pathname: '/explore', params: { q, mode: 'all' } });
   const subtitle = count ? (thanksgiving ? `${count} recipes for the whole Thanksgiving table, from the turkey to the pies and the day after. Written for Cuisine, and not kitchen-tested.` : `${count} recipes in this collection. Written for Cuisine, and not kitchen-tested. Not every food served for this day.`) : 'This collection is awaiting curated recipes.';
   return <Page title={title} bare wide>
-    {cover ? <View style={{ aspectRatio: 4 / 3, borderRadius: 24, overflow: 'hidden', backgroundColor: colors.surfaceSoft }}>
+    {cover ? <View style={{ aspectRatio: 4 / 3, borderRadius: 24, overflow: 'hidden', backgroundColor: colors.surfaceSoft, position: 'relative' }}>
       <DishPhoto decorative recipe={cover} style={{ width: '100%', aspectRatio: 4 / 3 }} />
+      <View style={{ position: 'absolute', left: 14, right: 14, bottom: 14, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: colors.clearDark, borderWidth: 1, borderColor: colors.glassLine }}>
+        <Text style={{ color: '#F6F3EB', fontFamily: 'Figtree_700Bold', fontSize: 16 }}>{title}</Text>
+        <Text style={{ color: 'rgba(246,243,235,0.78)', fontFamily: 'Figtree_500Medium', fontSize: 13, marginTop: 2 }}>{count ? `${count} recipes` : 'Collection'}</Text>
+      </View>
     </View> : null}
     <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 34, lineHeight: 40, letterSpacing: -0.8 }}>{thanksgiving ? 'Thanksgiving inspiration' : title}</Text>
     <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 24 }}>{subtitle}</Text>

@@ -43,6 +43,12 @@ describe('understanding a dish query', () => {
   it('returns nothing for a query with no dish in it', () => {
     assert.equal(regionalQuery('recipe'), null);
   });
+  it('stems fries to fry, never frie', () => {
+    const asked = regionalQuery('Pizza fries');
+    assert.equal(asked.key, 'pizza-fry');
+    assert.match(asked.name, /Pizza Fry/i);
+    assert.doesNotMatch(asked.name, /Frie/i);
+  });
 });
 
 describe('what a page has to show', () => {

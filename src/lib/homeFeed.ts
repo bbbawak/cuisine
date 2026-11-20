@@ -4,7 +4,7 @@ import { getApiUrl } from '@/utils/api';
 
 export type HomeCard = {
   id: string; title: string; origin: string; minutes: number; hook: string;
-  image: string; imageSource: string; imageLabel: string; imageCredit: string; aiAssisted: boolean; meal: string;
+  image: string; imageSource: string; imageLabel: string; imageCredit: string; imageLevel?: number; aiAssisted: boolean; meal: string;
 };
 export type HomeShelf = { id: string; kicker: string; title: string; note: string; total: number; unit: string; href: string; params?: Record<string, string | number>; items: HomeCard[] };
 export type HomeWorld = { code: string; name: string; region: string; recipes: number; dishes: number; examples: string[]; image: HomeCard; href: string };
@@ -26,7 +26,7 @@ export type HomeFeed = {
 
 // A card is shown with the same photograph component as every recipe, so its picture carries the same label.
 export function cardRecipe(card: HomeCard): Recipe {
-  return { id: card.id, title: card.title, cuisine: card.origin, image: card.image, imageSource: card.imageSource, imageLabel: card.imageLabel, imageCredit: card.imageCredit, minutes: card.minutes } as unknown as Recipe;
+  return { id: card.id, title: card.title, cuisine: card.origin, image: card.image, imageSource: card.imageSource, imageLabel: card.imageLabel, imageCredit: card.imageCredit, imageLevel: card.imageLevel, minutes: card.minutes } as unknown as Recipe;
 }
 
 export const dishPath = (card: { id: string }) => `/home/recipe/${card.id}`;
@@ -35,7 +35,8 @@ export const dishPath = (card: { id: string }) => `/home/recipe/${card.id}`;
 // and the host can answer it from memory instead of building the page again.
 const partHour = (hour: number) => (hour >= 4 && hour < 11 ? 8 : hour >= 11 && hour < 14 ? 13 : 19);
 const dayPartForHour = (hour: number): HomeFeed['dayPart'] => (hour >= 4 && hour < 11 ? 'breakfast' : hour >= 11 && hour < 14 ? 'lunch' : 'dinner');
-const REMEMBERED = 'cuisine.home.feed.v3';
+// Bump when shelf semantics change (e.g. dinner no longer counts fritters) so a stale local snapshot cannot outlive the API.
+const REMEMBERED = 'cuisine.home.feed.v4';
 const REMEMBER_FOR = 24 * 60 * 60 * 1000;
 const storage = () => { try { return typeof window !== 'undefined' ? window.localStorage : null; } catch { return null; } };
 

@@ -172,7 +172,7 @@ export default function LifeScreen() {
       </View>
 
       <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Health notes</Text>
-      <Text style={{ color: colors.textMuted, lineHeight: 20 }}>ChefBuddy does not invent carbohydrate, sodium, or calorie targets. Use a clinician's numbers.</Text>
+      <Text style={{ color: colors.textMuted, lineHeight: 20 }}>Cuisine does not invent carbohydrate, sodium, or calorie targets. Use a clinician's numbers.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {MEDICAL.map(([id, label]) => (
           <Choice key={id} label={label} selected={life.medical.includes(id)} onPress={() => commit({ ...life, medical: life.medical.includes(id) ? life.medical.filter((item) => item !== id) : [...life.medical, id] })} />

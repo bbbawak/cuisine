@@ -14,26 +14,55 @@ export const CHEF_PERSONA = CHLOE_SYSTEM;
 const SERIOUS = /\b(burn(?:ed|t|ing)?|on fire|fire|scald|cut myself|bleed|allerg\w*|anaphyla\w*|chok\w*|food poison\w*|raw (?:chicken|pork|meat|egg)|undercooked|spoiled|expired|smells? (?:off|bad)|sick|ill|hospital|ambulance|emergency|poison\w*)\b/i;
 export const isSeriousTalk = (text) => SERIOUS.test(String(text || ''));
 
+// Happening right now and dangerous: these get the fixed safety line at once, before any model call.
+// "No allergies", "is it undercooked?" or "the rice is a bit burnt" are questions, not emergencies,
+// and go to the model, which answers them seriously.
+const EMERGENCY = /\b(?:on fire|catch(?:es|ing)? fire|caught fire|grease fire|fire (?:is )?spreading|cut myself|cut my (?:finger|hand)|bleeding|bleed(?:s)? (?:a lot|badly)|burn(?:ed|t) (?:myself|my (?:hand|arm|finger))|scald(?:ed)? (?:myself|my)|anaphyla\w*|allergic reaction|(?:can'?t|cannot) breathe|chok(?:e|es|ing)|swallowed|throat (?:is )?(?:closing|swelling)|ambulance|emergency|call 911|poison(?:ed|ing))\b/i;
+const NEGATED = /\b(?:no|not|without|any|none|zero)\s+(?:\w+\s+)?(?:allerg\w*|emergency)\b/i;
+export const isEmergencyTalk = (text) => {
+  const t = String(text || '');
+  return EMERGENCY.test(t) && !NEGATED.test(t);
+};
+
 const hash = (text) => [...String(text || '')].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
 const pick = (pool, seed) => pool[hash(seed) % pool.length];
 const plural = (n, one, many) => (n === 1 ? one : many);
 
 export const GREETING = 'Hey, I’m Chloe. What are we cooking? Name a dish, what’s in the fridge, or just say “what should I cook?” and I’ll dig in with you. If something is on fire, say so first.';
 
-/** Strip a leading or trailing “Chloe, ” / “Chef” address so routing hears the real ask. */
+// Chloe, including a cut-off “Chlo” from typing or speech. Never a dish name.
+const CHEF_NAME_PATTERN = '(?:chlo[eé]|cloe|chlo)';
+
+/** The whole turn is only her name, or “Hey Chlo” / “Hi Chloe”. */
+export function isChefNameOnly(text) {
+  const t = String(text || '')
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return /^(?:(?:hey|hi|hello|yo|hiya|heya|ok|okay)\s+)?(?:chloe|chlo|cloe|chef)$/.test(t);
+}
+
+/** Strip a leading or trailing “Chloe, ” / “Chlo” / “Chef” address so routing hears the real ask. */
 export function stripChefAddress(text) {
   return String(text || '')
+    .replace(new RegExp(`^\\s*(?:hey|hi|hello|yo)[,!\\s]+${CHEF_NAME_PATTERN}\\b[,!\\s.]*`, 'i'), '')
     .replace(/^\s*(?:hey|hi|hello|yo)[, !\s]+/i, '')
-    .replace(/^\s*chloe\b[, !\s]*/i, '')
-    .replace(/^\s*(?:hey|hi|hello|yo)[, !\s]+chloe\b[, !\s]*/i, '')
-    .replace(/[, !\s]+(?:chef|chloe)\s*[.!?]*$/i, '')
-    .replace(/\b(?:chef|chloe)\s*$/i, '')
+    .replace(new RegExp(`^\\s*${CHEF_NAME_PATTERN}\\b[,!\\s.]*`, 'i'), '')
+    .replace(new RegExp(`[, !\\s]+(?:chef|${CHEF_NAME_PATTERN})\\s*[.!?]*$`, 'i'), '')
+    .replace(new RegExp(`\\b(?:chef|${CHEF_NAME_PATTERN})\\s*$`, 'i'), '')
     .trim();
 }
 
-// “Hey”, “hi”, “yo”, “Hey Chloe”, not a dish name. Answer like a person, never search for a recipe called that.
-const HELLO_ASK = /^(?:hey|hi|hello|howdy|yo|sup|hiya|heya|good\s+(?:morning|afternoon|evening)|what'?s\s+up|whats\s+up)(?:\s+(?:there|chef|chloe|nala|cuisine))?[.!?]*$/i;
-export const isCasualHello = (text) => HELLO_ASK.test(String(text || '').trim()) || HELLO_ASK.test(stripChefAddress(text));
+// “Hey”, “hi”, “yo”, “Hey Chloe”, “Hey Chlo”, not a dish name. Answer like a person, never search for a recipe called that.
+const HELLO_ASK = /^(?:hey|hi|hello|howdy|yo|sup|hiya|heya|good\s+(?:morning|afternoon|evening)|what'?s\s+up|whats\s+up)(?:\s+(?:there|chef|chloe|chlo|cloe|nala|cuisine))?[.!?]*$/i;
+export const isCasualHello = (text) => {
+  const raw = String(text || '').trim();
+  if (!raw) return false;
+  return HELLO_ASK.test(raw) || HELLO_ASK.test(stripChefAddress(text)) || isChefNameOnly(raw);
+};
 
 // “Hey Chloe, how are you?” / “I’m so tired”, conversation, never a dish titled that.
 const HOW_ARE_YOU = /^(?:(?:hey|hi|hello|hiya|heya|yo)[, !.]?\s+)?(?:chloe[, !.]?\s+)?(?:how(?:'s|s| are| is)?\s+(?:you(?:\s+(?:doing|feeling))?|it\s+going|everything|your\s+day|things)|what(?:'s|s| is)\s+up|how\s+do\s+you\s+do)(?:\s*[.!?…]*)?$/i;
@@ -103,12 +132,25 @@ export function clarifyHearOrEatLine() {
   return 'Did you mean whether I can hear you, or are you asking for more ideas on what to eat?';
 }
 
+/** Spoken cook-along opening. Later steps come from the cook guide so prep already done is not repeated. */
+export function spokenCookHelp(dish) {
+  const name = String(dish || '').replace(/\s+/g, ' ').trim();
+  if (/butternut/i.test(name) && /soup/i.test(name)) {
+    return 'For about four bowls, I’d start with one medium butternut squash, one onion, and about three cups of stock. I’d roast the squash if you have an oven for a sweeter flavor. Is yours whole or already cubed?';
+  }
+  const titled = name || 'that dish';
+  return `We’ll make ${titled} in the chat. Are you starting from scratch, or is something already done?`;
+}
+
 /** Concrete picks for “what do you think I can eat?”, recommend one. */
 export function mealIdeasLine() {
   return 'I’d go with egg fried rice if you want something quick. If you want something cozy, try red lentil soup, or make black bean quesadillas if you’re craving something crispy.';
 }
 
-/** Category shortlist lines, spoken and concrete. */
+/**
+ * Category shortlist lines, spoken and concrete.
+ * @param {{ category?: string, countryName?: string, pick?: string, ideas?: string[] }} [options]
+ */
 export function categoryIdeasLine({ category = '', countryName = '', pick = '', ideas = [] } = {}) {
   const label = String(category || 'meal').toLowerCase();
   if (/soup/i.test(label) && /ital/i.test(String(countryName || ''))) {

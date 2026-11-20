@@ -50,7 +50,7 @@ test('a video post links a catalog recipe, plays in Cooking Reels, and keeps its
   await page.goto('/profile/saved');
   await page.getByRole('button', { name: 'Saved posts & reels' }).click();
   // The saved reel is listed under the recipe it links, with its cook's handle.
-  await expect(page.getByRole('button', { name: 'Koki', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Koki\b/ })).toBeVisible();
   await expect(page.getByText(/^@e2e/)).toBeVisible();
 });
 

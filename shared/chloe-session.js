@@ -16,6 +16,11 @@ export function emptyChloeSession(seed = {}) {
     allergyAsked: Boolean(seed.allergyAsked),
     returnTo: seed.returnTo || null,
     visionNote: seed.visionNote || '',
+    // Carried through every update: the last routed turn, the recipe being cooked, and a message
+    // waiting for the cook's "yes". Rebuilding the session must not drop them.
+    activeRecipeId: seed.activeRecipeId || '',
+    lastTurn: seed.lastTurn || null,
+    pendingMessage: seed.pendingMessage || undefined,
   };
 }
 

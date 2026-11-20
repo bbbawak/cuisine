@@ -49,6 +49,59 @@ export const ACTIONS = {
     summary: 'Move to the next or previous step in Cook Mode. Only when the cook asked to move. Pass from_step (the step number you believe is current) so a repeated or late request cannot skip a step.',
     args: { direction: { type: 'enum', values: ['next', 'back'] }, from_step: { type: 'integer', min: 1, max: 80, optional: true } },
   },
+  draft_cuisine_message: {
+    kind: 'device', needs: [], confirm: false,
+    summary: 'Prepare a Cuisine inbox message only when asked. Ask for the recipient if missing. For dinner-ready messages use the cook’s words, or “Dinner is ready!” if they asked to tell someone dinner is ready. The cook reviews and chooses Send.',
+    args: { recipient: text(40), body: text(280) },
+  },
+  get_pantry_expiries: {
+    kind: 'device', needs: ['kitchen'], confirm: false,
+    summary: 'Read saved pantry dates already passed or coming up. Date labels are not food safety determinations.',
+    args: {},
+  },
+  get_week_plan: {
+    kind: 'device', needs: [],
+    summary: 'Read the real upcoming week dates and existing meals before choosing slots.',
+    args: {},
+  },
+  suggest_week_meals: {
+    kind: 'device', needs: [],
+    summary: 'Suggest safe catalog meals using saved favorites, recently viewed recipes and new ideas.',
+    args: { preference: { type: 'enum', values: ['mixed', 'new', 'favorites'] }, meal: { type: 'enum', values: ['breakfast', 'lunch', 'dinner'] } },
+  },
+  draft_week_meals: {
+    kind: 'device', needs: [], confirm: false,
+    summary: 'Preview changes to the saved meal calendar. Use verified recipe IDs and the next occurrence of each weekday in the active week. The cook confirms before anything is saved. The grocery list is updated after confirmation.',
+    args: { recipes: { type: 'array', min: 1, max: 7, properties: {
+      recipe_id: id(), weekday: { type: 'enum', values: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] },
+      meal: { type: 'enum', values: ['breakfast', 'lunch', 'dinner'] }, servings: whole(1, 24),
+    } }, save_recipes: { type: 'enum', values: ['yes', 'no'] } },
+  },
+  plan_dinner: {
+    kind: 'device', needs: [], confirm: false,
+    summary: 'Create or replace a dinner schedule when the cook asks to coordinate several dishes. Ask for an unambiguous serving time. Include realistic total prep and cooking estimates, in minutes, for each dish. Starts no timers.',
+    args: { hour: whole(0, 23), minute: whole(0, 59), day: { type: 'enum', values: ['today', 'tomorrow'], optional: true }, dishes: { type: 'array', min: 2, max: 6, properties: { name: text(60), minutes: whole(1, 360) } } },
+  },
+  get_dinner_plan: {
+    kind: 'device', needs: [],
+    summary: 'Read the current dinner schedule, dish status, estimated serving time and named timers.',
+    args: {},
+  },
+  update_dinner_dish: {
+    kind: 'device', needs: [], confirm: false,
+    summary: 'Update a named dinner dish after the cook reports progress. Use estimate with remaining_minutes for a new estimate from now or a revised duration for an unstarted dish. Timers are independent.',
+    args: { dish: text(60), state: { type: 'enum', values: ['started', 'done', 'estimate'] }, remaining_minutes: { ...whole(1, 360), optional: true } },
+  },
+  start_dinner_timer: {
+    kind: 'device', needs: [], confirm: false,
+    summary: 'Start a named countdown for the active dinner plan only when the cook explicitly asks. Never start timers just because a plan was created.',
+    args: { label: text(40), seconds: whole(5, 86400) },
+  },
+  cancel_dinner_timer: {
+    kind: 'device', needs: [], confirm: false,
+    summary: 'Cancel a running named dinner timer when the cook asks.',
+    args: { label: text(40) },
+  },
   create_timer: {
     kind: 'device', needs: ['cooking'], confirm: false,
     summary: 'Start a named timer on the cook\'s screen.',
@@ -139,7 +192,7 @@ export const ACTIONS = {
   },
   request_camera_capture: {
     kind: 'device', needs: ['cooking'], confirm: false,
-    summary: 'Offer the Show Chef photo card on the cook\'s screen. This never turns on a camera: the cook must tap to take or pick a photo.',
+    summary: 'Ask the cook to show a specific visible detail. The photo controls appear on screen. The cook chooses whether to take or pick a photo.',
     args: { subject: { ...text(80), optional: true } },
   },
   analyze_cooking_image: {
@@ -157,6 +210,18 @@ export const ACTIONS = {
 export const ACTION_NAMES = Object.keys(ACTIONS);
 
 function checkValue(spec, value) {
+  if (spec.type === 'array') {
+    if (!Array.isArray(value) || value.length < spec.min || value.length > spec.max) return { ok: false };
+    const entries = [];
+    for (const item of value) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)
+        || Object.keys(item).length !== Object.keys(spec.properties).length) return { ok: false };
+      const values = Object.entries(spec.properties).map(([name, child]) => [name, checkValue(child, item[name])]);
+      if (values.some(([, checked]) => !checked.ok)) return { ok: false };
+      entries.push(Object.fromEntries(values.map(([name, checked]) => [name, checked.value])));
+    }
+    return { ok: true, value: entries };
+  }
   if (spec.type === 'id') return typeof value === 'string' && ID.test(value) ? { ok: true, value } : { ok: false };
   if (spec.type === 'string') {
     if (typeof value !== 'string') return { ok: false };
@@ -195,7 +260,10 @@ export function validateAction(name, raw) {
 
 // The function definitions a voice or text model is told about. Same table, so a model can never ask for more than the server accepts.
 export function toolDefinitions(names = ACTION_NAMES) {
-  const typeOf = (spec) => (spec.type === 'id' || spec.type === 'string' ? { type: 'string', ...(spec.max ? { maxLength: spec.max } : {}) } : spec.type === 'integer' ? { type: 'integer', minimum: spec.min, maximum: spec.max } : { type: 'string', enum: spec.values });
+  const typeOf = (spec) => (spec.type === 'array' ? {
+    type: 'array', minItems: spec.min, maxItems: spec.max,
+    items: { type: 'object', additionalProperties: false, properties: Object.fromEntries(Object.entries(spec.properties).map(([name, child]) => [name, typeOf(child)])), required: Object.keys(spec.properties) },
+  } : spec.type === 'id' || spec.type === 'string' ? { type: 'string', ...(spec.max ? { maxLength: spec.max } : {}) } : spec.type === 'integer' ? { type: 'integer', minimum: spec.min, maximum: spec.max } : { type: 'string', enum: spec.values });
   return names.filter((name) => ACTIONS[name]).map((name) => ({
     type: 'function', name,
     description: ACTIONS[name].summary,

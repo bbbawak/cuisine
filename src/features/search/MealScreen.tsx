@@ -8,6 +8,7 @@ import React, { useEffect, useState } from 'react';
 import { Image, Pressable, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { Button } from '@/kit/Button';
 import { Icon } from '@/kit/Icon';
+import { ActionButton } from '@/kit/Premium';
 import { kitchen } from '@/lib/kitchen';
 import { addToPlan, isoDay, mealOf, midnight, startOf, todayIn, type Meal, type Week } from '@/lib/plan';
 import { requestJson } from '@/lib/http';
@@ -199,9 +200,9 @@ export function MealScreen() {
             <Text accessibilityRole="header" style={{ ...ink, fontSize: 22 }}>{recipe?.title || dish.label}</Text>
             {recipe ? <Text style={muted}>{recipe.description}</Text> : <Text style={muted}>This recipe is not in the catalog yet.</Text>}
             {recipe ? <Text style={{ ...muted, fontSize: 13 }}>{[recipe.cuisine, recipe.difficulty, recipe.prepMinutes ? `${recipe.prepMinutes} min prep` : '', recipe.cookMinutes ? `${recipe.cookMinutes} min cook` : '', recipe.minutes ? `${recipe.minutes} min total` : '', `Serves ${target}`, fitsDiet(recipe, 'vegetarian') ? 'Vegetarian' : '', recipe.source === 'generated' ? 'AI-assisted · Not kitchen-tested' : 'Not kitchen-tested'].filter(Boolean).join(' · ')}</Text> : null}
-            {recipe ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
-              <Pressable accessibilityRole="button" onPress={() => router.push(`/home/recipe/${recipe.id}`)} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Open recipe</Text></Pressable>
-              <Pressable accessibilityRole="button" onPress={() => router.push(cookHref(recipe.id) as never)} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Start cooking</Text></Pressable>
+            {recipe ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+              <ActionButton label="Open recipe" variant="secondary" compact onPress={() => router.push(`/home/recipe/${recipe.id}`)} />
+              <ActionButton label="Start cooking" icon="arrowOut" compact onPress={() => router.push(cookHref(recipe.id) as never)} />
             </View> : null}
           </View>;
         })}
@@ -225,8 +226,8 @@ export function MealScreen() {
       {recipes.length ? <View style={{ gap: 10 }}>
         <Text style={muted}>Servings · {target}. Amounts scale from the written recipes. The steps still describe the original method.</Text>
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Fewer servings" onPress={() => setServings((value) => Math.max(1, (value || target) - 1))} style={{ minHeight: 44, minWidth: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface }}><Text style={ink}>−</Text></Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="More servings" onPress={() => setServings((value) => Math.min(12, (value || target) + 1))} style={{ minHeight: 44, minWidth: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface }}><Text style={ink}>+</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Fewer servings" onPress={() => setServings((value) => Math.max(1, (value || target) - 1))} style={{ minHeight: 44, minWidth: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceSoft }}><Text style={ink}>−</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="More servings" onPress={() => setServings((value) => Math.min(12, (value || target) + 1))} style={{ minHeight: 44, minWidth: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceSoft }}><Text style={ink}>+</Text></Pressable>
         </View>
         <TextInput accessibilityLabel="Ask a follow-up about this meal" value={followUp} onChangeText={setFollowUp} onSubmitEditing={() => applyFollowUp(followUp)} placeholder="Serve 4, or add what is missing" placeholderTextColor={colors.textMuted} returnKeyType="send" style={{ minHeight: 48, borderWidth: 1, borderColor: colors.line, borderRadius: 12, paddingHorizontal: 12, color: colors.text, backgroundColor: colors.surface }} />
         <Button label={busy === 'shop' ? 'Adding…' : 'Add missing ingredients to grocery list'} loading={busy === 'shop'} onPress={shop} />

@@ -1,3 +1,4 @@
+import { GroceryCheckout } from '@/features/plan/GroceryCheckout';
 import {useRouter} from 'expo-router';
 import {recipeHref} from '../../../shared/recipe-links';
 import { editShoppingQuantity } from '@/lib/shopping';
@@ -40,7 +41,7 @@ export function GroceryList({ items, currency, onChange, onRemove }: { items: Sh
         <View style={{ flex: 1 }}>
           <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 20 }}>{left ? `${left} to buy` : 'All bought'}</Text>
           <Text style={[styles.meta, { color: colors.textMuted, marginTop: 2 }]}>
-            {priced.length ? `${money(total, currency)} from your prices · ${priced.length} of ${items.length} priced` : 'Add your own prices to see a total. Kroger, Walmart, and Publix prices are not connected.'}
+            {priced.length ? `${money(total, currency)} from your prices · ${priced.length} of ${items.length} priced` : 'Add your own prices to estimate the total.'}
           </Text>
           {priceError ? <Text accessibilityLiveRegion="polite" style={[styles.meta, { color: colors.error, marginTop: 2 }]}>{priceError}</Text> : null}
         </View>
@@ -48,6 +49,7 @@ export function GroceryList({ items, currency, onChange, onRemove }: { items: Sh
           <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 13 }}>{pricing ? 'Done' : 'Prices'}</Text>
         </Pressable>
       </View>
+      <GroceryCheckout items={items} />
       {groups.map(({ group, rows }) => (
         <View key={group} style={{ gap: 8 }}>
           <Text style={[styles.label, { color: colors.textMuted }]}>{group}</Text>

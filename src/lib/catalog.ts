@@ -35,7 +35,7 @@ import { apiOriginFallbacks, catalogFromWritten } from '../../shared/search-acce
 import { recipes as writtenRecipes } from '../../backend/data.js';
 import { cuisineDirectory, CuisineEntry } from '../../shared/catalog-model';
 import { discoveryPicks } from '../../shared/discovery-picks';
-type SearchOptions = { q?: string; country?: string; sort?: string; cuisine?: string; diet?: string; avoid?: string; creator?: string; ai?: string; tested?: string; time?: number; difficulty?: string; meal?: string; source?: string; ingredients?: string };
+type SearchOptions = { q?: string; country?: string; sort?: string; cuisine?: string; diet?: string; avoid?: string; creator?: string; ai?: string; tested?: string; time?: number; difficulty?: string; meal?: string; source?: string; ingredients?: string; equipment?: string; exclude?: string };
 export async function searchPublishedCatalog(options: SearchOptions, page: number, seed = '', limit = 12, cursor = '', signal?:AbortSignal): Promise<{plan?:ReturnType<typeof buildSearchPlan>;total?:number;named?:number;unrecorded?:any[];relatedDishes?:{name:string;countries?:string[];recipeId?:string}[];clarifications?:{name:string;label?:string;code?:string;kind?:string}[];geographic?:{kind?:string;name?:string;countryName?:string}|null;recipes: Recipe[]; hasMore: boolean; suggestions: string[]; completions?: string[]; related?: Recipe[]; excluded?: Recipe[]; longer?: Recipe[]; dishes?: {name:string;summary?:string;recipeId?:string;countries?:string[];aliases?:string[];source?:string;meals?:string[]}[]; country?: {code:string;name:string}|null; communityUnavailable:boolean; nextCursor?:string|null; writtenCatalog?:boolean;regional?:import('./regional').RegionalView|null;corrected?:string;asked?:string;ignored?:string[];proposed?:{name:string;summary?:string;cuisine?:string}[];proposedPending?:boolean;versions?:{name:string;place:string;cuisine:string;summary?:string}[];adaptations?: Recipe[]; notice?: string; alternatives?: (Recipe & { constraintNote?: string })[]}> {
   const pageSize = seed ? 4 : limit;
   const query = new URLSearchParams(Object.entries(options).map(([key, value]) => [key, String(value || '')]));
@@ -44,12 +44,19 @@ export async function searchPublishedCatalog(options: SearchOptions, page: numbe
   if (seed) query.set('discover', seed);
   const pageHost = typeof window !== 'undefined' ? window.location.hostname : '';
   const origins = apiOriginFallbacks(pageHost, getApiUrl());
+  let lastError: Error | null = null;
   for (const origin of origins) {
     if (signal?.aborted) throw new Error('The search was cancelled.');
-    const remote = await requestJson<any>(`${origin}/api/catalog/search?${query}`,{signal},'Could not search recipes.',22000).catch(error => {if(signal?.aborted)throw error;return null;});
+    const remote = await requestJson<any>(`${origin}/api/catalog/search?${query}`,{signal},'Could not search recipes.',45000).catch(error => {
+      if (signal?.aborted) throw error;
+      lastError = error instanceof Error ? error : new Error('Could not search recipes.');
+      return null;
+    });
     if (remote?.version === 2) return { ...remote, communityUnavailable: false, writtenCatalog: false } as { recipes: Recipe[]; hasMore: boolean; suggestions: string[]; completions?: string[]; related?: Recipe[]; excluded?: Recipe[]; dishes?: { name: string; recipeId?: string; countries?: string[]; aliases?: string[] }[]; country?: { code: string; name: string } | null; communityUnavailable: boolean; nextCursor?: string | null; writtenCatalog?: boolean; corrected?: string; asked?: string };
   }
   if (signal?.aborted) throw new Error('The search was cancelled.');
+  // Never silently fall back to the tiny written catalog on web — that is what made Home promise hundreds of dinners while Explore showed zero.
+  if (typeof window !== 'undefined') throw lastError || new Error('Could not search recipes. Check your connection and try again.');
   try {
     const catalog = await loadPublishedCatalog();
     const result = searchCatalog(catalog.recipes, options);

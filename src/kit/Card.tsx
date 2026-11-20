@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { SoftIconButton } from '@/kit/Premium';
 import { useTheme } from '@/theme/ThemeProvider';
 import { elevation, radius } from '@/theme/tokens';
 import { type } from '@/theme/typography';
@@ -30,44 +31,88 @@ export function RecipeCard({
   minutes,
   servings,
   difficulty,
+  ingredients,
   imageUrl,
   author,
+  category,
   variant = 'grid',
+  saved = false,
   onPress,
+  onSave,
 }: {
   title: string;
   description?: string;
   minutes?: number;
   servings?: number;
   difficulty?: string;
+  ingredients?: number;
   imageUrl?: string | null;
   author?: string;
-  variant?: 'grid' | 'row';
+  category?: string;
+  variant?: 'grid' | 'row' | 'featured' | 'compact';
+  saved?: boolean;
   onPress?: () => void;
+  onSave?: () => void;
 }) {
   const { colors } = useTheme();
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const [hovered, setHovered] = useState(false);
   const imageFailed = Boolean(imageUrl && failedUrl === imageUrl);
-  const meta = [formatMinutes(minutes) || null, servings ? `${servings} servings` : null, difficulty]
+  const meta = [
+    formatMinutes(minutes) || null,
+    ingredients ? `${ingredients} ingredients` : servings ? `${servings} servings` : null,
+    difficulty,
+  ]
     .filter(Boolean)
     .join(' · ');
+  const tall = variant === 'featured';
+  const dense = variant === 'compact' || variant === 'row';
 
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`View recipe: ${title}`} disabled={!onPress} onPress={onPress} style={variant === 'row' ? styles.row : styles.grid}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`View recipe: ${title}`}
+      disabled={!onPress}
+      onPress={onPress}
+      onHoverIn={() => setHovered(true)}
+      onHoverOut={() => setHovered(false)}
+      style={[
+        styles.grid,
+        {
+          transform: [{ translateY: hovered && !dense ? -2 : 0 }],
+        },
+      ]}
+    >
       <Card>
-        <View style={[styles.photo, variant === 'row' && styles.photoRow, { backgroundColor: colors.surfaceSoft }]}>
+        <View style={[styles.photo, tall ? styles.photoFeatured : dense ? styles.photoRow : null, { backgroundColor: colors.surfaceSoft }]}>
           {imageUrl && !imageFailed ? (
-            <Image source={{ uri: imageUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" onError={() => setFailedUrl(imageUrl)} accessibilityLabel={`Image for ${title}`} />
+            <Image
+              source={{ uri: imageUrl }}
+              style={[StyleSheet.absoluteFill, { transform: [{ scale: hovered && !dense ? 1.04 : 1 }] }]}
+              resizeMode="cover"
+              onError={() => setFailedUrl(imageUrl)}
+              accessibilityLabel={`Image for ${title}`}
+            />
           ) : (
             <View style={styles.plate} accessibilityLabel={`Image unavailable for ${title}`}>
               <Text style={[styles.plateMark, { color: colors.accent }]}>◌</Text>
               <Text style={[styles.plateText, { color: colors.textMuted }]}>Cuisine</Text>
             </View>
           )}
+          {onSave ? (
+            <View style={styles.save}>
+              <SoftIconButton icon="bookmark" label={saved ? 'Remove saved recipe' : 'Save recipe'} active={saved} onPress={onSave} />
+            </View>
+          ) : null}
+          {category ? (
+            <View style={[styles.tag, { backgroundColor: colors.glassStrong }]}>
+              <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 12 }}>{category}</Text>
+            </View>
+          ) : null}
         </View>
-        <View style={styles.copy}>
-          <Text style={[type.section, { color: colors.text, fontSize: 18 }]}>{title}</Text>
-          {description ? (
+        <View style={[styles.copy, dense ? styles.copyDense : null]}>
+          <Text style={[type.section, { color: colors.text, fontSize: tall ? 22 : dense ? 16 : 18 }]} numberOfLines={dense ? 2 : 3}>{title}</Text>
+          {description && !dense ? (
             <Text style={[type.body, { color: colors.textMuted }]} numberOfLines={2}>
               {description}
             </Text>
@@ -89,11 +134,14 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
   },
   grid: { width: '100%' },
-  row: { width: '100%' },
-  photo: { height: 176, width: '100%' },
+  photo: { height: 176, width: '100%', overflow: 'hidden' },
+  photoFeatured: { height: 260 },
   photoRow: { height: 96 },
   plate: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
   plateMark: { fontSize: 42, lineHeight: 44 },
   plateText: { fontSize: 13, fontWeight: '600' },
   copy: { padding: 18, gap: 7 },
+  copyDense: { padding: 14, gap: 4 },
+  save: { position: 'absolute', top: 10, right: 10 },
+  tag: { position: 'absolute', left: 10, bottom: 10, borderRadius: 999, paddingHorizontal: 10, minHeight: 28, alignItems: 'center', justifyContent: 'center' },
 });

@@ -123,7 +123,11 @@ export function softenSpeechTypos(text) {
     .replace(/\bi(?:'?m| am) tire\b/gi, "i'm tired")
     .replace(/\bso tire\b/gi, 'so tired')
     .replace(/\behere\b/gi, 'where')
-    .replace(/\bwher\b/gi, 'where');
+    .replace(/\bwher\b/gi, 'where')
+    .replace(/\bbutenu\b/gi, 'butternut')
+    .replace(/\bbutter\s*nut\b/gi, 'butternut')
+    .replace(/\bbutternutt\b/gi, 'butternut')
+    .replace(/\bsquach\b/gi, 'squash');
 }
 
 export function interpretChefTurn(input, context = {}) {

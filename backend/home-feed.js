@@ -1,5 +1,6 @@
 import { cuisinePlace } from '../shared/world.js';
 import { regionOf } from '../shared/food-atlas.js';
+import { isMealSide, isSideOrSweet } from '../shared/catalog-search.js';
 
 // The front page is built from the same searches the Explore page runs. Every shelf carries the query it came from, so the
 // number on the shelf is the number a cook finds after tapping "See all", and the shelf can never promise more than the page holds.
@@ -142,6 +143,7 @@ export function cardOf(recipe) {
     imageSource: recipe.imageSource || '',
     imageLabel: recipe.imageLabel || '',
     imageCredit: recipe.imageCredit || '',
+    imageLevel: Number(recipe.imageLevel) || 0,
     aiAssisted: Boolean(recipe.aiAssisted || recipe.source === 'generated'),
     meal: (recipe.meals || [])[0] || '',
   };
@@ -154,11 +156,14 @@ export const exploreHref = (params) => `/explore?${query({ ...params, mode: 'all
 export function countriesWithRecipes(recipes) {
   const byCode = new Map();
   for (const recipe of recipes) {
-    if (!recipe?.image || !recipe.title) continue;
+    // Count every written meal toward the country total. The cover still prefers a pictured recipe.
+    if (!recipe?.title || !(recipe.ingredients || []).length || !(recipe.steps || []).length) continue;
+    if (!(recipe.meals || []).some((meal) => meal === 'breakfast' || meal === 'lunch' || meal === 'dinner')) continue;
     const place = cuisinePlace(recipe.cuisine);
     if (!place?.code) continue;
-    const row = byCode.get(place.code) || { code: place.code, name: place.name, all: [], dinners: [] };
+    const row = byCode.get(place.code) || { code: place.code, name: place.name, all: [], pictured: [], dinners: [] };
     row.all.push(recipe);
+    if (recipe.image) row.pictured.push(recipe);
     if ((recipe.meals || []).includes('dinner')) row.dinners.push(recipe);
     byCode.set(place.code, row);
   }
@@ -236,7 +241,8 @@ export function worldCards(rows, atlasCountry, limit = 8) {
   }
   return picked.map((row) => {
     const atlas = atlasCountry(row.code) || { dishes: 0, examples: [] };
-    const lead = row.all.find((recipe) => recipe.imageSource === 'photograph') || row.all[0];
+    const coverPool = (row.pictured && row.pictured.length ? row.pictured : row.all);
+    const lead = coverPool.find((recipe) => recipe.imageSource === 'photograph' && recipe.image) || coverPool.find((recipe) => recipe.image) || coverPool[0];
     return {
       code: row.code,
       name: row.name,
@@ -251,7 +257,7 @@ export function worldCards(rows, atlasCountry, limit = 8) {
 }
 
 // `search` runs a catalog search for a set of Explore parameters. `recipes` is the bundled catalog.
-export async function buildHomeFeed({ now = new Date(), hour, country = '', search, recipes = [], countedRecipes = recipes, bundledTotal = 0, atlasCountry = () => null, atlasTotals = () => ({ dishes: 0, countries: 0 }), occasion = () => ({ total: 0, ids: [] }), clips = async () => ({ total: 0, items: [] }), shelfSize = 8 }) {
+export async function buildHomeFeed({ now = new Date(), hour, country = '', search, recipes = [], countedRecipes = recipes, bundledTotal = 0, atlasCountry = () => null, atlasTotals = () => ({ dishes: 0, countries: 0 }), occasion = () => ({ total: 0, ids: [] }), clips = async () => ({ total: 0, items: [] }), shelfSize = 12 }) {
   const part = dayPartOf(hour);
   const rows = countriesWithRecipes(recipes);
   const tonightCountry = countryOfTheDay(rows, now, country);
@@ -269,6 +275,8 @@ export async function buildHomeFeed({ now = new Date(), hour, country = '', sear
     const items = [];
     for (const recipe of found.recipes || []) {
       if (!recipe?.id || !recipe.image || used.has(recipe.id) || sameTitle(recipe) || items.some((item) => norm(item.title) === norm(recipe.title))) continue;
+      // Dinner/lunch/breakfast shelves must not lead with dips, breads, fritters, or sweets.
+      if (spec.params?.meal && isMealSide(recipe)) continue;
       items.push(cardOf(recipe));
       if (items.length >= shelfSize) break;
     }
@@ -317,7 +325,20 @@ export async function buildHomeFeed({ now = new Date(), hour, country = '', sear
     if (menu.total > 0 && items.length) seasonal = { id: 'season', kicker: season.days === 0 ? `Today · ${season.date}` : `${season.name} · ${season.date}`, title: `The ${season.name} table`, note: season.days === 0 ? '' : `${season.days} ${season.days === 1 ? 'day' : 'days'} to go.`, total: menu.total, unit: 'dishes', href: `/home/occasions?collection=${encodeURIComponent(season.menu.toLowerCase().replace(/ /g, '-'))}`, items };
   }
 
-  const world = worldCards(rows, atlasCountry);
+  // Cookable counts on country cards must match Explore `country=CODE`, the same search the browse path uses.
+  const worldBase = worldCards(rows, atlasCountry);
+  const worldCounts = await Promise.all(worldBase.map(async (card) => {
+    try {
+      const found = await search({ country: card.code, limit: 1 });
+      return Number(found.total) || 0;
+    } catch {
+      return card.recipes;
+    }
+  }));
+  const world = worldBase.map((card, index) => {
+    const recipes = worldCounts[index] > 0 ? worldCounts[index] : card.recipes;
+    return { ...card, recipes, dishes: Math.max(card.dishes || 0, recipes) };
+  });
   const kitchens = await kitchensAsk;
   const everything = await everythingAsk;
   return {

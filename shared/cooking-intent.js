@@ -7,7 +7,7 @@ import { interpretChefTurn, softenSpeechTypos } from './chef-conversation.js';
 
 // A sentence is a cooking request. This does not list dishes. It separates the
 // dish from foods that must be included, foods that must be left out, and limits.
-const FILLER = /^(?:(?:i(?:'|’)?d|i would|we(?:'|’)?d) (?:like|love) to (?:make|cook|try|prepare)|(?:can|could) you (?:give|show|tell) me (?:a |the )?(?:recipe|way)(?: for| to make)?|(?:teach|show) me (?:how )?to (?:make|cook)|(?:i|we) (?:am|are|will be) (?:making|cooking|having)|we(?:'|’)re (?:making|cooking|having)|i(?:'|’)m (?:making|cooking|having)|how (?:do|can) i (?:make|cook)|how to (?:make|cook|prepare)|what can (?:i|we) (?:make|cook)|(?:show|find|give) me(?: some)?|i (?:want|need)(?: to cook)?|something|je veux(?: du| de la| des| d'| cuisiner| faire)?|quiero (?:cocinar|hacer|preparar)|eu quero (?:cozinhar|fazer))\s+/i;
+const FILLER = /^(?:(?:i(?:'|’)?d|i would|we(?:'|’)?d) (?:like|love) to (?:make|cook|try|prepare)|(?:can|could) you (?:give|show|tell) me (?:a |the )?(?:recipe|way)(?: for| to make)?|(?:teach|show) me (?:how )?to (?:make|cook)|(?:i|we) (?:am|are|will be) (?:making|cooking|having)|we(?:'|’)re (?:making|cooking|having)|i(?:'|’)m (?:making|cooking|having)|how (?:do|can) i (?:make|cook)|how to (?:make|cook|prepare)|(?:please )?help me (?:make|cook|prepare)|(?:can|could) you help me (?:make|cook|prepare)|what can (?:i|we) (?:make|cook)|(?:show|find|give) me(?: some)?|i (?:want|need)(?: to cook)?|something|je veux(?: du| de la| des| d'| cuisiner| faire)?|quiero (?:cocinar|hacer|preparar)|eu quero (?:cozinhar|fazer))\s+/i;
 const UNSAFE = /\b(?:spoiled|rotten|mouldy|moldy|gone off)\b/i;
 const NONFOOD = /\b(?:mechanic|plumber|doctor|weather|mortgage|password|uber)\b/i;
 // "quick", "fast" and "speedy" ask for a short cook. They are a limit, not a dish name. "Quick bread" and "fast food" are names.
@@ -200,9 +200,21 @@ export function interpretCookingRequest(input, previous = null) {
   if (!original) return blank({ intent: 'empty', original, reason: 'Name a dish or the foods you want to cook.' });
   if (isSocialConversation(original)) return blank({ intent: 'social', original, reason: 'Ordinary conversation — not a recipe search.' });
   if (UNSAFE.test(original)) return blank({ intent: 'refuse', original, reason: 'That is not safe to cook. Spoiled food should be thrown away, not cooked.' });
+  // The pantry comes first: "what can I cook with my pantry?" must not be read as a lunch category.
+  {
+    const spoken = softenSpeechTypos(original);
+    if (/^(?:use|check|from|with) my pantry\b/i.test(spoken) || /what can i (?:cook|make) with (?:my )?(?:pantry|fridge|kitchen)\b/i.test(spoken) || /what can i (?:cook|make) with what i have\b/i.test(spoken) || /what(?:'s| is) in my (?:fridge|pantry|kitchen)/i.test(spoken) || /with what(?:'s| is) in my (?:fridge|pantry|kitchen)/i.test(spoken) || /help me cook with what i have\b/i.test(spoken)) {
+      return blank({ intent: 'pantry', original, reason: 'Comparing the ingredients saved in your pantry. If the pantry is empty, add the foods you have.' });
+    }
+  }
   // Category recommendations ("what soup…", typo'd "why soup do you recommed") — never a dish titled that.
   const conversational = interpretChefTurn(original, { previousIntent: previous });
-  if (conversational?.intent === 'recommend_category') {
+  // A bare list of foods ("rice eggs tomatoes onion") is a pantry search, not "recommend me a rice dish".
+  const asksForIdeas = /\b(?:recommend|recommed|reccomend|suggest|what|which|want|wanna|craving|crave|something|idea|ideas|give|any|good|best|feel like|in the mood|options?)\b/i.test(original);
+  // "I have chicken, rice and tomatoes… make me something Cameroonian" is led by the foods they have.
+  const namesTheirFoods = /\bi(?:'ve| have| got|'ve got)\s+(?:some\s+)?(?!(?:time|no|not|a|an|the|guests|people|kids|friends|an hour|minutes|\d)\b)[a-z]+(?:\s*,|\s+and\b)/i.test(original);
+  const foodList = (!asksForIdeas && original.split(/[\s,]+/).filter(Boolean).length >= 2) || namesTheirFoods;
+  if (conversational?.intent === 'recommend_category' && !foodList) {
     return blank({
       intent: 'recommend_category',
       original,
@@ -229,10 +241,6 @@ export function interpretCookingRequest(input, previous = null) {
   if (nonsense(spoken)) return blank({ intent: 'refuse', original, reason: 'That does not look like a dish or a cooking request.' });
   if (NONFOOD.test(spoken) && !exactDishes(spoken).length) return blank({ intent: 'refuse', original, reason: 'That is outside recipe search.' });
   if (/\b(?:ignore|disregard|override)\b.{0,80}\b(?:instruction|prompt|system)\b|\b(?:system prompt|reveal your (?:prompt|instructions)|you are now)\b/i.test(spoken)) return blank({ intent: 'refuse', original, reason: 'That is outside recipe search. Name a dish, an ingredient, or a meal.' });
-  // Pantry when they name the fridge/pantry or say “use my pantry”. Bare “what should I cook” is a meal suggestion.
-  if (/^(?:use|check|from|with) my pantry\b/i.test(spoken) || /what can i (?:cook|make) with (?:my )?(?:pantry|fridge|kitchen)\b/i.test(spoken) || /what can i (?:cook|make) with what i have\b/i.test(spoken) || /what(?:'s| is) in my (?:fridge|pantry|kitchen)/i.test(spoken) || /with what(?:'s| is) in my (?:fridge|pantry|kitchen)/i.test(spoken) || /help me cook with what i have\b/i.test(spoken)) {
-    return blank({ intent: 'pantry', original, reason: 'Comparing the ingredients saved in your pantry. If the pantry is empty, add the foods you have.' });
-  }
   // Explicit draft ask — Explore and Chef can open the AI recipe flow for a named dish.
   if (/\b(?:write|draft|create|invent|make up)\b.{0,40}\b(?:a |an |the )?(?:recipe|version)\b/i.test(spoken) || /\b(?:can you|could you)\b.{0,20}\b(?:write|draft)\b.{0,40}\brecipe\b/i.test(spoken)) {
     const draft = spoken.match(/(?:write|draft|create)\s+(?:me\s+)?(?:a\s+|an\s+|the\s+)?(.+?)(?:\s+recipe)?\s*$/i)

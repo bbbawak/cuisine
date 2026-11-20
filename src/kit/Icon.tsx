@@ -12,6 +12,7 @@ const PATHS = {
   muted: 'M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6',
   arrowDown: 'M12 4v16M5 13l7 7 7-7',
   arrowUp: 'M12 20V4M5 11l7-7 7 7',
+  arrowOut: 'M7 17L17 7M10 7h7v7',
   utensils: 'M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-1.7 1.2-2.5 3.4-2.5 6v3H16v9M16 3v18',
   fillIn: 'M17 17L7 7M7 15V7h8',
   arrowRight: 'M5 12h14M13 6l6 6-6 6',

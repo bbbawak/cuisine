@@ -7,8 +7,8 @@ export const everydayRecipes = [
   "source": "generated",
   "sourceLabel": "AI-assisted",
   "aiAssisted": true,
-  "description": "An everyday soy-seasoned chicken ramen using prepared stock and cooked chicken. Review the stock and noodle labels for allergens.",
-  "originNote": "AI-assisted Cuisine home preparation. Not kitchen-tested. Kikkoman’s chicken ramen is a related documented preparation, with an overnight marinade. This version uses prepared stock and cooked chicken, so its timings and method differ.",
+  "description": "An everyday soy-seasoned chicken ramen using prepared broth and cooked chicken. Review the broth and noodle labels for allergens.",
+  "originNote": "AI-assisted Cuisine home preparation. Not kitchen-tested. Kikkoman’s chicken ramen is a related documented preparation, with an overnight marinade. This version uses prepared broth and cooked chicken, so its timings and method differ.",
   "originSources": [
     "https://www.kikkoman.com/en/cookbook/recipe/00001869.html"
   ],
@@ -45,7 +45,7 @@ export const everydayRecipes = [
       "unit": "g"
     },
     {
-      "name": "Low-sodium chicken stock",
+      "name": "Low-sodium chicken broth",
       "amount": "900",
       "unit": "ml"
     },
@@ -86,8 +86,8 @@ export const everydayRecipes = [
     }
   ],
   "steps": [
-    "Wash the bok choy and green onions. Separate the bok choy leaves and stems, chop the stems into bite-size pieces and thinly slice the green onions. Peel and slice the ginger and crush the garlic. Slice the cooked chicken. This recipe starts with cooked chicken and prepared stock.",
-    "Bring the chicken stock, ginger and garlic to a gentle simmer in a saucepan. Partially cover and simmer for 10 minutes. Stir in the soy sauce, starting with one tablespoon and adding the rest after tasting the broth.",
+    "Wash the bok choy and green onions. Separate the bok choy leaves and stems, chop the stems into bite-size pieces and thinly slice the green onions. Peel and slice the ginger and crush the garlic. Slice the cooked chicken. This recipe starts with cooked chicken and prepared broth.",
+    "Bring the chicken broth, ginger and garlic to a gentle simmer in a saucepan. Partially cover and simmer for 10 minutes. Stir in the soy sauce, starting with one tablespoon and adding the rest after tasting the broth.",
     "Add the bok choy stems and simmer for 3 minutes. Add the leaves and cooked chicken, then simmer for another 3 to 5 minutes until the greens are tender and the chicken is hot throughout, reaching 74°C / 165°F. Remove the ginger and garlic if desired.",
     "While the broth simmers, bring a separate pot of water to a boil. Cook the ramen noodles for the package time, testing a strand for tenderness, then drain. Cooking in a separate pot keeps excess starch out of the soup.",
     "Divide the drained noodles between two warm bowls. Ladle over the broth, chicken and greens. Divide the sesame oil and sliced green onions over the bowls and serve immediately. If the broth tastes too salty, dilute with hot water before serving."

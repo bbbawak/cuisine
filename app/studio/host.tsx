@@ -1,5 +1,7 @@
 import { DeviceCheck } from '@/features/studio/DeviceCheck';
 import { ServiceReadiness } from '@/features/studio/ServiceReadiness';
+import { CookTogetherCamera, type CookCameraLayout } from '@/features/cook/CookTogetherCamera';
+import { LiveCameraPreview } from '@/features/cook/LiveCameraPreview';
 import { ResultPager, useResultPage } from '@/kit/ResultPager';
 import { searchCatalog } from '../../shared/catalog-search';
 import { loadPublishedCatalog } from '@/lib/catalog';
@@ -26,6 +28,7 @@ export default function HostStudioScreen() {
   const [guests, setGuests] = useState('');
   const [cohosts, setCohosts] = useState('');
   const [visibility, setVisibility] = useState<'public' | 'followers' | 'invite'>('invite');
+  const [cameraLayout, setCameraLayout] = useState<CookCameraLayout>('together');
   const [recipeId, setRecipeId] = useState('');
   const [query, setQuery] = useState('');
   const [chosen, setChosen] = useState<Recipe | null>(null);
@@ -180,6 +183,14 @@ export default function HostStudioScreen() {
             <Field label="Co-hosts" value={cohosts} onChange={setCohosts} placeholder="Names or @usernames" suggest="person" fill="list" />
           </>
         ) : null}
+        <Text style={heading(colors.text)}>Camera layout</Text>
+        <CookTogetherCamera
+          layout={cameraLayout}
+          onLayout={setCameraLayout}
+          preview={<LiveCameraPreview />}
+          step={picked ? <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Cooking {picked.title}</Text> : <Text style={{ color: colors.textMuted }}>Pick a recipe to preview the step panel.</Text>}
+          timer={<Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 13 }}>Timer appears when the room is live · layout: {cameraLayout}</Text>}
+        />
         <Check on={adult} label="I am 18 or older" onPress={() => setAdult((value) => !value)} />
         <Check on={conduct} label="I'll keep this room about cooking" onPress={() => setConduct((value) => !value)} />
         {!picked ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium' }}>Choose a recipe, then go live.</Text> : null}

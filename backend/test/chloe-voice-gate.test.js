@@ -115,5 +115,18 @@ describe('Chloe voice gate (hands-free listening)', () => {
     assert.match(line, /pasta e fagioli/i);
     assert.match(line, /minestrone/i);
     assert.notEqual(interpretChefChatTurn('Tell me a dish you want to cook').kind, 'account');
+    const second = interpretChefChatTurn('Open the second one', { previous: turn });
+    assert.equal(second.kind, 'recipe');
+    assert.match(String(second.dish || ''), /minestrone/i);
+  });
+
+  it('keeps a cook interrupt and a bare wait while Chloe is open', () => {
+    const session = { active: true, priorMode: 'speak' };
+    assert.equal(shouldAcceptVoiceTurn('Wait', session).ok, true);
+    assert.equal(shouldAcceptVoiceTurn('Okay', session).ok, true);
+    assert.equal(shouldAcceptVoiceTurn("Wait, my onion's already soft", session).ok, true);
+    const spoken = 'Soften the diced onion in a little oil over medium heat until it turns translucent.';
+    assert.match(stripTtsEcho(`${spoken} Wait, my onion's already soft`, spoken), /onion/i);
+    assert.equal(shouldAcceptVoiceTurn('Wait').ok, false);
   });
 });

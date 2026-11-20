@@ -45,7 +45,8 @@ function tidyDish(text) {
     .replace(/\b(?:dinner|lunch|breakfast|tonight|this week)\b/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim()
-    .replace(/[,.;:]+$/, '');
+    .replace(/[,.;:]+$/, '')
+    .replace(/\s+(?:on|for)$/i, '');
 }
 
 function parseDefaultServings(text) {
@@ -159,6 +160,10 @@ export function isWeekPlanAuthorizeAsk(text) {
   return Boolean(parseWeekPlanSave(text) || parseWeekPlanMove(text));
 }
 
+/**
+ * @param {any} week
+ * @param {{ dish?: string, planDay?: string | number, meal?: string }} [options]
+ */
 export function findPlanMeal(week, { dish, planDay, meal = 'dinner' } = {}) {
   const days = Array.isArray(week?.days) ? week.days : [];
   const wantMeal = meal || 'dinner';

@@ -1,6 +1,7 @@
 // Dish identity for search. A shared word, a shared ingredient, or a near spelling of a
 // different known dish is not the dish that was asked for.
 import { dishRecords, matchCountry, cuisinePlace } from './world.js';
+import { stemWord } from './word-stem.js';
 
 const SATISFIES = new Set(['exact', 'alias', 'variant', 'regional']);
 const STOP = new Set(['with', 'and', 'style', 'home', 'the', 'a']);
@@ -11,9 +12,7 @@ export function foldIdentity(value) {
   return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
-function stem(word) {
-  return word.length > 3 && word.endsWith('s') ? word.slice(0, -1) : word;
-}
+const stem = stemWord;
 
 let names = null;
 function dishNames() {

@@ -69,7 +69,9 @@ export function buildSearchPlan(query, result = {}) {
   else if (INJECTION.test(asked)) fallback = { kind: 'refuse', reason: 'That search cannot change how Cuisine works.' };
   else if (heard.intent === 'refuse' || heard.intent === 'contradiction') fallback = { kind: heard.intent, reason: heard.reason };
   else if (heard.intent === 'clarify') fallback = { kind: 'clarify', reason: heard.reason };
-  else if (heard.intent === 'pantry' || heard.intent === 'undecided') fallback = { kind: heard.intent === 'pantry' ? 'pantry' : 'explain', reason: heard.reason };
+  else if (heard.intent === 'pantry' || heard.intent === 'undecided' || heard.intent === 'suggest') {
+    fallback = { kind: heard.intent === 'pantry' ? 'pantry' : heard.intent === 'suggest' ? 'suggest' : 'explain', reason: heard.reason };
+  }
   else if (result.unsupportedConstraints?.length) fallback = { kind: 'explain', reason: result.notice || 'This search does not support leaving out a diet. Name the diet you want.' };
   else if (ambiguous) fallback = { kind: 'choose', reason: 'More than one reading fits. Choose a dish or a cuisine.', choices: ranked };
   else if (published) fallback = { kind: 'verified', count: published };

@@ -101,9 +101,16 @@ export function recipeSourceLine(recipe) {
 
 export function recipeDetailNote(recipe) {
   const item = recipeProvenance(recipe);
+  const adaptation = String(recipe.adaptationNote || '').trim();
+  const style = String(recipe.preparationStyle || recipe.variation || '').trim();
+  const adaptationLine = adaptation
+    ? adaptation
+    : /home-adaptation|light-adaptation|simplified/i.test(style)
+      ? 'Home adaptation. Not a single traditional standard for every kitchen.'
+      : '';
   if (item.source === 'ai') {
-    if (item.verification === 'kitchen-tested') return 'AI-assisted recipe. A documented cooking test is on file. That test does not establish cultural authenticity.';
-    return 'AI-assisted recipe. Not kitchen-tested: this recipe was not cooked as a test. Automated checks do not establish authenticity or chef approval.';
+    if (item.verification === 'kitchen-tested') return ['AI-assisted recipe. A documented cooking test is on file. That test does not establish cultural authenticity.', adaptationLine].filter(Boolean).join(' ');
+    return ['AI-assisted recipe. Not kitchen-tested: this recipe was not cooked as a test. Automated checks do not establish authenticity or chef approval.', adaptationLine].filter(Boolean).join(' ');
   }
   if (item.source === 'chef') {
     const tested = item.verification === 'kitchen-tested' ? ' Kitchen-tested from a recorded cooking test.' : '';
@@ -113,7 +120,7 @@ export function recipeDetailNote(recipe) {
   if (item.source === 'community') return item.aiAssisted ? `Community recipe by ${item.creator}. AI helped with the edit. ${item.creator || 'The cook'} remains the author.` : `Community recipe by ${item.creator || 'a community cook'}.`;
   if (item.source === 'personal') return item.aiAssisted ? 'Your private version. AI assistance stays on this copy, and this copy does not replace the original.' : 'Your recipe. It stays in your cookbook until you choose who can see it.';
   if (item.source === 'historical') return 'Dish name. Open it and Cuisine writes a recipe.';
-  return 'Cuisine recipe.';
+  return ['Cuisine recipe.', adaptationLine].filter(Boolean).join(' ');
 }
 
 export function matchesRecipeSource(recipe, filter) {

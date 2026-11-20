@@ -239,7 +239,7 @@ export const restHolidayRecipes = [
   substitutions: ['Leave out the sugar for unsweetened tea. Brew it the same way.'],
   steps: [
     'An adult boils the water. Take it off the heat, add the tea bags, and leave them for about 6 minutes. Remove the bags.',
-    'Stir in the sugar until it dissolves. Leave the tea for about 30 minutes, until it is no longer steaming, then pour it over ice.',
+    'Stir in the sugar until it loosens into a smooth mixture. Leave the tea for about 30 minutes, until it is no longer steaming, then pour it over ice.',
   ],
 },
 {
@@ -293,7 +293,7 @@ export const restHolidayRecipes = [
   ingredients: [
     { name: 'Corn husks', amount: '20', unit: 'pcs', note: 'dried' },
     { name: 'Masa harina', amount: '300', unit: 'g' },
-    { name: 'Chicken stock', amount: '360', unit: 'ml', note: 'warm' },
+    { name: 'Chicken broth', amount: '360', unit: 'ml', note: 'warm' },
     { name: 'Lard or butter', amount: '120', unit: 'g', note: 'softened' },
     { name: 'Baking powder', amount: '1', unit: 'tsp' },
     { name: 'Salt', amount: '1', unit: 'tsp' },
@@ -305,7 +305,7 @@ export const restHolidayRecipes = [
   steps: [
     'Cover the corn husks with warm water and leave them for about 20 minutes, until they bend without cracking.',
     'An adult simmers the chicken in water with the onion for about 20 minutes, until the thickest piece reaches 74°C / 165°F. Shred the meat and stir in the chile sauce.',
-    'Beat the lard or butter with the baking powder and salt until fluffy, about 3 minutes. Mix in the masa harina and warm stock until a soft dough forms that does not crack when pinched.',
+    'Beat the lard or butter with the baking powder and salt until fluffy, about 3 minutes. Mix in the masa harina and warm broth until a soft dough forms that does not crack when pinched.',
     'Spread masa on the smooth side of a husk, add a strip of chicken, and fold the husk. Stand the packets in a steamer. An adult steams them, covered, for about 60 minutes, until the masa pulls away from the husk cleanly.',
   ],
 },
@@ -581,7 +581,7 @@ export const restHolidayRecipes = [
 },
 {
   id: 'hol-short-ribs', title: 'Braised Short Ribs', cuisine: 'American', country: 'United States',
-  description: 'Beef short ribs browned, then braised in stock and tomato until the meat pulls from the bone. An adult handles the raw beef and the oven.',
+  description: 'Beef short ribs browned, then braised in broth and tomato until the meat pulls from the bone. An adult handles the raw beef and the oven.',
   image: '/photos/hol-short-ribs.jpg',
   tags: ['occasion:Christmas', 'occasion:Winter meals'], sections: { Christmas: 'Centerpiece', 'Winter meals': 'The pot' },
   prepMinutes: 20, cookMinutes: 180, waitMinutes: 0, servings: 4,
@@ -595,13 +595,13 @@ export const restHolidayRecipes = [
     { name: 'Carrot', amount: '2', unit: 'pcs', note: 'diced' },
     { name: 'Garlic', amount: '3', unit: 'cloves', note: 'minced' },
     { name: 'Tomato paste', amount: '1', unit: 'tbsp' },
-    { name: 'Beef stock', amount: '500', unit: 'ml' },
+    { name: 'Beef broth', amount: '500', unit: 'ml' },
     { name: 'Thyme', amount: '3', unit: 'sprigs' },
   ],
   substitutions: ['Do not use a pork-loin time for short ribs. They need the long braise.'],
   steps: [
     'An adult heats the oven to 160°C / 325°F. Season the ribs with salt and black pepper. Brown them in the oil over medium heat for about 4 minutes on each side. Set them aside.',
-    'Cook the onion and carrot for about 6 minutes, until soft. Add the garlic and tomato paste and cook for about 1 minute. Add the stock and thyme and scrape the pan.',
+    'Cook the onion and carrot for about 6 minutes, until soft. Add the garlic and tomato paste and cook for about 1 minute. Add the broth and thyme and scrape the pan.',
     'Return the ribs. Cover and bake for about 2 hours 30 minutes, until a fork twists the meat off the bone. The beef will be well above 63°C / 145°F. Take out the thyme.',
   ],
 },
@@ -1012,7 +1012,7 @@ export const restHolidayRecipes = [
     { name: 'Green bell pepper', amount: '1', unit: 'pcs', note: 'diced' },
     { name: 'Garlic', amount: '3', unit: 'cloves', note: 'minced' },
     { name: 'Crushed tomato', amount: '200', unit: 'g' },
-    { name: 'Chicken stock', amount: '500', unit: 'ml' },
+    { name: 'Chicken broth', amount: '500', unit: 'ml' },
     { name: 'Oil', amount: '1', unit: 'tbsp' },
     { name: 'Thyme', amount: '1/2', unit: 'tsp' },
     { name: 'Cayenne', amount: '1/4', unit: 'tsp' },
@@ -1021,7 +1021,7 @@ export const restHolidayRecipes = [
   substitutions: ['Gumbo is a separate soup thickened with a roux and served over rice. Do not use this method for gumbo.'],
   steps: [
     'An adult warms the oil over medium heat. Cook the chicken for about 6 minutes, until it reaches 74°C / 165°F. Add the sausage and brown it for about 3 minutes. Add the onion, celery, and pepper and cook for about 6 minutes, until soft. Add the garlic and thyme for about 1 minute.',
-    'Stir in the rice, tomato, stock, and cayenne. Bring it to a boil, cover, and cook on low for about 20 minutes, until the rice is tender.',
+    'Stir in the rice, tomato, broth, and cayenne. Bring it to a boil, cover, and cook on low for about 20 minutes, until the rice is tender.',
     'Leave the pot covered off the heat for about 5 minutes. Taste before adding the salt. Put leftovers in the fridge.',
   ],
 },
@@ -1041,7 +1041,7 @@ export const restHolidayRecipes = [
     { name: 'Celery', amount: '1', unit: 'stalk', note: 'diced' },
     { name: 'Green bell pepper', amount: '1', unit: 'pcs', note: 'diced' },
     { name: 'Garlic', amount: '2', unit: 'cloves', note: 'minced' },
-    { name: 'Chicken stock', amount: '400', unit: 'ml' },
+    { name: 'Chicken broth', amount: '400', unit: 'ml' },
     { name: 'Thyme', amount: '1/2', unit: 'tsp' },
     { name: 'Cayenne', amount: '1/4', unit: 'tsp' },
     { name: 'Rice', amount: '200', unit: 'g' },
@@ -1052,7 +1052,7 @@ export const restHolidayRecipes = [
   steps: [
     'Meanwhile boil the rice in the water, covered, for about 18 minutes, until tender. Leave it covered off the heat for about 5 minutes.',
     'An adult melts the butter over medium heat, whisks in the flour, and cooks it for about 8 minutes, stirring, until the roux is the color of peanut butter and smells toasted, not burnt.',
-    'Add the onion, celery, and pepper. Cook for about 6 minutes, until soft. Add the garlic, thyme, and cayenne for about 1 minute. Whisk in the stock and simmer for about 8 minutes, until the gravy coats a spoon.',
+    'Add the onion, celery, and pepper. Cook for about 6 minutes, until soft. Add the garlic, thyme, and cayenne for about 1 minute. Whisk in the broth and simmer for about 8 minutes, until the gravy coats a spoon.',
     'Add the shrimp and salt. Cook for about 4 minutes, until the shrimp are pink and opaque. Serve over the rice.',
   ],
 },
@@ -1233,7 +1233,7 @@ export const restHolidayRecipes = [
     { name: 'Onion', amount: '1', unit: 'pcs', note: 'diced' },
     { name: 'Carrot', amount: '3', unit: 'pcs', note: 'chunked' },
     { name: 'Potato', amount: '500', unit: 'g', note: 'chunked' },
-    { name: 'Beef stock', amount: '700', unit: 'ml' },
+    { name: 'Beef broth', amount: '700', unit: 'ml' },
     { name: 'Tomato paste', amount: '1', unit: 'tbsp' },
     { name: 'Thyme', amount: '2', unit: 'sprigs' },
     { name: 'Salt', amount: '1', unit: 'tsp' },
@@ -1242,7 +1242,7 @@ export const restHolidayRecipes = [
   substitutions: ['Irish stew is the lamb version and is a separate recipe.'],
   steps: [
     'An adult seasons the beef with salt and black pepper, tosses it with the flour, and browns it in the oil over medium heat for about 6 minutes. Add the onion and cook for about 4 minutes.',
-    'Add the stock, tomato paste, and thyme. Cover and simmer for about 1 hour 30 minutes. Add the carrot and potato and cook for about 25 minutes more, until the beef is tender and the vegetables are soft. Take out the thyme.',
+    'Add the broth, tomato paste, and thyme. Cover and simmer for about 1 hour 30 minutes. Add the carrot and potato and cook for about 25 minutes more, until the beef is tender and the vegetables are soft. Take out the thyme.',
   ],
 },
 {
@@ -1285,14 +1285,14 @@ export const restHolidayRecipes = [
     { name: 'Cumin', amount: '1', unit: 'tsp' },
     { name: 'Crushed tomato', amount: '400', unit: 'g' },
     { name: 'Kidney beans', amount: '1', unit: 'can', note: 'drained' },
-    { name: 'Beef stock', amount: '240', unit: 'ml' },
+    { name: 'Beef broth', amount: '240', unit: 'ml' },
     { name: 'Salt', amount: '1', unit: 'tsp' },
     { name: 'Oil', amount: '1', unit: 'tbsp' },
   ],
   substitutions: ['Pumpkin chili is a different pot and includes pumpkin puree.'],
   steps: [
     'An adult warms the oil over medium heat. Cook the beef and onion for about 8 minutes, until the beef reaches 71°C / 160°F and no pink remains. Add the garlic, chili powder, and cumin for about 1 minute.',
-    'Stir in the tomato, beans, stock, and salt. Simmer for about 25 minutes, until the chili is thick.',
+    'Stir in the tomato, beans, broth, and salt. Simmer for about 25 minutes, until the chili is thick.',
   ],
 },
 {

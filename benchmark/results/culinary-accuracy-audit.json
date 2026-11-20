@@ -1,0 +1,2021 @@
+{
+  "summary": {
+    "generatedAt": "2026-11-18T21:48:03.604Z",
+    "totalRecipesInspected": 405,
+    "recipesPassingAutomatedChecks": 298,
+    "recipesRequiringHumanReview": 107,
+    "recipesWithQuestionableIngredients": 40,
+    "recipesWithQuestionableQuantities": 0,
+    "missingEssentialIngredients": 1,
+    "suspectedIncorrectSubstitutions": 0,
+    "note": "Findings are staged for culinary review. This script does not overwrite catalog recipes. ~9000 source_leads remain rights-uncleared and are not used as amount averages."
+  },
+  "flagged": [
+    {
+      "id": "caprese",
+      "title": "Caprese Salad",
+      "profile": null,
+      "codes": [
+        "false-authority"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "false-authority",
+          "detail": "AI or unverified copy claims kitchen-tested / authentic / professionally verified."
+        }
+      ]
+    },
+    {
+      "id": "bruschetta",
+      "title": "Tomato Basil Bruschetta",
+      "profile": null,
+      "codes": [
+        "false-authority"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "false-authority",
+          "detail": "AI or unverified copy claims kitchen-tested / authentic / professionally verified."
+        }
+      ]
+    },
+    {
+      "id": "risotto",
+      "title": "Mushroom Risotto",
+      "profile": null,
+      "codes": [
+        "false-authority",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "false-authority",
+          "detail": "AI or unverified copy claims kitchen-tested / authentic / professionally verified."
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "ratatouille",
+      "title": "Ratatouille",
+      "profile": null,
+      "codes": [
+        "false-authority"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "false-authority",
+          "detail": "AI or unverified copy claims kitchen-tested / authentic / professionally verified."
+        }
+      ]
+    },
+    {
+      "id": "coqauvin",
+      "title": "Coq au Vin",
+      "profile": null,
+      "codes": [
+        "false-authority",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "false-authority",
+          "detail": "AI or unverified copy claims kitchen-tested / authentic / professionally verified."
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "burger",
+      "title": "Classic Beef Burger",
+      "profile": null,
+      "codes": [
+        "false-authority"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "false-authority",
+          "detail": "AI or unverified copy claims kitchen-tested / authentic / professionally verified."
+        }
+      ]
+    },
+    {
+      "id": "maccheese",
+      "title": "Stovetop Macaroni and Cheese",
+      "profile": null,
+      "codes": [
+        "false-authority"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "false-authority",
+          "detail": "AI or unverified copy claims kitchen-tested / authentic / professionally verified."
+        }
+      ]
+    },
+    {
+      "id": "tomyum",
+      "title": "Tom Yum Shrimp Soup",
+      "profile": null,
+      "codes": [
+        "false-authority",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "false-authority",
+          "detail": "AI or unverified copy claims kitchen-tested / authentic / professionally verified."
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "bibimbap",
+      "title": "Vegetable Bibimbap",
+      "profile": null,
+      "codes": [
+        "false-authority"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "false-authority",
+          "detail": "AI or unverified copy claims kitchen-tested / authentic / professionally verified."
+        }
+      ]
+    },
+    {
+      "id": "nasigoreng",
+      "title": "Nasi Goreng",
+      "profile": null,
+      "codes": [
+        "false-authority"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "false-authority",
+          "detail": "AI or unverified copy claims kitchen-tested / authentic / professionally verified."
+        }
+      ]
+    },
+    {
+      "id": "paella",
+      "title": "Seafood Paella",
+      "profile": null,
+      "codes": [
+        "false-authority",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "false-authority",
+          "detail": "AI or unverified copy claims kitchen-tested / authentic / professionally verified."
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "garlicshrimp",
+      "title": "Garlic Butter Shrimp",
+      "profile": null,
+      "codes": [
+        "false-authority"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "false-authority",
+          "detail": "AI or unverified copy claims kitchen-tested / authentic / professionally verified."
+        }
+      ]
+    },
+    {
+      "id": "lemonsalmon",
+      "title": "Lemon Garlic Baked Salmon",
+      "profile": null,
+      "codes": [
+        "false-authority"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "false-authority",
+          "detail": "AI or unverified copy claims kitchen-tested / authentic / professionally verified."
+        }
+      ]
+    },
+    {
+      "id": "fishchips",
+      "title": "Oven Fish and Chips",
+      "profile": null,
+      "codes": [
+        "false-authority"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "false-authority",
+          "detail": "AI or unverified copy claims kitchen-tested / authentic / professionally verified."
+        }
+      ]
+    },
+    {
+      "id": "chicken-shoyu-ramen",
+      "title": "Chicken Shoyu Ramen",
+      "profile": null,
+      "codes": [
+        "false-authority",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "false-authority",
+          "detail": "AI or unverified copy claims kitchen-tested / authentic / professionally verified."
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "fish-tacos",
+      "title": "Crispy Fish Tacos",
+      "profile": null,
+      "codes": [
+        "false-authority"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "false-authority",
+          "detail": "AI or unverified copy claims kitchen-tested / authentic / professionally verified."
+        }
+      ]
+    },
+    {
+      "id": "mapo-tofu",
+      "title": "Chinese Mapo Tofu",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": ""
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "pho-chicken",
+      "title": "Vietnamese Chicken Pho",
+      "profile": null,
+      "codes": [
+        "stock-not-listed"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "stock-not-listed",
+          "detail": "Steps mention stock/broth but no matching ingredient is listed.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "ndole-shrimp",
+      "title": "Cameroonian Ndolé with Shrimp and Fried Plantains",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": ""
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "poulet-dg",
+      "title": "Cameroonian Poulet DG",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": ""
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "thieboudienne",
+      "title": "Senegalese Thiéboudienne",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": ""
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "bourguignon",
+      "title": "Beef Bourguignon",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": ""
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "onion-soup",
+      "title": "French Onion Soup",
+      "profile": null,
+      "codes": [
+        "generic-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": "beef or vegetable"
+        }
+      ]
+    },
+    {
+      "id": "hol-roast-turkey",
+      "title": "Roast Turkey",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": "low-sodium chicken or turkey, for the pan"
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-bread-stuffing",
+      "title": "Bread Stuffing",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": "chicken or vegetable"
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-turkey-gravy",
+      "title": "Turkey Gravy",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": "turkey or chicken"
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-brisket",
+      "title": "Braised Beef Brisket",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": ""
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-matzo-ball-soup",
+      "title": "Matzo Ball Soup",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-hoppin-john",
+      "title": "Hoppin' John",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-cajun-turkey",
+      "title": "Cajun Turkey",
+      "profile": null,
+      "codes": [
+        "generic-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": "for the pan"
+        }
+      ]
+    },
+    {
+      "id": "hol-creole-turkey",
+      "title": "Creole Turkey",
+      "profile": null,
+      "codes": [
+        "generic-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": "for the pan"
+        }
+      ]
+    },
+    {
+      "id": "hol-maple-glazed-turkey",
+      "title": "Maple-Glazed Turkey",
+      "profile": null,
+      "codes": [
+        "generic-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": "for the pan"
+        }
+      ]
+    },
+    {
+      "id": "hol-honey-glazed-turkey",
+      "title": "Honey-Glazed Turkey",
+      "profile": null,
+      "codes": [
+        "generic-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": "for the pan"
+        }
+      ]
+    },
+    {
+      "id": "hol-citrus-herb-turkey",
+      "title": "Citrus-Herb Turkey",
+      "profile": null,
+      "codes": [
+        "generic-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": "for the pan"
+        }
+      ]
+    },
+    {
+      "id": "hol-dry-brined-turkey",
+      "title": "Dry-Brined Turkey",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": ""
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-wet-brined-turkey",
+      "title": "Wet-Brined Turkey",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": ""
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-turkey-roulade",
+      "title": "Turkey Roulade",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": ""
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-pot-roast",
+      "title": "Pot Roast",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": ""
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-cornbread-dressing",
+      "title": "Cornbread Dressing",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": ""
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-sausage-stuffing",
+      "title": "Sausage Stuffing",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": ""
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-oyster-stuffing",
+      "title": "Oyster Stuffing",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": ""
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-wild-rice-stuffing",
+      "title": "Wild Rice Stuffing",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": ""
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-mushroom-stuffing",
+      "title": "Mushroom Stuffing",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-cranberry-walnut-stuffing",
+      "title": "Cranberry Walnut Stuffing",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": ""
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-collard-greens",
+      "title": "Collard Greens",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": ""
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-smothered-turkey-wings",
+      "title": "Smothered Turkey Wings",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": ""
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-mushroom-gravy",
+      "title": "Mushroom Gravy",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-pumpkin-soup",
+      "title": "Pumpkin Soup",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-gumbo",
+      "title": "Chicken and Sausage Gumbo",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": ""
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-arroz-con-gandules",
+      "title": "Arroz con Gandules",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": ""
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-pancit",
+      "title": "Pancit",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": ""
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-garlic-butter-turkey",
+      "title": "Garlic-Butter Turkey",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-sage-onion-stuffing",
+      "title": "Sage and Onion Stuffing",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-chicken-and-dressing",
+      "title": "Chicken and Dressing",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-apple-sausage-stuffing",
+      "title": "Apple Sausage Stuffing",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-chestnut-stuffing",
+      "title": "Chestnut Stuffing",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-sourdough-stuffing",
+      "title": "Sourdough Stuffing",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-brioche-stuffing",
+      "title": "Brioche Stuffing",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-bacon-stuffing",
+      "title": "Bacon Stuffing",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-rice-dressing",
+      "title": "Rice Dressing",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-dirty-rice",
+      "title": "Dirty Rice",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-gluten-free-stuffing",
+      "title": "Gluten-Free Stuffing",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-southern-green-beans",
+      "title": "Southern Green Beans",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-wild-rice-mushroom-casserole",
+      "title": "Wild Rice and Mushroom Casserole",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-mustard-greens",
+      "title": "Mustard Greens",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-turnip-greens",
+      "title": "Turnip Greens",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-green-beans-potatoes",
+      "title": "Green Beans with Potatoes",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-smothered-chicken",
+      "title": "Smothered Chicken",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-turkey-necks",
+      "title": "Turkey Necks with Gravy",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-collards-ham-hock",
+      "title": "Collard Greens with Ham Hock",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-black-eyed-peas",
+      "title": "Black-Eyed Peas",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-lima-beans",
+      "title": "Lima Beans",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-butter-beans",
+      "title": "Butter Beans",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-giblet-gravy",
+      "title": "Giblet Gravy",
+      "profile": null,
+      "codes": [
+        "stock-not-listed"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "stock-not-listed",
+          "detail": "Steps mention stock/broth but no matching ingredient is listed.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-red-beans-rice",
+      "title": "Red Beans and Rice",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-drippings-gravy",
+      "title": "Turkey Drippings Gravy",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-onion-gravy",
+      "title": "Vegetarian Onion Gravy",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-tamales",
+      "title": "Tamales",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-pozole",
+      "title": "Pozole Rojo",
+      "profile": null,
+      "codes": [
+        "stock-not-listed"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "stock-not-listed",
+          "detail": "Steps mention stock/broth but no matching ingredient is listed.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-pepper-soup",
+      "title": "Pepper Soup",
+      "profile": null,
+      "codes": [
+        "stock-not-listed"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "stock-not-listed",
+          "detail": "Steps mention stock/broth but no matching ingredient is listed.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-short-ribs",
+      "title": "Braised Short Ribs",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-jambalaya",
+      "title": "Jambalaya",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-shrimp-etouffee",
+      "title": "Shrimp Etouffee",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-beef-stew",
+      "title": "Beef Stew",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-chili",
+      "title": "Chili con Carne",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-turkey-pot-pie",
+      "title": "Leftover Turkey Pot Pie",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": "turkey or chicken"
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-turkey-soup",
+      "title": "Leftover Turkey Noodle Soup",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": "turkey or chicken"
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-german-potato-salad",
+      "title": "German Potato Salad",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": "chicken or vegetable"
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-arroz-rojo",
+      "title": "Mexican Red Rice (Arroz Rojo)",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": "chicken"
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-enchiladas-rojas",
+      "title": "Chicken Enchiladas Rojas",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": "chicken, hot"
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-shepherds-pie",
+      "title": "Shepherd's Pie",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "hol-toshikoshi-soba",
+      "title": "Toshikoshi Soba",
+      "profile": null,
+      "codes": [
+        "stock-not-listed"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "stock-not-listed",
+          "detail": "Steps mention stock/broth but no matching ingredient is listed.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "soup-joumou",
+      "title": "Soup Joumou",
+      "profile": null,
+      "codes": [
+        "stock-not-listed"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "stock-not-listed",
+          "detail": "Steps mention stock/broth but no matching ingredient is listed.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "pelau",
+      "title": "Trinidad Chicken Pelau",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "sancocho-dominicano",
+      "title": "Sancocho Dominicano",
+      "profile": null,
+      "codes": [
+        "stock-not-listed"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "stock-not-listed",
+          "detail": "Steps mention stock/broth but no matching ingredient is listed.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "peppered-goat-meat",
+      "title": "Peppered Goat Meat",
+      "profile": null,
+      "codes": [
+        "stock-not-listed"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "stock-not-listed",
+          "detail": "Steps mention stock/broth but no matching ingredient is listed.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "goat-pepper-soup",
+      "title": "Goat Pepper Soup",
+      "profile": null,
+      "codes": [
+        "stock-not-listed"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "stock-not-listed",
+          "detail": "Steps mention stock/broth but no matching ingredient is listed.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "jollof",
+      "title": "Jollof Rice",
+      "profile": "jollof",
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": "chicken or vegetable · US cup (240 ml)"
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "egusi",
+      "title": "Egusi Soup",
+      "profile": "egusi",
+      "codes": [
+        "false-kitchen-tested"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "false-kitchen-tested",
+          "detail": "Recipe text claims kitchen-tested without a documented cooking record."
+        }
+      ]
+    },
+    {
+      "id": "jollof-cm",
+      "title": "Cameroon Jollof",
+      "profile": "jollof",
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": "chicken or vegetable · US cup (240 ml)"
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "egusi-cm",
+      "title": "Cameroon Egusi Soup",
+      "profile": "egusi-cm",
+      "codes": [
+        "dish-discourages-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "dish-discourages-stock",
+          "detail": "Cameroon Egusi Soup: this preparation typically relies on named broth, not a generic cup of stock.",
+          "prefer": "named_broth"
+        }
+      ]
+    },
+    {
+      "id": "groundnut",
+      "title": "Groundnut Soup",
+      "profile": null,
+      "codes": [
+        "undefined-stock",
+        "paste-dissolve"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        },
+        {
+          "severity": "medium",
+          "code": "paste-dissolve",
+          "detail": "A paste (e.g. peanut butter) is told to “dissolve”; prefer loosen / whisk smooth.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "moambe",
+      "title": "Poulet Moambe",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": ""
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "miso",
+      "title": "Miso Soup",
+      "profile": null,
+      "codes": [
+        "undefined-stock",
+        "paste-dissolve"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        },
+        {
+          "severity": "medium",
+          "code": "paste-dissolve",
+          "detail": "A paste (e.g. peanut butter) is told to “dissolve”; prefer loosen / whisk smooth.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "tagine",
+      "title": "Chicken Tagine",
+      "profile": null,
+      "codes": [
+        "generic-stock",
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "generic-stock",
+          "detail": "Ingredient “Stock” collapses distinct liquids (reserved cooking liquid, named broth, seasoning cube, water). Name the kind or mark optional.",
+          "ingredient": "Stock",
+          "note": ""
+        },
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    },
+    {
+      "id": "koki",
+      "title": "Koki",
+      "profile": "koki",
+      "codes": [
+        "missing-essential"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "missing-essential",
+          "detail": "Missing a defining ingredient for koki: /banana leaf/.",
+          "pattern": "/banana leaf/"
+        }
+      ]
+    },
+    {
+      "id": "lentilsoup",
+      "title": "Red Lentil Soup",
+      "profile": null,
+      "codes": [
+        "undefined-stock"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "code": "undefined-stock",
+          "detail": "Stock/broth is listed or used without saying how it is made or what kind to use.",
+          "from": "ingredient-step-validate"
+        }
+      ]
+    }
+  ]
+}

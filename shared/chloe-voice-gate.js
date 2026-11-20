@@ -4,7 +4,7 @@
  * audio, and food words inside unrelated sentences must not open recipes.
  */
 
-import { isFakeHearDish, isMicCheck, stripChefAddress } from './chef-voice.js';
+import { isCasualHello, isChefNameOnly, isFakeHearDish, isMicCheck, stripChefAddress } from './chef-voice.js';
 
 const KITCHEN = /\b(?:cook|cooking|recipe|recipes|make|making|bake|fry|boil|eat|eating|dinner|lunch|breakfast|brunch|supper|ingredient|ingredients|pantry|fridge|dish|dishes|meal|meals|food|hungry|chef|chloe|soup|stew|rice|corn|eru|jollof|fufu|taco|quesadilla|pasta|salad)\b/i;
 
@@ -23,6 +23,9 @@ const DIRECTED_ASK = /\b(?:i want|what (?:can|should|do you think)|can you|could
 const COOK_CONTROL = /\b(?:wait|stop|pause|hold on|next|continue|repeat|sauce|sticking|burning|fire|smoke)\b/i;
 
 const SIDE_CONVERSATION = /\b(?:did you see|have you seen|tell (?:him|her|them|mom|dad)|pick up the kids|my boss|the game|last night|traffic|school run|call (?:him|her|them)|he said|she said|we should go|let'?s go|coming over)\b/i;
+
+// Speech aimed at someone else in the room: "honey can you…", "mom, did you…", "grab the kids".
+const OTHER_PERSON = /^(?:hey |oh |ok |okay )?(?:honey|hon|babe|baby|sweetie|sweetheart|darling|mom|mum|mommy|dad|daddy|kids|guys|bro|dude|grandma|grandpa)\b|\b(?:grab|get|pick up|drop off|take) the kids\b|\b(?:put on|turn (?:on|off|up|down)) the (?:tv|music|game)\b/i;
 
 const SESSION_MODES = new Set(['ideas', 'surprise', 'ask', 'guide', 'recipe', 'mic_check', 'decide', 'clarify_hear_or_eat', 'serious']);
 
@@ -93,6 +96,7 @@ export function isDirectedOrRelated(text, ctx = {}) {
   if (SIDE_CONVERSATION.test(t) && !addressed && !directedAsk && !EXPLICIT_LOOKUP.test(t)) {
     return { ok: false, reason: 'side_conversation' };
   }
+  if (OTHER_PERSON.test(t) && !addressed) return { ok: false, reason: 'side_conversation' };
 
   if (addressed || directedAsk || EXPLICIT_LOOKUP.test(t) || COOK_CONTROL.test(t)) {
     return { ok: true, reason: addressed ? 'addressed' : 'directed' };
@@ -123,6 +127,10 @@ export function isDirectedOrRelated(text, ctx = {}) {
  * Whether a finalized mic transcript should become a Chloe turn at all.
  * Reject → stay silent and keep listening (NYLAA stay_silent equivalent).
  */
+/**
+ * @param {string} text
+ * @param {{ active?: boolean, priorMode?: string, spoken?: string, ideas?: string[] }} [context]
+ */
 export function shouldAcceptVoiceTurn(text, { active = false, priorMode = '', spoken = '', ideas = [] } = {}) {
   const raw = String(text || '').trim();
   if (!raw) return { ok: false, reason: 'empty' };
@@ -130,8 +138,14 @@ export function shouldAcceptVoiceTurn(text, { active = false, priorMode = '', sp
   const bare = stripChefAddress(raw) || raw;
   const t = fold(bare);
 
-  if (FILLER_ONLY.test(t) || wordCount(t) === 0) return { ok: false, reason: 'filler' };
+  if (FILLER_ONLY.test(t) || wordCount(t) === 0) {
+    // During a cook, "okay" means they heard you. It is not leftover filler.
+    if (active && /^(?:ok|okay)$/.test(t)) return { ok: true, reason: 'ack' };
+    return { ok: false, reason: 'filler' };
+  }
   if (isMicCheck(raw) || isMicCheck(bare)) return { ok: true, reason: 'mic_check' };
+  // A bare "wait" during a cook is the whole turn: pause and keep the step.
+  if (active && /^(?:wait|hold on|pause)(?: please)?$/.test(t)) return { ok: true, reason: 'pause' };
   if (isFakeHearDish(raw) || isFakeHearDish(bare)) return { ok: true, reason: 'mic_check' };
 
   // Trailing unfinished thought — wait for more audio; do not reply yet.
@@ -149,33 +163,27 @@ export function shouldAcceptVoiceTurn(text, { active = false, priorMode = '', sp
 
   const addressed = DIRECTED.test(fold(raw));
   const directedAsk = DIRECTED_ASK.test(t);
-  const followUp = isFollowUpSession({ active, priorMode });
-  const relating = isDirectedOrRelated(raw, { active, priorMode, spoken, ideas });
 
-  // Side conversation in the room — never answer.
-  if (!relating.ok && (relating.reason === 'side_conversation' || relating.reason === 'undirected' || relating.reason === 'undirected_during_session' || relating.reason === 'background')) {
-    return { ok: false, reason: relating.reason };
+  // Chloe is open because the cook opened her, so speech is for her unless it is clearly not:
+  // talk aimed at someone else, the TV, or an advert. "I have chicken and tomatoes" and
+  // "how long does it take" are answered, never dropped as "undirected".
+  if (!addressed && !directedAsk && !EXPLICIT_LOOKUP.test(t)) {
+    if (SIDE_CONVERSATION.test(t) || OTHER_PERSON.test(t)) return { ok: false, reason: 'side_conversation' };
   }
-
-  // Ad copy / ambient chatter with food words (“chips and flavors…”) — not a Chloe turn.
+  if (OTHER_PERSON.test(t) && !addressed) return { ok: false, reason: 'side_conversation' };
   if (
     wordCount(t) >= 5
     && !EXPLICIT_LOOKUP.test(t)
     && !addressed
     && !directedAsk
-    && (/\b(?:chips|flavors?|flavour|on sale|commercial|subscribe|for the whole family)\b/i.test(t) || (KITCHEN.test(t) && !followUp))
+    && /\b(?:chips|flavors?|flavour|on sale|commercial|subscribe|for the whole family)\b/i.test(t)
   ) {
     return { ok: false, reason: 'ambient_food_words' };
   }
+  if (isLikelyTtsEcho(raw, spoken)) return { ok: false, reason: 'tts_echo' };
 
-  if (!relating.ok) return { ok: false, reason: relating.reason || 'undirected' };
-
-  // Mid-conversation ambient without a directed ask still stays silent.
-  if (followUp && wordCount(t) >= 6 && !addressed && !directedAsk && !EXPLICIT_LOOKUP.test(t) && !COOK_CONTROL.test(t) && !relatedToThread(t, { spoken, ideas }) && !KITCHEN.test(t)) {
-    return { ok: false, reason: 'ambient_during_session' };
-  }
-
-  return { ok: true, reason: relating.reason || 'accept' };
+  const followUp = isFollowUpSession({ active, priorMode });
+  return { ok: true, reason: addressed ? 'addressed' : directedAsk ? 'directed' : followUp ? 'related_thread' : 'accept', ideas: ideas.length || undefined };
 }
 
 /**
@@ -185,10 +193,9 @@ export function shouldAcceptVoiceTurn(text, { active = false, priorMode = '', sp
 export function canDispatchRecipeLookup(text, turn = {}) {
   if (turn?.kind !== 'recipe') return false;
   const dish = String(turn.dish || '').trim();
-  if (!dish || dish.length < 2) return false;
-  if (isMicCheck(dish) || isFakeHearDish(dish)) return false;
-
   const raw = String(text || turn.original || '').trim();
+  if (!dish || dish.length < 2) return false;
+  if (isMicCheck(dish) || isFakeHearDish(dish) || isChefNameOnly(dish) || isChefNameOnly(raw) || isCasualHello(raw)) return false;
   const t = fold(stripChefAddress(raw) || raw);
 
   // Ordinal after a shortlist is a lookup of an established dish.

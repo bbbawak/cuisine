@@ -8,7 +8,7 @@ const DEFINING = [
   { test: /jollof/i, items: [
     { name: 'Red pepper', amount: '2', unit: 'pcs', role: 'essential' },
     { name: 'Tomato paste', amount: '2', unit: 'tbsp', role: 'essential' },
-    { name: 'Stock', amount: '2', unit: 'cups', role: 'essential' },
+    { name: 'Chicken or vegetable broth', amount: '2', unit: 'cups', role: 'essential' },
   ] },
   { test: /ndole/i, items: [{ name: 'Bitterleaf', amount: '300', unit: 'g', role: 'essential' }] },
   { test: /griot/i, items: [{ name: 'Pork', amount: '1', unit: 'kg', role: 'essential' }] },

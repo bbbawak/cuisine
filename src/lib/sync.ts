@@ -10,6 +10,7 @@ const SYNCED = new Set([
   'chefbuddy.discoveryPrefs',
   'chefbuddy.pantryLog',
   'chefbuddy.saved',
+  'chefbuddy.hearted',
   'chefbuddy.savedPosts',
   'chefbuddy.shop',
   'chefbuddy.chefNotes',

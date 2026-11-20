@@ -34,9 +34,11 @@ describe('country recipes', () => {
     assert.equal(recipeCountry(written), 'Cameroon');
     assert.equal(written.source, 'catalog');
     assert.equal(written.aiAssisted, false);
-    for (const name of ['Rice', 'Tomato paste', 'Red pepper', 'Stock']) {
+    for (const name of ['Rice', 'Tomato paste', 'Red pepper']) {
       assert.ok(written.ingredients.some((item) => item.name === name && item.amount));
     }
+    // The liquid is a named broth, never a bare "Stock" that reads like stockfish or a cube.
+    assert.ok(written.ingredients.some((item) => /broth/i.test(item.name) && item.amount));
     assert.match(written.steps.join(' '), /medium|low|heat/i);
     assert.equal(page.regional.find((item) => item.name === 'Ghana').recipeIds.length, 0);
   });

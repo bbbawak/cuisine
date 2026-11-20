@@ -26,7 +26,7 @@ function dish(overrides) {
 describe('food photo library', () => {
   it('uses the recipe file when an older generated picture is still on record', () => {
     const library = createLibrary();
-    library.seed([dish({ id: 'hol-mashed-potatoes', title: 'Mashed Potatoes', cuisine: 'American', image: '/photos/dish-mashed-potatoes.png', imageSource: 'generated' })]);
+    library.seed([dish({ id: 'hol-mashed-potatoes', title: 'Mashed Potatoes', cuisine: 'American', image: '/photos/dish-mashed-potatoes.jpg', imageSource: 'generated' })]);
     const shown = library.attach(dish({ id: 'hol-mashed-potatoes', title: 'Mashed Potatoes', cuisine: 'American', image: '/photos/dish-mashed-potatoes.jpg', imageSource: 'generated' }));
     assert.equal(shown.url, '/photos/dish-mashed-potatoes.jpg');
   });
@@ -50,13 +50,13 @@ describe('food photo library', () => {
     assert.equal(variation.label, 'Representative photograph of this dish');
   });
 
-  it('labels a Nigerian jollof photo as a similar dish on Ghanaian jollof', () => {
+  it('withholds a Nigerian jollof photo from Ghanaian jollof (similar ≠ this dish)', () => {
     const library = createLibrary();
     library.seed([dish()]);
     const ghana = library.attach(dish({ id: 'jollof-ghana', title: 'Jollof Rice', cuisine: 'Ghana' }));
-    assert.equal(ghana.url, 'https://images.example/jollof.jpg');
-    assert.equal(ghana.level, 3);
-    assert.match(ghana.label, /similar dish/);
+    assert.equal(ghana.url, '');
+    assert.ok(ghana.level >= 3);
+    assert.equal(ghana.label, '');
     assert.notEqual(visualIdentity(dish()).variationId, visualIdentity(dish({ cuisine: 'Ghana' })).variationId);
   });
 
@@ -104,8 +104,8 @@ describe('food photo library', () => {
       cuisine: 'Ghana',
       ingredients: [{ name: 'Rice', amount: '2', unit: 'cup' }, { name: 'Tomato', amount: '3', unit: 'pcs' }, { name: 'Onion', amount: '1', unit: 'pcs' }],
     }));
-    assert.equal(ghana.level, 3);
-    assert.equal(ghana.url, 'https://images.example/jollof.jpg');
+    assert.ok(ghana.level >= 3);
+    assert.equal(ghana.url, '');
     const smoky = library.attach(dish({
       id: 'jollof-smoky',
       title: 'Smoky Jollof Rice',
@@ -192,15 +192,15 @@ describe('food photo library', () => {
     const recipe = dish({ image: '' });
     const pending = library.attach(recipe);
     assert.equal(library.acceptGenerated(pending.id, 'https://images.example/generated.jpg', 'gpt-image-1'), null);
-    library.acceptGenerated(pending.id, '/photos/jollof.jpg', 'gpt-image-1');
+    library.acceptGenerated(pending.id, '/photos/jollof.png', 'gpt-image-1');
     const shown = library.attach(recipe);
-    assert.equal(shown.url, '/photos/jollof.jpg');
+    assert.equal(shown.url, '/photos/jollof.png');
     assert.equal(shown.source, 'generated');
     assert.match(shown.label, /Not a photograph/);
     assert.doesNotMatch(shown.label, /Photograph/);
     library.seed([dish({ image: 'https://images.unsplash.com/photo-1' })]);
     const kept = library.attach(dish({ image: 'https://images.unsplash.com/photo-1' }));
-    assert.equal(kept.url, '/photos/jollof.jpg');
+    assert.equal(kept.url, '/photos/jollof.png');
     assert.equal(kept.source, 'generated');
   });
 
@@ -216,9 +216,9 @@ describe('food photo library', () => {
   it('keeps a generated image when the same recipe is opened with a different ingredient list', () => {
     const library = createLibrary();
     const pending = library.attach(dish({ image: '' }));
-    library.acceptGenerated(pending.id, '/photos/jollof.jpg', 'gpt-image-1-mini');
+    library.acceptGenerated(pending.id, '/photos/jollof.png', 'gpt-image-1-mini');
     const shown = library.attach(dish({ image: '', ingredients: [{ name: 'Rice', amount: '1', unit: 'cup' }] }));
-    assert.equal(shown.url, '/photos/jollof.jpg');
+    assert.equal(shown.url, '/photos/jollof.png');
     assert.equal(shown.source, 'generated');
     assert.match(shown.label, /Not a photograph/);
   });
@@ -227,9 +227,9 @@ describe('food photo library', () => {
     const library = createLibrary();
     const pending = library.attach(dish({ image: '' }));
     library.acceptGenerated(pending.id, '/photos/jollof-generated.jpg', 'gpt-image-1');
-    library.seed([dish({ image: '/photos/jollof.jpg', credit: 'Wikimedia Commons, CC BY-SA' })]);
-    const shown = library.attach(dish({ image: '/photos/jollof.jpg' }));
-    assert.equal(shown.url, '/photos/jollof.jpg');
+    library.seed([dish({ image: '/photos/jollof.png', credit: 'Wikimedia Commons, CC BY-SA' })]);
+    const shown = library.attach(dish({ image: '/photos/jollof.png' }));
+    assert.equal(shown.url, '/photos/jollof.png');
     assert.equal(shown.source, 'photograph');
     assert.match(shown.label, /Representative photograph/);
   });

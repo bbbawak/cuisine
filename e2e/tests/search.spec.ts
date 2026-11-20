@@ -120,7 +120,8 @@ test('search suggestions lead to the full results instead of repeating the grid'
   await expect(page.getByTestId('recipe-results')).toHaveCount(0);
   await page.getByLabel('Search any dish, cuisine or ingredient').press('Enter');
   await expect(page.getByRole('heading', { name: 'Explore rice', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Open Rice and Peas/ }).first()).toBeVisible();
+  // Any rice dish leads the full results; the list is not a fixed order.
+  await expect(page.getByRole('button', { name: /^Open .*\bRice\b/ }).first()).toBeVisible();
 });
 
 test('an ingredient filter that matches nothing names the constraint and can be cleared', async ({ page }) => {

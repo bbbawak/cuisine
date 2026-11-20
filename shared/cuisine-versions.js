@@ -5,6 +5,8 @@ import { cuisinePlace, dishRecords, matchCountry } from './world.js';
 
 const FILLER = new Set(['recipe', 'recipes', 'dish', 'dishes', 'food', 'foods', 'cuisine', 'cuisines', 'meal', 'meals', 'something', 'some', 'with', 'and', 'the', 'a', 'an', 'for']);
 const BANNED = /authentic|traditional|original|verified|national dish/i;
+// Only dish kinds that commonly vary by country open the regional path. Fusion names like "pizza fries" do not.
+const KIND = new Set(['soup', 'stew', 'sauce', 'curry', 'porridge', 'salad', 'rice', 'bread', 'cake', 'broth', 'gumbo']);
 
 function wordsOf(value) {
   return foldSearch(value).split(' ').filter((word) => word && !FILLER.has(word));
@@ -18,9 +20,11 @@ function placeOf(value) {
 
 // A named dish with no published recipe can be cooked in more than one country.
 // A phrase that already matches published recipes, such as "tomato rice", stays a recipe search.
+// Fusion snacks without a country-kind word ("pizza fries") stay a write-the-dish search, not regional.
 export function cuisineListGap(query, recipes = []) {
   const words = wordsOf(query);
   if (words.length < 2 || words.length > 4) return false;
+  if (!words.some((word) => KIND.has(word))) return false;
   if (matchCountry(query) || (words.length === 1 && cuisinePlace(words[0]))) return false;
   if (styleGap(query, recipes)) return false;
   const phrase = words.join(' ');

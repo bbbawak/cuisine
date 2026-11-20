@@ -79,7 +79,7 @@ export function DishResults() {
         </View> : null}
       </View> : null}
       {first?.didYouMean ? <Text style={{ color: colors.text, fontFamily: 'Figtree_500Medium', fontSize: 15 }}>Showing results for <Text style={{ fontFamily: 'Figtree_700Bold' }}>{first.didYouMean}</Text>.</Text> : null}
-      {first ? <Text style={muted}>{first.total ? `Showing ${items.length} of ${first.total} dishes in Cuisine's collection` : 'No matching dish in the catalog. Cuisine can write an AI-assisted recipe.'}</Text> : null}
+      {first ? <Text style={muted}>{first.total ? `Showing ${items.length} of ${first.total} in this browse view` : 'No matching dish in the catalog. Cuisine can write an AI-assisted recipe.'}</Text> : null}
       {first?.mealUnrecorded ? <Text style={muted}>{first.mealUnrecorded} more {first.place?.name} dishes have no meal recorded, so they are not listed as {first.meal}.</Text> : null}
       {place ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         {items.map((hit) => <DishCard key={hit.id} hit={hit} width={`${100 / columns - 2}%`} onPress={() => router.push((hit.variantCount && place ? `/home/dishes?q=${encodeURIComponent(`${place.name} ${hit.name}`)}` : hitHref(hit)) as never)} />)}

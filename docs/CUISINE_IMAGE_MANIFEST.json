@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-11-14T17:42:32.422Z",
+  "generatedAt": "2026-11-16T06:18:18.420Z",
   "note": "No picture has been reviewed by a person yet, so none is \"approved\". \"unverified\" means a picture exists and has not been checked against its recipe.",
   "totals": {
-    "recipes": 506,
-    "withPicture": 351,
+    "recipes": 522,
+    "withPicture": 373,
     "byClass": {
       "unverified": 320,
-      "missing": 155,
-      "likely-incorrect": 17,
-      "unverified-license": 14
+      "missing": 149,
+      "unverified-license": 34,
+      "likely-incorrect": 19
     },
     "byPriority": {
       "1": 4,
       "2": 11,
       "3": 298,
-      "5": 130,
-      "6": 63
+      "5": 127,
+      "6": 82
     }
   },
   "priorities": {
@@ -921,7 +921,7 @@
     {
       "id": "hol-maamoul",
       "priority": 3,
-      "class": "missing"
+      "class": "unverified-license"
     },
     {
       "id": "hol-macaroni-pie",
@@ -1629,22 +1629,12 @@
       "class": "missing"
     },
     {
-      "id": "bourguignon",
-      "priority": 5,
-      "class": "missing"
-    },
-    {
       "id": "buffalo-chicken-pizza",
       "priority": 5,
       "class": "missing"
     },
     {
       "id": "butter-chicken",
-      "priority": 5,
-      "class": "missing"
-    },
-    {
-      "id": "carbonara",
       "priority": 5,
       "class": "missing"
     },
@@ -1699,16 +1689,6 @@
       "class": "likely-incorrect"
     },
     {
-      "id": "classic-eru",
-      "priority": 5,
-      "class": "likely-incorrect"
-    },
-    {
-      "id": "classic-kati-kati",
-      "priority": 5,
-      "class": "likely-incorrect"
-    },
-    {
       "id": "classic-ko",
       "priority": 5,
       "class": "missing"
@@ -1731,15 +1711,20 @@
     {
       "id": "classic-margherita-pizza",
       "priority": 5,
-      "class": "missing"
+      "class": "likely-incorrect"
     },
     {
       "id": "classic-neapolitan-pizza",
       "priority": 5,
-      "class": "missing"
+      "class": "likely-incorrect"
     },
     {
       "id": "congee",
+      "priority": 5,
+      "class": "missing"
+    },
+    {
+      "id": "cornchaff",
       "priority": 5,
       "class": "missing"
     },
@@ -1754,12 +1739,17 @@
       "class": "missing"
     },
     {
+      "id": "cuban-sandwich",
+      "priority": 5,
+      "class": "missing"
+    },
+    {
       "id": "curry",
       "priority": 5,
       "class": "missing"
     },
     {
-      "id": "eggplant-parm",
+      "id": "diri-ak-djon-djon",
       "priority": 5,
       "class": "missing"
     },
@@ -1777,6 +1767,11 @@
       "id": "egusi-with-fish",
       "priority": 5,
       "class": "likely-incorrect"
+    },
+    {
+      "id": "eru",
+      "priority": 5,
+      "class": "missing"
     },
     {
       "id": "eru-and-egg-stir-fry",
@@ -1834,12 +1829,22 @@
       "class": "missing"
     },
     {
+      "id": "goat-pepper-soup",
+      "priority": 5,
+      "class": "missing"
+    },
+    {
       "id": "japchae",
       "priority": 5,
       "class": "missing"
     },
     {
       "id": "jollof-cm",
+      "priority": 5,
+      "class": "missing"
+    },
+    {
+      "id": "katikati",
       "priority": 5,
       "class": "missing"
     },
@@ -1874,11 +1879,6 @@
       "class": "missing"
     },
     {
-      "id": "kung-pao",
-      "priority": 5,
-      "class": "missing"
-    },
-    {
       "id": "kuwaiti-savory-pudding",
       "priority": 5,
       "class": "missing"
@@ -1904,11 +1904,6 @@
       "class": "missing"
     },
     {
-      "id": "lasagna",
-      "priority": 5,
-      "class": "missing"
-    },
-    {
       "id": "lobster-tails",
       "priority": 5,
       "class": "missing"
@@ -1925,11 +1920,6 @@
     },
     {
       "id": "mango-sticky-rice",
-      "priority": 5,
-      "class": "missing"
-    },
-    {
-      "id": "mapo-tofu",
       "priority": 5,
       "class": "missing"
     },
@@ -1954,17 +1944,17 @@
       "class": "missing"
     },
     {
+      "id": "moros-y-cristianos",
+      "priority": 5,
+      "class": "missing"
+    },
+    {
       "id": "nasigoreng",
       "priority": 5,
       "class": "missing"
     },
     {
       "id": "onion-and-tomato-stir-fry",
-      "priority": 5,
-      "class": "missing"
-    },
-    {
-      "id": "onion-soup",
       "priority": 5,
       "class": "missing"
     },
@@ -2004,12 +1994,12 @@
       "class": "missing"
     },
     {
-      "id": "pho-chicken",
+      "id": "peppered-goat-meat",
       "priority": 5,
       "class": "missing"
     },
     {
-      "id": "pizza-margherita",
+      "id": "pho-chicken",
       "priority": 5,
       "class": "missing"
     },
@@ -2040,11 +2030,6 @@
     },
     {
       "id": "pressure-cooker-machboos",
-      "priority": 5,
-      "class": "missing"
-    },
-    {
-      "id": "quiche",
       "priority": 5,
       "class": "missing"
     },
@@ -2111,7 +2096,7 @@
     {
       "id": "spicy-pepperoni-pizza",
       "priority": 5,
-      "class": "missing"
+      "class": "likely-incorrect"
     },
     {
       "id": "spinach-and-chicken-egg-casserole",
@@ -2246,12 +2231,17 @@
     {
       "id": "vegan-margherita-pizza",
       "priority": 5,
-      "class": "missing"
+      "class": "likely-incorrect"
     },
     {
       "id": "waakye",
       "priority": 5,
       "class": "missing"
+    },
+    {
+      "id": "ackee-and-saltfish",
+      "priority": 6,
+      "class": "unverified-license"
     },
     {
       "id": "bibimbap",
@@ -2262,6 +2252,11 @@
       "id": "biltong",
       "priority": 6,
       "class": "unverified"
+    },
+    {
+      "id": "bourguignon",
+      "priority": 6,
+      "class": "unverified-license"
     },
     {
       "id": "bruschetta",
@@ -2279,7 +2274,17 @@
       "class": "unverified-license"
     },
     {
+      "id": "callaloo",
+      "priority": 6,
+      "class": "unverified-license"
+    },
+    {
       "id": "caprese",
+      "priority": 6,
+      "class": "unverified-license"
+    },
+    {
+      "id": "carbonara",
       "priority": 6,
       "class": "unverified-license"
     },
@@ -2309,6 +2314,11 @@
       "class": "unverified"
     },
     {
+      "id": "classic-eru",
+      "priority": 6,
+      "class": "unverified"
+    },
+    {
       "id": "classic-jollof-rice",
       "priority": 6,
       "class": "unverified"
@@ -2319,22 +2329,32 @@
       "class": "unverified"
     },
     {
+      "id": "classic-kati-kati",
+      "priority": 6,
+      "class": "unverified"
+    },
+    {
       "id": "coqauvin",
       "priority": 6,
       "class": "unverified-license"
     },
     {
-      "id": "cornchaff",
+      "id": "curry-goat",
       "priority": 6,
-      "class": "unverified"
+      "class": "unverified-license"
+    },
+    {
+      "id": "doubles",
+      "priority": 6,
+      "class": "unverified-license"
+    },
+    {
+      "id": "eggplant-parm",
+      "priority": 6,
+      "class": "unverified-license"
     },
     {
       "id": "egusi-pudding",
-      "priority": 6,
-      "class": "unverified"
-    },
-    {
-      "id": "eru",
       "priority": 6,
       "class": "unverified"
     },
@@ -2394,9 +2414,9 @@
       "class": "unverified"
     },
     {
-      "id": "katikati",
+      "id": "jamaican-beef-patties",
       "priority": 6,
-      "class": "unverified"
+      "class": "unverified-license"
     },
     {
       "id": "kimchi-fried-rice",
@@ -2409,9 +2429,19 @@
       "class": "unverified"
     },
     {
+      "id": "kung-pao",
+      "priority": 6,
+      "class": "unverified-license"
+    },
+    {
       "id": "kuwaiti-chickpea-fritters",
       "priority": 6,
       "class": "unverified"
+    },
+    {
+      "id": "lasagna",
+      "priority": 6,
+      "class": "unverified-license"
     },
     {
       "id": "lemonsalmon",
@@ -2422,6 +2452,16 @@
       "id": "lentilsoup",
       "priority": 6,
       "class": "unverified"
+    },
+    {
+      "id": "mangu",
+      "priority": 6,
+      "class": "unverified-license"
+    },
+    {
+      "id": "mapo-tofu",
+      "priority": 6,
+      "class": "unverified-license"
     },
     {
       "id": "miso",
@@ -2439,6 +2479,11 @@
       "class": "unverified"
     },
     {
+      "id": "onion-soup",
+      "priority": 6,
+      "class": "unverified-license"
+    },
+    {
       "id": "pad-thai",
       "priority": 6,
       "class": "unverified"
@@ -2450,6 +2495,21 @@
     },
     {
       "id": "paella",
+      "priority": 6,
+      "class": "unverified-license"
+    },
+    {
+      "id": "pelau",
+      "priority": 6,
+      "class": "unverified-license"
+    },
+    {
+      "id": "pikliz",
+      "priority": 6,
+      "class": "unverified-license"
+    },
+    {
+      "id": "pizza-margherita",
       "priority": 6,
       "class": "unverified-license"
     },
@@ -2469,6 +2529,11 @@
       "class": "unverified"
     },
     {
+      "id": "quiche",
+      "priority": 6,
+      "class": "unverified-license"
+    },
+    {
       "id": "ratatouille",
       "priority": 6,
       "class": "unverified-license"
@@ -2479,7 +2544,17 @@
       "class": "unverified-license"
     },
     {
+      "id": "ropa-vieja",
+      "priority": 6,
+      "class": "unverified-license"
+    },
+    {
       "id": "salmon-asparagus",
+      "priority": 6,
+      "class": "unverified"
+    },
+    {
+      "id": "sancocho-dominicano",
       "priority": 6,
       "class": "unverified"
     },
@@ -2487,6 +2562,11 @@
       "id": "smoky-jollof-rice",
       "priority": 6,
       "class": "unverified"
+    },
+    {
+      "id": "soup-joumou",
+      "priority": 6,
+      "class": "unverified-license"
     },
     {
       "id": "spicy-chicken-bibimbap",
@@ -4509,11 +4589,11 @@
     {
       "id": "hol-maamoul",
       "title": "Date Maamoul",
-      "class": "missing",
+      "class": "unverified-license",
       "priority": 3,
-      "image": null,
-      "source": null,
-      "provenance": "none",
+      "image": "/photos/commons-hol-maamoul.jpg",
+      "source": "photograph",
+      "provenance": "photograph-uncredited",
       "sharesFileWith": null,
       "holiday": true
     },
@@ -6069,17 +6149,6 @@
       "holiday": false
     },
     {
-      "id": "bourguignon",
-      "title": "Beef Bourguignon",
-      "class": "missing",
-      "priority": 5,
-      "image": null,
-      "source": null,
-      "provenance": "none",
-      "sharesFileWith": null,
-      "holiday": false
-    },
-    {
       "id": "buffalo-chicken-pizza",
       "title": "Buffalo Chicken Pizza",
       "class": "missing",
@@ -6093,17 +6162,6 @@
     {
       "id": "butter-chicken",
       "title": "Indian Butter Chicken",
-      "class": "missing",
-      "priority": 5,
-      "image": null,
-      "source": null,
-      "provenance": "none",
-      "sharesFileWith": null,
-      "holiday": false
-    },
-    {
-      "id": "carbonara",
-      "title": "Spaghetti Carbonara",
       "class": "missing",
       "priority": 5,
       "image": null,
@@ -6223,28 +6281,6 @@
       "holiday": false
     },
     {
-      "id": "classic-eru",
-      "title": "Classic Eru",
-      "class": "likely-incorrect",
-      "priority": 5,
-      "image": "/photos/eru.jpg",
-      "source": "photograph",
-      "provenance": "photograph-credited",
-      "sharesFileWith": "eru",
-      "holiday": false
-    },
-    {
-      "id": "classic-kati-kati",
-      "title": "Classic Kati Kati",
-      "class": "likely-incorrect",
-      "priority": 5,
-      "image": "/photos/katikati.jpg",
-      "source": "photograph",
-      "provenance": "photograph-credited",
-      "sharesFileWith": "katikati",
-      "holiday": false
-    },
-    {
       "id": "classic-ko",
       "title": "Classic Ko",
       "class": "missing",
@@ -6291,17 +6327,28 @@
     {
       "id": "classic-margherita-pizza",
       "title": "Classic Margherita Pizza",
-      "class": "missing",
+      "class": "likely-incorrect",
       "priority": 5,
-      "image": null,
-      "source": null,
-      "provenance": "none",
-      "sharesFileWith": null,
+      "image": "/photos/commons-pizza-margherita.jpg",
+      "source": "photograph",
+      "provenance": "photograph-uncredited",
+      "sharesFileWith": "pizza-margherita",
       "holiday": false
     },
     {
       "id": "classic-neapolitan-pizza",
       "title": "Classic Neapolitan Pizza",
+      "class": "likely-incorrect",
+      "priority": 5,
+      "image": "/photos/commons-pizza-margherita.jpg",
+      "source": "photograph",
+      "provenance": "photograph-uncredited",
+      "sharesFileWith": "pizza-margherita",
+      "holiday": false
+    },
+    {
+      "id": "congee",
+      "title": "Ginger Rice Congee",
       "class": "missing",
       "priority": 5,
       "image": null,
@@ -6311,8 +6358,8 @@
       "holiday": false
     },
     {
-      "id": "congee",
-      "title": "Ginger Rice Congee",
+      "id": "cornchaff",
+      "title": "Corn Chaff",
       "class": "missing",
       "priority": 5,
       "image": null,
@@ -6344,6 +6391,17 @@
       "holiday": false
     },
     {
+      "id": "cuban-sandwich",
+      "title": "Cuban Sandwich",
+      "class": "missing",
+      "priority": 5,
+      "image": null,
+      "source": null,
+      "provenance": "none",
+      "sharesFileWith": null,
+      "holiday": false
+    },
+    {
       "id": "curry",
       "title": "Green Curry",
       "class": "missing",
@@ -6355,8 +6413,8 @@
       "holiday": false
     },
     {
-      "id": "eggplant-parm",
-      "title": "Eggplant Parmigiana",
+      "id": "diri-ak-djon-djon",
+      "title": "Diri ak Djon Djon",
       "class": "missing",
       "priority": 5,
       "image": null,
@@ -6396,6 +6454,17 @@
       "source": "photograph",
       "provenance": "photograph-credited",
       "sharesFileWith": "egusi-pudding",
+      "holiday": false
+    },
+    {
+      "id": "eru",
+      "title": "Eru",
+      "class": "missing",
+      "priority": 5,
+      "image": null,
+      "source": null,
+      "provenance": "none",
+      "sharesFileWith": null,
       "holiday": false
     },
     {
@@ -6439,7 +6508,7 @@
       "image": "/photos/eru.jpg",
       "source": "photograph",
       "provenance": "photograph-credited",
-      "sharesFileWith": "eru",
+      "sharesFileWith": "classic-eru",
       "holiday": false
     },
     {
@@ -6494,7 +6563,7 @@
       "image": "/photos/katikati.jpg",
       "source": "photograph",
       "provenance": "photograph-credited",
-      "sharesFileWith": "katikati",
+      "sharesFileWith": "classic-kati-kati",
       "holiday": false
     },
     {
@@ -6520,6 +6589,17 @@
       "holiday": false
     },
     {
+      "id": "goat-pepper-soup",
+      "title": "Goat Pepper Soup",
+      "class": "missing",
+      "priority": 5,
+      "image": null,
+      "source": null,
+      "provenance": "none",
+      "sharesFileWith": null,
+      "holiday": false
+    },
+    {
       "id": "japchae",
       "title": "Korean Japchae",
       "class": "missing",
@@ -6533,6 +6613,17 @@
     {
       "id": "jollof-cm",
       "title": "Cameroon Jollof",
+      "class": "missing",
+      "priority": 5,
+      "image": null,
+      "source": null,
+      "provenance": "none",
+      "sharesFileWith": null,
+      "holiday": false
+    },
+    {
+      "id": "katikati",
+      "title": "Kati Kati",
       "class": "missing",
       "priority": 5,
       "image": null,
@@ -6608,17 +6699,6 @@
       "holiday": false
     },
     {
-      "id": "kung-pao",
-      "title": "Chinese Kung Pao Chicken",
-      "class": "missing",
-      "priority": 5,
-      "image": null,
-      "source": null,
-      "provenance": "none",
-      "sharesFileWith": null,
-      "holiday": false
-    },
-    {
       "id": "kuwaiti-savory-pudding",
       "title": "Kuwaiti Savory Pudding",
       "class": "missing",
@@ -6674,17 +6754,6 @@
       "holiday": false
     },
     {
-      "id": "lasagna",
-      "title": "Lasagna alla Bolognese",
-      "class": "missing",
-      "priority": 5,
-      "image": null,
-      "source": null,
-      "provenance": "none",
-      "sharesFileWith": null,
-      "holiday": false
-    },
-    {
       "id": "lobster-tails",
       "title": "Grilled Lobster Tails",
       "class": "missing",
@@ -6720,17 +6789,6 @@
     {
       "id": "mango-sticky-rice",
       "title": "Mango Sticky Rice",
-      "class": "missing",
-      "priority": 5,
-      "image": null,
-      "source": null,
-      "provenance": "none",
-      "sharesFileWith": null,
-      "holiday": false
-    },
-    {
-      "id": "mapo-tofu",
-      "title": "Chinese Mapo Tofu",
       "class": "missing",
       "priority": 5,
       "image": null,
@@ -6784,6 +6842,17 @@
       "holiday": false
     },
     {
+      "id": "moros-y-cristianos",
+      "title": "Moros y Cristianos",
+      "class": "missing",
+      "priority": 5,
+      "image": null,
+      "source": null,
+      "provenance": "none",
+      "sharesFileWith": null,
+      "holiday": false
+    },
+    {
       "id": "nasigoreng",
       "title": "Nasi Goreng",
       "class": "missing",
@@ -6797,17 +6866,6 @@
     {
       "id": "onion-and-tomato-stir-fry",
       "title": "Onion and Tomato Stir-Fry",
-      "class": "missing",
-      "priority": 5,
-      "image": null,
-      "source": null,
-      "provenance": "none",
-      "sharesFileWith": null,
-      "holiday": false
-    },
-    {
-      "id": "onion-soup",
-      "title": "French Onion Soup",
       "class": "missing",
       "priority": 5,
       "image": null,
@@ -6894,8 +6952,8 @@
       "holiday": false
     },
     {
-      "id": "pho-chicken",
-      "title": "Vietnamese Chicken Pho",
+      "id": "peppered-goat-meat",
+      "title": "Peppered Goat Meat",
       "class": "missing",
       "priority": 5,
       "image": null,
@@ -6905,8 +6963,8 @@
       "holiday": false
     },
     {
-      "id": "pizza-margherita",
-      "title": "Pizza Margherita",
+      "id": "pho-chicken",
+      "title": "Vietnamese Chicken Pho",
       "class": "missing",
       "priority": 5,
       "image": null,
@@ -6973,17 +7031,6 @@
     {
       "id": "pressure-cooker-machboos",
       "title": "Pressure Cooker Machboos",
-      "class": "missing",
-      "priority": 5,
-      "image": null,
-      "source": null,
-      "provenance": "none",
-      "sharesFileWith": null,
-      "holiday": false
-    },
-    {
-      "id": "quiche",
-      "title": "Quiche Lorraine",
       "class": "missing",
       "priority": 5,
       "image": null,
@@ -7077,7 +7124,7 @@
       "image": "/photos/eru.jpg",
       "source": "photograph",
       "provenance": "photograph-credited",
-      "sharesFileWith": "eru",
+      "sharesFileWith": "classic-eru",
       "holiday": false
     },
     {
@@ -7088,7 +7135,7 @@
       "image": "/photos/katikati.jpg",
       "source": "photograph",
       "provenance": "photograph-credited",
-      "sharesFileWith": "katikati",
+      "sharesFileWith": "classic-kati-kati",
       "holiday": false
     },
     {
@@ -7127,12 +7174,12 @@
     {
       "id": "spicy-pepperoni-pizza",
       "title": "Spicy Pepperoni Pizza",
-      "class": "missing",
+      "class": "likely-incorrect",
       "priority": 5,
-      "image": null,
-      "source": null,
-      "provenance": "none",
-      "sharesFileWith": null,
+      "image": "/photos/commons-pizza-margherita.jpg",
+      "source": "photograph",
+      "provenance": "photograph-uncredited",
+      "sharesFileWith": "pizza-margherita",
       "holiday": false
     },
     {
@@ -7374,7 +7421,7 @@
       "image": "/photos/eru.jpg",
       "source": "photograph",
       "provenance": "photograph-credited",
-      "sharesFileWith": "eru",
+      "sharesFileWith": "classic-eru",
       "holiday": false
     },
     {
@@ -7385,7 +7432,7 @@
       "image": "/photos/katikati.jpg",
       "source": "photograph",
       "provenance": "photograph-credited",
-      "sharesFileWith": "katikati",
+      "sharesFileWith": "classic-kati-kati",
       "holiday": false
     },
     {
@@ -7424,12 +7471,12 @@
     {
       "id": "vegan-margherita-pizza",
       "title": "Vegan Margherita Pizza",
-      "class": "missing",
+      "class": "likely-incorrect",
       "priority": 5,
-      "image": null,
-      "source": null,
-      "provenance": "none",
-      "sharesFileWith": null,
+      "image": "/photos/commons-pizza-margherita.jpg",
+      "source": "photograph",
+      "provenance": "photograph-uncredited",
+      "sharesFileWith": "pizza-margherita",
       "holiday": false
     },
     {
@@ -7440,6 +7487,17 @@
       "image": null,
       "source": null,
       "provenance": "none",
+      "sharesFileWith": null,
+      "holiday": false
+    },
+    {
+      "id": "ackee-and-saltfish",
+      "title": "Ackee and Saltfish",
+      "class": "unverified-license",
+      "priority": 6,
+      "image": "/photos/caribbean-ackee-and-saltfish.jpg",
+      "source": "photograph",
+      "provenance": "photograph-uncredited",
       "sharesFileWith": null,
       "holiday": false
     },
@@ -7462,6 +7520,17 @@
       "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Sliced_Biltong.jpg/1280px-Sliced_Biltong.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "source": "photograph",
       "provenance": "photograph-credited",
+      "sharesFileWith": null,
+      "holiday": false
+    },
+    {
+      "id": "bourguignon",
+      "title": "Beef Bourguignon",
+      "class": "unverified-license",
+      "priority": 6,
+      "image": "/photos/commons-bourguignon.jpg",
+      "source": "photograph",
+      "provenance": "photograph-uncredited",
       "sharesFileWith": null,
       "holiday": false
     },
@@ -7499,11 +7568,33 @@
       "holiday": false
     },
     {
+      "id": "callaloo",
+      "title": "Callaloo",
+      "class": "unverified-license",
+      "priority": 6,
+      "image": "/photos/caribbean-callaloo.jpg",
+      "source": "photograph",
+      "provenance": "photograph-uncredited",
+      "sharesFileWith": null,
+      "holiday": false
+    },
+    {
       "id": "caprese",
       "title": "Caprese Salad",
       "class": "unverified-license",
       "priority": 6,
       "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Caprese-1_%28tigher_crop%29.jpg/960px-Caprese-1_%28tigher_crop%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source": "photograph",
+      "provenance": "photograph-uncredited",
+      "sharesFileWith": null,
+      "holiday": false
+    },
+    {
+      "id": "carbonara",
+      "title": "Spaghetti Carbonara",
+      "class": "unverified-license",
+      "priority": 6,
+      "image": "/photos/commons-carbonara.jpg",
       "source": "photograph",
       "provenance": "photograph-uncredited",
       "sharesFileWith": null,
@@ -7565,6 +7656,17 @@
       "holiday": false
     },
     {
+      "id": "classic-eru",
+      "title": "Classic Eru",
+      "class": "unverified",
+      "priority": 6,
+      "image": "/photos/eru.jpg",
+      "source": "photograph",
+      "provenance": "photograph-credited",
+      "sharesFileWith": "classic-eru",
+      "holiday": false
+    },
+    {
       "id": "classic-jollof-rice",
       "title": "Classic Jollof Rice",
       "class": "unverified",
@@ -7587,6 +7689,17 @@
       "holiday": false
     },
     {
+      "id": "classic-kati-kati",
+      "title": "Classic Kati Kati",
+      "class": "unverified",
+      "priority": 6,
+      "image": "/photos/katikati.jpg",
+      "source": "photograph",
+      "provenance": "photograph-credited",
+      "sharesFileWith": "classic-kati-kati",
+      "holiday": false
+    },
+    {
       "id": "coqauvin",
       "title": "Coq au Vin",
       "class": "unverified-license",
@@ -7598,13 +7711,35 @@
       "holiday": false
     },
     {
-      "id": "cornchaff",
-      "title": "Corn Chaff",
-      "class": "unverified",
+      "id": "curry-goat",
+      "title": "Jamaican Curry Goat",
+      "class": "unverified-license",
       "priority": 6,
-      "image": "/photos/cornchaff.jpg",
+      "image": "/photos/caribbean-curry-goat.jpg",
       "source": "photograph",
-      "provenance": "photograph-credited",
+      "provenance": "photograph-uncredited",
+      "sharesFileWith": null,
+      "holiday": false
+    },
+    {
+      "id": "doubles",
+      "title": "Trinidad Doubles",
+      "class": "unverified-license",
+      "priority": 6,
+      "image": "/photos/caribbean-doubles.jpg",
+      "source": "photograph",
+      "provenance": "photograph-uncredited",
+      "sharesFileWith": null,
+      "holiday": false
+    },
+    {
+      "id": "eggplant-parm",
+      "title": "Eggplant Parmigiana",
+      "class": "unverified-license",
+      "priority": 6,
+      "image": "/photos/commons-eggplant-parm.jpg",
+      "source": "photograph",
+      "provenance": "photograph-uncredited",
       "sharesFileWith": null,
       "holiday": false
     },
@@ -7617,17 +7752,6 @@
       "source": "photograph",
       "provenance": "photograph-credited",
       "sharesFileWith": "egusi-pudding",
-      "holiday": false
-    },
-    {
-      "id": "eru",
-      "title": "Eru",
-      "class": "unverified",
-      "priority": 6,
-      "image": "/photos/eru.jpg",
-      "source": "photograph",
-      "provenance": "photograph-credited",
-      "sharesFileWith": "eru",
       "holiday": false
     },
     {
@@ -7752,14 +7876,14 @@
       "holiday": false
     },
     {
-      "id": "katikati",
-      "title": "Kati Kati",
-      "class": "unverified",
+      "id": "jamaican-beef-patties",
+      "title": "Jamaican Beef Patties",
+      "class": "unverified-license",
       "priority": 6,
-      "image": "/photos/katikati.jpg",
+      "image": "/photos/caribbean-jamaican-beef-patties.jpg",
       "source": "photograph",
-      "provenance": "photograph-credited",
-      "sharesFileWith": "katikati",
+      "provenance": "photograph-uncredited",
+      "sharesFileWith": null,
       "holiday": false
     },
     {
@@ -7785,6 +7909,17 @@
       "holiday": false
     },
     {
+      "id": "kung-pao",
+      "title": "Chinese Kung Pao Chicken",
+      "class": "unverified-license",
+      "priority": 6,
+      "image": "/photos/commons-kung-pao.jpg",
+      "source": "photograph",
+      "provenance": "photograph-uncredited",
+      "sharesFileWith": null,
+      "holiday": false
+    },
+    {
       "id": "kuwaiti-chickpea-fritters",
       "title": "Kuwaiti Chickpea Fritters",
       "class": "unverified",
@@ -7792,6 +7927,17 @@
       "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Falafels_2.jpg/1280px-Falafels_2.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "source": "photograph",
       "provenance": "photograph-credited",
+      "sharesFileWith": null,
+      "holiday": false
+    },
+    {
+      "id": "lasagna",
+      "title": "Lasagna alla Bolognese",
+      "class": "unverified-license",
+      "priority": 6,
+      "image": "/photos/commons-lasagna.jpg",
+      "source": "photograph",
+      "provenance": "photograph-uncredited",
       "sharesFileWith": null,
       "holiday": false
     },
@@ -7814,6 +7960,28 @@
       "image": "/photos/lentilsoup.png",
       "source": "generated",
       "provenance": "library-model-only",
+      "sharesFileWith": null,
+      "holiday": false
+    },
+    {
+      "id": "mangu",
+      "title": "Mangú",
+      "class": "unverified-license",
+      "priority": 6,
+      "image": "/photos/caribbean-mangu.jpg",
+      "source": "photograph",
+      "provenance": "photograph-uncredited",
+      "sharesFileWith": null,
+      "holiday": false
+    },
+    {
+      "id": "mapo-tofu",
+      "title": "Chinese Mapo Tofu",
+      "class": "unverified-license",
+      "priority": 6,
+      "image": "/photos/commons-mapo-tofu.jpg",
+      "source": "photograph",
+      "provenance": "photograph-uncredited",
       "sharesFileWith": null,
       "holiday": false
     },
@@ -7851,6 +8019,17 @@
       "holiday": false
     },
     {
+      "id": "onion-soup",
+      "title": "French Onion Soup",
+      "class": "unverified-license",
+      "priority": 6,
+      "image": "/photos/commons-onion-soup.jpg",
+      "source": "photograph",
+      "provenance": "photograph-uncredited",
+      "sharesFileWith": null,
+      "holiday": false
+    },
+    {
       "id": "pad-thai",
       "title": "Pad Thai",
       "class": "unverified",
@@ -7881,6 +8060,39 @@
       "source": "photograph",
       "provenance": "photograph-uncredited",
       "sharesFileWith": null,
+      "holiday": false
+    },
+    {
+      "id": "pelau",
+      "title": "Trinidad Chicken Pelau",
+      "class": "unverified-license",
+      "priority": 6,
+      "image": "/photos/caribbean-pelau.jpg",
+      "source": "photograph",
+      "provenance": "photograph-uncredited",
+      "sharesFileWith": null,
+      "holiday": false
+    },
+    {
+      "id": "pikliz",
+      "title": "Haitian Pikliz",
+      "class": "unverified-license",
+      "priority": 6,
+      "image": "/photos/caribbean-pikliz.jpg",
+      "source": "photograph",
+      "provenance": "photograph-uncredited",
+      "sharesFileWith": null,
+      "holiday": false
+    },
+    {
+      "id": "pizza-margherita",
+      "title": "Pizza Margherita",
+      "class": "unverified-license",
+      "priority": 6,
+      "image": "/photos/commons-pizza-margherita.jpg",
+      "source": "photograph",
+      "provenance": "photograph-uncredited",
+      "sharesFileWith": "pizza-margherita",
       "holiday": false
     },
     {
@@ -7917,6 +8129,17 @@
       "holiday": false
     },
     {
+      "id": "quiche",
+      "title": "Quiche Lorraine",
+      "class": "unverified-license",
+      "priority": 6,
+      "image": "/photos/commons-quiche.jpg",
+      "source": "photograph",
+      "provenance": "photograph-uncredited",
+      "sharesFileWith": null,
+      "holiday": false
+    },
+    {
       "id": "ratatouille",
       "title": "Ratatouille",
       "class": "unverified-license",
@@ -7939,6 +8162,17 @@
       "holiday": false
     },
     {
+      "id": "ropa-vieja",
+      "title": "Ropa Vieja",
+      "class": "unverified-license",
+      "priority": 6,
+      "image": "/photos/caribbean-ropa-vieja.jpg",
+      "source": "photograph",
+      "provenance": "photograph-uncredited",
+      "sharesFileWith": null,
+      "holiday": false
+    },
+    {
       "id": "salmon-asparagus",
       "title": "Lemon Herb Salmon with Asparagus",
       "class": "unverified",
@@ -7950,6 +8184,17 @@
       "holiday": false
     },
     {
+      "id": "sancocho-dominicano",
+      "title": "Sancocho Dominicano",
+      "class": "unverified",
+      "priority": 6,
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Barranquilla_-_Sancocho_de_mondongo.jpg/1280px-Barranquilla_-_Sancocho_de_mondongo.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source": "photograph",
+      "provenance": "photograph-credited",
+      "sharesFileWith": null,
+      "holiday": false
+    },
+    {
       "id": "smoky-jollof-rice",
       "title": "Smoky Jollof Rice",
       "class": "unverified",
@@ -7957,6 +8202,17 @@
       "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Jollof_Rice_with_Stew.jpg/1280px-Jollof_Rice_with_Stew.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "source": "photograph",
       "provenance": "photograph-credited",
+      "sharesFileWith": null,
+      "holiday": false
+    },
+    {
+      "id": "soup-joumou",
+      "title": "Soup Joumou",
+      "class": "unverified-license",
+      "priority": 6,
+      "image": "/photos/caribbean-soup-joumou.jpg",
+      "source": "photograph",
+      "provenance": "photograph-uncredited",
       "sharesFileWith": null,
       "holiday": false
     },

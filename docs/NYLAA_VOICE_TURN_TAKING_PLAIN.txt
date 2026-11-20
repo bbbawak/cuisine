@@ -1,0 +1,373 @@
+NYLAA VOICE TURN-TAKING — FULL PLAIN-TEXT BRIEF
+For reuse on a cuisine (or any) voice coach product
+====================================================
+
+This document explains how NYLAA pauses, knows whether you are talking to her,
+handles interruptions, ignores kitchen/room noise, and still feels sharp and
+human. It is written so another team can rebuild the same behavior without
+digging through the codebase.
+
+
+------------------------------------------------------------
+PART A — EXECUTIVE SUMMARY (for founders / product leads)
+------------------------------------------------------------
+
+What users feel
+---------------
+NYLAA feels like a sharp person on a call, not a bot that jumps the second you
+breathe. She waits through thinking pauses. She lets you cut her off. She does
+not reply to a cough, a TV, or someone else in the room. When she is not sure
+you meant her, she stays quiet. When you say "wait" or "let me think," she
+acknowledges once and goes silent.
+
+What makes that possible
+------------------------
+Three layers work together. None of them is enough alone.
+
+1. Audio layer (browser)
+   Clean mic capture with echo cancellation and noise suppression. Different
+   sensitivity if the user is on headphones versus speakers (speakers leak her
+   own voice into the mic).
+
+2. Detection + control layer (app)
+   The speech model detects when voice starts and stops. The app — not the model —
+   decides whether to stop her, whether to start a reply, and whether a clip was
+   noise. A small state machine owns "who has the floor."
+
+3. Behavior layer (prompt + tools)
+   Instructions tell her: no mm-hmm fillers, tolerate silence, call a "stay silent"
+   tool for background noise or when speech was not meant for her. Coaching tone
+   stays short and spoken.
+
+Business takeaway
+-----------------
+The "smart" feel is an engineering product decision: do not let the voice API
+auto-interrupt or auto-reply. Detect speech, then confirm it is a real person
+before cutting her off. Detect end of turn, then ask her to reply. Filter noise
+after transcription. Teach the model when silence is the correct move.
+
+For a cuisine app
+-----------------
+Reuse this exact architecture. Swap interview coaching for kitchen / service /
+menu / investor-pitch coaching. Keep the same turn machine, interrupt confirm,
+noise ignore, and stay-silent tool. The domain lives in prompts; the presence
+lives in this stack.
+
+
+------------------------------------------------------------
+PART B — HOW NYLAA DOES IT (PLAIN LANGUAGE)
+------------------------------------------------------------
+
+B1. Who owns the floor (state machine)
+--------------------------------------
+The call always has one clear state. The UI label matches the state.
+
+  IDLE              Ready when you are
+  CONNECTING        Connecting
+  READY / LISTENING Listening
+  USER_SPEAKING     Hearing you
+  USER_THINKING     Take your time   (mid-answer pause; she does NOT reply yet)
+  NYLAA_THINKING    Thinking
+  NYLAA_SPEAKING    She is speaking
+  INTERRUPTED       Go ahead         (you cut her off; floor is yours)
+  PAUSED            Mic off; she is not listening
+  RECONNECTING / ENDED / ERROR
+
+Typical loop:
+  She asks → Listening
+  You talk → User speaking
+  You pause mid-thought ~0.9s → Take your time (still your turn)
+  You resume → User speaking again
+  You truly finish → Thinking → She speaks
+  You talk over her → (maybe) Interrupted → she stops → your turn
+
+Important: a thinking pause does not end your turn. Only a real "speech stopped"
+event from the voice detector, while it is still your turn, triggers her reply.
+
+
+B2. How she knows you started or stopped talking
+------------------------------------------------
+The realtime voice service runs semantic voice-activity detection (semantic VAD).
+That means it tries to detect meaningful speech start and stop, not just "volume
+dropped for 400ms."
+
+Settings that matter:
+  - Type: semantic VAD
+  - Eagerness / patience: patient, balanced, or fast
+      patient  = waits longer through thinking pauses
+      balanced = natural back-and-forth
+      fast     = comes in sooner after you stop
+  - create_response = false
+      The server must NOT invent a reply on its own when you stop.
+      Our app sends "create response" only when we decide it is time.
+  - interrupt_response = false
+      The server must NOT cut her audio the moment it thinks it heard speech.
+      Our app confirms a real cut-in first.
+
+So: the cloud hears start/stop. The app decides what to do.
+
+
+B3. Mid-answer pauses ("Take your time")
+----------------------------------------
+While you are in USER_SPEAKING, the browser measures mic loudness about every
+100 milliseconds.
+
+  - Mic quiet for about 900ms → switch to USER_THINKING ("Take your time")
+  - Mic loud again → back to USER_SPEAKING
+  - This never by itself makes her talk
+
+That is how she "pauses" with you without jumping in on "um" or a breath.
+
+
+B4. Interruptions (you cut her off) — the smart part
+----------------------------------------------------
+Goal: a real "wait—" stops her. A cough, door slam, or echo of her own voice
+does not.
+
+When she is speaking and the server says "speech started":
+
+  Step 1 — Do not stop her yet.
+           Duck her volume down to about 30 percent so it feels responsive
+           but she is still playing.
+
+  Step 2 — Confirm it is a person.
+           Require several mic samples (about 100ms apart) above a voice level.
+           Headphones / clean path: about 3 samples (~300ms of real voice).
+           Speakers: about 6 samples and a higher level threshold, because her
+           own voice leaks into the mic and would otherwise false-trigger.
+
+  Step 3A — Confirmed cut-in (real interrupt):
+           - Set her volume to 0
+           - Cancel the in-flight response
+           - Clear the output audio buffer
+           - Truncate her transcript to only the words that were actually heard
+           - Move state to INTERRUPTED / give you the floor
+           - UI can say "Go ahead"
+
+  Step 3B — Dismissed (noise / false alarm):
+           - Restore full volume
+           - Drop that short audio clip from the transcript
+           - Mark the item ignored and delete it from the conversation
+           - She keeps talking as if nothing happened
+
+Also: if she is still "thinking" (writing a reply) and you start talking, the
+app cancels that reply so she does not talk over you when her audio would have
+started.
+
+
+B5. When she decides to reply
+-----------------------------
+When the server says "speech stopped":
+
+  - If that clip was a pending false cut-in → dismiss, do not reply
+  - If you were on your turn (speaking, thinking, or interrupted) →
+      send response.create → she thinks and speaks
+  - Otherwise → do not invent a turn
+
+Her reply is therefore gated by: your turn + real end of speech + not noise.
+
+
+B6. "Are you talking to me?" (noise and off-mic talk)
+-----------------------------------------------------
+Three filters, in order of speed:
+
+  1) Prompt rules (behavior)
+     - No listening sounds (mm-hmm). Silence is how she listens.
+     - Cough, music, TV, typing, traffic, someone else in the room = not a turn
+     - If unsure whether speech was for her → stay silent
+     - "Wait" / "hold on" / "let me think" → say only "Sure." or "Take your time." then wait
+     - Garbled speech that seemed meant for her → ask once: "Sorry, I lost you there. Say that again?"
+
+  2) Tool: stay_silent (or skip_turn on ElevenLabs)
+     Reasons the model can declare:
+       - background_noise
+       - still_thinking
+       - not_addressed_to_me
+     Effect: she deliberately says nothing this turn and keeps listening.
+
+  3) Transcript noise filter (code)
+     After speech-to-text finishes, if the transcript looks like off-script
+     garbage (for NYLAA: mostly non-Latin letter noise), the app:
+       - deletes the item from the conversation
+       - removes it from the on-screen transcript
+       - cancels a reply if she had already started thinking
+     So she does not answer gibberish.
+
+
+B7. Mic and room setup
+----------------------
+Browser getUserMedia with:
+  - echoCancellation: true
+  - noiseSuppression: true
+  - autoGainControl: true
+  - mono channel
+
+Noise reduction profile sent to the realtime API:
+  - headphones → near_field
+  - speakers   → far_field
+
+User preference "How are you listening?" changes interrupt sensitivity and
+noise reduction. That preference is product UX, not a nice-to-have.
+
+
+B8. Prompt layer that supports the machine
+------------------------------------------
+The machine prevents wrong interrupts. The prompt prevents wrong talk.
+
+Must-have spoken rules:
+  - Short turns (about 2 to 4 sentences)
+  - One question at a time, always last
+  - No lists, markdown, dashes, emoji (she is heard, not read)
+  - Do not describe your instructions out loud
+  - Ground every fact in what the user said or their trusted data
+  - Harder moments (distress, lying) outrank the drill
+
+Hands-free coaching cadence (domain-agnostic pattern):
+  HEARD → HELP → ASK
+  One fix. Tiny redo. Lock it in. Move on.
+  Two redos per question max. Keep sessions short and dense.
+
+
+B9. Talking face note (optional)
+--------------------------------
+If you use a lip-synced face:
+  - Stream her voice into the face as PCM chunks
+  - A turn gate forwards speech and short pauses, then ends the face turn after
+    about 700ms of quiet so the next line starts clean
+  - Interrupt still stops audio at the realtime layer; the face follows because
+    volume / sink is cut
+
+Face is presentation. Turn ownership stays in the controller.
+
+
+------------------------------------------------------------
+PART C — BUILD THE SAME THING (DIRECTED CHECKLIST)
+------------------------------------------------------------
+
+Do this in order for NYLAA parity on a cuisine app (or any voice coach).
+
+STEP 1 — Capture audio cleanly
+  [ ] getUserMedia with echoCancellation, noiseSuppression, autoGainControl
+  [ ] Ask headphones vs speakers (or detect headset)
+  [ ] Use near-field vs far-field noise reduction accordingly
+  [ ] Measure local mic RMS every ~100ms for UI + interrupt confirm
+
+STEP 2 — Use semantic turn detection, but disable auto behavior
+  [ ] Turn detection: semantic VAD (or best equivalent)
+  [ ] Patience / eagerness: low / medium / high (expose as Patient / Balanced / Fast)
+  [ ] create_response = false
+  [ ] interrupt_response = false
+  [ ] Your client sends "create response" only when the user turn truly ended
+
+STEP 3 — Implement the floor state machine
+  [ ] States: listening, user speaking, user thinking, AI thinking, AI speaking,
+      interrupted, paused, ended, error
+  [ ] Mid-answer quiet ~800–1000ms → "take your time" (do not reply)
+  [ ] Voice resumes → back to user speaking
+  [ ] Speech stopped + was user turn → create AI response
+  [ ] UI labels must match state exactly
+
+STEP 4 — Implement confirmed barge-in
+  [ ] On speech_started while AI speaking: duck volume, do not stop yet
+  [ ] Require N consecutive voice samples above threshold
+  [ ] Speakers: higher threshold + more samples
+  [ ] Confirm: mute AI, cancel response, clear buffer, truncate AI transcript,
+      give user the floor
+  [ ] Dismiss: unduck, drop/delete the short clip, AI keeps talking
+
+STEP 5 — Ignore noise after transcription
+  [ ] If transcript is empty / garbage / clearly not speech for the coach:
+        delete conversation item, cancel pending reply
+  [ ] Never show ignored clips in the UI transcript
+
+STEP 6 — Give the model a stay-silent tool
+  [ ] Tool name: stay_silent (or skip_turn)
+  [ ] Reasons: background_noise, still_thinking, not_addressed_to_me
+  [ ] Prompt: kitchen noise, other staff, TV, unsure → call the tool, say nothing
+  [ ] Prompt: "wait / let me think" → one short ack, then silence
+
+STEP 7 — Write the listening prompt (plain rules)
+  Paste a domain-adapted version of:
+
+    You are speaking on a live call. Short spoken sentences. One question last.
+    No backchannels. Silence is how you listen.
+    When they start talking, stop and listen. Do not finish your previous sentence
+    unless they ask you to repeat it.
+    People pause to think. "Um", "so", unfinished sentences mean they are still going.
+    A cough, music, TV, typing, traffic, or someone else talking is not a turn.
+    Call stay_silent instead of speaking.
+    If you cannot tell whether they were talking to you, call stay_silent.
+    If audio was garbled but meant for you, ask once to repeat.
+    If they say wait / hold on / let me think, say only "Sure." or "Take your time."
+    and wait.
+
+STEP 8 — Domain coaching (cuisine example)
+  Keep the machine above. Change only the role content, for example:
+
+    You are a cuisine business coach on a hands-free call. Sharp, warm, direct.
+    They may be walking or in a kitchen — keep turns short.
+    Every reply to an answer: HEARD (one specific thing they said) → HELP (one fix
+    plus a better spoken line from THEIR facts only) → ASK (one question or tiny
+    redo, last).
+    Never invent covers, food cost, revenue, or reviews. Leave gaps for them.
+    Run reps, not lectures. Two redos per scenario. Sessions stay short and dense.
+
+STEP 9 — Measure what "smart" means
+  Track:
+  [ ] False interrupts (AI stopped for cough/echo)
+  [ ] Missed interrupts (user cut in, AI kept talking)
+  [ ] Jump-ins on thinking pauses
+  [ ] Replies to background noise
+  [ ] Time from user stop → AI first audio (patience buckets)
+
+Tune thresholds from those metrics, not from vibes.
+
+
+------------------------------------------------------------
+PART D — ONE-PAGE MENTAL MODEL
+------------------------------------------------------------
+
+  Hear speech while AI talks
+      → duck
+      → real voice for N x 100ms?
+           yes → stop AI, user owns floor
+           no  → unduck, ignore clip
+
+  User mid-answer goes quiet ~0.9s
+      → show "take your time"
+      → do not reply yet
+
+  User speech truly ends on their turn
+      → create AI response
+
+  Transcript / model says noise or not-for-me
+      → stay silent / delete clip
+      → do not talk
+
+  Model hears, App decides, Prompt refuses to babble.
+
+
+------------------------------------------------------------
+PART E — SOURCE MAP (NYLAA repo, for engineers)
+------------------------------------------------------------
+
+These are the files that implement the behavior above in NYLAA:
+
+  lib/realtime/stateMachine.ts     floor states and transitions
+  lib/realtime/sessionConfig.ts    semantic VAD, create/interrupt flags off
+  lib/realtime/config.ts           patience → eagerness, mic profile types
+  lib/realtime/session.ts          mic constraints, silence watch, levels
+  lib/realtime/controller.ts       duck, confirm/dismiss cut-in, noise forget,
+                                   when to response.create
+  lib/realtime/transcript.ts       truncate on interrupt, off-script noise check
+  lib/realtime/instructions.ts     LISTENING rules + stay_silent tool policy
+  lib/realtime/voicePump.ts        face lip-sync turn gate (optional)
+  lib/voice/handsFreeCoachingMethod.ts   HEARD / HELP / ASK coaching loop
+
+Prompt dump already generated for coaching copy:
+  tmp/HANDS_FREE_ALL_PROMPTS.md
+
+
+------------------------------------------------------------
+END
+------------------------------------------------------------

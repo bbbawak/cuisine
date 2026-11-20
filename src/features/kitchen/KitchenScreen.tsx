@@ -2,6 +2,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { openAssistant } from '@/features/assistant/openAssistant';
 import { GroupRow, MenuGroup, Page, Status, useLoad } from '@/features/menu/ui';
 import { Icon, IconName } from '@/kit/Icon';
 import { Rise } from '@/kit/Motion';
@@ -27,16 +28,16 @@ export function KitchenScreen() {
   const open = data?.open || [];
   const wide = width >= 720;
   return (
-    <Page title="Kitchen" subtitle="Your pantry, grocery list and recipes in one place.">
+    <Page title="My Kitchen" subtitle="Pantry, plans, shopping, and saved recipes, in one place.">
       <Status loading={loading && !data} error={error && !data ? "Couldn't open your kitchen on this device." : ''} onRetry={reload}>
         <Rise>
-          <View style={[styles.hero, { backgroundColor: colors.wash }]}>
-            <Text style={[styles.eyebrow, { color: colors.washMuted }]}>{pantry ? `${pantry} ${pantry === 1 ? 'ingredient' : 'ingredients'} in your pantry` : 'Your pantry is empty'}</Text>
-            <Text style={[styles.heroTitle, { color: colors.washInk }]}>{pantry ? 'Cook with what you have' : 'Start with what you have'}</Text>
+          <View style={[styles.hero, { backgroundColor: colors.midnight }]}>
+            <Text style={[styles.eyebrow, { color: colors.stone }]}>{pantry ? `${pantry} ${pantry === 1 ? 'ingredient' : 'ingredients'} in your pantry` : 'Your culinary workspace'}</Text>
+            <Text style={[styles.heroTitle, { color: colors.ivory }]}>{pantry ? 'Cook with what you have' : 'Start with what you have'}</Text>
             <Text style={[styles.heroBody, { color: colors.washMuted }]}>{pantry ? 'See recipes your quantities already cover, and what a few more would need.' : 'Add the food you already own and Cuisine shows what you can cook with it.'}</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6, alignItems: 'center' }}>
               <HeroButton label={pantry ? 'Find recipes' : 'Add ingredients'} icon={pantry ? 'search' : 'plus'} onPress={() => router.push(pantry ? '/home/ingredients-discovery?pantry=1' : '/profile/pantry')} />
-              <Pressable accessibilityRole="button" onPress={() => router.push('/profile/pantry')} style={styles.quiet}><Text style={[styles.quietText, { color: colors.washInk }]}>{pantry ? 'Update pantry' : 'Scan a receipt'}</Text></Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel="Ask Chloe" onPress={() => { if (!openAssistant({})) router.push('/home/assistant'); }} style={styles.quiet}><Text style={[styles.quietText, { color: colors.ivory }]}>Ask Chloe</Text></Pressable>
             </View>
           </View>
         </Rise>
@@ -54,9 +55,11 @@ export function KitchenScreen() {
             <Pressable accessibilityRole="button" onPress={() => router.push('/cookbook/shopping')} style={[styles.more, { borderTopColor: colors.line }]}><Text style={[styles.moreText, { color: colors.accent }]}>{open.length > 6 ? `Open the full list · ${open.length - 6} more` : 'Open the list'}</Text></Pressable>
           </View>
         </Rise> : null}
-        <MenuGroup title="Plan and search">
+        <MenuGroup title="Cook with Cuisine">
+          <GroupRow icon="mic" title="Ask Chloe" body="Ingredients, plans, or what went wrong" onPress={() => router.push('/home/assistant')} />
           <GroupRow icon="cal" title="Meal plan" body="Place a recipe on a day" onPress={() => router.push('/home/meal-plan')} />
-          <GroupRow icon="search" title="Explore recipes" body="Search dishes, ingredients, and countries" onPress={() => router.push('/explore')} />
+          <GroupRow icon="utensils" title="Start cooking" body="Open cook mode and active sessions" onPress={() => router.push('/home/cook')} />
+          <GroupRow icon="explore" title="Explore the world" body="Countries, cuisines, and dishes" onPress={() => router.push('/explore')} />
         </MenuGroup>
         <MenuGroup title="Your recipes">
           <GroupRow icon="heart" title="Saved recipes" body={data?.saved ? `${data.saved} saved` : 'Recipes you keep for later'} onPress={() => router.push('/cookbook?section=saved')} />
@@ -71,9 +74,9 @@ export function KitchenScreen() {
 
 function HeroButton({ label, icon, onPress }: { label: string; icon: IconName; onPress: () => void }) {
   const { colors } = useTheme();
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.heroButton, { backgroundColor: colors.washInk, opacity: pressed ? 0.9 : 1 }]}>
-    <Icon name={icon} size={18} color={colors.wash} />
-    <Text style={[styles.heroButtonText, { color: colors.wash }]}>{label}</Text>
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.heroButton, { backgroundColor: colors.accentFill, opacity: pressed ? 0.9 : 1 }]}>
+    <Icon name={icon} size={18} color={colors.onAccent} />
+    <Text style={[styles.heroButtonText, { color: colors.onAccent }]}>{label}</Text>
   </Pressable>;
 }
 

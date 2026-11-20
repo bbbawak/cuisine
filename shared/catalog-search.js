@@ -6,9 +6,10 @@ import { countryOf, spreadCuisines } from './cuisine.js';
 import { matchesRecipeSource } from './recipe-provenance.js';
 import { canonicalAvoid, canonicalDiet, filtersActive, fitsDiet, fitsFilters, fitsTime, listOf, recipeFilters } from './recipe-filters.js';
 import { exactDishes, guardSearchResult } from './dish-identity.js';
-import { TECHNIQUE_WORDS, stripRequestShell, applyCookingConstraints, interpretCookingRequest, recipeHasFood, recipeNeedsGear, stripGear, stripTechnique } from './cooking-intent.js';
+import { TECHNIQUE_WORDS, stripRequestShell, applyCookingConstraints, interpretCookingRequest, parseEquipmentFilters, recipeHasFood, recipeNeedsGear, stripGear, stripTechnique } from './cooking-intent.js';
 import { buildSearchPlan } from './search-plan.js';
 import { thanksgivingInspiration } from './holiday-inspiration.js';
+import { stemWord } from './word-stem.js';
 
 const DRAFT_SKIP = new Set(['thanksgiving', 'christmas', 'easter', 'holiday', 'holidays', 'dishes', 'recipes', 'menu', 'menus', 'food', 'foods']);
 
@@ -24,7 +25,7 @@ export function foldSearch(value) {
   return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
-const stem = (word) => ({ tomatoes: 'tomato', potatoes: 'potato', leaves: 'leaf' }[word] || (word.length > 3 && word.endsWith('s') ? word.slice(0, -1) : word));
+const stem = stemWord;
 const words = (value) => foldSearch(value).split(' ').filter(Boolean).map(stem);
 // Alternate names for the same food. They widen a match; they do not invent a recipe.
 const SAME_FOOD = [['eggplant', 'aubergine'], ['cilantro', 'coriander'], ['zucchini', 'courgette'], ['shrimp', 'prawn'], ['chickpea', 'garbanzo'], ['okra', 'okro']];
@@ -56,7 +57,25 @@ export function isSideOrSweet(title) {
   if (/\b(?:macaroni|pot|shepherd(?:'s)?|cottage)\s+pie\b/i.test(name)) return false;
   if (/\b(?:butter chicken|peanut butter|spring\s+rolls?)\b/i.test(name)) return false;
   if (/\b(?:honey|maple|compound|herb)\s+butter\b/i.test(name)) return true;
-  return /\b(?:chutney|relish|gravy|sauce|jam|jelly|compote|frosting|glaze|syrup|baklava|ladoos?|laddus?|beignets?|brownies?|fudge|brittle|cookies?|scones?|muffins?|doughnuts?|donuts?|macarons?|meringue|gelato|sorbet|cheesecake|tiramisu|truffles?|candy|puddings?|cakes?|pies?|tarts?|custards?|applesauce|salsa|crisps?|cobblers?|crumbles?|buns?|rolls?|biscuits?|breads?|cornbread|focaccia|ciders?|lattes?|teas?|lemonades?|punch|eggnog|shortcakes?|kheer|khurma|jamuns?|sufganiyot|charoset|coquito|dips?|bars?)\b/i.test(name);
+  return /\b(?:chutney|relish|gravy|sauce|jam|jelly|compote|frosting|glaze|syrup|baklava|ladoos?|laddus?|beignets?|brownies?|fudge|brittle|cookies?|scones?|muffins?|doughnuts?|donuts?|macarons?|meringue|gelato|sorbet|cheesecake|tiramisu|truffles?|candy|puddings?|cakes?|pies?|tarts?|custards?|applesauce|salsa|crisps?|cobblers?|crumbles?|buns?|rolls?|biscuits?|breads?|cornbread|focaccia|ciders?|lattes?|teas?|lemonades?|punch|eggnog|shortcakes?|kheer|khurma|jamuns?|sufganiyot|charoset|coquito|bagna\s+cauda|fondues?|dips?|bars?|carpaccios?|fries|fritters?)\b/i.test(name);
+}
+
+// Dinner/lunch/breakfast browse means a plate for that meal — not fritters, salads, dips, or sweets
+// that were also tagged lunch/dinner in bulk country fills.
+const MEAL_SIDE_TAGS = new Set(['appetizer', 'salad', 'dip', 'snack', 'side', 'dessert', 'drink', 'fry']);
+const MEAL_SIDE_COURSES = new Set(['side', 'appetizer', 'dessert', 'drink', 'snack', 'condiment']);
+
+export function isMealSide(recipe, meal = '') {
+  if (!recipe) return false;
+  // A salad is a whole lunch for many people (chickpea salad, Greek salad), so it is not a side at lunch.
+  const tagsAll = (recipe.tags || []).map((tag) => String(tag).toLowerCase());
+  if (meal === 'lunch' && !isSideOrSweet(recipe.title) && (tagsAll.includes('salad') || /\bsalad\b/i.test(recipe.title || '')) && !['dessert', 'drink', 'condiment'].includes(String(recipe.course || '').toLowerCase())) return false;
+  if (isSideOrSweet(recipe.title)) return true;
+  const course = String(recipe.course || '').toLowerCase();
+  if (MEAL_SIDE_COURSES.has(course)) return true;
+  if (course === 'main') return false;
+  const tags = (recipe.tags || []).map((tag) => String(tag).toLowerCase());
+  return tags.some((tag) => MEAL_SIDE_TAGS.has(tag) || /\bside(?:\s+dish)?\b/.test(tag));
 }
 const tokenHits = (token, text) => text.some((word) => word === token || (token.length >= 3 && word.startsWith(token) && word.length > token.length && !cuisinePlace(word))) || sameFood(token).some((name) => name !== token && text.includes(name));
 const STYLE_WORDS = new Set(['miso', 'shoyu', 'shio', 'tonkotsu']);
@@ -295,6 +314,15 @@ export function parseSearchIntent(options = {}) {
   q = q.replace(/\b(?:recipes?|dishes?|foods?|cuisines?|meals?|cooking|style|homemade|traditional|authentic|classic|typical|please|ideas?|suggestions?)\b/gi, ' ').replace(/\b(?:with|and)\b/gi, ' ');
   // Recipes are labelled with the region ("Africa"), so "African food" searches the region.
   q = q.replace(/\b(african|european|asian)\b/gi, (word) => REGION_WORDS[word.toLowerCase()]).replace(/\s+/g, ' ').trim();
+  // Soft preference words alone do not name a dish. "Something healthy in 20 minutes" keeps the time limit
+  // and clears "healthy" so Explore does not search for that leftover word.
+  const softOnly = new Set(['spicy', 'mild', 'sweet', 'sour', 'salty', 'quick', 'easy', 'best', 'good', 'tasty', 'delicious', 'favorite', 'favourite', 'simple', 'healthy', 'healthier', 'nutritious', 'light', 'hearty', 'filling', 'comforting', 'cozy', 'yummy']);
+  const leftover = q.split(/\s+/).filter(Boolean);
+  const bounded = Number(parsed.time) > 0 || Boolean(parsed.meal || parsed.diet) || (Array.isArray(parsed.diets) && parsed.diets.length > 0);
+  if (leftover.length && leftover.every((token) => softOnly.has(token.toLowerCase())) && bounded) {
+    parsed.ignoredSoft = leftover.map((token) => token.toLowerCase());
+    q = '';
+  }
   parsed.q = q;
   return parsed;
 }
@@ -496,7 +524,7 @@ function searchCatalogBody(recipes, options = {}) {
     if (!fitsTime(recipe, time)) return false;
     if (difficulty && foldSearch(recipe.difficulty) !== foldSearch(difficulty)) return false;
     if (meal && !(recipe.meals || []).includes(meal)) return false;
-    if ((meal === 'breakfast' || meal === 'lunch' || meal === 'dinner') && !isSideOrSweet(needle) && isSideOrSweet(recipe.title)) return false;
+    if ((meal === 'breakfast' || meal === 'lunch' || meal === 'dinner') && !isSideOrSweet(needle) && !/\b(?:salads?|appetizers?|sides?|fries|fritters?)\b/i.test(needle) && isMealSide(recipe, meal)) return false;
     if (meal === 'dinner' && !/\bsalads?\b/i.test(needle) && /\bsalads?\b/i.test(recipe.title)) return false;
     if (mealBrowse === 'all' && !(recipe.meals || []).some((name) => name === 'breakfast' || name === 'lunch' || name === 'dinner')) return false;
     return true;
@@ -546,8 +574,13 @@ function searchCatalogBody(recipes, options = {}) {
   if (foodsIn.length) ranked = ranked.filter((item) => foodsIn.every((food) => recipeHasFood(item.recipe, food)));
   const leftOut = foodsOut.length ? ranked.filter((item) => foodsOut.some((food) => recipeHasFood(item.recipe, food, true))).map((item) => ({ ...item.recipe, constraintNote: `Includes ${foodsOut.filter((food) => recipeHasFood(item.recipe, food, true)).join(', ')}, which this search leaves out.` })) : [];
   if (foodsOut.length) ranked = ranked.filter((item) => foodsOut.every((food) => !recipeHasFood(item.recipe, food, true)));
-  const gearOut = Array.isArray(options.excludedGear) ? options.excludedGear : [];
+  const equipment = parseEquipmentFilters(Array.isArray(options.equipment) ? options.equipment.join(',') : options.equipment);
+  const gearOut = [...new Set([...(Array.isArray(options.excludedGear) ? options.excludedGear : []), ...(equipment.excludedGear || [])])];
   if (gearOut.length) ranked = ranked.filter((item) => gearOut.every((gear) => !recipeNeedsGear(item.recipe, gear)));
+  const gearIn = [...new Set([...(Array.isArray(options.requiredGear) ? options.requiredGear : []), ...(equipment.requiredGear || [])])];
+  if (gearIn.length) ranked = ranked.filter((item) => gearIn.every((gear) => recipeNeedsGear(item.recipe, gear)));
+  const excludeFoods = String(options.exclude || '').split(',').map((name) => name.trim()).filter(Boolean);
+  if (excludeFoods.length) ranked = ranked.filter((item) => excludeFoods.every((food) => !recipeHasFood(item.recipe, food, true)));
   const ingredientGaps = !ranked.length && tokens.length >= 2 && tokens.every((token) => knownIngredientWords.has(token)) ? available.map((recipe) => {
     const text = words((recipe.ingredients || []).map((item) => item.name).join(' '));
     const missing = tokens.filter((token) => !hits(token, text));
@@ -820,11 +853,24 @@ export function mergeDishCatalog(base, stored = [], options = {}) {
   return { dishes: all, unrecorded: [] };
 }
 
-// A new sentence replaces meal and time that were inferred from the previous sentence.
+// A new sentence replaces meal, time, diet, and avoid that were inferred from the previous sentence.
 // A filter the cook pinned stays until the new sentence names that kind of constraint.
 export function replaceInferredFilters(current = {}, query = '', pinned = {}) {
   const heard = parseSearchIntent({ q: query });
-  const meal = heard.meal || (pinned.meal ? String(current.meal || '') : '');
-  const time = Number(heard.time) > 0 ? String(heard.time) : (pinned.time ? String(current.time || '') : '');
-  return { meal, time };
+  const cooking = interpretCookingRequest(query);
+  const meal = heard.meal || cooking.meal || (pinned.meal ? String(current.meal || '') : '');
+  const time = Number(heard.time) > 0 ? String(heard.time)
+    : Number(cooking.minutes) > 0 ? String(cooking.minutes)
+      : (pinned.time ? String(current.time || '') : '');
+  const diets = listOf([heard.diet, ...(Array.isArray(heard.diets) ? heard.diets : []), cooking.diet], canonicalDiet);
+  const avoid = listOf([...(Array.isArray(heard.avoid) ? heard.avoid : listOf(heard.avoid, canonicalAvoid)), ...(cooking.excluded || [])], canonicalAvoid);
+  const ingredients = cooking.required?.length && !cooking.dish ? cooking.required.join(',') : '';
+  return {
+    meal,
+    time,
+    diet: diets.join(','),
+    avoid: avoid.join(','),
+    ingredients,
+    country: cooking.country || '',
+  };
 }

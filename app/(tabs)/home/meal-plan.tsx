@@ -1,3 +1,5 @@
+import { watchVoiceWeek } from '@/lib/weekVoice';
+import { openChloeMode } from '@/features/assistant/openAssistant';
 import { clearMealCompletion } from '../../../shared/cook-flow';
 import { loadPublishedCatalog } from '@/lib/catalog';
 import { selectedPlanDays } from '../../../shared/plan-days';
@@ -78,7 +80,7 @@ export default function MealPlanScreen() {
   const loadedStart = React.useRef('');
   useFocusEffect(useCallback(() => {
     let live = true;
-    Promise.all([kitchen.mealPlan(), kitchen.planPrefs(), kitchen.life(), kitchen.planHistory(), kitchen.shop()]).then(([stored, preferences, household, saved, groceries]) => {
+    const reload = () => Promise.all([kitchen.mealPlan(), kitchen.planPrefs(), kitchen.life(), kitchen.planHistory(), kitchen.shop()]).then(([stored, preferences, household, saved, groceries]) => {
       if (!live) return;
       const loaded = (stored as Week) || {};
       setWeek(loaded);
@@ -86,8 +88,10 @@ export default function MealPlanScreen() {
       if (loadedStart.current !== anchor) setSelected(todayIn(startOf(loaded)));
       loadedStart.current = anchor; setPrefs(preferences); setLife(household); setHistory(saved as Week[]); setShop(groceries);
     }).catch(() => { if (live) setError('Could not refresh your plan. Your saved meals are unchanged.'); });
+    void reload();
+    const unsubscribe = watchVoiceWeek(() => { void reload(); });
     loadPublishedCatalog().then((body) => { if (live) setCatalog(body.recipes); }).catch(() => undefined);
-    return () => { live = false; };
+    return () => { live = false; unsubscribe(); };
   }, []));
 
   const byId = useMemo(() => new Map(catalog.map((recipe) => [recipe.id, recipe])), [catalog]);
@@ -107,10 +111,11 @@ export default function MealPlanScreen() {
   }, [byId, servings]);
 
   async function persist(next: Week, message = '', people = servings) {
+    try { await kitchen.saveMealPlan(next); }
+    catch { setError('Could not save your changes. Your week is unchanged.'); return; }
     setWeek(next);
-    await kitchen.saveMealPlan(next);
     {
-      const synced = await syncPlanGroceries(next.days || [], day => { const base = Number(day.recipeServings) || Number(byId.get(day.id)?.servings); return base ? people / base : 1; }).catch(() => { setError("Your meals were saved, but the shopping list could not update. Try saving the plan again."); return null; });
+      const synced = await syncPlanGroceries(next.days || [], day => { const base = Number(day.recipeServings) || Number(byId.get(day.id)?.servings); return base ? (Number(day.cookFor) || people) / base : 1; }).catch(() => { setError("Your meals were saved, but the shopping list could not update. Try saving the plan again."); return null; });
       if (synced) setShop(synced.items);
     }
     setNotice(message);
@@ -242,6 +247,15 @@ export default function MealPlanScreen() {
             <Text style={[styles.sub, { color: colors.textMuted }]}>Choose your meals, then shop and prepare ahead.</Text>
           </Rise>
 
+          <View style={{ backgroundColor: colors.accentSoft, borderRadius: 24, padding: 18, gap: 10 }}>
+            <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 21 }}>Plan with Chloe</Text>
+            <Text style={{ color: colors.text, lineHeight: 21 }}>“Put butternut squash soup on Sunday for two.”</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              <Button label="Talk through my week" onPress={() => openChloeMode({ text: 'Help me plan my week. First ask if I have a meal in mind or want ideas.' })} />
+              <Button label="Find new dinners" variant="secondary" onPress={() => openChloeMode({ text: 'Suggest new dinner ideas for my week.' })} />
+            </View>
+          </View>
+
           <View accessibilityRole="tablist" style={[styles.segment, { backgroundColor: colors.surfaceSoft }]}>
             {([['week', 'My week'], ['preferences', 'Preferences']] as [Tab, string][]).map(([id, text]) => (
               <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: tab === id }} aria-selected={tab===id} onPress={() => setTab(id)} style={[styles.segmentItem, tab === id ? { backgroundColor: colors.surface, shadowOpacity: 0.08 } : null]}>
@@ -322,7 +336,7 @@ export default function MealPlanScreen() {
                   })}
                 </View>
 
-                <View style={[styles.card, { backgroundColor: colors.accentSoft, borderWidth: 0 }]}>
+                <View style={[styles.card, { backgroundColor: colors.clearLight, borderWidth: 1, borderColor: colors.glassLine }]}>
                   <View style={styles.stats}>
                     <Stat value={`${days.length}`} label="meals" />
                     <Stat value={minutes ? formatMinutes(minutes) : '–'} label="prep & cooking" />
@@ -340,8 +354,8 @@ export default function MealPlanScreen() {
                 </View>
               </>
             ) : (
-              <View style={[styles.hero, { backgroundColor: colors.accentSoft, borderWidth: 0 }]}>
-                <View style={[styles.heroIcon, { backgroundColor: colors.accentSoft }]}><Icon name="cal" size={28} color={colors.accent} /></View>
+              <View style={[styles.hero, { backgroundColor: colors.clearLight, borderWidth: 1, borderColor: colors.glassLine }]}>
+                <View style={[styles.heroIcon, { backgroundColor: colors.clearLightStrong, borderWidth: 1, borderColor: colors.glassLine }]}><Icon name="cal" size={28} color={colors.accent} /></View>
                 <Text style={[styles.heroTitle, { color: colors.text }]}>Your week is ready for something delicious.</Text>
                 <Text style={[styles.sub, { color: colors.textMuted, textAlign: 'center' }]}>Build around your household, schedule, and food preferences. Review the ingredients before cooking.</Text>
                 {/* The assumptions a generated week uses, visible and editable before generating. */}
@@ -426,7 +440,7 @@ function Stat({ value, label }: { value: string; label: string }) {
 function Action({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   const { colors } = useTheme();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[styles.action, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[styles.action, { backgroundColor: colors.clearLightStrong, borderColor: colors.glassLine }]}>
       <Icon name={icon} size={18} color={colors.accent} />
       <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>{label}</Text>
     </Pressable>
@@ -436,8 +450,8 @@ function Action({ icon, label, onPress }: { icon: IconName; label: string; onPre
 function PrefRow({ icon, label, value }: { icon: IconName; label: string; value: string }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.prefRow, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-      <View style={[styles.prefIcon, { backgroundColor: colors.accentSoft }]}><Icon name={icon} size={18} color={colors.accent} /></View>
+    <View style={[styles.prefRow, { backgroundColor: colors.clearLight, borderColor: colors.glassLine }]}>
+      <View style={[styles.prefIcon, { backgroundColor: colors.clearLightStrong, borderWidth: 1, borderColor: colors.glassLine }]}><Icon name={icon} size={18} color={colors.accent} /></View>
       <View style={{ flex: 1 }}>
         <Text style={[styles.meta, { color: colors.textMuted }]}>{label}</Text>
         <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 15, marginTop: 2 }}>{value}</Text>

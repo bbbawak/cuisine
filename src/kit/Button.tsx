@@ -9,17 +9,21 @@ import {
   Text,
   View,
 } from 'react-native';
+import { Icon, IconName as CuisineIcon } from '@/kit/Icon';
 import { usePress } from '@/kit/Motion';
 import { useTheme } from '@/theme/ThemeProvider';
 import { size } from '@/theme/tokens';
 import { type } from '@/theme/typography';
 
-type Variant = 'primary' | 'secondary' | 'destructive';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'destructive';
 
 type ButtonProps = Omit<PressableProps, 'style'> & {
   label: string;
   variant?: Variant;
   loading?: boolean;
+  icon?: CuisineIcon;
+  compact?: boolean;
+  fill?: boolean;
 };
 
 export function Button({
@@ -28,6 +32,9 @@ export function Button({
   loading = false,
   disabled,
   onPress,
+  icon,
+  compact = false,
+  fill = true,
   ...rest
 }: ButtonProps) {
   const { colors } = useTheme();
@@ -37,16 +44,22 @@ export function Button({
     variant === 'primary'
       ? colors.accentFill
       : variant === 'destructive'
-        ? '#9E2F2A'
-        : colors.surface;
-  const color = variant === 'secondary' ? colors.text : variant === 'primary' ? colors.onAccent : colors.onAccent;
+        ? colors.error
+        : variant === 'ghost'
+          ? colors.surfaceSoft
+          : 'transparent';
+  const color =
+    variant === 'primary' || variant === 'destructive'
+      ? colors.onAccent
+      : colors.text;
+  const border = variant === 'secondary' ? colors.line : 'transparent';
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled: Boolean(off), busy: loading }}
       disabled={off}
-      style={{ width: '100%' }}
+      style={{ width: fill ? '100%' : undefined, alignSelf: fill ? 'stretch' : 'flex-start' }}
       {...rest}
       onPress={(event) => press.onPress(event, onPress)}
       onPressIn={press.onPressIn}
@@ -55,18 +68,23 @@ export function Button({
       <Animated.View
         style={[
           styles.button,
+          compact ? styles.buttonCompact : null,
           press.style,
           {
-            backgroundColor: off ? colors.skeleton : variant === 'secondary' ? colors.accentSoft : background,
-            borderWidth: 0,
-            opacity: off ? 0.7 : 1,
+            backgroundColor: off && variant === 'primary' ? colors.skeleton : background,
+            borderWidth: variant === 'secondary' ? 1 : 0,
+            borderColor: border,
+            opacity: off && variant !== 'primary' ? 0.55 : 1,
           },
         ]}
       >
         {loading ? (
-          <ActivityIndicator color={variant === 'secondary' ? colors.text : colors.onAccent} />
+          <ActivityIndicator color={color} />
         ) : (
-          <Text style={[type.meta, { color: off ? colors.textMuted : color, fontSize: 16 }]}>{label}</Text>
+          <>
+            {icon ? <Icon name={icon} size={16} color={off ? colors.textMuted : color} /> : null}
+            <Text style={[type.meta, { color: off ? colors.textMuted : color, fontSize: compact ? 14 : 16 }]}>{label}</Text>
+          </>
         )}
       </Animated.View>
     </Pressable>
@@ -106,11 +124,17 @@ export function IconButton({
 
 const styles = StyleSheet.create({
   button: {
-    height: size.button,
+    minHeight: size.button,
     borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
+    flexDirection: 'row',
+    gap: 8,
     paddingHorizontal: 22,
+  },
+  buttonCompact: {
+    minHeight: 40,
+    paddingHorizontal: 16,
   },
   iconButton: {
     width: size.touch,

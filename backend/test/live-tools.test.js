@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { LIVE_TOOL_NAMES, parseToolCall, runLiveTool, toolReplyEvents } from '../../shared/live-tools.js';
+import { LIVE_TOOL_NAMES, completedVoiceCalls, parseToolCall, runLiveTool, toolReplyEvents } from '../../shared/live-tools.js';
 import { voiceSessionConfig } from '../voice-realtime.js';
 
 const call = (name, args, id = 'call_1') => parseToolCall({ type: 'response.function_call_arguments.done', name, call_id: id, arguments: typeof args === 'string' ? args : JSON.stringify(args) });
@@ -24,6 +24,16 @@ describe('live voice tools', () => {
     assert.match(config.instructions, /cannot tell doneness/);
     assert.doesNotMatch(JSON.stringify(config.tools), /sql|query_database|run_/i);
   });
+  it('runs tool calls only after the voice response completes', () => {
+    const item = { type: 'function_call', name: 'get_my_kitchen', call_id: 'pantry', arguments: '{}' };
+    assert.deepEqual(completedVoiceCalls({ ...item, type: 'response.function_call_arguments.done' }), []);
+    assert.deepEqual(completedVoiceCalls({ type: 'response.done', response: { status: 'cancelled', output: [item] } }), []);
+    assert.deepEqual(
+      completedVoiceCalls({ type: 'response.done', response: { status: 'completed', output: [{ type: 'message' }, item] } }),
+      [{ callId: 'pantry', name: 'get_my_kitchen', args: {} }],
+    );
+  });
+
   it('reads, moves a step and starts a timer through the table', async () => {
     const h = handlers();
     const read = await runLiveTool(call('get_recipe_step', { recipe_id: 'jollof', step: 2 }, 'a'), h);
@@ -84,5 +94,28 @@ describe('live voice tools', () => {
     assert.deepEqual(create, { type: 'response.create' });
     assert.equal(parseToolCall({ type: 'response.done' }), null);
     assert.equal(parseToolCall({ type: 'response.function_call_arguments.done', name: 'x', call_id: '../bad id' }), null);
+  });
+});
+
+describe('Chloe photo requests', () => {
+  it('offers a photo without starting a cook session or claiming to capture anything', async () => {
+    const offered = [];
+    const seen = new Set();
+    const request = call('request_camera_capture', { subject: 'the diced onion' }, 'photo-1');
+    const bridge = handlers({ cooking: undefined, requestPhoto: (subject) => {
+      offered.push(subject);
+      return { ok: true, executed: false, status: 'awaiting_cook_choice' };
+    } });
+    const result = await runLiveTool(request, bridge, seen);
+    assert.deepEqual(result.output, { ok: true, executed: false, status: 'awaiting_cook_choice' });
+    assert.equal(await runLiveTool(request, bridge, seen), null);
+    assert.deepEqual(offered, ['the diced onion']);
+  });
+
+  it('asks for visible cues and keeps temperature separate from photo observations', () => {
+    const { instructions } = voiceSessionConfig(null, 0, { mode: 'chloe' });
+    assert.match(instructions, /dice size, browning/);
+    assert.match(instructions, /thermometer reading/);
+    assert.match(instructions, /skip jokes for safety/);
   });
 });

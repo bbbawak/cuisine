@@ -1,0 +1,17 @@
+[
+  {
+    "recipeId": "eru",
+    "status": "applied-local-pending-prod-review",
+    "reason": "Palm oil 5 tbsp → 1/2 cup for 4; labeled home-adaptation with published range note."
+  },
+  {
+    "recipeId": "ndole",
+    "status": "applied-local-pending-prod-review",
+    "reason": "Stock → Reserved meat cooking liquid."
+  },
+  {
+    "recipeId": "egusi",
+    "status": "applied-local-pending-prod-review",
+    "reason": "Named broth; spinach labeled adaptation."
+  }
+]

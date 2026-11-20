@@ -91,13 +91,15 @@ export default function SignInScreen() {
   };
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <Text style={[type.display, { color: colors.text }]}>Cuisine</Text>
-      <Text style={[type.body, { color: colors.textMuted }]}>
+    <ScrollView style={{ flex: 1, backgroundColor: colors.midnight }} contentContainerStyle={styles.content}>
+      <View style={[styles.brandMark, { backgroundColor: colors.terracotta }]} />
+      <Text style={[type.display, { color: colors.ivory }]}>Cuisine</Text>
+      <Text style={[type.body, { color: colors.washMuted }]}>
         {supabaseConfigured
           ? 'Sign in with email, Apple, or Google.'
           : 'Your recipes, your people, your kitchen. Share what you cook and connect with cooks everywhere.'}
       </Text>
+      <View style={[styles.form, { backgroundColor: colors.surface }]}>
       {supabaseConfigured ? <TextField label="Email" value={email} onChangeText={setEmail} placeholder="you@example.com" /> : null}
       {!supabaseConfigured && mode === 'up' ? <TextField label="Display name" value={name} onChangeText={setName} placeholder="Not your legal name" /> : null}
       {!supabaseConfigured ? <TextField label="Username" value={username} onChangeText={setUsername} placeholder="letters and numbers" /> : null}
@@ -115,15 +117,18 @@ export default function SignInScreen() {
       {supabaseConfigured ? <Button label="Continue with Apple" variant="secondary" onPress={() => oauth('apple')} /> : null}
       {supabaseConfigured ? <Button label="Continue with Google" variant="secondary" onPress={() => oauth('google')} /> : null}
       <Button label="Continue without an account" variant="secondary" onPress={() => router.replace('/home')} />
+      </View>
       {__DEV__ ? <Pressable accessibilityRole="button" onPress={() => router.push('/dev/components')} style={styles.gallery}>
-        <Ionicons name="color-palette-outline" size={18} color={colors.accent} />
-        <Text style={[type.meta, { color: colors.accent }]}>Component gallery</Text>
+        <Ionicons name="color-palette-outline" size={18} color={colors.ivory} />
+        <Text style={[type.meta, { color: colors.ivory }]}>Component gallery</Text>
       </Pressable> : null}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: space.screen, paddingTop: 72, gap: 14, paddingBottom: 48 },
+  content: { padding: space.screen, paddingTop: 72, gap: 14, paddingBottom: 48, maxWidth: 480, width: '100%', alignSelf: 'center' },
+  brandMark: { width: 10, height: 10, borderRadius: 5, marginBottom: 4 },
+  form: { borderRadius: 24, padding: 18, gap: 14 },
   gallery: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, justifyContent: 'center' },
 });

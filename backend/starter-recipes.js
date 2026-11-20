@@ -193,7 +193,7 @@ export const starterRecipes = [
         "unit": "clove"
       },
       {
-        "name": "Vegetable stock",
+        "name": "Vegetable broth",
         "amount": "1200",
         "unit": "ml"
       },
@@ -214,11 +214,11 @@ export const starterRecipes = [
       }
     ],
     "steps": [
-      "Slice mushrooms; dice onion and mince garlic. Keep stock hot in a small pot.",
+      "Slice mushrooms; dice onion and mince garlic. Keep broth hot in a small pot.",
       "Brown mushrooms in oil over medium-high heat for 6–8 minutes. Set aside.",
       "Soften onion in half the butter over medium heat for 5 minutes. Add garlic and rice; stir for 1 minute.",
-      "Add hot stock one ladle at a time, stirring often and adding more as it absorbs. After 18–22 minutes, taste: grains should be tender with a slight bite.",
-      "Stir in mushrooms, remaining butter and grated Parmesan. Add enough remaining stock for a flowing consistency; serve immediately."
+      "Add hot broth one ladle at a time, stirring often and adding more as it absorbs. After 18–22 minutes, taste: grains should be tender with a slight bite.",
+      "Stir in mushrooms, remaining butter and grated Parmesan. Add enough remaining broth for a flowing consistency; serve immediately."
     ],
     "equipment": [
       "Knife",
@@ -392,7 +392,7 @@ export const starterRecipes = [
         "unit": "ml"
       },
       {
-        "name": "Chicken stock",
+        "name": "Chicken broth",
         "amount": "250",
         "unit": "ml"
       },
@@ -416,7 +416,7 @@ export const starterRecipes = [
       "Dice bacon and vegetables; pat chicken dry. Brown bacon in a heavy pot over medium heat, then remove.",
       "Brown chicken in the rendered fat, about 8 minutes per batch. Remove.",
       "Cook onion, carrot and mushrooms 8 minutes. Add minced garlic, tomato paste and flour; stir 1 minute.",
-      "Add wine and stock gradually, scraping the base. Return chicken and bacon; add thyme. Simmer covered on low for 60 minutes, turning chicken once.",
+      "Add wine and broth gradually, scraping the base. Return chicken and bacon; add thyme. Simmer covered on low for 60 minutes, turning chicken once.",
       "Uncover and simmer 10 minutes to thicken. Check chicken reaches 74°C in the thickest part, away from bone. Wine adds alcohol; cooking does not guarantee its complete removal."
     ],
     "equipment": [
@@ -633,7 +633,7 @@ export const starterRecipes = [
         "unit": "g"
       },
       {
-        "name": "Chicken stock",
+        "name": "Chicken broth",
         "amount": "1000",
         "unit": "ml"
       },
@@ -680,7 +680,7 @@ export const starterRecipes = [
     ],
     "steps": [
       "Peel and devein shrimp. Bruise lemongrass and cut into large pieces; slice galangal, mushrooms, tomato and chili.",
-      "Bring 1000 ml chicken stock to a simmer with 2 lemongrass stalks, 30 g galangal, 4 makrut lime leaves, and 1 chili. Simmer 8 minutes.",
+      "Bring 1000 ml chicken broth to a simmer with 2 lemongrass stalks, 30 g galangal, 4 makrut lime leaves, and 1 chili. Simmer 8 minutes.",
       "Add 200 g mushrooms and 2 tomatoes. Simmer 4 minutes.",
       "Add 400 g shrimp and cook until they are opaque and reach 63°C / 145°F, usually 2 to 3 minutes.",
       "Turn off the heat. Add 2 tbsp fish sauce and 3 tbsp lime juice. Taste, then add more only if it needs it. Remove the lemongrass, galangal, and whole lime leaves before serving."
@@ -925,7 +925,7 @@ export const starterRecipes = [
         "unit": "g"
       },
       {
-        "name": "Fish stock",
+        "name": "Fish broth",
         "amount": "900",
         "unit": "ml"
       },
@@ -968,7 +968,7 @@ export const starterRecipes = [
     "steps": [
       "Scrub and debeard mussels. Discard cracked shells and any open mussels that do not close when tapped. Peel and devein shrimp. Dice vegetables.",
       "Soften onion and pepper in oil in a wide pan for 8 minutes. Add minced garlic, grated tomatoes and paprika; cook 4 minutes.",
-      "Add rice, hot stock and saffron. Simmer uncovered 15 minutes without stirring; add hot water if the pan dries before rice softens.",
+      "Add rice, hot broth and saffron. Simmer uncovered 15 minutes without stirring; add hot water if the pan dries before rice softens.",
       "Nestle in shrimp and mussels, cover, and cook 6–8 minutes until shrimp are opaque and 63°C and mussels open. Discard unopened mussels. Check rice is tender; rest covered 5 minutes."
     ],
     "equipment": [

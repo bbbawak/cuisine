@@ -6,6 +6,7 @@ import { Icon } from '@/kit/Icon';
 import { Rise } from '@/kit/Motion';
 import { useReduceMotion } from '@/kit/useReduceMotion';
 import { HomeCard, HomeCelebration, HomeClip, HomeFeed, HomeSeason, HomeShelf, HomeWorld, cardLine, cardRecipe, dishPath } from '@/lib/homeFeed';
+import { openAssistant } from '@/features/assistant/openAssistant';
 import { kitchen } from '@/lib/kitchen';
 import { cardTime } from '@/lib/time';
 import { recipes as written } from '../../../backend/data.js';
@@ -13,6 +14,19 @@ import type { Recipe } from '@/lib/chefApi';
 import { useTheme } from '@/theme/ThemeProvider';
 
 const byId = new Map((written as Recipe[]).map((recipe) => [recipe.id, recipe]));
+
+// Query-string hrefs from the home feed must become Expo params, or Explore/Occasions open without filters.
+function openFeedHref(router: { push: (href: never) => void }, href: string) {
+  try {
+    const url = new URL(href, 'https://cuisine.local');
+    const entries = [...url.searchParams.entries()];
+    if (entries.length) {
+      router.push({ pathname: url.pathname as never, params: Object.fromEntries(entries) } as never);
+      return;
+    }
+  } catch { /* fall through */ }
+  router.push(href as never);
+}
 
 export function Heading({ kicker, title, note, count, unit = 'dishes', href, more = 'See all' }: { kicker?: string; title: string; note?: string; count?: number; unit?: string; href?: string; more?: string }) {
   const router = useRouter();
@@ -24,14 +38,14 @@ export function Heading({ kicker, title, note, count, unit = 'dishes', href, mor
       <Text accessibilityRole="header" style={[styles.title, { color: colors.text }, width < 600 ? { fontSize: 22, lineHeight: 28 } : null]}>{title}</Text>
       {note ? <Text style={[styles.note, { color: colors.textMuted }]}>{note}</Text> : null}
     </View>
-    {href ? <Pressable accessibilityRole="link" accessibilityLabel={`${title}: ${count ? `${count} ${unit}. ` : ''}${more}`} onPress={() => router.push(href as never)} hitSlop={8} style={styles.more}>
+    {href ? <Pressable accessibilityRole="link" accessibilityLabel={`${title}: ${count ? `${count} ${unit}. ` : ''}${more}`} onPress={() => openFeedHref(router, href)} hitSlop={8} style={styles.more}>
       {count ? <Text style={[styles.count, { color: colors.textMuted }]}>{count.toLocaleString()} {unit}</Text> : null}
       <Text style={[styles.moreText, { color: colors.accent }]}>{more} →</Text>
     </Pressable> : null}
   </View>;
 }
 
-// Five ways in under the hero, each one line: today's meal, the calendar, sweets, drinks, and the pantry. Every count comes from the feed, and the pantry line only quotes a number the cook has saved.
+// Capability paths under the intelligence-first hero, Chef, pantry, plan, dinner, world.
 export function HomeWays({ feed }: { feed: HomeFeed | null }) {
   const router = useRouter();
   const { colors } = useTheme();
@@ -40,25 +54,37 @@ export function HomeWays({ feed }: { feed: HomeFeed | null }) {
   useEffect(() => { let live = true; kitchen.pantry().then((stock) => { if (live) setPantryCount(stock.length); }).catch(() => undefined); return () => { live = false; }; }, []);
   const shelf = (id: string) => feed?.shelves.find((item) => item.id === id);
   const tonight = shelf('tonight');
-  const desserts = shelf('desserts');
-  const drinks = shelf('drinks');
   const season = feed?.season;
   const part = feed?.dayPart === 'breakfast' ? 'breakfast' : feed?.dayPart === 'lunch' ? 'lunch' : 'dinner';
-  const ways: { key: string; label: string; line: string; icon: 'utensils' | 'cal' | 'star' | 'cup' | 'basket'; href: string }[] = [
-    { key: 'today', label: 'What to cook today', line: tonight ? `${tonight.total.toLocaleString()} easy ${part === 'dinner' ? 'dinners' : part === 'lunch' ? 'lunches' : 'breakfasts'}` : 'Easy meals, 45 minutes or less', icon: 'utensils', href: tonight?.href || `/explore?meal=${part}&difficulty=Easy&time=45&mode=all` },
-    { key: 'occasions', label: 'Occasions & seasons', line: season ? `${season.title.replace(/^The /, '')} · ${season.kicker.replace(/^Today · /, '').replace(/^.* · /, '')}` : 'Holidays, feasts and gatherings', icon: 'cal', href: '/home/occasions' },
-    { key: 'baking', label: 'Baking & desserts', line: desserts ? `${desserts.total.toLocaleString()} desserts` : 'Cakes, pies and sweet treats', icon: 'star', href: desserts?.href || '/explore?q=desserts&mode=all' },
-    { key: 'drinks', label: 'Drinks', line: drinks ? `${drinks.total.toLocaleString()} to sip` : 'Teas, punches and ciders', icon: 'cup', href: drinks?.href || '/explore?q=drinks&mode=all' },
-    { key: 'pantry', label: 'From your pantry', line: pantryCount ? `Dishes for your ${pantryCount} saved ${pantryCount === 1 ? 'item' : 'items'}` : 'Pick what you have, see what to cook', icon: 'basket', href: '/home/ingredients-discovery?pantry=1' },
+  const mealLabel = part === 'breakfast' ? 'Breakfast' : part === 'lunch' ? 'Lunch' : 'Dinner tonight';
+  const mealNoun = part === 'breakfast' ? 'breakfasts' : part === 'lunch' ? 'lunches' : 'dinners';
+  const ways: { key: string; label: string; line: string; icon: 'mic' | 'basket' | 'cal' | 'explore' | 'utensils'; href?: string; ask?: string }[] = [
+    { key: 'chef', label: 'Cook with Chloe', line: 'Talk through a meal', icon: 'mic', ask: 'What should I cook?' },
+    { key: 'pantry', label: 'Use my ingredients', line: pantryCount ? `Dishes for your ${pantryCount} saved ${pantryCount === 1 ? 'item' : 'items'}` : 'Make something from what you have', icon: 'basket', href: '/home/ingredients-discovery?pantry=1' },
+    { key: 'plan', label: 'Plan my meals', line: 'Build a smarter week', icon: 'cal', href: '/home/meal-plan' },
+    { key: 'tonight', label: mealLabel, line: tonight ? `${tonight.total.toLocaleString()} easy ${mealNoun}` : 'Easy meals, 45 minutes or less', icon: 'utensils', href: tonight?.href || `/explore?meal=${part}&difficulty=Easy&time=45&mode=all` },
+    { key: 'world', label: 'Explore the world', line: season ? season.title.replace(/^The /, '') : 'Countries, cuisines, and traditions', icon: 'explore', href: '/explore' },
   ];
   const wide = width >= 900;
-  return <View>
+  return <View style={{ gap: 10 }}>
+    <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 1.1, textTransform: 'uppercase' }}>Continue with Cuisine</Text>
     <ScrollView horizontal={!wide} scrollEnabled={!wide} showsHorizontalScrollIndicator={false} contentContainerStyle={wide ? { flexDirection: 'row', gap: 12, flex: 1 } : { gap: 10, paddingRight: 8 }} style={wide ? { flex: 1 } : { flexGrow: 0 }}>
-      {ways.map((way) => <Pressable key={way.key} accessibilityRole="link" accessibilityLabel={`${way.label}. ${way.line}`} onPress={() => router.push(way.href as never)} style={({ pressed }) => [styles.way, { backgroundColor: colors.accentSoft, opacity: pressed ? 0.9 : 1 }, wide ? { flex: 1, minWidth: 0 } : { width: 196 }]}>
-        <Icon name={way.icon} size={20} color={colors.accent} />
-        <Text numberOfLines={1} style={[styles.wayLabel, { color: colors.text }]}>{way.label}</Text>
-        <Text numberOfLines={2} style={[styles.wayLine, { color: colors.textMuted }]}>{way.line}</Text>
-      </Pressable>)}
+      {ways.map((way) => (
+        <Pressable
+          key={way.key}
+          accessibilityRole="button"
+          accessibilityLabel={`${way.label}. ${way.line}`}
+          onPress={() => {
+            if (way.ask) { openAssistant({ text: way.ask, listen: false }); return; }
+            if (way.href) openFeedHref(router, way.href);
+          }}
+          style={({ pressed }) => [styles.way, { backgroundColor: colors.accentSoft, opacity: pressed ? 0.9 : 1 }, wide ? { flex: 1, minWidth: 0 } : { width: 196 }]}
+        >
+          <Icon name={way.icon} size={20} color={colors.accent} />
+          <Text numberOfLines={1} style={[styles.wayLabel, { color: colors.text }]}>{way.label}</Text>
+          <Text numberOfLines={2} style={[styles.wayLine, { color: colors.textMuted }]}>{way.line}</Text>
+        </Pressable>
+      ))}
     </ScrollView>
   </View>;
 }
@@ -69,12 +95,13 @@ export function DishCard({ card, width = 232 }: { card: HomeCard; width?: number
   const { colors } = useTheme();
   const reduce = useReduceMotion();
   const [hot, setHot] = useState(false);
+  const [imageReady, setImageReady] = useState(false);
   const recipe = cardRecipe(card);
   const ease = reduce || Platform.OS !== 'web' ? null : ({ transitionProperty: 'transform', transitionDuration: '220ms' } as object);
   return <Pressable accessibilityRole="link" accessibilityLabel={`${card.title}. ${cardLine(card)}. ${card.hook}`} onPress={() => router.push(dishPath(card) as never)} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} style={[{ width, gap: 6 }, ease, { transform: [{ translateY: hot && !reduce ? -4 : 0 }] }]}>
     <View style={{ borderRadius: 18, overflow: 'hidden' }}>
-      <DishPhoto recipe={recipe} style={{ width, height: Math.round(width * 0.78), borderRadius: 18 }} />
-      {card.imageSource === 'generated' ? <View pointerEvents="none" style={styles.badge}><Icon name="sparkle" size={11} color="#FFFFFF" /><Text style={styles.badgeText}>AI image</Text></View> : null}
+      <DishPhoto recipe={recipe} style={{ width, height: Math.round(width * 0.78), borderRadius: 18 }} onImageLoaded={() => setImageReady(true)} onImageFailed={() => setImageReady(false)} />
+      {card.imageSource === 'generated' && imageReady ? <View pointerEvents="none" style={styles.badge}><Icon name="sparkle" size={11} color="#FFFFFF" /><Text style={styles.badgeText}>AI image</Text></View> : null}
     </View>
     <Text numberOfLines={2} style={[styles.dish, { color: colors.text }]}>{card.title}</Text>
     {cardLine(card) ? <Text numberOfLines={1} style={[styles.line, { color: colors.accent }]}>{cardLine(card)}</Text> : null}
@@ -85,7 +112,7 @@ export function DishCard({ card, width = 232 }: { card: HomeCard; width?: number
 function SeeAll({ shelf, height }: { shelf: Pick<HomeShelf, 'href' | 'total' | 'unit' | 'title'>; height: number }) {
   const router = useRouter();
   const { colors } = useTheme();
-  return <Pressable accessibilityRole="link" accessibilityLabel={`See all ${shelf.total} ${shelf.unit}: ${shelf.title}`} onPress={() => router.push(shelf.href as never)} style={[styles.tile, { height, backgroundColor: colors.accentSoft }]}>
+  return <Pressable accessibilityRole="link" accessibilityLabel={`See all ${shelf.total} ${shelf.unit}: ${shelf.title}`} onPress={() => openFeedHref(router, shelf.href)} style={[styles.tile, { height, backgroundColor: colors.accentSoft }]}>
     <Text style={[styles.tileNumber, { color: colors.text }]}>{shelf.total.toLocaleString()}</Text>
     <Text style={[styles.tileUnit, { color: colors.textMuted }]}>{shelf.unit}</Text>
     <Text style={[styles.tileGo, { color: colors.accent }]}>See all →</Text>
@@ -148,8 +175,8 @@ export function WorldShelf({ world, countries, dishes }: { world: HomeWorld[]; c
       {world.map((place) => {
         const ready = place.recipes || 0;
         const known = place.dishes || 0;
-        const line = ready === 1 ? '1 recipe' : `${ready.toLocaleString()} recipes`;
-        const extra = known > ready ? ` · ${known.toLocaleString()} known dishes` : '';
+        const line = ready === 1 ? '1 cookable recipe' : `${ready.toLocaleString()} cookable recipes`;
+        const extra = known > ready ? ` · ${known.toLocaleString()} named dishes` : '';
         return <Pressable key={place.code} accessibilityRole="link" accessibilityLabel={`${place.name}. ${line}${extra}`} onPress={() => router.push(place.href as never)} style={{ width: card, gap: 6 }}>
         <View style={{ borderRadius: 18, overflow: 'hidden' }}>
           <DishPhoto recipe={cardRecipe(place.image)} style={{ width: card, height: Math.round(card * 0.9), borderRadius: 18 }} />
@@ -157,7 +184,7 @@ export function WorldShelf({ world, countries, dishes }: { world: HomeWorld[]; c
           <Text style={styles.placeName}>{place.name}</Text>
         </View>
         <Text style={[styles.line, { color: colors.accent }]}>{line}{place.region ? ` · ${place.region}` : ''}</Text>
-        {known > ready ? <Text numberOfLines={1} style={[styles.hook, { color: colors.textMuted }]}>{known.toLocaleString()} known dishes in the collection</Text> : place.examples.length ? <Text numberOfLines={2} style={[styles.hook, { color: colors.textMuted }]}>{place.examples.join(', ')}</Text> : null}
+        {known > ready ? <Text numberOfLines={2} style={[styles.hook, { color: colors.textMuted }]}>{known.toLocaleString()} named dishes in the atlas · browse may list fewer until every name has a page</Text> : place.examples.length ? <Text numberOfLines={2} style={[styles.hook, { color: colors.textMuted }]}>{place.examples.join(', ')}</Text> : null}
       </Pressable>;
       })}
       <Pressable accessibilityRole="link" accessibilityLabel={`All ${countries} countries`} onPress={() => router.push('/home/atlas' as never)} style={[styles.tile, { height: Math.round(card * 0.9), backgroundColor: colors.accentSoft }]}>
@@ -219,6 +246,25 @@ export function RealKitchens({ kitchens }: { kitchens: HomeFeed['kitchens'] }) {
       </Pressable>)}
       {recipes.map((item) => <DishCard key={item.id} card={item} />)}
     </ScrollView>
+  </View>;
+}
+
+// Privacy-first Live strip on Today: feed before any map. Empty state stays honest, no fake cooks.
+export function LiveNowTeaser() {
+  const router = useRouter();
+  const { colors } = useTheme();
+  return <View style={[styles.invite, { backgroundColor: colors.accentSoft, gap: 10 }]}>
+    <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 1.1, textTransform: 'uppercase' }}>Live</Text>
+    <Text accessibilityRole="header" style={[styles.dish, { color: colors.text, fontSize: 20 }]}>The world is cooking</Text>
+    <Text style={[styles.hook, { color: colors.textMuted, fontSize: 15, lineHeight: 22 }]}>Public rooms appear only when a host chooses Public. Starting a cook stays private by default, no household map pins.</Text>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Open the Live feed" onPress={() => router.push('/challenges/feed?lane=live' as never)} style={[styles.cookButton, { backgroundColor: colors.accentFill }]}>
+        <Text style={[styles.cookButtonText, { color: colors.onAccent }]}>Open Live feed</Text>
+      </Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Host Cook Together" onPress={() => router.push('/studio/host' as never)} style={[styles.cookButton, { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.line }]}>
+        <Text style={[styles.cookButtonText, { color: colors.text }]}>Host Cook Together</Text>
+      </Pressable>
+    </View>
   </View>;
 }
 

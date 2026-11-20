@@ -54,7 +54,7 @@ export default function CelebrationScreen() {
       {error ? <Text style={{ color: colors.error, lineHeight: 20 }}>{error}</Text> : null}
       {note ? <Text style={{ color: colors.textMuted, lineHeight: 20 }}>{note}</Text> : null}
       {dishes.map((dish) => (
-        <View key={dish.id} style={{gap:8}}><Choice label={`Include ${dish.title}`} selected={selectedDishes.includes(dish.id)} onPress={()=>{setSelectedDishes(old=>old.includes(dish.id)?old.filter(id=>id!==dish.id):[...old,dish.id]);setSaved('');}}/><Pressable key={dish.id} accessibilityRole="button" accessibilityLabel={dish.title} onPress={() => dish.id && router.push(`/home/recipe/${dish.id}`)} style={{ backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 18, padding: 14, gap: 4 }}>
+        <View key={dish.id} style={{gap:8}}><Choice label={`Include ${dish.title}`} selected={selectedDishes.includes(dish.id)} onPress={()=>{setSelectedDishes(old=>old.includes(dish.id)?old.filter(id=>id!==dish.id):[...old,dish.id]);setSaved('');}}/><Pressable key={dish.id} accessibilityRole="button" accessibilityLabel={dish.title} onPress={() => dish.id && router.push(`/home/recipe/${dish.id}`)} style={{ backgroundColor: colors.clearLight, borderColor: colors.glassLine, borderWidth: 1, borderRadius: 18, padding: 14, gap: 4 }}>
           <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 22, lineHeight: 28 }}>{dish.title}</Text>
           <Text style={{ color: colors.textMuted }}>{[dish.cuisine, dish.minutes ? `${formatMinutes(dish.minutes)} total` : ''].filter(Boolean).join(' · ')}</Text>
           {dish.check ? <Text style={{ color: colors.warning, lineHeight: 20 }}>{dish.check}</Text> : null}

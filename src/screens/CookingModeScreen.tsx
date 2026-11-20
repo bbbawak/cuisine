@@ -208,14 +208,12 @@ const CookingModeScreen: React.FC<Props> = ({ navigation, route }) => {
   };
 
   const handleCommunityPost = () => {
-    // Here you would typically send the post to your backend
     showMessage({
-      message: "Posted Successfully! 🎉",
-      description: "Your cooking achievement has been shared with the ChefBuddy community.",
-      type: "success"
+      message: "Community post is not available in this cooking screen",
+      description: "Open Community from the main Cuisine tabs to publish a real post. Nothing was uploaded from here.",
+      type: "warning"
     });
     setShowCommunityPost(false);
-    navigation.goBack();
   };
 
   const handleFinishCooking = () => {
@@ -375,7 +373,7 @@ const CookingModeScreen: React.FC<Props> = ({ navigation, route }) => {
             <Text style={styles.modalTitle}>My Pantry</Text>
             <ScrollView style={{ maxHeight: 350 }}>
               {/* Replace with real pantry data if available */}
-              <Text style={styles.modalStepDesc}>Your pantry feature coming soon!</Text>
+              <Text style={styles.modalStepDesc}>Open You → Pantry in Cuisine for your saved ingredients. This legacy cooking screen does not write pantry data.</Text>
             </ScrollView>
             <TouchableOpacity style={styles.modalCloseBtn} onPress={() => setShowPantry(false)}>
               <Ionicons name="close" size={24} color={COLORS.primary} />

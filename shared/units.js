@@ -38,6 +38,7 @@ function usVolume(ml) {
 }
 function usMass(g) {
   // Pounds in quarters when that is within 3% of the real weight (or the weight is large). Otherwise ounces, so 500 g is not shown as 1 lb.
+  // amountLabel may still rewrite high ounce totals as "1 lb 2½ oz".
   if (g >= 454) {
     const quarters = Math.round((g / MASS_G.lb) * 4) / 4;
     if (g >= 1361 || Math.abs(quarters * MASS_G.lb - g) / g <= 0.03) return { value: quarters, unit: 'lb' };
@@ -75,16 +76,18 @@ const nearest = (value, step) => Math.round(value / step) * step;
 const toC = (f) => nearest((f - 32) * 5 / 9, 5);
 const toF = (c) => nearest(c * 9 / 5 + 32, c >= 150 ? 25 : 5);
 
-// "Bake at 180°C." with `us` -> "Bake at 180°C (350°F)." A temperature that already shows both scales is left alone.
+// "Bake at 180°C." with `us` -> "Bake at 180°C (350°F)." Slash or paren pairs already showing both scales stay as written.
 export function addOtherTemperature(text, system) {
   const source = String(text ?? '');
   if (system !== 'metric' && system !== 'us') return source;
-  const pattern = /(\d{2,3})\s*°\s*([CF])\b(?!\s*\(\s*\d{2,3}\s*°)/gi;
+  // Skip when this reading is already paired: "63°C / 145°F", "63°C (145°F)", or the trailing half of either.
+  const pattern = /(\d{2,3})\s*°\s*([CF])\b(?!\s*[(\/]\s*\d{2,3}\s*°)/gi;
   return source.replace(pattern, (whole, number, scale, offset) => {
     const degrees = Number(number);
     const upper = scale.toUpperCase();
-    const near = source.slice(Math.max(0, offset - 14), offset);
-    if (/\)\s*$/.test(near) || new RegExp(`\\d\\s*°\\s*${upper === 'C' ? 'F' : 'C'}\\s*\\(?\\s*$`, 'i').test(near)) return whole;
+    const near = source.slice(Math.max(0, offset - 20), offset);
+    if (/\)\s*$/.test(near)) return whole;
+    if (/\d{2,3}\s*°\s*[CF]\s*[(\/]\s*$/i.test(near)) return whole;
     if (upper === 'F' && system === 'metric') return `${toC(degrees)}°C (${degrees}°F)`;
     if (upper === 'C' && system === 'us') return `${degrees}°C (${toF(degrees)}°F)`;
     return whole;

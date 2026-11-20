@@ -27,7 +27,8 @@ describe('card photos', () => {
     const wide = 'https://upload.wikimedia.org/wikipedia/commons/e/ed/Poulet_D.G_du_Chef_Alex_Bella_Ola.jpeg?utm_source=fr.wikipedia.org';
     const sized = new URL(cardPhoto(wide, 248));
     assert.equal(sized.pathname, '/wikipedia/commons/thumb/e/ed/Poulet_D.G_du_Chef_Alex_Bella_Ola.jpeg/500px-Poulet_D.G_du_Chef_Alex_Bella_Ola.jpeg');
-    assert.equal(sized.search, '?utm_source=fr.wikipedia.org');
+    // Tracking query strings are dropped: they break some Commons thumbnail replies.
+    assert.equal(sized.search, '');
   });
 
   it('shrinks an existing 1280px thumbnail and leaves small files and local photos alone', () => {

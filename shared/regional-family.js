@@ -4,13 +4,14 @@
 
 import { foldSearch, sameFoodGroup } from './catalog-search.js';
 import { cuisinePlace, cuisineNamesFor } from './world.js';
+import { stemWord } from './word-stem.js';
 
 const FILLER = new Set(['recipe', 'recipes', 'dish', 'dishes', 'food', 'foods', 'cuisine', 'cuisines', 'meal', 'meals', 'something', 'some', 'with', 'and', 'the', 'a', 'an', 'for', 'from', 'in', 'of', 'style', 'version', 'versions', 'how', 'to', 'make', 'cook', 'best', 'easy']);
 // Words that name the kind of dish, not the dish. "okro soup" is distinguished by okro.
 const KIND = new Set(['soup', 'stew', 'sauce', 'curry', 'dish', 'porridge', 'salad', 'rice', 'bread', 'cake']);
 const BANNED = /authentic|traditional|original|verified|national dish|the real|best/i;
 
-const stem = (word) => (word.length > 3 && word.endsWith('s') && !word.endsWith('ss') ? word.slice(0, -1) : word);
+const stem = stemWord;
 const title = (value) => String(value || '').replace(/(^|[\s/-])\S/g, (letter) => letter.toUpperCase());
 
 export function adjectiveFor(place) {

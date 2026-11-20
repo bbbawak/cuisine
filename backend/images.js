@@ -92,13 +92,14 @@ const GENERATED_LABEL = 'AI-generated image. Not a photograph of this dish.';
 
 function publicView(record, level, ownId) {
   const generated = ownedGenerated(record);
-  const show = generated || (level < 4 && realPhoto(record));
+  // Level 3 is “similar dish, not this recipe” — never publish that URL as the dish photograph.
+  const show = generated || (level < 3 && realPhoto(record));
   return {
     id: ownId || record?.id || '',
     url: show ? record.url : '',
     source: show ? record.source : '',
     status: show ? 'approved' : 'review',
-    level: show ? (generated ? 2 : level) : 4,
+    level: show ? (generated ? 2 : level) : Math.max(level, 3),
     label: generated ? `${record.dish ? `${record.dish}. ` : ''}${GENERATED_LABEL}` : (show ? LABELS[level] : ''),
     attribution: show ? (record.attribution || '') : '',
     note: record?.note || '',

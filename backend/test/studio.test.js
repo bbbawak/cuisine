@@ -18,6 +18,7 @@ import {
   mediaGrant,
   pinQuestion,
   profileFor,
+  setCookShelf,
   removeFollower,
   rateSession,
   reactToComment,
@@ -265,6 +266,27 @@ describe('live studio', () => {
       visibility: 'public',
     });
     assert.equal(store.notices.some((item) => item.personId === 'koa'), false);
+  });
+
+  it('lets followers see saved recipes and collections on a shared shelf', () => {
+    const store = createStudio();
+    saveProfile(store, { personId: 'cook', name: 'Cook', username: 'cook' });
+    setCookShelf(store, 'cook', {
+      saved: [{ id: 'jollof', title: 'Jollof Rice' }],
+      hearted: [{ id: 'koki', title: 'Koki' }],
+      collections: [{ id: 'weeknight', name: 'Weeknight', count: 3 }],
+      share: true,
+    });
+    followHost(store, { followerId: 'ada', followerName: 'Ada', hostUsername: 'cook' }, true);
+    const followerView = profileFor(store, 'cook', 'ada');
+    assert.equal(followerView.saved[0].title, 'Jollof Rice');
+    assert.equal(followerView.hearted[0].id, 'koki');
+    assert.equal(followerView.collections[0].name, 'Weeknight');
+    const stranger = profileFor(store, 'cook', 'stranger');
+    assert.equal(stranger.saved[0].title, 'Jollof Rice');
+    setCookShelf(store, 'cook', { share: false, saved: [{ id: 'jollof', title: 'Jollof Rice' }] });
+    assert.deepEqual(profileFor(store, 'cook', 'ada').saved, []);
+    assert.equal(profileFor(store, 'cook', 'cook').shareShelf, false);
   });
 
   it('follows one chef by username and matches a saved phone without showing it', () => {

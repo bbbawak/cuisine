@@ -1,3 +1,4 @@
+import { ChloeMode } from '@/features/assistant/ChloeMode';
 import { PreviewAccessibility } from '@/kit/PreviewAccessibility';
 import { DefaultTheme, ThemeProvider as NavTheme } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
@@ -49,11 +50,13 @@ function Gate({ children }: { children: React.ReactNode }) {
 
 const clearNav = {
   ...DefaultTheme,
-  colors: { ...DefaultTheme.colors, background: '#F4F3EE', card: '#F4F3EE' },
+  colors: { ...DefaultTheme.colors, background: '#FAFAF7', card: '#FAFAF7' },
 };
 
 function RootStack() {
   const { scheme, colors } = useTheme();
+  const { ready, session } = useAuth();
+  const accountId = session?.user.id;
   const nav = { ...clearNav, colors: { ...clearNav.colors, background: colors.background, card: colors.background } };
   return (
     <NavTheme value={nav}>
@@ -69,6 +72,7 @@ function RootStack() {
         }}
       />
       <PreviewAccessibility />
+      {ready ? <ChloeMode key={accountId || 'device'} accountId={accountId} /> : null}
     </View>
     </NavTheme>
   );

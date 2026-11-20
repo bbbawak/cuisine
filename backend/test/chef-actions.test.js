@@ -7,7 +7,7 @@ const deps = (over = {}) => ({ pantry: [], country: '', recipes: async () => [jo
 
 describe('AI Chef action table', () => {
   it('lists exactly the actions in the brief, each with a kind', () => {
-    const planning = ['advance_step', 'compare_recipe_ingredients', 'create_timer', 'discover_recipes', 'get_my_kitchen', 'get_recipe_step', 'recommend_recipes', 'save_recipe', 'search_recipes', 'update_shopping_list'];
+    const planning = ['get_week_plan', 'suggest_week_meals', 'draft_week_meals', 'draft_cuisine_message', 'get_pantry_expiries', 'plan_dinner', 'get_dinner_plan', 'update_dinner_dish', 'start_dinner_timer', 'cancel_dinner_timer', 'advance_step', 'compare_recipe_ingredients', 'create_timer', 'discover_recipes', 'get_my_kitchen', 'get_recipe_step', 'recommend_recipes', 'save_recipe', 'search_recipes', 'update_shopping_list'];
     const cooking = ['get_cooking_session', 'get_current_step', 'get_recipe_ingredients', 'get_readiness_criteria', 'repeat_step', 'pause_cooking', 'resume_cooking', 'get_active_timers', 'cancel_timer', 'record_user_observation', 'record_temperature', 'check_food_safety', 'check_ingredient_substitution', 'suggest_recipe_adjustment', 'request_camera_capture', 'analyze_cooking_image', 'finish_cooking_session'];
     assert.deepEqual([...ACTION_NAMES].sort(), [...planning, ...cooking].sort());
     for (const name of ACTION_NAMES) assert.ok(['read', 'device', 'confirm'].includes(ACTIONS[name].kind), name);

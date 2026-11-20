@@ -24,6 +24,11 @@ export function apiOriginFallbacks(pageHost, configured) {
       add(other.origin);
     }
   } catch { /* The configured address is used as given. */ }
+  // On a deployed host, always try the page origin too — a local EXPO_PUBLIC_API_URL baked into the web build must not strand Explore.
+  const host = String(pageHost || '').trim();
+  if (host && host !== 'localhost' && host !== '127.0.0.1') {
+    add(`https://${host}`);
+  }
   return origins;
 }
 

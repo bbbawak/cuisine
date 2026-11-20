@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { buildHomeFeed, cardOf, celebrationsFor, seasonsFor, countryOfTheDay, countriesWithRecipes, dayPartOf, easterOf, exploreHref, heroCards, HERO_IDS, hookOf, nthWeekday, seasonFor, worldCards } from '../home-feed.js';
 
 // Fixtures only: a small catalog and a search that counts it the way Explore would.
-const dish = (id, cuisine, extra = {}) => ({ id, title: id.replace(/-/g, ' '), cuisine, image: `/photos/${id}.jpg`, imageSource: 'generated', minutes: 30, meals: ['dinner'], description: 'A pot of beans simmered slowly. One way to make it, not kitchen-tested.', ...extra });
+const dish = (id, cuisine, extra = {}) => ({ id, title: id.replace(/-/g, ' '), cuisine, image: `/photos/${id}.jpg`, imageSource: 'generated', minutes: 30, meals: ['dinner'], description: 'A pot of beans simmered slowly. One way to make it, not kitchen-tested.', ingredients: [{ name: 'Beans', amount: '1', unit: 'cup' }], steps: ['Simmer the beans until tender.'], ...extra });
 const catalog = [
   ...['a', 'b', 'c', 'd', 'e'].map((x) => dish(`mx-${x}`, 'Mexican')),
   ...['a', 'b', 'c', 'd', 'e'].map((x) => dish(`cm-${x}`, 'Cameroonian')),
@@ -138,6 +138,20 @@ describe('home feed', () => {
     assert.ok(country);
     assert.match(country.title, /Japan/);
     assert.match(country.href, /country=JP/);
+  });
+
+  it('sets country card cookable counts from the Explore country search', async () => {
+    const feed = await buildHomeFeed({
+      now: new Date('2026-08-20T19:00:00Z'),
+      hour: 19,
+      recipes: catalog,
+      search,
+      atlasCountry: (code) => (code === 'CM' ? { dishes: 60, examples: ['Ndolé'] } : { dishes: 0, examples: [] }),
+    });
+    const cameroon = feed.world.find((card) => card.code === 'CM');
+    assert.ok(cameroon);
+    assert.equal(cameroon.recipes, 6, 'cookable count matches Explore country=CM');
+    assert.equal(cameroon.dishes, 60, 'named dishes keep the atlas total when it is larger');
   });
 
   it('rotates the country across regions day by day', () => {

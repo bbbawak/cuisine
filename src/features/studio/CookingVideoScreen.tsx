@@ -623,33 +623,34 @@ export function CookingVideoScreen() {
 
   const stepLine = recipe?.steps?.[clips.length]?.slice(0, 72) || 'Preparing ingredients';
   const vague = (recipe?.ingredients || []).filter((item) => /^(oil|stock|pepper|rice)$/i.test(item.name) && !item.note);
-  return <Page wide title="Cuisine Studio">
+  return <Page wide title="Cuisine Studio" subtitle="Import the footage you already have. Cut, caption, export an MP4, then share the recipe link.">
     {stage === 'start' ? <View style={{ gap: 16, maxWidth: 560 }}>
-      <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 32, lineHeight: 38, letterSpacing: -0.8 }}>Create cooking videos as naturally as you cook.</Text>
-      <Text style={muted}>Record or upload your footage. Then tell Studio what you want, like “make this 30 seconds with step labels”.</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel="Record a step" onPress={() => setStage('record')} style={({ pressed }) => ({ minHeight: 88, borderRadius: 22, backgroundColor: colors.accentFill, flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 20, opacity: pressed ? 0.92 : 1 })}>
-        <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' }}><Icon name="camera" size={22} color={colors.wash} /></View>
-        <View style={{ flex: 1, gap: 2 }}><Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>Record a step</Text><Text style={{ color: colors.washMuted, fontFamily: 'Figtree_400Regular', fontSize: 14 }}>The camera opens only when you tap it.</Text></View>
+      <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 32, lineHeight: 38, letterSpacing: -0.8 }}>Upload cooking footage. Get a reel and a recipe page.</Text>
+      <Text style={muted}>Keep your phone camera and editor. Import MP4, MOV, or WebM → first cut → approve → download MP4 and a shareable recipe link. In-app recording is optional and comes second.</Text>
+      <Pressable accessibilityRole="button" accessibilityLabel="Import video to make an MP4" onPress={() => pickFiles('video/mp4,video/quicktime,video/webm', 'review')} style={({ pressed }) => ({ minHeight: 96, borderRadius: 22, backgroundColor: colors.accentFill, flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 20, opacity: pressed ? 0.92 : 1 })}>
+        <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' }}><Icon name="play" size={22} color={colors.wash} /></View>
+        <View style={{ flex: 1, gap: 2 }}><Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>Import video → MP4</Text><Text style={{ color: colors.washMuted, fontFamily: 'Figtree_400Regular', fontSize: 14 }}>Primary path. Talk-through cuts, captions, then export.</Text></View>
       </Pressable>
       <View style={{ flexDirection: 'row', gap: 12 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Upload video or photos" onPress={() => pickFiles('video/mp4,video/quicktime,video/webm,image/jpeg,image/png,image/webp', 'review')} style={({ pressed }) => ({ flex: 1, minHeight: 96, borderRadius: 20, borderWidth: 1, borderColor: colors.line, backgroundColor: pressed ? colors.surfaceSoft : colors.surface, padding: 16, gap: 8 })}>
-          <Icon name="play" size={20} color={colors.accent} />
-          <Text style={{ ...ink, fontSize: 16 }}>Upload video or photos</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Upload photos too" onPress={() => pickFiles('image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm', 'review')} style={({ pressed }) => ({ flex: 1, minHeight: 88, borderRadius: 20, borderWidth: 1, borderColor: colors.line, backgroundColor: pressed ? colors.surfaceSoft : colors.surface, padding: 16, gap: 8 })}>
+          <Icon name="camera" size={20} color={colors.accent} />
+          <Text style={{ ...ink, fontSize: 16 }}>Import clips or photos</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Use a recipe" onPress={() => setTool('Recipe')} style={({ pressed }) => ({ flex: 1, minHeight: 96, borderRadius: 20, borderWidth: 1, borderColor: tool === 'Recipe' ? colors.accent : colors.line, backgroundColor: pressed ? colors.surfaceSoft : colors.surface, padding: 16, gap: 8 })}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Link a recipe before import" onPress={() => setTool('Recipe')} style={({ pressed }) => ({ flex: 1, minHeight: 88, borderRadius: 20, borderWidth: 1, borderColor: tool === 'Recipe' ? colors.accent : colors.line, backgroundColor: pressed ? colors.surfaceSoft : colors.surface, padding: 16, gap: 8 })}>
           <Icon name="bookmark" size={20} color={colors.accent} />
-          <Text style={{ ...ink, fontSize: 16 }}>Use a recipe</Text>
+          <Text style={{ ...ink, fontSize: 16 }}>Link a recipe</Text>
         </Pressable>
       </View>
-      {tool==='Recipe'?<View style={{gap:8}}><TextInput accessibilityLabel="Find a recipe before recording" value={lookup} onChangeText={setLookup} placeholder="Search saved or published recipes" placeholderTextColor={colors.textMuted} style={{...button,color:colors.text}}/><RecipeLookup query={lookup} onQuery={setLookup} offerCreate={false} actionLabel="Use recipe" onPick={item=>{setRecipe(item);setLookup('');setTool('Clips');setStatus(`${item.title} linked. Record or upload when ready.`);}}/></View>:null}
+      {tool==='Recipe'?<View style={{gap:8}}><TextInput accessibilityLabel="Find a recipe before importing" value={lookup} onChangeText={setLookup} placeholder="Search saved or published recipes" placeholderTextColor={colors.textMuted} style={{...button,color:colors.text}}/><RecipeLookup query={lookup} onQuery={setLookup} offerCreate={false} actionLabel="Use recipe" onPick={item=>{setRecipe(item);setLookup('');setTool('Clips');setStatus(`${item.title} linked. Import footage when ready.`);}}/></View>:null}
       {recipe?<Text style={ink}>Linked recipe · {recipe.title}</Text>:null}
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
-        {[['1', 'Record', 'Pause between steps'], ['2', 'AI edit', 'Say what you want'], ['3', 'Publish', 'Review, then share']].map(([n, title, detail]) => <View key={n} style={{ flex: 1, gap: 4, padding: 12, borderRadius: 16, backgroundColor: colors.surfaceSoft }}>
+        {[['1', 'Import', 'Your existing footage'], ['2', 'Cut + caption', 'Keep the spoon shot'], ['3', 'Export MP4', 'Recipe link for fans']].map(([n, title, detail]) => <View key={n} style={{ flex: 1, gap: 4, padding: 12, borderRadius: 16, backgroundColor: colors.surfaceSoft }}>
           <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 13 }}>{n}</Text>
           <Text style={{ ...ink, fontSize: 15 }}>{title}</Text>
           <Text style={{ ...muted, fontSize: 13, lineHeight: 18 }}>{detail}</Text>
         </View>)}
       </View>
+      <Pressable accessibilityRole="button" accessibilityLabel="Record in Studio instead" onPress={() => setStage('record')} style={{ minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' }}><Text style={{ ...ink, color: colors.textMuted }}>Prefer to record here? Open the camera (optional)</Text></Pressable>
       <Pressable accessibilityRole="button" onPress={()=>void loadDraft().catch(()=>setStatus('The saved draft could not be opened.'))} style={{ minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' }}><Text style={{ ...ink, color: colors.accent }}>Open a saved draft</Text></Pressable>
     </View> : null}
     {stage === 'record' ? <View style={{ gap: 12, maxWidth: 480 }}>

@@ -17,7 +17,7 @@ import { kitchen } from '@/lib/kitchen';
 import { speakEnglish, stopEnglishVoice, unlockEnglishVoice, interruptEnglishVoice } from '@/lib/englishVoice';
 import { useTheme } from '@/theme/ThemeProvider';
 import { isLikelyTtsEcho, shouldAcceptVoiceTurn, shouldBargeInOnSpeech, stripTtsEcho } from '../../../shared/chloe-voice-gate';
-import { GREETING, categoryIdeasLine, chefLine, clarifyHearOrEatLine, isCasualHello, isSeriousTalk, isSocialConversation, isWalkThrough, mealForHour, mealIdeasLine, micCheckLine, seriousLine } from '../../../shared/chef-voice';
+import { GREETING, categoryIdeasLine, chefLine, clarifyHearOrEatLine, isCasualHello, isEmergencyTalk, isSeriousTalk, isSocialConversation, isWalkThrough, mealForHour, mealIdeasLine, micCheckLine, seriousLine } from '../../../shared/chef-voice';
 import { interpretCookingRequest } from '../../../shared/cooking-intent';
 import { priorChefIntent, recommendationCopy, RECOMMENDATION_LIMIT } from '../../../shared/chef-conversation';
 import {
@@ -721,7 +721,7 @@ export function AssistantDock() {
       }
 
       if (chatTurn.kind === 'recommend_category' || (chatTurn.kind === 'decide' && chatTurn.mode === 'category')) {
-        const ideas = Array.isArray((chatTurn as { ideas?: string[] }).ideas) ? (chatTurn as { ideas: string[] }).ideas : [];
+        const ideas: string[] = Array.isArray(chatTurn.ideas) ? chatTurn.ideas : [];
         const pick = String((chatTurn as { pick?: string }).pick || ideas[0] || '');
         const constraints = (chatTurn.constraints || {}) as { countryName?: string };
         const label = String((chatTurn as { categoryLabel?: string; category?: string }).categoryLabel || (chatTurn as { category?: string }).category || 'meal');
@@ -1011,7 +1011,7 @@ export function AssistantDock() {
         };
 
         // Microwave / no-store / use-up, never slip in a stovetop dinner.
-        if (microwaveOnly || kitchenLimits.noShop || useUp.some((food) => /spinach/i.test(food))) {
+        if (microwaveOnly || kitchenLimits.noShop || useUp.some((food: string) => /spinach/i.test(food))) {
           let ranked = rankChloePicks(TIRED_FALLBACKS as Recipe[], {
             maxActive: 15,
             excludeIds,
@@ -1030,7 +1030,7 @@ export function AssistantDock() {
           }
           const localPick = ranked[0];
           if (localPick) {
-            const spinach = useUp.some((food) => /spinach/i.test(food)) || /spinach/i.test(localPick.title);
+            const spinach = useUp.some((food: string) => /spinach/i.test(food)) || /spinach/i.test(localPick.title);
             const line = localPick.id === 'chloe-microwave-spinach'
               ? 'No tortillas, we’ll use the spinach you’ve got. Microwave spinach bowl: wilt the spinach, crack an egg on top, and finish in the microwave. About 8 minutes, one bowl.'
               : localPick.id === 'chloe-microwave-spinach-beans'
@@ -1038,7 +1038,7 @@ export function AssistantDock() {
                 : localPick.id === 'chloe-microwave-oats'
                   ? 'If eggs are out, microwave savory oats work with just oats, water, and salt. Still no stove and no shopping.'
                   : chloePickLine(localPick, { tired: true, guests: 1, pantryHint: spinach ? 'spinach' : 'a microwave-safe bowl' });
-            offerLocal(localPick, line, spinach ? ['spinach'] : (localPick.ingredients || []).map((item) => item.name).slice(0, 2));
+            offerLocal(localPick, line, spinach ? ['spinach'] : (localPick.ingredients || []).map((item: { name: string }) => item.name).slice(0, 2));
             return;
           }
           reply(turn('chef', 'With microwave-only and no shopping, I need one more confirmed ingredient, do you still have an egg, beans, or oats?', {
@@ -1134,8 +1134,8 @@ export function AssistantDock() {
           rememberFocus({ id: top.id, title: top.title });
         }
         const pantryNames = pantry.map((item) => item.name.toLowerCase());
-        const need = (top.ingredients || []).map((item) => item.name).filter(Boolean).slice(0, 3);
-        const missingBasics = need.filter((name) => !pantryNames.some((have) => have.includes(name.toLowerCase().split(' ')[0])));
+        const need: string[] = (top.ingredients || []).map((item: { name: string }) => item.name).filter(Boolean).slice(0, 3);
+        const missingBasics = need.filter((name: string) => !pantryNames.some((have) => have.includes(name.toLowerCase().split(' ')[0])));
         const pantryHint = missingBasics.length ? missingBasics.slice(0, 2).join(' and ').toLowerCase() : need.slice(0, 2).join(' and ').toLowerCase();
         const nextTurn = {
           ...chatTurn,
@@ -1369,7 +1369,7 @@ export function AssistantDock() {
           }
         } catch (reason) {
           const needsAccount = /sign in/i.test(reason instanceof Error ? reason.message : '') || (reason as { status?: number }).status === 401;
-          if (isSeriousTalk(asked)) { reply(turn('chef', seriousLine(asked), { signIn: needsAccount })); return; }
+        if (isEmergencyTalk(asked)) { reply(turn('chef', seriousLine(asked), { signIn: needsAccount })); return; }
           if (needsAccount && !intent.dish && !intent.required?.length && !intent.country) {
             reply(turn('chef', chefLine('sign-in', { asked }), { signIn: true, searchFor: asked }));
             return;
@@ -1379,7 +1379,7 @@ export function AssistantDock() {
 
       // Foods + country (or foods alone): structured catalog search.
       if ((intent.required?.length || intent.country) && !intent.dish) {
-        const foods = (intent.required || []).map((item) => String(item));
+        const foods = (intent.required || []).map((item: unknown) => String(item));
         const queryBits = [intent.countryName || '', foods.slice(0, 4).join(' '), intent.meal || ''].filter(Boolean).join(' ').trim() || asked;
         const extra: Record<string, string> = {};
         if (intent.country) extra.country = intent.country;
@@ -1387,7 +1387,7 @@ export function AssistantDock() {
         if (intent.minutes) extra.time = String(intent.minutes);
         if (foods.length) extra.ingredients = foods.join(',');
         let answer = await search(queryBits, extra).catch(() => null);
-        if (!answer) { reply(turn('chef', chefLine('trouble', { asked }), { retry: asked })); return; }
+      if (!answer) { reply(turn('chef', chefLine('trouble', { asked }), { retry: asked })); return; }
         if (!(Number(answer.found.total) > 0) && intent.country && foods.length) {
           const softBits = [intent.countryName, intent.meal].filter(Boolean).join(' ').trim() || intent.countryName || asked;
           const softExtra: Record<string, string> = { country: intent.country };
@@ -1444,10 +1444,10 @@ export function AssistantDock() {
   const row = (recipe: Recipe) => (
     <Pressable key={recipe.id} accessibilityRole="button" accessibilityLabel={`${recipe.title}. ${line(recipe)}`} onPress={() => pickRecipe(recipe)} style={({ pressed }) => [styles.row, { backgroundColor: pressed ? colors.surfaceSoft : 'transparent' }]}>
       <DishPhoto recipe={recipe} style={{ width: 56, height: 56, borderRadius: 12 }} />
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text numberOfLines={2} style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 15, lineHeight: 20 }}>{recipe.title}</Text>
-        <Text numberOfLines={1} style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 13 }}>{line(recipe)}</Text>
-      </View>
+    <View style={{ flex: 1, minWidth: 0 }}>
+      <Text numberOfLines={2} style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 15, lineHeight: 20 }}>{recipe.title}</Text>
+      <Text numberOfLines={1} style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 13 }}>{line(recipe)}</Text>
+    </View>
     </Pressable>
   );
   const action = (label: string, onPress: () => void, primary = false) => (
@@ -1564,7 +1564,7 @@ export function AssistantDock() {
         </View>
       ) : null}
       {!hearing ? (
-        <View style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+    <View style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.line }]}>
           <TextInput
             value={text}
             onChangeText={setText}
@@ -1577,13 +1577,13 @@ export function AssistantDock() {
             maxLength={500}
             style={[styles.input, { color: colors.text, outlineStyle: 'none' } as object]}
           />
-          <Pressable accessibilityRole="button" accessibilityLabel="Talk to Cuisine" onPress={listen} style={[styles.round, { backgroundColor: colors.accentSoft }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Talk to Cuisine" onPress={() => listen()} style={[styles.round, { backgroundColor: colors.accentSoft }]}>
             <Icon name="mic" size={18} color={colors.accent} />
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Send" onPress={() => { void ask(); }} style={[styles.round, { backgroundColor: colors.accentFill }]}>
             <Icon name="arrowRight" size={18} color={colors.onAccent} />
           </Pressable>
-        </View>
+    </View>
       ) : null}
       {!hearing && thread.length ? (
         <Pressable accessibilityRole="button" accessibilityLabel="Start a new chat" onPress={() => { stopEnglishVoice(); keepTalking.current = false; focus.current = null; setThread([]); setHeardNote(''); AsyncStorage.removeItem(CHEF_THREAD_KEY).catch(() => undefined); }} hitSlop={8} style={{ alignSelf: 'flex-end', minHeight: 36, justifyContent: 'center' }}>
@@ -1621,7 +1621,7 @@ export function AssistantDock() {
             <View style={[styles.intro, { backgroundColor: colors.surfaceSoft }]}>
               <View style={[styles.mark, { backgroundColor: colors.accentSoft }]}>
                 <Icon name="hat" size={18} color={colors.accent} />
-              </View>
+        </View>
               <View style={{ flex: 1, gap: 4 }}>
                 <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>Talk while you cook</Text>
                 <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 14, lineHeight: 20 }}>{GREETING}</Text>
@@ -1645,7 +1645,7 @@ export function AssistantDock() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Start talking"
-                onPress={listen}
+                onPress={() => listen()}
                 style={({ pressed }) => [styles.chip, { backgroundColor: pressed ? colors.accentSoft : colors.accentFill, borderColor: colors.accentFill }]}
               >
                 <Text style={{ color: colors.onAccent, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>Tap to talk</Text>

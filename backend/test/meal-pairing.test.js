@@ -16,6 +16,7 @@ describe('meal pairings', () => {
     assert.equal(mealPairing('chicken and rice under 30mins'), null);
     assert.deepEqual(mealPairing('tomato soup and grilled cheese under 30 minutes')?.dishes.map((dish) => dish.q), ['Tomato soup', 'Grilled cheese']);
     assert.equal(mealPairing('something with tomato and rice'), null);
+    assert.equal(mealPairing('vegetarian dinner with beans, no peanuts, and no oven'), null);
   });
   it('adds matching amounts and leaves different units alone', () => {
     const rows = combineIngredients([

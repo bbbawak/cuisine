@@ -123,7 +123,7 @@ export default function LiveScreen() {
       setYou(body.you);
       setSession(body.session);
     } catch {
-      setMessage('Could not start the cook. Is the ChefBuddy server running?');
+      setMessage('Could not start the cook. Is the Cuisine server running?');
     } finally {
       setBusy(false);
     }
@@ -253,7 +253,7 @@ export default function LiveScreen() {
 
   async function shareCode() {
     if (!session) return;
-    const text = `Cook with me on ChefBuddy. Enter code ${session.code}. Commenting is optional.`;
+    const text = `Cook with me on Cuisine. Enter code ${session.code}. Commenting is optional.`;
     try {
       await Share.share({ message: text });
     } catch {

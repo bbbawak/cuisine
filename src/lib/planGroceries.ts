@@ -52,9 +52,13 @@ function label(item: PlanFood) {
 
 // Keeps the plan's rows on the shopping list in step with the plan. Rows the person added, ticked off,
 // or edited by hand are never removed or overwritten.
-export async function syncPlanGroceries(plan: PlanDay[], scaleFor: (day: PlanDay) => number) {
-  const [current, pantryItems,preferences] = await Promise.all([kitchen.shop(), kitchen.pantry(),kitchen.discoveryPrefs()]);
-  const needed = neededFoods(plan, pantryItems, scaleFor,preferences.assumeStaples);
+export async function previewPlanGroceries(plan: PlanDay[], scaleFor: (day: PlanDay) => number) {
+  const [current, pantry, preferences] = await Promise.all([kitchen.shop(), kitchen.pantry(), kitchen.discoveryPrefs()]);
+  return rebuildPlanGroceries(plan, current, pantry, scaleFor, preferences.assumeStaples);
+}
+
+export function rebuildPlanGroceries(plan: PlanDay[], current: ShopItem[], pantryItems: PantryItem[], scaleFor: (day: PlanDay) => number, assumeStaples = false) {
+  const needed = neededFoods(plan, pantryItems, scaleFor,assumeStaples);
   const keyOf=(name:string,unit:string)=>`${foodKey(name)}|${unit}`;
   const refsFor=(name:string)=>recipeReferences(plan.filter(day=>(day.ingredients||[]).some(food=>foodKey(food.name)===foodKey(name))).map(day=>({id:day.id,title:day.title})));
   const wanted = new Map(needed.map(item=>[keyOf(item.name,item.unit),item]));
@@ -81,12 +85,24 @@ export async function syncPlanGroceries(plan: PlanDay[], scaleFor: (day: PlanDay
     added += 1;
     next.push({ id: `plan-${stamp}-${index}-${item.name}-${item.unit}`, name: item.name, amount: label(item), planned: label(item), done: false, ingredientUnit:item.unit, recipeRefs:refsFor(item.name), source: 'plan' });
   });
-  await kitchen.saveShop(next);
   return { items: next, added, needed: needed.length };
 }
 
-// Keep the same measured amount in the recipe and guided cooking.
-export function scaleAmount(amount: string, unit: string, factor: number) {
+export async function syncPlanGroceries(plan: PlanDay[], scaleFor: (day: PlanDay) => number) {
+  const result = await previewPlanGroceries(plan, scaleFor);
+  await kitchen.saveShop(result.items);
+  return result;
+}
+
+// Exact scaled amount for conversion. Callers apply displayQuantity once after unit conversion.
+export function scaleExact(amount: string, factor: number) {
   const value = quantity(amount);
-  return Number.isFinite(value) ? displayQuantity(value * factor, unit) : amount;
+  return Number.isFinite(value) ? String(Number((value * factor).toPrecision(8))) : amount;
+}
+
+// Keep the same measured amount in the recipe and guided cooking (written units, display-rounded).
+export function scaleAmount(amount: string, unit: string, factor: number) {
+  const exact = scaleExact(amount, factor);
+  const value = quantity(exact);
+  return Number.isFinite(value) ? displayQuantity(value, unit) : exact;
 }

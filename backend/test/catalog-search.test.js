@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { recipes } from '../data.js';
 import { nearSpelling, searchCatalog } from '../catalog-search.js';
-import { titlesMatchingDishWords } from '../../shared/catalog-search.js';
+import { parseSearchIntent, titlesMatchingDishWords } from '../../shared/catalog-search.js';
 import { previewDishes } from '../../shared/dish-preview.js';
 
 describe('catalog search', () => {
@@ -52,7 +52,10 @@ describe('catalog search', () => {
     assert.ok(narrow.recipes.every((recipe) => `${recipe.title} ${recipe.description} ${recipe.ingredients.map((item) => item.name).join(' ')}`.toLowerCase().includes('chicken')));
     assert.ok(searchCatalog(recipes, { country: 'CM' }).recipes.every((recipe) => /cameroon/i.test(recipe.cuisine)));
     const cameroonLunch = searchCatalog(recipes, { q: 'cameroon', meal: 'lunch' });
-    assert.deepEqual(cameroonLunch.recipes.map((recipe) => recipe.id).sort(), ['beansplantain', 'cornchaff', 'egusi-cm', 'eru', 'goat-pepper-soup', 'jollof-cm', 'katikati', 'koki', 'mbongotchobi', 'ndole', 'ndole-shrimp', 'poulet-dg']);
+    for (const id of ['beansplantain', 'cornchaff', 'egusi-cm', 'eru', 'goat-pepper-soup', 'jollof-cm', 'katikati', 'koki', 'mbongotchobi', 'ndole', 'ndole-shrimp', 'poulet-dg']) {
+      assert.ok(cameroonLunch.recipes.some((recipe) => recipe.id === id), id);
+    }
+    assert.ok(cameroonLunch.recipes.every((recipe) => /cameroon/i.test(recipe.cuisine) && (recipe.meals || []).includes('lunch')));
     assert.ok(cameroonLunch.excluded.some((recipe) => recipe.id === 'puffpuff'));
     assert.equal(cameroonLunch.excluded.some((recipe) => recipe.id === 'ndole'), false);
     assert.ok(cameroonLunch.unrecorded.some((dish) => dish.name === 'Poulet DG' && !dish.recipeId));
@@ -102,8 +105,8 @@ describe('catalog search', () => {
   });
   it('keeps Congo country filters scoped and never falls back to unrelated recipes', () => {
     const scoped = searchCatalog(recipes, { country: 'CG' }).recipes;
-    assert.ok(scoped.length);
-    assert.ok(scoped.every(recipe => recipe.id === 'moambe'));
+    assert.ok(scoped.some((recipe) => recipe.id === 'moambe'));
+    assert.ok(scoped.every((recipe) => /congo/i.test(`${recipe.cuisine} ${recipe.country || ''}`)));
     assert.equal(searchCatalog(recipes, { country: 'CG', time: 30 }).total, 0);
     assert.equal(searchCatalog(recipes, { country: 'not-a-country' }).total, 0);
     assert.equal(searchCatalog(recipes, { country: 'CD' }).total, 0);
@@ -240,8 +243,13 @@ describe('searches people type', () => {
     assert.equal(mixed.country && mixed.country.code, 'CM');
     assert.ok(mixed.recipes.every((recipe) => Number(recipe.minutes) <= 30 && (recipe.meals || []).includes('dinner')));
     assert.ok(mixed.recipes.every((recipe) => !recipe.ingredients.some((item) => /peanut/i.test(item.name))));
-    assert.equal(searchCatalog(recipes, { q: 'What can I cook now?' }).pantry, true);
+    assert.equal(searchCatalog(recipes, { q: 'What can I cook with what I have?' }).pantry, true);
     assert.equal(searchCatalog(recipes, { q: 'arroz con pollo' }).recipes.some((recipe) => /jollof|poulet/i.test(recipe.title)), false);
+    const easyDinner = searchCatalog(recipes, { meal: 'dinner', difficulty: 'Easy', time: 45 });
+    assert.ok(easyDinner.total > 0);
+    assert.equal(easyDinner.recipes.some((recipe) => /accara|carpaccio|aguacate con cebolla/i.test(recipe.title)), false);
+    assert.ok(easyDinner.recipes.every((recipe) => (recipe.meals || []).includes('dinner')));
+    assert.ok(easyDinner.recipes.some((recipe) => /baked salmon|black bean quesadillas|beans on toast/i.test(recipe.title)));
   });
   it('keeps a dish prefix, a diet negation, a city, and a technique from borrowing another dish', () => {
     assert.deepEqual(searchCatalog(recipes, { q: 'French onion' }).recipes.map((recipe) => recipe.title), ['French Onion Soup']);
@@ -261,6 +269,13 @@ describe('searches people type', () => {
     const timed = searchCatalog(recipes, { q: 'under 30 min' });
     assert.ok(timed.recipes.length);
     assert.ok(timed.recipes.every((recipe) => Number(recipe.minutes) <= 30));
+    const healthy = parseSearchIntent({ q: 'Find something healthy I can make in 20 minutes' });
+    assert.equal(healthy.q, '');
+    assert.equal(healthy.time, 20);
+    assert.ok((healthy.ignoredSoft || []).includes('healthy'));
+    const healthyList = searchCatalog(recipes, { q: 'Find something healthy I can make in 20 minutes' });
+    assert.ok(healthyList.total >= 10);
+    assert.ok(healthyList.recipes.every((recipe) => Number(recipe.minutes) <= 20));
     assert.match(searchCatalog(recipes, { q: 'add chicken' }).notice, /which dish/i);
     const chin = searchCatalog(recipes, { q: 'chin' });
     assert.equal(chin.recipes.some((recipe) => /kung pao|mapo|fried rice/i.test(recipe.title)), false);

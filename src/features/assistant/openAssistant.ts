@@ -1,7 +1,13 @@
+import type { CookingControls } from '@/features/voice/liveToolBridge';
+
 // Chloe lives once in the app shell. Mic entries ask here so screens never import the panel.
 export type AssistantRequest = {
   text?: string;
   listen?: boolean;
+  recipeId?: string;
+  history?: { role: 'user' | 'assistant'; text: string }[];
+  getStep?: () => number;
+  cooking?: CookingControls;
   /** Full-screen Chloe Mode (storyboard immersive voice). Default true for listen. */
   immersive?: boolean;
   returnTo?: { pathname?: string; scrollY?: number; q?: string };
