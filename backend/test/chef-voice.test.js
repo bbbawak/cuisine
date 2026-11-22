@@ -60,7 +60,7 @@ describe('AI Chef voice', () => {
   });
 
   it('treats hey and hi as hellos, not dish names', () => {
-    for (const text of ['hey', 'Hey!', 'hi', 'hello', 'yo', 'good morning', "what's up", 'hi chef', 'Hey Chlo', 'Hey Chloe', 'Chlo', 'Chloe']) {
+    for (const text of ['hey', 'Hey!', 'hi', 'hello', 'yo', 'good morning', "what's up", 'hi chef', 'Hey Chlo', 'Hey Chloe', 'Hey, hey, hey, Chloe.', 'Chlo', 'Chloe']) {
       assert.equal(isCasualHello(text), true, text);
     }
     for (const text of ['hey jollof', 'hiya soup', 'hello kitty cake', 'pepper soup', 'what should I cook']) {

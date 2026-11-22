@@ -1,3 +1,4 @@
+import { mealDecision, mealPlanningIntent, selectMealOption } from './chloe-meal-task.js';
 /**
  * Hands-free voice gate for Chloe (adapted from NYLAA listening policy).
  * Final ASR text ≠ a turn addressed to Chloe. Incomplete thoughts, background
@@ -8,7 +9,7 @@ import { isCasualHello, isChefNameOnly, isFakeHearDish, isMicCheck, stripChefAdd
 
 import { cookReturnIntent, cookingMemoryIntent } from './chloe-return.js';
 import { chloePhotoSubject } from './chloe-photo-intent.js';
-import { chloeRecipeRequest, ingredientQuestion, namedGroceryRequest, namedIngredientRequest, retailerRequest } from './chloe-grocery-intent.js';
+import { chloeRecipeRequest, drivingIntent, grocerySaveRequest, groceryReadbackIntent, pendingConfirmIntent, ingredientQuestion, namedGroceryRequest, namedIngredientRequest, retailerRequest } from './chloe-grocery-intent.js';
 import { inventoryIntent } from './chloe-inventory.js';
 import { groceryPriceIntent, zipRememberIntent } from './grocery-prices.js';
 
@@ -340,11 +341,14 @@ export function shouldBargeInOnSpeech(heard, spoken = '', ctx = {}) {
 export function admitChloeAudio(text, {
   active = false,
   spoken = '',
+  playbackRecent = true,
   awaitingZip = false,
   awaitingZipRemember = false,
   preferredZip = '',
   sessionZip = '',
   hasPendingConfirm = false,
+  hasPendingGrocery = false,
+  mealTask = null,
 } = {}) {
   const raw = String(text || '').trim();
   const words = fold(raw);
@@ -354,9 +358,13 @@ export function admitChloeAudio(text, {
   if (called) return true;
   const bare = addressed.replace(/^(?:(?:um+|uh+|erm+|well|okay|ok|yeah|yep) )+/, '');
   if (OTHER_PERSON.test(bare) || BACKGROUND.test(bare)) return false;
-  const playback = fold(spoken);
+  const echo = playbackRecent ? spoken : '';
+  const playback = fold(echo);
   if (playback && (bare === playback || (wordCount(bare) >= 7 && playback.includes(bare)))) return false;
   const awaitingAnswer = active && /\?\s*$/.test(spoken);
+  if (hasPendingConfirm && pendingConfirmIntent(raw)) return true;
+  if ((hasPendingGrocery && groceryReadbackIntent(raw)) || drivingIntent(raw)) return true;
+  if (mealDecision(raw, mealTask) || mealPlanningIntent(raw) || selectMealOption(raw, mealTask)) return true;
   if (FILLER_ONLY.test(words)) return awaitingAnswer && /^(?:yeah|yep|okay|ok)$/.test(words);
   const count = wordCount(bare);
   const dialogue = (words.match(/\b(?:yeah|okay|you know|i mean|like|that s right|mhm|mm hmm)\b/g) || []).length;
@@ -367,17 +375,19 @@ export function admitChloeAudio(text, {
   if (isMicCheck(raw) || isCasualHello(words)) return count <= 12;
   if (groceryPriceIntent(raw, { awaitingZip, preferredZip, sessionZip })
     || zipRememberIntent(raw, { awaitingRemember: awaitingZipRemember })) {
-    return !isLikelyTtsEcho(raw, spoken);
-  }
-  if (hasPendingConfirm && /^(?:yes|yeah|yep|yup|sure|ok|okay|please|go ahead|do it|no|nope|nah|cancel|not now)\b/i.test(bare) && count <= 8) {
-    return !isLikelyTtsEcho(raw, spoken);
+    return !isLikelyTtsEcho(raw, echo);
   }
   if (active && count <= 24 && (chloePhotoSubject(raw) || ingredientQuestion(raw) || chloeRecipeRequest(raw) || namedGroceryRequest(raw) || namedIngredientRequest(raw) || retailerRequest(raw) || groceryFollowUp(raw)?.kind === 'save' || cookReturnIntent(raw) || cookingMemoryIntent(raw) || inventoryIntent(raw) || chloePantryStatement(raw) || isUseFirstAsk(raw) || /^confirm (?:the |my )?pantry update$/.test(bare))) {
-    return !isLikelyTtsEcho(raw, spoken);
+    return !isLikelyTtsEcho(raw, echo);
   }
   if (awaitingAnswer && !SIDE_CONVERSATION.test(bare)) {
+    if (!isLikelyTtsEcho(raw, echo)) {
+      if (/\b(?:how long|how much time)\b/i.test(spoken) && /^(?:about |maybe |just )?(?:(?:a few|half an|an?|\d+|one|two|three|five|ten|fifteen|twenty|thirty|forty|forty five) )?(?:minutes?|mins?|hours?)(?: or so)?$/.test(bare)) return true;
+      if (/\b(?:fresh|frozen)\b/i.test(spoken) && /^(?:it s |they re |i have )?(?:fresh|frozen)(?: ones?| already)?$/.test(bare)) return true;
+      if (count <= 14 && /^i (?:said|meant)\b/.test(bare) && !/^(?:i said|i meant)$/.test(bare)) return true;
+    }
     if (/\bhow many (?:people|servings|portions|guests)\b/i.test(spoken) && groceryFollowUp(bare)?.kind === 'servings') return true;
-    if (count <= 12 && /^i (?:did|didn t|have|still have|m out of|am out of)\b/.test(bare) && !isLikelyTtsEcho(raw, spoken)) return true;
+    if (count <= 12 && /^i (?:did|didn t|have|still have|m out of|am out of)\b/.test(bare) && !isLikelyTtsEcho(raw, echo)) return true;
   }
   if (direct) return count <= 48 || (cooking && dialogue < 2);
   if (active && dialogue <= 1) {
@@ -385,7 +395,7 @@ export function admitChloeAudio(text, {
     if (/^(?:instacart|walmart|kroger|aldi|publix|door ?dash|uber eats|medium|low|high|a little smaller|a bit bigger)$/.test(bare)) return true;
     if (followUp.test(bare) && count <= 30 && !SIDE_CONVERSATION.test(bare)) return true;
   }
-  if (isLikelyTtsEcho(raw, spoken)) return false;
+  if (isLikelyTtsEcho(raw, echo)) return false;
   if (cooking && /\?\s*$/.test(raw) && dialogue <= 1) return true;
   if (active && count <= 16 && (cooking || relatedToThread(bare, { spoken, ideas: [] }))) return true;
   if (cooking && /^(?:i (?:have|want|need|am making|m making)|we (?:have|need|are making)) /i.test(bare) && dialogue < 2 && count <= 25) return true;
@@ -394,6 +404,7 @@ export function admitChloeAudio(text, {
 
 /** Recognize explicit grocery approval and serving corrections for an existing preview. */
 export function groceryFollowUp(text, currentServings) {
+  if (grocerySaveRequest(text)) return { kind: 'save' };
   const value = fold(stripChefAddress(text) || text);
   const request = value.replace(/^(?:(?:can|could|would|will) you |(?:yes |yeah )|please )+/, '').replace(/ please$/, '');
   if (/^(?:make|build|create|save) (?:me )?(?:a|the|my|our) (?:grocery|shopping) list(?: for (?:me|us|this|that|it|this recipe|that recipe))?$/.test(request) ||

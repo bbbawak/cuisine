@@ -18,6 +18,7 @@ export function emptyChloeSession(seed = {}) {
     visionNote: seed.visionNote || '',
     // Carried through every update: the last routed turn, the recipe being cooked, and a message
     // waiting for the cook's "yes". Rebuilding the session must not drop them.
+    mealTask: seed.mealTask || null,
     activeRecipeId: seed.activeRecipeId || '',
     activeServings: seed.activeServings || null,
     activeRecipeRevision: typeof seed.activeRecipeRevision === 'string' ? seed.activeRecipeRevision : '',
@@ -31,7 +32,7 @@ export function emptyChloeSession(seed = {}) {
 
 export function mergeChloeSession(prev, patch = {}) {
   const carried = { ...(prev || {}) };
-  for (const key of ['activeRecipeId', 'activeServings', 'activeRecipeRevision', 'activeStep', 'pendingGrocery', 'savedListId', 'lastTurn', 'pendingMessage']) {
+  for (const key of ['mealTask', 'activeRecipeId', 'activeServings', 'activeRecipeRevision', 'activeStep', 'pendingGrocery', 'savedListId', 'lastTurn', 'pendingMessage']) {
     if (Object.hasOwn(patch, key)) carried[key] = patch[key];
   }
   const next = emptyChloeSession(carried);

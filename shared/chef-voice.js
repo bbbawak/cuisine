@@ -33,7 +33,7 @@ export const GREETING = 'Hey, I’m Chloe. What are we cooking? Name a dish, wha
 // Chloe, including a cut-off “Chlo” from typing or speech. Never a dish name.
 const CHEF_NAME_PATTERN = '(?:chlo[eé]|cloe|chlo)';
 
-/** The whole turn is only her name, or “Hey Chlo” / “Hi Chloe”. */
+/** The whole turn is only her name, or “Hey Chlo” / “Hi Chloe” / “Hey, hey, hey, Chloe”. */
 export function isChefNameOnly(text) {
   const t = String(text || '')
     .toLowerCase()
@@ -42,7 +42,7 @@ export function isChefNameOnly(text) {
     .replace(/[^a-z\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  return /^(?:(?:hey|hi|hello|yo|hiya|heya|ok|okay)\s+)?(?:chloe|chlo|cloe|chef)$/.test(t);
+  return /^(?:(?:hey|hi|hello|yo|hiya|heya|ok|okay)\s+)*(?:chloe|chlo|cloe|chef)$/.test(t);
 }
 
 /** Strip a leading or trailing “Chloe, ” / “Chlo” / “Chef” address so routing hears the real ask. */
@@ -56,8 +56,8 @@ export function stripChefAddress(text) {
     .trim();
 }
 
-// “Hey”, “hi”, “yo”, “Hey Chloe”, “Hey Chlo”, not a dish name. Answer like a person, never search for a recipe called that.
-const HELLO_ASK = /^(?:hey|hi|hello|howdy|yo|sup|hiya|heya|good\s+(?:morning|afternoon|evening)|what'?s\s+up|whats\s+up)(?:\s+(?:there|chef|chloe|chlo|cloe|nala|cuisine))?[.!?]*$/i;
+// “Hey”, “hi”, “yo”, “Hey Chloe”, “Hey, hey, hey, Chloe”, not a dish name. Answer like a person, never search for a recipe called that.
+const HELLO_ASK = /^(?:(?:hey|hi|hello|howdy|yo|sup|hiya|heya|good\s+(?:morning|afternoon|evening)|what'?s\s+up|whats\s+up)[,.! ]*)+(?:\s*(?:there|chef|chloe|chlo|cloe|nala|cuisine))?[.!?]*$/i;
 export const isCasualHello = (text) => {
   const raw = String(text || '').trim();
   if (!raw) return false;

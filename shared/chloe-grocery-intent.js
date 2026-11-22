@@ -3,10 +3,24 @@ function normalized(value) {
 }
 
 export function ingredientQuestion(message) {
-  return /^(?:(?:can|could|would) you (?:show|tell|give) me )?(?:what (?:ingredients )?(?:do i|do we) need(?: to buy| for (?:this|that|it))?|(?:the )?(?:ingredients|ingredient list)|(?:show|list) (?:me )?(?:the )?ingredients)(?: please)?$/.test(normalized(message));
+  return /^(?:(?:can|could|would) you (?:show|tell|give) me )?(?:what (?:ingredients )?(?:do i|do we) need(?: to buy| to (?:make|cook) (?:this|that|the) (?:dish|soup|meal)| for (?:this|that|it)(?: (?:dish|soup|meal))?)?|(?:the )?(?:ingredients|ingredient list)|(?:show|list) (?:me )?(?:the )?ingredients)(?: please)?$/.test(normalized(message));
 }
 
 const SERVING_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+
+export function chloeRecipeRequest(message) {
+  const clean = String(message || '').trim().replace(/^(?:hey[, ]+)?chloe[, ]+/i, '');
+  const match = clean.match(/^(?:please )?(?:(?:can|could|would) you )?(?:help me (?:cook|make)|how (?:do|can) i (?:cook|make)|i (?:want to|would like to) (?:cook|make)|(?:find|open|look up|show me) (?:a |the )?recipe for) (.+?)[?!.]*$/i);
+  const dish = match?.[1].trim();
+  return dish && dish.length <= 100 && !/^(?:it|this|that|something(?: .*)?)$/i.test(dish) ? dish : '';
+}
+
+export function namedGroceryRequest(message) {
+  const clean = String(message || '').trim().replace(/^(?:hey[, ]+)?chloe[, ]+/i, '');
+  const match = clean.match(/^(?:please )?(?:(?:can|could|would) you )?(?:make|build|create|save) (?:me )?(?:a|the|my) (?:grocery|shopping) list for (.+?)[?!.]*$/i);
+  if (!match || /^(?:me|us|it|this|that|this recipe|that recipe)$/i.test(match[1])) return null;
+  return namedIngredientRequest('What ingredients do I need for ' + match[1]);
+}
 
 export function namedIngredientRequest(message) {
   const clean = String(message || '').trim().replace(/^(?:hey[, ]+)?chloe[, ]+/i, '');
@@ -32,4 +46,55 @@ export function retailerRequest(message) {
   if (store && (store === value || action)) return store.replace(/ /g, '');
   if (/\b(?:grocery delivery|online delivery|delivery options|shop online|add (?:them|it|the ingredients|the list) to (?:my |the |a )?cart)\b/.test(value)) return 'choose';
   return '';
+}
+
+function reviewWords(message) {
+  return normalized(message).replace(/^(?:hey )?chloe(?: |$)/, '')
+    .replace(/^(?:(?:um+|uh+|well) )+/, '');
+}
+
+export function drivingIntent(message) {
+  const words = reviewWords(message);
+  if (/\b(?:i'm|i am|we're|we are) (?:now )?parked\b|\b(?:i|we) just parked\b/.test(words)) return 'parked';
+  if (/\b(?:i'm|i am|we're|we are) (?:currently )?driving\b|\b(?:when|until) i park\b/.test(words)) return 'driving';
+  return '';
+}
+
+export function groceryReadbackIntent(message) {
+  const words = reviewWords(message).replace(/\b(?:i'm|i am|we're|we are) (?:currently )?driving$/, '').trim()
+    .replace(/^(?:(?:okay|ok|yes|yeah) )+/, '');
+  if (/^repeat (?:the )?last (?:three|3)(?: items)?$/.test(words)) return 'last-three';
+  return /^(?:(?:can|could|would) you |please )?(?:read(?: out| back)?(?: me)? (?:the |my |that |this )?(?:(?:grocery|shopping|ingredient) list|list|ingredients|items)(?: (?:to me|aloud|out loud|out|back))?|what(?:'s| is) on (?:the |my |that |this )?(?:(?:grocery|shopping) list|list))(?: please)?$/.test(words) ? 'all' : '';
+}
+
+export function soupContextConflict(reply, recipeTitle) {
+  const words = normalized(reply);
+  if (!/\b(?:regular )?vegetable soup\b/.test(words)) return false;
+  return !/\bvegetable soup\b/.test(normalized(recipeTitle));
+}
+
+export function pendingConfirmIntent(message) {
+  const words = reviewWords(message);
+  if (/^(?:yes|yeah|yep|yup|sure|ok|okay)(?: (?:please|go ahead|do it|confirm|add them|save it|add the missing ingredients))?$/.test(words) ||
+      /^(?:please )?(?:go ahead(?: and (?:save|add) (?:it|them|the list|the items|the missing ingredients))?|do it|confirm(?: the list)?|add (?:them|the missing ingredients))(?: please)?$/.test(words)) return 'yes';
+  if (/^(?:no|nope|nah|not now|cancel(?: the list)?|don't(?: add them| save it)?|do not(?: add them| save it)?)(?: thanks| thank you| please)?$/.test(words)) return 'no';
+  return '';
+}
+
+/** @param {{title: string, missing?: string[], unknown?: number, pantryEmpty?: boolean, saved?: boolean}} preview */
+export function groceryReadback(preview) {
+  const parts = [`Here’s the grocery list for ${preview.title}.`];
+  if (preview.pantryEmpty) parts.push('Your saved pantry is empty, so these are the recipe amounts.');
+  parts.push(...(preview.missing || []).map(item => item + '.'));
+  if (preview.unknown) parts.push(`Check ${preview.unknown} uncertain pantry ${preview.unknown === 1 ? 'item' : 'items'} separately.`);
+  if (!preview.saved) parts.push('Should I save this list?');
+  return parts.join(' ');
+}
+
+export function grocerySaveRequest(message) {
+  return /^(?:(?:can|could|would) you |please )?(?:make|create|build) (?:a|the) (?:grocery |shopping )?list(?: for me)? and save(?: it)?(?: (?:in|to) my (?:grocery|shopping) list)?(?: please)?$/.test(reviewWords(message));
+}
+
+export function contextualGrocerySave(message) {
+  return /^(?:(?:can|could|would) you |please )?(?:save (?:that|those ingredients)|add those ingredients)(?: please)?$/.test(reviewWords(message));
 }

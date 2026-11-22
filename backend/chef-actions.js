@@ -1,3 +1,4 @@
+import { mealFamily } from '../shared/chloe-meal-task.js';
 // Server side of the AI Chef's action table (shared/chef-actions.js). Only "read" actions run here, against published data.
 // "device" and "confirm" actions are checked and handed back as requests: the server cannot touch a cook's screen, timers,
 // pantry or saves, so a model that asks for one gets a validated request, never a changed record.
@@ -36,7 +37,11 @@ export async function runChefAction(name, rawArgs, deps) {
     }
     if (name === 'recommend_recipes') {
       const request = readCookRequest(args.request, { country: deps.country || '' });
-      const plan = proposeCook(request, await deps.recipes(), deps.pantry || [], '', { signals: deps.signals, now: deps.now });
+      const excluded = new Set((args.exclude_ids || '').split(',').filter(Boolean));
+      const families = new Set((args.exclude_families || '').split(',').filter(Boolean));
+      if (args.strict_cuisine) request.strictPlace = true;
+      const pool = (await deps.recipes()).filter(recipe => !excluded.has(recipe.id) && !families.has(mealFamily(recipe.title)));
+      const plan = proposeCook(request, pool, deps.pantry || [], '', { signals: deps.signals, now: deps.now });
       return { ok: true, action: name, kind, executed: true, result: { understood: plan.understood, notes: plan.notes, options: plan.options, longer: plan.longer } };
     }
     if (name === 'get_recipe_step') {
@@ -46,7 +51,7 @@ export async function runChefAction(name, rawArgs, deps) {
       if (args.step > steps.length) return { ok: false, code: 'no_such_step', error: `That recipe has ${steps.length} steps.` };
       const index = args.step - 1;
       const cues = stepCues(steps[index]);
-      return { ok: true, action: name, kind, executed: true, result: { recipeId: recipe.id, title: recipe.title, step: args.step, total: steps.length, text: steps[index], ingredients: stepIngredients(recipe, index).map((item) => ({ name: item.name, amount: item.amount, unit: item.unit || '' })), timers: cues.map((cue) => ({ minutes: cue.minutes, purpose: cue.purpose })) } };
+      return { ok: true, action: name, kind, executed: true, result: { recipeId: recipe.id, recipeRevision: recipe.revision, title: recipe.title, step: args.step, total: steps.length, text: steps[index], ingredients: stepIngredients(recipe, index).map((item) => ({ name: item.name, amount: item.amount, unit: item.unit || '' })), timers: cues.map((cue) => ({ minutes: cue.minutes, purpose: cue.purpose })) } };
     }
     if (name === 'compare_recipe_ingredients') {
       const recipe = await deps.recipe(args.recipe_id);

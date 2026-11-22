@@ -1,0 +1,127 @@
+import assert from 'node:assert/strict';
+import { runChefAction } from '../chef-actions.js';
+import {
+  mealDecision,
+  mealFamily,
+  mealKitchenAside,
+  mealRecommendationLine,
+  welcomeKitchenLine,
+} from '../../shared/chloe-meal-task.js';
+import { emptyChloeSession, mergeChloeSession } from '../../shared/chloe-session.js';
+import { admitChloeAudio } from '../../shared/chloe-voice-gate.js';
+import { isCasualHello } from '../../shared/chef-voice.js';
+
+describe('Chloe delegated meal decision', () => {
+  const recipe = (id, title, cuisine, meals) => ({
+    id, title, cuisine, meals, minutes: 25, servings: 2, ingredients: [{ name: 'Rice', amount: 200, unit: 'g' }],
+  });
+  const catalog = [
+    recipe('veg-pan', 'Vegetable stir-fry', 'Chinese', ['dinner']),
+    recipe('chicken-pan', 'Chicken stir-fry', 'Japanese', ['lunch', 'dinner']),
+    recipe('lentil', 'Red lentil soup', 'Turkish', ['dinner']),
+    recipe('teriyaki', 'Teriyaki chicken', 'Japanese', ['dinner']),
+    recipe('oyakodon', 'Oyakodon', 'Japanese', ['lunch']),
+  ];
+  const deps = { recipes: async () => catalog, pantry: [{ name: 'Rice', amount: 300, unit: 'g' }] };
+
+  it('replays Bernard’s Japanese late-lunch transcript across voice, reconnect, and typing', async () => {
+    assert.equal(isCasualHello('Hey, hey, hey, Chloe.'), true);
+
+    let session = emptyChloeSession();
+    const first = 'Pick dinner for me';
+    assert.equal(admitChloeAudio(first, { active: true }), true);
+    let task = { ...mealDecision(first, null), options: [{ id: catalog[0].id, title: catalog[0].title }] };
+    assert.equal(task.delegated, true);
+    assert.equal(task.meal, 'dinner');
+    assert.equal(task.options.length, 1);
+
+    for (const message of [
+      'I don’t want that, you keep picking the same thing.',
+      'No, let’s make something Japanese.',
+      'It’s 2 afternoon, why are you suggesting something for dinner?',
+    ]) {
+      assert.equal(admitChloeAudio(message, { active: true, mealTask: task }), true, message);
+      task = { ...mealDecision(message, task), options: task.options };
+      assert.ok(task, message);
+    }
+    assert.equal(task.meal, 'lunch');
+    assert.equal(task.cuisine, 'Japan');
+    assert.equal(task.lateLunch, true);
+    assert.ok(task.rejected.some((item) => item.id === 'veg-pan'));
+
+    const ranked = await runChefAction('recommend_recipes', {
+      request: 'Recommend Japan late lunch recipes',
+      strict_cuisine: 'Japan',
+      exclude_ids: task.rejected.map((item) => item.id).join(','),
+      exclude_families: task.rejected.map((item) => mealFamily(item.title)).filter(Boolean).join(','),
+    }, deps);
+    assert.equal(ranked.ok, true);
+    assert.deepEqual(ranked.result.options.map((option) => option.id), ['oyakodon']);
+    assert.equal(ranked.result.options[0].missing.length, 0);
+
+    const spoken = mealRecommendationLine({
+      task,
+      title: 'Oyakodon',
+      minutes: 25,
+      kitchenAside: mealKitchenAside('stocked', { ready: true }),
+      resume: false,
+    });
+    assert.match(spoken, /Japanese late lunch/i);
+    assert.match(spoken, /I’d make Oyakodon/i);
+    assert.doesNotMatch(spoken, /Pick dinner|please pick|I checked My Kitchen/i);
+
+    session = mergeChloeSession(session, {
+      mealTask: {
+        ...task,
+        recipeId: 'oyakodon',
+        revision: 'published-r1',
+        options: [{ id: 'oyakodon', title: 'Oyakodon' }],
+        recommendation: spoken,
+        kitchenChecked: true,
+      },
+    });
+    // Voice reconnect / refresh keeps delegated state.
+    session = emptyChloeSession(JSON.parse(JSON.stringify(session)));
+    assert.equal(session.mealTask.delegated, true);
+    assert.equal(session.mealTask.lateLunch, true);
+
+    const greeting = 'Hey, Chloe.';
+    assert.equal(isCasualHello(greeting), true);
+    assert.equal(admitChloeAudio(greeting, { active: true, mealTask: session.mealTask }), true);
+    const resumed = mealDecision(greeting, session.mealTask, isCasualHello(greeting));
+    assert.equal(resumed.resume, true);
+    assert.equal(resumed.meal, 'lunch');
+    assert.equal(resumed.cuisine, 'Japan');
+    assert.equal(resumed.lateLunch, true);
+    assert.ok(resumed.rejected.some((item) => item.id === 'oyakodon'), 'prior pick stays rejected for a fresh dish');
+
+    const fresh = mealRecommendationLine({
+      task: resumed,
+      title: 'Teriyaki chicken',
+      minutes: 25,
+      resume: true,
+      kitchenKnown: true,
+    });
+    assert.match(fresh, /^I’m here\. Japanese late lunch, and I’ll pick this time\. I’d make Teriyaki chicken\./i);
+    assert.match(fresh, /walk you through it/i);
+    assert.doesNotMatch(fresh, /please pick|Pick dinner|I checked My Kitchen|Want me to check what you have/i);
+
+    assert.equal(welcomeKitchenLine('unavailable', 'Hey, what are you in the mood for?'), 'Hey, what are you in the mood for?');
+    assert.equal(welcomeKitchenLine('unlogged', 'Hey, what are you in the mood for?'), 'Hey, what are you in the mood for?');
+    assert.match(welcomeKitchenLine('stocked', 'fallback'), /I checked My Kitchen/);
+    assert.equal(mealKitchenAside('unavailable'), '');
+
+    const dinner = mealDecision('Plan dinner for tonight', session.mealTask);
+    assert.equal(dinner.meal, 'dinner');
+    assert.equal(dinner.lateLunch, false);
+    assert.equal(dinner.delegated, true);
+    assert.equal(mealDecision('It’s 2 in the afternoon.', session.mealTask), null);
+  });
+
+  it('keeps a named cuisine as a requirement even if the catalog has no matching dishes', async () => {
+    const result = await runChefAction('recommend_recipes', { request: 'Recommend Japanese lunch recipes', strict_cuisine: 'Japan' },
+      { ...deps, recipes: async () => [catalog[0]] });
+    assert.equal(result.ok, true);
+    assert.deepEqual(result.result.options, []);
+  });
+});

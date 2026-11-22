@@ -32,7 +32,7 @@ export const ACTIONS = {
   recommend_recipes: {
     kind: 'read', needs: [],
     summary: 'Recommend published recipes for a request. Time, meal, equipment and diet are limits; region and taste only rank.',
-    args: { request: text(500) },
+    args: { request: text(500), exclude_ids: { ...text(1500), optional: true }, exclude_families: { ...text(150), optional: true }, strict_cuisine: { ...text(60), optional: true } },
   },
   discover_recipes: {
     kind: 'read', needs: [],
@@ -67,7 +67,7 @@ export const ACTIONS = {
   suggest_week_meals: {
     kind: 'device', needs: [],
     summary: 'Suggest safe catalog meals using saved favorites, recently viewed recipes and new ideas.',
-    args: { preference: { type: 'enum', values: ['mixed', 'new', 'favorites'] }, meal: { type: 'enum', values: ['breakfast', 'lunch', 'dinner'] } },
+    args: { preference: { type: 'enum', values: ['mixed', 'new', 'favorites'] }, meal: { type: 'enum', values: ['breakfast', 'lunch', 'dinner'] }, max_minutes: { ...whole(5, 360), optional: true }, cuisine: { ...text(60), optional: true }, pantry_focus: { ...text(80), optional: true } },
   },
   draft_week_meals: {
     kind: 'device', needs: [], confirm: false,

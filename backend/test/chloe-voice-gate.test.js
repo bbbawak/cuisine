@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import {
+  admitChloeAudio,
+  groceryFollowUp,
   canDispatchRecipeLookup,
   isLikelyTtsEcho,
   mergeVoiceFragments,
@@ -11,6 +13,55 @@ import { interpretChefChatTurn } from '../../shared/chef-turn.js';
 import { categoryIdeasLine } from '../../shared/chef-voice.js';
 
 describe('Chloe voice gate (hands-free listening)', () => {
+  it('accepts natural planning and cooking follow-ups without a wake word', () => {
+    const planning = { active: true, spoken: 'The second one is lentil soup. Do you want both meals for four?' };
+    for (const turn of ['The second one', 'Just two', 'For two', 'Tuesday and Thursday', 'Actually, Friday instead', 'No onions', 'Yes']) {
+      assert.equal(admitChloeAudio(turn, planning), true, turn);
+    }
+    const cooking = { active: true, spoken: 'Stir until it looks thick and the onions are soft.' };
+    assert.equal(admitChloeAudio('It looks thick now', cooking), true);
+    assert.equal(admitChloeAudio(cooking.spoken, cooking), false);
+    assert.equal(admitChloeAudio('Honey, can you turn down the heat?', cooking), false);
+    assert.equal(admitChloeAudio('Did you see the game last night?', cooking), false);
+  });
+
+  it('keeps spoken confirmations, serving answers, and corrections in the open conversation', () => {
+    const servings = { active: true, spoken: 'How many people are you cooking for?' };
+    for (const turn of ['Two', 'Uh, four', 'Yeah, just two']) {
+      assert.equal(admitChloeAudio(turn, servings), true, turn);
+    }
+    const cooking = { active: true, spoken: 'Did you get a chance to mash it?' };
+    for (const turn of ['Yeah', 'Yep', 'Well, I did it', 'I’m out of eggs', 'Um, I have a blender', 'Okay, can you walk me through it?']) {
+      assert.equal(admitChloeAudio(turn, cooking), true, turn);
+    }
+    for (const turn of ['Um', 'Yeah, did you see the game last night?', 'Well, honey, can you grab that?', cooking.spoken]) {
+      assert.equal(admitChloeAudio(turn, cooking), false, turn);
+    }
+    assert.equal(admitChloeAudio('Yeah', { active: true, spoken: 'Stir it gently.' }), false);
+    assert.equal(admitChloeAudio('Two', cooking), false);
+  });
+
+  it('allows a cook to repeat an option after playback without letting speaker bleed through', () => {
+    const spoken = 'Open the recipe for Eru.';
+    assert.equal(admitChloeAudio(spoken, { active: true, spoken, playbackRecent: true }), false);
+    assert.equal(admitChloeAudio(spoken, { active: true, spoken, playbackRecent: false }), true);
+    assert.equal(admitChloeAudio('Two', {
+      active: true, spoken: 'How many servings?', playbackRecent: false,
+    }), true);
+  });
+
+  it('accepts short answers to the question Chloe just asked', () => {
+    for (const [spoken, answer] of [
+      ['How much time do you have?', 'About twenty minutes.'],
+      ['Are those fresh or frozen?', 'Frozen.'],
+      ['Which night should I put that on?', 'I said Sunday.'],
+    ]) {
+      assert.equal(admitChloeAudio(answer, { active: true, spoken, playbackRecent: false }), true, answer);
+    }
+    assert.equal(admitChloeAudio('Frozen.', { active: true, spoken: 'Anything else?' }), false);
+    assert.equal(admitChloeAudio('Honey, about twenty minutes.', { active: true, spoken: 'How much time do you have?' }), false);
+  });
+
   it('rejects unfinished and background transcripts — stay silent', () => {
     assert.equal(shouldAcceptVoiceTurn('I mean, because').ok, false);
     assert.equal(shouldAcceptVoiceTurn('I mean, because').hold, true);
@@ -118,6 +169,35 @@ describe('Chloe voice gate (hands-free listening)', () => {
     const second = interpretChefChatTurn('Open the second one', { previous: turn });
     assert.equal(second.kind, 'recipe');
     assert.match(String(second.dish || ''), /minestrone/i);
+  });
+
+  it('accepts short planning and shopping follow-ups without a wake word', () => {
+    const context = { active: true, spoken: 'How many servings, and where would you like to shop?' };
+    for (const turn of ['For eight', 'DoorDash', 'Instacart', 'Save the missing items', 'A little smaller']) {
+      assert.equal(admitChloeAudio(turn, context), true, turn);
+    }
+    assert.equal(admitChloeAudio('Honey can you open DoorDash', context), false);
+  });
+
+  it('admits a short greeting with speech-to-text punctuation without treating it as a dish', () => {
+    for (const greeting of ['hey', 'Hey…', 'Hey, Chloe', 'Hi!']) {
+      assert.equal(admitChloeAudio(greeting, { active: true, spoken: 'You can mash the squash in the pot.' }), true, greeting);
+      assert.equal(canDispatchRecipeLookup(greeting, { kind: 'recipe', dish: 'hey' }), false);
+    }
+    assert.equal(admitChloeAudio('Hey mom', { active: true }), false);
+  });
+
+  it('recognizes grocery approval and serving corrections without interpreting them as dish names', () => {
+    assert.deepEqual(groceryFollowUp('Add what I’m missing'), { kind: 'save' });
+    assert.deepEqual(groceryFollowUp('Actually, make it for six.'), { kind: 'servings', servings: 6 });
+    assert.deepEqual(groceryFollowUp('Change it to 12 servings'), { kind: 'servings', servings: 12 });
+    assert.deepEqual(groceryFollowUp('I already have onions'), { kind: 'exclude', ingredient: 'onions' });
+    assert.equal(groceryFollowUp('Do not add the missing ingredients'), null);
+    assert.equal(groceryFollowUp('Can you hear me?'), null);
+    assert.equal(groceryFollowUp('Make it for 25'), null);
+    const readiness = interpretChefChatTurn('Do you think I have everything to cook that soup?');
+    assert.notEqual(readiness.kind, 'recipe');
+    assert.equal(canDispatchRecipeLookup('Can you hear me?', { kind: 'recipe', dish: 'Can you hear me' }), false);
   });
 
   it('keeps a cook interrupt and a bare wait while Chloe is open', () => {
