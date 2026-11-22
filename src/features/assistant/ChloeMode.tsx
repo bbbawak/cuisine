@@ -1,5 +1,6 @@
+import { resolvePublicRecipe } from '@/lib/resolveRecipe';
 import { chloePhotoSubject } from '../../../shared/chloe-photo-intent';
-import { ingredientQuestion, namedIngredientRequest, retailerRequest, selectedDishName } from '../../../shared/chloe-grocery-intent';
+import { chloeRecipeRequest, ingredientQuestion, namedGroceryRequest, namedIngredientRequest, retailerRequest, selectedDishName } from '../../../shared/chloe-grocery-intent';
 import { askedForZip, groceryPriceIntent, groceryPriceItems, groceryPriceSpeech, validZip, zipRememberIntent } from '../../../shared/grocery-prices';
 import { amountLabel } from '../../../shared/quantity-display';
 import { applyStatement, parseQuickAdd, parseStatement } from '@/lib/pantry';
@@ -61,6 +62,7 @@ import {
   isUndecidedCookAsk,
 } from '../../../shared/chef-turn.js';
 import { admitChloeAudio, canDispatchRecipeLookup, chloePantryStatement, groceryFollowUp, isUseFirstAsk } from '../../../shared/chloe-voice-gate.js';
+import { needsTrustedStage1Lookup, pendingConfirmIntent } from '../../../shared/chloe-voice-stage1.js';
 
 type VoicePhase = 'idle' | 'listening' | 'thinking' | 'speaking' | 'paused' | 'camera' | 'offline';
 type Line = { id: number; role: 'user' | 'chloe'; text: string; at?: string };
@@ -368,6 +370,12 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     welcomeVersion.current += 1;
     setWelcome(null);
     if (offerCameraCheck(content, false)) return;
+    const typedConfirm = pendingAskRef.current ? pendingConfirmIntent(content) : '';
+    if (typedConfirm) {
+      push('user', content);
+      await answerPendingAsk(typedConfirm === 'yes', false);
+      return;
+    }
     if (await handleCookingMemory(content, false) || await handleCookReturn(content, false) || confirmCookStep(content, false)) return;
     const micCheck = splitMicCheckRequest(content);
     if (micCheck && !micCheck.rest) {
@@ -380,8 +388,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       push('chloe', greetingReply());
       return;
     }
-    if (await captureSelectedDish(content, false) || await handleInventoryTurn(content, false)) return;
-    if (await handleKitchenFollowUp(content) || await handleGroceryFollowUp(content)) return;
+    if (await handleGroceryFollowUp(content) || await handleInventoryTurn(content, false) || await handleKitchenFollowUp(content) || await captureSelectedDish(content, false)) return;
     if (realtime.current) {
       voiceTurn.current += 1;
       logVoice('realtime-text');
@@ -884,14 +891,20 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       if (!connection) return;
       const last = [...linesRef.current].reverse().find((line) => line.role === 'chloe');
       const awaitingZip = sessionRef.current.constraints?.awaitingZip === true || askedForZip(last?.text);
+      const awaitingZipRemember = sessionRef.current.constraints?.awaitingZipRemember === true;
       const priceTalk = groceryPriceIntent(said, {
         awaitingZip,
         preferredZip: preferredZipRef.current,
         sessionZip: sessionRef.current.location,
-      }) || zipRememberIntent(said, { awaitingRemember: sessionRef.current.constraints?.awaitingZipRemember === true });
+      }) || zipRememberIntent(said, { awaitingRemember: awaitingZipRemember });
       const directed = keepListening.current && (admitChloeAudio(said, {
         active: true,
         spoken: last?.text || '',
+        awaitingZip,
+        awaitingZipRemember,
+        preferredZip: preferredZipRef.current,
+        sessionZip: sessionRef.current.location,
+        hasPendingConfirm: Boolean(pendingAskRef.current),
       }) || Boolean(priceTalk) || (inventoryThread.current.awaitingItems && (isIngredientList(said)
         || /^(?:i|we) (?:still )?have /i.test(said)
         || (inventoryThread.current.checkIngredient && /^(?:\d|one\b|two\b|three\b|four\b|five\b)/i.test(said)))));
@@ -907,43 +920,27 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       logVoice('user-caption');
       welcomeVersion.current += 1;
       setWelcome(null);
+      const confirmChoice = pendingAskRef.current ? pendingConfirmIntent(said) : '';
+      if (confirmChoice) {
+        push('user', said);
+        await answerPendingAsk(confirmChoice === 'yes', true);
+        return;
+      }
       if (offerCameraCheck(said, true)) return;
       if (await handleCookingMemory(said, true)) return;
       if ((cookReturnIntent(said) && await handleCookReturn(said, true)) || confirmCookStep(said, true)) return;
-      if (await captureSelectedDish(said, true) || await handleInventoryTurn(said, true)) return;
-      if (await handleKitchenFollowUp(said) || await handleGroceryFollowUp(said, true)) return;
+      if (await handleGroceryFollowUp(said, true) || await handleInventoryTurn(said, true) || await handleKitchenFollowUp(said) || await captureSelectedDish(said, true)) return;
       const prior = sessionRef.current.lastTurn;
-      const resolvedDish = resolveCookDish(said);
-      const namedLookup = namedIngredientRequest(said);
-      if (resolvedDish || namedLookup) {
-        const turn = voiceTurn.current;
-        push('user', said);
-        const result = await requestJson<{ reply: string; chefTurn?: typeof prior; recipes?: unknown[] }>(
-          `${getApiUrl()}/api/agent`,
-          { method: 'POST', body: JSON.stringify({ message: said, life: await kitchen.life().catch(() => null) }) },
-          'Could not load that recipe.', 12000,
-        ).catch(() => null);
-        if (connection !== realtime.current || turn !== voiceTurn.current) return;
-        if (result?.chefTurn) {
-          if (prior?.recipeId !== result.chefTurn.recipeId) setPendingAsk(null);
-          sessionRef.current.activeRecipeId = result.chefTurn.recipeId || '';
-          sessionRef.current.activeRecipeRevision = result.chefTurn.recipeRevision || '';
-          sessionRef.current.activeServings = result.chefTurn.servings || null;
-          sessionRef.current.lastTurn = result.chefTurn;
-        }
-        connection.send({
-          type: 'response.create',
-          response: { instructions: `Read back this Cuisine lookup result. Use the supplied card as the only basis for dish-specific quantities and steps. If unavailable, ask whether to look for a documented version. Do not improvise ingredients. Lookup: ${JSON.stringify(result || { reply: 'I could not load a Cuisine recipe for ' + (resolvedDish?.name || namedLookup?.dish || 'that dish') + '.' })}` },
-        });
-        return;
-      }
       const greeting = isCasualHello(said.replace(/…/g, '.'));
       const guided = entry.current.recipeId || groceryFollowUp(said) ? null : advanceCookGuide(said, prior);
       if (guided?.turn?.cook?.dish && !greeting) sessionRef.current.lastTurn = guided.turn;
-      push('user', said);
       if (guided?.say && /\b(?:too|still) (?:watery|thin|runny)\b/i.test(said)) {
+        push('user', said);
         connection.send({ type: 'response.create', response: { instructions: 'Give this cooking correction without advancing: ' + JSON.stringify(guided.say) } });
-      } else if (greeting) {
+        return;
+      }
+      if (greeting) {
+        push('user', said);
         const turn = voiceTurn.current;
         const reply = greetingReply();
         if (greetingFallback.current) clearTimeout(greetingFallback.current);
@@ -958,20 +955,111 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           type: 'response.create',
           response: { instructions: 'The cook just addressed you. Respond now, in audio, with this brief acknowledgment or cooking continuation: ' + JSON.stringify(reply) },
         });
-      } else {
-        const turn = voiceTurn.current;
-        const inventory = await readConversationInventory();
-        if (realtime.current !== connection || turn !== voiceTurn.current) return;
-        const previous = voicePantryItem.current;
-        if (previous?.connection === connection) connection.send({ type: 'conversation.item.delete', item_id: previous.id });
-        const id = 'cuisine-pantry-' + turn;
-        connection.send({
-          type: 'conversation.item.create',
-          item: { id, type: 'message', role: 'system', content: [{ type: 'input_text', text: pantryContext(inventory.saved, inventory.rows) }] },
-        });
-        voicePantryItem.current = { connection, id };
-        connection.send({ type: 'response.create' });
+        return;
       }
+      // Stage 1 trusted path: same Cuisine agent / published cards as typed chat — never invent.
+      if (needsTrustedStage1Lookup(said, { previous: prior }) || priceTalk) {
+        const turn = voiceTurn.current;
+        push('user', said);
+        try {
+          const inventory = await readConversationInventory();
+          if (realtime.current !== connection || turn !== voiceTurn.current) return;
+          const preview = pendingAskRef.current;
+          const listId = savedListRef.current;
+          const list = !preview && listId
+            ? (await kitchen.groceryLists().catch(() => [])).find(item => item.id === listId)
+            : undefined;
+          const items = groceryPriceItems(preview, list);
+          const history = linesRef.current.slice(-HISTORY_LIMIT).map(({ role, text }) => ({
+            role: role === 'chloe' ? 'assistant' : 'user',
+            content: text.slice(0, 900),
+          }));
+          const result = await requestJson<{
+            reply?: string;
+            chefTurn?: Record<string, unknown>;
+            actions?: { type: string; recipeId?: string; title?: string; servings?: number; items?: { name: string; amount?: number; unit?: string }[] }[];
+          }>(
+            `${getApiUrl()}/api/agent`,
+            {
+              method: 'POST',
+              body: JSON.stringify({
+                message: said,
+                spoken: true,
+                life: await kitchen.life().catch(() => null),
+                pantry: inventory.rows.slice(0, 100),
+                history,
+                context: {
+                  recipeId: entry.current.recipeId || sessionRef.current.activeRecipeId || undefined,
+                  recipeRevision: entry.current.recipeRevision || sessionRef.current.activeRecipeRevision || undefined,
+                  guests: sessionRef.current.activeServings || entry.current.servings || undefined,
+                  lastTurn: prior || undefined,
+                  preferredZip: preferredZipRef.current || undefined,
+                  zip: sessionRef.current.location || undefined,
+                  awaitingZip,
+                  items,
+                },
+              }),
+            },
+            'Could not finish that Cuisine lookup.',
+            20000,
+          ).catch(() => null);
+          if (realtime.current !== connection || turn !== voiceTurn.current) return;
+          if (result?.chefTurn) {
+            const next = result.chefTurn as { recipeId?: string; recipeRevision?: string; servings?: number; awaitingZip?: boolean; zip?: string; awaitingZipRemember?: boolean };
+            if (next.recipeId) {
+              sessionRef.current = mergeChloeSession(sessionRef.current, {
+                activeRecipeId: next.recipeId,
+                activeRecipeRevision: next.recipeRevision || '',
+                activeServings: next.servings || null,
+                lastTurn: result.chefTurn,
+              });
+            } else {
+              sessionRef.current.lastTurn = result.chefTurn;
+            }
+            if (next.awaitingZip) {
+              sessionRef.current = mergeChloeSession(sessionRef.current, { constraints: { awaitingZip: true } });
+            }
+            if (next.zip) {
+              sessionRef.current = mergeChloeSession(sessionRef.current, {
+                location: String(next.zip),
+                constraints: { awaitingZip: false, awaitingZipRemember: Boolean(next.awaitingZipRemember) },
+              });
+            }
+          }
+          for (const action of result?.actions || []) {
+            if (action.type === 'add_groceries' && action.recipeId) {
+              await makeLiveHandlers({
+                groceryInventory: inventory.rows,
+                ask: (pending) => { if (realtime.current === connection && turn === voiceTurn.current) setPendingAsk(pending); },
+              }).confirm('update_shopping_list', {
+                recipe_id: action.recipeId,
+                servings: action.servings,
+              });
+            }
+          }
+          const reply = String(result?.reply || '').trim()
+            || 'I couldn’t verify that from Cuisine yet. Try naming a published dish, or keep typing.';
+          sayKitchenResult(reply);
+        } catch {
+          if (realtime.current === connection && turn === voiceTurn.current) {
+            sayKitchenResult('I couldn’t finish that Cuisine lookup just now. You can try again or type it.');
+          }
+        }
+        return;
+      }
+      push('user', said);
+      const turn = voiceTurn.current;
+      const inventory = await readConversationInventory();
+      if (realtime.current !== connection || turn !== voiceTurn.current) return;
+      const previous = voicePantryItem.current;
+      if (previous?.connection === connection) connection.send({ type: 'conversation.item.delete', item_id: previous.id });
+      const pantryItemId = 'cuisine-pantry-' + turn;
+      connection.send({
+        type: 'conversation.item.create',
+        item: { id: pantryItemId, type: 'message', role: 'system', content: [{ type: 'input_text', text: pantryContext(inventory.saved, inventory.rows) }] },
+      });
+      voicePantryItem.current = { connection, id: pantryItemId };
+      connection.send({ type: 'response.create' });
       return;
     } else if (type === 'response.created') {
       if (event.response?.id) responseTurns.current.set(event.response.id, replyQueue.current?.activeTurn() ?? voiceTurn.current);
@@ -1237,6 +1325,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       const message = error instanceof Error ? error.message : 'That change could not be saved.';
       text = message;
       setNote(text);
+      if (!connection) push('chloe', message);
       if (!/pantry changed|recipe changed/i.test(message)) setPendingAsk(pending);
     } finally {
       confirmationBusy.current = false;
@@ -1524,15 +1613,29 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     return resolveCookDish(name)?.recipeId || writtenRecipeFor(name)?.id;
   };
 
+  const lookupChloeRecipe = async (dish: string) => {
+    const id = rememberedDishId(dish);
+    const known = id ? await chefApi.recipe(id).catch(() => null) : null;
+    if (known) return known;
+    const result = await resolvePublicRecipe(dish);
+    if (result.status === 'needs_clarification') {
+      const choices = (result.clarifications || []).map(choice => choice.label || choice.name).join(', ');
+      throw new Error(`Which version should I use?${choices ? ' ' + choices : ''}`);
+    }
+    if (result.status !== 'ready' || !result.recipe?.id) {
+      throw new Error(result.error || `I couldn’t verify a complete recipe for ${dish}.`);
+    }
+    return chefApi.recipe(result.recipe.id);
+  };
+
   const captureSelectedDish = async (message: string, spoken: boolean) => {
-    const name = selectedDishName(message);
-    const id = name ? rememberedDishId(name) : undefined;
-    if (!id) return false;
+    const name = selectedDishName(message) || chloeRecipeRequest(message) || resolveCookDish(message)?.name;
+    if (!name) return false;
     const epoch = opening.current;
     const turn = voiceTurn.current;
     push('user', message);
     try {
-      const { recipe } = await chefApi.recipe(id);
+      const { recipe } = await lookupChloeRecipe(name);
       if (epoch !== opening.current || turn !== voiceTurn.current) return true;
       if (recipe.quality?.status === 'blocked' || !recipe.ingredients.length) {
         replyWithRecipeFacts(`I found ${recipe.title}, but its ingredient list needs review before we shop from it.`, spoken);
@@ -1548,8 +1651,8 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         lastTurn: { kind: 'recipe', dish: recipe.title, recipeId: recipe.id, recipeRevision: recipe.revision, servings: recipe.servings },
       });
       replyWithRecipeFacts(`Let’s make ${recipe.title}. The recipe serves ${recipe.servings || 'an unspecified number of people'}. I can show you the ingredients and walk you through the steps.`, spoken);
-    } catch {
-      if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts('I couldn’t load that recipe. Try opening its recipe card.', spoken);
+    } catch (error) {
+      if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts(error instanceof Error ? error.message : 'I couldn’t load that recipe.', spoken);
     }
     return true;
   };
@@ -1661,8 +1764,12 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     const pending = pendingAskRef.current;
     const prior = sessionRef.current.lastTurn;
     const activeServings = pending?.servings || sessionRef.current.activeServings || prior?.cook?.servings;
-    const action = groceryFollowUp(message, activeServings);
+    const dishAnswer = lastChloe?.text.startsWith('Which recipe should I use for the grocery list?')
+      ? chloeRecipeRequest(message) || resolveCookDish(message)?.name : '';
+    const namedList = namedGroceryRequest(message) || (dishAnswer ? { dish: dishAnswer, servings: undefined } : null);
+    const action = namedList ? { kind: 'save' as const } : groceryFollowUp(message, activeServings);
     const namedIngredients = namedIngredientRequest(message);
+    const namedRecipe = namedList || namedIngredients;
     const askingIngredients = Boolean(namedIngredients) || ingredientQuestion(message);
     if (!action && !askingIngredients && !retailer) return false;
     if (confirmationBusy.current) return true;
@@ -1677,32 +1784,32 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       return true;
     }
 
-    if (askingIngredients || (!pending && (action?.kind === 'save' || retailer))) {
+    if (namedRecipe || askingIngredients || (!pending && (action?.kind === 'save' || retailer))) {
       const epoch = opening.current;
       const turn = voiceTurn.current;
-      const activeId = namedIngredients ? rememberedDishId(namedIngredients.dish)
-        : entry.current.recipeId || sessionRef.current.activeRecipeId || prior?.recipeId;
-      // The server can resolve additional exact catalog titles that aren't bundled on this device.
-      if (namedIngredients && !activeId) return false;
+      const activeId = namedRecipe ? undefined
+        : sessionRef.current.activeRecipeId || entry.current.recipeId || prior?.recipeId;
       // Recover a selection made before this client version without trusting the model's ingredient text.
-      const fromHistory = !activeId ? [...linesRef.current].reverse().slice(0, 12)
+      const fromHistory = !activeId && !namedRecipe ? [...linesRef.current].reverse().slice(0, 12)
         .filter(line => line.role === 'user').map(line => rememberedDishId(line.text)).find(Boolean) : undefined;
       const id = activeId || fromHistory;
       push('user', message);
-      if (!id) {
+      if (!id && !namedRecipe) {
         replyWithRecipeFacts('Which recipe should I use for the grocery list? You can say the dish name or open its recipe.', spoken);
         return true;
       }
       try {
-        const { recipe } = await chefApi.recipe(id, activeId && !namedIngredients ? entry.current.recipeRevision || sessionRef.current.activeRecipeRevision || undefined : undefined);
+        const { recipe } = namedRecipe ? await lookupChloeRecipe(namedRecipe.dish)
+          : await chefApi.recipe(id!, id === sessionRef.current.activeRecipeId ? sessionRef.current.activeRecipeRevision || undefined
+            : id === entry.current.recipeId ? entry.current.recipeRevision || undefined : undefined);
         if (epoch !== opening.current || turn !== voiceTurn.current) return true;
         if (recipe.quality?.status === 'blocked' || !recipe.ingredients.length) {
           replyWithRecipeFacts(`${recipe.title} needs recipe review before I can make a measured grocery list.`, spoken);
           return true;
         }
-        const servings = namedIngredients
-          ? namedIngredients.servings || recipe.servings : activeServings || entry.current.servings || recipe.servings;
-        if (namedIngredients && (sessionRef.current.activeRecipeId !== recipe.id || sessionRef.current.activeServings !== servings)) {
+        const servings = namedRecipe
+          ? namedRecipe.servings || recipe.servings : activeServings || entry.current.servings || recipe.servings;
+        if (namedRecipe && (sessionRef.current.activeRecipeId !== recipe.id || sessionRef.current.activeServings !== servings)) {
           savedListRef.current = '';
           setSavedListId('');
         }
@@ -1731,8 +1838,8 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         } else {
           replyWithRecipeFacts('There are no measured shortages to add. Check any uncertain quantities in My Kitchen first.', spoken);
         }
-      } catch {
-        if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts('I couldn’t prepare that recipe’s grocery list. Try again from its recipe card.', spoken);
+      } catch (error) {
+        if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts(error instanceof Error ? error.message : 'I couldn’t prepare that recipe’s grocery list.', spoken);
       }
       return true;
     }

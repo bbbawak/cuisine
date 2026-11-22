@@ -3,6 +3,7 @@ import { canSendChloePhoto, isHotOilPhoto } from '../shared/chloe-photo-intent.j
 import { createInstacartList } from './grocery-checkout.js';
 import { buildPriceCoverage } from './grocery-prices.js';
 import { groceryPriceSpeech } from '../shared/grocery-prices.js';
+import { groceryHandoffCatalog } from '../shared/grocery-handoff.js';
 import { postFoodTags } from '../shared/post-food-tags.js';
 import { CHEF_PERSONA, isSeriousTalk } from '../shared/chef-voice.js';
 import { isLiveMember, liveLobby } from './live-access.js';
@@ -3377,6 +3378,17 @@ function chefDeps(req, life, pantry) {
 }
 
 // One validated door for model-driven actions. Reads run here. Device and confirm actions come back as requests.
+app.get('/api/shopping/handoff', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const krogerReady = Boolean(process.env.KROGER_CLIENT_ID && process.env.KROGER_CLIENT_SECRET && process.env.KROGER_REDIRECT_URI);
+  res.json({
+    stores: groceryHandoffCatalog({
+      kroger: krogerReady,
+      instacart: Boolean(process.env.INSTACART_API_KEY?.trim()),
+    }),
+  });
+});
+
 app.get('/api/shopping/prices', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   const zip = String(req.query.zip || '');
@@ -3545,6 +3557,10 @@ app.post('/api/agent', async (req, res) => {
         declined: Array.isArray(session.declined) ? session.declined.slice(0, 20) : [],
         excludedFoods: Array.isArray(session.excludedFoods) ? session.excludedFoods.slice(0, 20) : [],
         lastTurn: session.lastTurn && typeof session.lastTurn === 'object' ? session.lastTurn : undefined,
+        preferredZip: typeof session.preferredZip === 'string' ? session.preferredZip.slice(0, 5) : undefined,
+        zip: typeof session.zip === 'string' ? session.zip.slice(0, 5) : undefined,
+        awaitingZip: session.awaitingZip === true,
+        items: Array.isArray(session.items) ? session.items.map((item) => String(item || '').slice(0, 40)).filter(Boolean).slice(0, 6) : [],
       },
       tools,
       pantry,
