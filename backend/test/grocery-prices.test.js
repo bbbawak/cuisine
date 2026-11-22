@@ -49,19 +49,26 @@ describe('grocery price talk', () => {
     assert.equal(zipRememberIntent('yes'), null);
     const spoken = groceryPriceSpeech({
       zip: '30253',
-      coverage: { places: [], quotes: [], unavailable: ['Kroger', 'Walmart', 'Publix', 'ALDI', 'Target', 'Costco'] },
+      coverage: {
+        places: [], quotes: [], unavailable: [], notConnected: ['Kroger'],
+        unsupported: ['Walmart', 'Publix', 'ALDI', 'Target', 'Costco'],
+        checkedAt: '2026-11-22T19:00:00.000Z',
+      },
       zipSource: 'spoken',
       offerRemember: true,
     });
     assert.match(spoken, /remember ZIP 30253/);
+    assert.match(spoken, /not connected/);
+    assert.match(spoken, /2026-11-22T19:00:00Z/);
     assert.equal(spoken.includes('$'), false);
     const savedSpeech = groceryPriceSpeech({
       zip: '30253',
-      coverage: { places: [], quotes: [], unavailable: ['Kroger'] },
+      coverage: { places: [], quotes: [], unavailable: ['Kroger'], checkedAt: '2026-11-22T19:00:00.000Z' },
       zipSource: 'saved',
       offerRemember: true,
     });
     assert.match(savedSpeech, /saved ZIP 30253/);
+    assert.match(savedSpeech, /did not return a usable live price/);
     assert.equal(/Want me to remember ZIP/.test(savedSpeech), false);
   });
 
@@ -71,23 +78,31 @@ describe('grocery price talk', () => {
     assert.match(ask, /only report a price when a store sends it/);
     const empty = groceryPriceSpeech({
       zip: '30253',
-      coverage: { places: [], quotes: [], unavailable: ['Kroger', 'Walmart', 'Publix', 'ALDI', 'Target', 'Costco'] },
+      coverage: {
+        places: [], quotes: [], unavailable: [], notConnected: ['Kroger'],
+        unsupported: ['Walmart', 'Publix', 'ALDI', 'Target', 'Costco'],
+        checkedAt: '2026-11-22T19:05:00.000Z',
+      },
     });
     assert.match(empty, /ZIP 30253/);
+    assert.match(empty, /not connected/);
     assert.match(empty, /Walmart/);
     assert.match(empty, /Costco/);
-    assert.match(empty, /will not guess/);
+    assert.equal(/did not return a usable live price/.test(empty), false);
     assert.equal(empty.includes('$'), false);
     for (const sample of SAMPLE_TOTALS) assert.equal(empty.includes(sample), false);
     const partial = groceryPriceSpeech({
       zip: '30253',
       coverage: {
         places: [{ label: 'Kroger · 100 Main St · McDonough' }],
-        quotes: [{ store: 'Kroger · 100 Main St · McDonough', item: 'mozzarella', amount: 3.49, size: '16 oz', kind: 'regular' }],
-        unavailable: ['Walmart', 'Publix', 'ALDI', 'Target', 'Costco'],
+        quotes: [{ store: 'Kroger · 100 Main St · McDonough', item: 'mozzarella', amount: 3.49, size: '16 oz', kind: 'regular', checkedAt: '2026-11-22T19:05:00.000Z' }],
+        unavailable: [],
+        unsupported: ['Walmart', 'Publix', 'ALDI', 'Target', 'Costco'],
+        checkedAt: '2026-11-22T19:05:00.000Z',
       },
     });
     assert.match(partial, /\$3\.49/);
+    assert.match(partial, /Price check time/);
     assert.match(partial, /not a full basket/);
     assert.equal(partial.includes('42.80'), false);
   });
@@ -97,7 +112,10 @@ describe('grocery price talk', () => {
     const disconnected = await buildPriceCoverage({ zip: '30253', items: ['mozzarella'] });
     assert.equal(disconnected.priced, false);
     assert.equal(disconnected.quotes.length, 0);
-    assert.ok(disconnected.unavailable.includes('Kroger'));
+    assert.equal(disconnected.connected.kroger, false);
+    assert.ok(disconnected.notConnected.includes('Kroger'));
+    assert.equal(disconnected.unavailable.includes('Kroger'), false);
+    assert.ok(disconnected.unsupported.includes('Walmart'));
 
     const fetcher = async (url) => {
       calls += 1;
@@ -111,11 +129,12 @@ describe('grocery price talk', () => {
     const located = await buildPriceCoverage({ zip: '30253', items: ['mozzarella'], clientId: 'id', clientSecret: 'secret', fetcher });
     assert.equal(located.places.length, 1);
     assert.equal(located.quotes.length, 0);
-    assert.equal(located.unavailable.includes('Kroger'), false);
-    assert.ok(located.unavailable.includes('Walmart'));
+    assert.ok(located.unavailable.includes('Kroger'));
+    assert.equal(located.notConnected.includes('Kroger'), false);
+    assert.ok(located.unsupported.includes('Walmart'));
     const speech = groceryPriceSpeech({ zip: '30253', coverage: located });
     assert.match(speech, /100 Main St/);
-    assert.match(speech, /did not send item prices/);
+    assert.match(speech, /did not return item prices|did not return a usable live price/);
     assert.equal(speech.includes('$'), false);
 
     const priced = async (url) => {
@@ -128,6 +147,7 @@ describe('grocery price talk', () => {
     const quoted = await buildPriceCoverage({ zip: '30253', items: ['mozzarella'], clientId: 'id', clientSecret: 'secret', fetcher: priced });
     assert.equal(quoted.quotes[0].amount, 3.49);
     assert.equal(quoted.quotes[0].product, 'Shredded mozzarella');
+    assert.equal(quoted.unavailable.includes('Kroger'), false);
     assert.ok(calls >= 2);
   });
 });

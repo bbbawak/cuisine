@@ -1,3 +1,4 @@
+import { steakSeasoningHelp } from '../../../shared/steak-coaching.js';
 import { voiceDeadline } from '../../../shared/voice-deadlines.js';
 import { interpretCookingRequest } from '../../../shared/cooking-intent.js';
 import {
@@ -15,6 +16,7 @@ import { resolvePublicRecipe } from '@/lib/resolveRecipe';
 import { chloePhotoSubject } from '../../../shared/chloe-photo-intent';
 import { chloeRecipeRequest, contextualGrocerySave, drivingIntent, groceryReadback, groceryReadbackIntent, soupContextConflict, ingredientQuestion, namedGroceryRequest, namedIngredientRequest, retailerRequest, selectedDishName } from '../../../shared/chloe-grocery-intent';
 import { askedForZip, groceryPriceIntent, groceryPriceItems, groceryPriceSpeech, validZip, zipRememberIntent } from '../../../shared/grocery-prices';
+import { groceryOrderIntent, groceryOrderSpeech } from '../../../shared/grocery-order';
 import { amountLabel } from '../../../shared/quantity-display';
 import { applyStatement, parseQuickAdd, parseStatement } from '@/lib/pantry';
 import { createLiveReplyQueue } from '../../../shared/live-reply-queue';
@@ -65,6 +67,9 @@ import { completedVoiceCalls, runLiveTool, toolReplyEvents } from '../../../shar
 import { clarifyingQuestion, emptyChloeSession, mergeChloeSession, shouldOfferAllergyAsk } from '../../../shared/chloe-session.js';
 import { GREETING, CHEF_NAME, categoryIdeasLine, chefLine, clarifyHearOrEatLine, isCasualHello, isEmergencyTalk, isFakeHearDish, isMicCheck, isSeriousTalk, isSocialConversation, mealIdeasLine, micCheckLine, seriousLine, splitMicCheckRequest } from '../../../shared/chef-voice.js';
 import { advanceCookGuide, restoreCookGuide } from '../../../shared/cook-guide.js';
+import { CHLOE_REPLY_LANGUAGE } from '../../../shared/chloe-handsfree.js';
+
+const spokenInstructions = (instructions: string) => `${instructions} ${CHLOE_REPLY_LANGUAGE}`;
 import {
   DECIDE_PROMPT,
   decideAskCuisineLine,
@@ -363,13 +368,15 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         'Could not confirm delivery.',
       );
       if (epoch !== opening.current) return;
-      const line = result.sent ? `Sent to ${draft.to} in Cuisine.` : result.reply || 'Cuisine could not confirm delivery.';
+      const line = result.sent
+        ? `Sent to ${draft.to} in Cuisine.`
+        : result.reply || 'Cuisine could not confirm delivery. I will not say it was sent.';
       push('chloe', line);
       setNote(line);
     } catch {
       if (epoch === opening.current) {
         setMessageDraft(draft);
-        setNote('Cuisine couldn’t confirm delivery. You can retry this draft.');
+        setNote('Cuisine couldn’t confirm delivery. I will not say it was sent. You can retry this draft.');
       }
     } finally {
       sendingMessage.current = false;
@@ -382,13 +389,23 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     return 'Hey, I’m here.';
   };
 
+  const handleSteakSeasoning = (message: string, spoken: boolean) => {
+    const cookTitle = entry.current.getCookView?.()?.title;
+    const context = cookTitle || linesRef.current.slice(-8).map(line => line.text).join(' ');
+    const reply = steakSeasoningHelp(message, context);
+    if (!reply) return false;
+    push('user', message);
+    replyWithRecipeFacts(reply, spoken);
+    return true;
+  };
+
   const answer = async (asked: string) => {
     const spoken = false;
     const content = asked.trim();
     if (!content) return;
     welcomeVersion.current += 1;
     setWelcome(null);
-    if (offerCameraCheck(content, false)) return;
+    if (offerCameraCheck(content, false) || handleSteakSeasoning(content, false)) return;
     const typedConfirm = pendingAskRef.current ? pendingConfirmIntent(content) : '';
     if (typedConfirm) {
       push('user', content);
@@ -869,12 +886,28 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     setNote(reason);
   };
 
+  const recoverLiveVoice = () => {
+    if (!realtime.current || !keepListening.current) return;
+    if (reconnectAttempted.current) {
+      voiceUnavailable('Voice disconnected. Tap to reconnect and pick up here.');
+      return;
+    }
+    reconnectAttempted.current = true;
+    stopRealtime();
+    void startRealtime();
+  };
+
   const onRealtimeEvent = async (event: any) => {
     const type = String(event?.type || '');
     const providerError = event?.error || event?.response?.status_details?.error;
     if (/credit_balance|insufficient_quota/.test(String(providerError?.code || ''))) {
       logVoice('voice-out-of-credit');
       voiceUnavailable('Live voice is out of API credit. You can keep typing here.');
+      return;
+    }
+    if (/^(?:session_expired|session_timeout|session_duration_exceeded)$/.test(String(providerError?.code || ''))) {
+      logVoice('voice-session-ended', String(providerError?.code));
+      recoverLiveVoice();
       return;
     }
     if (type === 'microphone.requesting') {
@@ -979,7 +1012,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         await answerPendingAsk(confirmChoice === 'yes', true);
         return;
       }
-      if (offerCameraCheck(said, true)) return;
+      if (offerCameraCheck(said, true) || handleSteakSeasoning(said, true)) return;
       if (await handleCookingMemory(said, true)) return;
       if ((cookReturnIntent(said) && await handleCookReturn(said, true)) || confirmCookStep(said, true)) return;
       if (await handleMealDecision(said, true)) return;
@@ -990,7 +1023,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       if (guided?.turn?.cook?.dish && !greeting) sessionRef.current.lastTurn = guided.turn;
       if (guided?.say && /\b(?:too|still) (?:watery|thin|runny)\b/i.test(said)) {
         push('user', said);
-        connection.send({ type: 'response.create', response: { instructions: 'Give this cooking correction without advancing: ' + JSON.stringify(guided.say) } });
+        connection.send({ type: 'response.create', response: { instructions: spokenInstructions('Give this cooking correction without advancing: ' + JSON.stringify(guided.say)) } });
         return;
       }
       if (greeting) {
@@ -1007,7 +1040,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         }, 2500);
         connection.send({
           type: 'response.create',
-          response: { instructions: 'The cook just addressed you. Respond now, in audio, with this brief acknowledgment or cooking continuation: ' + JSON.stringify(reply) },
+          response: { instructions: spokenInstructions('The cook just addressed you. Respond now, in audio, with this brief acknowledgment or cooking continuation: ' + JSON.stringify(reply)) },
         });
         return;
       }
@@ -1318,14 +1351,8 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           }
           logVoice('realtime-link', state);
           if (!realtime.current) return; // setup failures are handled by startRealtime
-          const canReconnect = keepListening.current && !reconnectAttempted.current;
-          if (!canReconnect) {
-            voiceUnavailable('Connection lost. Tap to reconnect and pick up here.');
-            return;
-          }
-          reconnectAttempted.current = true;
-          stopRealtime();
-          void startRealtime();
+          if (keepListening.current) recoverLiveVoice();
+          else voiceUnavailable('Voice disconnected. Tap to reconnect and pick up here.');
         },
       });
       if (abort.signal.aborted) { connection.close(); throw Error('Voice connection timed out.'); }
@@ -1435,14 +1462,14 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     connection.send({ type: 'response.cancel' });
     connection.send({ type: 'output_audio_buffer.clear' });
     connection.send({ type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text }] } });
-    connection.send({ type: 'response.create', response: { instructions: 'Read the recorded result plainly. Report a save only when the result confirms it.' } });
+    connection.send({ type: 'response.create', response: { instructions: spokenInstructions('Read the recorded result plainly. Report a save only when the result confirms it.') } });
     return saved;
   };
 
   const sayKitchenResult = (message: string) => {
     const connection = realtime.current;
     if (!connection) push('chloe', message);
-    else connection.send({ type: 'response.create', response: { instructions: 'State this Cuisine result without changing its meaning: ' + JSON.stringify(message) } });
+    else connection.send({ type: 'response.create', response: { instructions: spokenInstructions('State this Cuisine result without changing its meaning: ' + JSON.stringify(message)) } });
   };
 
   const savePantryDraft = async () => {
@@ -1790,16 +1817,23 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     };
     sessionRef.current = mergeChloeSession(sessionRef.current, { mealTask: task });
     const stillCurrent = () => epoch === opening.current && turn === voiceTurn.current && sessionRef.current.mealTask === task;
+    if (spoken && !playbackBlocked.current) setNote('Checking My Kitchen…');
     const inventory = await readConversationInventory();
     if (!stillCurrent()) return true;
     const kitchenOk = inventory.status === 'stocked' || inventory.status === 'unlogged';
     const result = await makeLiveHandlers({ groceryInventory: inventory.rows, ask: () => undefined }).read('recommend_recipes', {
-      request: ['Recommend', task.cuisine, task.lateLunch ? 'late lunch' : task.meal, 'recipes'].filter(Boolean).join(' '),
+      request: [
+        'Recommend', task.cuisine, task.lateLunch ? 'late lunch' : task.meal, 'recipes',
+        task.minutes ? `under ${task.minutes} minutes` : '',
+        ...task.diets, ...task.gearMissing.map(gear => `without ${gear}`),
+      ].filter(Boolean).join(' '),
+      equipment_only: task.equipment || undefined,
       strict_cuisine: task.cuisine || undefined,
       exclude_ids: task.rejected.map((item: { id: string }) => item.id).join(',') || undefined,
       exclude_families: [...new Set(task.rejected.map((item: { title: string }) => mealFamily(item.title)).filter(Boolean))].join(',') || undefined,
     });
     if (!stillCurrent()) return true;
+    if (spoken && !playbackBlocked.current) setNote('');
     const [option] = mealTaskOptions(result.result?.options);
     if (!option) {
       const label = [task.cuisine === 'Japan' ? 'Japanese' : task.cuisine, task.lateLunch ? 'late lunch' : task.meal || 'meal'].filter(Boolean).join(' ');
@@ -1921,7 +1955,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         : readback === 'last-three' ? (items || []).slice(-3).join('. ') + '.'
         : groceryReadback(preview);
       if (spoken && realtime.current) {
-        realtime.current.send({ type: 'response.create', response: { instructions: 'Read this Cuisine result aloud in full. Do not direct the cook to the screen: ' + JSON.stringify(reading) } });
+        realtime.current.send({ type: 'response.create', response: { instructions: spokenInstructions('Read this Cuisine result aloud in full. Do not direct the cook to the screen: ' + JSON.stringify(reading)) } });
       } else push('chloe', reading);
       return true;
     }
@@ -2004,11 +2038,27 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       const query = new URLSearchParams({ zip: price.zip, items: items.join(',') });
       const fallback = groceryPriceSpeech({
         zip: price.zip,
-        coverage: { places: [], quotes: [], unavailable: ['Kroger', 'Walmart', 'Publix', 'ALDI', 'Target', 'Costco'] },
+        coverage: {
+          places: [],
+          quotes: [],
+          unavailable: [],
+          notConnected: ['Kroger'],
+          unsupported: ['Walmart', 'Publix', 'ALDI', 'Target', 'Costco'],
+          checkedAt: new Date().toISOString(),
+        },
         zipSource: price.zipSource,
         offerRemember,
       });
-      const result = await requestJson<{ speech?: string; places?: unknown[]; quotes?: unknown[]; unavailable?: string[] }>(
+      const result = await requestJson<{
+        speech?: string;
+        places?: unknown[];
+        quotes?: unknown[];
+        unavailable?: string[];
+        notConnected?: string[];
+        unsupported?: string[];
+        checkedAt?: string;
+        connected?: { kroger?: boolean };
+      }>(
         `${getApiUrl()}/api/shopping/prices?${query}`,
         {},
         'Could not check prices.',
@@ -2020,8 +2070,12 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           zip: price.zip,
           coverage: {
             places: Array.isArray(result.places) ? result.places as { label?: string; name?: string }[] : [],
-            quotes: Array.isArray(result.quotes) ? result.quotes as { store?: string; item?: string; amount?: number; size?: string; kind?: string }[] : [],
+            quotes: Array.isArray(result.quotes) ? result.quotes as { store?: string; item?: string; amount?: number; size?: string; kind?: string; checkedAt?: string }[] : [],
             unavailable: Array.isArray(result.unavailable) ? result.unavailable : [],
+            notConnected: Array.isArray(result.notConnected) ? result.notConnected : [],
+            unsupported: Array.isArray(result.unsupported) ? result.unsupported : [],
+            checkedAt: typeof result.checkedAt === 'string' ? result.checkedAt : undefined,
+            connected: result.connected,
           },
           zipSource: price.zipSource,
           offerRemember,
@@ -2030,9 +2084,31 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       replyWithRecipeFacts(speech, spoken);
       return true;
     }
-    if (/^(?:can|could|will) you (?:pay for (?:it|this|the order)|place (?:the |my )?order)[?!.]*$/i.test(message.trim())) {
+    const orderIntent = groceryOrderIntent(message);
+    if (orderIntent) {
+      const epoch = opening.current;
+      const turn = voiceTurn.current;
       push('user', message);
-      replyWithRecipeFacts('The store handles payment and order placement. You can review and pay there when you’re ready.', spoken);
+      const flags = await requestJson<{ stores?: { id: string; mode: string }[] }>(
+        `${getApiUrl()}/api/shopping/handoff`,
+        {},
+        'Could not check store handoff.',
+        8000,
+      ).catch(() => null);
+      if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+      const kroger = Boolean(flags?.stores?.some((store) => store.id === 'kroger' && store.mode === 'review-cart'));
+      const instacart = Boolean(flags?.stores?.some((store) => store.id === 'instacart' && store.mode === 'shopping-list'));
+      const listReady = Boolean(savedListRef.current || pendingAskRef.current?.name === 'update_shopping_list');
+      replyWithRecipeFacts(groceryOrderSpeech({
+        intent: orderIntent,
+        kroger,
+        instacart,
+        listReady,
+      }), spoken);
+      if (listReady && savedListRef.current && (kroger || instacart || orderIntent.store)) {
+        const store = orderIntent.store || (kroger ? 'kroger' : instacart ? 'instacart' : '');
+        closeMode(`/cookbook/shopping?list=${encodeURIComponent(savedListRef.current)}${store ? `&store=${encodeURIComponent(store)}` : ''}`);
+      }
       return true;
     }
     const retailer = retailerRequest(message);
@@ -2180,7 +2256,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       if (!connection) push('chloe', reply);
       else connection.send({
         type: 'response.create',
-        response: { instructions: 'Acknowledge this confirmed serving change without advancing the cooking step: ' + JSON.stringify(reply) },
+        response: { instructions: spokenInstructions('Acknowledge this confirmed serving change without advancing the cooking step: ' + JSON.stringify(reply)) },
       });
       return true;
     }

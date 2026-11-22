@@ -1,29 +1,39 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Linking, Platform, Pressable, Share, Text, View } from 'react-native';
 import type { ShopItem } from '@/lib/kitchen';
 import { requestJson } from '@/lib/http';
 import { getApiUrl } from '@/utils/api';
 import { useTheme } from '@/theme/ThemeProvider';
+import { groceryHandoffCatalog, groceryStoreId } from '../../../shared/grocery-handoff';
 
-const STORES = [
-  ['Kroger', 'https://www.kroger.com/'],
-  ['Publix', 'https://www.publix.com/shop-online'],
-  ['ALDI', 'https://www.aldi.us/store/aldi/pages/grocery-delivery'],
-  ['DoorDash', 'https://www.doordash.com/p/grocery-delivery/'],
-  ['Uber Eats', 'https://www.ubereats.com/near-me/grocery'],
-  ['Instacart', 'https://www.instacart.com/'],
-] as const;
+type StoreChoice = { id: string; name: string; mode: 'review-cart' | 'shopping-list' | 'copy-list'; label: string; detail: string; browse?: string };
 
-export function GroceryCheckout({ items }: { items: ShopItem[] }) {
+export function GroceryCheckout({ items, title, preferredStore }: { items: ShopItem[]; title?: string; preferredStore?: string }) {
   const { colors } = useTheme();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const [handoff, setHandoff] = useState<{ key: string; url: string }>();
+  const [stores, setStores] = useState<StoreChoice[]>(() => groceryHandoffCatalog().filter(store => store !== null));
+  const [storeId, setStoreId] = useState(() => groceryStoreId(preferredStore));
   const pending = useRef(false);
-  const groceries = items.filter((item) => !item.done).map(({ name, amount }) => ({ name, amount }));
-  const cartKey = JSON.stringify(groceries);
-  const url = handoff?.key === cartKey ? handoff.url : '';
+  const groceries = items.filter(item => !item.done).map(({ name, amount }) => ({ name, amount }));
+  const cartKey = JSON.stringify([title, groceries]);
+  const picked = stores.find(store => store.id === storeId) || null;
+  // Keep Review cart when Kroger is connected — never rewrite every store to Copy list.
+  // Native apps still need the Cuisine browser origin for Kroger OAuth cookies.
+  const selected = picked;
+  const listUrl = handoff?.key === cartKey && selected?.mode === 'shopping-list' ? handoff.url : '';
+  useEffect(() => {
+    let live = true;
+    requestJson<{ stores?: StoreChoice[] }>(`${getApiUrl()}/api/shopping/handoff`, {}, 'Could not check store handoff.', 8000)
+      .then((result) => {
+        if (!live || !Array.isArray(result.stores) || !result.stores.length) return;
+        setStores(result.stores.filter(store => store && store.id && store.mode && store.label && store.detail));
+      })
+      .catch(() => { /* The local catalog stays on Copy list. */ });
+    return () => { live = false; };
+  }, []);
   if (!groceries.length) return null;
 
   const browse = (destination: string) => {
@@ -46,6 +56,37 @@ export function GroceryCheckout({ items }: { items: ShopItem[] }) {
       if (!(problem instanceof Error && problem.name === 'AbortError')) setError('Couldn’t share your list. Please try again.');
     }
   };
+  const startKroger = async () => {
+    if (Platform.OS !== 'web') {
+      setError('Kroger Review cart needs Cuisine in a browser for sign-in. Use Copy list here, or open this grocery list on the web to approve a cart add. Cuisine still never places or pays for the order.');
+      return;
+    }
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      const response = await fetch('/api/shopping/kroger/start', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: groceries.map(item => ({ ...item, amount: item.amount || '' })) }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Kroger cart setup could not start.');
+      if (!result?.url) throw new Error('Kroger did not return a sign-in link.');
+      const next = new URL(result.url);
+      if (next.origin !== 'https://api.kroger.com' || next.pathname !== '/v1/connect/oauth2/authorize') {
+        throw new Error('Kroger sign-in could not start.');
+      }
+      window.location.assign(next.href);
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : 'Kroger sign-in could not start.');
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  };
   const prepare = async () => {
     if (pending.current) return;
     pending.current = true;
@@ -54,7 +95,7 @@ export function GroceryCheckout({ items }: { items: ShopItem[] }) {
     try {
       const result = await requestJson<{ url: string }>(
         `${getApiUrl()}/api/shopping/instacart`,
-        { method: 'POST', body: JSON.stringify({ items: groceries }) },
+        { method: 'POST', body: JSON.stringify({ items: groceries, title }) },
         'Couldn’t prepare your Instacart list.',
         16000,
       );
@@ -66,34 +107,51 @@ export function GroceryCheckout({ items }: { items: ShopItem[] }) {
       setBusy(false);
     }
   };
+  const runSelected = () => {
+    if (!selected) return;
+    if (selected.mode === 'review-cart') void startKroger();
+    else if (selected.mode === 'shopping-list') { if (listUrl) browse(listUrl); else void prepare(); }
+    else void shareList();
+  };
+  const actionLabel = !selected ? 'Choose a store' : selected.mode === 'shopping-list'
+    ? (busy ? 'Preparing your list…' : listUrl ? 'Open shopping list' : 'Send shopping list')
+    : selected.mode === 'review-cart' ? (busy ? 'Opening Kroger…' : 'Review cart')
+      : (copied ? 'Copy list again' : 'Copy list');
 
   return (
     <View style={{ borderWidth: 1, borderColor: colors.line, borderRadius: 20, padding: 16, gap: 10, backgroundColor: colors.surface }}>
-      <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>Shop your groceries</Text>
-      <Text style={{ color: colors.textMuted, lineHeight: 20 }}>Transfer unchecked items to Instacart, choose a nearby store, and review your cart there.</Text>
-      <Pressable accessibilityRole="button" accessibilityState={{ disabled: busy, busy }} disabled={busy}
-        onPress={() => { if (url) browse(url); else void prepare(); }}
-        style={{ backgroundColor: colors.cta, borderRadius: 24, minHeight: 44, paddingHorizontal: 16, alignSelf: 'flex-start', justifyContent: 'center' }}>
-        <Text style={{ color: colors.onCta, fontFamily: 'Figtree_700Bold' }}>
-          {busy ? 'Preparing your list…' : url ? 'Choose a store on Instacart' : 'Send list to Instacart'}
-        </Text>
-      </Pressable>
-      {error ? <Text accessibilityLiveRegion="polite" style={{ color: colors.error }}>{error}</Text> : null}
-      <Pressable accessibilityRole="button" onPress={() => void shareList()}
-        style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
-        <Text accessibilityLiveRegion="polite" style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>
-          {Platform.OS === 'web' ? (copied ? 'Copy list again' : 'Copy grocery list') : 'Share grocery list'}
-        </Text>
-      </Pressable>
-      <Text style={{ color: colors.textMuted, lineHeight: 20 }}>Browse stores separately. Add items there and check out with your retailer account.</Text>
+      <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>Shop groceries</Text>
+      <Text style={{ color: colors.textMuted, lineHeight: 20 }}>
+        {selected ? selected.detail : 'Choose a store. Cuisine uses Review cart, a shopping list, or a copy, depending on what that store can accept.'}
+      </Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {STORES.map(([name, destination]) => (
-          <Pressable key={name} accessibilityRole="link" accessibilityLabel={`Browse ${name}`} onPress={() => browse(destination)}
-            style={{ borderWidth: 1, borderColor: colors.line, borderRadius: 22, minHeight: 44, paddingHorizontal: 14, justifyContent: 'center' }}>
-            <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold' }}>{name} ↗</Text>
-          </Pressable>
-        ))}
+        {stores.map((store) => {
+          const on = store.id === selected?.id;
+          return (
+            <Pressable key={store.id} accessibilityRole="button" accessibilityState={{ selected: on }}
+              accessibilityLabel={`${store.name}, ${store.label}`} onPress={() => { setError(''); setStoreId(store.id); }}
+              style={{ borderWidth: 1, borderColor: on ? colors.accent : colors.line, borderRadius: 22, minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', backgroundColor: on ? colors.accentSoft : colors.surface }}>
+              <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold' }}>{store.name}</Text>
+            </Pressable>
+          );
+        })}
       </View>
+      <Pressable accessibilityRole="button" accessibilityState={{ disabled: busy || !selected, busy }} disabled={busy || !selected}
+        onPress={runSelected}
+        style={{ backgroundColor: colors.cta, borderRadius: 24, minHeight: 44, paddingHorizontal: 16, alignSelf: 'flex-start', justifyContent: 'center', opacity: selected ? 1 : 0.55 }}>
+        <Text style={{ color: colors.onCta, fontFamily: 'Figtree_700Bold' }}>{actionLabel}</Text>
+      </Pressable>
+      {selected?.mode === 'copy-list' && selected.browse ? (
+        <Pressable accessibilityRole="link" onPress={() => { if (selected.browse) browse(selected.browse); }} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
+          <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Open {selected.name} ↗</Text>
+        </Pressable>
+      ) : null}
+      {selected?.mode !== 'copy-list' ? (
+        <Pressable accessibilityRole="button" onPress={() => void shareList()} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
+          <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>{copied ? 'Copy list again' : 'Copy list'}</Text>
+        </Pressable>
+      ) : null}
+      {error ? <Text accessibilityLiveRegion="polite" style={{ color: colors.error }}>{error}</Text> : null}
     </View>
   );
 }

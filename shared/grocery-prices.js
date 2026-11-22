@@ -81,6 +81,33 @@ function money(amount) {
   return `$${Number(amount).toFixed(2)}`;
 }
 
+function checkedStamp(coverage) {
+  const raw = coverage?.checkedAt || coverage?.quotes?.find((quote) => quote?.checkedAt)?.checkedAt;
+  const at = Date.parse(raw || '');
+  if (!Number.isFinite(at)) return '';
+  try {
+    return new Date(at).toISOString().replace(/\.\d{3}Z$/, 'Z');
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * @param {{
+ *   zip?: string,
+ *   coverage?: {
+ *     places?: { label?: string, name?: string }[],
+ *     quotes?: { store?: string, item?: string, amount?: number, size?: string, kind?: string, checkedAt?: string }[],
+ *     unavailable?: string[],
+ *     notConnected?: string[],
+ *     unsupported?: string[],
+ *     connected?: { kroger?: boolean },
+ *     checkedAt?: string,
+ *   },
+ *   zipSource?: string,
+ *   offerRemember?: boolean,
+ * }} [options]
+ */
 export function groceryPriceSpeech({ zip, coverage, zipSource = '', offerRemember = false } = {}) {
   if (!validZip(zip)) {
     return "What's your ZIP code? I'll check grocery prices around you. I only report a price when a store sends it.";
@@ -88,9 +115,16 @@ export function groceryPriceSpeech({ zip, coverage, zipSource = '', offerRemembe
   const places = Array.isArray(coverage?.places) ? coverage.places : [];
   const quotes = (Array.isArray(coverage?.quotes) ? coverage.quotes : []).filter((quote) => Number.isFinite(Number(quote?.amount)) && Number(quote.amount) > 0);
   const unavailable = Array.isArray(coverage?.unavailable) ? coverage.unavailable.filter(Boolean) : [];
+  const notConnected = Array.isArray(coverage?.notConnected) ? coverage.notConnected.filter(Boolean) : [];
+  const unsupported = Array.isArray(coverage?.unsupported) ? coverage.unsupported.filter(Boolean) : [];
+  const stamp = checkedStamp(coverage);
   const sentences = [zipSource === 'saved'
     ? `I'll use your saved ZIP ${zip}.`
     : `Thanks. I'll use ZIP ${zip}.`];
+  if (stamp) sentences.push(`Price check time: ${stamp}.`);
+  if (notConnected.length) {
+    sentences.push(`${notConnected.join(', ')} ${notConnected.length === 1 ? 'is' : 'are'} not connected on this Cuisine server, so I cannot check ${notConnected.length === 1 ? 'its' : 'their'} live prices.`);
+  }
   if (places.length) {
     const names = places.slice(0, 4).map((place) => place.label || place.name).filter(Boolean);
     sentences.push(names.length === 1
@@ -104,12 +138,15 @@ export function groceryPriceSpeech({ zip, coverage, zipSource = '', offerRemembe
     }).join('. ') + '.');
     sentences.push('That is only the items and the store that sent a price. It is not a full basket, and it does not include pickup, delivery, tax, or a fee the store did not send.');
   } else if (places.length) {
-    sentences.push('Those stores did not send item prices, so I will not pick a cheapest total.');
+    sentences.push('Those Kroger stores did not return item prices, so I will not pick a cheapest total.');
   }
   if (unavailable.length) {
-    sentences.push(`I do not have live prices from ${unavailable.join(', ')}. I will not guess those totals.`);
+    sentences.push(`${unavailable.join(', ')} did not return a usable live price for this check. I will not guess ${unavailable.length === 1 ? 'that total' : 'those totals'}.`);
   }
-  if (!places.length && !quotes.length && !unavailable.length) {
+  if (unsupported.length) {
+    sentences.push(`I do not have a live price connection for ${unsupported.join(', ')}.`);
+  }
+  if (!places.length && !quotes.length && !unavailable.length && !notConnected.length) {
     sentences.push('No connected store returned a location or a price for that ZIP.');
   }
   sentences.push('I can still make the grocery list from the recipe and leave out what My Kitchen already confirms.');

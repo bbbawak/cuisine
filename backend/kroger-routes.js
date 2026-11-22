@@ -8,6 +8,16 @@ const cookieName = '__Secure-cuisine-kroger';
 const cartUrl = 'https://www.kroger.com/cart';
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
+export function krogerCallback(config = {}) {
+  try {
+    const callback = new URL(config.redirectUri);
+    if (config.clientId?.trim() && config.clientSecret?.trim() && callback.protocol === 'https:' &&
+        callback.pathname === `${PATH}/callback` && !callback.search && !callback.hash &&
+        !callback.username && !callback.password) return callback;
+  } catch { /* A missing or malformed URL disables the cart handoff. */ }
+  return null;
+}
+
 function seal(data, key) {
   const iv = randomBytes(12);
   const cipher = createCipheriv('aes-256-gcm', key, iv);
@@ -45,10 +55,8 @@ export function krogerRoutes({ getConfig, consume, fetcher = fetch }) {
       'X-Content-Type-Options': 'nosniff',
     });
     const config = getConfig();
-    let callback;
-    try { callback = new URL(config.redirectUri); } catch { /* configuration is incomplete */ }
-    if (!config.clientId || !config.clientSecret || callback?.protocol !== 'https:' ||
-        callback.pathname !== `${PATH}/callback` || callback.search || callback.hash || callback.username || callback.password) {
+    const callback = krogerCallback(config);
+    if (!callback) {
       return res.status(503).json({ error: 'Kroger cart setup is unavailable. You can still copy your grocery list.' });
     }
     if (req.method === 'POST' && (req.get('origin') !== callback.origin || req.get('sec-fetch-site') === 'cross-site')) {
@@ -146,7 +154,7 @@ export function krogerRoutes({ getConfig, consume, fetcher = fetch }) {
     }
     const offer = seal({ state: session.state, expires: session.expires, upcs: matches.map(items => items.map(item => item.upc)) }, req.kroger.key);
     const choices = session.items.map((item, i) => {
-      const labels = matches[i].map(product => `<option value="${escape(product.upc)}">${escape([product.name, product.size].filter(Boolean).join(' · '))}</option>`).join('');
+      const labels = matches[i].map(product => `<option value="${escape(product.upc)}">${escape([product.name, product.size, product.price ? '$' + product.price.amount.toFixed(2) + (product.price.kind === 'promo' ? ' promo' : '') : 'Price unavailable'].filter(Boolean).join(' · '))}</option>`).join('');
       return `<fieldset><legend>${escape(item.name)}</legend><div>Recipe needs ${escape(item.amount || 'an amount to be confirmed')}</div>${labels ? `<label for="item${i}">Product</label><select id="item${i}" name="item${i}"><option value="">Skip this item</option>${labels}</select><label for="qty${i}">Packages</label><input id="qty${i}" name="qty${i}" type="number" min="1" max="50" step="1" value="1" required>` : '<div>No products found for this ingredient.</div>'}</fieldset>`;
     }).join('');
     return page(res, 'Review products and quantities', form('add', `<p>Choose the product and number of packages for each grocery you want to add.</p>${fields(session.state)}<input type="hidden" name="offer" value="${escape(offer)}">${choices}<button>Add selected items to Kroger cart</button>`));
@@ -173,7 +181,8 @@ export function krogerRoutes({ getConfig, consume, fetcher = fetch }) {
     const token = sessionToken(req);
     res.clearCookie(cookieName, { path: PATH }).clearCookie(`${cookieName}-token`, { path: PATH });
     await addKrogerCart([...items].map(([upc, quantity]) => ({ upc, quantity })), token, fetcher);
-    return page(res, 'Items added to your Kroger cart', `<a href="${cartUrl}">Review Kroger cart</a>`);
+    // Cart add ≠ order. Only report success after Kroger accepts the cart write.
+    return page(res, 'Kroger confirmed your cart update', `<p>Selected items were added to your Kroger cart. Open the cart to review and pay — Cuisine does not place or pay for the order.</p><p><a href="${cartUrl}">Review Kroger cart</a></p>`);
   }));
 
   return router;
