@@ -143,6 +143,23 @@ describe('Cuisine agent grocery proposals', () => {
     assert.equal(result.actions[0].servings, 6);
   });
 
+  it('compares a named dish to the pantry from a Cuisine card without inventing ingredients', async () => {
+    const pantry = [{ name: 'Rice', amount: '1', unit: 'kg' }, { name: 'Onion', amount: '2', unit: 'piece' }];
+    const openai = { chat: { completions: { create: async () => { throw new Error('model must not run for named pantry checks'); } } } };
+    const result = await runAgent({
+      openai,
+      model: 'm',
+      message: 'Do I have everything for Jollof rice? Save what I am missing.',
+      pantry,
+      tools: tools(pantry),
+    });
+    assert.equal(openai.chat.completions.create.called, undefined);
+    assert.deepEqual(result.used, ['check_pantry']);
+    assert.match(result.reply, /Jollof/i);
+    assert.doesNotMatch(result.reply, /typically/i);
+    assert.ok(result.actions?.[0]?.type === 'add_groceries' || /covers|still need|empty/i.test(result.reply));
+  });
+
   it('uses existing meal and pantry on “Save what I’m missing”', async () => {
     const pantry = [{ name: 'Rice', amount: '1', unit: 'kg' }, { name: 'Onion', amount: '2', unit: 'piece' }];
     const openai = scripted([

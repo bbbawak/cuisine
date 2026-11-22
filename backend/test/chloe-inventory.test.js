@@ -15,6 +15,14 @@ const recipes = [
 ];
 
 describe('Chloe conversation inventory', () => {
+  it('reads a named pantry-enough ask without trailing save chatter', () => {
+    assert.deepEqual(inventoryIntent('Do I have everything for Egusi soup?'), { kind: 'enough', dish: 'Egusi soup' });
+    assert.deepEqual(
+      inventoryIntent('Do I have everything for Egusi soup? Save what I am missing.'),
+      { kind: 'enough', dish: 'Egusi soup' },
+    );
+  });
+
   it('uses saved stock for a spoken list request even when chat has unsaved ingredients', () => {
     const message = 'Chloe, list out things I have in my pantry';
     const intent = inventoryIntent(message);

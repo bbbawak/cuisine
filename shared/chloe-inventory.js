@@ -18,7 +18,7 @@ export function inventoryIntent(message) {
     return { kind: 'list', location };
   }
   if (/^(?:(?:what (?:else )?(?:can|could|should) (?:i|we) (?:eat|cook|make)(?: (?:with what (?:i|we) have|for (?:dinner|lunch|breakfast)|tonight|today|tomorrow|from (?:my|the) pantry))?)|cook with what i have|check (?:my|the) pantry)$/i.test(text)) return { kind: 'ideas' };
-  const dish = text.match(/^(?:do|would) (?:i|we) have (?:enough|everything|what (?:i|we) need) (?:for|to (?:make|cook)) (.+)$/i)?.[1];
+  const dish = text.match(/^(?:do|would) (?:i|we) have (?:enough|everything|what (?:i|we) need) (?:for|to (?:make|cook)) (.+?)(?:\s+(?:and|then)\s+(?:save|add|make|check)\b|[.!?]|$)/i)?.[1]?.trim();
   if (dish && !/^(?:it|this|that|this dish|that dish)$/i.test(dish)) return { kind: 'enough', dish };
   if (/^(?:(?:do|would) (?:i|we) have (?:enough|everything|what (?:i|we) need)|can (?:i|we) (?:cook|make) (?:this|that|it) with what (?:i|we) have)\b/i.test(text)) return { kind: 'enough' };
   return null;

@@ -5,6 +5,7 @@
 import { hasSharedIngredient, sharedFood } from './shared.js';
 import { foldSearch } from '../shared/catalog-search.js';
 import { ingredientQuestion, namedIngredientRequest } from '../shared/chloe-grocery-intent.js';
+import { inventoryIntent } from '../shared/chloe-inventory.js';
 import { resolveCookDish } from '../shared/world.js';
 import { assessRecipe } from '../shared/recipe-quality.js';
 import { amountLabel } from '../shared/quantity-display.js';
@@ -17,6 +18,36 @@ import { clarifyHearOrEatLine, mealIdeasLine, micCheckLine } from '../shared/che
 import { advanceCookGuide, formatLiveCookContext } from '../shared/cook-guide.js';
 import { askedForZip, groceryPriceIntent, groceryPriceSpeech, validZip, zipRememberAsk } from '../shared/grocery-prices.js';
 import { buildPriceCoverage } from './grocery-prices.js';
+
+async function resolveNamedRecipeId(dish, tools) {
+  const known = resolveCookDish(dish)?.recipeId;
+  if (known) return known;
+  const options = (await tools.search_recipes({ query: dish })).recipes
+    .filter((card) => foldSearch(card.title) === foldSearch(dish));
+  return options.length === 1 ? options[0].id : '';
+}
+
+async function pantryCheckReply(tools, recipeId, servings, previousTurn) {
+  const result = await tools.check_pantry({ recipe_id: recipeId, servings });
+  const missing = result.missing || [];
+  const parts = [];
+  if (result.ready) parts.push(`Your saved pantry covers ${result.title} for ${result.servings}.`);
+  if (missing.length) {
+    parts.push(`For ${result.title} for ${result.servings}, you still need ${missing.map((item) => [item.amount, item.unit, item.name].filter(Boolean).join(' ')).join(', ')}. Want me to save that list?`);
+  }
+  if (result.unverified?.length) parts.push(`Check the amounts of ${result.unverified.join(', ')} in your pantry.`);
+  const recipe = await tools.get_recipe({ recipe_id: recipeId, servings });
+  return {
+    reply: parts.join(' ') || result.error || result.note || 'I couldn’t compare this recipe with your pantry.',
+    recipes: recipe?.id ? [recipe] : [],
+    cooks: [],
+    used: ['check_pantry'],
+    chefTurn: recipe?.id
+      ? { kind: 'recipe', dish: recipe.title, recipeId: recipe.id, recipeRevision: recipe.revision, servings: recipe.servings }
+      : previousTurn,
+    actions: missing.length ? [{ type: 'add_groceries', recipeId, title: result.title, servings: result.servings, items: missing }] : [],
+  };
+}
 
 export const AGENT_TOOLS = [
   { name: 'search_recipes', description: 'Search published Cuisine recipes only when the cook clearly asked to open/find a named dish or ingredient search. Never use for greetings, mic checks, background speech, news, or bare “what can I eat” — answer those in words. A food word inside an unrelated sentence is not enough.', parameters: { type: 'object', properties: { query: { type: 'string', description: 'Dish, ingredient, cuisine or country words' }, max_minutes: { type: 'integer', description: 'Total time limit including waiting' }, meal: { type: 'string', enum: ['breakfast', 'lunch', 'dinner'] }, diet: { type: 'string' } }, required: ['query'] } },
@@ -280,6 +311,18 @@ export async function runAgent({ openai, model, message, history = [], context =
   }
   const activeRecipeId = context.recipeId || previousTurn?.recipeId;
   const activeServings = context.guests || previousTurn?.servings;
+  // Named “do I have enough for X?” must use a Cuisine card — never invent a typical ingredient list.
+  const namedPantry = inventoryIntent(message);
+  if (namedPantry?.kind === 'enough' && namedPantry.dish) {
+    const id = await resolveNamedRecipeId(namedPantry.dish, tools);
+    if (!id) {
+      return {
+        reply: `I couldn’t match “${namedPantry.dish}” to a published Cuisine recipe, so I won’t invent what you need. Open the dish card or name the Cuisine title exactly.`,
+        recipes: [], cooks: [], actions: [], used: ['check_pantry'], chefTurn: previousTurn,
+      };
+    }
+    return pantryCheckReply(tools, id, activeServings, previousTurn);
+  }
   const checksCurrentPantry = activeRecipeId && /^\s*(?:do|can|could|check|have)\b/i.test(message) && isPantryReadinessAsk(message)
     && /\b(?:that|this|it|the recipe)\b|\beverything[?!.\s]*$/i.test(message);
   if (activeRecipeId && context.recipeRevision && (checksCurrentPantry || groceryFollowUp(message)?.kind === 'save')) {
@@ -289,16 +332,14 @@ export async function runAgent({ openai, model, message, history = [], context =
     }
   }
   if (checksCurrentPantry) {
-    const result = await tools.check_pantry({ recipe_id: activeRecipeId, servings: activeServings });
-    const missing = result.missing || [];
-    const parts = [];
-    if (result.ready) parts.push(`Your saved pantry covers ${result.title} for ${result.servings}.`);
-    if (missing.length) parts.push(`For ${result.title} for ${result.servings}, you still need ${missing.map(item => [item.amount, item.unit, item.name].filter(Boolean).join(' ')).join(', ')}. Want me to save that list?`);
-    if (result.unverified?.length) parts.push(`Check the amounts of ${result.unverified.join(', ')} in your pantry.`);
+    return pantryCheckReply(tools, activeRecipeId, activeServings, previousTurn);
+  }
+  if (activeRecipeId && groceryFollowUp(message)?.kind === 'save') {
+    const grocery = await tools.propose_grocery_additions({ recipe_id: activeRecipeId, servings: activeServings });
     return {
-      reply: parts.join(' ') || result.error || result.note || 'I couldn’t compare this recipe with your pantry.',
-      recipes: [], cooks: [], used: ['check_pantry'], chefTurn: previousTurn,
-      actions: missing.length ? [{ type: 'add_groceries', recipeId: activeRecipeId, title: result.title, servings: result.servings, items: missing }] : [],
+      reply: grocery.action ? 'The measured grocery list is ready to save.' : grocery.note || grocery.error,
+      recipes: [], cooks: [], actions: grocery.action ? [grocery.action] : [],
+      used: ['propose_grocery_additions'], chefTurn: previousTurn,
     };
   }
   const guided = groceryFollowUp(message)?.kind === 'save' ? null : advanceCookGuide(message, previousTurn);
