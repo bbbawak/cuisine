@@ -1,17 +1,19 @@
+import { saveMeasuredGroceryList } from '../../../shared/grocery-merge';
 import { pantryExpiries } from '../../../shared/pantry-expiry';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { kitchen } from '@/lib/kitchen';
+import type { PantryItem } from '@/lib/kitchen';
+import { kitchen, type SavedGroceryList } from '@/lib/kitchen';
 import { requestJson } from '@/lib/http';
 import { getApiUrl } from '@/utils/api';
 import { chefApi } from '@/lib/chefApi';
-import { pantryReadiness } from '../../../shared/pantry-match';
+import { foodKey, pantryReadiness } from '../../../shared/pantry-match';
 import { addPantryGroceries } from '@/lib/pantryGroceries';
 import type { LiveToolHandlers } from '../../../shared/live-tools';
 
 // The device side of the live voice tools. A read goes to the same validated server door the text assistant uses.
 // My Kitchen is read only while the cook has it switched on, and a saved pantry is never called confirmed stock.
 export type CookingControls = { advance: (direction: 'next' | 'back', fromStep?: number) => { ok: boolean; [key: string]: unknown }; timer: (seconds: number, label: string) => { ok: boolean; [key: string]: unknown }; run: (name: string, args: Record<string, unknown>) => { ok: boolean; [key: string]: unknown } };
-export type PendingAsk = { name: 'update_shopping_list' | 'save_recipe'; recipeId: string; servings?: number; title: string; missing?: string[]; unknown?: number; pantryEmpty?: boolean };
+export type PendingAsk = { name: 'update_shopping_list' | 'save_recipe'; recipeId: string; recipeRevision?: string; servings?: number; title: string; missing?: string[]; unknown?: number; pantryEmpty?: boolean; excluded?: string[] };
 
 const STALE_DAYS = 14;
 const kitchenOn = async () => (await AsyncStorage.getItem('cuisine.chefUseKitchen').catch(() => null)) !== 'off';
@@ -33,7 +35,13 @@ export async function readPantryExpiries() {
       return { ok: true, items: items.slice(0, 30).map(({ name, date, days }) => ({ name, date, days })), additional: Math.max(0, items.length - 30), note: 'Only saved dates are included. A date is not a safety determination.' };
 }
 
-export function makeLiveHandlers(options: { cooking?: CookingControls; ask: (pending: PendingAsk) => void }): LiveToolHandlers {
+function groceryReview(recipe: Awaited<ReturnType<typeof chefApi.recipe>>['recipe'], pantry: PantryItem[], servings?: number, excluded: string[] = []) {
+  const review = pantryReadiness(recipe, pantry, { servings, assumeStaples: false });
+  const include = (line: { name: string }) => !excluded.includes(foodKey(line.name));
+  return { ...review, missing: review.missing.filter(include), unknown: review.unknown.filter(include) };
+}
+
+export function makeLiveHandlers(options: { cooking?: CookingControls; groceryExclusions?: string[]; groceryInventory?: PantryItem[]; ask: (pending: PendingAsk) => void }): LiveToolHandlers {
   return {
     async read(name, args) {
       try {
@@ -55,14 +63,16 @@ export function makeLiveHandlers(options: { cooking?: CookingControls; ask: (pen
       const recipeId = String(args.recipe_id || '');
       if (!recipeId) return false;
       try {
-        const { recipe } = await chefApi.recipe(recipeId);
+        const { recipe } = await chefApi.recipe(recipeId, typeof args.recipe_revision === 'string' ? args.recipe_revision : undefined);
         const servings = typeof args.servings === 'number' ? args.servings : recipe.servings;
-        const pending: PendingAsk = { name: name as PendingAsk['name'], recipeId, servings, title: recipe.title };
+        if (typeof args.recipe_revision === 'string' && args.recipe_revision !== recipe.revision) return false;
+        if (recipe.quality?.status === 'blocked') return false;
+        const pending: PendingAsk = { name: name as PendingAsk['name'], recipeId, recipeRevision: recipe.revision, servings, title: recipe.title };
         if (name === 'update_shopping_list') {
-          if (!(await kitchenOn())) return false;
-          const pantry = await kitchen.pantry();
+          const pantry = options.groceryInventory ?? (await kitchenOn() ? await kitchen.pantry() : []);
           pending.pantryEmpty = pantry.length === 0;
-          const review = pantryReadiness(recipe, pantry, { servings, assumeStaples: false });
+          pending.excluded = options.groceryExclusions;
+          const review = groceryReview(recipe, pantry, servings, pending.excluded);
           pending.missing = pantryPreview(review);
           pending.unknown = review.unknown.length;
           if (!pending.missing.length) return false;
@@ -74,18 +84,30 @@ export function makeLiveHandlers(options: { cooking?: CookingControls; ask: (pen
   };
 }
 
-// What happens only after the cook taps Confirm.
-export async function carryOut(pending: PendingAsk): Promise<string> {
-  const { recipe } = await chefApi.recipe(pending.recipeId);
+// Apply only after the cook approves the matching preview.
+export async function carryOut(pending: PendingAsk, onSaved?: (list: SavedGroceryList) => void, inventory?: PantryItem[]): Promise<string> {
+  const { recipe } = await chefApi.recipe(pending.recipeId, pending.recipeRevision);
   if (pending.name === 'save_recipe') {
     const saved = await kitchen.saved();
     if (!saved.includes(recipe.id)) await kitchen.saveSaved([...saved, recipe.id]);
     return `Saved ${recipe.title}.`;
   }
-  if (!(await kitchenOn())) throw Error('Turn on My Kitchen to check what you need.');
-  const review = pantryReadiness(recipe, await kitchen.pantry(), { servings: pending.servings || recipe.servings, assumeStaples: false });
+  if (recipe.quality?.status === 'blocked' || (pending.recipeRevision && recipe.revision !== pending.recipeRevision)) {
+    throw Error('The recipe changed. Review its current ingredients with Chloe before saving.');
+  }
+  const pantry = inventory ?? (await kitchenOn() ? await kitchen.pantry() : []);
+  const review = groceryReview(recipe, pantry, pending.servings || recipe.servings, pending.excluded);
   if (pending.missing && JSON.stringify(pantryPreview(review)) !== JSON.stringify(pending.missing)) {
     throw Error('Your pantry changed. Ask Chloe to check the recipe again before adding items.');
   }
-  return addPantryGroceries(recipe.id, review, recipe.title);
+  // The named list is a snapshot of measured shortages for this recipe and serving count.
+  // The shared checklist may already cover some of those quantities. The snapshot stays
+  // fixed so reopening its link or transferring it to a store shows what the cook approved.
+  /* Use the same snapshot when the cook chooses a retailer.          */
+  const now = new Date();
+  const id = `chloe-${recipe.id}-${review.servings || 'base'}-${now.toISOString().slice(0, 10)}`;
+  const result = await addPantryGroceries(recipe.id, review, recipe.title);
+  const list = await saveMeasuredGroceryList({ recipe, review, id, now, save: kitchen.saveGroceryList });
+  onSaved?.(list);
+  return `I saved ${list.title} in Grocery Lists. ${result} Want to choose a grocery delivery store?`;
 }

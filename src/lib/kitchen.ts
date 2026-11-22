@@ -35,11 +35,18 @@ const SAVED = 'chefbuddy.saved';
 const HEARTED = 'chefbuddy.hearted';
 const SAVED_POSTS = 'chefbuddy.savedPosts';
 const SHOP = 'chefbuddy.shop';
+const GROCERY_LISTS = 'cuisine.grocery.saved-lists';
+const GROCERY_ZIP = 'cuisine.grocery.preferred-zip';
+export type SavedGroceryList = { id: string; title: string; savedAt: string; items: ShopItem[] };
+export type PreferredGroceryZip = { zip: string; rememberedAt: string };
+let groceryListWrite = Promise.resolve();
 const NOTES = 'chefbuddy.chefNotes';
 const BLOCKS = 'chefbuddy.blocked';
 const MEMORY = 'chefbuddy.memories';
 const TRUST = 'chefbuddy.trust';
 const COOK = 'chefbuddy.cook';
+const COOK_OUTCOME = 'cuisine.cook.outcome';
+let cookOutcomeWrite = Promise.resolve();
 const PANTRY_LOG = 'chefbuddy.pantryLog';
 const FOLDERS = 'chefbuddy.folders';
 const FOLDER_RECIPES = 'chefbuddy.folderRecipes';
@@ -55,7 +62,8 @@ export type Tastes = { cuisines: string[]; explore?: string[]; opened: Record<st
 export type DishSuggestion = { id: string; name: string; countryCode: string; countryName: string };
 
 export type CookMemory = { id: string; title: string; recipeId: string; when: string };
-export type CookSession = { timer?: import('../../shared/cook-timer').CookTimer | null; timers?: import('../../shared/cook-timer').CookTimer[]; servings?:number; recipeId: string; title: string; step: number; prepared?: string[]; plan?: import('../../shared/cook-flow').CookPlan; companion?: import('./cookSync').CookExtras & { stepStartedAt?: number } };
+export type CookOutcome = { title: string; recipeId?: string; revision?: string; servings?: number; status: 'finished' | 'ended'; at: number; reviewed?: boolean; lastStep?: number; confirmedStep?: string; instructedStep?: string };
+export type CookSession = { revision?: string; updatedAt?: number; timersOnly?: boolean; completedSteps?: number[]; timer?: import('../../shared/cook-timer').CookTimer | null; timers?: import('../../shared/cook-timer').CookTimer[]; servings?:number; recipeId: string; title: string; step: number; prepared?: string[]; plan?: import('../../shared/cook-flow').CookPlan; companion?: import('./cookSync').CookExtras & { stepStartedAt?: number } };
 export type Trust = { adult: boolean; conduct: boolean };
 export type CookbookFolder = { id: string; name: string; ownerId?: string };
 export type FolderRecipe = {
@@ -77,6 +85,11 @@ async function read<T>(key: string, fallback: T): Promise<T> {
   } catch {
     return fallback;
   }
+}
+
+async function readCookOutcomes() {
+  const saved = await read<CookOutcome[] | CookOutcome | null>(COOK_OUTCOME, null);
+  return Array.isArray(saved) ? saved : saved ? [saved] : [];
 }
 
 async function collectionPerson(){try{return JSON.parse((await AsyncStorage.getItem('chefbuddy.studioYou'))||'null')?.id||'';}catch{return '';}}
@@ -119,6 +132,26 @@ export const kitchen = {
   saveHearted: (items: { id: string; title: string }[]) => store(HEARTED, JSON.stringify(items.filter((item) => item?.id && item?.title).slice(0, 40))),
   savedPosts: () => read<string[]>(SAVED_POSTS, []),
   saveSavedPosts: (ids: string[]) => store(SAVED_POSTS, JSON.stringify([...new Set(ids)])),
+  groceryLists: () => read<SavedGroceryList[]>(GROCERY_LISTS, []),
+  saveGroceryList: (list: SavedGroceryList) => {
+    const write = groceryListWrite.then(async () => {
+      const existing = await read<SavedGroceryList[]>(GROCERY_LISTS, []);
+      await AsyncStorage.setItem(GROCERY_LISTS, JSON.stringify([list, ...existing.filter(item => item.id !== list.id)]));
+    });
+    groceryListWrite = write.catch(() => undefined);
+    return write;
+  },
+  /** ZIP kept only after the cook said yes. Never invent or infer a location. */
+  groceryZip: async () => {
+    const saved = await read<PreferredGroceryZip | null>(GROCERY_ZIP, null);
+    return saved && /^\d{5}$/.test(String(saved.zip || '')) ? saved : null;
+  },
+  saveGroceryZip: (zip: string) => {
+    if (!/^\d{5}$/.test(zip)) return Promise.reject(new Error('Enter a five-digit ZIP code.'));
+    const value: PreferredGroceryZip = { zip, rememberedAt: new Date().toISOString() };
+    return store(GROCERY_ZIP, JSON.stringify(value));
+  },
+  clearGroceryZip: () => unstore(GROCERY_ZIP),
   shop: () => read<ShopItem[]>(SHOP, []),
   saveShop: (items: ShopItem[]) => store(SHOP, JSON.stringify(items)),
   notes: async () => { const raw = await AsyncStorage.getItem(NOTES); if (!raw) return ''; try { const value = JSON.parse(raw); return typeof value === 'string' ? value : String(raw); } catch { return raw; } },
@@ -140,6 +173,17 @@ export const kitchen = {
   trust: () => read<Trust>(TRUST, { adult: false, conduct: false }),
   saveTrust: (trust: Trust) => store(TRUST, JSON.stringify(trust)),
   cook: () => read<CookSession | null>(COOK, null),
+  cookOutcome: async () => (await readCookOutcomes())[0] || null,
+  cookOutcomes: readCookOutcomes,
+  saveCookOutcome: (outcome: CookOutcome) => {
+    const write = cookOutcomeWrite.then(async () => {
+      const history = await readCookOutcomes();
+      const next = [outcome, ...history.filter(item => item.at !== outcome.at || item.title !== outcome.title)];
+      await store(COOK_OUTCOME, JSON.stringify(next.sort((left, right) => right.at - left.at).slice(0, 30)));
+    });
+    cookOutcomeWrite = write.catch(() => undefined);
+    return write;
+  },
   saveCook: (session: CookSession | null) => (session ? store(COOK, JSON.stringify(session)) : unstore(COOK)),
   folders: async () => {const person=await collectionPerson();return (await read<CookbookFolder[]>(FOLDERS,[])).filter(folder=>!folder.ownerId||folder.ownerId===person);},
   createFolder: async (name: string) => {

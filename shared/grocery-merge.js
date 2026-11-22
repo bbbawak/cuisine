@@ -57,3 +57,19 @@ export function mergeGroceries(current, additions, options = {}) {
   }
   return { items, added, increased, unchanged, referencesChanged };
 }
+
+/** Save the exact measured shortages as a reopenable list before reporting success. */
+export async function saveMeasuredGroceryList({ recipe, review, save, now = new Date(), id }) {
+  const title = `${recipe.title}${review.servings ? ` for ${review.servings}` : ''}`;
+  const items = review.missing.filter(line => line.amount !== null && line.amount > 0)
+    .map((line, index) => ({
+      id: `${id}-${index}`,
+      name: line.name,
+      amount: [line.amount, line.unit].filter(Boolean).join(' '),
+      done: false,
+    }));
+  if (!items.length) throw Error('There are no measured shortages to save.');
+  const list = { id, title, savedAt: now.toISOString(), items };
+  await save(list);
+  return list;
+}

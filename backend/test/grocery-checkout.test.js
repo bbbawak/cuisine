@@ -9,7 +9,7 @@ describe('Instacart grocery list handoff', () => {
       { name: 'Olive oil', amount: '1 1/2 tbsp' },
       { name: 'Parsley', amount: 'a small bunch' },
     ], {
-      apiKey: 'test-key', development: true,
+      apiKey: 'test-key', development: true, title: '  Jollof groceries  ',
       fetcher: async (endpoint, init) => {
         assert.equal(endpoint, 'https://connect.dev.instacart.tools/idp/v1/products/products_link');
         assert.equal(init.headers.Authorization, 'Bearer test-key');
@@ -17,9 +17,10 @@ describe('Instacart grocery list handoff', () => {
         return Response.json({ products_link_url: 'https://www.instacart.com/store/shopping_lists/abc' });
       },
     });
+    assert.equal(payload.title, 'Jollof groceries');
     assert.deepEqual(payload.line_items, [
-      { name: 'Rice', display_text: 'Rice · 500 g', quantity: 500, unit: 'g' },
-      { name: 'Olive oil', display_text: 'Olive oil · 1 1/2 tbsp', quantity: 1.5, unit: 'tablespoon' },
+      { name: 'Rice', display_text: 'Rice · 500 g', line_item_measurements: [{ quantity: 500, unit: 'g' }] },
+      { name: 'Olive oil', display_text: 'Olive oil · 1 1/2 tbsp', line_item_measurements: [{ quantity: 1.5, unit: 'tablespoon' }] },
       { name: 'Parsley', display_text: 'Parsley · a small bunch' },
     ]);
     assert.equal(result.url, 'https://www.instacart.com/store/shopping_lists/abc');

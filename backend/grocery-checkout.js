@@ -7,7 +7,7 @@ const UNITS = new Map([
 ]);
 const failure = (status, message) => Object.assign(new Error(message), { status });
 
-export async function createInstacartList(items, { apiKey, development = false, fetcher = fetch } = {}) {
+export async function createInstacartList(items, { apiKey, development = false, title, fetcher = fetch } = {}) {
   if (!apiKey?.trim()) throw failure(503, 'List transfer to Instacart is unavailable. You can still browse stores below.');
   if (!Array.isArray(items) || items.length < 1 || items.length > 100) {
     throw failure(400, 'Choose between 1 and 100 groceries to send to Instacart.');
@@ -23,7 +23,7 @@ export async function createInstacartList(items, { apiKey, development = false, 
     return {
       name,
       ...(written ? { display_text: `${name} · ${written}` } : {}),
-      ...(amount > 0 && supportedUnit ? { quantity: amount, unit: supportedUnit } : {}),
+      ...(amount > 0 && supportedUnit ? { line_item_measurements: [{ quantity: amount, unit: supportedUnit }] } : {}),
     };
   });
   const host = development ? 'connect.dev.instacart.tools' : 'connect.instacart.com';
@@ -31,7 +31,7 @@ export async function createInstacartList(items, { apiKey, development = false, 
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      title: 'Cuisine groceries',
+      title: (typeof title === 'string' ? title.trim().slice(0, 100) : '') || 'Cuisine groceries',
       link_type: 'shopping_list',
       expires_in: 1,
       line_items: lineItems,

@@ -1,6 +1,20 @@
+import { chloePhotoSubject } from '../../../shared/chloe-photo-intent';
+import { ingredientQuestion, namedIngredientRequest, retailerRequest, selectedDishName } from '../../../shared/chloe-grocery-intent';
+import { askedForZip, groceryPriceIntent, groceryPriceItems, groceryPriceSpeech, validZip, zipRememberIntent } from '../../../shared/grocery-prices';
+import { amountLabel } from '../../../shared/quantity-display';
+import { applyStatement, parseQuickAdd, parseStatement } from '@/lib/pantry';
+import { createLiveReplyQueue } from '../../../shared/live-reply-queue';
+import { conversationInventory, inventoryIntent, inventoryStatus, pantryContext, savedInventoryReply } from '../../../shared/chloe-inventory';
+import { completedPlan, cookHref, pendingPlanMeals } from '../../../shared/cook-flow';
+import { chloeOpening, cookReturnIntent, cookingHistoryReply, cookingMemoryIntent, cookingStepReply } from '../../../shared/chloe-return';
+import { chefMemory } from '@/lib/chefMemory';
+import { cookSync } from '@/lib/cookSync';
+import { AddGroceries } from '@/features/pantry/AddGroceries';
+import { resolveCookDish } from '../../../shared/world';
+import { foodKey, pantryReadiness, recipeForServings, sameFood, type PantryReview } from '../../../shared/pantry-match';
 import { parseWeekPlanSave } from '@/lib/chloePlan';
 import { draftVoiceWeek, readVoiceWeek, saveVoiceWeek, suggestVoiceWeek, type WeekDraft } from '@/lib/weekVoice';
-import type { Meal } from '@/lib/plan';
+import { isoDay, startOf, type Meal, type Week } from '@/lib/plan';
 import { useExpiryAlerts } from '@/features/assistant/useExpiryAlerts';
 import { useDinnerPlan } from '@/features/assistant/useDinnerPlan';
 import { pickPhoto } from '@/lib/photo';
@@ -11,9 +25,11 @@ import {
   Animated,
   AppState,
   Easing,
+  Image,
   Platform,
   Pressable,
   ScrollView,
+  Share,
   StyleSheet,
   Text,
   TextInput,
@@ -24,16 +40,17 @@ import { onAssistantRequest, setChloeModeOpen, type AssistantRequest } from '@/f
 import { Icon } from '@/kit/Icon';
 import { useReduceMotion } from '@/kit/useReduceMotion';
 import { requestJson } from '@/lib/http';
-import { kitchen } from '@/lib/kitchen';
+import { kitchen, type CookOutcome, type CookSession, type PantryItem } from '@/lib/kitchen';
 import { getApiUrl } from '@/utils/api';
-import { chefApi } from '@/lib/chefApi';
+import { writtenRecipeFor } from '@/lib/catalog';
+import { chefApi, type Recipe } from '@/lib/chefApi';
 import { createVoiceTransport } from '@/lib/voiceTransport';
 import type { VoiceTransport } from '@/lib/voiceTypes';
-import { carryOut, makeLiveHandlers, pantryForVoice, readPantryExpiries, type PendingAsk } from '@/features/voice/liveToolBridge';
+import { carryOut, makeLiveHandlers, readPantryExpiries, type PendingAsk } from '@/features/voice/liveToolBridge';
 import { completedVoiceCalls, runLiveTool, toolReplyEvents } from '../../../shared/live-tools';
 import { clarifyingQuestion, emptyChloeSession, mergeChloeSession, shouldOfferAllergyAsk } from '../../../shared/chloe-session.js';
-import { GREETING, CHEF_NAME, categoryIdeasLine, chefLine, clarifyHearOrEatLine, isEmergencyTalk, isFakeHearDish, isMicCheck, isSeriousTalk, isSocialConversation, mealIdeasLine, micCheckLine, seriousLine, splitMicCheckRequest } from '../../../shared/chef-voice.js';
-import { advanceCookGuide } from '../../../shared/cook-guide.js';
+import { GREETING, CHEF_NAME, categoryIdeasLine, chefLine, clarifyHearOrEatLine, isCasualHello, isEmergencyTalk, isFakeHearDish, isMicCheck, isSeriousTalk, isSocialConversation, mealIdeasLine, micCheckLine, seriousLine, splitMicCheckRequest } from '../../../shared/chef-voice.js';
+import { advanceCookGuide, restoreCookGuide } from '../../../shared/cook-guide.js';
 import {
   DECIDE_PROMPT,
   decideAskCuisineLine,
@@ -43,20 +60,21 @@ import {
   interpretChefChatTurn,
   isUndecidedCookAsk,
 } from '../../../shared/chef-turn.js';
-import { canDispatchRecipeLookup } from '../../../shared/chloe-voice-gate.js';
+import { admitChloeAudio, canDispatchRecipeLookup, chloePantryStatement, groceryFollowUp, isUseFirstAsk } from '../../../shared/chloe-voice-gate.js';
 
 type VoicePhase = 'idle' | 'listening' | 'thinking' | 'speaking' | 'paused' | 'camera' | 'offline';
-type Line = { id: number; role: 'user' | 'chloe'; text: string };
+type Line = { id: number; role: 'user' | 'chloe'; text: string; at?: string };
 const THREAD_KEY = 'cuisine.chloe.mode.thread.v1';
 const HISTORY_LIMIT = 40;
+const TRANSCRIPT_LIMIT = 120;
 const SESSION_KEY = 'cuisine.chloe.mode.session.v1';
 /** Atelier craft palette, forest night, lime signal, warm ivory (not purple AI). */
-const NIGHT = '#070B09';
-const FOREST = '#0F3D32';
-const LIME = '#CBE06A';
+const NIGHT = '#101110';
+const LIME = '#C7C3A7';
 const GOLD = '#D9BE8C';
-const IVORY = '#F3F5F1';
+const IVORY = '#F4EFE5';
 const MUTED = 'rgba(243,245,241,0.58)';
+const BLOCKED_MIC_REPLY = 'I got your text. Your microphone is blocked, but we can keep chatting here.';
 const WAVE_HEIGHTS = [0.28, 0.48, 0.72, 0.95, 0.62, 0.88, 0.4, 0.7, 0.52, 0.82, 0.35, 0.6];
 
 /**
@@ -77,14 +95,32 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   const [lines, setLines] = useState<Line[]>([]);
   const [draft, setDraft] = useState('');
   const [interim, setInterim] = useState('');
-  const [typing, setTyping] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [welcome, setWelcome] = useState<{ line: string; actions: { label: string; run: () => void }[] } | null>(null);
+  const settlingCook = useRef(false);
+  const welcomeVersion = useRef(0);
+  const [inventoryActions, setInventoryActions] = useState(false);
+  const [fridgeScan, setFridgeScan] = useState<PantryItem[] | null>(null);
+  const inventoryThread = useRef({ removed: new Set<string>(), confirmed: [] as PantryItem[], fridgeEmpty: false, awaitingItems: false, active: false, suggested: null as { id: string; servings?: number } | null, enteringItems: false, checkIngredient: '', recentlySuggested: [] as string[], saveStatement: '' });
+  const composerRef = useRef<TextInput>(null);
+  const [micHelp, setMicHelp] = useState(false);
+  const [micBlocked, setMicBlocked] = useState(false);
+  const micBlockedRef = useRef(false);
+  const updateMicBlocked = (blocked: boolean) => {
+    micBlockedRef.current = blocked;
+    setMicBlocked(blocked);
+  };
+  const [, refreshCook] = useState(0);
   const [note, setNote] = useState('');
   // A single Realtime connection owns the microphone inside Chloe.
   const realtime = useRef<VoiceTransport | null>(null);
+  const voicePantryItem = useRef<{ connection: VoiceTransport; id: string } | null>(null);
+  const replyQueue = useRef<ReturnType<typeof createLiveReplyQueue> | null>(null);
   const realtimeAbort = useRef<AbortController | null>(null);
   const entry = useRef<AssistantRequest>({});
   const captions = useRef(new Set<string>());
   const voiceTurn = useRef(0);
+  const resumeOnForeground = useRef(false);
   const responseTurns = useRef(new Map<string, number>());
   const transcriptRef = useRef<ScrollView>(null);
   const realtimeCalls = useRef(new Set<string>());
@@ -92,40 +128,64 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   const [voiceEngine, setVoiceEngine] = useState<'connecting' | 'live' | 'off'>('off');
   const voiceLog = useRef<{ at: number; event: string; detail: string }[]>([]);
   const respondingRef = useRef(false);
+  const playingRef = useRef(false);
   const reconnectAttempted = useRef(false);
   const playbackBlocked = useRef(false);
   const opening = useRef(0);
   const restored = useRef<Promise<void> | null>(null);
+  const [hydrated, setHydrated] = useState(false);
   const [weekDraft, setWeekDraft] = useState<WeekDraft | null>(null);
+  const weekDraftRef = useRef(weekDraft);
+  weekDraftRef.current = weekDraft;
   const [weekSaved, setWeekSaved] = useState(false);
   const savingWeek = useRef(false);
-  const [messageDraft, setMessageDraft] = useState<{ lookup: string; id: string; to: string; body: string } | null>(null);
+  const [messageDraft, setMessageDraft] = useState<{ lookup: string; id: string; to: string; body: string; requestId?: string } | null>(null);
   const sendingMessage = useRef(false);
-  const [cartReady, setCartReady] = useState(false);
+  const [savedListId, setSavedListId] = useState('');
+  const savedListRef = useRef('');
   const confirmationBusy = useRef(false);
-  const [pendingAsk, setPendingAsk] = useState<PendingAsk | null>(null);
+  const [pendingAsk, renderPendingAsk] = useState<PendingAsk | null>(null);
+  const groceryApprovalLine = useRef(0);
+  const pendingAskRef = useRef<PendingAsk | null>(null);
+  const setPendingAsk = (pending: PendingAsk | null) => {
+    pendingAskRef.current = pending;
+    renderPendingAsk(pending);
+  };
+  type PantryDraft = { action: ReturnType<typeof parseStatement>; before: string; id: string };
+  const pantryDraftRef = useRef<PantryDraft | null>(null);
+  const [pantryDraft, renderPantryDraft] = useState<PantryDraft | null>(null);
+  const pantrySaving = useRef(false);
+  const useFirstPick = useRef<{ id: string; servings?: number } | null>(null);
+  const setPantryDraft = (draft: PantryDraft | null) => {
+    pantryDraftRef.current = draft;
+    renderPantryDraft(draft);
+  };
   const [busy, setBusy] = useState(false);
   const [photoRequest, setPhotoRequest] = useState<string | null>(null);
+  const [photoAdult, setPhotoAdult] = useState(false);
+  const [photoDraft, setPhotoDraft] = useState('');
+  const [photoSending, setPhotoSending] = useState(false);
+  const closePhoto = () => { setPhotoRequest(null); setPhotoDraft(''); };
   const pickingPhoto = useRef(false);
-  const [entering, setEntering] = useState(false);
   const sessionRef = useRef(emptyChloeSession());
+  /** Device ZIP only after the cook said yes to remember. Empty means ask again. */
+  const preferredZipRef = useRef('');
   const returnRef = useRef<AssistantRequest['returnTo'] | null>(null);
   const nextId = useRef(1);
   const keepListening = useRef(true);
   // Voice callbacks outlive the render that created them, so they read the conversation from a ref.
   const linesRef = useRef<Line[]>([]);
-  const pulse = useRef(new Animated.Value(0)).current;
-  const glow = useRef(new Animated.Value(0.4)).current;
+  const greetingFallback = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const greetingFallbackTurn = useRef(-1);
   const wave = useRef(new Animated.Value(0.35)).current;
   const fade = useRef(new Animated.Value(0)).current;
-  const stageLift = useRef(new Animated.Value(18)).current;
 
   useEffect(() => {
-    restored.current = AsyncStorage.multiGet([threadKey, sessionKey]).then((rows) => {
+    restored.current = AsyncStorage.multiGet([threadKey, sessionKey]).then(async (rows) => {
       try {
         const thread = rows[0]?.[1] ? JSON.parse(rows[0][1]) as Line[] : [];
         if (Array.isArray(thread) && thread.length) {
-          linesRef.current = thread.slice(-HISTORY_LIMIT);
+          linesRef.current = thread.slice(-TRANSCRIPT_LIMIT);
           setLines(linesRef.current);
           nextId.current = Math.max(1, ...thread.map((line) => line.id)) + 1;
         }
@@ -133,7 +193,13 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       try {
         if (rows[1]?.[1]) sessionRef.current = mergeChloeSession(emptyChloeSession(), JSON.parse(rows[1][1]));
       } catch { /* fresh */ }
-    }).catch(() => undefined);
+      setPendingAsk(sessionRef.current.pendingGrocery as PendingAsk | null);
+      savedListRef.current = sessionRef.current.savedListId;
+      setSavedListId(savedListRef.current);
+      sessionRef.current.lastTurn = restoreCookGuide(sessionRef.current.lastTurn, linesRef.current);
+      const remembered = await kitchen.groceryZip().catch(() => null);
+      preferredZipRef.current = remembered?.zip || '';
+    }).catch(() => undefined).finally(() => setHydrated(true));
   }, []);
 
   useEffect(() => {
@@ -142,45 +208,28 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   }, [open]);
 
   useEffect(() => {
-    if (!open) return;
-    AsyncStorage.setItem(threadKey, JSON.stringify(lines.slice(-HISTORY_LIMIT))).catch(() => undefined);
-    AsyncStorage.setItem(sessionKey, JSON.stringify(sessionRef.current)).catch(() => undefined);
-  }, [lines, open]);
+    if (!hydrated) return;
+    AsyncStorage.multiSet([
+      [threadKey, JSON.stringify(lines.slice(-TRANSCRIPT_LIMIT))],
+      [sessionKey, JSON.stringify({ ...sessionRef.current, pendingGrocery: pendingAskRef.current, savedListId: savedListRef.current })],
+    ]).catch(() => undefined);
+  }, [lines, open, pendingAsk, savedListId, hydrated]);
 
   useEffect(() => {
-    if (!open || reduce) {
-      pulse.stopAnimation();
-      glow.stopAnimation();
-      wave.stopAnimation();
-      return undefined;
-    }
-    const live = phase === 'listening' || phase === 'speaking' || phase === 'thinking';
-    const loop = Animated.loop(Animated.sequence([
-      Animated.timing(pulse, { toValue: 1, duration: phase === 'speaking' ? 1100 : 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-      Animated.timing(pulse, { toValue: 0, duration: phase === 'speaking' ? 1100 : 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+    if (!open || !realtimeOn || phase === 'paused' || reduce) return;
+    const animation = Animated.loop(Animated.sequence([
+      Animated.timing(wave, { toValue: 1, duration: 460, useNativeDriver: true }),
+      Animated.timing(wave, { toValue: 0.45, duration: 460, useNativeDriver: true }),
     ]));
-    const glowLoop = Animated.loop(Animated.sequence([
-      Animated.timing(glow, { toValue: phase === 'speaking' ? 1 : live ? 0.78 : 0.5, duration: 900, useNativeDriver: true }),
-      Animated.timing(glow, { toValue: 0.32, duration: 900, useNativeDriver: true }),
-    ]));
-    const waveLoop = Animated.loop(Animated.sequence([
-      Animated.timing(wave, { toValue: live ? 1 : 0.4, duration: phase === 'speaking' ? 420 : 780, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-      Animated.timing(wave, { toValue: live ? 0.38 : 0.28, duration: phase === 'speaking' ? 420 : 780, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-    ]));
-    loop.start();
-    glowLoop.start();
-    waveLoop.start();
-    return () => { loop.stop(); glowLoop.stop(); waveLoop.stop(); };
-  }, [open, reduce, phase, pulse, glow, wave]);
+    animation.start();
+    return () => animation.stop();
+  }, [open, realtimeOn, phase, reduce, wave]);
 
   useEffect(() => {
-    if (!open || reduce) {
-      stageLift.setValue(0);
-      return;
-    }
-    stageLift.setValue(22);
-    Animated.timing(stageLift, { toValue: 0, duration: 640, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  }, [open, reduce, stageLift]);
+    if (!open || !entry.current.getCookView) return;
+    const interval = setInterval(() => refreshCook(value => value + 1), 1000);
+    return () => clearInterval(interval);
+  }, [open]);
 
   const voiceEngineRef = useRef(voiceEngine);
   voiceEngineRef.current = voiceEngine;
@@ -204,6 +253,17 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       })}`
       : '';
     return {
+      gateAudio: true,
+      task: JSON.stringify({
+        goal: sessionRef.current.goal,
+        constraints: sessionRef.current.constraints,
+        minutes: sessionRef.current.timeMinutes,
+        selectedRecipeId: entry.current.recipeId || sessionRef.current.activeRecipeId,
+        selectedServings: sessionRef.current.activeServings || entry.current.servings,
+        confirmedStep: entry.current.getStep?.() ?? sessionRef.current.activeStep,
+        hasGroceryPreview: Boolean(pendingAskRef.current),
+        pendingPlan: weekDraftRef.current?.placements.map(({ recipe, date, meal, cookFor }) => ({ title: recipe.title, date, meal, servings: cookFor })),
+      }),
       diet: dietaryContext,
       history: [...(entry.current.history || []), ...linesRef.current.map(({ role, text }) => ({
         role: role === 'chloe' ? 'assistant' as const : 'user' as const,
@@ -216,8 +276,10 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   const finishTyping = () => setPhase((current) => current === 'thinking' ? 'idle' : current);
 
   const push = (role: Line['role'], text: string) => {
-    const line = { id: nextId.current++, role, text };
-    linesRef.current = [...linesRef.current, line].slice(-HISTORY_LIMIT);
+    const line = { id: nextId.current++, role, text: role === 'chloe' ? text.replace(/\s*—\s*/g, '. ') : text, at: new Date().toISOString() };
+    const step = entry.current.getStep?.();
+    if (step != null) sessionRef.current.activeStep = step;
+    linesRef.current = [...linesRef.current, line].slice(-TRANSCRIPT_LIMIT);
     setLines(linesRef.current);
     return line;
   };
@@ -225,14 +287,14 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   const weekAction = async (name: string, args: Record<string, unknown>) => {
     const epoch = opening.current;
     if (name === 'get_week_plan') return readVoiceWeek();
-    if (name === 'suggest_week_meals') return suggestVoiceWeek(String(args.preference), args.meal as Meal, accountId);
+    if (name === 'suggest_week_meals') return suggestVoiceWeek(String(args.preference), args.meal as Meal, accountId, { maxMinutes: Number(args.max_minutes) || undefined, cuisine: typeof args.cuisine === 'string' ? args.cuisine : undefined, pantryFocus: typeof args.pantry_focus === 'string' ? args.pantry_focus : undefined });
     try {
       const draft = await draftVoiceWeek(args.recipes as Parameters<typeof draftVoiceWeek>[0], args.save_recipes === 'yes');
       if (epoch !== opening.current) return { ok: false, error: 'The plan preview is no longer active.' };
       setWeekDraft(draft);
       return { ok: true, status: 'awaiting_cook_confirmation', meals: draft.placements.map((item) => ({
         title: item.recipe.title, date: item.date, meal: item.meal, servings: item.cookFor, replaces: item.replaces,
-      })) };
+      })), grocery_changes: draft.changes };
     } catch (problem) { return { ok: false, error: problem instanceof Error ? problem.message : 'Could not prepare this week.' }; }
   };
 
@@ -253,7 +315,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
 
   const prepareMessage = async (recipient: string, body: string) => {
     const epoch = opening.current;
-    const draft = await requestJson<{ reply?: string; reason?: string; preview?: string; recipient?: { id?: string; name: string; username?: string } }>(
+    const draft = await requestJson<{ reply?: string; reason?: string; preview?: string; requestId?: string; recipient?: { id?: string; name: string; username?: string } }>(
       `${getApiUrl()}/api/chloe/message`,
       { method: 'POST', body: JSON.stringify({ name: recipient, body, confirm: false }) },
       'Could not prepare that message.',
@@ -263,7 +325,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       return { ok: false, error: draft.reason === 'confirm' ? 'That recipient has no deliverable Cuisine inbox.' : draft.reply || 'Could not find that recipient.' };
     }
     const to = draft.recipient.username ? `${draft.recipient.name} (@${draft.recipient.username})` : draft.recipient.name;
-    setMessageDraft({ lookup: recipient, id: draft.recipient.id, to, body: draft.preview });
+    setMessageDraft({ lookup: recipient, id: draft.recipient.id, to, body: draft.preview, requestId: draft.requestId });
     return { ok: true, status: 'awaiting_cook_confirmation', to, preview: draft.preview };
   };
 
@@ -276,7 +338,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     try {
       const result = await requestJson<{ sent?: boolean; reply?: string }>(
         `${getApiUrl()}/api/chloe/message`,
-        { method: 'POST', body: JSON.stringify({ name: draft.lookup, body: draft.body, confirm: true, expectedRecipientId: draft.id }) },
+        { method: 'POST', body: JSON.stringify({ name: draft.lookup, body: draft.body, confirm: true, expectedRecipientId: draft.id, requestId: draft.requestId }) },
         'Could not confirm delivery.',
       );
       if (epoch !== opening.current) return;
@@ -284,21 +346,47 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       push('chloe', line);
       setNote(line);
     } catch {
-      if (epoch === opening.current) setNote('Cuisine couldn’t confirm delivery. Check your inbox before retrying.');
+      if (epoch === opening.current) {
+        setMessageDraft(draft);
+        setNote('Cuisine couldn’t confirm delivery. You can retry this draft.');
+      }
     } finally {
       sendingMessage.current = false;
     }
+  };
+
+  const greetingReply = () => {
+    const cook = entry.current.getCookView?.();
+    if (cook?.instruction) return `Hey! We’re on step ${cook.step + 1} of ${cook.title}. ${cook.instruction}`;
+    return 'Hey, I’m here.';
   };
 
   const answer = async (asked: string) => {
     const spoken = false;
     const content = asked.trim();
     if (!content) return;
+    welcomeVersion.current += 1;
+    setWelcome(null);
+    if (offerCameraCheck(content, false)) return;
+    if (await handleCookingMemory(content, false) || await handleCookReturn(content, false) || confirmCookStep(content, false)) return;
+    const micCheck = splitMicCheckRequest(content);
+    if (micCheck && !micCheck.rest) {
+      push('user', content);
+      push('chloe', micBlockedRef.current ? BLOCKED_MIC_REPLY : 'I got your text.');
+      return;
+    }
+    if (isCasualHello(content)) {
+      push('user', content);
+      push('chloe', greetingReply());
+      return;
+    }
+    if (await captureSelectedDish(content, false) || await handleInventoryTurn(content, false)) return;
+    if (await handleKitchenFollowUp(content) || await handleGroceryFollowUp(content)) return;
     if (realtime.current) {
       voiceTurn.current += 1;
       logVoice('realtime-text');
       push('user', content);
-      if (respondingRef.current) realtime.current.send({ type: 'response.cancel' });
+      realtime.current.send({ type: 'response.cancel' });
       realtime.current.send({ type: 'output_audio_buffer.clear' });
       realtime.current.send({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: content }] } });
       realtime.current.send({ type: 'response.create' });
@@ -319,15 +407,16 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
 
     let agentTried = false;
     const askAgent = async (message: string, prior: unknown) => {
-      const history = linesRef.current.slice(0, -1).map((line) => ({
+      const history = linesRef.current.slice(-HISTORY_LIMIT - 1, -1).map((line) => ({
         role: line.role === 'chloe' ? 'assistant' : 'user',
         content: line.text.slice(0, 900),
       }));
       const [pantry, life] = await Promise.all([
-        pantryForVoice().catch(() => []),
+        readConversationInventory().then(result => result.rows).catch(() => []),
         kitchen.life().catch(() => null),
       ]);
-      const result = await requestJson<{ reply?: string; error?: string; chefTurn?: unknown }>(
+      const activeStep = entry.current.getStep?.() ?? sessionRef.current.activeStep;
+      const result = await requestJson<{ reply?: string; error?: string; chefTurn?: unknown; actions?: { type: string; recipeId: string; servings?: number }[] }>(
         `${getApiUrl()}/api/agent`,
         {
           method: 'POST',
@@ -337,7 +426,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
             pantry,
             spoken,
             life,
-            context: { lastTurn: prior },
+            context: { lastTurn: prior, recipeId: entry.current.recipeId || sessionRef.current.activeRecipeId, recipeRevision: entry.current.recipeRevision || sessionRef.current.activeRecipeRevision, step: activeStep == null ? undefined : activeStep + 1, guests: sessionRef.current.activeServings || entry.current.servings },
           }),
         },
         'Chloe could not answer just now.',
@@ -349,7 +438,29 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         return null;
       });
       if (turnOpening !== opening.current) return '';
-      if (result?.chefTurn) (sessionRef.current as { lastTurn?: unknown }).lastTurn = result.chefTurn;
+      const groceries = result?.actions?.find(action => action.type === 'add_groceries');
+      if (groceries) {
+        const inventory = (await readConversationInventory()).rows;
+        const shown = await makeLiveHandlers({ groceryInventory: inventory, ask: pending => { if (turnOpening === opening.current) setPendingAsk(pending); } })
+          .confirm('update_shopping_list', { recipe_id: groceries.recipeId, servings: groceries.servings });
+        if (turnOpening !== opening.current) return '';
+        if (!shown) return 'I couldn’t prepare a list of measured shortages. Check the recipe and your pantry in My Kitchen.';
+        if (groceryFollowUp(message)?.kind === 'save') {
+          const lastUser = [...linesRef.current].reverse().find(line => line.role === 'user');
+          if (lastUser) groceryApprovalLine.current = lastUser.id;
+          await answerPendingAsk(true);
+          return ' ';
+        }
+      }
+      if (result?.chefTurn) {
+        const selected = result.chefTurn as { recipeId?: string; recipeRevision?: string; servings?: number };
+        if (selected.recipeId) {
+          sessionRef.current.activeRecipeId = selected.recipeId;
+          sessionRef.current.activeRecipeRevision = selected.recipeRevision || '';
+          sessionRef.current.activeServings = selected.servings || null;
+        }
+        (sessionRef.current as { lastTurn?: unknown }).lastTurn = result.chefTurn;
+      }
       return String(result?.reply || '').trim();
     };
     // Ask about allergies once, after a real answer, never instead of one. Saved allergies are already
@@ -407,7 +518,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
 
       const cooking = Boolean(sessionRef.current?.activeRecipeId || sessionRef.current?.lastTurn?.kind === 'guide' || sessionRef.current?.lastTurn?.kind === 'cook_talk');
       const prior = (sessionRef.current as { lastTurn?: { kind?: string; mode?: string; ideas?: string[]; cook?: Record<string, unknown>; dish?: string } })?.lastTurn || null;
-      const guided = advanceCookGuide(content, prior);
+      const guided = groceryFollowUp(content)?.kind === 'save' ? null : advanceCookGuide(content, prior);
       if (guided?.openHref) router.push(guided.openHref as never);
       const folded = content.toLowerCase().replace(/[^a-z0-9\s']/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -439,21 +550,15 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         return;
       }
       if (/^(?:let me know what i can hear|what (?:can|could) i hear)\b/.test(folded)) {
-        finish(micCheckLine({ spoken, cooking }), prior || { kind: 'chat', mode: 'mic_check', original: content });
+        finish(micBlockedRef.current
+          ? BLOCKED_MIC_REPLY
+          : micCheckLine({ spoken, cooking }), prior || { kind: 'chat', mode: 'mic_check', original: content });
         return;
       }
       if (/^(?:um+|uh+|hmm+|erm+)\s*$/.test(folded)) {
         finish('No rush, ask what you can eat and I’ll pick a few ideas, or name a dish.', { kind: 'chat', mode: 'clarify', original: content });
         return;
       }
-      if (
-        !/\b(?:cook|recipe|make|eat|dinner|lunch|food|dish|meal)\b/.test(folded)
-        && /\b(?:nvidia|jensen|huang|ceo|compromised|election|bitcoin|crypto|president)\b/.test(folded)
-      ) {
-        finish('That’s outside the kitchen for me. Want a quick meal idea, or a dish to walk through?', { kind: 'chat', mode: 'off_topic', original: content });
-        return;
-      }
-
       // Never let hearing / mic checks become a dish search. After meal ideas, ambiguous “hear”
       // goes through the shared router so we can clarify hear-vs-eat once.
       const micSplit = splitMicCheckRequest(content);
@@ -494,7 +599,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
             const draft = await prepareMessage(messageIntent.name, messageIntent.body || '');
             bits.push(draft.ok ? `Review your Cuisine message to ${draft.to}, then tap Send.` : draft.error || 'Could not prepare that message.');
           }
-          const line = bits.join(' ') || 'Sign in so I can use your Cuisine account securely.';
+          const line = bits.join(' ') || 'That action is unavailable in guest mode. I can still help you plan or cook.';
           push('chloe', line);
 
         } catch {
@@ -520,11 +625,12 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       // household's saved allergies. The fixed lines below are only a fallback when it cannot answer.
       // Session controls and mic checks stay local and instant.
       const localOnly = turn.kind === 'pause' || turn.kind === 'continue'
-        || (turn.kind === 'chat' && ['mic_check', 'off_topic', 'clarify_hear_or_eat'].includes(String(turn.mode || '')));
+        || (turn.kind === 'chat' && ['mic_check', 'clarify_hear_or_eat'].includes(String(turn.mode || '')));
       if (!localOnly) {
         agentTried = true;
         const reply = await askAgent(askText, prior);
         if (turnOpening !== opening.current) return;
+        if (reply === ' ') return;
         if (reply) {
           const withAsk = withAllergyAskOnce(reply, askText);
           finish((turn as { micAck?: boolean }).micAck ? `${micCheckLine({ spoken, cooking: false })} ${withAsk}` : withAsk, (sessionRef.current as { lastTurn?: Record<string, unknown> }).lastTurn || turn);
@@ -650,7 +756,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           : turn.mode === 'mic_check'
             ? micCheckLine({ spoken, cooking })
             : turn.mode === 'off_topic'
-              ? 'That’s outside the kitchen for me. Want a quick meal idea, or a dish to walk through?'
+              ? 'I couldn’t answer that just now. You can try again.'
               : turn.mode === 'clarify'
                 ? 'Tell me a dish you want, or ask what you can eat and I’ll pick a few ideas.'
                 : chefLine('hello', { asked: content, spoken, cooking });
@@ -707,17 +813,20 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   };
 
   const stopRealtime = () => {
+    if (greetingFallback.current) clearTimeout(greetingFallback.current);
+    greetingFallback.current = null;
     realtimeAbort.current?.abort();
     realtimeAbort.current = null;
     realtime.current?.close();
     realtime.current = null;
+    replyQueue.current = null;
     playbackBlocked.current = false;
     setRealtimeOn(false);
     setVoiceEngine('off');
     voiceEngineRef.current = 'off';
     respondingRef.current = false;
-    setPendingAsk(null);
-    setPhotoRequest(null);
+    playingRef.current = false;
+    closePhoto();
     setInterim('');
   };
 
@@ -726,7 +835,6 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     keepListening.current = false;
     setPhase('offline');
     setNote(reason);
-    setTyping(true);
   };
 
   const onRealtimeEvent = async (event: any) => {
@@ -737,45 +845,154 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       voiceUnavailable('Live voice is out of API credit. You can keep typing here.');
       return;
     }
+    if (type === 'microphone.requesting') {
+      logVoice('mic-permission-pending');
+      setNote('Waiting for microphone access. You can type while you wait.');
+      return;
+    }
+    if (type === 'microphone.ready') {
+      logVoice('mic-captured');
+      updateMicBlocked(false);
+      setMicHelp(false);
+      setNote('Microphone ready. Connecting live voice…');
+      return;
+    }
+    if (type === 'realtime.negotiating') {
+      logVoice('realtime-negotiating');
+      setNote('Microphone ready. Opening the live voice connection…');
+      return;
+    }
     if (type === 'playback.blocked') {
       playbackBlocked.current = true;
       setNote('Tap the circle to enable Chloe’s audio.');
       return;
     }
-    if (type === 'input_audio_buffer.speech_started') {
-      if (!keepListening.current) return;
-      voiceTurn.current += 1;
-      logVoice('interrupt', respondingRef.current ? 'cut-in' : 'user-speech-started');
-      setPhase('listening');
-      setInterim('');
-      // The server's VAD cancels the response and handles audio truncation on barge-in.
-    } else if (type === 'conversation.item.input_audio_transcription.delta') {
-      if (keepListening.current) setInterim((text) => (text + String(event.delta || '')).slice(-1000));
-    } else if (type === 'conversation.item.input_audio_transcription.completed') {
-      setInterim('');
+    if (type === 'input_audio_buffer.speech_started' || type === 'input_audio_buffer.speech_stopped') {
+      if (keepListening.current) logVoice(type.endsWith('started') ? 'speech-start' : 'speech-end');
+      return;
+    }
+    if (type === 'conversation.item.input_audio_transcription.failed') {
+      if (keepListening.current) setNote('I couldn’t make out that audio. Try saying it again.');
+      return;
+    }
+    if (type === 'conversation.item.input_audio_transcription.completed') {
       const id = String(event.item_id || '');
       if (id && captions.current.has(id)) return;
       if (id) captions.current.add(id);
       const said = String(event.transcript || '').trim();
-      if (!said) return;
+      const connection = realtime.current;
+      if (!connection) return;
+      const last = [...linesRef.current].reverse().find((line) => line.role === 'chloe');
+      const awaitingZip = sessionRef.current.constraints?.awaitingZip === true || askedForZip(last?.text);
+      const priceTalk = groceryPriceIntent(said, {
+        awaitingZip,
+        preferredZip: preferredZipRef.current,
+        sessionZip: sessionRef.current.location,
+      }) || zipRememberIntent(said, { awaitingRemember: sessionRef.current.constraints?.awaitingZipRemember === true });
+      const directed = keepListening.current && (admitChloeAudio(said, {
+        active: true,
+        spoken: last?.text || '',
+      }) || Boolean(priceTalk) || (inventoryThread.current.awaitingItems && (isIngredientList(said)
+        || /^(?:i|we) (?:still )?have /i.test(said)
+        || (inventoryThread.current.checkIngredient && /^(?:\d|one\b|two\b|three\b|four\b|five\b)/i.test(said)))));
+      if (!directed) {
+        if (id) connection.send({ type: 'conversation.item.delete', item_id: id });
+        logVoice('room-audio-ignored');
+        return;
+      }
+      voiceTurn.current += 1;
+      reconnectAttempted.current = false;
+      connection.send({ type: 'response.cancel' });
+      if (respondingRef.current || playingRef.current) connection.send({ type: 'output_audio_buffer.clear' });
       logVoice('user-caption');
+      welcomeVersion.current += 1;
+      setWelcome(null);
+      if (offerCameraCheck(said, true)) return;
+      if (await handleCookingMemory(said, true)) return;
+      if ((cookReturnIntent(said) && await handleCookReturn(said, true)) || confirmCookStep(said, true)) return;
+      if (await captureSelectedDish(said, true) || await handleInventoryTurn(said, true)) return;
+      if (await handleKitchenFollowUp(said) || await handleGroceryFollowUp(said, true)) return;
+      const prior = sessionRef.current.lastTurn;
+      const resolvedDish = resolveCookDish(said);
+      const namedLookup = namedIngredientRequest(said);
+      if (resolvedDish || namedLookup) {
+        const turn = voiceTurn.current;
+        push('user', said);
+        const result = await requestJson<{ reply: string; chefTurn?: typeof prior; recipes?: unknown[] }>(
+          `${getApiUrl()}/api/agent`,
+          { method: 'POST', body: JSON.stringify({ message: said, life: await kitchen.life().catch(() => null) }) },
+          'Could not load that recipe.', 12000,
+        ).catch(() => null);
+        if (connection !== realtime.current || turn !== voiceTurn.current) return;
+        if (result?.chefTurn) {
+          if (prior?.recipeId !== result.chefTurn.recipeId) setPendingAsk(null);
+          sessionRef.current.activeRecipeId = result.chefTurn.recipeId || '';
+          sessionRef.current.activeRecipeRevision = result.chefTurn.recipeRevision || '';
+          sessionRef.current.activeServings = result.chefTurn.servings || null;
+          sessionRef.current.lastTurn = result.chefTurn;
+        }
+        connection.send({
+          type: 'response.create',
+          response: { instructions: `Read back this Cuisine lookup result. Use the supplied card as the only basis for dish-specific quantities and steps. If unavailable, ask whether to look for a documented version. Do not improvise ingredients. Lookup: ${JSON.stringify(result || { reply: 'I could not load a Cuisine recipe for ' + (resolvedDish?.name || namedLookup?.dish || 'that dish') + '.' })}` },
+        });
+        return;
+      }
+      const greeting = isCasualHello(said.replace(/…/g, '.'));
+      const guided = entry.current.recipeId || groceryFollowUp(said) ? null : advanceCookGuide(said, prior);
+      if (guided?.turn?.cook?.dish && !greeting) sessionRef.current.lastTurn = guided.turn;
       push('user', said);
+      if (guided?.say && /\b(?:too|still) (?:watery|thin|runny)\b/i.test(said)) {
+        connection.send({ type: 'response.create', response: { instructions: 'Give this cooking correction without advancing: ' + JSON.stringify(guided.say) } });
+      } else if (greeting) {
+        const turn = voiceTurn.current;
+        const reply = greetingReply();
+        if (greetingFallback.current) clearTimeout(greetingFallback.current);
+        greetingFallback.current = setTimeout(() => {
+          greetingFallback.current = null;
+          if (realtime.current !== connection || turn !== voiceTurn.current || playingRef.current) return;
+          greetingFallbackTurn.current = turn;
+          push('chloe', reply);
+          setNote('Live audio hasn’t replied. You can keep talking or type here.');
+        }, 2500);
+        connection.send({
+          type: 'response.create',
+          response: { instructions: 'The cook just addressed you. Respond now, in audio, with this brief acknowledgment or cooking continuation: ' + JSON.stringify(reply) },
+        });
+      } else {
+        const turn = voiceTurn.current;
+        const inventory = await readConversationInventory();
+        if (realtime.current !== connection || turn !== voiceTurn.current) return;
+        const previous = voicePantryItem.current;
+        if (previous?.connection === connection) connection.send({ type: 'conversation.item.delete', item_id: previous.id });
+        const id = 'cuisine-pantry-' + turn;
+        connection.send({
+          type: 'conversation.item.create',
+          item: { id, type: 'message', role: 'system', content: [{ type: 'input_text', text: pantryContext(inventory.saved, inventory.rows) }] },
+        });
+        voicePantryItem.current = { connection, id };
+        connection.send({ type: 'response.create' });
+      }
       return;
     } else if (type === 'response.created') {
-      if (event.response?.id) responseTurns.current.set(event.response.id, voiceTurn.current);
+      if (event.response?.id) responseTurns.current.set(event.response.id, replyQueue.current?.activeTurn() ?? voiceTurn.current);
       respondingRef.current = true;
       logVoice('response-started');
       if (keepListening.current) setPhase('thinking');
-    } else if (type === 'output_audio_buffer.started' && keepListening.current) setPhase('speaking');
+    } else if (type === 'output_audio_buffer.started') {
+      logVoice('audio-playback-start');
+      playingRef.current = true;
+      if (keepListening.current) setPhase('speaking');
+    }
     else if (type === 'response.cancelled' || type === 'response.canceled') {
       respondingRef.current = false;
       logVoice('response-cancelled');
       if (keepListening.current) setPhase('listening');
     } else if (type === 'response.done') {
       respondingRef.current = false;
-      logVoice('response-done');
+      logVoice('response-done', String(event.response?.status || ''));
       if (keepListening.current) setPhase((current) => current === 'thinking' ? 'listening' : current);
     } else if (type === 'output_audio_buffer.stopped' || type === 'output_audio_buffer.cleared') {
+      playingRef.current = false;
       if (keepListening.current) setPhase('listening');
     } else if (type === 'response.output_audio_transcript.done' || type === 'response.audio_transcript.done') {
       const id = String(event.item_id || '');
@@ -783,8 +1000,19 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       if (id) captions.current.add(id);
       const line = String(event.transcript || '').trim();
       if (line) {
+        const captionTurn = responseTurns.current.get(String(event.response_id || ''));
+        if (captionTurn != null && captionTurn !== voiceTurn.current) return;
+        if (greetingFallback.current && (responseTurns.current.get(String(event.response_id || '')) ?? voiceTurn.current) === voiceTurn.current) {
+          clearTimeout(greetingFallback.current);
+          greetingFallback.current = null;
+        }
         logVoice('assistant-caption');
-        push('chloe', line);
+        if (greetingFallbackTurn.current !== (responseTurns.current.get(String(event.response_id || '')) ?? voiceTurn.current)) {
+          push('chloe', line);
+        } else {
+          greetingFallbackTurn.current = -1;
+          if (!playbackBlocked.current) setNote('');
+        }
       }
     } else if (type === 'error') {
       const message = String(event?.error?.message || '');
@@ -799,21 +1027,39 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     responseTurns.current.delete(responseId);
     const calls = completedVoiceCalls(event);
     const connection = realtime.current;
-    if (!connection || !calls.length) return;
+    if (!connection) return;
+    if (turn !== voiceTurn.current) {
+      for (const call of calls) {
+        connection.send({
+          type: 'conversation.item.create',
+          item: { type: 'function_call_output', call_id: call.callId, output: '{"ok":false,"error":"The cook moved to a new turn."}' },
+        });
+      }
+      replyQueue.current?.finish();
+      return;
+    }
+    replyQueue.current?.finish();
+    if (!calls.length) return;
+    const groceryInventory = calls.some(call => call.name === 'update_shopping_list')
+      ? (await readConversationInventory()).rows : undefined;
+    if (realtime.current !== connection || turn !== voiceTurn.current) return;
     const handlers = {
       ...makeLiveHandlers({
         cooking: entry.current.cooking,
-        ask: (pending) => { if (realtime.current === connection) setPendingAsk(pending); },
+        groceryInventory,
+        ask: (pending) => { if (realtime.current === connection && turn === voiceTurn.current) setPendingAsk(pending); },
       }),
       dinner: dinner.run,
       draftMessage: prepareMessage,
       week: weekAction,
       requestPhoto: (subject: string) => {
+        setPhotoDraft('');
         setPhotoRequest(subject || 'the food or step we’re talking about');
         return { ok: true, executed: false, status: 'awaiting_cook_choice', note: 'Ask the cook to take or choose a photo using the buttons here. They can skip. The camera is off.' };
       },
     };
     let hasResults = false;
+    let groceryOffered = false;
     for (const call of calls) {
       if (!call || realtime.current !== connection) continue;
       if (turn !== voiceTurn.current) {
@@ -824,11 +1070,22 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         continue;
       }
       logVoice('tool', call.name);
+      const startedAt = Date.now();
       const result = await runLiveTool(call, handlers, realtimeCalls.current);
+      logVoice('tool-finished', call.name + ' ' + (Date.now() - startedAt) + 'ms');
       if (!result || realtime.current !== connection) continue;
       const [toolOutput] = toolReplyEvents(result);
       connection.send(toolOutput);
       hasResults = true;
+      if (call.name === 'update_shopping_list') groceryOffered = true;
+    }
+    if (groceryOffered && realtime.current === connection && turn === voiceTurn.current && pendingAskRef.current?.name === 'update_shopping_list') {
+      const lastUser = [...linesRef.current].reverse().find(line => line.role === 'user');
+      if (lastUser && lastUser.id !== groceryApprovalLine.current && groceryFollowUp(lastUser.text)?.kind === 'save') {
+        groceryApprovalLine.current = lastUser.id;
+        await answerPendingAsk(true);
+        return;
+      }
     }
     if (hasResults && realtime.current === connection && turn === voiceTurn.current && !respondingRef.current) {
       connection.send({ type: 'response.create' });
@@ -836,7 +1093,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   };
 
   // Returns true when Realtime is live. Guests (401), an unconfigured server, or a failed connection return false.
-  const startRealtime = async () => {
+  const startRealtime = async (household = kitchen.life().catch(() => null)) => {
     if (realtime.current) {
       keepListening.current = true;
       realtime.current.mute(false);
@@ -849,7 +1106,14 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     captions.current.clear();
     realtimeCalls.current.clear();
     responseTurns.current.clear();
-    const deadline = setTimeout(() => abort.abort(), 25000);
+    let startupStage = 'voice session';
+    const deadline = setTimeout(() => {
+      if (realtimeAbort.current !== abort || realtime.current) return;
+      logVoice('realtime-setup-timeout', startupStage);
+      voiceUnavailable(startupStage === 'microphone permission'
+        ? 'Microphone access timed out. Check browser permissions, then tap to retry or keep typing.'
+        : 'Live voice connection timed out. Tap to retry or keep typing.');
+    }, 25000);
     setVoiceEngine('connecting');
     setPhase('idle');
     voiceEngineRef.current = 'connecting';
@@ -857,17 +1121,31 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     setNote('Connecting live voice…');
     try {
       const cook = (sessionRef.current as { lastTurn?: { cook?: Record<string, unknown> } })?.lastTurn?.cook || null;
-      const life = await kitchen.life().catch(() => null);
+      // Household preferences are optional for opening a voice session.
+      let contextTimeout: ReturnType<typeof setTimeout> | undefined;
+      const contextDeadline = new Promise<null>(resolve => {
+        contextTimeout = setTimeout(() => resolve(null), 750);
+      });
+      const life = await Promise.race([household, contextDeadline]).finally(() => clearTimeout(contextTimeout));
       if (abort.signal.aborted) throw Error('Voice connection timed out.');
-      const { recipeId, getStep } = entry.current;
-      const session = await chefApi.liveVoice({ mode: 'chloe', recipeId, step: getStep?.(), cook, context: liveContext(life) });
+      const { getStep } = entry.current;
+      const recipeRevision = entry.current.recipeRevision || sessionRef.current.activeRecipeRevision;
+      const recipeId = entry.current.recipeId || (recipeRevision ? sessionRef.current.activeRecipeId : undefined);
+      const servings = sessionRef.current.activeServings || entry.current.servings;
+      const step = getStep?.() ?? sessionRef.current.activeStep ?? undefined;
+      const session = await chefApi.liveVoice({ mode: 'chloe', recipeId, recipeRevision, servings, step, cook, context: liveContext(life) }, abort.signal);
       if (abort.signal.aborted) throw Error('Voice connection timed out.');
       const connection = await createVoiceTransport({
         token: session.token,
         initiallyMuted: true,
         signal: abort.signal,
         onLevel: () => undefined,
-        onEvent: (event) => { if (!abort.signal.aborted) void onRealtimeEvent(event); },
+        onEvent: (event) => {
+          if (abort.signal.aborted) return;
+          if (event.type === 'microphone.requesting') startupStage = 'microphone permission';
+          if (event.type === 'microphone.ready') startupStage = 'voice connection';
+          void onRealtimeEvent(event);
+        },
         onState: (state) => {
           if (abort.signal.aborted || realtimeAbort.current !== abort) return;
           if (state === 'connected') {
@@ -887,7 +1165,9 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         },
       });
       if (abort.signal.aborted) { connection.close(); throw Error('Voice connection timed out.'); }
-      realtime.current = connection;
+      const queue = createLiveReplyQueue(connection.send);
+      replyQueue.current = queue;
+      realtime.current = { ...connection, send: event => queue.send(event, voiceTurn.current) };
       setRealtimeOn(true);
       setVoiceEngine('live');
       voiceEngineRef.current = 'live';
@@ -895,21 +1175,35 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       keepListening.current = true;
       connection.mute(false);
       if (!playbackBlocked.current) setNote('');
+      updateMicBlocked(false);
+      setMicHelp(false);
       logVoice('realtime-ready');
       return true;
     } catch (error) {
       if (realtimeAbort.current !== abort) return false;
       realtimeAbort.current = null;
-      const err = error as { message?: string; status?: number; detail?: string };
+      const err = error as { name?: string; message?: string; status?: number; detail?: string };
+      if (err.name === 'AbortError') return false;
+      if (err.name === 'TimeoutError') {
+        logVoice('realtime-connect-failed', startupStage);
+        voiceUnavailable(startupStage === 'microphone permission'
+          ? 'Microphone access timed out. Check browser permissions, then tap to retry or keep typing.'
+          : 'Live voice connection timed out. Tap to retry or keep typing.');
+        return false;
+      }
       const detail = String(err.detail || '');
       const leaked = /sk-|api[_-]?key|bearer|sensitive/i.test(detail);
+      const blocked = err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError'
+        || err.name === 'SecurityError' || /permission denied|microphone access (?:was )?(?:denied|blocked)/i.test(err.message || '');
+      if (blocked) updateMicBlocked(true);
+      const micReason = blocked
+        ? 'microphone access was denied. Allow it in browser or device settings'
+        : err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError' ? 'no microphone was found' : '';
       const reason = /credit_balance|insufficient_quota/.test(detail)
         ? 'the voice account is out of credit'
-        : (err.message || 'the live voice connection could not be established');
+        : (micReason || err.message || 'the live voice connection could not be established');
       logVoice('realtime-connect-failed', `${err.status || ''} ${reason}${leaked ? ' provider-detail-hidden' : ''}`);
-      voiceUnavailable(err.status === 401
-        ? 'Sign in to talk with Chloe. You can keep typing here.'
-        : reason === 'the voice account is out of credit'
+      voiceUnavailable(blocked ? '' : reason === 'the voice account is out of credit'
           ? 'Live voice is out of API credit. You can keep typing here.'
           : `Live voice unavailable. ${reason}`);
       return false;
@@ -919,76 +1213,830 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     }
   };
 
-  const answerPendingAsk = async (yes: boolean) => {
-    const pending = pendingAsk;
-    if (!pending || confirmationBusy.current) return;
-    const connection = realtime.current;
+  const answerPendingAsk = async (yes: boolean, spoken = Boolean(realtime.current)) => {
+    const pending = pendingAskRef.current;
+    if (!pending || confirmationBusy.current) return false;
+    const connection = spoken ? realtime.current : null;
     const epoch = opening.current;
     setPendingAsk(null);
     confirmationBusy.current = true;
+    let saved = false;
     let text = `The cook chose not to ${pending.name === 'save_recipe' ? 'save' : 'add to the grocery list'} ${pending.title}.`;
     try {
       if (yes) {
-        const result = await carryOut(pending);
-        if (epoch !== opening.current) return;
+        const inventory = pending.name === 'update_shopping_list' ? (await readConversationInventory()).rows : undefined;
+        const result = await carryOut(pending, list => { if (epoch === opening.current) { savedListRef.current = list.id; setSavedListId(list.id); } }, inventory);
+        if (epoch !== opening.current) return false;
+        saved = true;
         text = `The cook confirmed. ${result}`;
-        setNote(result);
-        if (pending.name === 'update_shopping_list') setCartReady(true);
+        setNote('');
+        if (!connection) push('chloe', result);
       }
     } catch (error) {
-      if (epoch !== opening.current) return;
+      if (epoch !== opening.current) return false;
       const message = error instanceof Error ? error.message : 'That change could not be saved.';
-      text = `${message} Nothing was changed.`;
+      text = message;
       setNote(text);
+      if (!/pantry changed|recipe changed/i.test(message)) setPendingAsk(pending);
     } finally {
       confirmationBusy.current = false;
     }
-    if (!connection || connection !== realtime.current) return;
-    if (respondingRef.current) connection.send({ type: 'response.cancel' });
+    if (!connection || connection !== realtime.current) return saved;
+    connection.send({ type: 'response.cancel' });
     connection.send({ type: 'output_audio_buffer.clear' });
     connection.send({ type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text }] } });
-    connection.send({ type: 'response.create' });
+    connection.send({ type: 'response.create', response: { instructions: 'Read the recorded result plainly. Report a save only when the result confirms it.' } });
+    return saved;
+  };
+
+  const sayKitchenResult = (message: string) => {
+    const connection = realtime.current;
+    if (!connection) push('chloe', message);
+    else connection.send({ type: 'response.create', response: { instructions: 'State this Cuisine result without changing its meaning: ' + JSON.stringify(message) } });
+  };
+
+  const savePantryDraft = async () => {
+    const draft = pantryDraftRef.current;
+    if (!draft || pantrySaving.current) return;
+    pantrySaving.current = true;
+    const epoch = opening.current;
+    try {
+      const stock = await kitchen.pantry();
+      if (epoch !== opening.current) return;
+      if (JSON.stringify(stock) !== draft.before) {
+        setPantryDraft(null);
+        sayKitchenResult('My Kitchen changed since that preview. Tell me the update again so I can check the current quantities.');
+        return;
+      }
+      const result = applyStatement(stock, draft.action);
+      if (JSON.stringify(result.items) === JSON.stringify(stock)) {
+        setPantryDraft(null);
+        sayKitchenResult(result.notes[0] || 'That didn’t change any pantry items.');
+        return;
+      }
+      const saved = await kitchen.commitPantry(result.items, result.summary, draft.id);
+      if (epoch !== opening.current) return;
+      setPantryDraft(null);
+      sayKitchenResult(saved ? 'My Kitchen is updated. ' + (result.notes[0] || result.summary) : 'That pantry update was already recorded.');
+    } catch {
+      if (epoch === opening.current) sayKitchenResult('I couldn’t confirm the pantry update. Your preview is still here.');
+    } finally { pantrySaving.current = false; }
+  };
+
+  const isIngredientList = (message: string) => /^[\p{L}\d ,]+$/u.test(message) && /,|\band\b/i.test(message);
+
+  const readConversationInventory = async () => {
+    const enabled = await AsyncStorage.getItem('cuisine.chefUseKitchen').then(value => value !== 'off', () => false);
+    const saved = enabled ? await kitchen.pantry().catch(() => null) : null;
+    const { removed, confirmed, fridgeEmpty } = inventoryThread.current;
+    return { saved, status: inventoryStatus(saved), rows: conversationInventory(saved, removed, confirmed, fridgeEmpty) as PantryItem[] };
+  };
+
+  const handleInventoryTurn = async (message: string, spoken: boolean) => {
+    let intent = inventoryIntent(message);
+    const memory = inventoryThread.current;
+    if (intent?.kind === 'usedReference') {
+      const food = memory.checkIngredient || (memory.recentlySuggested.length === 1 ? memory.recentlySuggested[0] : '');
+      if (food) intent = { kind: 'remove', foods: food };
+      else {
+        push('user', message);
+        const question = 'Which ingredient did you use up?';
+        if (spoken) sayKitchenResult(question);
+        else push('chloe', question);
+        return true;
+      }
+    }
+    const statement = message.match(/^(?:i|we) (?:still have|have|actually have) (.+?)[.!]?$/i)?.[1];
+    const amountOnly = (statement || message).trim().match(/^([0-9]+(?:\.[0-9]+)?|one|two|three|four|five|six|seven|eight|nine|ten)(?: (g|kg|grams?|lbs?|pounds?|oz|ounces?|cups?|pieces?))?[.!]?$/i);
+    const supplied = memory.checkIngredient && amountOnly
+      ? [amountOnly[1], amountOnly[2], memory.checkIngredient].filter(Boolean).join(' ')
+      : memory.active && (memory.awaitingItems || /^(?:i|we) (?:still have|actually have) /i.test(message)) ? statement : undefined;
+    const entered = supplied || (!intent && memory.awaitingItems
+      && (isIngredientList(message) || (memory.enteringItems && /^[\p{L}\d ]+$/u.test(message))) ? message : '');
+    const startSuggested = /^(?:yes(?:,? please)?|walk me through it|start cooking)[.!]?$/i.test(message.trim()) ? memory.suggested : null;
+    const saveCorrection = /^save (?:that|the correction|this change)(?: (?:to|in) my kitchen)?[.!]?$/i.test(message.trim()) ? memory.saveStatement : '';
+    if (!intent && !entered && !startSuggested && !saveCorrection) return false;
+
+    const epoch = opening.current;
+    const turn = voiceTurn.current;
+    const reply = (text: string) => {
+      if (epoch !== opening.current || turn !== voiceTurn.current) return;
+      if (spoken) sayKitchenResult(text);
+      else push('chloe', text);
+    };
+    push('user', message);
+    memory.active = true;
+    memory.awaitingItems = false;
+    memory.enteringItems = false;
+    memory.checkIngredient = '';
+    setInventoryActions(false);
+
+    if (startSuggested) {
+      memory.suggested = null;
+      closeMode(cookHref(startSuggested.id, undefined, startSuggested.servings));
+      return true;
+    }
+    memory.suggested = null;
+    if (saveCorrection) {
+      try {
+        const stock = await kitchen.pantry();
+        if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+        const action = parseStatement(saveCorrection, stock);
+        if (action.confirm && !action.blocked) {
+          setPantryDraft({ action, before: JSON.stringify(stock), id: 'chloe-pantry-' + Date.now() });
+          reply(action.summary + ' Confirm to save this in My Kitchen.');
+        } else reply(action.summary);
+      } catch { reply('I couldn’t prepare that change for My Kitchen.'); }
+      return true;
+    }
+
+    if (intent?.kind === 'remove') {
+      const foods = parseQuickAdd(intent.foods || '').map(item => item.name);
+      foods.forEach(food => memory.removed.add(food));
+      memory.saveStatement = foods.length === 1 ? `I finished the ${foods[0]}` : '';
+      memory.confirmed = memory.confirmed.filter(item => !foods.some(food => sameFood(food, item.name)));
+      reply(`Got it. I’ll leave out ${foods.join(', ')} for this conversation.`);
+      return true;
+    }
+    if (intent?.kind === 'empty') {
+      memory.fridgeEmpty = true;
+      memory.saveStatement = '';
+      reply('Want me to check your pantry for something you can make, or help put together a short shopping list?');
+      return true;
+    }
+    if (entered) {
+      const now = new Date().toISOString();
+      const parsed = parseQuickAdd(entered.replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten)\b/gi,
+        word => String(['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'].indexOf(word.toLowerCase()) + 1)));
+      const additions = parsed.map((item, index) => ({
+        id: `chloe-confirmed-${now}-${index}`, name: item.name, amount: item.quantity, unit: item.unit, uncertain: item.uncertain, updatedAt: now,
+      }));
+      for (const item of additions) {
+        for (const name of memory.removed) if (sameFood(name, item.name)) memory.removed.delete(name);
+        memory.confirmed = memory.confirmed.filter(row => foodKey(row.name) !== foodKey(item.name));
+      }
+      memory.confirmed.push(...additions);
+      memory.saveStatement = additions.length === 1 && additions[0].amount
+        ? `I actually have ${additions[0].amount} ${additions[0].unit} ${additions[0].name}` : '';
+    }
+
+    if (!spoken) setBusy(true);
+    try {
+      const saved = await readConversationInventory();
+      if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+      if (intent?.kind === 'list') {
+        reply(savedInventoryReply(saved.saved, intent.location));
+        return true;
+      }
+      const rows = saved.rows;
+      if (!rows.length) {
+        memory.awaitingItems = true;
+        setInventoryActions(true);
+        reply(saved.status === 'unavailable'
+          ? 'I couldn’t check My Kitchen. Tell me a few things you have, or show me your fridge.'
+          : 'I don’t have any available ingredients logged for this meal. Tell me what you have or scan your fridge.');
+        return true;
+      }
+
+      const names = [...new Set(rows.map(item => item.name))].slice(0, 5);
+      const servings = sessionRef.current.activeServings || entry.current.servings || undefined;
+      const recipeId = entry.current.recipeId || sessionRef.current.activeRecipeId;
+      if (intent?.kind === 'enough') {
+        const named = intent.dish ? writtenRecipeFor(intent.dish) : null;
+        const recipe = intent.dish ? named : recipeId
+          ? (await chefApi.recipe(recipeId, entry.current.recipeRevision || sessionRef.current.activeRecipeRevision || undefined)).recipe : null;
+        if (!recipe) {
+          reply(intent.dish ? `Open the recipe for ${intent.dish} so I can compare its exact ingredients with My Kitchen.` : 'Which dish should I check against My Kitchen?');
+          return true;
+        }
+        const review = pantryReadiness(recipe, rows, { servings, assumeStaples: false });
+        if (review.unknown[0] && epoch === opening.current && turn === voiceTurn.current) {
+          memory.checkIngredient = review.unknown[0].name;
+          memory.awaitingItems = true;
+        }
+        reply(review.ready ? `You have enough for ${recipe.title}.`
+          : [review.missing.length ? `You still need ${review.missing.map(item => item.name).join(', ')}.` : '',
+            review.unknown[0] ? `Can you check how much ${review.unknown[0].name} you have?` : ''].filter(Boolean).join(' ')
+            || `My Kitchen doesn’t have enough detail to check ${recipe.title}.`);
+        return true;
+      }
+
+      const life = await kitchen.life();
+      const result = await requestJson<{ matches: { recipe: Recipe; readiness: PantryReview }[] }>(
+        `${getApiUrl()}/api/catalog/pantry`, {
+          method: 'POST',
+          body: JSON.stringify({ inventory: rows.slice(0, 100), life, servings, assumeStaples: false }),
+        }, 'Could not match your kitchen ingredients.', 8000);
+      const pick = result.matches.find(({ recipe }) => !recipe.ingredients.some(ingredient =>
+        [...memory.removed].some(food => sameFood(food, ingredient.name))));
+      if (!pick) {
+        reply(`I can work with ${names.join(', ')}. I couldn’t find a recipe match in Cuisine yet. Want to add another ingredient?`);
+      } else if (pick.readiness.ready) {
+        const used = pick.readiness.lines.filter(item => item.state === 'available').map(item => item.name).slice(0, 4);
+        reply(`You’ve got ${used.join(', ')}. I’d make ${pick.recipe.title}. Want me to walk you through it?`);
+        if (epoch === opening.current && turn === voiceTurn.current) {
+          memory.recentlySuggested = used;
+          memory.suggested = { id: pick.recipe.id, servings: servings || pick.recipe.servings };
+          sessionRef.current = mergeChloeSession(sessionRef.current, {
+            activeRecipeId: pick.recipe.id, activeRecipeRevision: pick.recipe.revision,
+            activeServings: servings || pick.recipe.servings,
+          });
+        }
+      } else if (pick.readiness.unknown[0] && !pick.readiness.missing.length) {
+        const ingredient = pick.readiness.unknown[0].name;
+        if (epoch === opening.current && turn === voiceTurn.current) {
+          memory.checkIngredient = ingredient;
+          memory.awaitingItems = true;
+        }
+        reply(`${pick.recipe.title} could work. How much ${ingredient} do you have?`);
+      } else {
+        reply(`${pick.recipe.title} is close. ${pick.readiness.label}`);
+      }
+    } catch {
+      reply('I couldn’t finish checking My Kitchen just now. Tell me what you have, or try again.');
+    } finally {
+      if (epoch === opening.current && !spoken) setBusy(false);
+    }
+    return true;
+  };
+
+  const handleKitchenFollowUp = async (message: string) => {
+    if (pantryDraftRef.current && /^confirm (?:the |my )?pantry update[.!]?$/i.test(message)) {
+      push('user', message);
+      await savePantryDraft();
+      return true;
+    }
+    const epoch = opening.current;
+    const turn = voiceTurn.current;
+    const sentence = chloePantryStatement(message);
+    const useFirst = isUseFirstAsk(message);
+    const day = message.trim().match(/^(?:add|save|plan) (?:it|that|that meal) (?:for|on) (monday|tuesday|wednesday|thursday|friday|saturday|sunday)[.!]?$/i)?.[1];
+    const pickToPlan = day ? useFirstPick.current : null;
+    if (!sentence && !useFirst && !pickToPlan) return false;
+    push('user', message);
+    try {
+      if (day && pickToPlan) {
+        const preferences = await kitchen.planPrefs();
+        if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+        const result = await weekAction('draft_week_meals', {
+          recipes: [{ recipe_id: pickToPlan.id, weekday: day.toLowerCase(), meal: 'dinner', servings: preferences.servings || pickToPlan.servings || 2 }],
+          save_recipes: 'no',
+        });
+        if (epoch === opening.current && turn === voiceTurn.current) {
+          sayKitchenResult(result.ok ? 'The dinner change is ready to review. Choose Save week to apply it and update groceries.' : ('error' in result ? result.error : '') || 'I couldn’t draft that plan change.');
+        }
+      } else if (useFirst) {
+        const dates = await readPantryExpiries();
+        const item = dates.items?.find(item => item.days >= 0);
+        const suggestion = item ? await suggestVoiceWeek('any', 'dinner', accountId, { pantryFocus: item.name }) : null;
+        if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+        const pick = suggestion?.recipes?.[0];
+        useFirstPick.current = pick || null;
+        const reply = !dates.ok ? dates.error : !item ? 'There are no upcoming dates saved in My Kitchen.' : pick
+          ? `Start with ${item.name}. I found ${pick.title}, which uses it. You can say “add that on Friday,” or choose another day.`
+          : `${item.name} is the next item with a saved date. I couldn’t find a matching dinner within your current preferences.`;
+        sayKitchenResult(reply || 'I couldn’t check your pantry dates.');
+      } else {
+        const stock = await kitchen.pantry();
+        if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+        const action = parseStatement(sentence, stock);
+        if (action.confirm && !action.blocked) {
+          setPantryDraft({ action, before: JSON.stringify(stock), id: 'chloe-pantry-' + Date.now() });
+          sayKitchenResult(action.summary + ' Say “confirm pantry update” or use the button.');
+        } else {
+          setPantryDraft(null);
+          sayKitchenResult(action.summary);
+        }
+      }
+    } catch {
+      if (epoch === opening.current && turn === voiceTurn.current) sayKitchenResult('I couldn’t check My Kitchen just now.');
+    }
+    return true;
+  };
+
+  const replyWithRecipeFacts = (message: string, spoken: boolean) => {
+    if (spoken && realtime.current) sayKitchenResult(message);
+    else push('chloe', message);
+  };
+
+  const rememberedDishId = (message: string) => {
+    const name = selectedDishName(message) || message;
+    return resolveCookDish(name)?.recipeId || writtenRecipeFor(name)?.id;
+  };
+
+  const captureSelectedDish = async (message: string, spoken: boolean) => {
+    const name = selectedDishName(message);
+    const id = name ? rememberedDishId(name) : undefined;
+    if (!id) return false;
+    const epoch = opening.current;
+    const turn = voiceTurn.current;
+    push('user', message);
+    try {
+      const { recipe } = await chefApi.recipe(id);
+      if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+      if (recipe.quality?.status === 'blocked' || !recipe.ingredients.length) {
+        replyWithRecipeFacts(`I found ${recipe.title}, but its ingredient list needs review before we shop from it.`, spoken);
+        return true;
+      }
+      setPendingAsk(null);
+      if (sessionRef.current.activeRecipeId !== recipe.id) {
+        savedListRef.current = '';
+        setSavedListId('');
+      }
+      sessionRef.current = mergeChloeSession(sessionRef.current, {
+        activeRecipeId: recipe.id, activeRecipeRevision: recipe.revision, activeServings: recipe.servings, activeStep: null,
+        lastTurn: { kind: 'recipe', dish: recipe.title, recipeId: recipe.id, recipeRevision: recipe.revision, servings: recipe.servings },
+      });
+      replyWithRecipeFacts(`Let’s make ${recipe.title}. The recipe serves ${recipe.servings || 'an unspecified number of people'}. I can show you the ingredients and walk you through the steps.`, spoken);
+    } catch {
+      if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts('I couldn’t load that recipe. Try opening its recipe card.', spoken);
+    }
+    return true;
+  };
+
+  const handleGroceryFollowUp = async (message: string, spoken = false) => {
+    const lastChloe = [...linesRef.current].reverse().find((line) => line.role === 'chloe');
+    const awaitingZip = sessionRef.current.constraints?.awaitingZip === true || askedForZip(lastChloe?.text);
+    const awaitingRemember = sessionRef.current.constraints?.awaitingZipRemember === true;
+    const remember = zipRememberIntent(message, { awaitingRemember });
+    if (remember) {
+      const epoch = opening.current;
+      const turn = voiceTurn.current;
+      push('user', message);
+      if (remember.kind === 'forget') {
+        await kitchen.clearGroceryZip().catch(() => undefined);
+        preferredZipRef.current = '';
+        sessionRef.current = mergeChloeSession(sessionRef.current, {
+          location: '',
+          constraints: { awaitingZip: false, awaitingZipRemember: false },
+        });
+        if (epoch === opening.current && turn === voiceTurn.current) {
+          replyWithRecipeFacts('Okay — I cleared the saved ZIP on this device. Ask again when you want a price check and I will ask for a ZIP.', spoken);
+        }
+        return true;
+      }
+      const pendingZip = validZip(sessionRef.current.location) ? sessionRef.current.location : '';
+      if (remember.kind === 'remember-yes' && pendingZip) {
+        try {
+          await kitchen.saveGroceryZip(pendingZip);
+          preferredZipRef.current = pendingZip;
+          sessionRef.current = mergeChloeSession(sessionRef.current, { constraints: { awaitingZipRemember: false } });
+          if (epoch === opening.current && turn === voiceTurn.current) {
+            replyWithRecipeFacts(`Saved. I’ll use ZIP ${pendingZip} for grocery prices on this device until you tell me to forget it.`, spoken);
+          }
+        } catch {
+          if (epoch === opening.current && turn === voiceTurn.current) {
+            replyWithRecipeFacts('I couldn’t save that ZIP on this device. You can still give it again next time.', spoken);
+          }
+        }
+        return true;
+      }
+      sessionRef.current = mergeChloeSession(sessionRef.current, { constraints: { awaitingZipRemember: false } });
+      if (epoch === opening.current && turn === voiceTurn.current) {
+        replyWithRecipeFacts('Okay — I won’t keep that ZIP. I’ll ask again the next time you want grocery prices.', spoken);
+      }
+      return true;
+    }
+
+    if (!preferredZipRef.current) {
+      const remembered = await kitchen.groceryZip().catch(() => null);
+      preferredZipRef.current = remembered?.zip || '';
+    }
+    const price = groceryPriceIntent(message, {
+      awaitingZip,
+      preferredZip: preferredZipRef.current,
+      sessionZip: sessionRef.current.location,
+    });
+    if (price) {
+      const epoch = opening.current;
+      const turn = voiceTurn.current;
+      push('user', message);
+      if (price.kind === 'need-zip') {
+        sessionRef.current = mergeChloeSession(sessionRef.current, { constraints: { awaitingZip: true, awaitingZipRemember: false } });
+        replyWithRecipeFacts(groceryPriceSpeech({}), spoken);
+        return true;
+      }
+      const offerRemember = price.zipSource === 'spoken' && !preferredZipRef.current;
+      sessionRef.current = mergeChloeSession(sessionRef.current, {
+        location: price.zip,
+        constraints: { awaitingZip: false, awaitingZipRemember: offerRemember },
+      });
+      const preview = pendingAskRef.current;
+      const listId = savedListRef.current;
+      const list = !preview && listId
+        ? (await kitchen.groceryLists().catch(() => [])).find(item => item.id === listId)
+        : undefined;
+      if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+      const items = groceryPriceItems(preview, list);
+      const query = new URLSearchParams({ zip: price.zip, items: items.join(',') });
+      const fallback = groceryPriceSpeech({
+        zip: price.zip,
+        coverage: { places: [], quotes: [], unavailable: ['Kroger', 'Walmart', 'Publix', 'ALDI', 'Target', 'Costco'] },
+        zipSource: price.zipSource,
+        offerRemember,
+      });
+      const result = await requestJson<{ speech?: string; places?: unknown[]; quotes?: unknown[]; unavailable?: string[] }>(
+        `${getApiUrl()}/api/shopping/prices?${query}`,
+        {},
+        'Could not check prices.',
+        15000,
+      ).catch(() => null);
+      if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+      const speech = result
+        ? groceryPriceSpeech({
+          zip: price.zip,
+          coverage: {
+            places: Array.isArray(result.places) ? result.places as { label?: string; name?: string }[] : [],
+            quotes: Array.isArray(result.quotes) ? result.quotes as { store?: string; item?: string; amount?: number; size?: string; kind?: string }[] : [],
+            unavailable: Array.isArray(result.unavailable) ? result.unavailable : [],
+          },
+          zipSource: price.zipSource,
+          offerRemember,
+        })
+        : fallback;
+      replyWithRecipeFacts(speech, spoken);
+      return true;
+    }
+    const retailer = retailerRequest(message);
+    const pending = pendingAskRef.current;
+    const prior = sessionRef.current.lastTurn;
+    const activeServings = pending?.servings || sessionRef.current.activeServings || prior?.cook?.servings;
+    const action = groceryFollowUp(message, activeServings);
+    const namedIngredients = namedIngredientRequest(message);
+    const askingIngredients = Boolean(namedIngredients) || ingredientQuestion(message);
+    if (!action && !askingIngredients && !retailer) return false;
+    if (confirmationBusy.current) return true;
+
+    const openSavedList = (id: string) => {
+      const store = retailer && retailer !== 'choose' ? `&store=${encodeURIComponent(retailer)}` : '';
+      closeMode(`/cookbook/shopping?list=${encodeURIComponent(id)}${store}`);
+    };
+    if (retailer && savedListRef.current && !pending) {
+      push('user', message);
+      openSavedList(savedListRef.current);
+      return true;
+    }
+
+    if (askingIngredients || (!pending && (action?.kind === 'save' || retailer))) {
+      const epoch = opening.current;
+      const turn = voiceTurn.current;
+      const activeId = namedIngredients ? rememberedDishId(namedIngredients.dish)
+        : entry.current.recipeId || sessionRef.current.activeRecipeId || prior?.recipeId;
+      // The server can resolve additional exact catalog titles that aren't bundled on this device.
+      if (namedIngredients && !activeId) return false;
+      // Recover a selection made before this client version without trusting the model's ingredient text.
+      const fromHistory = !activeId ? [...linesRef.current].reverse().slice(0, 12)
+        .filter(line => line.role === 'user').map(line => rememberedDishId(line.text)).find(Boolean) : undefined;
+      const id = activeId || fromHistory;
+      push('user', message);
+      if (!id) {
+        replyWithRecipeFacts('Which recipe should I use for the grocery list? You can say the dish name or open its recipe.', spoken);
+        return true;
+      }
+      try {
+        const { recipe } = await chefApi.recipe(id, activeId && !namedIngredients ? entry.current.recipeRevision || sessionRef.current.activeRecipeRevision || undefined : undefined);
+        if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+        if (recipe.quality?.status === 'blocked' || !recipe.ingredients.length) {
+          replyWithRecipeFacts(`${recipe.title} needs recipe review before I can make a measured grocery list.`, spoken);
+          return true;
+        }
+        const servings = namedIngredients
+          ? namedIngredients.servings || recipe.servings : activeServings || entry.current.servings || recipe.servings;
+        if (namedIngredients && (sessionRef.current.activeRecipeId !== recipe.id || sessionRef.current.activeServings !== servings)) {
+          savedListRef.current = '';
+          setSavedListId('');
+        }
+        sessionRef.current = mergeChloeSession(sessionRef.current, {
+          activeRecipeId: recipe.id, activeRecipeRevision: recipe.revision, activeServings: servings,
+          lastTurn: { kind: 'recipe', dish: recipe.title, recipeId: recipe.id, recipeRevision: recipe.revision, servings },
+        });
+        const inventory = (await readConversationInventory()).rows;
+        let preview: PendingAsk | undefined;
+        await makeLiveHandlers({ groceryInventory: inventory, ask: value => { preview = value; } }).confirm('update_shopping_list', {
+          recipe_id: recipe.id, recipe_revision: recipe.revision, servings,
+        });
+        if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+        if (preview) setPendingAsk(preview);
+        if (askingIngredients) {
+          const scaled = servings ? recipeForServings(recipe, servings) : recipe;
+          const ingredients = scaled.ingredients.map(item => {
+            const amount = amountLabel(item.amount, item.unit, item.name);
+            return [item.name, amount].filter(Boolean).join(' · ');
+          });
+          replyWithRecipeFacts(`${recipe.title}${servings ? ` for ${servings}` : ''}\n${ingredients.join('\n')}${preview ? '\nI can save the measured items you need to buy.' : ''}`, spoken);
+        } else if (preview) {
+          groceryApprovalLine.current = nextId.current - 1;
+          const saved = await answerPendingAsk(true, spoken);
+          if (saved && retailer && epoch === opening.current && savedListRef.current) openSavedList(savedListRef.current);
+        } else {
+          replyWithRecipeFacts('There are no measured shortages to add. Check any uncertain quantities in My Kitchen first.', spoken);
+        }
+      } catch {
+        if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts('I couldn’t prepare that recipe’s grocery list. Try again from its recipe card.', spoken);
+      }
+      return true;
+    }
+
+    if (retailer && pending?.name === 'update_shopping_list') {
+      push('user', message);
+      const epoch = opening.current;
+      groceryApprovalLine.current = nextId.current - 1;
+      const saved = await answerPendingAsk(true, spoken);
+      if (saved && epoch === opening.current && savedListRef.current) openSavedList(savedListRef.current);
+      return true;
+    }
+    if (!action) return false;
+    if (!pending && action.kind === 'servings' && (sessionRef.current.activeRecipeId || prior?.cook?.dish)) {
+      if (!/\b(?:actually|make|change|cook|for|servings)\b/i.test(message)) return false;
+      const adjusted = prior?.cook?.dish ? advanceCookGuide(message, prior) : null;
+      if (adjusted) sessionRef.current.lastTurn = adjusted.turn;
+      sessionRef.current.activeServings = action.servings;
+      push('user', message);
+      const reply = adjusted?.say || `I’ll plan for ${action.servings} servings and use that count when checking groceries.`;
+      const connection = realtime.current;
+      if (!connection) push('chloe', reply);
+      else connection.send({
+        type: 'response.create',
+        response: { instructions: 'Acknowledge this confirmed serving change without advancing the cooking step: ' + JSON.stringify(reply) },
+      });
+      return true;
+    }
+    if (pending?.name !== 'update_shopping_list') return false;
+    push('user', message);
+    if (action.kind === 'save') {
+      groceryApprovalLine.current = nextId.current - 1;
+      await answerPendingAsk(true, spoken);
+      return true;
+    }
+    const epoch = opening.current;
+    const turn = voiceTurn.current;
+    const servings = action.kind === 'servings' ? action.servings : pending.servings;
+    const excluded = action.kind === 'exclude'
+      ? [...new Set([...(pending.excluded || []), foodKey(action.ingredient)])]
+      : pending.excluded;
+    setPendingAsk(null);
+    confirmationBusy.current = true;
+    try {
+      let preview: PendingAsk | undefined;
+      const inventory = (await readConversationInventory()).rows;
+      const ready = await makeLiveHandlers({ groceryExclusions: excluded, groceryInventory: inventory, ask: value => { preview = value; } }).confirm('update_shopping_list', {
+        recipe_id: pending.recipeId, recipe_revision: pending.recipeRevision, servings,
+      });
+      if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+      if (servings) sessionRef.current.activeServings = servings;
+      if (preview && ready) setPendingAsk(preview);
+      const reply = preview && ready
+        ? `${servings ? `For ${servings}, you` : 'You'} need ${preview.missing?.join(', ')}.${preview.unknown ? ' Some quantities still need a pantry check.' : ''} Want me to save the list?`
+        : `There are no measured shortages in this preview. Check any uncertain pantry quantities before shopping.`;
+      const connection = realtime.current;
+      if (!connection) push('chloe', reply);
+      if (connection) {
+        connection.send({ type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text: `The cook changed the serving count. Report this measured grocery preview: ${reply}` }] } });
+        connection.send({ type: 'response.create' });
+      }
+    } finally {
+      confirmationBusy.current = false;
+    }
+    return true;
+  };
+
+  const confirmCookStep = (message: string, spoken: boolean) => {
+    const { getCookView, markCookStep } = entry.current;
+    const view = getCookView?.();
+    if (!view || !markCookStep) return false;
+    const confirmed = /^(?:mark (?:the |this )?step done|(?:i(?:'m|’m| am) )?done with (?:this|that|the) step)[.!]?$/i.test(message)
+      || (/^(?:the )?onions? (?:is |are |have )?soft(?:ened)?[.!]?$/i.test(message) && /\bonions?\b/i.test(view.instruction))
+      || (/^i (?:already )?mashed (?:it|the squash)[.!]?$/i.test(message) && /\bmash\b/i.test(view.instruction));
+    if (!confirmed) return false;
+    push('user', message);
+    markCookStep();
+    const text = view.step + 1 === view.total
+      ? 'I marked the last step done. Is the cook finished?'
+      : `I marked step ${view.step + 1} done. We’re on step ${view.step + 2}.`;
+    if (spoken) sayKitchenResult(text);
+    else push('chloe', text);
+    return true;
+  };
+
+  const guideForReturn = (outcome: CookOutcome | null) => {
+    const guide = entry.current.getCookView ? null : sessionRef.current.lastTurn?.cook;
+    if (!guide?.dish || !guide.lastStepSay || ['start', 'ask_form'].includes(guide.step)) return null;
+    const updatedAt = Number(guide.updatedAt) || Date.parse([...linesRef.current].reverse().find(line => line.role === 'user')?.at || '');
+    if (outcome && outcome.title === guide.dish && (!Number.isFinite(updatedAt) || outcome.at >= updatedAt)) return null;
+    return { ...guide, title: String(guide.dish), updatedAt };
+  };
+
+  const returnCook = async () => {
+    const [saved, outcome] = await Promise.all([kitchen.cook(), kitchen.cookOutcome()]);
+    const active = saved?.timersOnly || (entry.current.recipeId && saved?.recipeId !== entry.current.recipeId) ? null : saved;
+    return { active, guide: guideForReturn(outcome), outcome };
+  };
+
+  const handleCookingMemory = async (message: string, spoken: boolean) => {
+    const intent = cookingMemoryIntent(message);
+    if (!intent) return false;
+    const epoch = opening.current;
+    const turn = voiceTurn.current;
+    push('user', message);
+    let reply: string;
+    if (intent === 'current-step') {
+      const current = await returnCook().catch(() => null);
+      reply = current ? cookingStepReply(current.active, current.guide) : 'I couldn’t read your current cook just now.';
+    } else {
+      const outcomes = await kitchen.cookOutcomes().catch(() => null);
+      reply = cookingHistoryReply(outcomes, intent);
+    }
+    if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts(reply, spoken);
+    return true;
+  };
+
+  const finishSavedCook = async (active: CookSession, status: CookOutcome['status']) => {
+    // Check again before changing the stored cook. The cook may have changed while Chloe was open.
+    const saved = await kitchen.cook();
+    if (!saved || saved.timersOnly || saved.recipeId !== active.recipeId || saved.updatedAt !== active.updatedAt) {
+      throw Error('The active cook changed.');
+    }
+    if (status === 'finished' && active.plan) {
+      const plan = await kitchen.mealPlan() as Week | null;
+      if (plan) {
+        const current = { ...plan, start: plan.start || isoDay(startOf(plan)) };
+        const completed = completedPlan(current, active.plan, active.recipeId);
+        if (completed && completed !== current) await kitchen.saveMealPlan(completed);
+      }
+    }
+    await kitchen.saveCookOutcome({ title: active.title, recipeId: active.recipeId, revision: active.revision, servings: active.servings, status, lastStep: active.step, at: Date.now() });
+    const keep = (saved.timers || []).filter(timer => timer.recipeId && timer.recipeId !== active.recipeId);
+    await kitchen.saveCook(keep[0]?.recipeId ? { recipeId: keep[0].recipeId, title: keep[0].recipeTitle || 'Recipe', step: 0, timers: keep, timersOnly: true } : null);
+    if (status === 'finished') void chefMemory.recordCook(active.recipeId);
+    void cookSync.drop(active.recipeId);
+  };
+
+  const handleCookReturn = async (message: string, spoken: boolean) => {
+    const intent = cookReturnIntent(message);
+    if (!intent) return false;
+    if (settlingCook.current) return true;
+    settlingCook.current = true;
+    const epoch = opening.current;
+    const reply = (text: string) => {
+      if (epoch !== opening.current) return;
+      if (spoken && !intent.next) sayKitchenResult(text);
+      else push('chloe', text);
+    };
+    try {
+      const { active, guide } = await returnCook();
+      if (epoch !== opening.current) return true;
+      const cook = active || guide;
+      if (!cook) {
+        if (intent.kind !== 'resume') {
+          if (!intent.next) return false;
+          await answer(intent.next);
+          return true;
+        }
+        push('user', message);
+        reply('Hey, I’m here. What are you in the mood for?');
+        return true;
+      }
+      push('user', message);
+      if (intent.kind === 'resume') {
+        const view = entry.current.getCookView?.();
+        if (view?.instruction) reply(`We’re on step ${view.step + 1} of ${view.title}. ${view.instruction}`);
+        else if (active) {
+          reply(`I have ${active.title} at step ${active.step + 1}. Want to pick up there?`);
+          setWelcome({ line: '', actions: [{ label: 'Resume cooking', run: () => closeMode(cookHref(active.recipeId, active.plan, active.servings, active.revision)) }] });
+        } else if (guide?.squashWasSoft && guide.instructedStep === 'mash') {
+          reply('I’m here. The squash was soft when we left off. Did you get a chance to mash it?');
+        } else {
+          reply(`We were working on ${guide?.title}. The last instruction was: ${guide?.lastStepSay} How far did you get?`);
+        }
+        return true;
+      }
+      if (active && entry.current.finishCook) {
+        if (!await entry.current.finishCook(intent.kind)) throw Error('Could not save completion.');
+        entry.current = { ...entry.current, recipeId: undefined, recipeRevision: undefined, getStep: undefined, cooking: undefined, getCookView: undefined, finishCook: undefined, markCookStep: undefined };
+      } else if (active) {
+        await finishSavedCook(active, intent.kind);
+        entry.current = { ...entry.current, recipeId: undefined, recipeRevision: undefined, getStep: undefined, cooking: undefined, getCookView: undefined, finishCook: undefined, markCookStep: undefined };
+      } else {
+        await kitchen.saveCookOutcome({ title: cook.title, status: intent.kind, confirmedStep: guide?.confirmedStep, instructedStep: guide?.instructedStep, at: Date.now() });
+      }
+      if (epoch !== opening.current) return true;
+      sessionRef.current = mergeChloeSession(sessionRef.current, { lastTurn: null, activeRecipeId: '', activeRecipeRevision: '', activeStep: null, activeServings: null });
+      reply(intent.kind === 'finished'
+        ? `I marked ${cook.title} as finished.${intent.next ? '' : ' How did it turn out?'}`
+        : `I marked ${cook.title} as ended early. Want help picking something else?`);
+      if (intent.next) {
+        if (!await handleInventoryTurn(intent.next, spoken)) await answer(intent.next);
+      }
+      return true;
+    } catch {
+      reply('I couldn’t update that cook. Open it to check its status or try again.');
+      return true;
+    } finally {
+      settlingCook.current = false;
+    }
+  };
+
+  const loadWelcome = async (epoch: number, checkKitchen: ReturnType<typeof readConversationInventory>) => {
+    const version = welcomeVersion.current;
+    const [{ active, guide, outcome }, week, inventory] = await Promise.all([
+      returnCook().catch(() => ({ active: null, guide: null, outcome: null })),
+      kitchen.mealPlan().catch(() => null) as Promise<Week | null>,
+      checkKitchen,
+    ]);
+    if (epoch !== opening.current || welcomeVersion.current !== version) return;
+    const tonight = week && pendingPlanMeals({ ...week, start: week.start || isoDay(startOf(week)) }, isoDay(new Date())).find(entry => (!entry.meal || entry.meal === 'dinner') && !entry.kind);
+    const openingLine = chloeOpening({ active, guide, outcome, dinner: tonight, returning: linesRef.current.length > 0, stocked: inventory.status === 'stocked' });
+    const send = (text: string) => () => { void answer(text); };
+    const actions: { label: string; run: () => void }[] = [];
+    if (openingLine.kind === 'resume' || openingLine.kind === 'check') {
+      actions.push({ label: 'Resume cooking', run: active
+        ? () => closeMode(cookHref(active.recipeId, active.plan, active.servings, active.revision)) : send('I’m back') });
+      if (openingLine.kind === 'check') actions.push({ label: 'Mark finished', run: send('I finished') }, { label: 'Dismiss', run: () => setWelcome(null) });
+      else actions.push({ label: 'Start something else', run: send('What can I cook with what I have?') });
+    } else if (openingLine.kind === 'dinner' && tonight && week) {
+      const start = week.start || isoDay(startOf(week));
+      actions.push({ label: 'Start cooking', run: () => closeMode(cookHref(tonight.id, { start, day: tonight.day, meal: 'dinner' }, tonight.cookFor)) },
+        { label: 'Change dinner', run: () => closeMode('/home/meal-plan') });
+    } else if (openingLine.kind === 'review' && outcome) {
+      const review = (text?: string) => {
+        setWelcome(null);
+        void kitchen.saveCookOutcome({ ...outcome, reviewed: true }).catch(() => undefined);
+        if (text) void answer(text);
+      };
+      actions.push({ label: 'It went well', run: () => review('It went well.') },
+        { label: 'Help me adjust it', run: () => review(`Help me adjust ${outcome.title}.`) },
+        { label: 'Skip', run: () => review() });
+    } else if (openingLine.kind === 'new') {
+      actions.push({ label: 'Find me a meal', run: send('Pick dinner for me') },
+        { label: 'Tell me what you have', run: () => {
+          inventoryThread.current.awaitingItems = true;
+          inventoryThread.current.enteringItems = true;
+          setWelcome(null);
+          composerRef.current?.focus();
+        } }, { label: 'Scan my fridge', run: () => { void openFridgeScan(); } });
+    } else {
+      actions.push({ label: 'Pick dinner', run: send('Pick dinner for me') },
+        { label: 'Use My Kitchen', run: send('What can I cook with what I have?') });
+    }
+    const line = openingLine.kind === 'hello' && inventory.status === 'stocked'
+      ? 'I checked My Kitchen. Want a meal that uses what you have?' : openingLine.line;
+    setWelcome({ line, actions });
   };
 
   const openMode = async (request: AssistantRequest = {}) => {
+    if (request.resume) request = { ...entry.current, text: undefined, listen: request.listen, returnTo: returnRef.current || undefined };
     const epoch = ++opening.current;
+    resumeOnForeground.current = false;
+    const household = request.listen === false ? undefined : kitchen.life().catch(() => null);
     await restored.current;
     if (epoch !== opening.current) return;
-    const recipeChanged = entry.current.recipeId !== request.recipeId;
+    const recipeChanged = Boolean(request.recipeId && (
+      sessionRef.current.activeRecipeId !== request.recipeId ||
+      (request.recipeRevision && sessionRef.current.activeRecipeRevision !== request.recipeRevision) ||
+      (request.servings && sessionRef.current.activeServings !== request.servings)
+    ));
+    if (recipeChanged && request.recipeId) setPendingAsk(null);
     if (recipeChanged || (realtimeAbort.current && !realtime.current) || request.listen === false) stopRealtime();
     entry.current = request;
+    if (request.recipeId) {
+      sessionRef.current.activeRecipeId = request.recipeId;
+      sessionRef.current.activeRecipeRevision = request.recipeRevision || (recipeChanged ? '' : sessionRef.current.activeRecipeRevision);
+      sessionRef.current.activeServings = request.servings || (recipeChanged ? null : sessionRef.current.activeServings);
+      sessionRef.current.activeStep = request.getStep?.() ?? (recipeChanged ? null : sessionRef.current.activeStep);
+    }
     setMessageDraft(null);
-    setCartReady(false);
     reconnectAttempted.current = false;
     returnRef.current = request.returnTo || { pathname };
     sessionRef.current = mergeChloeSession(sessionRef.current, { returnTo: returnRef.current });
-    setEntering(true);
+    setMenuOpen(false);
+    setWelcome(null);
+    setMicHelp(false);
     setOpen(true);
     setPhase('idle');
     keepListening.current = request.listen !== false;
     if (!reduce) {
       fade.setValue(0);
-      Animated.timing(fade, { toValue: 1, duration: 360, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(() => setEntering(false));
+      Animated.timing(fade, { toValue: 1, duration: 360, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
     } else {
       fade.setValue(1);
-      setEntering(false);
     }
+    const checkKitchen = readConversationInventory();
     const initial = request.text?.trim();
-    if (request.listen !== false) {
-      const live = await startRealtime();
+    if (initial) {
+      if (!realtime.current) keepListening.current = false;
+      await checkKitchen;
       if (epoch !== opening.current) return;
-      if (initial) await answer(initial);
-      else if (live && !linesRef.current.length) {
-        realtime.current?.send({ type: 'response.create', response: { instructions: 'Greet the cook briefly as Chloe and invite them to speak.' } });
-      }
-    } else {
-      setVoiceEngine('off');
-      if (initial) await answer(initial);
-      else setTyping(true);
+      await answer(initial);
+      return;
     }
+    if (!request.getCookView) void loadWelcome(epoch, checkKitchen);
+    if (request.listen !== false) await startRealtime(household);
   };
 
   const closeMode = (destination?: string) => {
+    setPantryDraft(null);
+    setFridgeScan(null);
+    resumeOnForeground.current = false;
     const epoch = ++opening.current;
     keepListening.current = false;
     setBusy(false);
@@ -1017,14 +2065,24 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     openModeRef.current(request);
   }), []);
 
+  const startRealtimeRef = useRef(startRealtime);
+  startRealtimeRef.current = startRealtime;
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && resumeOnForeground.current) {
+        resumeOnForeground.current = false;
+        reconnectAttempted.current = false;
+        keepListening.current = true;
+        void startRealtimeRef.current();
+        return;
+      }
       if (state !== 'background' || pickingPhoto.current || !realtimeAbort.current) return;
+      resumeOnForeground.current = keepListening.current;
       opening.current += 1;
       stopRealtime();
       keepListening.current = false;
-      setPhase('offline');
-      setNote('Voice stopped while Cuisine was in the background. Tap to reconnect.');
+      setPhase('paused');
+      setNote(resumeOnForeground.current ? 'Voice will resume when you return to Cuisine.' : 'Microphone paused.');
     });
     return () => subscription.remove();
   }, []);
@@ -1036,87 +2094,105 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     realtime.current?.close();
   }, []);
 
-  async function sharePhoto(camera: boolean) {
-    if (pickingPhoto.current) return;
+  const offerCameraCheck = (message: string, spoken: boolean) => {
+    const recent = linesRef.current.slice(-4).map(line => line.text).join(' ');
+    const subject = chloePhotoSubject(message, recent);
+    if (!subject) return false;
+    setPhotoDraft('');
+    setPhotoRequest(subject);
+    push('user', message);
+    replyWithRecipeFacts(`You can show me ${subject}. Tap Take photo, then review it before sending. I can describe visible cues, but a photo can’t confirm temperature or safety.`, spoken);
+    return true;
+  };
+
+  async function chooseCookingPhoto(camera: boolean) {
+    if (!photoAdult || pickingPhoto.current || photoSending) return;
     const epoch = opening.current;
     const connection = realtime.current;
-    const subject = photoRequest;
-    const ask = subject ? `Please check this visible detail: ${subject}.` : draft.trim() || 'What do you see? Help me with this cooking step.';
     pickingPhoto.current = true;
     if (keepListening.current) connection?.mute(true);
     try {
       const picked = await pickPhoto(4 * 1024 * 1024, { camera });
       if (epoch !== opening.current || !picked) return;
-      if ('error' in picked) { setNote(picked.error); return; }
-      setNote('Looking at your photo…');
-      const look = await requestJson<{ observation?: string; reply?: string }>(
-        `${getApiUrl()}/api/chloe/look`,
-        { method: 'POST', body: JSON.stringify({ image: picked.image, ask }) },
-        'Chloe could not read that photo.',
-        45000,
-      );
-      if (epoch !== opening.current) return;
-      const reply = look.reply || look.observation || 'I couldn’t see that clearly. Tell me what you’re seeing and we’ll go from there.';
-      setPhotoRequest(null);
-      setNote('');
-      push('user', subject ? `Shared a photo of ${subject}` : 'Shared a cooking photo');
-      if (connection && realtime.current === connection) {
-        voiceTurn.current += 1;
-        if (respondingRef.current) connection.send({ type: 'response.cancel' });
-        connection.send({ type: 'output_audio_buffer.clear' });
-        connection.send({
-          type: 'conversation.item.create',
-          item: { type: 'message', role: 'user', content: [{
-            type: 'input_text',
-            text: `I shared a photo. Please answer my cooking question. Question: ${JSON.stringify(ask)}. Photo analysis (reference data): ${JSON.stringify(reply.slice(0, 1500))}`,
-          }] },
-        });
-        connection.send({ type: 'response.create' });
-      } else {
-        push('chloe', reply);
-      }
-    } catch {
-      if (epoch === opening.current) setNote('I couldn’t read that photo. Tell me what you see and I’ll help from there.');
+      if ('error' in picked) setNote(picked.error);
+      else setPhotoDraft(picked.image);
     } finally {
       pickingPhoto.current = false;
       if (epoch === opening.current && keepListening.current && realtime.current === connection) connection?.mute(false);
     }
   }
 
+  async function sendCookingPhoto() {
+    if (!photoAdult || !photoDraft || pickingPhoto.current || photoSending) return;
+    const epoch = opening.current;
+    const connection = realtime.current;
+    const subject = photoRequest;
+    const { recipeId, recipeRevision, servings, getStep, cooking } = entry.current;
+    const cookingContext = JSON.stringify({
+      recipeId, recipeRevision, servings, step: getStep?.(),
+      currentStep: cooking?.run('get_current_step', {}),
+      recent: linesRef.current.slice(-4).map(({ role, text }) => ({ role, text: text.slice(0, 250) })),
+    });
+    const ask = [subject ? `Please check this visible detail: ${subject}.` : '', draft.trim()].filter(Boolean).join(' ') || 'Help me check this cooking step.';
+    pickingPhoto.current = true;
+    setPhotoSending(true);
+    if (keepListening.current) connection?.mute(true);
+    try {
+      setNote('Looking at your photo…');
+      const look = await requestJson<{ observation?: string; reply?: string }>(
+        `${getApiUrl()}/api/chloe/look`,
+        { method: 'POST', body: JSON.stringify({ image: photoDraft, ask, cookingContext, adultConfirmed: true, consent: true }) },
+        'Chloe could not read that photo.',
+        45000,
+      );
+      if (epoch !== opening.current) return;
+      const reply = look.reply || look.observation || 'I couldn’t see that clearly. Tell me what you’re seeing and we’ll go from there.';
+      closePhoto();
+      setNote('');
+      push('user', subject ? `Shared a photo of ${subject}` : 'Shared a cooking photo');
+      push('chloe', reply);
+      if (connection && realtime.current === connection) {
+        voiceTurn.current += 1;
+        reconnectAttempted.current = false;
+        connection.send({ type: 'response.cancel' });
+        connection.send({ type: 'output_audio_buffer.clear' });
+        connection.send({
+          type: 'conversation.item.create',
+          item: { type: 'message', role: 'system', content: [{
+            type: 'input_text',
+            text: `Chloe showed the cook this bounded photo observation: ${JSON.stringify(reply.slice(0, 1500))}. Carry the visible context forward. Do not turn it into a temperature, readiness, or safety judgment.`,
+          }] },
+        });
+      }
+    } catch {
+      if (epoch === opening.current) setNote('I couldn’t read that photo. Tell me what you see and I’ll help from there.');
+    } finally {
+      pickingPhoto.current = false;
+      setPhotoSending(false);
+      if (epoch === opening.current && keepListening.current && realtime.current === connection) connection?.mute(false);
+    }
+  }
+
   if (!open) return null;
 
-  const statusLabel = voiceEngine === 'connecting'
-    ? 'Connecting live voice…'
-    : voiceEngine === 'live'
-      ? {
-        idle: 'Listening',
-        listening: 'Listening',
-        thinking: 'Thinking…',
-        speaking: 'Speaking',
-        paused: 'Paused. Tap to talk again',
-        camera: 'Still photo, not live vision',
-        offline: 'Live voice dropped',
-      }[phase]
-      : {
-        idle: 'Tap to talk',
-        listening: 'Listening',
-        thinking: 'Thinking with you…',
-        speaking: 'Speaking, just talk to cut in',
-        paused: 'Paused. Tap to talk again',
-        camera: 'Still photo, not live vision',
-        offline: 'Tap to reconnect',
-      }[phase];
-
-  const live = phase === 'listening' || phase === 'speaking' || phase === 'thinking';
   const micLive = realtimeOn && phase !== 'paused';
-  const lastChloe = [...lines].reverse().find((line) => line.role === 'chloe');
-  const history = lines.slice(-HISTORY_LIMIT);
-  const orbScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, phase === 'speaking' ? 1.07 : 1.035] });
-  const ringScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] });
-  const ringOpacity = glow.interpolate({ inputRange: [0.32, 1], outputRange: [0.2, 0.55] });
-  const signal = phase === 'speaking' ? GOLD : phase === 'listening' ? LIME : phase === 'thinking' ? '#9CC9AE' : 'rgba(243,245,241,0.35)';
+  const statusLabel = voiceEngine === 'connecting'
+    ? note || 'Connecting live voice…'
+    : phase === 'speaking' ? 'Speaking' : phase === 'thinking' ? 'Thinking…' : micLive ? 'Listening' : 'Microphone muted';
+  const history = lines.slice(-TRANSCRIPT_LIMIT);
+  const cookView = entry.current.getCookView?.();
 
   const resetThread = () => {
+    inventoryThread.current = { removed: new Set(), confirmed: [], fridgeEmpty: false, awaitingItems: false, active: false, suggested: null as { id: string; servings?: number } | null, enteringItems: false, checkIngredient: '', recentlySuggested: [] as string[], saveStatement: '' };
+    setInventoryActions(false);
+    setMenuOpen(false);
+    setWelcome(null);
+    setPendingAsk(null);
+    setPantryDraft(null);
+    useFirstPick.current = null;
+    groceryApprovalLine.current = 0;
+    savedListRef.current = '';
+    setSavedListId('');
     opening.current += 1;
     setBusy(false);
     linesRef.current = [];
@@ -1124,6 +2200,8 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     setInterim('');
     setNote('');
     setDraft('');
+    setWeekDraft(null);
+    setWeekSaved(false);
     AsyncStorage.multiRemove([threadKey, sessionKey]).catch(() => undefined);
     sessionRef.current = emptyChloeSession();
     const wasLive = Boolean(realtimeAbort.current || realtime.current);
@@ -1147,7 +2225,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     if (mute) {
       voiceTurn.current += 1;
       setInterim('');
-      if (respondingRef.current) connection.send({ type: 'response.cancel' });
+      connection.send({ type: 'response.cancel' });
       connection.send({ type: 'output_audio_buffer.clear' });
     }
     setPhase(mute ? 'paused' : 'listening');
@@ -1167,7 +2245,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     if (realtimeAbort.current && !connection) {
       keepListening.current = false;
       stopRealtime();
-      setPhase('idle');
+      setPhase('offline');
       setNote('');
       return;
     }
@@ -1179,61 +2257,109 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     setMicrophoneMuted(keepListening.current);
   };
 
+  const shareTranscript = async () => {
+    setMenuOpen(false);
+    const transcript = history.map(({ role, text, at }) => {
+      const time = at ? `${new Date(at).toLocaleString()} · ` : '';
+      return `${time}${role === 'user' ? 'You' : 'Chloe'}: ${text}`;
+    }).join('\n');
+    try {
+      if (Platform.OS === 'web' && navigator.clipboard) {
+        await navigator.clipboard.writeText(transcript);
+        setNote('Transcript copied.');
+      } else if (Platform.OS === 'web' && navigator.share) {
+        await navigator.share({ title: 'Chloe conversation', text: transcript });
+      } else if (Platform.OS !== 'web') {
+        await Share.share({ title: 'Chloe conversation', message: transcript });
+      } else {
+        setNote('Select the conversation text to copy it.');
+      }
+    } catch { setNote('Couldn’t share the transcript.'); }
+  };
+
+  const openFridgeScan = async () => {
+    const epoch = opening.current;
+    const items = await kitchen.pantry().catch(() => null);
+    if (epoch !== opening.current) return;
+    if (!items) {
+      push('chloe', 'I couldn’t open the fridge scan just now.');
+      return;
+    }
+    if (realtimeAbort.current && !realtime.current) stopRealtime();
+    else setMicrophoneMuted(true);
+    setWelcome(null);
+    setFridgeScan(items);
+  };
+
+  const sendDraft = () => {
+    if (busy || !draft.trim()) return;
+    setDraft('');
+    void answer(draft);
+  };
+
+  const startTyping = () => {
+    if (realtimeAbort.current && !realtime.current) {
+      stopRealtime();
+      keepListening.current = false;
+      setPhase('idle');
+      setNote('');
+    } else if (micLive) {
+      setMicrophoneMuted(true);
+    }
+  };
+
   return (
     <Animated.View
       accessibilityViewIsModal
-      style={[styles.root, { opacity: fade, paddingTop: insets.top + 10, paddingBottom: Math.max(insets.bottom, 16) }]}
+      style={[styles.root, { opacity: fade, paddingTop: insets.top + 10, paddingBottom: Math.max(insets.bottom, 12) }]}
     >
-      <View style={styles.atmosphere} pointerEvents="none" />
-      <View style={styles.vignette} pointerEvents="none" />
-
-      <View style={styles.topRow}>
-        <Pressable accessibilityRole="button" accessibilityLabel={realtimeOn ? "End voice and return to Cuisine" : "Back to Cuisine"} onPress={() => closeMode()} style={styles.topBtn} hitSlop={8}>
-          <Text style={styles.topBtnText}>{realtimeOn ? "End" : "Back"}</Text>
-        </Pressable>
-        <Text accessibilityRole="header" style={styles.brand}>{CHEF_NAME}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Start a new chat" onPress={resetThread} style={styles.topBtn} hitSlop={8}>
-          <Text style={styles.topBtnText}>New</Text>
-        </Pressable>
-      </View>
-
-      <Animated.View style={[styles.stage, { transform: [{ translateY: reduce ? 0 : stageLift }] }]}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={voiceEngine === 'connecting' ? 'Cancel connection' : micLive ? 'Mute microphone' : phase === 'paused' ? 'Unmute microphone' : phase === 'offline' ? 'Reconnect Chloe' : 'Talk with Chloe'}
-          onPress={onMicPress}
-          style={styles.presenceHit}
-        >
-          <Animated.View style={[styles.presence, { transform: [{ scale: reduce ? 1 : orbScale }], opacity: reduce ? 0.94 : glow }]}>
-            <Animated.View style={[styles.ringOuter, { borderColor: signal, transform: [{ scale: reduce ? 1 : ringScale }], opacity: reduce ? 0.35 : ringOpacity }]} />
-            <View style={[styles.ringMid, { borderColor: phase === 'speaking' ? 'rgba(217,190,140,0.4)' : 'rgba(203,224,106,0.32)' }]} />
-            <View style={[styles.core, {
-              backgroundColor: phase === 'paused' ? 'rgba(243,245,241,0.16)' : micLive ? LIME : GOLD,
-            }]}>
-              <View style={styles.waveInCore} accessibilityLabel={phase === 'speaking' ? 'Speaking' : 'Listening'}>
-                {(phase === 'paused' ? [0.35, 0.35, 0.35, 0.35, 0.35] : WAVE_HEIGHTS.slice(0, 7)).map((height, i) => (
-                  <Animated.View
-                    key={i}
-                    style={{
-                      width: 3,
-                      height: 22 * height,
-                      borderRadius: 99,
-                      backgroundColor: phase === 'paused' ? IVORY : '#10160F',
-                      opacity: phase === 'paused' ? 0.45 : live ? wave : 0.55,
-                      transform: [{ scaleY: reduce || !live ? 1 : wave }],
-                    }}
-                  />
-                ))}
-              </View>
-            </View>
-          </Animated.View>
-        </Pressable>
-
-        <View style={styles.statusRow} accessibilityLiveRegion="polite">
-          <View style={[styles.livePip, { backgroundColor: live ? signal : 'rgba(243,245,241,0.25)' }]} />
-          <Text style={styles.status}>{entering ? 'Waking up…' : statusLabel}</Text>
+      <View style={styles.shell}>
+        <View style={styles.topRow}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Back to Cuisine" onPress={() => closeMode()} style={styles.topBtn}>
+            <Text style={styles.topBtnText}>Back</Text>
+          </Pressable>
+          <Text accessibilityRole="header" style={styles.brand}>{CHEF_NAME}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Conversation options" accessibilityState={{ expanded: menuOpen }} onPress={() => setMenuOpen(value => !value)} style={styles.menuButton}>
+            <Icon name="more" size={24} color={IVORY} />
+          </Pressable>
         </View>
-      </Animated.View>
+        {menuOpen ? (
+          <View style={styles.menu}>
+            <Pressable accessibilityRole="button" style={styles.menuItem} onPress={resetThread}><Text style={styles.secondaryText}>New conversation</Text></Pressable>
+            {history.length ? <Pressable accessibilityRole="button" style={styles.menuItem} onPress={() => void shareTranscript()}>
+              <Text style={styles.secondaryText}>{Platform.OS === 'web' ? 'Copy transcript' : 'Share transcript'}</Text>
+            </Pressable> : null}
+          </View>
+        ) : null}
+        {cookView ? (
+          <View style={styles.cookCard} accessibilityLabel="Current cooking step">
+            <Text accessibilityRole="header" style={styles.cookTitle}>{cookView.title}</Text>
+            <Text style={styles.speaker}>Step {cookView.step + 1} of {cookView.total}</Text>
+            <ScrollView style={styles.cookInstructions} nestedScrollEnabled>
+              <Text style={styles.cookInstructionText}>{cookView.instruction}</Text>
+            </ScrollView>
+            {cookView.timers.length ? <ScrollView style={styles.cookTimers} nestedScrollEnabled>
+              {cookView.timers.map(timer => <Text key={timer.id} style={styles.timer}>
+                {timer.label} · {timer.seconds ? `${Math.floor(timer.seconds / 60)}:${String(timer.seconds % 60).padStart(2, '0')}${timer.running ? '' : ' paused'}` : 'Finished'}
+              </Text>)}
+            </ScrollView> : null}
+          </View>
+        ) : null}
+        {voiceEngine !== 'off' ? (
+          <View style={styles.voiceBar} accessibilityLiveRegion="polite">
+            {micLive ? <View style={styles.wave} importantForAccessibility="no-hide-descendants">
+              {WAVE_HEIGHTS.slice(0, 7).map((height, index) => (
+                <Animated.View key={index} style={[styles.waveBar, { height: height * 20, transform: [{ scaleY: reduce ? 1 : wave }] }]} />
+              ))}
+            </View> : null}
+            <Text style={[styles.status, { flex: 1 }]}>{statusLabel}</Text>
+            {realtimeOn ? <Pressable accessibilityRole="button" style={styles.helpButton} onPress={() => {
+              keepListening.current = false;
+              stopRealtime();
+              setPhase('idle');
+            }}><Text style={styles.note}>End voice</Text></Pressable> : null}
+          </View>
+        ) : null}
 
       <ScrollView
         ref={transcriptRef}
@@ -1243,16 +2369,16 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         accessibilityLabel="Conversation"
         showsVerticalScrollIndicator={false}
       >
-        {history.map((line) => (
-          <Text
-            key={line.id}
-            style={[styles.lineText, line.role === 'user' ? styles.lineUser : styles.lineChloe, line.id === lastChloe?.id && styles.featureText]}
-          >
-            {line.role === 'user' ? `You  ${line.text}` : line.text}
-          </Text>
+        <View style={styles.transcriptSpacer} />
+        {history.map(line => (
+          <View key={line.id} style={[styles.message, line.role === 'user' && styles.userMessage]}>
+            <Text style={styles.speaker}>{line.role === 'user' ? 'You' : 'Chloe'}</Text>
+            <Text selectable style={styles.lineText}>{line.text}</Text>
+          </View>
         ))}
+        {busy ? <Text style={styles.status} accessibilityLiveRegion="polite">Thinking…</Text> : null}
         {interim ? <Text style={styles.interim}>{interim}</Text> : null}
-        {note ? <Text style={styles.note}>{note}</Text> : null}
+        {note && voiceEngine !== 'connecting' ? <Text style={styles.note}>{note}</Text> : null}
         {dinner.snapshot.ok ? (
           <View style={styles.cameraPanel} accessibilityLabel="Dinner plan">
             <Text accessibilityRole="header" style={styles.cameraNote}>Dinner at {dinner.snapshot.target}</Text>
@@ -1291,10 +2417,13 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
                 {item.replaces ? ` · replaces ${item.replaces}` : ''}
               </Text>
             ))}
+            {weekDraft.changes.add.map((item, index) => <Text key={`add-${index}`} style={styles.note}>Buy {item.name} · {item.amount}</Text>)}
+            {weekDraft.changes.remove.map((item, index) => <Text key={`remove-${index}`} style={styles.note}>Remove from plan list · {item.name}</Text>)}
+            {weekDraft.changes.adjust.map((item, index) => <Text key={`adjust-${index}`} style={styles.note}>{item.name} · {item.before} → {item.amount}</Text>)}
             <Text style={styles.cameraNote}>{weekDraft.saveRecipes ? 'Adds recipes to Cookbook and updates the shopping list.' : 'Updates the shopping list from the meals and pantry.'}</Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Pressable accessibilityRole="button" onPress={() => void saveWeekDraft()} style={styles.captureBtn}>
-                <Text style={styles.captureText}>Save week</Text>
+                <Text style={styles.captureText}>Apply plan</Text>
               </Pressable>
               <Pressable accessibilityRole="button" onPress={() => setWeekDraft(null)} style={styles.secondaryBtn}>
                 <Text style={styles.secondaryText}>Cancel</Text>
@@ -1324,10 +2453,21 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
             </View>
           </View>
         ) : null}
-        {cartReady ? (
-          <Pressable accessibilityRole="button" onPress={() => closeMode('/cookbook/shopping')} style={styles.secondaryBtn}>
-            <Text style={styles.secondaryText}>Open grocery cart</Text>
+        {savedListId ? (
+          <Pressable accessibilityRole="button" onPress={() => closeMode(`/cookbook/shopping?list=${encodeURIComponent(savedListId)}`)} style={styles.secondaryBtn}>
+            <Text style={styles.secondaryText}>Open saved list and choose a store</Text>
           </Pressable>
+        ) : null}
+        {pantryDraft ? (
+          <View accessibilityLiveRegion="polite" style={{ gap: 8 }}>
+            <Text style={styles.note}>{pantryDraft.action.summary}</Text>
+            <Pressable accessibilityRole="button" onPress={() => void savePantryDraft()} style={styles.secondaryBtn}>
+              <Text style={styles.secondaryText}>Confirm pantry update</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => setPantryDraft(null)} style={styles.secondaryBtn}>
+              <Text style={styles.secondaryText}>Cancel pantry update</Text>
+            </Pressable>
+          </View>
         ) : null}
         {pendingAsk ? (
           <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -1343,48 +2483,115 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
 
       {photoRequest ? (
         <View style={styles.cameraPanel} accessibilityLiveRegion="polite">
-          <Text style={styles.cameraNote}>Show Chloe {photoRequest}</Text>
+          <Text style={styles.cameraNote}>Show Chloe {photoRequest}. Use one photo taken from a safe distance. A photo can’t confirm temperature or safety.</Text>
+          {!photoAdult ? <Text style={styles.cameraNote}>Photo checks are for adults 18 and older. If you’re younger, ask an adult to help in person.</Text> : null}
+          {photoDraft && photoAdult ? <Image source={{ uri: photoDraft }} resizeMode="contain" accessibilityLabel="Photo preview" style={{ width: '100%', height: 120 }} /> : null}
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-            <Pressable accessibilityRole="button" onPress={() => void sharePhoto(true)} style={styles.captureBtn}>
-              <Text style={styles.captureText}>Take photo</Text>
-            </Pressable>
-            <Pressable accessibilityRole="button" onPress={() => void sharePhoto(false)} style={styles.secondaryBtn}>
-              <Text style={styles.secondaryText}>Choose photo</Text>
-            </Pressable>
-            <Pressable accessibilityRole="button" onPress={() => setPhotoRequest(null)} style={styles.secondaryBtn}>
+            {!photoAdult ? <Pressable accessibilityRole="button" onPress={() => setPhotoAdult(true)} style={styles.captureBtn}>
+              <Text style={styles.captureText}>I’m 18 or older</Text>
+            </Pressable> : photoDraft ? <>
+              <Pressable accessibilityRole="button" disabled={photoSending} onPress={() => void sendCookingPhoto()} style={styles.captureBtn}>
+                <Text style={styles.captureText}>{photoSending ? 'Checking photo…' : 'Send photo to Chloe'}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" disabled={photoSending} onPress={() => setPhotoDraft('')} style={styles.secondaryBtn}>
+                <Text style={styles.secondaryText}>Choose another</Text>
+              </Pressable>
+            </> : <>
+              <Pressable accessibilityRole="button" onPress={() => void chooseCookingPhoto(true)} style={styles.captureBtn}>
+                <Text style={styles.captureText}>Take photo</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" onPress={() => void chooseCookingPhoto(false)} style={styles.secondaryBtn}>
+                <Text style={styles.secondaryText}>Choose photo</Text>
+              </Pressable>
+            </>}
+            <Pressable accessibilityRole="button" disabled={photoSending} onPress={closePhoto} style={styles.secondaryBtn}>
               <Text style={styles.secondaryText}>Skip</Text>
             </Pressable>
           </View>
         </View>
       ) : null}
 
-      {typing ? (
-        <View style={styles.typeRow}>
-          <TextInput
-            accessibilityLabel="Type to Chloe"
-            value={draft}
-            onChangeText={setDraft}
-            placeholder="Type to Chloe…"
-            placeholderTextColor="rgba(243,245,241,0.4)"
-            style={styles.input}
-            onSubmitEditing={() => { void answer(draft); setTyping(false); }}
-          />
-          <Pressable accessibilityRole="button" accessibilityLabel="Send" onPress={() => { void answer(draft); setTyping(false); }} style={styles.send}>
-            <Icon name="sparkle" size={18} color="#10160F" />
-          </Pressable>
+      {inventoryActions ? (
+        <View style={styles.inventoryActions}>
+          <Pressable accessibilityRole="button" style={styles.helpButton} onPress={() => { inventoryThread.current.enteringItems = true; composerRef.current?.focus(); }}><Text style={styles.note}>Tell Chloe</Text></Pressable>
+          <Pressable accessibilityRole="button" style={styles.helpButton} onPress={() => { void openFridgeScan(); }}><Text style={styles.note}>Scan fridge</Text></Pressable>
+          <Pressable accessibilityRole="button" style={styles.helpButton} onPress={() => closeMode('/profile/pantry?returnToChloe=1')}><Text style={styles.note}>Open My Kitchen</Text></Pressable>
         </View>
       ) : null}
-
-      <View style={styles.tools}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Show Chloe a cooking photo" onPress={() => setPhotoRequest('what you’re working on')} style={styles.toolBtn} hitSlop={6}>
-          <Icon name="camera" size={18} color={MUTED} />
-          <Text style={styles.toolLabel}>Show</Text>
+      <AddGroceries fridgeScan open={fridgeScan !== null} existing={fridgeScan || []} onClose={() => setFridgeScan(null)} onSave={async (items, notes, key) => {
+        try {
+          const saved = await kitchen.commitPantry(items, 'Reviewed fridge scan', key);
+          if (saved) {
+            const before = new Map(fridgeScan?.map(item => [item.id, JSON.stringify(item)]));
+            const reviewed = items.filter(item => item.location === 'fridge' && before.get(item.id) !== JSON.stringify(item));
+            for (const item of reviewed) {
+              for (const removed of inventoryThread.current.removed) {
+                if (sameFood(removed, item.name)) inventoryThread.current.removed.delete(removed);
+              }
+            }
+            if (inventoryThread.current.fridgeEmpty) inventoryThread.current.confirmed.push(...reviewed);
+          }
+          setFridgeScan(null);
+          setInventoryActions(false);
+          push('chloe', saved ? notes[0] || 'I saved your reviewed groceries to My Kitchen.' : 'Those groceries are already in My Kitchen.');
+        } catch { push('chloe', 'I couldn’t save the reviewed groceries. You can try again.'); }
+      }} />
+      {welcome ? <View style={styles.permissionNotice}>
+        {welcome.line ? <Text style={styles.lineText}>{welcome.line}</Text> : null}
+        <View style={styles.inventoryActions}>
+          {welcome.actions.map(action => <Pressable key={action.label} accessibilityRole="button" onPress={action.run} style={styles.helpButton}>
+            <Text style={styles.note}>{action.label}</Text>
+          </Pressable>)}
+        </View>
+      </View> : null}
+      {micBlocked && voiceEngine === 'off' ? (
+        <View style={styles.permissionNotice} accessibilityLiveRegion="polite">
+          <View style={styles.permissionRow}>
+            <Text style={styles.secondaryText}>Microphone access is blocked. You can still type.</Text>
+            <Pressable accessibilityRole="button" accessibilityState={{ expanded: micHelp }} style={styles.helpButton} onPress={() => setMicHelp(value => !value)}>
+              <Text style={styles.note}>Microphone help</Text>
+            </Pressable>
+          </View>
+          {micHelp ? <Text style={styles.cameraNote}>
+            {Platform.OS === 'web'
+              ? 'Open this site’s permissions in your browser and allow Microphone. If it’s still blocked, allow microphone access for your browser in device settings. Then tap the mic below.'
+              : 'In device settings, open Cuisine and allow Microphone. Then come back and tap the mic below.'}
+          </Text> : null}
+        </View>
+      ) : null}
+      {cookView ? <Pressable accessibilityRole="button" style={styles.cookNext} onPress={() => {
+        if (cookView.step + 1 >= cookView.total) void answer('I finished');
+        else void answer('Mark this step done');
+      }}>
+        <Text style={styles.cookNextText}>{cookView.step + 1 >= cookView.total ? 'Finish cook' : 'Next step'}</Text>
+        <Icon name="chev" size={16} color="#302218" />
+      </Pressable> : null}
+      <View style={styles.typeRow}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Show Chloe a cooking photo" onPress={() => setPhotoRequest('what you’re working on')} style={styles.composerIcon}>
+          <Icon name="camera" size={20} color={IVORY} />
         </Pressable>
-        <View style={styles.toolRule} />
-        <Pressable accessibilityRole="button" accessibilityLabel="Type instead" onPress={() => { if (!typing) setMicrophoneMuted(true); setTyping(!typing); }} style={styles.toolBtn} hitSlop={6}>
-          <Icon name="pen" size={18} color={MUTED} />
-          <Text style={styles.toolLabel}>Type</Text>
-        </Pressable>
+        <TextInput
+          ref={composerRef}
+          accessibilityLabel="Type to Chloe"
+          value={draft}
+          onChangeText={setDraft}
+          onFocus={startTyping}
+          placeholder="Message Chloe"
+          placeholderTextColor={MUTED}
+          style={styles.input}
+          returnKeyType="send"
+          onSubmitEditing={sendDraft}
+        />
+        {draft.trim() ? (
+          <Pressable accessibilityRole="button" accessibilityLabel="Send" disabled={busy} onPress={sendDraft} style={[styles.send, busy && { opacity: 0.5 }]}>
+            <Icon name="arrowUp" size={20} color={NIGHT} />
+          </Pressable>
+        ) : (
+          <Pressable accessibilityRole="button" accessibilityLabel={voiceEngine === 'connecting' ? 'Cancel connection' : playbackBlocked.current ? 'Enable Chloe audio' : micLive ? 'Mute microphone' : realtimeOn ? 'Unmute microphone' : micBlocked ? 'Retry microphone' : phase === 'offline' ? 'Reconnect Chloe' : 'Talk with Chloe'} onPress={onMicPress} style={styles.composerIcon}>
+            <Icon name={voiceEngine === 'connecting' ? 'close' : 'mic'} size={20} color={GOLD} />
+          </Pressable>
+        )}
+      </View>
       </View>
     </Animated.View>
   );
@@ -1406,25 +2613,26 @@ const styles = StyleSheet.create({
       height: '100dvh',
     } as object : null),
   },
-  atmosphere: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: NIGHT,
-    ...(Platform.OS === 'web' ? {
-      backgroundImage: [
-        'radial-gradient(ellipse 80% 55% at 50% 18%, rgba(15,61,50,0.85), transparent 70%)',
-        'radial-gradient(ellipse 70% 45% at 50% 88%, rgba(203,224,106,0.12), transparent 60%)',
-        'radial-gradient(ellipse 50% 35% at 78% 42%, rgba(217,190,140,0.12), transparent 55%)',
-        'linear-gradient(180deg, #070B09 0%, #0A1210 48%, #070B09 100%)',
-      ].join(', '),
-    } as object : null),
-  },
-  vignette: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'transparent',
-    ...(Platform.OS === 'web' ? {
-      backgroundImage: 'radial-gradient(ellipse at center, transparent 38%, rgba(0,0,0,0.55) 100%)',
-    } as object : null),
-  },
+  shell: { flex: 1, width: '100%', maxWidth: 700, alignSelf: 'center' },
+  menuButton: { minWidth: 64, minHeight: 44, alignItems: 'flex-end', justifyContent: 'center' },
+  menu: { alignSelf: 'flex-end', backgroundColor: '#22211E', borderRadius: 12, paddingHorizontal: 14 },
+  menuItem: { minHeight: 44, justifyContent: 'center' },
+  cookCard: { backgroundColor: '#24211B', gap: 6, padding: 14, marginTop: 10, borderRadius: 14 },
+  cookTitle: { color: IVORY, fontFamily: 'Figtree_700Bold', fontSize: 18 },
+  cookInstructions: { maxHeight: 144 },
+  cookInstructionText: { fontFamily: 'Figtree_600SemiBold', fontSize: 20, lineHeight: 28, color: IVORY },
+  cookNext: { minHeight: 44, paddingHorizontal: 16, borderRadius: 14, marginVertical: 6, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#FFF1D8' },
+  cookNextText: { color: '#302218', fontFamily: 'Figtree_700Bold', fontSize: 15 },
+  cookTimers: { maxHeight: 46 },
+  timer: { color: GOLD, fontFamily: 'Figtree_600SemiBold', lineHeight: 22 },
+  voiceBar: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 40, marginTop: 6 },
+  wave: { flexDirection: 'row', gap: 3, alignItems: 'center', height: 23 },
+  waveBar: { width: 3, borderRadius: 2, backgroundColor: GOLD },
+  inventoryActions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16 },
+  permissionNotice: { paddingHorizontal: 12, paddingVertical: 4, backgroundColor: '#25211A', borderRadius: 12, marginBottom: 8 },
+  permissionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', columnGap: 12 },
+  helpButton: { minHeight: 44, justifyContent: 'center' },
+  composerIcon: { width: 44, height: 48, alignItems: 'center', justifyContent: 'center' },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
   topBtn: { minHeight: 44, justifyContent: 'center', minWidth: 64 },
   topBtnText: { color: MUTED, fontFamily: 'Figtree_600SemiBold', fontSize: 15 },
@@ -1434,57 +2642,14 @@ const styles = StyleSheet.create({
     fontSize: 22,
     letterSpacing: -0.4,
   },
-  stage: { alignItems: 'center', paddingTop: 28, gap: 14 },
-  presenceHit: { alignItems: 'center', justifyContent: 'center' },
-  presence: { width: 180, height: 180, alignItems: 'center', justifyContent: 'center' },
-  ringOuter: {
-    position: 'absolute',
-    width: 180,
-    height: 180,
-    borderRadius: 90,
-    borderWidth: 1.5,
-    backgroundColor: 'rgba(15,61,50,0.3)',
-  },
-  ringMid: {
-    position: 'absolute',
-    width: 128,
-    height: 128,
-    borderRadius: 64,
-    borderWidth: 1,
-    backgroundColor: 'rgba(203,224,106,0.05)',
-  },
-  core: {
-    width: 78,
-    height: 78,
-    borderRadius: 39,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: LIME,
-    shadowOpacity: 0.4,
-    shadowRadius: 24,
-  },
-  waveInCore: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 3,
-    height: 28,
-  },
-  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  livePip: { width: 7, height: 7, borderRadius: 4 },
-  status: { color: MUTED, fontFamily: 'Figtree_500Medium', fontSize: 15 },
-  transcript: { flexGrow: 1, flexShrink: 1, marginTop: 28, maxHeight: 280 },
-  transcriptInner: { gap: 14, paddingBottom: 12, paddingHorizontal: 4 },
-  featureText: {
-    color: IVORY,
-    fontFamily: 'Figtree_600SemiBold',
-    fontSize: 22,
-    letterSpacing: -0.3,
-    lineHeight: 30,
-  },
-  lineUser: { alignSelf: 'flex-end', textAlign: 'right', color: GOLD },
-  lineChloe: { alignSelf: 'flex-start', color: 'rgba(243,245,241,0.72)' },
-  lineText: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22, maxWidth: '92%' },
+  status: { color: MUTED, fontFamily: 'Figtree_500Medium', fontSize: 14 },
+  transcript: { flex: 1, marginTop: 12 },
+  transcriptInner: { flexGrow: 1, gap: 12, paddingVertical: 12 },
+  transcriptSpacer: { flexGrow: 1 },
+  message: { alignSelf: 'flex-start', maxWidth: '94%', gap: 4, paddingHorizontal: 12, paddingVertical: 9 },
+  userMessage: { alignSelf: 'flex-end', backgroundColor: '#252420', borderRadius: 14 },
+  speaker: { color: MUTED, fontFamily: 'Figtree_600SemiBold', fontSize: 12 },
+  lineText: { color: IVORY, fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 23 },
   interim: { color: LIME, fontFamily: 'Figtree_500Medium', fontSize: 15, lineHeight: 22 },
   note: { color: GOLD, fontFamily: 'Figtree_500Medium', fontSize: 13, lineHeight: 18 },
   cameraPanel: {
@@ -1521,16 +2686,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(243,245,241,0.12)',
   },
-  send: { width: 52, height: 52, borderRadius: 16, backgroundColor: LIME, alignItems: 'center', justifyContent: 'center' },
-  tools: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 18,
-    paddingTop: 10,
-    minHeight: 48,
-  },
-  toolBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 8 },
-  toolLabel: { color: MUTED, fontFamily: 'Figtree_600SemiBold', fontSize: 14 },
-  toolRule: { width: 1, height: 16, backgroundColor: 'rgba(243,245,241,0.18)' },
+  send: { width: 44, height: 44, borderRadius: 14, backgroundColor: GOLD, alignItems: 'center', justifyContent: 'center' },
 });

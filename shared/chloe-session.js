@@ -19,13 +19,22 @@ export function emptyChloeSession(seed = {}) {
     // Carried through every update: the last routed turn, the recipe being cooked, and a message
     // waiting for the cook's "yes". Rebuilding the session must not drop them.
     activeRecipeId: seed.activeRecipeId || '',
+    activeServings: seed.activeServings || null,
+    activeRecipeRevision: typeof seed.activeRecipeRevision === 'string' ? seed.activeRecipeRevision : '',
+    activeStep: Number.isInteger(seed.activeStep) && seed.activeStep >= 0 ? seed.activeStep : null,
+    pendingGrocery: restoreGroceryPreview(seed.pendingGrocery),
+    savedListId: typeof seed.savedListId === 'string' ? seed.savedListId : '',
     lastTurn: seed.lastTurn || null,
     pendingMessage: seed.pendingMessage || undefined,
   };
 }
 
 export function mergeChloeSession(prev, patch = {}) {
-  const next = emptyChloeSession(prev || {});
+  const carried = { ...(prev || {}) };
+  for (const key of ['activeRecipeId', 'activeServings', 'activeRecipeRevision', 'activeStep', 'pendingGrocery', 'savedListId', 'lastTurn', 'pendingMessage']) {
+    if (Object.hasOwn(patch, key)) carried[key] = patch[key];
+  }
+  const next = emptyChloeSession(carried);
   if (patch.goal != null) next.goal = String(patch.goal).slice(0, 120);
   if (patch.mood != null) next.mood = String(patch.mood).slice(0, 40);
   if (patch.constraints && typeof patch.constraints === 'object') {
@@ -65,4 +74,20 @@ export function shouldOfferAllergyAsk(session, utterance = '') {
   if (/\ballerg|peanut|shellfish|gluten|dairy|nut[- ]free/i.test(utterance)) return false;
   // Ask once when committing to cook or inventing a dish.
   return /\b(?:cook|make|recipe|dinner|lunch|breakfast|surprise|write|draft)\b/i.test(utterance);
+}
+
+
+export function restoreGroceryPreview(value) {
+  if (!value || value.name !== 'update_shopping_list' || typeof value.recipeId !== 'string'
+      || !value.recipeId || !value.recipeRevision || typeof value.recipeRevision !== 'string'
+      || typeof value.title !== 'string' || !Number.isInteger(value.servings)
+      || value.servings < 1 || value.servings > 24 || !Array.isArray(value.missing)
+      || !value.missing.length || value.missing.length > 100) return null;
+  if (!value.missing.every(item => typeof item === 'string' && item.length <= 180)) return null;
+  const excluded = Array.isArray(value.excluded) ? value.excluded.filter(item => typeof item === 'string').slice(0, 100) : [];
+  return {
+    name: 'update_shopping_list', recipeId: value.recipeId, recipeRevision: value.recipeRevision,
+    title: value.title.slice(0, 200), servings: value.servings, missing: value.missing,
+    excluded, pantryEmpty: value.pantryEmpty === true, unknown: Number(value.unknown) || 0,
+  };
 }
