@@ -5,6 +5,7 @@ import { checkAdvance } from '../../../shared/live-tools';
 import type { VoiceEffect, VoiceMode } from '../../../shared/hands-free';
 import type { CookExtras } from '@/lib/cookSync';
 import type { ShowChefAnswer } from '@/features/voice/ShowChef';
+import { speakEnglish } from '@/lib/englishVoice';
 
 // The cooking companion's session state. The app holds it, not the model: the step, the cook's own reports, the thermometer readings,
 // the warnings and the mode. Every tool, spoken command and button goes through here, so they cannot disagree.
@@ -92,6 +93,14 @@ export function useCookCompanion(inputs: Inputs) {
     else if (effect.type === 'guidance') setPaused(effect.paused);
     else if (effect.type === 'mode') setMode(effect.value);
     else if (effect.type === 'finish.ask') latest.current.askFinish();
+    else if (effect.type === 'speak') {
+      const text = String(effect.text || '').trim();
+      if (text) {
+        // On-screen step stays the truth; TTS repeats it so “repeat that” is not a silent no-op.
+        setAdvice({ id: 'repeat-step', steps: [text], urgent: false });
+        void speakEnglish(text);
+      }
+    }
   }, [addObservations, addTemperature, setMode, setPaused, update]);
 
   const criteria: Criteria | null = useMemo(() => (inputs.recipe ? readinessCriteria(inputs.recipe, inputs.step) : null), [inputs.recipe, inputs.step]);

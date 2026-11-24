@@ -1,21 +1,25 @@
+import { DestinationHeading } from '@/kit/DestinationHeading';
+import { pantryReadiness } from '../../../shared/pantry-match';
+import { weekGroceryChanges } from '../../../shared/week-groceries';
+import { pantryExpiries } from '../../../shared/pantry-expiry';
 import { watchVoiceWeek } from '@/lib/weekVoice';
 import { openChloeMode } from '@/features/assistant/openAssistant';
-import { clearMealCompletion } from '../../../shared/cook-flow';
+import { clearMealCompletion, cookHref } from '../../../shared/cook-flow';
 import { loadPublishedCatalog } from '@/lib/catalog';
 import { selectedPlanDays } from '../../../shared/plan-days';
 import { ResultPager, useResultPage } from '@/kit/ResultPager';
 import { useFocusEffect } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/kit/Button';
 import { Icon, IconName } from '@/kit/Icon';
-import { Rise } from '@/kit/Motion';
 import { Sheet, SheetRow } from '@/kit/Sheet';
 import { chefApi, PlanDay, Recipe } from '@/lib/chefApi';
-import { kitchen, PlanPrefs, ShopItem } from '@/lib/kitchen';
+import { kitchen, PlanPrefs, ShopItem, PantryItem } from '@/lib/kitchen';
 import { addDays, asDay, isoDay, Meal, MEALS, mealOf, midnight, slotKey, startOf, todayIn, Week } from '@/lib/plan';
-import { syncPlanGroceries } from '@/lib/planGroceries';
+import { leftoverServings, previewPlanGroceries, syncPlanGroceries } from '@/lib/planGroceries';
 import { ALLERGENS, blockedReason, DIETS, Life } from '@/lib/safety';
 import { cardTime, formatMinutes } from '@/lib/time';
 import { Choice, DishPhoto } from '@/features/menu/ui';
@@ -61,6 +65,7 @@ function lifeWith(life: Life, prefs: PlanPrefs): Life {
 
 export default function MealPlanScreen() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const [tab, setTab] = useState<Tab>('week');
   const [week, setWeek] = useState<Week>({});
@@ -69,6 +74,12 @@ export default function MealPlanScreen() {
   const [catalog, setCatalog] = useState<Recipe[]>([]);
   const [history, setHistory] = useState<Week[]>([]);
   const [shop, setShop] = useState<ShopItem[]>([]);
+  const [pantry, setPantry] = useState<PantryItem[]>([]);
+  const [displayMeal, setDisplayMeal] = useState<Meal>('dinner');
+  const [linkedMove, setLinkedMove] = useState<{ next: Week; to: number } | null>(null);
+  const [swap, setSwap] = useState<{ next: Week; base: string; changes: ReturnType<typeof weekGroceryChanges>; title: string } | null>(null);
+  const operation = React.useRef(false);
+  const desktop = useWindowDimensions().width >= 1024;
   const [selected, setSelected] = useState(0);
   const [slot, setSlot] = useState<Meal>('dinner');
   const [wizard, setWizard] = useState(false);
@@ -80,13 +91,13 @@ export default function MealPlanScreen() {
   const loadedStart = React.useRef('');
   useFocusEffect(useCallback(() => {
     let live = true;
-    const reload = () => Promise.all([kitchen.mealPlan(), kitchen.planPrefs(), kitchen.life(), kitchen.planHistory(), kitchen.shop()]).then(([stored, preferences, household, saved, groceries]) => {
+    const reload = () => Promise.all([kitchen.mealPlan(), kitchen.planPrefs(), kitchen.life(), kitchen.planHistory(), kitchen.shop(), kitchen.pantry()]).then(([stored, preferences, household, saved, groceries, stock]) => {
       if (!live) return;
       const loaded = (stored as Week) || {};
       setWeek(loaded);
       const anchor = isoDay(startOf(loaded));
       if (loadedStart.current !== anchor) setSelected(todayIn(startOf(loaded)));
-      loadedStart.current = anchor; setPrefs(preferences); setLife(household); setHistory(saved as Week[]); setShop(groceries);
+      loadedStart.current = anchor; setPrefs(preferences); setLife(household); setHistory(saved as Week[]); setShop(groceries); setPantry(stock);
     }).catch(() => { if (live) setError('Could not refresh your plan. Your saved meals are unchanged.'); });
     void reload();
     const unsubscribe = watchVoiceWeek(() => { void reload(); });
@@ -95,13 +106,13 @@ export default function MealPlanScreen() {
   }, []));
 
   const byId = useMemo(() => new Map(catalog.map((recipe) => [recipe.id, recipe])), [catalog]);
-  const start = (week.days || []).length ? startOf(week) : midnight();
+  const start = startOf(week);
   const dateAt = (index: number) => addDays(start, index);
   const dayName = (index: number) => dateAt(index).toLocaleDateString(undefined, { weekday: 'short' });
   const days = week.days || [];
   const at = (index: number, meal: Meal) => days.find((day) => day.day === index + 1 && mealOf(day) === meal) || null;
   // The slots shown are the meals the person plans, plus any meal already in the plan.
-  const slots = MEALS.filter((item) => (prefs?.meals || ['dinner']).includes(item.id) || days.some((day) => mealOf(day) === item.id));
+  const slots = MEALS.filter((item) => item.id === displayMeal || (item.id !== 'dinner' && days.some((day) => day.day === selected + 1 && mealOf(day) === item.id)));
   const cooked = cookedKeys(week);
   const servings = prefs?.servings || 2;
   const currency = prefs?.currency || 'USD';
@@ -112,13 +123,14 @@ export default function MealPlanScreen() {
 
   async function persist(next: Week, message = '', people = servings) {
     try { await kitchen.saveMealPlan(next); }
-    catch { setError('Could not save your changes. Your week is unchanged.'); return; }
+    catch { setError('Could not save your changes. Your week is unchanged.'); return false; }
     setWeek(next);
     {
       const synced = await syncPlanGroceries(next.days || [], day => { const base = Number(day.recipeServings) || Number(byId.get(day.id)?.servings); return base ? (Number(day.cookFor) || people) / base : 1; }).catch(() => { setError("Your meals were saved, but the shopping list could not update. Try saving the plan again."); return null; });
       if (synced) setShop(synced.items);
     }
     setNotice(message);
+    return true;
   }
 
   async function archive() {
@@ -147,7 +159,7 @@ export default function MealPlanScreen() {
       const words = saved.goals.map((id) => GOALS.find((item) => item.id === id)?.words || '').join(' ');
       const notes = await kitchen.notes();
       // Map chosen calendar weekdays to the actual start of this plan.
-      const first = midnight();
+      const first = start;
       const weekendDays = selectedPlanDays(isoDay(first), saved.flexibleDays ?? [0, 6], saved.days);
       const result = await chefApi.mealPlan({
         goals: words,
@@ -166,7 +178,10 @@ export default function MealPlanScreen() {
         setWeek({ ...week, excluded: result.excluded || [] });
         return;
       }
-      await persist({ start: isoDay(first), days: result.days, bench: result.bench || [], note: result.note, excluded: result.excluded || [], cooked: [] }, (() => { const wanted = Number(saved.days) * Math.max(1, (saved.meals || ['dinner']).length); const got = result.days.length; const limits = [saved.diets?.length ? saved.diets.join(', ') : '', saved.maxMinutes ? `${saved.maxMinutes} minutes or less` : '', saved.allergies?.length ? 'your allergies' : ''].filter(Boolean).join(', '); return got >= wanted ? `Your ${saved.days}-day plan is ready with ${got} ${got === 1 ? 'meal' : 'meals'}. Review your shopping list for the ingredients.` : `Partly planned: ${got} of ${wanted} ${wanted === 1 ? 'meal' : 'meals'}. Only ${got === 1 ? 'one published recipe fits' : `${got} published recipes fit`}${limits ? ` ${limits}` : ' your choices'}. Nothing was loosened to fill the rest. Repeat a meal, choose a longer time, or change the diet in Preferences.`; })() , saved.servings);
+      const kept = days.filter((item) => item.locked || item.kind || days.some((row) => row.kind === 'leftovers' && row.cooksAfter === item.day && mealOf(row) === mealOf(item)));
+      const keptSlots = new Set(kept.map((item) => slotKey(item.day, mealOf(item))));
+      const generated = [...kept, ...result.days.filter((item) => !keptSlots.has(slotKey(item.day, mealOf(item))))];
+      await persist({ start: isoDay(first), days: generated, bench: result.bench || [], note: result.note, excluded: result.excluded || [], cooked: [...cooked].filter((key) => keptSlots.has(key)) }, (() => { const wanted = Number(saved.days) * Math.max(1, (saved.meals || ['dinner']).length); const got = result.days.length; const limits = [saved.diets?.length ? saved.diets.join(', ') : '', saved.maxMinutes ? `${saved.maxMinutes} minutes or less` : '', saved.allergies?.length ? 'your allergies' : ''].filter(Boolean).join(', '); return got >= wanted ? `Your ${saved.days}-day plan is ready with ${got} ${got === 1 ? 'meal' : 'meals'}. Review your shopping list for the ingredients.` : `Partly planned: ${got} of ${wanted} ${wanted === 1 ? 'meal' : 'meals'}. Only ${got === 1 ? 'one published recipe fits' : `${got} published recipes fit`}${limits ? ` ${limits}` : ' your choices'}. Nothing was loosened to fill the rest. Repeat a meal, choose a longer time, or change the diet in Preferences.`; })() , saved.servings);
       setSelected(0);
       setTab('week');
     } catch (error) {
@@ -176,28 +191,91 @@ export default function MealPlanScreen() {
     }
   }
 
-  function setMeal(index: number, meal: Meal, item: PlanDay | null, message: string) {
+  async function setMeal(index: number, meal: Meal, item: PlanDay | null, message: string, preview = false) {
+    if (operation.current) return;
+    const old = at(index, meal);
+    if (old?.locked && (!item || item.id !== old.id)) { setError('Unlock this meal before changing it.'); return; }
+    if (old && (!item || item.id !== old.id) && days.some((entry) => entry.kind === 'leftovers' && entry.cooksAfter === old.day && mealOf(entry) === meal)) {
+      setError('A leftover meal depends on this one. Change that leftover night first.');
+      return;
+    }
     const rest = days.filter((day) => !(day.day === index + 1 && mealOf(day) === meal));
-    const next = item ? [...rest, { ...item, day: index + 1, meal }].sort((a, b) => a.day - b.day) : rest;
-    const done = [...cooked].filter((key) => key !== slotKey(index + 1, meal));
-    persist({ ...week, start: days.length ? week.start : isoDay(midnight()), days: next, cooked: done }, message);
+    const nextDays = item ? [...rest, { ...item, day: index + 1, meal }].sort((a, b) => a.day - b.day) : rest;
+    const next = { ...week, start: isoDay(start), days: nextDays, cooked: clearMealCompletion(week, index + 1, meal).cooked };
+    if (!preview) { await persist(next, message); return; }
+    setSheet(null);
+    setError('');
+    operation.current = true;
+    try {
+      const [before, after] = await Promise.all([previewPlanGroceries(days, scaleFor), previewPlanGroceries(nextDays, scaleFor)]);
+      setSwap({ next, changes: weekGroceryChanges(before.items, after.items), base: JSON.stringify(week), title: item?.title || '' });
+    } catch { setError('Could not preview the grocery changes. Your week is unchanged.'); }
+    finally { operation.current = false; }
   }
 
-  function swapSuggestion(index: number, meal: Meal) {
-    const current = at(index, meal);
-    const bench = week.bench || [];
-    const replacement = bench.find((item) => mealOf(item) === meal && !days.some((day) => day.id === item.id));
-    if (!current || !replacement) return;
-    const nextBench = [...bench.filter((item) => item.id !== replacement.id), { ...current, day: 0 }];
-    const nextDays = days.map((day) => (day.day === index + 1 && mealOf(day) === meal ? { ...replacement, day: index + 1, meal } : day));
-    persist({ ...clearMealCompletion(week,index+1,meal), days: nextDays, bench: nextBench }, `${replacement.title} replaced ${current.title}.`);
-    setSheet(null);
+  async function applySwap() {
+    if (!swap || operation.current) return;
+    operation.current = true;
+    try {
+      const stored = await kitchen.mealPlan();
+      if (JSON.stringify(stored || {}) !== swap.base) {
+        setError('The calendar changed. Choose a meal again to review fresh grocery changes.');
+        setSwap(null);
+        return;
+      }
+      const [before, after] = await Promise.all([previewPlanGroceries(days, scaleFor), previewPlanGroceries(swap.next.days || [], scaleFor)]);
+      const changes = weekGroceryChanges(before.items, after.items);
+      if (JSON.stringify(changes) !== JSON.stringify(swap.changes)) {
+        setSwap({ ...swap, changes });
+        setError('Your pantry or list changed. Review the updated preview.');
+        return;
+      }
+      if (await persist(swap.next, `${swap.title} is on your calendar.`)) setSwap(null);
+    } catch { setError('Could not apply this update. Please try again.'); }
+    finally { operation.current = false; }
+  }
+
+  async function changeWeek(direction: number) {
+    if (operation.current) return;
+    operation.current = true;
+    setError('');
+    const target = isoDay(addDays(start, direction * 7));
+    const existing = history.find((item) => item.start === target);
+    const archive = history.filter((item) => item.start !== target && item.start !== isoDay(start));
+    if (days.length) archive.unshift({ ...week, start: isoDay(start), savedAt: new Date().toISOString() });
+    try {
+      await kitchen.savePlanHistory(archive);
+      if (await persist(existing || { start: target, days: [], cooked: [] })) {
+        setHistory(archive.slice(0, 6));
+        setSelected(todayIn(startOf({ start: target })));
+      }
+    } catch { setError('Could not switch weeks. Your calendar is unchanged.'); }
+    finally { operation.current = false; }
   }
 
   function move(from: number, to: number, meal: Meal) {
     const a = at(from, meal);
     const b = at(to, meal);
     if (!a || from === to) return;
+    if (a.locked || b?.locked) { setError('Unlock the meal before moving it.'); return; }
+    const linked = days.filter((day) => day.kind === 'leftovers' && mealOf(day) === meal && day.cooksAfter === a.day && day !== b);
+    const targetLinked = b && (b.kind === 'leftovers' || days.some((day) => day.kind === 'leftovers' && mealOf(day) === meal && day.cooksAfter === b.day));
+    if (linked.length && !b) {
+      const delta = to - from;
+      const carried = linked.map((item) => ({ ...item, day: item.day + delta, cooksAfter: to + 1 }));
+      const others = days.filter((item) => item !== a && !linked.includes(item));
+      if (carried.every((item) => item.day >= 1 && item.day <= 7 && !item.locked && !others.some((existing) => existing.day === item.day && mealOf(existing) === meal))) {
+        let next: Week = week;
+        for (const index of [from + 1, to + 1, ...linked.map((item) => item.day), ...carried.map((item) => item.day)]) next = clearMealCompletion(next, index, meal);
+        setSheet(null);
+        setLinkedMove({ next: { ...next, days: [...others, { ...a, day: to + 1 }, ...carried].sort((x, y) => x.day - y.day) }, to });
+        return;
+      }
+    }
+    if (targetLinked || linked.length || (a.kind === 'leftovers' && (a.cooksAfter || 0) >= to + 1)) {
+      setError('Moving this meal would affect a linked leftover night. Choose another day or adjust the leftover night first.');
+      return;
+    }
     const others = days.filter((day) => !((day.day === from + 1 || day.day === to + 1) && mealOf(day) === meal));
     const next = [...others, { ...a, day: to + 1 }, ...(b ? [{ ...b, day: from + 1 }] : [])].sort((x, y) => x.day - y.day);
     persist({ ...clearMealCompletion(clearMealCompletion(week, from + 1, meal), to + 1, meal), days: next }, b ? `Swapped ${dayName(from)} and ${dayName(to)}.` : `Moved to ${dayName(to)}.`);
@@ -235,25 +313,72 @@ export default function MealPlanScreen() {
   const minutes = days.filter((day) => day.day >= 1 && day.day <= 7).reduce((sum, day) => sum + Math.max(0, (day.minutes || 0) - (day.waitMinutes || 0)), 0);
   const soakTonight = selected < 6 ? days.find((day) => day.day === selected + 2 && (day.waitMinutes || 0) >= 120) || null : null;
   const toBuy = shop.filter((item) => !item.done).length;
-  const range = `${dateAt(0).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} – ${dateAt(6).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+  const useFirst = pantryExpiries(pantry, new Date(), 5).filter((item) => item.days >= 0).slice(0, 4);
+  const dinners = days.filter((item) => mealOf(item) === 'dinner');
+  const mealStatus = (entry: PlanDay) => {
+    if (entry.kind === 'out') return 'No groceries needed';
+    if (entry.kind === 'open') return 'Intentionally open';
+    if (entry.kind === 'leftovers') return `Leftovers from ${dayName((entry.cooksAfter || 1) - 1)}`;
+    if (!entry.ingredients?.length) return 'Check recipe ingredients';
+    const checked = pantryReadiness({
+      servings: Number(entry.recipeServings) || servings,
+      ingredients: entry.ingredients,
+    }, pantry, { servings: (entry.cookFor || servings) + leftoverServings(days, entry, servings), assumeStaples: false });
+    return checked.unknown.length ? 'Check pantry' : checked.missing.length ? `${checked.missing.length} items missing` : 'You have everything';
+  };
+  const startCooking = (entry: PlanDay) => {
+    const forCook = Math.min(24, (entry.cookFor || servings) + leftoverServings(days, entry, servings));
+    router.push(cookHref(entry.id, { start: isoDay(start), day: entry.day, meal: mealOf(entry) }, forCook) as never);
+  };
+  const agenda = (compact: boolean) => (
+    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line, paddingVertical: 2 }]}>
+      {[0, 1, 2, 3, 4, 5, 6].filter((index) => !compact || index !== selected).map((index) => {
+        const entry = at(index, displayMeal);
+        const photo = entry && entry.kind !== 'out' && entry.kind !== 'open' ? byId.get(entry.id) : undefined;
+        return <Pressable key={index} accessibilityRole="button"
+          accessibilityLabel={`${dayName(index)} ${dateAt(index).getDate()}, ${entry?.title || 'add meal'}`}
+          onPress={() => { setSelected(index); setSlot(displayMeal); if (!compact) setSheet(entry ? 'meal' : 'pick'); }}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: compact ? 50 : 79, borderBottomWidth: index === 6 ? 0 : 1, borderColor: colors.line, paddingVertical: 8 }}>
+          <Text style={{ width: 58, color: colors.text, fontFamily: 'Figtree_700Bold' }}>{dayName(index)} {dateAt(index).getDate()}</Text>
+          {!compact && (photo ? <DishPhoto recipe={photo} decorative small style={{ width: 86, height: 56, borderRadius: 12 }} />
+            : <View style={{ width: 60, height: 48, borderRadius: 12, backgroundColor: colors.surfaceSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={entry ? 'cal' : 'plus'} color={colors.accent} size={18} /></View>)}
+          <View style={{ flex: 1, gap: 3 }}>
+            <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: compact ? 14 : 16 }}>{entry?.title || 'Add a meal'}{entry?.locked ? ' · Kept' : ''}</Text>
+            {entry ? <Text style={[styles.meta, { color: colors.textMuted }]}>{[entry.kind ? '' : cardTime(entry), mealStatus(entry), entry.assignedCook ? `Cook: ${entry.assignedCook}` : ''].filter(Boolean).join(' · ')}</Text> : null}
+          </View>
+          <Icon name="chev" size={16} color={colors.accent} />
+        </Pressable>;
+      })}
+    </View>
+  );
+  const groceries = (
+    <View style={{ gap: 12, ...(desktop ? { width: 300 } : {}) }}>
+      <View style={[styles.card, { backgroundColor: colors.accentSoft, borderColor: colors.line, gap: 10 }]}>
+        <Text accessibilityRole="header" style={[styles.mealTitle, { color: colors.text }]}>Groceries</Text>
+        <Text style={{ color: colors.text }}>{dinners.filter((entry) => !entry.kind).length} dinners to cook · {dinners.filter((entry) => entry.kind === 'leftovers').length} leftover nights · {toBuy} items to buy</Text>
+        <Button label="View grocery list" onPress={() => router.push('/cookbook/shopping')} />
+      </View>
+      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line, gap: 8 }]}>
+        <Text accessibilityRole="header" style={[styles.mealTitle, { color: colors.text }]}>Use first</Text>
+        {useFirst.length ? useFirst.map((item) => <Text key={item.id} style={{ color: colors.text }}>{item.name} · {item.days ? `saved date in ${item.days} days` : 'saved date today'}</Text>)
+          : <Text style={{ color: colors.textMuted }}>No pantry dates coming up.</Text>}
+      </View>
+    </View>
+  );
+  const range = `${dateAt(0).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} to ${dateAt(6).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView style={{ flex: 1, backgroundColor: Platform.OS === 'web' ? 'transparent' : colors.background }} contentContainerStyle={styles.page}>
+      <ScrollView style={{ flex: 1, backgroundColor: Platform.OS === 'web' ? 'transparent' : colors.background }} contentContainerStyle={[styles.page, { paddingTop: Math.max(20, insets.top + 8) }]}>
         <View style={styles.column}>
-          <Rise>
-            <Text style={[styles.eyebrow, { color: colors.textMuted }]}>{range}</Text>
-            <Text style={[styles.title, { color: colors.text }]}>Plan your week</Text>
-            <Text style={[styles.sub, { color: colors.textMuted }]}>Choose your meals, then shop and prepare ahead.</Text>
-          </Rise>
+          <DestinationHeading title="Plan Week" detail={`${servings} ${servings === 1 ? 'person' : 'people'}`}>
+            <Button label="Plan with Chloe" fill={false} onPress={() => openChloeMode({ text: 'Help me plan my week. Ask about my schedule, servings, and what I want to use up.' })} />
+          </DestinationHeading>
 
-          <View style={{ backgroundColor: colors.accentSoft, borderRadius: 24, padding: 18, gap: 10 }}>
-            <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 21 }}>Plan with Chloe</Text>
-            <Text style={{ color: colors.text, lineHeight: 21 }}>“Put butternut squash soup on Sunday for two.”</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              <Button label="Talk through my week" onPress={() => openChloeMode({ text: 'Help me plan my week. First ask if I have a meal in mind or want ideas.' })} />
-              <Button label="Find new dinners" variant="secondary" onPress={() => openChloeMode({ text: 'Suggest new dinner ideas for my week.' })} />
-            </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            <Button label="‹" accessibilityLabel="Previous week" variant="secondary" fill={false} onPress={() => void changeWeek(-1)} />
+            <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>{range}</Text>
+            <Button label="›" accessibilityLabel="Next week" variant="secondary" fill={false} onPress={() => void changeWeek(1)} />
           </View>
 
           <View accessibilityRole="tablist" style={[styles.segment, { backgroundColor: colors.surfaceSoft }]}>
@@ -274,105 +399,49 @@ export default function MealPlanScreen() {
           ) : null}
 
           {tab === 'week' ? (
-            days.length ? (
-              <>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-                  {[0, 1, 2, 3, 4, 5, 6].map((index) => {
-                    const name = dayName(index);
-                    const on = index === selected;
-                    const count = days.filter((day) => day.day === index + 1).length;
-                    const allCooked = count > 0 && days.filter((day) => day.day === index + 1).every((day) => cooked.has(slotKey(index + 1, mealOf(day))));
-                    return (
-                      <Pressable key={index} accessibilityRole="button" accessibilityLabel={`${name} ${dateAt(index).getDate()}, ${count ? `${count} planned` : 'nothing planned'}`} accessibilityState={{ selected: on }} onPress={() => setSelected(index)} style={[styles.day, { backgroundColor: on ? colors.accentFill : colors.accentSoft, borderColor: 'transparent' }]}>
-                        <Text style={{ color: on ? colors.onAccent : colors.textMuted, fontFamily: 'Figtree_600SemiBold', fontSize: 12 }}>{name}</Text>
-                        <Text style={{ color: on ? colors.onAccent : colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>{dateAt(index).getDate()}</Text>
-                        <View style={{ flexDirection: 'row', gap: 3, marginTop: 2 }}>
-                          {Array.from({ length: Math.min(count, 3) }).map((_, dot) => (
-                            <View key={dot} style={[styles.dot, { backgroundColor: on ? colors.onAccent : allCooked ? colors.gold : colors.orange }]} />
-                          ))}
-                          {!count ? <View style={[styles.dot, { backgroundColor: 'transparent' }]} /> : null}
-                        </View>
-                      </Pressable>
-                    );
-                  })}
-                </ScrollView>
-
-                {soakTonight ? (
-                  <Pressable accessibilityRole="button" onPress={() => setSelected(selected + 1)} style={[styles.reminder, { backgroundColor: colors.goldSoft }]}>
-                    <Icon name="clock" size={18} color={colors.warning} />
-                    <Text style={{ flex: 1, color: colors.text, fontFamily: 'Figtree_600SemiBold', lineHeight: 20 }}>Tonight, for {dayName(selected + 1)}'s {soakTonight.title}: {soakTonight.waitNote || `allow ${formatMinutes(soakTonight.waitMinutes)} of soaking`}</Text>
-                  </Pressable>
-                ) : null}
-
-                <Text style={[styles.label, { color: colors.textMuted }]}>{dateAt(selected).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</Text>
-                <View style={{ gap: 10 }}>
-                  {slots.map((item) => {
-                    const entry = at(selected, item.id);
-                    const done = cooked.has(slotKey(selected + 1, item.id));
-                    if (!entry) {
-                      return (
-                        <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={`Add ${item.label.toLowerCase()}`} onPress={() => { setSlot(item.id); setSheet('pick'); }} style={[styles.empty, { borderColor: colors.line }]}>
-                          <Icon name="plus" size={18} color={colors.accent} />
-                          <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Add {item.label.toLowerCase()}</Text>
-                        </Pressable>
-                      );
-                    }
-                    return (
-                      <View key={item.id} style={[styles.meal, { backgroundColor: colors.surface, borderColor: colors.line, opacity: done ? 0.7 : 1 }]}>
-                        <Pressable accessibilityRole="button" accessibilityLabel={`${item.label}: ${entry.title}. Open recipe`} onPress={() => router.push({ pathname: `/home/recipe/${entry.id}`, params: { planStart: isoDay(start), planDay: String(entry.day), planMeal: item.id } })} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-                        <DishPhoto small recipe={byId.get(entry.id) || ({ title: entry.title, cuisine: entry.cuisine } as Recipe)} style={styles.thumb} />
-                        <View style={{ flex: 1, gap: 3 }}>
-                          <Text style={[styles.slot, { color: colors.accent }]}>{item.label}{done ? ' · cooked ✓' : ''}</Text>
-                          <Text numberOfLines={2} style={[styles.mealTitle, { color: colors.text }]}>{entry.title}</Text>
-                          <Text style={[styles.meta, { color: colors.textMuted }]}>{[cardTime(entry), entry.cuisine, `for ${Number(entry.cookFor) || servings}`].filter(Boolean).join(' · ')}</Text>
-                          {(entry.waitMinutes || 0) >= 120 && entry.waitNote ? <Text style={[styles.meta, { color: colors.warning }]}>Start the day before: {entry.waitNote}</Text> : null}
-                        </View>
-                        </Pressable>
-                        <Pressable accessibilityRole="button" accessibilityLabel={`${entry.title}, options`} onPress={() => { setSlot(item.id); setSheet('meal'); }} hitSlop={8} style={[styles.more, { backgroundColor: colors.surfaceSoft }]}>
-                          <Text style={{ color: colors.text, fontSize: 16, lineHeight: 16 }}>•••</Text>
-                        </Pressable>
-                      </View>
-                    );
-                  })}
-                </View>
-
-                <View style={[styles.card, { backgroundColor: colors.clearLight, borderWidth: 1, borderColor: colors.glassLine }]}>
-                  <View style={styles.stats}>
-                    <Stat value={`${days.length}`} label="meals" />
-                    <Stat value={minutes ? formatMinutes(minutes) : '–'} label="prep & cooking" />
-                    <Stat value={`${toBuy}`} label="to buy" />
-                  </View>
-                  <Text style={[styles.meta, { color: colors.textMuted, lineHeight: 18 }]}>Times include prep. Soaking and resting are shown on each meal but not counted here. Groceries are scaled for {servings} {servings === 1 ? 'person' : 'people'} and skip what's in My Kitchen.</Text>
-                </View>
-
-                <View style={styles.actions}>
-                  <Action icon="sparkle" label="Regenerate" onPress={() => setWizard(true)} />
-                  <Action icon="cart" label="Shopping list" onPress={() => router.push('/cookbook/shopping')} />
-                  <Action icon="leaf" label="Prepare ahead" onPress={() => router.push('/home/prep')} />
-                  {history.length ? <Action icon="list" label="Saved plans" onPress={() => setSheet('saved')} /> : null}
-                  <Action icon="box" label="Clear week" onPress={clearWeek} />
-                </View>
-              </>
-            ) : (
-              <View style={[styles.hero, { backgroundColor: colors.clearLight, borderWidth: 1, borderColor: colors.glassLine }]}>
-                <View style={[styles.heroIcon, { backgroundColor: colors.clearLightStrong, borderWidth: 1, borderColor: colors.glassLine }]}><Icon name="cal" size={28} color={colors.accent} /></View>
-                <Text style={[styles.heroTitle, { color: colors.text }]}>Your week is ready for something delicious.</Text>
-                <Text style={[styles.sub, { color: colors.textMuted, textAlign: 'center' }]}>Build around your household, schedule, and food preferences. Review the ingredients before cooking.</Text>
-                {/* The assumptions a generated week uses, visible and editable before generating. */}
-                <View style={{ width: '100%', padding: 12, borderRadius: 14, backgroundColor: colors.surfaceSoft, gap: 4 }}>
-                  <Text style={[styles.sub, { color: colors.text }]}>{[`For ${servings} ${servings === 1 ? 'person' : 'people'}`, (prefs?.meals || ['dinner']).map((id) => MEALS.find((item) => item.id === id)?.label).join(', '), prefs?.diets.length ? prefs.diets.map((id) => DIETS.find((item) => item[0] === id)?.[1]).join(', ') : 'no diet set', prefs?.allergies.length ? `avoiding ${prefs.allergies.map((id) => ALLERGENS.find((item) => item.id === id)?.label).join(', ')}` : 'no allergies set', TIMES.find((item) => item.value === (prefs?.maxMinutes || 0))?.label || 'any cooking time'].join(' · ')}</Text>
-                  <Pressable accessibilityRole="button" onPress={() => setTab('preferences')} style={{ minHeight: 36, justifyContent: 'center' }}><Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold' }}>Change these</Text></Pressable>
-                </View>
-                <View style={{ width: '100%', gap: 10, marginTop: 6 }}>
-                  <Button label={busy ? 'Planning…' : 'Generate my week'} loading={busy} onPress={() => setWizard(true)} />
-                  <Button label="Build it myself" variant="secondary" onPress={() => { setSelected(0); setSlot('dinner'); setSheet('pick'); }} />
-                  {history.length ? <Button label="Use a saved plan" variant="secondary" onPress={() => setSheet('saved')} /> : null}
-                </View>
+            <View style={{ gap: 14 }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {MEALS.map(({ id, label }) => <Choice key={id} label={label} selected={id === displayMeal} onPress={() => setDisplayMeal(id)} />)}
               </View>
-            )
+              {desktop ? <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 16 }}>
+                <View style={{ flex: 1 }}>{agenda(false)}</View>{groceries}
+              </View> : <>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                  {[0, 1, 2, 3, 4, 5, 6].map((index) => <Pressable key={index} accessibilityRole="button"
+                    accessibilityLabel={`${dayName(index)} ${dateAt(index).getDate()}`} accessibilityState={{ selected: index === selected }} onPress={() => setSelected(index)}
+                    style={[styles.day, { backgroundColor: index === selected ? colors.accentFill : colors.surface, borderColor: colors.line }]}>
+                    <Text style={{ color: index === selected ? colors.onAccent : colors.text }}>{dayName(index)}</Text>
+                    <Text style={{ color: index === selected ? colors.onAccent : colors.text, fontFamily: 'Figtree_700Bold' }}>{dateAt(index).getDate()}</Text>
+                  </Pressable>)}
+                </ScrollView>
+                {slots.map((item) => {
+                  const entry = at(selected, item.id);
+                  const photo = entry && byId.get(entry.id);
+                  return <View key={item.id} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line, gap: 10 }]}>
+                    {photo ? <DishPhoto recipe={photo} decorative style={{ height: 175, width: '100%', borderRadius: 16 }} /> : null}
+                    <Text style={[styles.mealTitle, { color: colors.text }]}>{entry?.title || `Add ${item.label.toLowerCase()}`}</Text>
+                    {entry ? <Text style={[styles.meta, { color: colors.textMuted }]}>{[!entry.kind && cardTime(entry), !entry.kind && `for ${entry.cookFor || servings}`, mealStatus(entry), entry.assignedCook ? `Cook: ${entry.assignedCook}` : ''].filter(Boolean).join(' · ')}</Text> : null}
+                    {entry && !entry.kind && leftoverServings(days, entry, servings) > 0 ? <Text style={{ color: colors.text }}>
+                      Cook {(entry.cookFor || servings) + leftoverServings(days, entry, servings)} · Eat {entry.cookFor || servings} · Save {leftoverServings(days, entry, servings)}
+                    </Text> : null}
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                      {entry && !entry.kind ? <Button label="Start cooking" onPress={() => startCooking(entry)} /> : null}
+                      <Button label={entry ? 'Swap' : 'Add a meal'} variant="secondary" onPress={() => { setSlot(item.id); setSheet('pick'); }} />
+                      {entry ? <Button label="Meal options" variant="secondary" onPress={() => { setSlot(item.id); setSheet('meal'); }} /> : null}
+                    </View>
+                  </View>;
+                })}
+                {groceries}
+                {agenda(true)}
+              </>}
+              {soakTonight ? <Text style={{ color: colors.warning }}>For {dayName(selected + 1)}: {soakTonight.waitNote || 'Allow time to soak.'}</Text> : null}
+              <View style={styles.actions}>
+                <Action icon="sparkle" label="Generate week" onPress={() => setWizard(true)} />
+                <Action icon="leaf" label="Prepare ahead" onPress={() => router.push('/home/prep')} />
+                {history.length ? <Action icon="list" label="Saved plans" onPress={() => setSheet('saved')} /> : null}
+              </View>
+            </View>
           ) : null}
-
-
 
           {tab === 'preferences' ? (
             <View style={{ gap: 12 }}>
@@ -399,8 +468,16 @@ export default function MealPlanScreen() {
       <Sheet visible={sheet === 'meal' && Boolean(meal)} onClose={() => setSheet(null)} title={meal?.title || ''}>
         {meal ? (
           <>
-            <SheetRow icon="flame" label="Open in Cook" onPress={() => { setSheet(null); router.push({ pathname: '/home/cook-with', params: { recipe: meal.id, planStart: isoDay(start), planDay: String(meal.day), planMeal: slot } }); }} />
-            {(week.bench || []).some((item) => mealOf(item) === slot && !days.some((day) => day.id === item.id)) ? <SheetRow icon="sparkle" label="Swap for a suggestion" onPress={() => swapSuggestion(selected, slot)} /> : null}
+            {!meal.kind ? <SheetRow icon="flame" label="Start cooking" onPress={() => { setSheet(null); startCooking(meal); }} /> : null}
+            {!meal.kind ? <SheetRow icon="search" label="Open recipe" onPress={() => { setSheet(null); router.push(`/home/recipe/${meal.id}`); }} /> : null}
+            <SheetRow icon="bookmark" label={meal.locked ? 'Unlock meal' : 'Keep this meal'} onPress={() => {
+              void persist({ ...week, days: days.map((row) => row === meal ? { ...row, locked: !row.locked } : row) }, meal.locked ? 'Meal unlocked.' : 'Meal kept.');
+              setSheet(null);
+            }} />
+            {!meal.kind ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {[1, 2, 3, 4, 5, 6].map((value) => <Choice key={value} label={`For ${value}`} selected={(meal.cookFor || servings) === value}
+                onPress={() => void setMeal(selected, slot, { ...meal, cookFor: value }, 'Servings updated.', true)} />)}
+            </View> : null}
             <SheetRow icon="search" label="Choose a different dish" onPress={() => setSheet('pick')} />
             <SheetRow icon="star" label={cooked.has(slotKey(selected + 1, slot)) ? 'Mark as not cooked' : 'Mark as cooked'} onPress={() => toggleCooked(selected, slot)} />
             <Text style={[styles.label, { color: colors.textMuted, marginTop: 8 }]}>Move {slotLabel.toLowerCase()} to</Text>
@@ -409,13 +486,62 @@ export default function MealPlanScreen() {
                 <Choice key={index} label={at(index, slot) ? `${dayName(index)} ⇄` : dayName(index)} selected={false} onPress={() => move(selected, index, slot)} />
               ))}
             </View>
+            {life?.people.length && !meal.kind ? <>
+              <Text style={[styles.label, { color: colors.textMuted }]}>Assign cook</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {life.people.map((person) => <Choice key={person.id} label={person.name} selected={meal.assignedCook === person.name} onPress={() => {
+                  void persist({ ...week, days: days.map((row) => row === meal ? { ...row, assignedCook: row.assignedCook === person.name ? undefined : person.name } : row) });
+                  setSheet(null);
+                }} />)}
+              </View>
+            </> : null}
             <SheetRow icon="box" label="Remove from this day" danger onPress={() => { setMeal(selected, slot, null, `${meal.title} was removed.`); setSheet(null); }} />
           </>
         ) : null}
       </Sheet>
 
       <Sheet visible={sheet === 'pick'} onClose={() => setSheet(null)} title={`${slotLabel} for ${dayName(selected)}`}>
-        <Picker catalog={catalog} meal={slot} life={life} bench={(week.bench || []).filter((item) => mealOf(item) === slot)} taken={days.map((day) => day.id)} onPick={(recipe) => { setMeal(selected, slot, asDay(recipe, selected + 1, slot), `${recipe.title} is ${slotLabel.toLowerCase()} on ${dayName(selected)}.`); setSheet(null); }} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <Choice label={`${slotLabel} out`} selected={false} onPress={() => {
+            void setMeal(selected, slot, { id: `out-${selected}-${slot}`, title: `${slotLabel} out`, day: selected + 1, meal: slot, kind: 'out', cuisine: '', minutes: 0, why: '' }, '', true);
+          }} />
+          <Choice label="Leave open" selected={false} onPress={() => {
+            void setMeal(selected, slot, { id: `open-${selected}-${slot}`, title: 'Left open', day: selected + 1, meal: slot, kind: 'open', cuisine: '', minutes: 0, why: '' }, '', true);
+          }} />
+        </View>
+        {days.filter((entry) => !entry.kind && entry.day < selected + 1 && mealOf(entry) === slot).slice(-4).map((entry) => (
+          <SheetRow key={entry.day} icon="leaf" label={`Leftovers from ${dayName(entry.day - 1)}`} detail={entry.title} onPress={() => {
+            void setMeal(selected, slot, { ...entry, title: `Leftover ${entry.title}`, kind: 'leftovers', cooksAfter: entry.day, ingredients: [], locked: false }, '', true);
+          }} />
+        ))}
+        <Picker catalog={catalog} meal={slot} life={life} bench={(week.bench || []).filter((item) => mealOf(item) === slot)}
+          taken={days.map((day) => day.id)} onPick={(recipe) => void setMeal(selected, slot, {
+            ...asDay(recipe, selected + 1, slot), cookFor: at(selected, slot)?.cookFor,
+          }, '', true)} />
+      </Sheet>
+
+      <Sheet visible={Boolean(linkedMove)} onClose={() => setLinkedMove(null)} title="Move both meals?">
+        {linkedMove ? <View style={{ gap: 10 }}>
+          <Text style={{ color: colors.text }}>This meal supplies a leftover night. Both can move together without replacing another meal.</Text>
+          <Button label="Move both" onPress={() => {
+            void persist(linkedMove.next, 'Moved the meal and its leftover night.').then((ok) => {
+              if (ok) { setSelected(linkedMove.to); setLinkedMove(null); }
+            });
+          }} />
+          <Button label="Keep both dates" variant="secondary" onPress={() => setLinkedMove(null)} />
+        </View> : null}
+      </Sheet>
+
+      <Sheet visible={Boolean(swap)} onClose={() => setSwap(null)} title="Review grocery changes">
+        {swap ? <View style={{ gap: 12 }}>
+          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>{swap.title}</Text>
+          {!swap.changes.add.length && !swap.changes.remove.length && !swap.changes.adjust.length ? <Text style={{ color: colors.textMuted }}>No changes to your grocery list.</Text> : null}
+          {swap.changes.add.map((item, index) => <Text key={`add${index}`} style={{ color: colors.text }}>Add · {item.name} · {item.amount}</Text>)}
+          {swap.changes.adjust.map((item, index) => <Text key={`adjust${index}`} style={{ color: colors.text }}>Change · {item.name} · {item.before} → {item.amount}</Text>)}
+          {swap.changes.remove.map((item, index) => <Text key={`remove${index}`} style={{ color: colors.textMuted }}>Remove from plan list · {item.name}</Text>)}
+          <Button label="Apply meal change" onPress={() => void applySwap()} />
+          <Button label="Keep this meal" variant="secondary" onPress={() => setSwap(null)} />
+        </View> : null}
       </Sheet>
 
       <Sheet visible={sheet === 'saved'} onClose={() => setSheet(null)} title="Saved plans">
@@ -601,7 +727,7 @@ function Wizard({ visible, initial, onClose, onDone }: { visible: boolean; initi
 
 const styles = StyleSheet.create({
   page: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 60, alignItems: 'center' },
-  column: { width: '100%', maxWidth: 760, gap: 18 },
+  column: { width: '100%', maxWidth: 1160, gap: 18 },
   eyebrow: { fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 0, textTransform: 'none' },
   title: { fontFamily: 'Figtree_700Bold', fontSize: 30, lineHeight: 36, letterSpacing: -0.6, marginTop: 4 },
   sub: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22, marginTop: 4 },

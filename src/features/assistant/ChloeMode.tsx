@@ -3449,7 +3449,13 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   const micLive = realtimeOn && phase !== 'paused';
   const statusLabel = voiceEngine === 'connecting'
     ? note || 'Connecting live voice…'
-    : phase === 'speaking' ? 'Speaking' : phase === 'thinking' ? 'Thinking…' : micLive ? 'Listening' : 'Microphone muted';
+    : phase === 'offline' ? 'Disconnected'
+      : phase === 'camera' ? 'Waiting for a photo'
+        : micBlocked ? 'Microphone blocked'
+          : phase === 'speaking' ? 'Speaking'
+            : phase === 'thinking' ? 'Thinking…'
+              : micLive ? 'Listening'
+                : 'Microphone muted';
   const history = lines.slice(-TRANSCRIPT_LIMIT);
   const cookView = entry.current.getCookView?.();
 

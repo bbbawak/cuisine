@@ -34,7 +34,7 @@ export function CookingBoard({ tools = true, compactEmpty = false, hideEmpty = f
   useFocusEffect(useCallback(() => { if (visited.current) reload(); else visited.current = true; }, [reload]));
   const [stopping, setStopping] = useState(false);
   const [stopError, setStopError] = useState('');
-  const session = data?.session;
+  const session = data?.session?.timersOnly ? null : data?.session;
   const requested = data && selection && selection.start === data.week.start ? data.week.days?.find((entry) => entry.id === params.recipe && entry.day === selection.day && mealOf(entry) === selection.meal && !(data.week.cooked || []).some((mark) => mark === `${entry.day}:${mealOf(entry)}` || (typeof mark === 'number' && mark === entry.day && mealOf(entry) === 'dinner'))) : null;
   const now = new Date();
   const today = data ? pendingPlanMeals(data.week, isoDay(now)) : [];
@@ -68,13 +68,14 @@ export function CookingBoard({ tools = true, compactEmpty = false, hideEmpty = f
   if (quiet) {
     if (data && session) {
       return <View style={{ gap: 6 }}>
-        <QuietMeal colors={colors} eyebrow={`In progress · Step ${session.step + 1}`} title={session.title} action="Continue" name={`Continue ${session.title}`} onPress={() => router.push(cookHref(session.recipeId, session.plan, session.servings))} />
+        <QuietMeal colors={colors} eyebrow={`In progress · Step ${session.step + 1}`} title={session.title} action="Resume" name={`Resume ${session.title}`} onPress={() => router.push(cookHref(session.recipeId, session.plan, session.servings, session.revision))} />
         <Pressable accessibilityRole="button" accessibilityLabel={`Stop cooking ${session.title}`} onPress={() => setStopping(true)} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}><Text style={[styles.quietLabel, { color: colors.textMuted }]}>Stop cooking</Text></Pressable>
         {stopSheet}
       </View>;
     }
-    if (data && next) {
-      return <QuietMeal colors={colors} eyebrow={`Up next · ${mealName(mealOf(next))}`} title={next.title} detail={cardTime(next)} action="Start" name={`Cook ${next.title}`} onPress={() => router.push(cookHref(next.id, { start: data.week.start, day: next.day, meal: mealOf(next) }))} />;
+    const planned = requested || today.find(entry => mealOf(entry) === 'dinner' && !entry.kind) || today[0] || null;
+    if (data && planned) {
+      return <QuietMeal colors={colors} eyebrow={requested ? `From your plan · ${mealName(mealOf(planned))}` : mealOf(planned) === 'dinner' ? 'Tonight’s plan' : `Today’s plan · ${mealName(mealOf(planned))}`} title={planned.title} detail={cardTime(planned)} action="Start" name={`Cook ${planned.title}`} onPress={() => router.push(cookHref(planned.id, { start: data.week.start, day: planned.day, meal: mealOf(planned) }, planned.cookFor))} />;
     }
     return null;
   }
@@ -87,10 +88,10 @@ export function CookingBoard({ tools = true, compactEmpty = false, hideEmpty = f
           <Text style={[styles.eyebrow, { color: colors.warning }]}>In progress · Step {session.step + 1}</Text>
           <Text numberOfLines={3} style={[styles.heroTitle, { color: colors.text }]}>{session.title}</Text>
           <View style={styles.heroActions}>
-            <HeroButton label="Continue" name={`Continue ${session.title}`} icon="play" onPress={() => router.push(cookHref(session.recipeId, session.plan, session.servings))} />
+            <HeroButton label="Continue" name={`Continue ${session.title}`} icon="play" onPress={() => router.push(cookHref(session.recipeId, session.plan, session.servings, session.revision))} />
             <Pressable accessibilityRole="button" accessibilityLabel={`Stop cooking ${session.title}`} onPress={() => setStopping(true)} style={styles.heroQuiet}><Text style={[styles.quietLabel, { color: colors.textMuted }]}>Stop cooking</Text></Pressable>
           </View>
-        </View></Rise> : next ? <Rise><PlanPlate entry={next} eyebrow={`${requested ? 'From your plan' : 'Up next'} · ${mealName(mealOf(next))}`} meta={cardTime(next)} onCook={() => router.push(cookHref(next.id, { start: data!.week.start, day: next.day, meal: mealOf(next) }))} onRecipe={() => router.push(`/home/recipe/${next.id}`)} onOther={() => router.push('/explore?mode=all')} wide={width >= 720} /></Rise> : data && hideEmpty ? null : data && compactEmpty ? <Pressable accessibilityRole="button" accessibilityLabel={`${allCooked ? "Today's meals are done" : 'Nothing planned for today'}. Open your plan`} onPress={() => router.push('/home/meal-plan')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: pressed ? colors.surfaceSoft : colors.surface })}>
+        </View></Rise> : next ? <Rise><PlanPlate entry={next} eyebrow={`${requested ? 'From your plan' : 'Up next'} · ${mealName(mealOf(next))}`} meta={cardTime(next)} onCook={() => router.push(cookHref(next.id, { start: data!.week.start, day: next.day, meal: mealOf(next) }, next.cookFor))} onRecipe={() => router.push(`/home/recipe/${next.id}`)} onOther={() => router.push('/explore?mode=all')} wide={width >= 720} /></Rise> : data && hideEmpty ? null : data && compactEmpty ? <Pressable accessibilityRole="button" accessibilityLabel={`${allCooked ? "Today's meals are done" : 'Nothing planned for today'}. Open your plan`} onPress={() => router.push('/home/meal-plan')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: pressed ? colors.surfaceSoft : colors.surface })}>
           <Icon name="cal" size={18} color={colors.accent} />
           <View style={{ flex: 1 }}><Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>{allCooked ? "Today's meals are done" : 'Nothing planned for today'}</Text><Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18 }}>{upcoming ? `Next: ${upcoming.entry.title}, ${upcomingDay}` : allCooked ? 'Everything planned for today is cooked.' : 'Plan your week'}</Text></View>
           <Icon name="chev" size={18} color={colors.textMuted} />

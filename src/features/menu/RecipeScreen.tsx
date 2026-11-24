@@ -3,7 +3,7 @@ import { recordWeekRecipeView } from '@/lib/weekVoice';
 import {foodSafetyGuidance} from '../../../shared/food-safety-guidance';
 import { dishDescription, genericOrigin, sourceName } from '../../../shared/culinary-copy';
 import { recipeNutrition } from '../../../shared/recipe-nutrition';
-import { CookTimer, timerSeconds, pauseTimer, resumeTimer, extendTimer } from '../../../shared/cook-timer';
+import { CookTimer, timerSeconds, pauseTimer, resumeTimer, extendTimer, startCookTimer } from '../../../shared/cook-timer';
 import { stepCues } from '../../../shared/cook-cues';
 import { askTimerNotifications, notifyTimerFinished, previewTimerSound, setTimerSoundEnabled, timerSoundEnabled } from '@/lib/timer-alert';
 import { amountLabel, displayQuantity } from '../../../shared/quantity-display';
@@ -11,7 +11,7 @@ import { stepIngredients } from '../../../shared/step-uses';
 import { techniquesInStep, techniqueSentence } from '../../../shared/techniques';
 import { scaleStepText } from '../../../shared/step-text';
 import { readStep } from '../../../shared/step-guide';
-import { pantryCheck, pantryReadiness, recipeForServings, sameFood } from '../../../shared/pantry-match';
+import { pantryCheck, pantryReadiness, parseQuantity, recipeForServings, sameFood } from '../../../shared/pantry-match';
 import { mealExperience } from '../../../shared/recipe-quality';
 import { publicationState, recipeDetailNote, recipeSourceLine } from '../../../shared/recipe-provenance';
 import { classifications } from '../../../shared/catalog-model';
@@ -27,6 +27,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { playSoft } from '@/kit/click';
 import { Rise } from '@/kit/Motion';
 import { useReduceMotion } from '@/kit/useReduceMotion';
@@ -170,6 +171,7 @@ export function RecipeScreen() {
   const [unitSystem, chooseUnits] = useUnitSystem();
   const have = haveParam ? String(haveParam).split(',').filter(Boolean) : [];
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const { width } = useWindowDimensions();
   const wide = width >= 960;
@@ -242,7 +244,7 @@ export function RecipeScreen() {
   const pantryState = pantryChecked ? pantryCheck(stock) : 'unchecked';
   const pantryConfigured = pantryState === 'checked';
   const review = recipe && pantryConfigured ? pantryReadiness(recipe, stock, {servings:shownServings, assumeStaples}) : null;
-  const shownReview = recipe ? pantryReadiness(recipe, pantryConfigured ? stock : [], {servings:shownServings, assumeStaples:true}) : null;
+  const shownReview = recipe ? pantryReadiness(recipe, pantryConfigured ? stock : [], {servings:shownServings, assumeStaples}) : null;
 
   const gap = review ? {missing:[...review.missing, ...review.unknown].map(line=>line.name), pantry:review.assumed, used:review.lines.filter(line=>line.state==='available').map(line=>line.name), ready:review.ready} : null;
   useEffect(() => {
@@ -292,6 +294,7 @@ export function RecipeScreen() {
   }
 
   function groceryAddition(name: string) {
+    if (recipe?.quality?.status === 'blocked') return null;
     const food = (recipe?.ingredients || []).find((item) => item.name.toLowerCase() === name.toLowerCase());
     if (!food || !recipe) return null;
     const line = shownReview?.missing.find((row) => row.name.toLowerCase() === food.name.toLowerCase());
@@ -388,7 +391,7 @@ export function RecipeScreen() {
   }
 
   const sourcePlan = parseCookPlan(recipeParams);
-  const cookParams = new URLSearchParams({ servings:String(shownServings), ...(have.length ? { have: have.join(',') } : {}), ...(sourcePlan ? { planStart: sourcePlan.start, planDay: String(sourcePlan.day), planMeal: sourcePlan.meal } : {}) });
+  const cookParams = new URLSearchParams({ servings:String(shownServings), ...(recipe.revision ? { revision: recipe.revision } : {}), ...(have.length ? { have: have.join(',') } : {}), ...(sourcePlan ? { planStart: sourcePlan.start, planDay: String(sourcePlan.day), planMeal: sourcePlan.meal } : {}) });
   const cookHref = `/cook/${recipe.id}${cookParams.toString() ? '?' + cookParams : ''}`;
   const soakFirst = /soak|marinat/i.test(`${recipe.waitNote || ''} ${(recipe.steps || []).slice(0, 1).join(' ')}`);
   const waitLabel = /cool/i.test(recipe.waitNote || '') ? 'Cool' : soakFirst ? 'Soak' : 'Rest';
@@ -453,7 +456,7 @@ export function RecipeScreen() {
             <Text style={[styles.stepperSign, { color: colors.accent }]}>−</Text>
           </Pressable>
           <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 14, minWidth: 74, textAlign: 'center' }}>Serves {shownServings}</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="More servings" onPress={() => setServings(shownServings + 1)} hitSlop={8} style={styles.stepperBtn}>
+          <Pressable accessibilityRole="button" accessibilityLabel="More servings" onPress={() => setServings(Math.min(24, shownServings + 1))} hitSlop={8} style={styles.stepperBtn}>
             <Text style={[styles.stepperSign, { color: colors.accent }]}>+</Text>
           </Pressable>
           </View>
@@ -536,7 +539,7 @@ export function RecipeScreen() {
         <View style={[styles.hero, styles.heroCard, recipe.image ? { aspectRatio: wide ? 16 / 9 : 5 / 3 } : { height: 132 }, { maxWidth: wide ? 1080 : 760 }]}>
           <DishPhoto priority recipe={recipe} style={StyleSheet.absoluteFill} />
           <LinearGradient colors={['rgba(15,28,22,0.35)', 'rgba(15,28,22,0.05)', 'rgba(15,28,22,0.55)']} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
-          <View style={styles.heroBar}>
+          <View style={[styles.heroBar, { paddingTop: Math.max(16, insets.top) }]}>
             <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => {
               const raw = Array.isArray(recipeParams.returnTo) ? recipeParams.returnTo[0] : String(recipeParams.returnTo || '');
               let target = raw;
@@ -612,8 +615,8 @@ export function RecipeScreen() {
 
             <Rise index={2}><View style={[styles.banner, { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }]}>
               <View style={{ flex: 1, gap: 10 }}>
-                <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>Ready to cook?</Text>
-                {!pantryChecked ? <Text style={[styles.meta, { color: colors.textMuted }]}>Checking your pantry.</Text> : shownReview ? (() => {
+                <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>{recipe.quality?.status === 'blocked' ? 'Recipe quantities need review' : 'Ready to cook?'}</Text>
+                {recipe.quality?.status === 'blocked' ? <Text style={[styles.meta, { color: colors.textMuted }]}>Grocery additions and cooking are paused while Cuisine checks this revision.</Text> : !pantryChecked ? <Text style={[styles.meta, { color: colors.textMuted }]}>Checking your pantry.</Text> : shownReview ? (() => {
                   // Three different things, never mixed: what the pantry holds, what is already on the shopping list,
                   // and what is still needed and not listed yet.
                   const rows = [
@@ -633,7 +636,7 @@ export function RecipeScreen() {
                         const listedRow = row.kind !== 'have' && onList.includes(key);
                         const status = row.kind === 'have' ? { text: 'Have', fg: colors.success, bg: colors.successSoft }
                           : listedRow ? { text: 'On your list', fg: colors.accent, bg: colors.accentSoft }
-                          : row.kind === 'assumed' ? { text: 'Usually at home', fg: colors.textMuted, bg: colors.surfaceSoft }
+                          : row.kind === 'assumed' ? { text: 'Pantry staple', fg: colors.textMuted, bg: colors.surfaceSoft }
                           : { text: 'Need', fg: colors.warning, bg: colors.warningSoft };
                         const label = row.kind === 'have' ? `${row.name}, in your pantry` : listedRow ? `${row.name} is on your grocery list` : `Add ${row.detail} ${row.name} to the grocery list`;
                         return (
@@ -644,7 +647,8 @@ export function RecipeScreen() {
                         );
                       })}
                     </View>
-                    <Text style={[styles.meta, { color: colors.textMuted }]}>{toAdd.length ? `Adds ${toAdd.length} ${toAdd.length === 1 ? 'item' : 'items'}: ${toAdd.map((row) => row.name).join(', ')}. Items already listed are not added twice.` : listedCount ? 'Everything you need is on your shopping list.' : 'Nothing is missing for this recipe.'}</Text>
+                    <Text style={[styles.meta, { color: colors.textMuted }]}>{toAdd.length ? `Adds ${toAdd.length} ${toAdd.length === 1 ? 'item' : 'items'}: ${toAdd.map((row) => row.name).join(', ')}. Items already listed are not added twice.` : listedCount ? 'Required groceries are on your shopping list.' : 'No required groceries to add.'}</Text>
+                    {rows.some((row) => row.kind === 'assumed' && !onList.includes(row.name.toLowerCase())) ? <Text style={[styles.meta, { color: colors.textMuted }]}>Tap a pantry staple to add it if you need it.</Text> : null}
                     <View style={{ flexDirection: width < 640 ? 'column' : 'row', gap: 8 }}>
                       <View style={{ flex: 1 }}><QuietButton label="Add to shopping list" filled onPress={openShoppingList} /></View>
                       <View style={{ flex: 1 }}><QuietButton label="Add to plan" onPress={() => setPlanning(true)} /></View>
@@ -698,19 +702,19 @@ export function RecipeScreen() {
                 {recipe.image ? `${recipe.imageSource === 'generated' ? 'Image' : 'Photo credit'}. ${recipe.imageLabel || 'Photo'}${recipe.imageCredit && recipe.imageSource !== 'generated' ? `. ${recipe.imageCredit}` : ''}` : pictured.pending ? 'Loading a photograph of this dish. The recipe is ready to read.' : 'No photograph is on file yet. A generated picture is never shown as a real photo.'}
               </Text>
               <Pressable accessibilityRole="button" accessibilityLabel="Report an inaccuracy" onPress={() => setReportOpen((open) => !open)} style={{ minHeight: 36, justifyContent: 'center' }}><Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold' }}>Report an inaccuracy</Text></Pressable>
-              {reportOpen ? <View style={{ gap: 8 }}><TextInput accessibilityLabel="What looks wrong" value={reportText} onChangeText={setReportText} placeholder="What looks wrong in this recipe?" placeholderTextColor={colors.textMuted} multiline style={{ minHeight: 72, borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 12, color: colors.text, backgroundColor: colors.background }} />{reportNote ? <Text style={[styles.meta, { color: colors.textMuted }]}>{reportNote}</Text> : null}<Pressable accessibilityRole="button" accessibilityLabel="Send report" disabled={reportBusy} onPress={() => { const text = reportText.trim(); if (text.length < 8) { setReportNote('Say what looks wrong, in a few words.'); return; } setReportBusy(true); chefApi.reportRecipe(recipe.id, text).then(() => { setReportNote('Saved for review. The recipe text was not changed.'); setReportText(''); }).catch((error) => setReportNote(error instanceof Error ? error.message : 'The report could not be saved.')).finally(() => setReportBusy(false)); }} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>{reportBusy ? 'Sending…' : 'Send report'}</Text></Pressable></View> : null}
+              {reportOpen ? <View style={{ gap: 8 }}><TextInput accessibilityLabel="What looks wrong" value={reportText} onChangeText={setReportText} placeholder="What looks wrong in this recipe?" placeholderTextColor={colors.textMuted} multiline style={{ minHeight: 72, borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 12, color: colors.text, backgroundColor: colors.background }} />{reportNote ? <Text style={[styles.meta, { color: colors.textMuted }]}>{reportNote}</Text> : null}<Pressable accessibilityRole="button" accessibilityLabel="Send report" disabled={reportBusy} onPress={() => { const text = reportText.trim(); if (text.length < 8) { setReportNote('Say what looks wrong, in a few words.'); return; } setReportBusy(true); chefApi.reportRecipe(recipe.id, text, recipe.revision, shownServings).then(() => { setReportNote('Saved for review. The recipe text was not changed.'); setReportText(''); }).catch((error) => setReportNote(error instanceof Error ? error.message : 'The report could not be saved.')).finally(() => setReportBusy(false)); }} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>{reportBusy ? 'Sending…' : 'Send report'}</Text></Pressable></View> : null}
             </View>
           </View>
         </View>
       </ScrollView>
 
-      <View style={[styles.dock, { backgroundColor: colors.surface, borderTopColor: colors.line }]}>
+      {recipe.quality?.status !== 'blocked' ? <View style={[styles.dock, { backgroundColor: colors.surface, borderTopColor: colors.line, paddingBottom: Math.max(12, insets.bottom) }]}>
         <View style={[styles.dockInner, { maxWidth: wide ? 1080 : 760 }]}>
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 15 }} numberOfLines={1}>{recipe.steps?.length || 0} steps · {formatMinutes(recipe.minutes) || 'time not written'}</Text>
             <Text style={[styles.meta, { color: colors.textMuted }]} numberOfLines={1}>{soakFirst ? 'Start the soak first' : `Serves ${shownServings}`}</Text>
           </View>
-          <View style={{ width: 220, gap: 6 }}>
+          <View style={{ flexGrow: 1, flexBasis: 180, maxWidth: 240, gap: 6 }}>
             <ActionButton label="Start cooking" icon="arrowOut" onPress={() => router.push(cookHref)} />
             <ActionButton
               label="Cook hands-free"
@@ -721,7 +725,7 @@ export function RecipeScreen() {
             />
           </View>
         </View>
-      </View>
+      </View> : null}
 
       <SaveSheet recipe={recipe} visible={collecting} onClose={()=>setCollecting(false)} onSaved={setSaved} />
       <Sheet visible={shopping} onClose={() => setShopping(false)} title="Add to grocery list">{shoppingChoices}</Sheet>
@@ -802,7 +806,7 @@ const styles = StyleSheet.create({
   heroBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } },
   heroOverlay: { position: 'absolute', left: 14, right: 14, bottom: 14 },
   heroInfo: { paddingHorizontal: 16, paddingVertical: 14, gap: 6 },
-  heroTitle: { color: '#F6F3EB', fontFamily: 'Figtree_700Bold', letterSpacing: -0.6, textShadowColor: 'rgba(0,0,0,0.45)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 8 },
+  heroTitle: { color: '#F6F3EB', fontFamily: 'Fraunces_600SemiBold', letterSpacing: -0.6, textShadowColor: 'rgba(0,0,0,0.45)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 8 },
   heroMeta: { color: 'rgba(246,243,235,0.82)', fontFamily: 'Figtree_500Medium', fontSize: 14 },
   heroStats: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 2 },
   heroStat: { color: 'rgba(246,243,235,0.88)', fontFamily: 'Figtree_600SemiBold', fontSize: 13 },
@@ -823,7 +827,7 @@ const styles = StyleSheet.create({
   body: { fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 24 },
   meta: { fontFamily: 'Figtree_600SemiBold', fontSize: 13, lineHeight: 19 },
   amount: { fontFamily: 'Figtree_700Bold', fontSize: 14 },
-  section: { fontFamily: 'Figtree_700Bold', fontSize: 24 },
+  section: { fontFamily: 'Fraunces_600SemiBold', fontSize: 26, lineHeight: 32 },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' },
   stepper: { flexDirection: 'row', alignItems: 'center', borderWidth: 0, borderRadius: 999, paddingHorizontal: 2, height: 44 },
   stepperBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
@@ -850,7 +854,7 @@ const styles = StyleSheet.create({
   cookBody: { padding: 20, paddingTop: 28, alignItems: 'center' },
   stepText: { fontFamily: 'Figtree_600SemiBold', fontSize: 27, lineHeight: 35, letterSpacing: -0.2 },
   stepPhoto: { width: 'auto' as unknown as number, alignSelf: 'stretch', height: 260, marginHorizontal: -20, marginTop: -28, overflow: 'hidden' },
-  stepBadge: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  currentInstruction: { width: '100%', padding: 20, borderRadius: 24, borderWidth: 1 },
   timer: { borderWidth: 1, borderRadius: 22, padding: 18, alignItems: 'flex-start', gap: 2 },
   timerValue: { fontFamily: 'Figtree_700Bold', fontSize: 34, lineHeight: 40 },
   doneMark: { width: 80, height: 80, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
@@ -866,7 +870,7 @@ function clock(seconds: number) {
 }
 
 export function CookScreen() {
-  const params = useLocalSearchParams<{ id: string; have?: string; servings?: string; planStart?: string; planDay?: string; planMeal?: string; handsfree?: string }>();
+  const params = useLocalSearchParams<{ id: string; have?: string; servings?: string; planStart?: string; planDay?: string; planMeal?: string; handsfree?: string; revision?: string; chloe?: string }>();
   const { id, have: haveParam } = params;
   const [targetServings, setTargetServings]=useState(Math.min(24, Math.max(0, Number(params.servings)||0)));
   useEffect(()=>{setTargetServings(Math.min(24, Math.max(0, Number(params.servings)||0)));}, [params.id, params.servings]);
@@ -885,6 +889,7 @@ export function CookScreen() {
   const [uses, setUses] = useState<{ name: string; quantity: string; unit: string; checked: boolean }[] | null>(null);
   // One timer per step. Timers keep running when the cook moves to another step, and stay pinned under the header.
   const [timers, setTimers] = useState<CookTimer[]>([]);
+  const [repeatLine, setRepeatLine] = useState('');
   const timerState = timers.find((item) => item.step === step && !item.manual) || null;
   const setTimerState = (next: CookTimer | null | ((value: CookTimer | null) => CookTimer | null)) => setTimers((list) => {
     const current = list.find((item) => item.step === step && !item.manual) || null;
@@ -907,6 +912,7 @@ export function CookScreen() {
   const [remoteCook, setRemoteCook] = useState<RemoteCook | null>(null);
   const [remoteLeft, setRemoteLeft] = useState(false);
   const syncVersion = React.useRef(0);
+  const [completedSteps, setCompletedSteps] = useState<number[]>([]);
   const [done, setDone] = useState(false);
   const finished = React.useRef(false);
   const cookKey = React.useRef('');
@@ -915,7 +921,7 @@ export function CookScreen() {
   // The recipe being cooked is kept on this device, so a lost connection in the middle of a meal does not end it.
   const load = React.useCallback(async () => {
     try {
-      const value = await chefApi.recipe(String(id));
+      const value = await chefApi.recipe(String(id), params.revision);
       AsyncStorage.setItem('cuisine.cookRecipe', JSON.stringify({ id: String(id), savedAt: Date.now(), value })).catch(() => undefined);
       setOfflineCopy(false);
       return value;
@@ -923,13 +929,13 @@ export function CookScreen() {
       const raw = await AsyncStorage.getItem('cuisine.cookRecipe').catch(() => null);
       if (raw) {
         try {
-          const saved = JSON.parse(raw) as { id?: string; value?: { recipe?: unknown } };
-          if (saved.id === String(id) && saved.value?.recipe) { setOfflineCopy(true); return saved.value as Awaited<ReturnType<typeof chefApi.recipe>>; }
+          const saved = JSON.parse(raw) as { id?: string; value?: { recipe?: { revision?: string } } };
+          if (saved.id === String(id) && saved.value?.recipe && (!params.revision || saved.value.recipe.revision === params.revision)) { setOfflineCopy(true); return saved.value as Awaited<ReturnType<typeof chefApi.recipe>>; }
         } catch { /* a damaged copy is not used */ }
       }
       throw reason;
     }
-  }, [id]);
+  }, [id, params.revision]);
   const { data, error, loading, reload } = useLoad(load);
   const recipe = useMemo(()=>{const original=data?.recipe;if(!original||!targetServings||targetServings===original.servings)return original;return recipeForServings(original, targetServings);}, [data?.recipe, targetServings]);
   useEffect(()=>{if(recipe)void discoveryEvent({id:`recipe:${recipe.id}`, kind:'recipe', recipe, reason:''},'cook_start').catch(()=>{});}, [recipe?.id]);
@@ -964,18 +970,19 @@ export function CookScreen() {
     const key = `${recipe.id}:${step}:${index}`;
     alertedIds.current.delete(key);
     const now = Date.now();
-    patchTimer(key, { id: key, step, cue: index, purpose: cue.purpose, recipeId: recipe.id, recipeTitle: recipe.title, duration: cue.minutes * 60, remaining: cue.minutes * 60, endsAt: now + cue.minutes * 60000, alerted: false });
+    setTimers(list => startCookTimer(list, { id: key, step, cue: index, purpose: cue.purpose, recipeId: recipe.id, recipeTitle: recipe.title, duration: cue.minutes * 60, remaining: cue.minutes * 60, endsAt: now + cue.minutes * 60000, alerted: false }, now));
   }
   // Timers that belong to the cook, not to a step: "set a timer for the rice". They run, pause, rename, and cancel on their own.
   function addManualTimer(seconds: number, label: string) {
     if (!recipe || !(seconds > 0)) return;
-    const cueIndex = cues.findIndex((cue, index) => cue.minutes * 60 === seconds && label === cue.purpose && !timers.some((item) => item.id === `${recipe.id}:${step}:${index}`));
+    const cueIndex = cues.findIndex(cue => cue.minutes * 60 === seconds && label.toLowerCase() === cue.purpose.toLowerCase());
     if (cueIndex >= 0) { beginCue(cueIndex, cues[cueIndex]); return; }
-    manualCount.current += 1;
-    const key = `manual:${recipe.id}:${Date.now()}:${manualCount.current}`;
+    const purpose = (label || `${Math.max(1, Math.round(seconds / 60))} min`).trim();
+    const name = purpose.charAt(0).toUpperCase() + purpose.slice(1);
+    // Stable id so a retried voice/chip timer keeps one deadline instead of stacking copies.
+    const key = `manual:${recipe.id}:${step}:${seconds}:${name.toLowerCase()}`;
     const now = Date.now();
-    const name = label ? label.charAt(0).toUpperCase() + label.slice(1) : `Timer ${timers.filter((item) => item.manual).length + 1}`;
-    patchTimer(key, { id: key, manual: true, step, purpose: name, recipeId: recipe.id, recipeTitle: recipe.title, duration: seconds, remaining: seconds, endsAt: now + seconds * 1000, alerted: false });
+    setTimers(list => startCookTimer(list, { id: key, manual: true, step, purpose: name, recipeId: recipe.id, recipeTitle: recipe.title, duration: seconds, remaining: seconds, endsAt: now + seconds * 1000, alerted: false }, now));
   }
   function cancelTimers(id: string) {
     setTimers((list) => id === 'all' ? [] : list.filter((item) => (item.id || `${item.step}:${item.cue ?? 0}`) !== id));
@@ -1011,7 +1018,8 @@ export function CookScreen() {
       const savedTimers: CookTimer[] = Array.isArray((saved as { timers?: CookTimer[] } | null)?.timers) ? (saved as { timers: CookTimer[] }).timers : saved?.timer ? [saved.timer] : [];
       const requested = parseCookPlan(params);
       const samePlan = !requested || (saved?.plan?.start === requested.start && saved.plan.day === requested.day && saved.plan.meal === requested.meal);
-      if (saved && saved.recipeId === recipe.id && samePlan) {
+      if (saved && !saved.timersOnly && saved.recipeId === recipe.id && samePlan) {
+        setCompletedSteps((saved.completedSteps || []).filter(value => Number.isInteger(value) && value >= 0 && value < (recipe.steps?.length || 0)));
         if (!requested) setPlanContext(saved.plan);
         if(!params.servings&&saved.servings)setTargetServings(saved.servings);
         const last = Math.max(0, (recipe.steps?.length || 1) - 1);
@@ -1021,6 +1029,7 @@ export function CookScreen() {
         setTimers(savedTimers.filter((item) => !item.recipeId || item.recipeId === recipe.id));
         setPrepared(Array.isArray(saved.prepared) ? saved.prepared.filter((key) => typeof key === 'string').slice(0, 80) : []);
       } else if (saved) {
+        setCompletedSteps([]);
         mate.replace(emptyCompanion()); startedFor.current = null;
         setPrepared([]);
         // Another recipe was being cooked. Its timers keep running here, and this recipe gets back any timers it had.
@@ -1041,7 +1050,7 @@ export function CookScreen() {
   useEffect(() => {
     if (!recipe || !restored || finished.current || showRemote) return;
     const handle = setTimeout(() => {
-      void cookSync.push({ recipeId: recipe.id, title: recipe.title, status: done ? 'completed' : 'active', step, completedSteps: Array.from({ length: step }, (_, i) => i), servings: targetServings || recipe.servings, prepared, timers: [...timers, ...elsewhere].filter((item) => !item.recipeId || item.recipeId === recipe.id).map((item) => ({ id: item.id || `${item.step}:${item.cue ?? 0}`, label: item.purpose || `Step ${item.step + 1} timer`, endsAt: item.endsAt, remaining: item.remaining, running: item.endsAt != null })), preferences: { units: unitSystem },
+      void cookSync.push({ recipeId: recipe.id, title: recipe.title, status: done ? 'completed' : 'active', step, completedSteps, servings: targetServings || recipe.servings, prepared, timers: [...timers, ...elsewhere].filter((item) => !item.recipeId || item.recipeId === recipe.id).map((item) => ({ id: item.id || `${item.step}:${item.cue ?? 0}`, label: item.purpose || `Step ${item.step + 1} timer`, endsAt: item.endsAt, remaining: item.remaining, running: item.endsAt != null })), preferences: { units: unitSystem },
         // The cook's own reports, thermometer readings, mode and warnings. Never a photo, and never free text.
         mode: mate.companion.mode, guidancePaused: mate.companion.guidancePaused, observations: mate.companion.observations, temperatures: mate.companion.temperatures, substitutions: mate.companion.substitutions, adjustments: mate.companion.adjustments, warnings: mate.companion.warnings, history: mate.companion.history }, syncVersion.current).then((out) => {
         if (!out) return;
@@ -1050,13 +1059,13 @@ export function CookScreen() {
       });
     }, 2500);
     return () => clearTimeout(handle);
-  }, [step, prepared, timers, restored, recipe, showRemote, unitSystem, targetServings, mate.companion]);
+  }, [step, completedSteps, prepared, timers, restored, recipe, showRemote, unitSystem, targetServings, mate.companion]);
 
   useEffect(() => {
     if (!recipe || !restored || restoring.current || finished.current) return;
-    const session = { recipeId: recipe.id, title: recipe.title, servings:recipe.servings, step, prepared, timer:timers[0] || null, timers: [...timers, ...elsewhere], companion: mate.companion, ...(planContext ? { plan: planContext } : {}) };
+    const session = { recipeId: recipe.id, title: recipe.title, revision: recipe.revision, updatedAt: Date.now(), servings:recipe.servings, step, completedSteps, prepared, timer:timers[0] || null, timers: [...timers, ...elsewhere], companion: mate.companion, ...(planContext ? { plan: planContext } : {}) };
     sessionWrites.current = sessionWrites.current.catch(() => undefined).then(() => kitchen.saveCook(session)).catch(() => { setNote('Cooking progress could not be saved on this device.'); });
-  }, [step, restored, recipe, planContext, timers, elsewhere, prepared, mate.companion]);
+  }, [step, completedSteps, restored, recipe, planContext, timers, elsewhere, prepared, mate.companion]);
 
   useEffect(() => {
     if (!anyRunning) return;
@@ -1098,15 +1107,15 @@ export function CookScreen() {
     }
   }, [elsewhere, soundOn, clockTick]);
 
-  async function finishCooking() {
-    if (!recipe || completing.current) return;
+  async function finishCooking(status: 'finished' | 'ended' = 'finished') {
+    if (!recipe || completing.current) return false;
     completing.current = true;
     finished.current = true;
     setDone(true); setTimers([]); setCompletionError('');
     try {
       await sessionWrites.current;
-      let message = 'Cooking complete.';
-      if (planContext) {
+      let message = status === 'finished' ? 'Cooking complete.' : 'Cook ended early.';
+      if (status === 'finished' && planContext) {
         const stored = ((await kitchen.mealPlan()) as Week) || {};
         const current = { ...stored, start: stored.start || isoDay(startOf(stored)) };
         const next = completedPlan(current, planContext, recipe.id);
@@ -1114,23 +1123,32 @@ export function CookScreen() {
         else message = 'Your plan has changed. This cook was finished without changing another meal.';
       }
       const keep = elsewhere.filter((item) => item.endsAt != null || (item.remaining ?? 0) > 0);
-      await kitchen.saveCook(keep.length && keep[0].recipeId ? { recipeId: keep[0].recipeId, title: keep[0].recipeTitle || 'Recipe', step: 0, timers: keep } : null);
-      void discoveryEvent({id:`recipe:${recipe.id}`, kind:'recipe', recipe, reason:''},'cook_complete').catch(()=>{});
-      void chefMemory.recordCook(recipe.id);
+      await kitchen.saveCookOutcome({ title: recipe.title, recipeId: recipe.id, revision: recipe.revision, servings: recipe.servings, status, lastStep: step, at: Date.now() });
+      await kitchen.saveCook(keep.length && keep[0].recipeId ? { recipeId: keep[0].recipeId, title: keep[0].recipeTitle || 'Recipe', step: 0, timers: keep, timersOnly: true } : null);
+      if (status === 'finished') {
+        void discoveryEvent({id:`recipe:${recipe.id}`, kind:'recipe', recipe, reason:''},'cook_complete').catch(()=>{});
+        void chefMemory.recordCook(recipe.id);
+      }
       void cookSync.drop(recipe.id);
       setNote(message);
-      if (!cookKey.current) {
+      if (status === 'finished' && !cookKey.current) {
         cookKey.current = `cook:${recipe.id}:${Date.now()}`;
         const rows = proposals(recipe, await kitchen.pantry().catch(() => []));
         if (rows.length) setUses(rows);
       }
-    } catch { setCompletionError('Could not save completion. Your session is kept so you can try again.'); }
+      return true;
+    } catch { setCompletionError('Could not save completion. Try again.'); return false; }
     finally { completing.current = false; }
   }
 
   function go(next: number) {
-    if (next >= steps.length) { finishCooking(); return; }
+    if (next >= steps.length) { setFinishAsk(true); return; }
     setStep(Math.max(0, next));
+  }
+
+  function markCookStep() {
+    setCompletedSteps(previous => previous.includes(step) ? previous : [...previous, step]);
+    go(step + 1);
   }
 
   // Arrow keys move between steps when cooking from a laptop.
@@ -1156,28 +1174,20 @@ export function CookScreen() {
     setNote(extras.length ? `Added ${extras.map((item) => item.name).join(', ')} to your list.` : `Already on your list: ${wanted.map((item) => item.name).join(', ')}.`);
   }
 
-  const liveCooking = React.useRef({ step, advance: mate.cooking.advance, run: mate.cooking.run, addManualTimer });
-  liveCooking.current = { step, advance: mate.cooking.advance, run: mate.cooking.run, addManualTimer };
+  const cookView = { title: recipe?.title || '', step, total: shownSteps.length, instruction: shownSteps[step] || '', timers: timersView };
+  const liveCooking = React.useRef({ step, advance: mate.cooking.advance, run: mate.cooking.run, addManualTimer, cookView, finishCooking, markCookStep });
+  liveCooking.current = { step, advance: mate.cooking.advance, run: mate.cooking.run, addManualTimer, cookView, finishCooking, markCookStep };
 
-  if (!recipe) {
-    return (
-      <Page title="Cooking">
-        <Status loading={loading} error={error ? "Couldn't load this recipe." : ''} onRetry={reload}>{null}</Status>
-      </Page>
-    );
-  }
-
-  const chefOpen = handsFreeOpen && !done;
-  // Phone and chef-open: hide the step photo so Guided / Ask Chef stay reachable (known 390 px cover bug).
-  const phone = windowWidth < 480;
-  const hideStepPhoto = chefOpen || (phone && windowHeight < 780);
-  const tight = chefOpen && (phone || windowHeight < 900);
-  const panelHeight = Math.max(220, Math.min(phone ? 320 : 380, Math.round(windowHeight * (phone ? 0.38 : 0.45))));
-  const stepPhotoHeight = phone ? 160 : 260;
   const talkToChloe = (text?: string) => {
+    if (!recipe) return;
     openChloeMode({
       recipeId: recipe.id,
+      recipeRevision: recipe.revision,
+      servings: targetServings || recipe.servings,
       getStep: () => liveCooking.current.step,
+      getCookView: () => liveCooking.current.cookView,
+      markCookStep: () => liveCooking.current.markCookStep(),
+      finishCook: status => liveCooking.current.finishCooking(status),
       text,
       cooking: {
         advance: (direction, fromStep) => liveCooking.current.advance(direction, fromStep),
@@ -1190,9 +1200,41 @@ export function CookScreen() {
     });
   };
 
+  const openedChloe = React.useRef('');
+  const talkToChloeRef = React.useRef(talkToChloe);
+  talkToChloeRef.current = talkToChloe;
+  useEffect(() => {
+    if (params.chloe !== '1' || !recipe || !restored || done || recipe.quality?.status === 'blocked') return;
+    const key = recipe.id + ':' + (recipe.revision || '');
+    if (openedChloe.current === key) return;
+    openedChloe.current = key;
+    talkToChloeRef.current();
+  }, [params.chloe, recipe, restored, done]);
+
+  if (!recipe) {
+    return (
+      <Page title="Cooking">
+        <Status loading={loading} error={error ? "Couldn't load this recipe." : ''} onRetry={reload}>{null}</Status>
+      </Page>
+    );
+  }
+
+  if (recipe.quality?.status === 'blocked') {
+    return <Page title="Recipe needs review"><Text style={{ color: colors.text }}>Cooking is paused for this revision.</Text></Page>;
+  }
+
+  const chefOpen = handsFreeOpen && !done;
+  // Phone and chef-open: hide the step photo so Guided / Ask Chef stay reachable (known 390 px cover bug).
+  const phone = windowWidth < 480;
+  const hideStepPhoto = chefOpen || (phone && windowHeight < 780);
+  const tight = chefOpen && (phone || windowHeight < 900);
+  const panelHeight = Math.max(220, Math.min(phone ? 320 : 380, Math.round(windowHeight * (phone ? 0.38 : 0.45))));
+  const stepPhotoHeight = phone ? 160 : 260;
+
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <View style={[styles.cookTop, { backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.line }]}>
+      <View style={[styles.cookTop, { backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.line, paddingTop: Math.max(12, insets.top) }]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Leave cooking mode" onPress={() => (router.canGoBack() ? router.back() : router.replace(`/home/recipe/${recipe.id}`))} style={styles.cookIcon}>
           <Icon name="close" color={colors.text} size={22} />
         </Pressable>
@@ -1202,7 +1244,7 @@ export function CookScreen() {
         </View>
         {!done ? <>
           <Pressable accessibilityRole="button" accessibilityLabel="Talk with Chloe about this recipe" onPress={() => talkToChloe()} style={styles.cookIcon}>
-            <Icon name="mic" color={colors.accent} size={22} />
+            <Icon name="sparkle" color={colors.accent} size={22} />
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Cooking controls" accessibilityState={{ expanded: handsFreeOpen }} onPress={() => setHandsFreeOpen((value) => !value)} style={styles.cookIcon}>
             <Icon name="pen" color={handsFreeOpen ? colors.terracotta : colors.accent} size={20} />
@@ -1254,7 +1296,7 @@ export function CookScreen() {
           {showRemote && remoteCook ? <View accessibilityRole="alert" style={{ gap: 8, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface }}>
             <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>You were on step {remoteCook.step + 1} of this recipe on another device.</Text>
             <Text style={{ color: colors.textMuted, lineHeight: 20 }}>Last saved {new Date(remoteCook.updatedAt).toLocaleString()}. Timers are not carried over, so check anything on the stove yourself.</Text>
-            <Button label={`Continue from step ${remoteCook.step + 1}`} onPress={() => { const last = Math.max(0, (recipe.steps?.length || 1) - 1); setStep(Math.min(remoteCook.step, last)); startedFor.current = Math.min(remoteCook.step, last); mate.replace(restoreCompanion(remoteCook as never)); setPrepared(remoteCook.prepared.slice(0, 80)); if (remoteCook.servings) setTargetServings(remoteCook.servings); setRemoteLeft(true); }} />
+            <Button label={`Continue from step ${remoteCook.step + 1}`} onPress={() => { const last = Math.max(0, (recipe.steps?.length || 1) - 1); setStep(Math.min(remoteCook.step, last)); startedFor.current = Math.min(remoteCook.step, last); mate.replace(restoreCompanion(remoteCook as never)); setPrepared(remoteCook.prepared.slice(0, 80)); setCompletedSteps(remoteCook.completedSteps || []); if (remoteCook.servings) setTargetServings(remoteCook.servings); setRemoteLeft(true); }} />
             <Button label="Keep this device's place" variant="secondary" onPress={() => setRemoteLeft(true)} />
           </View> : null}
           {offlineCopy ? <Text accessibilityLiveRegion="polite" style={{ color: colors.warning, lineHeight: 22 }}>You are offline. This is the copy saved on this device. Steps and timers work. Voice recognition and the live coach need the internet.</Text> : null}
@@ -1312,17 +1354,23 @@ export function CookScreen() {
               <Text style={[styles.lede, { color: colors.textMuted, textAlign: 'center' }]}>That's every step. Take a photo or share it with your cooking friends.</Text>
               {uses ? (
                 <View style={[styles.list, { backgroundColor: colors.surface, borderColor: colors.line, width: '100%', padding: 16, gap: 10 }]}>
-                  <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>Take these out of My Kitchen?</Text>
-                  <Text style={[styles.meta, { color: colors.textMuted }]}>Amounts as written in the recipe. Nothing changes until you confirm.</Text>
+                  <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>What did you use from your pantry?</Text>
+                  <Text style={[styles.meta, { color: colors.textMuted }]}>Adjust the scaled recipe amounts to match what you actually used. Uncheck anything you bought separately or skipped.</Text>
                   {uses.map((row, index) => (
-                    <Pressable key={`${row.name}-${index}`} accessibilityRole="checkbox" aria-checked={row.checked} accessibilityState={{ checked: row.checked }} onPress={() => setUses((list) => list?.map((item, place) => (place === index ? { ...item, checked: !item.checked } : item)) || null)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                    <View key={`${row.name}-${index}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                    <Pressable accessibilityLabel={`Used ${row.name} from pantry`} accessibilityRole="checkbox" aria-checked={row.checked} accessibilityState={{ checked: row.checked }} onPress={() => setUses((list) => list?.map((item, place) => (place === index ? { ...item, checked: !item.checked } : item)) || null)} style={{ flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                       <View style={[styles.check, { borderColor: row.checked ? colors.accentFill : colors.line, backgroundColor: row.checked ? colors.accentFill : 'transparent' }]}>
                         {row.checked ? <Text style={{ color: colors.onAccent, fontSize: 12, fontFamily: 'Figtree_700Bold' }}>✓</Text> : null}
                       </View>
-                      <Text style={{ color: colors.text, fontFamily: 'Figtree_500Medium', fontSize: 15 }}>{[displayQuantity(row.quantity, row.unit), /^(pcs?|pieces?)$/i.test(String(row.unit || '').trim()) ? '' : row.unit, row.name].filter(Boolean).join(' ')}</Text>
+                      <Text style={{ color: colors.text, fontFamily: 'Figtree_500Medium', fontSize: 15 }}>{row.name}</Text>
                     </Pressable>
+                    <TextInput accessibilityLabel={`Amount used of ${row.name}`} value={row.quantity} editable={row.checked} keyboardType="decimal-pad"
+                      onChangeText={(quantity) => setUses((list) => list?.map((item, place) => place === index ? { ...item, quantity } : item) || null)}
+                      style={{ minHeight: 44, minWidth: 60, paddingHorizontal: 8, color: colors.text, backgroundColor: colors.surfaceSoft, borderRadius: 8 }} />
+                    <Text style={[styles.meta, { color: colors.textMuted }]}>{row.unit}</Text>
+                    </View>
                   ))}
-                  <Button label="Update My Kitchen" onPress={async () => {
+                  <Button label="Update pantry" disabled={!uses.some((row) => row.checked) || uses.some((row) => row.checked && !(parseQuantity(row.quantity) > 0))} onPress={async () => {
                     if (savingCook.current) return;
                     savingCook.current = true;
                     try {
@@ -1334,9 +1382,10 @@ export function CookScreen() {
                     } catch { setNote('Could not update My Kitchen. Your quantities have not been confirmed; please try again.'); }
                     finally { savingCook.current = false; }
                   }} />
+                  <Button label="Skip pantry update" variant="secondary" onPress={() => { if (!savingCook.current) setUses(null); }} />
                 </View>
               ) : null}
-              {completionError ? <View style={{ width: '100%', gap: 10 }}><Text style={{ color: colors.error }}>{completionError}</Text><Button label="Retry saving completion" onPress={finishCooking} /></View> : null}
+              {completionError ? <View style={{ width: '100%', gap: 10 }}><Text style={{ color: colors.error }}>{completionError}</Text><Button label="Retry saving completion" onPress={() => void finishCooking()} /></View> : null}
               {note && note !== 'Cooking complete.' ? <Text style={[styles.meta, { color: colors.success, textAlign: 'center' }]}>{note}</Text> : null}
               {/* One clear way out; everything else is a quiet follow-up. */}
               <View style={{ width: '100%', gap: 12 }}>
@@ -1355,8 +1404,18 @@ export function CookScreen() {
           ) : current ? (
             <>
               {hideStepPhoto ? null : <View style={[styles.stepPhoto, { height: stepPhotoHeight, backgroundColor: colors.surfaceSoft }]}><DishPhoto recipe={recipe} style={[styles.stepPhoto, { height: stepPhotoHeight, marginHorizontal: 0, marginTop: 0 }]} /></View>}
-              <View style={[styles.stepBadge, { backgroundColor: colors.accentFill }]}><Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 17 }}>{step + 1}</Text></View>
-              <Text accessibilityRole="header" style={[styles.stepText, { color: colors.text, fontSize: stepFont, lineHeight: Math.round(stepFont * 1.3) }]}>{addOtherAmounts(addOtherTemperature(scaleStepText(current, recipe.ingredients || [], 1), unitSystem), unitSystem)}</Text>
+              <View style={[styles.currentInstruction, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+                <Text accessibilityRole="header" style={[styles.stepText, { color: colors.text, fontSize: stepFont, lineHeight: Math.round(stepFont * 1.3) }]}>{addOtherAmounts(addOtherTemperature(scaleStepText(current, recipe.ingredients || [], 1), unitSystem), unitSystem)}</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Repeat this step" onPress={() => setRepeatLine(`Step ${step + 1}. ${shownSteps[step] || ''}`)} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 24, borderWidth: 1, borderColor: colors.line }}>
+                    <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 15 }}>Repeat this step</Text>
+                  </Pressable>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Help with this step" onPress={() => talkToChloe(`I'm on step ${step + 1} of ${recipe.title}, for ${recipe.servings} servings. The step says: ${shownSteps[step] || ''}. Start with that instruction, in one or two short sentences.`)} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 24, backgroundColor: colors.accentFill }}>
+                    <Text style={{ color: colors.onAccent, fontFamily: 'Figtree_600SemiBold', fontSize: 15 }}>Help with this step</Text>
+                  </Pressable>
+                </View>
+                {repeatLine ? <Text accessibilityLiveRegion="polite" style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 16, lineHeight: 24, marginTop: 10 }}>{repeatLine}</Text> : null}
+              </View>
               {(() => {
                 // The tip only repeats what this step itself says about heat and doneness. Nothing is invented.
                 const guide = readStep(current);
@@ -1551,14 +1610,14 @@ export function CookScreen() {
         </View>
       </View> : null}
       {!done ? (
-        <View style={[styles.dock, { position: 'relative', backgroundColor: colors.surface, borderTopColor: colors.line, zIndex: 5 }]}>
+        <View style={[styles.dock, { position: 'relative', backgroundColor: colors.surface, borderTopColor: colors.line, zIndex: 5, paddingBottom: Math.max(12, insets.bottom) }]}>
           <View style={[styles.dockInner, { maxWidth: 720 }]}>
             <Pressable accessibilityRole="button" accessibilityLabel="Previous" accessibilityState={{ disabled: step === 0 }} disabled={step === 0} onPress={() => go(step - 1)} style={({ pressed }) => [styles.stepButton, { flex: 1, borderWidth: 1, borderColor: colors.line, backgroundColor: pressed ? colors.surfaceSoft : colors.background, opacity: step === 0 ? 0.45 : 1 }]}>
               <View style={{ transform: [{ rotate: '180deg' }] }}><Icon name="chev" size={18} color={colors.text} /></View>
               <Text style={[styles.stepButtonText, { color: colors.text }]}>Previous</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel={step >= steps.length - 1 ? 'Finish' : 'Next step'} disabled={!steps.length} onPress={() => go(step + 1)} style={({ pressed }) => [styles.stepButton, { flex: 1.3, backgroundColor: colors.cta, opacity: pressed ? 0.9 : 1 }]}>
-              <Text style={[styles.stepButtonText, { color: colors.onCta }]}>{step >= steps.length - 1 ? 'Finish' : 'Next'}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Mark step done" disabled={!steps.length} onPress={markCookStep} style={({ pressed }) => [styles.stepButton, { flex: 1.3, backgroundColor: colors.cta, opacity: pressed ? 0.9 : 1 }]}>
+              <Text style={[styles.stepButtonText, { color: colors.onCta }]}>Mark step done</Text>
               <Icon name="chev" size={18} color={colors.onCta} />
             </Pressable>
           </View>
