@@ -1,3 +1,4 @@
+import { readCookRequest } from './cook-agent.js';
 import { cuisinePlace } from './world.js';
 import { foldText } from './search-text.js';
 
@@ -68,18 +69,20 @@ export function mealDecisionLabel(task = {}) {
 /**
  * Honest kitchen aside after a real My Kitchen lookup.
  * stocked / unlogged = lookup succeeded; unavailable = do not claim a check.
+ * @param {string} status
+ * @param {{ready?: boolean, missing?: Array<{name: string} | string>}} [review]
  */
 export function mealKitchenAside(status, { ready = false, missing = [] } = {}) {
   if (status === 'stocked') {
     if (ready) return ' Your logged ingredients cover it.';
     if (missing.length) {
-      const names = missing.slice(0, 3).map((item) => item.name || item).filter(Boolean);
+      const names = missing.slice(0, 3).map((item) => typeof item === 'string' ? item : item.name).filter(Boolean);
       return ` Your list may need ${names.join(', ')}${missing.length > 3 ? ', and a few more items' : ''}.`;
     }
     return '';
   }
   if (status === 'unlogged') return ' There’s nothing logged in My Kitchen yet.';
-  return '';
+  return ' I couldn’t verify your kitchen inventory.';
 }
 
 /** Welcome shortcut copy — never claim a kitchen check unless lookup succeeded with stock. */
@@ -118,15 +121,23 @@ export function mealRecommendationLine({
 export function mealDecision(message, previous, greeting = false) {
   const words = foldText(message).replace(/^(?:hey )?chloe /, '');
   const current = previous?.delegated ? previous : null;
-  const pick = /^(?:please )?(?:pick|choose|decide on) (?:a |my )?(?:meal|dinner|lunch|breakfast)(?: for (?:me|us))?$/.test(words);
+  const pick = /\b(?:pick|choose|decide on|find me) (?:(?:a |an |my )?(?:[\p{L}]+ ){0,4}(?:meal|dinner|lunch|breakfast)(?=\b)|for (?:me|us)\b)/u.test(words)
+    && !/\bpick something else\b/.test(words);
   const explicitDinner = /^plan dinner (?:for )?tonight$/.test(words);
   const reject = /\b(?:same thing|pick something else|something different|don t want (?:that|this)|you keep picking|not that one)\b/.test(words);
   const lateLunch = /\b(?:late lunch|(?:2|two) (?:in the )?afternoon.{0,40}(?:why|dinner)|why.{0,40}dinner.{0,40}afternoon)\b/.test(words);
+  const parsed = readCookRequest(String(message || '').replace(/’/g, "'"));
+  const correction = /^actually\b/.test(words);
+  const onlySkillet = /\b(?:i |we )?(?:only have|just have|have only) (?:a |one |the )?(?:skillet|frying pan)\b/.test(words);
   const cuisineWords = words.match(/^(?:no )?(?:let s (?:make|have|cook)|make it|i want) (?:something )?([\p{L} ]{2,35})$/u)?.[1];
-  const cuisine = cuisineWords ? cuisinePlace(cuisineWords)?.name || '' : '';
-  if (!(pick || explicitDinner || (current && (reject || lateLunch || cuisine || greeting)))) return null;
+  const cuisine = cuisineWords ? cuisinePlace(cuisineWords)?.name || ''
+    : pick || correction ? parsed.place?.name || '' : '';
+  const hasLimits = Boolean(parsed.minutes || parsed.diets.length || parsed.gearMissing.length || onlySkillet);
+  if (!(pick || explicitDinner || (current && (reject || lateLunch || cuisine || greeting || hasLimits || (correction && parsed.meal))))) return null;
   const meal = explicitDinner ? 'dinner' : lateLunch ? 'lunch'
-    : pick ? words.match(/\b(breakfast|lunch|dinner)\b/)?.[1] || current?.meal || '' : current.meal;
+    : (pick || correction) && parsed.meal ? parsed.meal : current?.meal || '';
+  const equipment = onlySkillet ? 'skillet' : current?.equipment || '';
+  const gearMissing = [...new Set([...(current?.gearMissing || []), ...parsed.gearMissing])];
   const bumpRejected = reject || cuisine || lateLunch || Boolean(greeting && current);
   const rejected = bumpRejected
     ? uniqueRejected([...(current?.rejected || []), ...(current?.options || [])])
@@ -137,6 +148,11 @@ export function mealDecision(message, previous, greeting = false) {
     lateLunch: lateLunch || (meal === 'lunch' && Boolean(current?.lateLunch)),
     cuisine: explicitDinner ? (cuisine || '') : (cuisine || current?.cuisine || ''),
     rejected,
+    equipment,
+    gearMissing,
+    minutes: parsed.minutes || current?.minutes || null,
+    diets: [...new Set([...(current?.diets || []), ...parsed.diets])],
+    servings: parsed.servings || current?.servings || null,
     kitchenChecked: Boolean(current?.kitchenChecked),
     resume: Boolean(greeting && current),
   };

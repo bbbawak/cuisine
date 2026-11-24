@@ -20,7 +20,9 @@ const DEFINING = /\b(?:chicken|beef|pork|lamb|goat|mutton|turkey|duck|fish|salmo
 const MEALS = /\b(breakfast|brunch|lunch|supper|dinner)\b/i;
 const DIETS = /\b(vegetarian|vegan|gluten[- ]free|dairy[- ]free|nut[- ]free|peanut[- ]free|egg[- ]free|shellfish[- ]free|pescatarian|halal|kosher|low[- ]carb|high[- ]protein)\b/gi;
 // Words that start the next thought, so a list of foods stops before them.
-const CLAUSE_END = /(?:,|;|\band)?\s*\b(?:i\s+(?:want|need|would|do not|don't|dont|have\s+(?:no|only|\d)|only|am|'m)|we\s+(?:want|need)|what|which|how|can i|could i|should i|that\s+(?:takes|is|are|can)|so that|but|because|for\s+(?:dinner|lunch|breakfast|brunch|supper|tonight|today)|in\s+(?:about\s+)?(?:\d|an?\s+hour|half)|within|under|no\s+(?:oven|stove|microwave|blender)|without|please|thanks)\b.*$/i;
+const CLAUSE_END = /(?:,|;|\band)?\s*\b(?:i(?:'m|\s+(?:want|need|would|do not|don't|dont|have\s+(?:no|only|\d)|only|am|'m))|we(?:'re|\s+(?:want|need|are))|what|which|how|can i|could i|should i|that\s+(?:takes|is|are|can)|so that|but|because|for\s+(?:dinner|lunch|breakfast|brunch|supper|tonight|today)|(?:and\s+)?(?:i(?:'m| am)\s+)?cooking\s+for|in\s+(?:about\s+)?(?:\d|an?\s+hour|half)|within|under|no\s+(?:oven|stove|microwave|blender)|without|please|thanks)\b.*$/i;
+const NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
+const SERVINGS_CLAUSE = /\b(?:(?:and\s+)?(?:i(?:'m| am)\s+)?cooking\s+for|for|serves|feed)\s+(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(?:people|persons|servings|portions|guests)?\b/i;
 const REGIONS = [
   [/\bafrican?\b/i, 'Africa'], [/\bcaribbean\b|\bwest indian\b|\bisland food\b/i, 'Caribbean'], [/\basian\b/i, 'Asia'], [/\beuropean\b/i, 'Europe'],
   [/\bmediterranean\b/i, 'Mediterranean'], [/\b(?:north american|american)\b/i, 'North America'],
@@ -43,6 +45,13 @@ function findMinutes(raw) {
   return minutes && minutes <= 300 ? minutes : null;
 }
 
+function findServings(raw) {
+  const hit = String(raw || '').match(SERVINGS_CLAUSE);
+  if (!hit) return null;
+  const value = Number(hit[1]) || NUMBER_WORDS[String(hit[1]).toLowerCase()] || null;
+  return value && value >= 1 && value <= 24 ? value : null;
+}
+
 // Gear the cook says they do not have: "I don't have an oven", "no stove", "without a microwave".
 function findMissingGear(raw) {
   const out = new Set();
@@ -58,16 +67,18 @@ function findMissingGear(raw) {
 export function readCookRequest(text, options = {}) {
   const raw = String(text || '').trim().slice(0, 500);
   const minutes = findMinutes(raw);
+  const servings = findServings(raw);
   const staples = /\b(?:plus|and|with)\s+(?:some\s+)?(?:oil|salt|water)\b|\bstaples?\b.*\b(?:fine|ok|okay|allowed|available)\b|\b(?:oil|salt)\s*(?:,|and)\s*(?:salt|water|oil)\b/i.test(raw);
   // "I have eggs", "I've got eggs", "what can I make with eggs", "cook something using eggs".
   const have = raw.match(/\b(?:i have|i've got|i got|(?:make|cook|do|use)\s+(?:something\s+|anything\s+)?(?:with|using)|using)\s+([^.?!]+)/i);
   const ingredients = have ? have[1]
     .replace(CLAUSE_END, '')
     .replace(/\b\d{1,3}\s*(?:min|minutes|mins)\b/ig, '')
+    .replace(SERVINGS_CLAUSE, '')
     .split(/,|\band\b/i)
     // "only eggs", "plus oil": keep the food. A trailing question ("what can I make in") is not a food.
     .map((part) => part.trim().replace(/^(?:(?:only|just|plus|also|some|a|an|the|my|fresh)\s+)+/i, '').replace(/\b(?:what|which|how|can|could|should)\b.*$/i, '').trim())
-    .filter((name) => name && !FILLER.test(name) && !/^\d+$/.test(name) && name.split(' ').length <= 4)
+    .filter((name) => name && !FILLER.test(name) && !/^\d+$/.test(name) && !SERVINGS_CLAUSE.test(name) && !/\b(?:min|minutes|mins)\b/i.test(name) && name.split(' ').length <= 4)
     .slice(0, 20) : [];
   let place = null;
   for (const word of raw.toLowerCase().split(/[^a-z]+/)) {
@@ -86,7 +97,7 @@ export function readCookRequest(text, options = {}) {
   const diets = [...new Set([...raw.matchAll(DIETS)].map((hit) => canonicalDiet(hit[1])))];
   // At the store. The answer stays on the screen: no microphone is kept open, and nothing is bought or saved for the cook.
   const store = /\b(?:at the (?:grocery |super)?(?:store|market|shop)|in the (?:grocery )?(?:store|aisle)|grocery shopping|supermarket|i am shopping|i'm shopping|shopping now|what (?:do i|should i) (?:need to )?buy)\b/i.test(raw);
-  return { text: raw, minutes, ingredients, place, region, meal, diets, gearMissing: findMissingGear(raw), local, staples, store };
+  return { text: raw, minutes, servings, ingredients, place, region, meal, diets, gearMissing: findMissingGear(raw), local, staples, store };
 }
 
 export function isCookPlan(request, recipeId = '') {
@@ -181,12 +192,13 @@ export function proposeCook(request, recipes, pantry = [], recipeId = '', option
   const stale = staleItems(pantry, options.now ?? Date.now(), request.ingredients);
   const clock = options.now ?? Date.now();
   const signals = cleanSignals(options.signals, recipes, clock);
-  const understood = (recipe) => ({ store: Boolean(request.store), place: request.place?.name || '', region: request.region || '', meal: request.meal || '', minutes: request.minutes, ingredients: request.ingredients, gearMissing: request.gearMissing || [], diets: request.diets || [], recipeId: recipe || '', pantryItems: Array.isArray(pantry) ? pantry.length : 0, stale });
+  const cookServings = Number(request.servings) > 0 ? Number(request.servings) : null;
+  const understood = (recipe) => ({ store: Boolean(request.store), place: request.place?.name || '', region: request.region || '', meal: request.meal || '', minutes: request.minutes, servings: cookServings, ingredients: request.ingredients, gearMissing: request.gearMissing || [], diets: request.diets || [], recipeId: recipe || '', pantryItems: Array.isArray(pantry) ? pantry.length : 0, stale });
   if (stale.length) notes.push(`${stale.length === 1 ? 'One item in My Kitchen was' : `${stale.length} items in My Kitchen were`} last updated over ${STALE_DAYS} days ago: ${stale.slice(0, 5).join(', ')}${stale.length > 5 ? ', and more' : ''}. Check ${stale.length === 1 ? 'it is' : 'they are'} still there before you rely on ${stale.length === 1 ? 'it' : 'them'}.`);
   if (recipeId) {
     const recipe = recipes.find((item) => item.id === recipeId);
     if (!recipe) return { understood: { ...understood(recipeId), place: '' }, notes: ['That recipe is not in the published catalog.'], options: [], longer: [], actions };
-    const review = pantryReadiness(recipe, stock, { servings: recipe.servings, assumeStaples: false });
+    const review = pantryReadiness(recipe, stock, { servings: cookServings || recipe.servings, assumeStaples: false });
     return { understood: { ...understood(recipeId), place: recipe.cuisine || '', minutes: Number(recipe.minutes) || null }, notes, options: [summary(recipe, review)], longer: [], actions };
   }
   let pool = (recipes || []).filter((recipe) => Array.isArray(recipe.ingredients) && recipe.ingredients.length);
@@ -197,7 +209,7 @@ export function proposeCook(request, recipes, pantry = [], recipeId = '', option
   }
   if (request.place) {
     const local = pool.filter((recipe) => placeMatches(recipe, request.place));
-    if (local.length) pool = local;
+    if (local.length || request.strictPlace) pool = local;
     else notes.push(`No published recipe is filed under ${request.place.name}.`);
   }
   if (request.region) {
@@ -233,15 +245,25 @@ export function proposeCook(request, recipes, pantry = [], recipeId = '', option
     .filter(({ recipe, readiness }) => readiness.group !== 'more' && !buildsOn(readiness) && usesNamed(recipe))
     .map((item, place) => ({ ...item, place }))
     .sort((a, b) => (a.readiness.missing.length ? 1 : 0) - (b.readiness.missing.length ? 1 : 0) || score(b.recipe) - score(a.recipe) || usedCount(b.recipe) - usedCount(a.recipe) || repeat(a.recipe) - repeat(b.recipe) || affinity(b.recipe) - affinity(a.recipe) || a.place - b.place);
-  const ranked = order(rankPantryRecipes(within, stock, { assumeStaples: staples }));
+  const readinessOpts = { assumeStaples: staples, ...(cookServings ? { servings: cookServings } : {}) };
+  const ranked = order(rankPantryRecipes(within, stock, readinessOpts));
   const fits = ranked.filter(({ readiness }) => !readiness.missing.length);
-  const closest = ranked;
+  // A general meal recommendation can require shopping. Pantry-specific requests retain their fit rules.
+  const closest = !ranked.length && !named.length && !stock.length && !request.store
+    ? within.filter(recipe => recipe.steps?.length && recipe.quality?.status !== 'blocked')
+      .sort((a, b) => (Number(a.minutes) || Infinity) - (Number(b.minutes) || Infinity))
+      .slice(0, 4).map(recipe => ({ recipe, readiness: pantryReadiness(recipe, stock, readinessOpts) }))
+    : ranked;
   if (named.length && !fits.length) notes.push(`No published recipe uses only ${named.join(', ')}${staples ? ' and kitchen staples' : ''}${limit.length ? ' with those limits' : ''}. ${closest.length ? 'The closest are below, with what each still needs. ' : ''}You can also ask Cuisine to write an AI-assisted draft from just those foods.`);
   else if (!named.length && !within.length && !longer.length) notes.push('Nothing published fits all of that. Ask Cuisine to write an AI-assisted draft, or loosen one limit.');
   // Why this dish: only facts that are true of the recipe and the request.
   const reasons = (recipe) => {
     const out = [];
-    if (request.minutes && Number(recipe.minutes) > 0) out.push(`${recipe.minutes} minutes, inside your ${request.minutes}`);
+    if (request.minutes && Number(recipe.minutes) > 0) {
+      out.push(Number(recipe.minutes) <= request.minutes
+        ? `${recipe.minutes} minutes, inside your ${request.minutes}`
+        : `${recipe.minutes} minutes, longer than your ${request.minutes}`);
+    }
     const used = named.filter((name) => usesFood(recipe, name));
     if (used.length) out.push(`uses ${used.join(', ')} from what you named`);
     if ((request.gearMissing || []).length) out.push(`needs no ${request.gearMissing.join(' or ')}`);
@@ -257,7 +279,7 @@ export function proposeCook(request, recipes, pantry = [], recipeId = '', option
     return out;
   };
   const options_ = closest.slice(0, 4).map(({ recipe, readiness }) => summary(recipe, readiness, reasons(recipe)));
-  const over = order(rankPantryRecipes(longer, stock, { assumeStaples: staples })).slice(0, 3).map(({ recipe, readiness }) => summary(recipe, readiness, reasons(recipe)));
+  const over = order(rankPantryRecipes(longer, stock, readinessOpts)).slice(0, 3).map(({ recipe, readiness }) => summary(recipe, readiness, reasons(recipe)));
   const used = signals ? { cooked: signals.cooked.length, saved: signals.saved.length, dismissed: signals.dismissed.length } : null;
   return { understood: { ...understood(''), ...(used ? { signals: used } : {}) }, notes, options: options_, longer: over, actions };
 }

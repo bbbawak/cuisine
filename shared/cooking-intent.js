@@ -259,22 +259,49 @@ export function interpretCookingRequest(input, previous = null) {
         : /\b(?:dinner|supper|tonight)\b/i.test(spoken) ? 'dinner' : '';
     return blank({ intent: 'suggest', original, meal, reason: 'Suggesting real meals for right now. Open one, or name a country, ingredient, or time to narrow it.' });
   }
+  // Shared: "cooking for two", bare "20 minutes", and quick words leave the food list.
+  const peopleClause = /\b(?:(?:and\s+)?(?:i(?:'m| am)\s+)?cooking\s+for|for|serves|feed)\s+(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(?:people|persons|servings|portions|guests)?\b/i;
+  const bareMinutes = /\b(\d{1,3})\s*(?:minutes?|mins?|min)\b/i;
+  const stripHaveConstraints = (phrase) => tidy(phrase)
+    .replace(peopleClause, ' ')
+    .replace(bareMinutes, ' ')
+    .replace(QUICK_WORD, ' ')
+    .replace(/\b(?:and\s+)?(?:i(?:'m| am)\s+)?cooking\b/gi, ' ')
+    .replace(/\s*,\s*,+/g, ',')
+    .replace(/^[,\s]+|[,\s]+$/g, '');
+  const servingsFrom = (phrase) => {
+    const people = phrase.match(peopleClause);
+    if (!people) return null;
+    const value = Number(people[1]) || NUMBER_WORDS[people[1].toLowerCase()] || null;
+    return value && value >= 1 && value <= 24 ? value : null;
+  };
+  const minutesFrom = (phrase) => {
+    if (QUICK_WORD.test(phrase)) return QUICK_MINUTES;
+    const dashed = phrase.match(/\b(\d{1,3})[- ](?:minute|min)s?\b/i);
+    const duration = phrase.match(/\b(?:under|within|less than|up to|in)\s+(\d{1,3})(?:\s*(?:minutes?|mins?|min))?\b/i)
+      || phrase.match(bareMinutes)
+      || (dashed ? Object.assign([dashed[0], dashed[1]], { 0: dashed[0] }) : null);
+    const value = duration && Number(duration[1]) > 0 && Number(duration[1]) <= 240 ? Number(duration[1]) : null;
+    return value;
+  };
   // "I have chicken and rice. Make me something Cameroonian tonight." — foods + place + meal in one ask.
   const haveThen = original.match(/^(?:i (?:only )?have|i'?ve got|we have)\s+(.+?)\s*[.;!?]\s*(.+)$/i);
   if (haveThen) {
-    const foods = unique(splitFoods(haveThen[1]));
+    const foods = unique(splitFoods(stripHaveConstraints(haveThen[1])));
     const rest = tidy(haveThen[2]);
     const place = cuisinePlace(rest) || cuisinePlace(original);
     const meal = /\b(?:breakfast|brunch)\b/i.test(rest) || /\b(?:breakfast|brunch)\b/i.test(original) ? 'breakfast'
       : /\blunch\b/i.test(rest) || /\blunch\b/i.test(original) ? 'lunch'
         : /\b(?:dinner|supper|tonight)\b/i.test(rest) || /\b(?:dinner|supper|tonight)\b/i.test(original) ? 'dinner' : '';
-    const minutes = QUICK_WORD.test(rest) ? QUICK_MINUTES : null;
+    const minutes = minutesFrom(`${rest} ${original}`);
+    const servings = servingsFrom(`${rest} ${original}`);
     return blank({
       original,
       dish: '',
       required: foods,
       meal,
       minutes,
+      servings,
       country: place?.code || '',
       countryName: place?.name || '',
       constrained: false,
@@ -282,7 +309,18 @@ export function interpretCookingRequest(input, previous = null) {
     });
   }
   const have = original.match(/^(?:i (?:only )?have|i've got|we have)\s+(.+?)\??$/i);
-  if (have) return blank({ original, dish: '', required: unique(splitFoods(have[1])), constrained: false });
+  if (have) {
+    const foods = unique(splitFoods(stripHaveConstraints(have[1])));
+    return blank({
+      original,
+      dish: '',
+      required: foods,
+      servings: servingsFrom(original),
+      minutes: minutesFrom(original),
+      constrained: false,
+      reason: foods.length ? `Looking for dishes that use ${foods.slice(0, 4).join(', ')}.` : '',
+    });
+  }
 
   let text = original.replace(FILLER, ' ').replace(/\b(?:tonight|today|tomorrow|on (?:sunday|monday|tuesday|wednesday|thursday|friday|saturday)|this weekend)\b/gi, ' ').replace(/,?\s*what do (?:i|we) need\??$/i, ' ');
   text = text.replace(/\b(?:recipes?|dishes?|foods?|meals?|please|homemade|ideas?|suggestions?)\b/gi, ' ');
@@ -293,11 +331,13 @@ export function interpretCookingRequest(input, previous = null) {
   if (mealMatch) text = text.replace(MEAL_WORD, ' ');
   const quickMatch = named ? null : text.match(QUICK_WORD);
   if (quickMatch) text = text.replace(QUICK_WORD, ' ');
-  const people = text.match(/\b(?:for|serves|feed)\s+(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(?:people|persons|servings|portions)?\b/i);
+  const people = text.match(peopleClause);
   const servings = people ? (Number(people[1]) || NUMBER_WORDS[people[1].toLowerCase()] || null) : null;
   if (people) text = text.replace(people[0], ' ');
   const dashed = text.match(/\b(\d{1,3})[- ](?:minute|min)s?\b/i);
-  const duration = text.match(/\b(?:under|within|less than|up to|in)\s+(\d{1,3})(?:\s*(?:minutes?|mins?|min))?\b/i) || (dashed ? Object.assign([dashed[0], dashed[1]], { 0: dashed[0] }) : null);
+  const duration = text.match(/\b(?:under|within|less than|up to|in)\s+(\d{1,3})(?:\s*(?:minutes?|mins?|min))?\b/i)
+    || text.match(bareMinutes)
+    || (dashed ? Object.assign([dashed[0], dashed[1]], { 0: dashed[0] }) : null);
   const spelled = duration && Number(duration[1]) > 0 && Number(duration[1]) <= 240 ? Number(duration[1]) : null;
   if (duration) text = text.replace(duration[0], ' ');
   const minutes = spelled || (quickMatch ? QUICK_MINUTES : null);

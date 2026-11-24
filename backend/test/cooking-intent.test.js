@@ -137,4 +137,12 @@ describe('cooking requests', () => {
     assert.equal(countryBrowse.country, 'CM');
     assert.equal(countryBrowse.dish, '');
   });
+
+  it('reads the first companion journey seed without inventing foods', () => {
+    const heard = interpretCookingRequest("I have eggs, tomatoes, and onions, 20 minutes, and I'm cooking for two.");
+    assert.deepEqual(heard.required, ['eggs', 'tomatoes', 'onions']);
+    assert.equal(heard.minutes, 20);
+    assert.equal(heard.servings, 2);
+    assert.equal(heard.dish, '');
+  });
 });

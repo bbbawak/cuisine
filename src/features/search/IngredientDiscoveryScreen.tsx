@@ -30,11 +30,15 @@ function pantryPayload(inventory:PantryItem[]){
 }
 
 export function IngredientDiscoveryScreen(){
- const{colors}=useTheme();const router=useRouter();const params=useLocalSearchParams<{ingredients?:string;pantry?:string;pantryContext?:string}>();const saved=usePantryInventory();
+ const{colors}=useTheme();const router=useRouter();const params=useLocalSearchParams<{ingredients?:string;pantry?:string;pantryContext?:string;servings?:string;maxMinutes?:string}>();const saved=usePantryInventory();
  const restoreVersion=useRef(0);
  const pantryFlag=Array.isArray(params.pantry)?params.pantry[0]:params.pantry;
  const fromPantry=pantryFlag==='1';
- const[rows,replaceRows]=useState<PantryItem[]>(fromPantry?[]:String(params.ingredients||'').split(',').filter(Boolean).map((name,index)=>({id:`picked-${index}`,name,amount:'',unit:''}))),[useSaved,replaceUseSaved]=useState(fromPantry),[skipped,replaceSkipped]=useState<string[]>([]),[name,setName]=useState(''),[amount,setAmount]=useState(''),[unit,setUnit]=useState(''),[assume,replaceAssume]=useState(false),[notice,setNotice]=useState(''),[busy,setBusy]=useState(''),[details,setDetails]=useState(false),[editor,setEditor]=useState(!fromPantry),[servings,setServings]=useState(4),[cuisineOn,setCuisineOn]=useState(''),[tastes,setTastes]=useState<{cuisines:string[];explore?:string[]}>({cuisines:[],explore:[]});
+ const servingsParam=Number(Array.isArray(params.servings)?params.servings[0]:params.servings);
+ const minutesParam=Number(Array.isArray(params.maxMinutes)?params.maxMinutes[0]:params.maxMinutes);
+ const startingServings=Number.isInteger(servingsParam)&&servingsParam>=1&&servingsParam<=24?servingsParam:4;
+ const maxMinutes=Number.isInteger(minutesParam)&&minutesParam>=1&&minutesParam<=240?minutesParam:0;
+ const[rows,replaceRows]=useState<PantryItem[]>(fromPantry?[]:String(params.ingredients||'').split(',').filter(Boolean).map((name,index)=>({id:`picked-${index}`,name,amount:'',unit:''}))),[useSaved,replaceUseSaved]=useState(fromPantry),[skipped,replaceSkipped]=useState<string[]>([]),[name,setName]=useState(''),[amount,setAmount]=useState(''),[unit,setUnit]=useState(''),[assume,replaceAssume]=useState(false),[notice,setNotice]=useState(''),[busy,setBusy]=useState(''),[details,setDetails]=useState(false),[editor,setEditor]=useState(!fromPantry),[servings,setServings]=useState(startingServings),[cuisineOn,setCuisineOn]=useState(''),[tastes,setTastes]=useState<{cuisines:string[];explore?:string[]}>({cuisines:[],explore:[]});
  React.useEffect(()=>{kitchen.tastes().then((savedTastes)=>setTastes({cuisines:savedTastes.cuisines||[],explore:savedTastes.explore||[]})).catch(()=>undefined);},[]);
  // Coming back to “From your pantry” must switch into saved-pantry matching even if this screen stayed mounted.
  React.useEffect(()=>{if(fromPantry){replaceUseSaved(true);setEditor(false);}},[fromPantry]);
@@ -53,8 +57,8 @@ export function IngredientDiscoveryScreen(){
   return()=>{active=false;};
  },[params.pantryContext]);
  const override=new Set(rows.map(row=>foodKey(row.name)));const pantryFoods=(useSaved?saved.data?.stock||[]:[]).filter(row=>!skipped.includes(foodKey(row.name)));const inventory=pantryPayload([...pantryFoods.filter(row=>!override.has(foodKey(row.name))),...rows]);
- const key=JSON.stringify({inventory,assume,life:saved.data?.life});const[position,setPosition]=useState({key:'',index:0});const index=position.key===key?position.index:0;
- const load=useCallback(async()=>{const page=inventory.length?await requestJson<Matches>(`${getApiUrl()}/api/catalog/pantry`,{method:'POST',body:JSON.stringify({inventory,life:saved.data?.life,assumeStaples:assume,servings,offset:index*12})}):{matches:[],hasMore:false,limited:false};return {...page,requestKey:`${key}:${servings}:${index}`};},[key,index,saved.data?.life,servings]);
+ const key=JSON.stringify({inventory,assume,life:saved.data?.life,maxMinutes});const[position,setPosition]=useState({key:'',index:0});const index=position.key===key?position.index:0;
+ const load=useCallback(async()=>{const page=inventory.length?await requestJson<Matches>(`${getApiUrl()}/api/catalog/pantry`,{method:'POST',body:JSON.stringify({inventory,life:saved.data?.life,assumeStaples:assume,servings,maxMinutes:maxMinutes||undefined,offset:index*12})}):{matches:[],hasMore:false,limited:false};return {...page,requestKey:`${key}:${servings}:${index}`};},[key,index,saved.data?.life,servings,maxMinutes]);
  const result=useLoad(load);const active=inventory.length>0;
  const requestKey=`${key}:${servings}:${index}`;
  const current=result.data?.requestKey===requestKey&&active?result.data:null;
@@ -77,12 +81,12 @@ export function IngredientDiscoveryScreen(){
  const showEditor=!fromPantry||editor;
  return <Page title={fromPantry?'Recipes from my pantry':'Match by ingredients'} subtitle={fromPantry?'Meals ranked for the foods saved in My Kitchen.':'Pick the ingredients you have. Matching meals update as you choose.'}>
   <DiscoveryModes ingredients={!fromPantry} pantry={fromPantry} />
-  {fromPantry?<View style={{flexDirection:'row',flexWrap:'wrap',gap:8,alignItems:'center'}}><Text style={ink}>Servings {servings}</Text><Pressable accessibilityRole="button" accessibilityLabel="Fewer servings" onPress={()=>setServings(value=>Math.max(1,value-1))} style={{minHeight:44,justifyContent:'center',paddingHorizontal:8}}><Text style={ink}>−</Text></Pressable><Pressable accessibilityRole="button" accessibilityLabel="More servings" onPress={()=>setServings(value=>Math.min(12,value+1))} style={{minHeight:44,justifyContent:'center',paddingHorizontal:8}}><Text style={ink}>+</Text></Pressable>{pantryReady||rows.length?<Pressable accessibilityRole="button" accessibilityLabel={showEditor?'Hide pantry editor':'Adjust pantry for this search'} onPress={()=>setEditor(value=>!value)} style={{minHeight:44,justifyContent:'center'}}><Text style={{...ink,color:colors.accent}}>{showEditor?'Done adjusting':'Adjust pantry'}</Text></Pressable>:null}<Pressable accessibilityRole="button" onPress={()=>router.push('/profile/pantry')} style={{minHeight:44,justifyContent:'center'}}><Text style={{...ink,color:colors.accent}}>Organize pantry →</Text></Pressable></View>:null}
+  {(!fromPantry||!pantryEmpty)?<View style={{flexDirection:'row',flexWrap:'wrap',gap:8,alignItems:'center'}}><Text style={ink}>Servings {servings}</Text><Pressable accessibilityRole="button" accessibilityLabel="Fewer servings" onPress={()=>setServings(value=>Math.max(1,value-1))} style={{minHeight:44,justifyContent:'center',paddingHorizontal:8}}><Text style={ink}>−</Text></Pressable><Pressable accessibilityRole="button" accessibilityLabel="More servings" onPress={()=>setServings(value=>Math.min(12,value+1))} style={{minHeight:44,justifyContent:'center',paddingHorizontal:8}}><Text style={ink}>+</Text></Pressable>{maxMinutes?<Text style={body}>Within {maxMinutes} minutes</Text>:null}{fromPantry&&(pantryReady||rows.length)?<Pressable accessibilityRole="button" accessibilityLabel={showEditor?'Hide pantry editor':'Adjust pantry for this search'} onPress={()=>setEditor(value=>!value)} style={{minHeight:44,justifyContent:'center'}}><Text style={{...ink,color:colors.accent}}>{showEditor?'Done adjusting':'Adjust pantry'}</Text></Pressable>:null}{fromPantry&&!showEditor?<Pressable accessibilityRole="button" onPress={()=>router.push('/profile/pantry')} style={{minHeight:44,justifyContent:'center'}}><Text style={{...ink,color:colors.accent}}>Manage pantry</Text></Pressable>:null}</View>:null}
   {cuisineChips.length>1?<View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{cuisineChips.map(label=><Choice key={label||'all'} label={label?label:'All cuisines'} selected={cuisineOn===label} onPress={()=>setCuisineOn(label)} />)}</View>:null}
   {fromPantry&&saved.loading?<Status loading loadingLabel="Loading your pantry…" error="" onRetry={saved.reload}><View /></Status>:null}
   {fromPantry&&!saved.loading&&pantryEmpty&&!showEditor?<View style={{gap:14,padding:22,borderRadius:20,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.line}}>
    <Text style={{color:colors.text,fontFamily:'Figtree_700Bold',fontSize:20}}>Your pantry is empty</Text>
-   <Text style={body}>Add foods in My Kitchen first. Cuisine will then show recipes you can cook from what you have—no ingredient picker required.</Text>
+   <Text style={body}>Add foods in My Kitchen to find recipes you can cook with them.</Text>
    <Button label="Add foods in My Kitchen" onPress={()=>router.push('/profile/pantry')} />
    <Pressable accessibilityRole="button" onPress={()=>setEditor(true)} style={{minHeight:44,justifyContent:'center'}}><Text style={{...ink,color:colors.accent}}>Or match by picking ingredients now →</Text></Pressable>
   </View>:null}

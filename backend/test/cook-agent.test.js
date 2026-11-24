@@ -184,3 +184,33 @@ describe('cook agent: what the cook chose to share, and the store', () => {
   });
 });
 
+describe('first companion journey seed', () => {
+  const seed = "I have eggs, tomatoes, and onions, 20 minutes, and I'm cooking for two.";
+  it('keeps foods, time, and servings apart', () => {
+    const request = readCookRequest(seed);
+    assert.deepEqual(request.ingredients, ['eggs', 'tomatoes', 'onions']);
+    assert.equal(request.minutes, 20);
+    assert.equal(request.servings, 2);
+  });
+  it('ranks a timed egg dish with missing oil and unknown quantities for two', () => {
+    const recipes = [
+      { id: 'scramble', title: 'Tomato scramble', cuisine: 'Home', minutes: 15, servings: 2, author: '', ingredients: [{ name: 'Eggs', amount: '4', unit: 'piece' }, { name: 'Tomato', amount: '2', unit: 'piece' }, { name: 'Onion', amount: '1', unit: 'piece' }, { name: 'Oil', amount: '1', unit: 'tbsp' }], steps: ['Cook'] },
+      { id: 'slow', title: 'Egg stew', cuisine: 'Home', minutes: 45, servings: 4, author: '', ingredients: [{ name: 'Eggs', amount: '4', unit: 'piece' }, { name: 'Tomato', amount: '3', unit: 'piece' }, { name: 'Onion', amount: '1', unit: 'piece' }], steps: ['Simmer'] },
+    ];
+    const pantry = [
+      { name: 'Eggs', amount: '', unit: '', uncertain: true },
+      { name: 'Tomatoes', amount: '', unit: '', uncertain: true },
+      { name: 'Onions', amount: '', unit: '', uncertain: true },
+    ];
+    const plan = proposeCook(readCookRequest(seed), recipes, pantry);
+    assert.equal(plan.understood.servings, 2);
+    assert.deepEqual(plan.options.map((item) => item.id), ['scramble']);
+    assert.match(plan.options[0].why.join(' | '), /15 minutes, inside your 20/);
+    assert.match(plan.options[0].why.join(' | '), /eggs, tomatoes, onions/);
+    assert.ok(plan.options[0].missing.some((line) => /oil/i.test(line.name)));
+    assert.ok(plan.options[0].unknown.some((line) => /egg/i.test(line)));
+    assert.match(plan.longer[0].why.join(' | '), /longer than your 20/);
+  });
+});
+
+
