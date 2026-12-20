@@ -1,0 +1,9 @@
+# Chloe Spatial: commerce and interface changes
+
+The Market and Dining screens run on a deterministic local demo adapter, with no provider key or network request. Store and menu data, charges, delivery fees and tax are illustrative. The explicit review and confirmation flow creates a local simulated receipt only. No customer payment information is collected; no order is sent to MealMe or any retailer. The existing real retailer checkout handoffs are retained separately. The mock cart is per screen session and does not imply live inventory or tracking.
+
+Home and navigation now link to Market, Dining, the assistant, My Kitchen and live community rooms. The Chloe assistant has a reduced-motion-aware animated sphere and an action to open demo commerce while preserving existing voice architecture. Its animation follows the conversation phase, not measured audio amplitude. The community has direct room discovery and hosting actions; shared headers and the live room title receive the new visual language.
+
+The saved shopping/dining patch was authored against a different source revision. Compatible backend discovery adapters, tests and display-unit corrections were applied; incompatible voice and checkout hunks were not applied wholesale. Optional external provider discovery routes require their own credentials. MealMe live support is not implemented or verified.
+
+Validation: run `npm run test:commerce-mock` using Node 22.18+; run the targeted backend tests with Mocha. The checked-out default branch references missing modules and mismatched type contracts, including shared/chloe-photo-intent.js. Full app builds, voice/device integration and production rollout must not be certified until those baseline gaps are repaired. No deployment should be made from this development branch without passing complete validation.

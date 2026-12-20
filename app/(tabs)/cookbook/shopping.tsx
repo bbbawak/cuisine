@@ -84,6 +84,7 @@ export default function ShoppingScreen() {
       <DestinationHeading title={selected?.title || 'Groceries'} detail={selected ? `${selected.items.filter(item => !item.done).length} items left` : undefined}>
         {!list && create !== '1' ? <Button label="New list" fill={false} compact onPress={() => router.setParams({ create: '1' })} /> : null}
       </DestinationHeading>
+      <Button label="Compare sample prices in Market" variant="secondary" onPress={()=>router.push('/home/market' as never)} />
       {list && !selected ? (
         <View style={{ gap: 8 }}>
           <Button label="Back to grocery lists" variant="secondary" onPress={() => router.replace('/cookbook/shopping')} />

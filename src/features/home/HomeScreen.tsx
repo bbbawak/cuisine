@@ -27,6 +27,8 @@ import { recipes as writtenRecipes } from '../../../backend/data.js';
 import { mealPairing } from '../../../shared/meal-pairing';
 import { Recipe } from '@/lib/chefApi';
 import { useTheme } from '@/theme/ThemeProvider';
+import { openChloeMode } from '@/features/assistant/openAssistant';
+import { IntelligenceSphere } from '@/features/assistant/IntelligenceSphere';
 
 const CHIPS: { label: string; href: string }[] = [
   { label: '30-minute meals', href: '/explore?time=30&mode=all' },
@@ -67,6 +69,20 @@ export function HomeScreen() {
         <Text accessibilityRole="header" style={[styles.heroTitle, { color: colors.text }, wide ? null : styles.heroTitlePhone]}>What are we cooking today?</Text>
         <Text style={[styles.heroLead, { color: colors.textMuted }]}>Explore flavors from everywhere. Cook with confidence.</Text>
       </View>
+      <Rise><View style={{borderRadius:28,backgroundColor:'#101415',padding:wide?28:18,gap:18}}>
+        <View style={{flexDirection:'row',alignItems:'center',gap:16}}>
+          <IntelligenceSphere phase="idle" size={wide?100:72}/>
+          <View style={{flex:1,gap:6}}>
+            <Text style={{color:'#D8F5BA',fontFamily:'Figtree_600SemiBold',fontSize:14}}>Chloe intelligence</Text>
+            <Text style={{color:'#F4F2EC',fontFamily:'Fraunces_600SemiBold',fontSize:wide?38:27}}>Good food begins here.</Text>
+            <Text style={{color:'#B8C4CE',lineHeight:21}}>Talk, discover, plan or cook with Chloe.</Text>
+          </View>
+        </View>
+        <Pressable accessibilityRole="button" onPress={()=>{if(!openChloeMode())router.push('/home/assistant');}} style={{minHeight:48,backgroundColor:'#D8F5BA',borderRadius:16,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:10}}><Icon name="mic" color="#101415"/><Text style={{color:'#101415',fontFamily:'Figtree_700Bold'}}>Talk to Chloe</Text></Pressable>
+        <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
+          {([{label:'Market',href:'/home/market',icon:'cart'},{label:'Dining',href:'/home/dining',icon:'utensils'},{label:'Cook together',href:'/challenges/feed?lane=live',icon:'users'},{label:'My kitchen',href:'/kitchen',icon:'basket'}] as {label:string;href:string;icon:IconName}[]).map(item=><Pressable key={item.label} accessibilityRole="button" onPress={()=>router.push(item.href as never)} style={({pressed})=>({flexGrow:1,flexBasis:'42%',borderRadius:16,minHeight:52,padding:12,backgroundColor:pressed?'#394649':'#252F31',flexDirection:'row',alignItems:'center',gap:10})}><Icon name={item.icon} color="#D8F5BA"/><Text style={{color:'#F4F2EC',fontFamily:'Figtree_600SemiBold'}}>{item.label}</Text></Pressable>)}
+        </View>
+      </View></Rise>
       <HomeSearch />
       <ChipRow>
         {CHIPS.map((item) => <Chip key={item.label} label={item.label} onPress={() => router.push(item.href as never)} />)}

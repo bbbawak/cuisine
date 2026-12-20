@@ -577,7 +577,7 @@ const styles = StyleSheet.create({
   column: { width: '100%', maxWidth: 760, gap: 20 },
   columnWide: { maxWidth: 1180 },
   round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.5 },
+  title: { fontFamily: 'Fraunces_600SemiBold', fontSize: 32, lineHeight: 39, letterSpacing: -0.6 },
   sub: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 },
   body: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 },
   notice: { borderRadius: 18, padding: 16, gap: 12 },

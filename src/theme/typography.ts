@@ -8,7 +8,7 @@ export const fontFamily = {
   bodyMedium: 'Figtree_500Medium',
   bodySemi: 'Figtree_600SemiBold',
   bodyBold: 'Figtree_700Bold',
-  serif: 'Figtree_700Bold',
+  serif: 'Fraunces_600SemiBold',
 } as const;
 
 export const type = {

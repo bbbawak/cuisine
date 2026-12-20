@@ -1,3 +1,5 @@
+import { IntelligenceSphere } from './IntelligenceSphere';
+import { diningIntent } from '../../../shared/dining-intent';
 import { LiveCameraPreview } from '@/features/cook/LiveCameraPreview';
 import { Photo } from '@/kit/Photo';
 import { scheduleConfirmedLeftovers } from '@/lib/weekVoice';
@@ -106,10 +108,10 @@ const VOICE_RECONNECTS = 8;
 const TRANSCRIPT_LIMIT = 120;
 const SESSION_KEY = 'cuisine.chloe.mode.session.v1';
 /** Atelier craft palette, forest night, lime signal, warm ivory (not purple AI). */
-const NIGHT = '#101110';
-const LIME = '#C7C3A7';
+const NIGHT = '#101415';
+const LIME = '#D8F5BA';
 const GOLD = '#D9BE8C';
-const IVORY = '#F4EFE5';
+const IVORY = '#F4F2EC';
 const MUTED = 'rgba(243,245,241,0.58)';
 const BLOCKED_MIC_REPLY = 'I got your text. Your microphone is blocked, but we can keep chatting here.';
 const WAVE_HEIGHTS = [0.28, 0.48, 0.72, 0.95, 0.62, 0.88, 0.4, 0.7, 0.52, 0.82, 0.35, 0.6];
@@ -134,6 +136,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   const [draft, setDraft] = useState('');
   const [interim, setInterim] = useState('');
   const [actionsOpen, setActionsOpen] = useState(false);
+  const [commerceView, setCommerceView] = useState<{href:string;label:string}|null>(null);
   type ActionReceipt = { description: string; at?: string; listId?: string };
   const [activity, setActivity] = useState<ActionReceipt[]>([]);
   const activityRef = useRef<ActionReceipt[]>([]);
@@ -529,6 +532,14 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   const productionTurn = async (message: string, spoken: boolean) => {
     const weatherId = ++weatherTurnId.current;
     const epoch = opening.current;
+    const dining = diningIntent(message);
+    const market = /^(?:please |chloe[, ]+)?(?:open|show|find|browse) (?:me )?(?:the )?(?:demo |sample )?(?:market|grocery stores)(?:\s.*)?[.!?]?$/i.test(message.trim());
+    if ((dining || market) && !sessionRef.current.constraints?.driving) {
+      push('user',message);
+      setCommerceView(dining?{href:'/home/dining?q='+encodeURIComponent(dining.query)+'&area='+encodeURIComponent(dining.area),label:'Explore dining'}:{href:'/home/market',label:'Explore market'});
+      replyWithRecipeFacts('I can show you sample '+(dining?'restaurant menus':'grocery stores and basket comparisons')+'. These are demo prices, and no purchase will be made.',spoken);
+      return true;
+    }
     if (asksForActionHistory(message)) {
       setMenuOpen(false);
       push('user', message);
@@ -1442,7 +1453,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         mealTask: sessionRef.current.mealTask,
         hasPendingConfirm: Boolean(dictatedDraftRef.current || pendingAskRef.current || pantryDraftRef.current),
         hasPendingGrocery: Boolean(dictatedDraftRef.current) || pendingAskRef.current?.name === 'update_shopping_list' || Boolean(savedListRef.current),
-      }) || Boolean(groceryOrderIntent(said)) || Boolean(priceTalk) || Boolean(inventoryThread.current.active && pantryProgressIntent(said) &&
+      }) || Boolean(diningIntent(said)) || Boolean(groceryOrderIntent(said)) || Boolean(priceTalk) || Boolean(inventoryThread.current.active && pantryProgressIntent(said) &&
         !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || (inventoryThread.current.awaitingItems && (isIngredientList(said)
         || /^(?:i|we) (?:still )?have /i.test(said)
         || (inventoryThread.current.checkIngredient && /^(?:\d|one\b|two\b|three\b|four\b|five\b)/i.test(said)))));
@@ -3304,6 +3315,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     awaitingGroceries.current = false;
     setPantryDraft(null);
     setPriceDetails(null);
+    setCommerceView(null);
     setFridgeScan(null);
     setCameraChoices(false);
     resumeOnForeground.current = false;
@@ -3653,6 +3665,13 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
             </ScrollView> : null}
           </View>
         ) : null}
+        {!cookView && <View style={{alignItems:'center',paddingVertical:8}}><IntelligenceSphere phase={phase} size={112}/></View>}
+        {commerceView ? <View style={styles.marketPanel}>
+          <Text style={styles.marketTitle}>{commerceView.label}</Text>
+          <Text style={styles.note}>Sample data · no real purchase</Text>
+          <Pressable accessibilityRole="button" style={styles.recipePrimary} onPress={()=>closeMode(commerceView.href)}><Text style={styles.cookNextText}>Open {commerceView.label.toLowerCase().replace('explore ','')}</Text></Pressable>
+          <Pressable accessibilityRole="button" style={styles.helpButton} onPress={()=>setCommerceView(null)}><Text style={styles.note}>Dismiss</Text></Pressable>
+        </View>:null}
         {voiceEngine !== 'off' ? (
           <View style={styles.voiceBar} accessibilityLiveRegion="polite">
             {micLive ? <View style={styles.wave} importantForAccessibility="no-hide-descendants">
@@ -3988,7 +4007,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         else void answer('Mark this step done');
       }}>
         <Text style={styles.cookNextText}>{cookView.step + 1 >= cookView.total ? 'Finish cook' : 'Next step'}</Text>
-        <Icon name="chev" size={16} color="#302218" />
+        <Icon name="chev" size={16} color="#101415" />
       </Pressable> : null}
       {note.startsWith('Voice couldn’t connect.') && voiceEngine === 'off' && !micBlocked ? (
         <Text style={styles.voiceFallback} accessibilityLiveRegion="polite">Voice unavailable · Tap the mic to retry</Text>
@@ -4044,47 +4063,47 @@ const styles = StyleSheet.create({
     } as object : null),
   },
   shell: { flex: 1, width: '100%', maxWidth: 700, alignSelf: 'center' },
-  actionPanel: { backgroundColor: '#211B16', borderColor: '#4A3C2D', borderWidth: 1, borderRadius: 18, padding: 10, marginVertical: 8 },
+  actionPanel: { backgroundColor: '#1B2224', borderColor: '#394649', borderWidth: 1, borderRadius: 18, padding: 10, marginVertical: 8 },
   cameraChoiceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  cameraChoice: { flex: 1, minWidth: 126, padding: 12, gap: 5, borderRadius: 13, backgroundColor: '#332820' },
-  welcomePanel: { backgroundColor: '#211B16', borderColor: '#4A3C2D', borderWidth: 1, borderRadius: 18, padding: 12, marginBottom: 8, gap: 10 },
+  cameraChoice: { flex: 1, minWidth: 126, padding: 12, gap: 5, borderRadius: 13, backgroundColor: '#252F31' },
+  welcomePanel: { backgroundColor: '#1B2224', borderColor: '#394649', borderWidth: 1, borderRadius: 18, padding: 12, marginBottom: 8, gap: 10 },
   welcomeTitle: { color: IVORY, fontFamily: 'Fraunces_600SemiBold', fontSize: 25, lineHeight: 31 },
   recommendationHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   recommendationPhoto: { width: 72, height: 72, borderRadius: 12 },
   voiceFallback: { color: MUTED, textAlign: 'right', fontFamily: 'Figtree_500Medium', fontSize: 12, marginBottom: 5 },
   recommendationActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 14 },
-  recipePrimary: { minHeight: 44, paddingHorizontal: 16, borderRadius: 12, backgroundColor: '#FFF1D8', justifyContent: 'center' },
+  recipePrimary: { minHeight: 44, paddingHorizontal: 16, borderRadius: 12, backgroundColor: '#D8F5BA', justifyContent: 'center' },
   recommendationCopy: { flex: 1, gap: 3 },
-  primaryWelcomeTile: { backgroundColor: '#FFF1D8' },
+  primaryWelcomeTile: { backgroundColor: '#D8F5BA' },
   welcomeTile: { gap: 6, justifyContent: 'space-between' },
   welcomePressed: { backgroundColor: '#493829' },
   actionRail: { gap: 8 },
-  actionTile: { width: 148, minHeight: 68, borderRadius: 13, padding: 12, justifyContent: 'center', backgroundColor: '#332820' },
-  liveMic: { borderRadius: 24, backgroundColor: '#332820' },
+  actionTile: { width: 148, minHeight: 68, borderRadius: 13, padding: 12, justifyContent: 'center', backgroundColor: '#252F31' },
+  liveMic: { borderRadius: 24, backgroundColor: '#252F31' },
   micRing: { position: 'absolute', width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: GOLD },
   menuButton: { minWidth: 64, minHeight: 44, alignItems: 'flex-end', justifyContent: 'center' },
   menu: { alignSelf: 'flex-end', backgroundColor: '#22211E', borderRadius: 12, paddingHorizontal: 14 },
   menuItem: { minHeight: 44, justifyContent: 'center' },
-  cookCard: { backgroundColor: '#211B16', borderColor: '#4A3C2D', borderWidth: 1, gap: 8, padding: 16, marginTop: 10, borderRadius: 18 },
+  cookCard: { backgroundColor: '#1B2224', borderColor: '#394649', borderWidth: 1, gap: 8, padding: 16, marginTop: 10, borderRadius: 18 },
   cookProgressLabel: { color: GOLD, fontFamily: 'Figtree_600SemiBold', fontSize: 13 },
-  cookProgress: { height: 3, borderRadius: 3, backgroundColor: '#4A3C2D', overflow: 'hidden' },
+  cookProgress: { height: 3, borderRadius: 3, backgroundColor: '#394649', overflow: 'hidden' },
   cookProgressFill: { height: '100%', backgroundColor: GOLD },
-  savedListCard: { backgroundColor: '#211B16', borderColor: '#4A3C2D', borderWidth: 1, gap: 4, padding: 14, borderRadius: 18 },
+  savedListCard: { backgroundColor: '#1B2224', borderColor: '#394649', borderWidth: 1, gap: 4, padding: 14, borderRadius: 18 },
   cookTitle: { color: IVORY, fontFamily: 'Figtree_700Bold', fontSize: 18 },
   cookInstructions: { maxHeight: 144 },
   cookInstructionText: { fontFamily: 'Figtree_600SemiBold', fontSize: 20, lineHeight: 28, color: IVORY },
-  cookNext: { minHeight: 44, paddingHorizontal: 16, borderRadius: 14, marginVertical: 6, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#FFF1D8' },
-  cookNextText: { color: '#302218', fontFamily: 'Figtree_700Bold', fontSize: 15 },
+  cookNext: { minHeight: 44, paddingHorizontal: 16, borderRadius: 14, marginVertical: 6, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#D8F5BA' },
+  cookNextText: { color: '#101415', fontFamily: 'Figtree_700Bold', fontSize: 15 },
   cookTimers: { maxHeight: 46 },
   timer: { color: GOLD, fontFamily: 'Figtree_600SemiBold', lineHeight: 22 },
-  voiceBar: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, marginTop: 8, paddingHorizontal: 12, borderRadius: 14, backgroundColor: '#211B16' },
+  voiceBar: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, marginTop: 8, paddingHorizontal: 12, borderRadius: 14, backgroundColor: '#1B2224' },
   wave: { flexDirection: 'row', gap: 3, alignItems: 'center', height: 23 },
   waveBar: { width: 3, borderRadius: 2, backgroundColor: GOLD },
   inventoryActions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16 },
-  marketPanel: { paddingHorizontal: 14, paddingBottom: 12, backgroundColor: '#211B16', borderColor: '#4A3C2D', borderWidth: 1, borderRadius: 18, marginBottom: 8 },
+  marketPanel: { paddingHorizontal: 14, paddingBottom: 12, backgroundColor: '#1B2224', borderColor: '#394649', borderWidth: 1, borderRadius: 18, marginBottom: 8 },
   marketTitle: { color: IVORY, fontFamily: 'Figtree_700Bold', fontSize: 18, flexShrink: 1 },
   marketAction: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start', paddingVertical: 6 },
-  marketQuote: { paddingVertical: 9, marginTop: 4, marginBottom: 4, borderTopWidth: 1, borderTopColor: '#4A3C2D', gap: 3 },
+  marketQuote: { paddingVertical: 9, marginTop: 4, marginBottom: 4, borderTopWidth: 1, borderTopColor: '#394649', gap: 3 },
   marketProduct: { color: IVORY, fontFamily: 'Figtree_600SemiBold', fontSize: 15, flexShrink: 1 },
   marketPrice: { color: GOLD, fontFamily: 'Figtree_700Bold', fontSize: 15 },
   permissionNotice: { paddingHorizontal: 12, paddingVertical: 4, backgroundColor: '#25211A', borderRadius: 12, marginBottom: 8 },
@@ -4104,8 +4123,8 @@ const styles = StyleSheet.create({
   transcript: { flex: 1, marginTop: 12 },
   transcriptInner: { flexGrow: 1, gap: 12, paddingVertical: 12 },
   transcriptSpacer: { flexGrow: 1 },
-  message: { alignSelf: 'flex-start', maxWidth: '94%', gap: 5, paddingHorizontal: 15, paddingVertical: 12, borderRadius: 17, borderTopLeftRadius: 5, backgroundColor: '#211B16', borderWidth: 1, borderColor: '#3D3127' },
-  userMessage: { alignSelf: 'flex-end', backgroundColor: '#32291F', borderTopLeftRadius: 17, borderTopRightRadius: 5, borderColor: '#4A3C2D' },
+  message: { alignSelf: 'flex-start', maxWidth: '94%', gap: 5, paddingHorizontal: 15, paddingVertical: 12, borderRadius: 17, borderTopLeftRadius: 5, backgroundColor: '#1B2224', borderWidth: 1, borderColor: '#303D3F' },
+  userMessage: { alignSelf: 'flex-end', backgroundColor: '#252F31', borderTopLeftRadius: 17, borderTopRightRadius: 5, borderColor: '#394649' },
   chloeSpeaker: { color: GOLD },
   speaker: { color: MUTED, fontFamily: 'Figtree_600SemiBold', fontSize: 12 },
   lineText: { color: IVORY, fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 23 },
@@ -4132,7 +4151,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   secondaryText: { color: IVORY, fontFamily: 'Figtree_600SemiBold', fontSize: 14 },
-  typeRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 10, paddingHorizontal: 6, borderRadius: 23, borderWidth: 1, borderColor: '#4A3C2D', backgroundColor: '#211B16' },
+  typeRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 10, paddingHorizontal: 6, borderRadius: 23, borderWidth: 1, borderColor: '#394649', backgroundColor: '#1B2224' },
   input: {
     flex: 1,
     minHeight: 52,
