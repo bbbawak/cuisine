@@ -6,7 +6,7 @@ import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
-import { Platform, View } from 'react-native';
+import { AccessibilityInfo, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 // Each weight is imported from its own file so the app ships only the six faces it uses,
@@ -54,6 +54,13 @@ const clearNav = {
 };
 
 function RootStack() {
+  const [reduceMotion, setReduceMotion] = React.useState(true);
+  useEffect(() => {
+    let active = true;
+    AccessibilityInfo.isReduceMotionEnabled().then(value => { if (active) setReduceMotion(value); }).catch(() => undefined);
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
+    return () => { active = false; subscription.remove(); };
+  }, []);
   const { scheme, colors } = useTheme();
   const { ready, session } = useAuth();
   const accountId = session?.user.id;
@@ -66,8 +73,8 @@ function RootStack() {
       <Stack
         screenOptions={{
           headerShown: false,
-          animation: 'none',
-          animationDuration: 0,
+          animation: reduceMotion || Platform.OS === 'web' ? 'none' : 'fade',
+          animationDuration: reduceMotion ? 0 : 220,
           contentStyle: { backgroundColor: colors.background },
         }}
       />
