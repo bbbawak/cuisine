@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { defaultUnitSystem, UNIT_SYSTEMS, type UnitSystem } from '../../shared/units';
 
 // One choice for the whole app, kept on this device. Until the cook chooses, a typed country may suggest a starting system.
-// No location is read. "As written" is the default and never changes an amount.
+// No location is read. U.S. kitchen units are the fallback when no country or preference has been provided.
 const KEY = 'cuisine.units';
 const listeners = new Set<(system: UnitSystem) => void>();
 let current: UnitSystem | null = null;
@@ -14,12 +14,12 @@ async function read(): Promise<UnitSystem> {
     const saved = await AsyncStorage.getItem(KEY);
     if (saved && (UNIT_SYSTEMS as string[]).includes(saved)) { current = saved as UnitSystem; return current; }
     const country = await AsyncStorage.getItem('cuisine.chefCountry');
-    return defaultUnitSystem(country || '');
-  } catch { return 'written'; }
+    return country?.trim() ? defaultUnitSystem(country) : 'us';
+  } catch { return 'us'; }
 }
 
 export function useUnitSystem(): [UnitSystem, (next: UnitSystem) => void] {
-  const [system, setSystem] = useState<UnitSystem>(current || 'written');
+  const [system, setSystem] = useState<UnitSystem>(current || 'us');
   useEffect(() => {
     let live = true;
     read().then((value) => { if (live) setSystem(value); });

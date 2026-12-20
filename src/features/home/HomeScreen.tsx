@@ -1,3 +1,5 @@
+import { IntelligenceSphere } from '@/features/assistant/IntelligenceSphere';
+import { openChloeMode } from '@/features/assistant/openAssistant';
 import { mealExperience } from '../../../shared/recipe-quality';
 import { submittedDishHit } from '../../../shared/dish-suggestions';
 import { exactDishes } from '../../../shared/dish-identity';
@@ -66,6 +68,17 @@ export function HomeScreen() {
       <View style={styles.intro}>
         <Text accessibilityRole="header" style={[styles.heroTitle, { color: colors.text }, wide ? null : styles.heroTitlePhone]}>What are we cooking today?</Text>
         <Text style={[styles.heroLead, { color: colors.textMuted }]}>Explore flavors from everywhere. Cook with confidence.</Text>
+      </View>
+      <View style={{backgroundColor:colors.wash,borderRadius:26,padding:wide?24:16,flexDirection:wide?'row':'column',gap:16,alignItems:'center'}}>
+        <IntelligenceSphere phase="idle" size={wide?118:94}/>
+        <View style={{flex:wide?1:undefined,width:wide?undefined:'100%',gap:8}}>
+          <Text accessibilityRole="header" style={{color:colors.washInk,fontFamily:'Fraunces_600SemiBold',fontSize:wide?30:24}}>Your kitchen, with Chloe</Text>
+          <Text style={{color:colors.washMuted,fontSize:16}}>Find dinner ideas, plan a meal, or talk through a recipe.</Text>
+          <Pressable accessibilityRole="button" onPress={()=>{if(!openChloeMode({listen:true}))router.push('/home/assistant' as never);}} style={{backgroundColor:'#D8F5BA',minHeight:48,borderRadius:15,paddingHorizontal:18,justifyContent:'center',alignSelf:'flex-start'}}><Text style={{color:'#192224',fontWeight:'700'}}>Talk to Chloe</Text></Pressable>
+        </View>
+      </View>
+      <View style={{flexDirection:'row',flexWrap:'wrap',gap:10}}>
+        {([{title:'Shop groceries',href:'/cookbook/shopping',icon:'bag'},{title:'Dining out',href:'/home/dining',icon:'search'},{title:'Cook together',href:'/home/cook-with',icon:'people'}] as const).map(item=><Pressable accessibilityRole="button" key={item.href} onPress={()=>router.push(item.href as never)} style={{flexGrow:1,minHeight:62,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.line,borderRadius:18,padding:16,justifyContent:'center'}}><Text style={{color:colors.text,fontSize:16,fontWeight:'700'}}>{item.title} ↗</Text></Pressable>)}
       </View>
       <HomeSearch />
       <ChipRow>

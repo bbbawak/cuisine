@@ -1,3 +1,4 @@
+import { IntelligenceSphere } from '@/features/assistant/IntelligenceSphere';
 import { LiveCameraPreview } from '@/features/cook/LiveCameraPreview';
 import { Photo } from '@/kit/Photo';
 import { scheduleConfirmedLeftovers } from '@/lib/weekVoice';
@@ -29,6 +30,9 @@ import { askedForZip, groceryPriceIntent, groceryPriceIngredient, groceryPriceIt
 import { composeGrocerySpeech } from '../../../shared/grocery-compare';
 import { groceryOrderIntent, groceryOrderSpeech, krogerMatchedItemSpeech, shouldOpenKrogerReview } from '../../../shared/grocery-order';
 import { amountLabel } from '../../../shared/quantity-display';
+import { convertForDisplay } from '../../../shared/units';
+import { useUnitSystem } from '@/lib/units';
+import { diningIntent } from '../../../shared/dining-intent';
 import { applyStatement, parseQuickAdd, parseStatement } from '@/lib/pantry';
 import { createLiveReplyQueue } from '../../../shared/live-reply-queue';
 import { conversationInventory, inventoryCorrections, restoreInventoryCorrections, pantryMealBrief, inventoryIntent, inventoryStatus, clarifiedStockItem, stockQuestion, stockAnswer, stockHistoryQuestion, stockHistoryAnswer, pantryContext, savedInventoryReply, spokenPantryStatement } from '../../../shared/chloe-inventory';
@@ -128,6 +132,8 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
+  const [unitSystem] = useUnitSystem();
+  const [shoppingLink, setShoppingLink] = useState('');
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<VoicePhase>('idle');
   const [lines, setLines] = useState<Line[]>([]);
@@ -255,6 +261,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   const sessionRef = useRef(emptyChloeSession());
   /** Device ZIP only after the cook said yes to remember. Empty means ask again. */
   const preferredZipRef = useRef('');
+  const nearbyZipPending = useRef(false);
   const returnRef = useRef<AssistantRequest['returnTo'] | null>(null);
   const nextId = useRef(1);
   const keepListening = useRef(true);
@@ -526,9 +533,17 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     otherDraft: Boolean(pendingAskRef.current || sessionRef.current.pendingMessage),
     message: Boolean(messageDraftRef.current), week: Boolean(weekDraftRef.current), pantry: Boolean(pantryDraftRef.current),
   });
+  const diningRequest = diningIntent;
   const productionTurn = async (message: string, spoken: boolean) => {
     const weatherId = ++weatherTurnId.current;
     const epoch = opening.current;
+    const dining = diningIntent(message);
+    if (dining) {
+      push('user', message);
+      if (sessionRef.current.constraints?.driving) { replyWithRecipeFacts('I can help you explore restaurants when you are parked.', spoken); return true; }
+      closeMode('/home/dining?q='+encodeURIComponent(dining.query)+'&area='+encodeURIComponent(dining.area)+'&mode='+encodeURIComponent(dining.mode));
+      return true;
+    }
     if (asksForActionHistory(message)) {
       setMenuOpen(false);
       push('user', message);
@@ -1442,7 +1457,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         mealTask: sessionRef.current.mealTask,
         hasPendingConfirm: Boolean(dictatedDraftRef.current || pendingAskRef.current || pantryDraftRef.current),
         hasPendingGrocery: Boolean(dictatedDraftRef.current) || pendingAskRef.current?.name === 'update_shopping_list' || Boolean(savedListRef.current),
-      }) || Boolean(groceryOrderIntent(said)) || Boolean(priceTalk) || Boolean(inventoryThread.current.active && pantryProgressIntent(said) &&
+      }) || Boolean(groceryOrderIntent(said)) || Boolean(nearbyZipPending.current && /^\s*\d{5}\s*[.!]?\s*$/.test(said)) || Boolean(priceTalk) || Boolean(inventoryThread.current.active && pantryProgressIntent(said) &&
         !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || (inventoryThread.current.awaitingItems && (isIngredientList(said)
         || /^(?:i|we) (?:still )?have /i.test(said)
         || (inventoryThread.current.checkIngredient && /^(?:\d|one\b|two\b|three\b|four\b|five\b)/i.test(said)))));
@@ -2632,7 +2647,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       sessionZip: sessionRef.current.location,
       dealActive: Boolean(sessionRef.current.constraints?.pricingItem) || /verified|Advertised deal|weekly ad|ZIP \d{5}/i.test(lastChloe?.text || ''),
     });
-    if (price && !groceryOrderIntent(message)?.item) {
+    if (price && !nearbyZipPending.current && !groceryOrderIntent(message)?.item && groceryOrderIntent(message)?.kind !== 'nearby-retailers') {
       const epoch = opening.current;
       const turn = voiceTurn.current;
       push('user', message);
@@ -2758,13 +2773,35 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       replyWithRecipeFacts(speech, spoken);
       return true;
     }
-    const orderIntent = groceryOrderIntent(message);
+    setShoppingLink('');
+    const followupZip = nearbyZipPending.current && /^\s*\d{5}\s*[.!]?\s*$/.test(message) ? message.match(/\d{5}/)?.[0] : undefined;
+    const orderIntent = groceryOrderIntent(followupZip ? 'Find grocery stores near ' + followupZip : message);
+    nearbyZipPending.current = false;
     if (orderIntent) {
       const epoch = opening.current;
       const turn = voiceTurn.current;
       push('user', message);
       if (sessionRef.current.constraints?.driving) {
         replyWithRecipeFacts('I’ll keep your list here so you can review the cart when you’re parked.', spoken);
+        return true;
+      }
+      if (orderIntent.kind === 'nearby-retailers') {
+        const zip = orderIntent.zip || preferredZipRef.current;
+        if (!/^\d{5}$/.test(zip || '')) {
+          nearbyZipPending.current = true;
+          replyWithRecipeFacts('What is your five-digit ZIP code? I can check participating Instacart retailers.', spoken);
+          return true;
+        }
+        try {
+          const result = await requestJson<{ retailers: { key: string; name: string }[] }>(
+            `${getApiUrl()}/api/shopping/retailers?zip=${encodeURIComponent(zip)}&country=US`, {}, 'Could not check nearby retailers.', 12000);
+          if (epoch === opening.current && turn === voiceTurn.current) {
+            const names = result.retailers.slice(0, 8).map(store=>store.name);
+            replyWithRecipeFacts(names.length ? 'Instacart lists ' + names.join(', ') + ' near ' + zip + '. Ask me to open Instacart with your grocery list. Check available products, pickup or delivery and final prices there.' : 'Instacart returned no retailers for that ZIP code. Try another ZIP or use your saved list.', spoken);
+          }
+        } catch (error) {
+          if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts(error instanceof Error ? error.message : 'I could not check nearby stores.', spoken);
+        }
         return true;
       }
       const activeDraft = dictatedDraftRef.current || (pendingAskRef.current?.name === 'update_shopping_list' ? pendingAskRef.current : null);
@@ -2790,27 +2827,30 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         || sessionRef.current.constraints?.approvedWeekGroceries);
       if (orderIntent.kind === 'store-handoff' && orderIntent.store) {
         const choice = flags?.stores?.find((store) => store.id === orderIntent.store);
-        replyWithRecipeFacts(groceryOrderSpeech({ intent: orderIntent, kroger, instacart, listReady, nearby: choice?.mode === 'shopping-list' ? [choice.id] : [] }), spoken);
-        if (choice?.mode === 'shopping-list' && listReady && Platform.OS === 'web') {
+        if (choice?.mode !== 'shopping-list' || (!listReady && !orderIntent.item)) replyWithRecipeFacts(groceryOrderSpeech({ intent: orderIntent, kroger, instacart, listReady }), spoken);
+        if (choice?.mode === 'shopping-list' && (listReady || orderIntent.item)) {
           try {
             const listId = savedListRef.current;
             const list = listId ? (await kitchen.groceryLists()).find((item) => item.id === listId) : undefined;
             const checklist = list?.items || (!listId && sessionRef.current.constraints?.approvedWeekGroceries
               ? (await kitchen.shop()).filter(item => item.source === 'plan') : []);
-            const items = checklist.filter((item) => !item.done).map(({ name, amount }) => ({ name, amount }));
+            const items = orderIntent.item ? [orderIntent.item] : checklist.filter((item) => !item.done && !item.inKitchen).map(({ name, amount }) => ({ name, amount }));
             if (items.length) {
               const sent = await requestJson<{ url: string }>(`${getApiUrl()}/api/shopping/instacart`, {
                 method: 'POST', body: JSON.stringify({ items, title: list?.title }),
               }, 'Couldn’t prepare that Instacart list.', 16000);
-              if (epoch === opening.current && turn === voiceTurn.current && sent.url) window.location.assign(sent.url);
+              if (epoch === opening.current && turn === voiceTurn.current && sent.url) {
+                setShoppingLink(sent.url);
+                replyWithRecipeFacts('Your Instacart list is ready to review. Nothing has been purchased.', spoken);
+              }
             } else if (epoch === opening.current && turn === voiceTurn.current) {
               replyWithRecipeFacts('I need a saved list with items left to buy before I can send it to Instacart.', spoken);
             }
           } catch (error) {
             if (epoch === opening.current) replyWithRecipeFacts(error instanceof Error ? error.message : 'I couldn’t send that list to Instacart.', spoken);
           }
-        } else if (choice?.browse && Platform.OS === 'web') {
-          window.open(choice.browse, '_blank', 'noopener');
+        } else if (choice?.browse && !listReady) {
+          void Linking.openURL(choice.browse).catch(()=>undefined);
         } else if (listReady && savedListRef.current) {
           closeMode(`/cookbook/shopping?list=${encodeURIComponent(savedListRef.current)}&store=${encodeURIComponent(orderIntent.store)}`);
         }
@@ -2826,7 +2866,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           const list = !orderIntent.item && listId ? (await kitchen.groceryLists()).find(item => item.id === listId) : undefined;
           const checklist = list?.items || (!listId && sessionRef.current.constraints?.approvedWeekGroceries
             ? (await kitchen.shop()).filter(item => item.source === 'plan') : []);
-          const items = orderIntent.item ? [orderIntent.item] : checklist.filter(item => !item.done).map(({ name, amount }) => ({ name, amount: amount || '' }));
+          const items = orderIntent.item ? [orderIntent.item] : checklist.filter(item => !item.done && !item.inKitchen).map(({ name, amount }) => ({ name, amount: amount || '' }));
           if (!items.length) {
             replyWithRecipeFacts(groceryOrderSpeech({ intent: orderIntent, kroger, instacart, listReady: false }), spoken);
             return true;
@@ -2976,8 +3016,8 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         if (askingIngredients) {
           const scaled = servings ? recipeForServings(recipe, servings) : recipe;
           const ingredients = scaled.ingredients.map(item => {
-            const amount = amountLabel(item.amount, item.unit, item.name);
-            return [item.name, amount].filter(Boolean).join(' · ');
+            const shown = convertForDisplay(item.amount, item.unit, unitSystem);
+            return shown.converted ? [shown.amount, shown.unit, item.name].filter(Boolean).join(' ') : amountLabel(shown.amount, shown.unit, item.name);
           });
           replyWithRecipeFacts(`${recipe.title}${servings ? ` for ${servings}` : ''}\n${ingredients.join('\n')}${preview ? '\nI can save the measured items you need to buy.' : ''}`, spoken);
         } else if (preview) {
@@ -3604,6 +3644,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
             </Pressable>
           </View>
         </View>
+        {shoppingLink ? <Pressable accessibilityRole="link" style={[styles.actionTile,{width:'auto',alignSelf:'center'}]} onPress={()=>void Linking.openURL(shoppingLink).catch(()=>setShoppingLink(''))}><Text style={styles.secondaryText}>Review shopping list ↗</Text></Pressable> : null}
         {actionsOpen ? (
           <Animated.View style={[styles.actionPanel, { opacity: reduce ? 1 : actionMotion, transform: [{ translateY: reduce ? 0 : actionMotion.interpolate({ inputRange: [0, 1], outputRange: [-10, 0] }) }] }]}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel="Available Chloe actions" contentContainerStyle={styles.actionRail}>
@@ -3655,6 +3696,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         ) : null}
         {voiceEngine !== 'off' ? (
           <View style={styles.voiceBar} accessibilityLiveRegion="polite">
+            <IntelligenceSphere phase={phase} size={68}/>
             {micLive ? <View style={styles.wave} importantForAccessibility="no-hide-descendants">
               {WAVE_HEIGHTS.slice(0, 7).map((height, index) => (
                 <Animated.View key={index} style={[styles.waveBar, { height: height * 20, transform: [{ scaleY: reduce ? 1 : wave }] }]} />
