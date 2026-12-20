@@ -25,6 +25,8 @@ const MORE: { label: string; detail: string; href: string; icon: IconName }[] = 
   { label: 'Kitchen', detail: 'Pantry, groceries, and saved recipes', href: '/kitchen', icon: 'basket' },
   { label: 'AI Chef', detail: 'Ask while you cook', href: '/home/assistant', icon: 'mic' },
   { label: 'Clips', detail: 'Short cooking videos', href: '/home/discover', icon: 'play' },
+  { label: 'Market', detail: 'Compare sample grocery baskets', href: '/home/market', icon: 'cart' },
+  { label: 'Dining', detail: 'Explore menus and restaurants', href: '/home/dining', icon: 'utensils' },
   { label: 'Groceries', detail: 'What is still missing', href: '/cookbook/shopping', icon: 'cart' },
   { label: 'You', detail: 'Profile and settings', href: '/profile', icon: 'user' },
 ];
@@ -35,6 +37,8 @@ const PLAN = ['/home/meal-plan', '/home/prep', '/profile/plan'];
 const OCCASIONS = ['/home/occasions', '/home/celebration'];
 const AI = ['/home/assistant', '/chef/talk'];
 const GROCERIES = ['/cookbook/shopping'];
+const MARKET = ['/home/market'];
+const DINING = ['/home/dining'];
 const STUDIO = ['/studio'];
 const SAVED = ['/cookbook', '/profile/saved', '/profile/saved-posts'];
 const KITCHEN = ['/kitchen', '/home/pantry', '/profile/pantry', '/explore/pantry-update', '/home/ingredients', '/home/ingredients-discovery', '/home/results', '/camera', '/profile/life'];
@@ -49,7 +53,7 @@ function under(pathname: string, roots: string[]) {
 function section(pathname: string) {
   if (under(pathname, PLAN)) return 'plan';
   if (under(pathname, COMMUNITY)) return 'community';
-  if (under(pathname, STUDIO) || under(pathname, KITCHEN) || under(pathname, AI) || under(pathname, GROCERIES) || under(pathname, SAVED) || pathname === '/home/discover' || pathname.startsWith('/home/discover/') || pathname.startsWith('/profile')) return 'more';
+  if (under(pathname, STUDIO) || under(pathname, KITCHEN) || under(pathname, AI) || under(pathname, GROCERIES) || under(pathname, MARKET) || under(pathname, DINING) || under(pathname, SAVED) || pathname === '/home/discover' || pathname.startsWith('/home/discover/') || pathname.startsWith('/profile')) return 'more';
   if (pathname === '/explore' || pathname.startsWith('/explore/') || under(pathname, EXPLORE)) return 'discover';
   if (under(pathname, ELSEWHERE)) return '';
   return 'home';
@@ -67,6 +71,8 @@ function sidebarSelected(pathname: string, key: string) {
   if (key === 'clips') return pathname === '/home/discover' || pathname.startsWith('/home/discover/');
   if (key === 'plan') return under(pathname, PLAN);
   if (key === 'kitchen') return under(pathname, KITCHEN);
+  if (key === 'market') return under(pathname, MARKET);
+  if (key === 'dining') return under(pathname, DINING);
   if (key === 'groceries') return under(pathname, GROCERIES);
   if (key === 'community') return under(pathname, COMMUNITY);
   if (key === 'studio') return under(pathname, STUDIO);
@@ -145,6 +151,8 @@ const SIDE_PRIMARY: { key: string; label: string; access: string; href: string; 
 ];
 
 const SIDE_SECONDARY: { key: string; label: string; access: string; href: string; icon: IconName }[] = [
+  { key: 'market', label: 'Market', access: 'Market', href: '/home/market', icon: 'cart' },
+  { key: 'dining', label: 'Dining', access: 'Dining', href: '/home/dining', icon: 'utensils' },
   { key: 'groceries', label: 'Groceries', access: 'Grocery List', href: '/cookbook/shopping', icon: 'cart' },
   { key: 'saved', label: 'Saved recipes', access: 'Saved recipes', href: '/cookbook?section=saved', icon: 'bookmark' },
   { key: 'occasions', label: 'Occasions', access: 'Occasions', href: '/home/occasions', icon: 'cal' },

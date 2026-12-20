@@ -643,6 +643,11 @@ export default function StudioScreen() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={{ padding: 20, paddingBottom: 120, gap: 16, maxWidth: 1100, alignSelf: 'center', width: '100%' }}>
       <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/challenges'))}><Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold' }}>Back</Text></Pressable>
+      {session && session.status !== 'ended' ? <View style={{padding:22,borderRadius:26,backgroundColor:'#101415',gap:8}}>
+        <Text style={{color:'#D8F5BA',fontFamily:'Figtree_600SemiBold'}}>{session.status==='live'?'Live cooking room':'Cook together'}</Text>
+        <Text accessibilityRole="header" style={{color:'#F4F2EC',fontFamily:'Fraunces_600SemiBold',fontSize:32}}>{session.title}</Text>
+        <Text style={{color:'#B8C4CE'}}>Hosted by {session.hostName}</Text>
+      </View>:null}
       {!session ? (message ? (
         <View style={{ gap: 12, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 24, padding: 22, alignItems: 'center' }}>
           <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 22, textAlign: 'center' }}>This room isn't available</Text>

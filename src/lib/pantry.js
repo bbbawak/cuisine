@@ -582,3 +582,18 @@ export function proposals(recipe, stock) {
     };
   }).filter(Boolean);
 }
+
+// Scanner output is a review draft, not inventory. Keep unknown quantities
+// blank and never derive a receipt price from the model's other fields.
+export function reviewScannedGroceries(rows, kind = 'food') {
+  if (!Array.isArray(rows)) return [];
+  return rows.slice(0, 100).flatMap(row => {
+    const name = typeof row?.name === 'string' ? row.name.trim().replace(/\s+/g, ' ').slice(0, 100) : '';
+    if (!isEdible(name)) return [];
+    const quantity = typeof row.quantity === 'string' || typeof row.quantity === 'number' ? String(row.quantity).trim() : '';
+    const validQuantity = /^\d+(?:\.\d+)?$/.test(quantity) && Number(quantity) > 0;
+    const unit = typeof row.unit === 'string' ? row.unit.trim().slice(0, 24) : '';
+    const price = kind === 'receipt' && typeof row.price === 'string' && /^\$?\d{1,6}(?:\.\d{2})?$/.test(row.price.trim()) ? row.price.trim() : '';
+    return [{ name, quantity: validQuantity ? quantity : '', unit: validQuantity ? unit : '', price, uncertain: row.uncertain !== false || !validQuantity }];
+  });
+}

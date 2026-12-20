@@ -16,3 +16,12 @@ export const unpicturedRecipes = new Set([
   'eru',
   'katikati',
 ]);
+
+// Keep known rejected recipe photography out of the public response.
+export function recipePhotoWithheld(id, image) {
+  return unpicturedRecipes.has(String(id || '')) && Boolean(image);
+}
+export function suppressUnmatchedRecipePhoto(recipe, presented) {
+  if (!recipePhotoWithheld(recipe?.id, presented?.image)) return presented;
+  return { ...presented, image: '', imageId: '', imageSource: '', imageStatus: '', imageLevel: 0, imageLabel: '', imageCredit: '' };
+}

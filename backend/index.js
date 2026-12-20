@@ -1,6 +1,8 @@
 import { krogerRoutes } from './kroger-routes.js';
 import { canSendChloePhoto, isHotOilPhoto } from '../shared/chloe-photo-intent.js';
 import { createInstacartList } from './grocery-checkout.js';
+import { nearbyInstacartRetailers } from './shopping-discovery.js';
+import { findRestaurants } from './restaurant-search.js';
 import { buildPriceCoverage } from './grocery-prices.js';
 import { groceryPriceSpeech } from '../shared/grocery-prices.js';
 import { groceryHandoffCatalog } from '../shared/grocery-handoff.js';
@@ -2654,7 +2656,7 @@ console.log('OPENAI_API_KEY:', process.env.OPENAI_API_KEY ? 'Set' : 'Not set');
 if(database)io.use((socket,next)=>{database.session(String(socket.handshake.auth?.sessionToken||'')).then((id)=>{socket.data.actor=accountStore.accounts.find((account)=>account.id===id)||null;next();}).catch(()=>next(new Error('The cooking service is temporarily unavailable.')));});
 
 // Correct OpenAI SDK v4+ usage
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+const openai = process.env.OPENAI_API_KEY?.trim() ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY.trim() }) : null;
 // Cities (GeoNames, CC BY 4.0) let "what to eat in Vienna" resolve to Austria. A missing file only turns city lookup off.
 try { registerGazetteer(JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'place-gazetteer.json'), 'utf8')).rows); } catch { /* city lookup stays off */ }
 const generatedRecipes = new Map();
@@ -3378,15 +3380,48 @@ function chefDeps(req, life, pantry) {
 }
 
 // One validated door for model-driven actions. Reads run here. Device and confirm actions come back as requests.
+app.get('/api/dining/search', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const bucket = req.actor?.id || crypto.createHash('sha256').update(String(req.socket.remoteAddress || 'local')).digest('hex');
+    if (!database && process.env.NODE_ENV === 'production') return res.status(503).json({ error: 'Live restaurant search is currently unavailable.' });
+    if (database && (!await database.consumeLimit(`dining-search:${bucket}`, 15, 3600) || !await database.consumeLimit('dining-search:total', 200, 3600))) return res.status(429).json({ error: 'Please wait before searching again.' });
+    res.json(await findRestaurants({ query: req.query.q, area: req.query.area, apiKey: process.env.GOOGLE_PLACES_API_KEY }));
+  } catch (error) {
+    res.status(error.status || 502).json({ error: error.status ? error.message : 'Could not find restaurants.' });
+  }
+});
+
 app.get('/api/shopping/handoff', (req, res) => {
   res.set('Cache-Control', 'no-store');
   const krogerReady = Boolean(process.env.KROGER_CLIENT_ID && process.env.KROGER_CLIENT_SECRET && process.env.KROGER_REDIRECT_URI);
   res.json({
+    retailerDiscovery: Boolean((process.env.INSTACART_RETAILERS_API_KEY || process.env.INSTACART_API_KEY)?.trim()),
     stores: groceryHandoffCatalog({
       kroger: krogerReady,
       instacart: Boolean(process.env.INSTACART_API_KEY?.trim()),
     }),
   });
+});
+
+app.get('/api/shopping/retailers', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const bucket = req.actor?.id || crypto.createHash('sha256').update(String(req.socket.remoteAddress || 'local')).digest('hex');
+    if (!database && process.env.NODE_ENV === 'production') return res.status(503).json({ error: 'Live retailer search is currently unavailable.' });
+    if (database && (!await database.consumeLimit(`shopping-retailers:${bucket}`, 20, 3600)
+      || !await database.consumeLimit('shopping-retailers:total', 300, 3600))) {
+      return res.status(429).json({ error: 'Please wait before checking nearby stores again.' });
+    }
+    res.json(await nearbyInstacartRetailers({
+      postalCode: req.query.zip,
+      countryCode: req.query.country || 'US',
+      apiKey: process.env.INSTACART_RETAILERS_API_KEY || process.env.INSTACART_API_KEY,
+      development: process.env.INSTACART_ENV === 'development',
+    }));
+  } catch (error) {
+    res.status(error.status || 502).json({ error: error.status ? error.message : 'Could not check nearby stores.' });
+  }
 });
 
 app.get('/api/shopping/prices', async (req, res) => {

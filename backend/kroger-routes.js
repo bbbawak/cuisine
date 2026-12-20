@@ -85,7 +85,7 @@ export function krogerRoutes({ getConfig, consume, fetcher = fetch }) {
     if (!await consume(`kroger-start:${bucket}`, 12, 600)) return res.status(429).json({ error: 'Try opening Kroger again in a few minutes.' });
     const { config, key } = req.kroger;
     const { url, state } = krogerAuthorization(config);
-    const session = { status: 'authorize', state, expires: Date.now() + MAX_AGE * 1000, items: items.map(({ name, amount }) => ({ name, amount })) };
+    const session = { status: 'authorize', state, expires: Date.now() + MAX_AGE * 1000, items: items.map(({ name, amount }) => ({ name, amount })), zip: typeof req.body.zip === 'string' && /^\d{5}$/.test(req.body.zip) ? req.body.zip : '', fulfillment: ['pickup','delivery'].includes(req.body.fulfillment) ? req.body.fulfillment : '' };
     const sealed = seal(session, key);
     if (sealed.length > 3600) return res.status(400).json({ error: 'Choose fewer groceries and try again.' });
     res.cookie(cookieName, sealed, options).json({ url });
@@ -120,7 +120,7 @@ export function krogerRoutes({ getConfig, consume, fetcher = fetch }) {
   router.get('/review', (req, res) => {
     const session = active(req);
     if (!session || !sessionToken(req)) return expired(res);
-    return page(res, 'Find your Kroger store', form('stores', `${fields(session.state)}<label for="zip">ZIP code</label><input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" required pattern="[0-9]{5}"><button>Find stores</button>`));
+    return page(res, 'Find your Kroger store', form('stores', `${fields(session.state)}${session.fulfillment ? `<p>Preferred: ${escape(session.fulfillment)}. Confirm availability, fees and time in Kroger before checkout.</p>` : ''}<label for="zip">ZIP code</label><input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" required pattern="[0-9]{5}" value="${escape(session.zip || '')}"><button>Find stores</button>`));
   });
 
   router.post('/stores', handle(async (req, res) => {
