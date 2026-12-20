@@ -15,8 +15,8 @@ describe('recipe resolver HTTP', function () {
   before(async () => {
     directory = await mkdtemp(join(tmpdir(), 'cuisine-resolver-test-'));
     const fixture = {
-      id: 'qa-githeri', title: 'Githeri', cuisine: 'Kenyan', source: 'generated', aiAssisted: true, privacy: 'public',
-      servings: 4, minutes: 35, prepMinutes: 10, cookMinutes: 25, waitMinutes: 0, image: '',
+      id: 'qa-githeri', title: 'Githeri', description: 'Canned maize and beans simmered together until hot and tender. A Kenyan home plate.', cuisine: 'Kenyan', source: 'generated', aiAssisted: true, privacy: 'public',
+      servings: 4, minutes: 35, prepMinutes: 10, cookMinutes: 25, waitMinutes: 0, image: '', equipment: ['Pot'],
       ingredients: [{ name: 'Canned maize', amount: '2', unit: 'cups' }, { name: 'Canned beans', amount: '2', unit: 'cups' }],
       steps: ['Drain and rinse the canned maize and canned beans for about 10 minutes.', 'Simmer the maize and beans over low heat for 25 minutes, until hot and tender.'],
       validation: { repairAttempted: true },

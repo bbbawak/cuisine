@@ -1,3 +1,5 @@
+import { inventoryIntent } from '../../../shared/chloe-inventory';
+import { openChloeMode } from '@/features/assistant/openAssistant';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Photo } from '@/kit/Photo';
 import { formatMinutes } from '@/lib/time';
@@ -40,6 +42,10 @@ export function AskScreen() {
   async function ask(question: string) {
     const message = question.trim();
     if (!message || busy) return;
+    if (inventoryIntent(message) && openChloeMode({ text: message, listen: false, recipeId: params.recipe })) {
+      setInput('');
+      return;
+    }
     setBusy(true); setError(''); setInput('');
     const history = turns.map((turn) => ({ role: turn.role, content: turn.content }));
     setTurns((list) => [...list, { role: 'user', content: message }]);
@@ -106,9 +112,8 @@ export function AskScreen() {
             </View>; })}
           </View></Rise>)}
         {signIn ? <View style={[styles.action, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-          <Text style={[styles.actionTitle, { color: colors.text }]}>Sign in to ask Cuisine</Text>
-          <Text style={[styles.cardMeta, { color: colors.textMuted }]}>Answers use the AI service, so the assistant is for signed-in cooks. Your question will be waiting.</Text>
-          <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/sign-in', params: { returnTo: `/home/ask?q=${encodeURIComponent(signIn)}${params.recipe ? `&recipe=${encodeURIComponent(String(params.recipe))}` : ''}` } })} style={({ pressed }) => [styles.approve, { alignSelf: 'flex-start', backgroundColor: colors.accentFill, opacity: pressed ? 0.9 : 1 }]}><Text style={[styles.approveText, { color: colors.onAccent }]}>Sign in</Text></Pressable>
+          <Text style={[styles.actionTitle, { color: colors.text }]}>Assistant unavailable</Text>
+          <Text style={[styles.cardMeta, { color: colors.textMuted }]}>Your question is still here. Try Chloe or browse published recipes.</Text>
         </View> : null}
         {busy ? <Text style={[styles.sub, { color: colors.textMuted }]}>Looking through recipes and your kitchen…</Text> : null}
         {error ? <View style={{ gap: 8 }}>

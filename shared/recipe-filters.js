@@ -322,6 +322,6 @@ export function fitsFilters(recipe, filters) {
   if (filters.creator === 'community' && recipe?.source !== 'community') return false;
   if (filters.creator === 'chef' && !matchesRecipeSource(recipe, 'chef')) return false;
   if (filters.ai === 'exclude' && recipeProvenance(recipe).aiAssisted) return false;
-  if (filters.tested === '1' && !documentedKitchenTest(recipe?.kitchenTest)) return false;
+  if (filters.tested === '1' && !documentedKitchenTest(recipe?.kitchenTest, recipe?.revision)) return false;
   return true;
 }

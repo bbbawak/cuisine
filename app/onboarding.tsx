@@ -8,6 +8,7 @@ import { Rise } from '@/kit/Motion';
 import { kitchen } from '@/lib/kitchen';
 import { markOnboarded } from '@/lib/onboarding';
 import { ALLERGENS, DIETS } from '@/lib/safety';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Choice } from '@/features/menu/ui';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -19,6 +20,7 @@ const PROMISES: { icon: IconName; title: string; body: string }[] = [
 
 export default function Onboarding() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [picked, setPicked] = useState<string[]>([]);
@@ -53,8 +55,8 @@ export default function Onboarding() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <View style={styles.top}>
-        <View style={{ flexDirection: 'row', gap: 6, flex: 1 }}>
+      <View style={[styles.top, { paddingTop: Math.max(16, insets.top) }]}>
+        <View accessibilityRole="progressbar" accessibilityLabel="Setup progress" accessibilityValue={{ min: 0, max: 4, now: step + 1 }} style={styles.progress}>
           {[0, 1, 2, 3].map((index) => <View key={index} style={[styles.bar, { backgroundColor: index <= step ? colors.accentFill : colors.surfaceSoft }]} />)}
         </View>
         <Pressable accessibilityRole="button" onPress={skip} hitSlop={10} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}><Text style={{ color: colors.textMuted, fontFamily: 'Figtree_700Bold' }}>Skip</Text></Pressable>
@@ -63,9 +65,9 @@ export default function Onboarding() {
         <View style={styles.column}>
           {step === 0 ? (
             <Rise>
-              <View style={{ gap: 24 }}>
+              <View style={[styles.welcome, { backgroundColor: colors.surface, borderColor: colors.line }]}>
                 <View style={[styles.mark, { backgroundColor: colors.accentFill }]}><Icon name="hat" size={34} color={colors.onAccent} /></View>
-                <Text style={[styles.title, { color: colors.text }]}>Cook the world, one week at a time.</Text>
+                <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>Cook the world, one week at a time.</Text>
                 <View style={{ gap: 16 }}>
                   {PROMISES.map((item) => (
                     <View key={item.title} style={{ flexDirection: 'row', gap: 14, alignItems: 'flex-start' }}>
@@ -91,7 +93,7 @@ export default function Onboarding() {
               <Text style={[styles.title, { color: colors.text }]}>Anything to avoid?</Text>
               <Text style={[styles.label, { color: colors.textMuted }]}>Diet</Text>
               <View style={styles.wrap}>{DIETS.map(([id, text]) => <Choice key={id} label={text} selected={diets.includes(id)} onPress={() => toggle(diets, setDiets, id)} />)}</View>
-              <Text style={[styles.label, { color: colors.textMuted }]}>Allergies (never included)</Text>
+              <Text style={[styles.label, { color: colors.textMuted }]}>Allergies to avoid</Text>
               <View style={styles.wrap}>{ALLERGENS.map((item) => <Choice key={item.id} label={item.label} selected={allergies.includes(item.id)} onPress={() => toggle(allergies, setAllergies, item.id)} />)}</View>
               <Text style={[styles.sub, { color: colors.textMuted, fontSize: 13 }]}>Recipes are checked by their ingredient names. Packaged foods and shared equipment can still carry traces, so check labels too. You can change this any time in Profile.</Text>
             </>
@@ -112,7 +114,7 @@ export default function Onboarding() {
           ) : null}
         </View>
       </ScrollView>
-      <View style={[styles.foot, { borderTopColor: colors.line }]}>
+      <View style={[styles.foot, { borderTopColor: colors.line, backgroundColor: colors.surface, paddingBottom: Math.max(20, insets.bottom) }]}>
         <View style={[styles.column, { flexDirection: 'row', gap: 10 }]}>
           {step ? <View style={{ flex: 1 }}><Button label="Back" variant="secondary" onPress={() => setStep(step - 1)} /></View> : null}
           <View style={{ flex: 2 }}><Button label={step === 0 ? 'Get started' : last ? 'Start cooking' : 'Continue'} onPress={() => (last ? finish() : setStep(step + 1))} /></View>
@@ -124,11 +126,13 @@ export default function Onboarding() {
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 20, paddingTop: 24, paddingBottom: 8 },
+  progress: { flexDirection: 'row', gap: 6, flex: 1 },
+  welcome: { gap: 24, padding: 22, borderRadius: 24, borderWidth: 1 },
   bar: { flex: 1, height: 4, borderRadius: 2 },
   body: { padding: 20, paddingTop: 36, alignItems: 'center' },
   column: { width: '100%', maxWidth: 560, gap: 18 },
   mark: { width: 72, height: 72, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: 'Figtree_700Bold', fontSize: 32, lineHeight: 38, letterSpacing: -0.6 },
+  title: { fontFamily: 'Fraunces_600SemiBold', fontSize: 34, lineHeight: 40, letterSpacing: -0.6 },
   sub: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 },
   label: { fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 0, textTransform: 'none' },
   promise: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },

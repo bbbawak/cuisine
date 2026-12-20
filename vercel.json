@@ -4,7 +4,8 @@
   "installCommand": "npm install && npm install --prefix backend",
   "functions": {
     "api/server.mjs": {
-      "maxDuration": 300
+      "maxDuration": 300,
+      "includeFiles": "backend/data/recipe-source-leads.json.gz"
     }
   },
   "headers": [
@@ -39,7 +40,7 @@
       "destination": "/api/server"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api/|photos/|static/).*)",
       "destination": "/index.html"
     }
   ]

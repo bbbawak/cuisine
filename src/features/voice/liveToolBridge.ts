@@ -7,6 +7,7 @@ import { requestJson } from '@/lib/http';
 import { getApiUrl } from '@/utils/api';
 import { chefApi } from '@/lib/chefApi';
 import { foodKey, pantryReadiness } from '../../../shared/pantry-match';
+import { kitchenReadResult } from '../../../shared/kitchen-read';
 import { addPantryGroceries } from '@/lib/pantryGroceries';
 import type { LiveToolHandlers } from '../../../shared/live-tools';
 
@@ -41,22 +42,31 @@ function groceryReview(recipe: Awaited<ReturnType<typeof chefApi.recipe>>['recip
   return { ...review, missing: review.missing.filter(include), unknown: review.unknown.filter(include) };
 }
 
-export function makeLiveHandlers(options: { cooking?: CookingControls; groceryExclusions?: string[]; groceryInventory?: PantryItem[]; ask: (pending: PendingAsk) => void }): LiveToolHandlers {
+export function makeLiveHandlers(options: { cooking?: CookingControls; groceryExclusions?: string[]; groceryInventory?: PantryItem[]; statedFoods?: string[]; ask: (pending: PendingAsk) => void }): LiveToolHandlers {
   return {
     async read(name, args) {
       try {
         if (name === 'compare_recipe_ingredients' && !(await kitchenOn())) return { ok: false, error: 'Turn on My Kitchen to compare this recipe with your pantry.' };
-        const out = await requestJson<{ ok: boolean; result?: Record<string, unknown>; error?: string }>(`${getApiUrl()}/api/chef/action`, { method: 'POST', body: JSON.stringify({ action: name, args, life: await kitchen.life().catch(() => null), pantry: await pantryForVoice() }) }, 'That could not be looked up.', 12000);
+        const out = await requestJson<{ ok: boolean; result?: Record<string, unknown>; error?: string }>(`${getApiUrl()}/api/chef/action`, { method: 'POST', body: JSON.stringify({ action: name, args, life: await kitchen.life().catch(() => null), pantry: options.groceryInventory ?? await pantryForVoice() }) }, 'That could not be looked up.', 12000);
         return out;
       } catch (reason) { return { ok: false, error: reason instanceof Error ? reason.message : 'That could not be looked up.' }; }
     },
     expiries: readPantryExpiries,
     async kitchen() {
-      if (!(await kitchenOn())) return { ok: false, error: 'My Kitchen is switched off, so I cannot tell what you have. I will not guess.' };
-      const rows = await kitchen.pantry();
-      if (!rows.length) return { ok: false, error: 'My Kitchen is empty on this device, so I cannot tell what you have.' };
-      const now = Date.now();
-      return { ok: true, result: { saved_is_not_confirmed: true, items: rows.slice(0, 60).map((row) => { const touched = Date.parse(row.updatedAt || row.purchased || ''); return { name: row.name, amount: row.amount, unit: row.unit, ...(Number.isFinite(touched) && now - touched > STALE_DAYS * 86400000 ? { stale: `not updated for over ${STALE_DAYS} days` } : {}) }; }) } };
+      if (!(await kitchenOn())) return kitchenReadResult({ off: true });
+      try {
+        const rows = await kitchen.pantry();
+        const now = Date.now();
+        return kitchenReadResult({
+          rows: rows.slice(0, 60).map((row) => {
+            const touched = Date.parse(row.updatedAt || row.purchased || '');
+            return { name: row.name, amount: row.amount, unit: row.unit, ...(Number.isFinite(touched) && now - touched > STALE_DAYS * 86400000 ? { stale: `not updated for over ${STALE_DAYS} days` } : {}) };
+          }),
+          stated: options.statedFoods,
+        });
+      } catch {
+        return kitchenReadResult({ failed: true });
+      }
     },
     cooking: options.cooking,
     async confirm(name, args) {
@@ -106,8 +116,9 @@ export async function carryOut(pending: PendingAsk, onSaved?: (list: SavedGrocer
   /* Use the same snapshot when the cook chooses a retailer.          */
   const now = new Date();
   const id = `chloe-${recipe.id}-${review.servings || 'base'}-${now.toISOString().slice(0, 10)}`;
-  const result = await addPantryGroceries(recipe.id, review, recipe.title);
   const list = await saveMeasuredGroceryList({ recipe, review, id, now, save: kitchen.saveGroceryList });
   onSaved?.(list);
+  const result = await addPantryGroceries(recipe.id, review, recipe.title)
+    .catch(() => 'I couldn’t update the main shopping checklist.');
   return `I saved ${list.title} in Grocery Lists. ${result} Want to choose a grocery delivery store?`;
 }

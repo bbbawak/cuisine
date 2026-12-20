@@ -70,6 +70,7 @@ export function isMealSide(recipe, meal = '') {
   // A salad is a whole lunch for many people (chickpea salad, Greek salad), so it is not a side at lunch.
   const tagsAll = (recipe.tags || []).map((tag) => String(tag).toLowerCase());
   if (meal === 'lunch' && !isSideOrSweet(recipe.title) && (tagsAll.includes('salad') || /\bsalad\b/i.test(recipe.title || '')) && !['dessert', 'drink', 'condiment'].includes(String(recipe.course || '').toLowerCase())) return false;
+  if (meal === 'breakfast' && /^bf-/.test(String(recipe.id || '')) && String(recipe.course || '').toLowerCase() === 'main') return false;
   if (isSideOrSweet(recipe.title)) return true;
   const course = String(recipe.course || '').toLowerCase();
   if (MEAL_SIDE_COURSES.has(course)) return true;
@@ -115,6 +116,31 @@ function spellingMatch(asked, known) {
 
 // A misspelling of the whole name: "jellof" for Jollof, "egussi" for Egusi. Sharing one word
 // ("chicken korma" and "Chicken Tagine") is not a misspelling.
+// Prefer human community recipes over AI drafts of the same regional dish.
+export function preferHumanRecipeMatches(recipes) {
+  const byDish = new Map();
+  recipes.forEach((recipe, index) => {
+    const title = foldSearch(recipe.title);
+    const region = foldSearch(recipe.cuisine || recipe.country);
+    if (!title || !region) return;
+    const key = title + ':' + region;
+    if (!byDish.has(key)) byDish.set(key, []);
+    byDish.get(key).push(index);
+  });
+  const ordered = [...recipes];
+  for (const positions of byDish.values()) {
+    const sameDish = positions.map((index) => recipes[index]);
+    if (!sameDish.some((recipe) => recipe.source === 'community' && !aiRecipe(recipe)) || !sameDish.some(aiRecipe)) continue;
+    const humanFirst = sameDish.filter((recipe) => !aiRecipe(recipe)).concat(sameDish.filter(aiRecipe));
+    positions.forEach((position, index) => { ordered[position] = humanFirst[index]; });
+  }
+  return ordered;
+}
+
+function aiRecipe(recipe) {
+  return recipe.source === 'generated' || recipe.aiAssisted === true;
+}
+
 export function nearSpelling(asked, name) {
   const a = foldSearch(asked), b = foldSearch(name);
   if (a.length < 4 || !b || a === b) return false;
@@ -377,6 +403,30 @@ export function regionResult(recipes, region, extraDishes = []) {
   return { recipes: fromRegion.slice(0, 24), total: fromRegion.length, country: null, countries: [], dishes: sample, unrecorded: [], suggestions: [], completions: [], related: [], relatedDishes: [], excluded: [], longer: [], ignored: [], focused: '', geographic: { kind: 'region', name: region.name, codes: region.codes, countryCount: countries, dishCount: unique.length }, notice };
 }
 
+// Collection shortcuts must honor the same explicit constraints as ordinary results.
+// A cuisine/occasion collection never makes missing diet, time, or ingredient metadata acceptable.
+function filterCollection(recipes, options) {
+  const intent = parseSearchIntent(options);
+  const filters = recipeFilters(intent);
+  const chosen = options.country ? countryByCode(options.country) || matchCountry(options.country) : null;
+  return recipes.filter(recipe => {
+    if (!recipe?.id || !recipe.ingredients?.length || !recipe.steps?.length) return false;
+    const labels = classifications(recipe);
+    if (options.country && (!chosen || !labels.countries.some(name => foldSearch(name) === foldSearch(chosen.name) || String(name).toUpperCase() === chosen.code))) return false;
+    if (intent.cuisine && !Object.values(labels).flat().some(name => foldSearch(name) === foldSearch(intent.cuisine))) return false;
+    if (!matchesRecipeSource(recipe, intent.source) || !fitsFilters(recipe, filters) || !fitsTime(recipe, intent.time)) return false;
+    if (intent.meal && !(recipe.meals || []).includes(intent.meal)) return false;
+    if (intent.difficulty && foldSearch(recipe.difficulty) !== foldSearch(intent.difficulty)) return false;
+    const required = String(intent.ingredients || '').split(',').map(name => name.trim()).filter(Boolean);
+    if (!required.every(name => words(name).length > 0 && (recipe.ingredients || []).some(item => words(name).every(token => words(item.name).includes(token))))) return false;
+    if (!(options.requiredFoods || []).every(food => recipeHasFood(recipe, food))) return false;
+    if ((options.excludedFoods || []).some(food => recipeHasFood(recipe, food, true))) return false;
+    if ((options.excludedGear || []).some(gear => recipeNeedsGear(recipe, gear))) return false;
+    return true;
+  });
+}
+
+
 // Browsing always searches written catalog records. It never generates content or calls an AI API.
 function searchCatalogBody(recipes, options = {}) {
   if (!options.cookingResolved && /\b(?:not\s+|non[- ])(?:vegan|vegetarian|pescatarian|gluten[- ]?free|(?:peanut|tree[- ]?nut|nut|dairy|lactose|egg|shellfish|fish|soy|sesame)[- ]?free)\b/i.test(String(options.q || ''))) {
@@ -420,6 +470,7 @@ function searchCatalogBody(recipes, options = {}) {
       return heard.dish ? { ...found, ignored: [...new Set([...(found.ignored || []), heard.dish])] } : found;
     }
     if (heard.excluded?.length || heard.excludedGear?.length || heard.technique || heard.price || heard.occasion || heard.required?.length) {
+      options = { ...options, time: Number(options.time) > 0 ? options.time : heard.minutes || options.time };
       let q = String(options.q || '');
       if (heard.excluded?.length) q = q.replace(/\b(?:without|except|hold the|minus|no)\s+[^,.;]+/gi, ' ');
       if (heard.required?.length) q = q.replace(/\bwith\s+[^,.;]+/gi, ' ');
@@ -434,12 +485,16 @@ function searchCatalogBody(recipes, options = {}) {
       // "Thanksgiving dinner", "Easter menu" and "Diwali food ideas" ask for the occasion itself.
       const meaningful = q.split(/\s+/).some((word) => word.length > 2 && !/^(?:for|the|and|with|what|should|cook|people|feed|serve|from|that|this|under|dinner|lunch|breakfast|brunch|meal|meals|menu|menus|food|foods|dish|dishes|recipe|recipes|idea|ideas|table|feast|party|day|eve|holiday|holidays|traditional|classic|classics|spread)$/i.test(word));
       const occasionRecipes = heard.occasion ? recipesForOccasion(recipes, heard.occasion) : [];
+      if (heard.occasion && !occasionRecipes.length) return {
+        recipes: [], total: 0, country: null, countries: [], dishes: [], unrecorded: [], suggestions: [], completions: [], related: [], relatedDishes: [], excluded: [], longer: [], ignored: [], focused: '',
+        notice: `No stored ${occasionLabel(heard.occasion)} recipe meets this search. The occasion was kept; unrelated recipes are not shown.`,
+      };
       const noticeForLimits = [heard.price ? `Cuisine does not store prices, so this cannot promise a meal under $${heard.price}.` : '', heard.occasion ? (meaningful ? '' : `Cuisine does not store ${heard.occasion} menus. Name a dish or a country if you want recipes.`) : ''].filter(Boolean).join(' ');
       if ((heard.price || heard.occasion) && !meaningful && !heard.excluded?.length && !heard.required?.length) {
         if (heard.occasion && !heard.price) {
           if (occasionRecipes.length) {
-            const mealFirst = occasionRecipes.map((recipe, index) => ({ recipe, index, side: isSideOrSweet(recipe.title) || recipe.course === 'side' || recipe.meals?.[0] === 'side' })).sort((a, b) => Number(a.side) - Number(b.side) || a.index - b.index).map((item) => item.recipe);
-            return { recipes: mealFirst, total: mealFirst.length, countries: [], country: null, dishes: [], unrecorded: [], suggestions: [], completions: [], related: [], relatedDishes: [], excluded: [], longer: [], ignored: [], focused: '', notice: `Suggested dishes commonly served for ${heard.occasion}. Meals are listed before sauces, gravies, and sides. This is not every food people cook for it, and these recipes are not kitchen-tested.` };
+            const mealFirst = filterCollection(occasionRecipes, options).map((recipe, index) => ({ recipe, index, side: isSideOrSweet(recipe.title) || recipe.course === 'side' || recipe.meals?.[0] === 'side' })).sort((a, b) => Number(a.side) - Number(b.side) || a.index - b.index).map((item) => item.recipe);
+            return { recipes: mealFirst, total: mealFirst.length, countries: [], country: null, dishes: [], unrecorded: [], suggestions: [], completions: [], related: [], relatedDishes: [], excluded: [], longer: [], ignored: [], focused: '', notice: mealFirst.length ? `Suggested dishes commonly served for ${heard.occasion}. Meals are listed before sauces, gravies, and sides. This is not every food people cook for it, and these recipes are not kitchen-tested.` : `No stored ${occasionLabel(heard.occasion)} recipe meets every constraint in this search.` };
           }
         }
         return { recipes: [], total: 0, countries: [], country: null, dishes: [], unrecorded: [], suggestions: [], completions: [], related: [], relatedDishes: [], excluded: [], longer: [], ignored: [], focused: '', notice: noticeForLimits };
@@ -451,19 +506,20 @@ function searchCatalogBody(recipes, options = {}) {
       const COURSE = { sweet: 'dessert', sweets: 'dessert', dessert: 'dessert', desserts: 'dessert', side: 'side', sides: 'side', drink: 'drink', drinks: 'drink', snack: 'snack', snacks: 'snack', appetizer: 'snack', appetizers: 'snack', main: 'main', mains: 'main' };
       const courses = courseWords.length && courseWords.every((word) => COURSE[word]) ? new Set(courseWords.map((word) => COURSE[word])) : null;
       if (courses && occasionRecipes.length && !heard.excluded?.length && !heard.required?.length) {
-        const picked = occasionRecipes.filter((recipe) => courses.has(recipe.course));
+        const picked = filterCollection(occasionRecipes, options).filter((recipe) => courses.has(recipe.course));
         if (picked.length) return { recipes: picked, total: picked.length, countries: [], country: null, dishes: [], unrecorded: [], suggestions: [], completions: [], related: [], relatedDishes: [], excluded: [], longer: [], ignored: [], focused: '', notice: `${occasionLabel(heard.occasion)} ${courseWords.join(' ')} in Cuisine. Suggested dishes, not every family's table, and not kitchen-tested.` };
       }
-      const withinOccasion = heard.occasion && meaningful && occasionRecipes.length
+      const withinOccasion = heard.occasion && occasionRecipes.length
         ? searchCatalogBody(occasionRecipes, { ...options, q, cookingResolved: true, excludedFoods: heard.excluded, excludedGear: heard.excludedGear, requiredFoods: heard.required, technique: heard.technique })
         : null;
-      const found = withinOccasion?.recipes?.length ? withinOccasion : searchCatalogBody(recipes, { ...options, q, cookingResolved: true, excludedFoods: heard.excluded, excludedGear: heard.excludedGear, requiredFoods: heard.required, technique: heard.technique });
+      const eligible = heard.required?.length ? recipes.filter(recipe => heard.required.every(food => recipeHasFood(recipe, food))) : recipes;
+      const found = withinOccasion || searchCatalogBody(eligible, { ...options, q, cookingResolved: true, excludedFoods: heard.excluded, excludedGear: heard.excludedGear, requiredFoods: heard.required, technique: heard.technique });
       const unmatchedTechnique = heard.technique && !found.recipes.length;
       const gearNames = (heard.excludedGear || []).join(' or ');
       const gearNotice = gearNames ? (found.recipes.length ? `Recipes whose written method needs ${gearNames === 'oven' ? 'an oven (baking, roasting or broiling)' : 'the ' + gearNames} are left out. Cuisine reads this from the written steps.` : `No saved recipe for this search can be made without the ${gearNames}. Nothing was shown that needs it.`) : '';
       const narrowed = (unmatchedTechnique || (gearNames && !found.recipes.length)) ? { ...found, dishes: [], unrecorded: [], related: [], suggestions: [], alternatives: [] } : found;
-      const occasionNote = withinOccasion?.recipes?.length
-        ? `${occasionLabel(heard.occasion)} recipes in Cuisine that match the rest of this search. Suggested dishes, not every family's menu.`
+      const occasionNote = withinOccasion
+        ? (withinOccasion.recipes.length ? `${occasionLabel(heard.occasion)} recipes in Cuisine that match the rest of this search. Suggested dishes, not every family's menu.` : `No stored ${occasionLabel(heard.occasion)} recipe meets every constraint in this search.`)
         : heard.occasion && meaningful && !heard.price
         ? (found.recipes.length
           ? `Cuisine does not store ${heard.occasion} menus. These are the recipes that match the rest of this search.`
@@ -477,7 +533,16 @@ function searchCatalogBody(recipes, options = {}) {
   if (intent.unsupportedConstraints.length) return { recipes: [], total: 0, country: null, countries: [], dishes: [], unrecorded: [], suggestions: [], completions: [], related: [], relatedDishes: [], excluded: [], longer: [], ignored: [], focused: '', unsupportedConstraints: intent.unsupportedConstraints };
   if (!options.placeResolved && !options.regionResolved && !options.country) {
     const region = interpretRegionQuery(options.q || '');
-    if (region) return regionResult(recipes, region);
+
+    if (region) {
+      const result = regionResult(filterCollection(recipes, options), region);
+      const constrained = filtersActive(recipeFilters(intent)) || Number(intent.time) > 0 || Boolean(intent.meal || intent.cuisine || intent.difficulty || intent.source || intent.ingredients);
+      // Bare dish-index records cannot establish ingredient, dietary, or time compliance.
+      if (constrained) return { ...result, dishes: [], notice: result.total
+        ? `${result.total} stored recipes from ${region.name} meet the selected filters. Dish records without enough recipe detail to check the filters are not included.`
+        : `No stored recipe from ${region.name} meets the selected filters. Dish records without enough recipe detail to check the filters are not included.` };
+      return result;
+    }
   }
   if (!options.placeResolved) {
     const place = interpretPlaceQuery(options.q || '');

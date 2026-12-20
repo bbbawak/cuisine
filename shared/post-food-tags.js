@@ -10,6 +10,9 @@ export function postFoodTags(input = {}, recipe = null) {
   if (!Number.isFinite(minutes) || minutes < 0 || minutes > 1440) throw Object.assign(new Error('Cooking time must be between 0 and 1440 minutes.'), {status:400});
   const cuisine = String(recipe?.cuisine || input.cuisine || '').trim();
   if (cuisine.length > 100) throw Object.assign(new Error('Use a cuisine name up to 100 characters.'), {status:400});
+  if (input.requireReelTags && input.video?.url && (!meals.length || !cuisine || !(minutes > 0))) {
+    throw Object.assign(new Error('Choose a meal, enter the cuisine, and add the total time before posting a reel.'), { status: 400 });
+  }
   return {meal: meals.includes(input.meal) ? input.meal : meals[0] || '', meals, cuisine, minutes:Math.ceil(minutes)};
 }
 

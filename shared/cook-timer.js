@@ -19,3 +19,14 @@ export function resetTimer(timer) {
   const remaining = Number(timer.duration) || timerSeconds(timer) || timer.remaining;
   return { ...timer, remaining, endsAt: null, alerted: false };
 }
+
+// Retrying a cue or a named timer preserves its current deadline and paused state.
+export function startCookTimer(timers, next, now = Date.now()) {
+  const name = (next.purpose || '').trim().toLowerCase();
+  const matches = item => item.id === next.id || (item.manual && next.manual && name
+    && item.recipeId === next.recipeId && item.step === next.step && item.duration === next.duration
+    && (item.purpose || '').trim().toLowerCase() === name);
+  if (timers.some(item => matches(item) && timerSeconds(item, now) > 0)) return timers;
+  return [...timers.filter(item => !matches(item)), next]
+    .sort((a, b) => a.step - b.step || (a.cue ?? 0) - (b.cue ?? 0));
+}

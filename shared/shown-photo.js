@@ -3,7 +3,7 @@
 // so the report counts what a cook actually sees.
 import { chooseLicensedPhoto } from './licensed-dish-photo.js';
 import { platedByTitle, platedPhoto } from './plated-photos.js';
-import { unpicturedRecipes } from './dish-photo-fit.js';
+import { recipePhotoWithheld } from './dish-photo-fit.js';
 import { verifiedPhoto } from './verified-photos.js';
 import { referencePlate } from './reference-plates.js';
 import { DISH_PHOTOS } from './dish-photos.js';
@@ -29,11 +29,11 @@ export function preferLicensedPhoto(recipe, photo) {
 }
 
 function choosePhoto(recipe, photo) {
+  if (recipePhotoWithheld(recipe.id, photo?.url)) return { ...photo, url: '', source: '', status: '', level: 0, label: '', attribution: '' };
   if (photo?.source === 'upload' && photo.url) return photo;
   // A photograph checked against its Commons page beats a render or an old file that did not look like the dish.
   const verified = verifiedPhoto(recipe.id);
   if (verified) return { ...photo, url: verified.image, source: 'photograph', status: 'approved', level: 2, label: `${recipe.title}. ${verified.label}`, attribution: verified.credit };
-  if (unpicturedRecipes.has(recipe.id)) return { ...photo, url: '', source: '', status: '', level: 0, label: '', attribution: '' };
   if (photo?.source === 'photograph' && photo.url) return photo;
   const plated = platedPhoto(recipe.id) || platedByTitle(recipe.title);
   if (plated) return { ...photo, url: plated.image, source: 'photograph', status: 'approved', level: 2, label: `${recipe.title}. ${plated.label}`, attribution: plated.credit };

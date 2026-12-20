@@ -14,6 +14,7 @@ import { chefApi } from '@/lib/chefApi';
 import type { Recipe } from '@/lib/chefApi';
 import { getApiUrl } from '@/utils/api';
 import { kitchen } from '@/lib/kitchen';
+import { kitchenReadResult, kitchenReadSpeech } from '../../../shared/kitchen-read';
 import { speakEnglish, stopEnglishVoice, unlockEnglishVoice, interruptEnglishVoice } from '@/lib/englishVoice';
 import { useTheme } from '@/theme/ThemeProvider';
 import { isLikelyTtsEcho, shouldAcceptVoiceTurn, shouldBargeInOnSpeech, stripTtsEcho } from '../../../shared/chloe-voice-gate';
@@ -647,7 +648,7 @@ export function AssistantDock() {
           const actions = result.decideActions || [];
           if (result.ok && tortillaClue && result.placements?.some((row) => /taco/i.test(row.recipe?.title || ''))) {
             kitchenAsk.current = { food: 'tortillas', pending: true };
-            line += ' You bought tortillas last week. Still have enough for Monday?';
+            line += ' Your purchase history lists tortillas. Still have enough for the tacos?';
             actions.unshift({ label: 'I have four', ask: 'I have four' }, { label: 'No tortillas left', ask: 'No tortillas left' });
           }
           reply(turn('chef', line, {
@@ -752,8 +753,8 @@ export function AssistantDock() {
         const beans = pantryHas(stock, 'black bean') || pantryHas(stock, 'bean');
         if (tortillaClue && beans) {
           kitchenAsk.current = { food: 'tortillas', pending: true };
-          const bought = tortillaClue.purchased ? ` last week` : '';
-          reply(turn('chef', `I see you bought tortillas${bought}. Still got a couple left? If you do, those black beans in your pantry would make a good crispy taco.`, {
+          const source = tortillaClue.purchased ? 'Your purchase history lists tortillas.' : 'My Kitchen lists tortillas.';
+          reply(turn('chef', `${source} Still got a couple left? If you do, those black beans in your pantry would make a good crispy taco.`, {
             chefTurn: chatTurn,
             answer: {
               asked, found: { total: 0, recipes: [] }, foods: ['black beans', 'tortillas'], suggest: true, chefTurn: chatTurn,
@@ -845,14 +846,26 @@ export function AssistantDock() {
         return;
       }
       if (chatTurn.kind === 'pantry') {
-        const stock = await kitchen.pantry().catch(() => []);
-        const names = stock.map((item) => item.name).filter(Boolean);
+        const read = await kitchen.pantry().then(
+          (stock) => kitchenReadResult({ rows: stock }),
+          () => kitchenReadResult({ failed: true }),
+        );
+        const names = (read.ok ? read.result?.items || [] : []).map((item) => item.name).filter(Boolean);
         const preview = names.slice(0, 6).join(', ');
         const more = names.length > 6 ? ` and ${names.length - 6} more` : '';
+        if (!read.ok) {
+          reply(turn('chef', kitchenReadSpeech(read), {
+            answer: {
+              asked, found: { total: 0, recipes: [] }, foods: [], pantry: true, chefTurn: chatTurn,
+              decideActions: [{ label: 'Try again', ask: 'What’s in my pantry?' }],
+            },
+          }));
+          return;
+        }
         if (chatTurn.mode === 'access') {
           const line = names.length
             ? `Yes, I can see your Cuisine pantry on this device. You’ve got ${names.length} item${names.length === 1 ? '' : 's'}${preview ? `: ${preview}${more}` : ''}. Want ideas from what’s there?`
-            : 'Yes, I can read your Cuisine pantry on this device, but it’s empty right now. Add a few foods in My Pantry, or tell me what’s in the fridge.';
+            : 'Nothing is saved in My Kitchen yet. Tell me what you have and I’ll use that for this cook.';
           reply(turn('chef', line, {
             answer: {
               asked, found: { total: 0, recipes: [] }, foods: names.slice(0, 12), pantry: true, chefTurn: chatTurn,
@@ -865,7 +878,7 @@ export function AssistantDock() {
         }
         reply(turn('chef', names.length
           ? `Got it, using your pantry (${names.length} item${names.length === 1 ? '' : 's'}${preview ? `: ${preview}${more}` : ''}). I’ll match real recipes to what you have.`
-          : 'Your pantry looks empty on this device. Add foods in My Pantry, or list a few ingredients and I’ll work from that.', {
+          : 'Nothing is saved in My Kitchen yet. Tell me a few ingredients and I’ll work from that.', {
           answer: { asked, found: { total: 0, recipes: [], notice: chatTurn.reason }, foods: names.slice(0, 12), pantry: true, chefTurn: chatTurn },
         }), false);
         if (names.length) go('/home/ingredients-discovery?pantry=1');
@@ -951,9 +964,8 @@ export function AssistantDock() {
           && !/surprise me/i.test(asked)
         ) {
           kitchenAsk.current = { food: 'tortillas', pending: true };
-          const bought = tortillaClue.purchased ? ' last week' : '';
           const useBit = useUp.length ? ` We’ll still use up your ${useUp[0]}.` : '';
-          reply(turn('chef', `I see you bought tortillas${bought}. Still got a couple left?${useBit}`, {
+          reply(turn('chef', `Your purchase history lists tortillas. Still got a couple left?${useBit}`, {
             chefTurn: chatTurn,
             answer: {
               asked, found: { total: 0, recipes: [] }, foods: useUp.length ? useUp : ['tortillas'], suggest: true, chefTurn: chatTurn,
@@ -970,6 +982,7 @@ export function AssistantDock() {
         const pickConstraints = {
           ...kitchenLimits,
           required: useUp,
+          excluded: [...new Set([...(kitchenLimits.excluded || []), ...excludedFoods.current])],
           gearRequired: kitchenLimits.gearRequired || [],
           gearMissing: kitchenLimits.gearMissing || [],
           physical: kitchenLimits.physical || [],
@@ -1013,7 +1026,7 @@ export function AssistantDock() {
         // Microwave / no-store / use-up, never slip in a stovetop dinner.
         if (microwaveOnly || kitchenLimits.noShop || useUp.some((food: string) => /spinach/i.test(food))) {
           let ranked = rankChloePicks(TIRED_FALLBACKS as Recipe[], {
-            maxActive: 15,
+            maxActive: Math.min(15, maxActive),
             excludeIds,
             tired: true,
             guests: guests || 1,
@@ -1021,7 +1034,7 @@ export function AssistantDock() {
           });
           if (!ranked.length) {
             ranked = rankChloePicks(TIRED_FALLBACKS as Recipe[], {
-              maxActive: 15,
+              maxActive: Math.min(15, maxActive),
               excludeIds,
               tired: true,
               guests: guests || 1,
@@ -1063,7 +1076,7 @@ export function AssistantDock() {
             : TIRED_FALLBACKS.find((item) => item.id === 'chloe-beans-on-toast'))
             || TIRED_FALLBACKS.find((item) => item.id === 'chloe-eggs-toast')
             || TIRED_FALLBACKS[0];
-          if (localPick && !excludeIds.includes(String(localPick.id))) {
+          if (localPick && rankChloePicks([localPick], { maxActive, excludeIds, constraints: pickConstraints }).length) {
             const noCheese = excludedFoods.current.includes('cheese');
             const line = localPick.id === 'chloe-bean-tacos'
               ? `Crispy black bean tacos it is. Mash some beans with a pinch of salt, fold them into two tortillas, and crisp them in a skillet. About 10 minutes and one pan.${noCheese ? ' No cheese.' : ''}`
@@ -1105,7 +1118,7 @@ export function AssistantDock() {
         });
         if (!ranked.length && tired) {
           ranked = rankChloePicks(TIRED_FALLBACKS as Recipe[], {
-            maxActive: 25,
+            maxActive: Math.min(25, maxActive),
             excludeIds,
             tired: true,
             guests: guests || 1,
@@ -1114,7 +1127,7 @@ export function AssistantDock() {
         }
         if (!ranked.length && (microwaveOnly || useUp.length)) {
           ranked = rankChloePicks(TIRED_FALLBACKS as Recipe[], {
-            maxActive: 15,
+            maxActive: Math.min(15, maxActive),
             excludeIds,
             tired: true,
             guests: 1,
@@ -1522,7 +1535,6 @@ export function AssistantDock() {
     : <View key={item.id} style={[styles.bubble, styles.theirs, { backgroundColor: colors.surfaceSoft }]}>
       <Text selectable style={{ color: colors.text, fontFamily: 'Figtree_500Medium', fontSize: 15, lineHeight: 22 }}>{item.text}</Text>
       {details(item)}
-      {item.signIn ? <View style={{ marginTop: 8 }}>{action('Sign in to chat', () => go(`/sign-in?returnTo=${encodeURIComponent('/home/ask')}`), true)}</View> : null}
       {item.retry ? <View style={{ marginTop: 8 }}>{action('Try again', () => { void ask(item.retry); })}</View> : null}
       {item.searchFor ? <View style={{ marginTop: 8 }}>{action('Search recipes instead', () => go(`/explore?q=${encodeURIComponent(item.searchFor || '')}&mode=all`))}</View> : null}
     </View>;
@@ -1544,14 +1556,6 @@ export function AssistantDock() {
         <View style={[styles.talking, { backgroundColor: colors.accentSoft }]}>
           <ChefVoiceMeter state="speaking" compact />
           <Text accessibilityLiveRegion="polite" style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 14, flex: 1 }}>Chloe is speaking, just talk to cut in</Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Interrupt Chloe"
-            onPress={() => { bargeIn(); keepTalking.current = true; listen(); }}
-            style={[styles.round, { backgroundColor: colors.accentFill }]}
-          >
-            <Icon name="mic" size={18} color={colors.onAccent} />
-          </Pressable>
         </View>
       ) : null}
       {busy && !hearing && !speaking ? <ChefVoiceMeter state="thinking" compact /> : null}
@@ -1577,9 +1581,6 @@ export function AssistantDock() {
             maxLength={500}
             style={[styles.input, { color: colors.text, outlineStyle: 'none' } as object]}
           />
-          <Pressable accessibilityRole="button" accessibilityLabel="Talk to Cuisine" onPress={() => listen()} style={[styles.round, { backgroundColor: colors.accentSoft }]}>
-            <Icon name="mic" size={18} color={colors.accent} />
-          </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Send" onPress={() => { void ask(); }} style={[styles.round, { backgroundColor: colors.accentFill }]}>
             <Icon name="arrowRight" size={18} color={colors.onAccent} />
           </Pressable>

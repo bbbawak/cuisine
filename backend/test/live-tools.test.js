@@ -20,7 +20,7 @@ describe('live voice tools', () => {
     const config = voiceSessionConfig({ title: 'Soup', steps: ['Stir.'], ingredients: [] }, 0);
     assert.deepEqual(config.tools.map((tool) => tool.name), LIVE_TOOL_NAMES);
     assert.ok(config.tools.every((tool) => tool.type === 'function' && tool.parameters.additionalProperties === false));
-    assert.match(config.instructions, /never say they are done until a tool result says executed true/);
+    assert.match(config.instructions, /Confirm completion only after Cuisine reports the save/);
     assert.match(config.instructions, /cannot tell doneness/);
     assert.doesNotMatch(JSON.stringify(config.tools), /sql|query_database|run_/i);
   });
@@ -117,5 +117,7 @@ describe('Chloe photo requests', () => {
     assert.match(instructions, /dice size, browning/);
     assert.match(instructions, /thermometer reading/);
     assert.match(instructions, /skip jokes for safety/);
+    assert.match(instructions, /Speak English/);
+    assert.match(instructions, /explicitly asks you to speak another language/);
   });
 });

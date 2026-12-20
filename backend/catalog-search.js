@@ -1,1 +1,1 @@
-export { searchCatalog, foldSearch, mergeDishCatalog, nearSpelling, correctQuery, fuzzyNamedMatch, replaceInferredFilters, titlesMatchingDishWords } from '../shared/catalog-search.js';
+export { searchCatalog, foldSearch, mergeDishCatalog, nearSpelling, correctQuery, fuzzyNamedMatch, preferHumanRecipeMatches, replaceInferredFilters, titlesMatchingDishWords } from '../shared/catalog-search.js';

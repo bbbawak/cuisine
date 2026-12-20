@@ -40,11 +40,11 @@ describe('named dishes from tomato, onion, rice, spinach, chicken, eggs, and gar
     assert.ok(match.missing.some((name) => /stock|broth/i.test(name)));
   });
 
-  it('does not mark ndole ready when bitterleaf and peanut butter are missing', () => {
+  it('does not mark ndole ready when bitterleaf and raw groundnuts are missing', () => {
     const match = find('Ndole');
     assert.notEqual(match.status, 'cook');
     assert.ok(match.definingMissing.some((name) => /bitterleaf/i.test(name)));
-    assert.ok(match.missing.some((name) => /peanut/i.test(name)));
+    assert.ok(match.missing.some((name) => /raw shelled groundnuts/i.test(name)));
   });
 
   it('labels the short shakshuka as a simplified recipe the cook can make', () => {

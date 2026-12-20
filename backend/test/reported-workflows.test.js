@@ -53,6 +53,14 @@ describe('reported recipe and discovery workflows',()=>{
   assert.equal(postMatchesSearch({...tags,text:'Egusi'},'dinner under 40 minutes'),true);
   assert.throws(()=>postFoodTags({minutes:-1}),/Cooking time/);
  });
+ it('requires fresh reels to have searchable meal, cuisine and time tags',()=>{
+  const reel = {requireReelTags:true,video:{url:'/media/videos/test.mp4'}};
+  assert.throws(()=>postFoodTags(reel),/before posting a reel/);
+  const tags=postFoodTags({...reel,meal:'breakfast',cuisine:'Nigerian',minutes:12});
+  assert.equal(postMatchesSearch(tags,'Nigerian breakfast under 15 minutes'),true);
+  assert.equal(postMatchesSearch(tags,'Nigerian breakfast under 10 minutes'),false);
+  assert.equal(postFoodTags(reel,{meals:['breakfast'],cuisine:'Nigerian',minutes:12}).meal,'breakfast');
+ });
  it('includes separate Cameroon Jollof and Egusi recipes in country-specific results',()=>{
   for(const q of ['jollof','egusi']){const found=searchCatalog(recipes,{q,country:'CM'});assert.ok(found.recipes.length);assert.ok(found.recipes.every(recipe=>/cameroon/i.test(recipe.cuisine)));}
  });

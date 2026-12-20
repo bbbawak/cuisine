@@ -1,4 +1,5 @@
 import { useAuth } from '@/lib/supabase';
+import { useWindowDimensions } from '@/kit/appWindow';
 import { recordWeekRecipeView } from '@/lib/weekVoice';
 import {foodSafetyGuidance} from '../../../shared/food-safety-guidance';
 import { dishDescription, genericOrigin, sourceName } from '../../../shared/culinary-copy';
@@ -23,10 +24,9 @@ import { useWakeLock } from '@/lib/wakeLock';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { discoveryEvent } from '@/lib/discovery';
 import { completedPlan, CookPlan, parseCookPlan } from '../../../shared/cook-flow';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Animated, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { playSoft } from '@/kit/click';
 import { Rise } from '@/kit/Motion';
@@ -50,7 +50,6 @@ import { formatMinutes, stepMinutes } from '@/lib/time';
 import { tipsFor } from '@/features/menu/tips';
 import { IngredientMark } from '@/lib/marks';
 import { Choice, DishPhoto, Page, Status, useLoad } from '@/features/menu/ui';
-import { Glass } from '@/kit/Glass';
 import { TimerRing } from '@/kit/TimerRing';
 import { useRecipePhoto } from '@/features/menu/useRecipePhoto';
 import { writtenRecipeById } from '@/lib/catalog';
@@ -176,6 +175,7 @@ export function RecipeScreen() {
   const { width } = useWindowDimensions();
   const wide = width >= 960;
   const [saved, setSaved] = useState(false);
+  const [recipeTab, setRecipeTab] = useState<'Ingredients' | 'Directions'>('Ingredients');
   const [viewerId, setViewerId]=useState('');
   const [collecting, setCollecting]=useState(false);
   const [note, setNote] = useState('');
@@ -449,25 +449,14 @@ export function RecipeScreen() {
   const ingredients = (
     <Rise index={3}><View style={{ gap: 12 }}>
       <View style={{ gap: 10 }}>
-        <View style={styles.sectionHead}>
-          <Text style={[styles.section, { color: colors.text }]}>Ingredients</Text>
-          <View style={[styles.stepper, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Fewer servings" onPress={() => setServings(Math.max(1, shownServings - 1))} hitSlop={8} style={styles.stepperBtn}>
-            <Text style={[styles.stepperSign, { color: colors.accent }]}>−</Text>
-          </Pressable>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 14, minWidth: 74, textAlign: 'center' }}>Serves {shownServings}</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="More servings" onPress={() => setServings(Math.min(24, shownServings + 1))} hitSlop={8} style={styles.stepperBtn}>
-            <Text style={[styles.stepperSign, { color: colors.accent }]}>+</Text>
-          </Pressable>
-          </View>
-        </View>
+        {wide ? <Text style={[styles.section, { color: colors.text }]}>Ingredients</Text> : null}
         {recipe.allergenNotes ? <Text style={[styles.meta, { color: colors.textMuted, fontFamily: 'Figtree_500Medium' }]}>{recipe.allergenNotes}</Text> : null}
         {blockedReason(recipe, life as Life) ? <View accessibilityRole="alert" style={{ width: '100%', gap: 4, padding: 14, borderRadius: 16, backgroundColor: colors.warningSoft, borderWidth: 1, borderColor: colors.warning }}><Text style={[styles.meta, { color: colors.warning }]}>Does not fit your household</Text><Text style={[styles.body, { color: colors.text, fontSize: 15, lineHeight: 22, fontFamily: 'Figtree_600SemiBold' }]}>{blockedReason(recipe, life as Life)}</Text></View> : null}
         <HouseholdBox notes={householdNotes(recipe, life)} />
       </View>
       <UnitSwitch system={unitSystem} onChoose={chooseUnits} note={unitSystem === 'written' ? '' : UNIT_NOTE} />
       {portion !== 1 ? <Text style={[styles.meta, { color: colors.textMuted }]}>Amounts are scaled from the written {baseServings}. Cooking times stay the same; a fuller pot may need a little longer to come to a boil.</Text> : null}
-      <View style={[styles.list, { backgroundColor: 'transparent', borderWidth: 0 }]}>
+      <View style={{ gap: 10 }}>
         {recipe.ingredients?.map((item, index) => {
           const basic = gap?.pantry.some((name) => name.toLowerCase() === item.name.toLowerCase());
           const done = ticked.includes(index);
@@ -476,7 +465,7 @@ export function RecipeScreen() {
           const printed = shownAmount.converted ? shownAmount.amount : displayQuantity(Number(exact) || exact, item.unit);
           const amount = [printed, /^(pcs?|pieces?)$/i.test(String(item.unit || '').trim()) ? '' : shownAmount.unit].filter(Boolean).join(' ');
           return (
-            <Pressable key={`${item.name}-${index}`} accessibilityRole="checkbox" aria-checked={done} accessibilityState={{ checked: done }} accessibilityLabel={`${amount} ${item.name}${item.optional ? ', optional' : ''}${item.alternatives?.length ? `. Alternatives: ${item.alternatives.join('; ')}` : ''}`} onPress={() => { playSoft('tick'); setTicked((list) => (done ? list.filter((value) => value !== index) : [...list, index])); }} style={[styles.ingredient, index > 0 ? { borderTopColor: colors.line, borderTopWidth: 1 } : null]}>
+            <Pressable key={`${item.name}-${index}`} accessibilityRole="checkbox" aria-checked={done} accessibilityState={{ checked: done }} accessibilityLabel={`${amount} ${item.name}${item.optional ? ', optional' : ''}${item.alternatives?.length ? `. Alternatives: ${item.alternatives.join('; ')}` : ''}`} onPress={() => { playSoft('tick'); setTicked((list) => (done ? list.filter((value) => value !== index) : [...list, index])); }} style={[styles.ingredient, { backgroundColor: colors.surfaceSoft, borderRadius: 16 }]}>
               <View style={{ paddingTop: 2 }}><SoftMark on={done} /></View>
               <View style={{ paddingTop: 1 }}><IngredientMark name={item.name} /></View>
               <View style={{ flex: 1, gap: 4 }}>
@@ -497,15 +486,15 @@ export function RecipeScreen() {
 
   const method = (
     <Rise index={4}><View style={{ gap: 12 }}>
-      <Text style={[styles.section, { color: colors.text }]}>Method</Text>
+      {wide ? <Text style={[styles.section, { color: colors.text }]}>Direction</Text> : null}
               {shownServings!==baseServings?<Text style={{color:colors.textMuted, lineHeight:22}}>Amounts in the method are adjusted to {shownServings} servings wherever a step states one. An amount in words, like “a splash”, stays as written. Cooking times, pan size, oven temperature, and seasoning to taste are not scaled. Go by the heat and the signs in each step, and taste as you go.</Text>:null}
-      <View style={[styles.list, { backgroundColor: 'transparent', borderWidth: 0 }]}>
+      <View style={[styles.list, { backgroundColor: colors.surfaceSoft, borderWidth: 0 }]}>
       {recipe.steps?.map((step, index) => {
         const time = stepMinutes(step);
         const soak = /\bovernight\b/i.test(step);
         const guide = readStep(step);
         return (
-          <View key={`${index}-${step.slice(0, 20)}`} style={[styles.step, index > 0 ? { borderTopWidth: 1, borderTopColor: colors.line } : null]}>
+          <View key={`${index}-${step.slice(0, 20)}`} style={styles.step}>
             <View style={[styles.stepNo, { backgroundColor: colors.accentSoft }]}>
               <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>{index + 1}</Text>
             </View>
@@ -538,7 +527,6 @@ export function RecipeScreen() {
       <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
         <View style={[styles.hero, styles.heroCard, recipe.image ? { aspectRatio: wide ? 16 / 9 : 5 / 3 } : { height: 132 }, { maxWidth: wide ? 1080 : 760 }]}>
           <DishPhoto priority recipe={recipe} style={StyleSheet.absoluteFill} />
-          <LinearGradient colors={['rgba(15,28,22,0.35)', 'rgba(15,28,22,0.05)', 'rgba(15,28,22,0.55)']} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
           <View style={[styles.heroBar, { paddingTop: Math.max(16, insets.top) }]}>
             <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => {
               const raw = Array.isArray(recipeParams.returnTo) ? recipeParams.returnTo[0] : String(recipeParams.returnTo || '');
@@ -563,22 +551,44 @@ export function RecipeScreen() {
               <Icon name="bookmark" color={saved ? colors.onCta : '#F6F3EB'} />
             </Pressable>
           </View>
-          {/* Clear glass floats on the photo, title and timing stay readable without milky blur. */}
-          <View style={styles.heroOverlay}>
-            <Glass kind="clear" tone="dark" radius={22} style={styles.heroInfo}>
-              <Text accessibilityRole="header" style={[styles.heroTitle, { fontSize: wide ? 34 : 26, lineHeight: wide ? 40 : 32 }]}>{recipe.title}</Text>
-              <Text style={styles.heroMeta}>{[...classifications(recipe).cuisines, recipe.difficulty, `Serves ${shownServings}`].filter(Boolean).join(' · ')}</Text>
-              <View style={styles.heroStats}>
-                {recipe.prepMinutes ? <Text style={styles.heroStat}>{formatMinutes(recipe.prepMinutes)} prep</Text> : null}
-                {recipe.cookMinutes ? <Text style={styles.heroStat}>{formatMinutes(recipe.cookMinutes)} cook</Text> : null}
-                <Text style={[styles.heroStat, styles.heroStatStrong]}>{formatMinutes(recipe.minutes) ? `${formatMinutes(recipe.minutes)} total` : 'Time not written'}</Text>
-              </View>
-            </Glass>
-          </View>
           {pictured.pending && !recipe.image ? <View accessibilityLiveRegion="polite" style={styles.sourcePill}><Text numberOfLines={1} style={styles.sourcePillText}>Looking for a photograph…</Text></View> : null}
           {!pictured.pending && !recipe.image ? <View accessibilityElementsHidden style={styles.sourcePill}><Text numberOfLines={1} style={styles.sourcePillText}>No photograph on file yet</Text></View> : null}
           {recipe.image ? <View style={styles.sourcePill}><Text numberOfLines={1} style={styles.sourcePillText}>{recipe.imageSource === 'generated' ? 'AI-generated image' : String(recipe.imageCredit || recipe.imageLabel || 'Photo').split(' · ')[0]}</Text></View> : null}
 
+        </View>
+
+        <View style={[styles.sheet, { backgroundColor: colors.surface, maxWidth: wide ? 720 : 760 }]}>
+          <Text accessibilityRole="header" style={[styles.sheetTitle, { color: colors.text, fontSize: wide ? 32 : 26 }]}>{recipe.title}</Text>
+          <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 14 }}>{formatMinutes(recipe.minutes) ? `${formatMinutes(recipe.minutes)}` : 'Time not written'}{recipe.difficulty ? ` · ${recipe.difficulty}` : ''}</Text>
+          <View style={[styles.portion, { backgroundColor: colors.background }]}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Fewer servings" onPress={() => setServings(Math.max(1, shownServings - 1))} style={styles.stepperBtn}>
+              <Text style={[styles.stepperSign, { color: colors.text }]}>−</Text>
+            </Pressable>
+            <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 15, minWidth: 120, textAlign: 'center' }}>Portions ({shownServings})</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="More servings" onPress={() => setServings(Math.min(24, shownServings + 1))} style={styles.stepperBtn}>
+              <Text style={[styles.stepperSign, { color: colors.text }]}>+</Text>
+            </Pressable>
+          </View>
+          <View style={{ width: '100%', alignSelf: 'stretch', paddingTop: 8, gap: 16 }}>
+          {!wide ? (
+            <>
+              <View accessibilityRole="tablist" accessibilityLabel="Recipe sections" style={[styles.recipeTabs, { backgroundColor: colors.surfaceSoft }]}>
+                {(['Ingredients', 'Directions'] as const).map(tab => (
+                  <Pressable key={tab} accessibilityRole="tab" accessibilityState={{ selected: recipeTab === tab }}
+                    onPress={() => setRecipeTab(tab)} style={[styles.recipeTab, recipeTab === tab && { backgroundColor: colors.surface }]}>
+                    <Text style={[styles.meta, { color: recipeTab === tab ? colors.text : colors.textMuted }]}>{tab === 'Directions' ? 'Direction' : tab}</Text>
+                  </Pressable>
+                ))}
+              </View>
+              {recipeTab === 'Ingredients' ? ingredients : method}
+            </>
+          ) : (
+            <View style={{ flexDirection: 'row', gap: 32, alignItems: 'flex-start' }}>
+              <View style={{ width: 380 }}>{ingredients}</View>
+              <View style={{ flex: 1 }}>{method}</View>
+            </View>
+          )}
+          </View>
         </View>
 
         <View style={[styles.body0, { backgroundColor: colors.background }]}>
@@ -665,18 +675,6 @@ export function RecipeScreen() {
               </View>
             ) : null}
 
-            {wide ? (
-              <View style={{ flexDirection: 'row', gap: 32, alignItems: 'flex-start' }}>
-                <View style={{ width: 380 }}>{ingredients}</View>
-                <View style={{ flex: 1 }}>{method}</View>
-              </View>
-            ) : (
-              <>
-                {ingredients}
-                {method}
-              </>
-            )}
-
             <View style={{ gap: 8 }}>
               <Text style={[styles.meta, { color: colors.textMuted }]}>More with this recipe</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -711,7 +709,7 @@ export function RecipeScreen() {
       {recipe.quality?.status !== 'blocked' ? <View style={[styles.dock, { backgroundColor: colors.surface, borderTopColor: colors.line, paddingBottom: Math.max(12, insets.bottom) }]}>
         <View style={[styles.dockInner, { maxWidth: wide ? 1080 : 760 }]}>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 15 }} numberOfLines={1}>{recipe.steps?.length || 0} steps · {formatMinutes(recipe.minutes) || 'time not written'}</Text>
+            <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>{recipe.steps?.length || 0} steps · {formatMinutes(recipe.minutes) || 'time not written'}</Text>
             <Text style={[styles.meta, { color: colors.textMuted }]} numberOfLines={1}>{soakFirst ? 'Start the soak first' : `Serves ${shownServings}`}</Text>
           </View>
           <View style={{ flexGrow: 1, flexBasis: 180, maxWidth: 240, gap: 6 }}>
@@ -796,7 +794,7 @@ function PhotoCredits({ names }: { names: string[] }) {
 const styles = StyleSheet.create({
   hero: { width: '100%', overflow: 'hidden', justifyContent: 'space-between' },
   heroCard: { width: 'auto' as unknown as number, alignSelf: 'stretch', marginHorizontal: 16, marginTop: 12, borderRadius: 24 },
-  sourcePill: { position: 'absolute', left: 14, top: 72, maxWidth: '70%', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: 'rgba(15,28,22,0.28)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)' },
+  sourcePill: { position: 'absolute', left: 14, bottom: 36, maxWidth: '70%', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: 'rgba(15,28,22,0.22)' },
   sourcePillText: { color: '#FFFFFF', fontFamily: 'Figtree_500Medium', fontSize: 13, textShadowColor: 'rgba(0,0,0,0.45)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 },
   metaLine: { fontFamily: 'Figtree_500Medium', fontSize: 16, lineHeight: 22 },
   timeRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 18, rowGap: 8 },
@@ -804,9 +802,12 @@ const styles = StyleSheet.create({
   timeText: { fontFamily: 'Figtree_500Medium', fontSize: 15 },
   heroBar: { flexDirection: 'row', justifyContent: 'space-between', padding: 16, paddingTop: 20 },
   heroBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } },
+  sheet: { alignSelf: 'center', width: '100%', marginTop: -28, marginHorizontal: 16, borderRadius: 28, paddingHorizontal: 20, paddingTop: 22, paddingBottom: 20, alignItems: 'center', gap: 12 },
+  sheetTitle: { fontFamily: 'Fraunces_600SemiBold', lineHeight: 32, letterSpacing: -0.6, textAlign: 'center' },
+  portion: { flexDirection: 'row', alignItems: 'center', borderRadius: 16, paddingHorizontal: 8, paddingVertical: 4, marginTop: 4 },
   heroOverlay: { position: 'absolute', left: 14, right: 14, bottom: 14 },
-  heroInfo: { paddingHorizontal: 16, paddingVertical: 14, gap: 6 },
-  heroTitle: { color: '#F6F3EB', fontFamily: 'Fraunces_600SemiBold', letterSpacing: -0.6, textShadowColor: 'rgba(0,0,0,0.45)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 8 },
+  heroInfo: { paddingHorizontal: 16, paddingVertical: 16, gap: 6, borderRadius: 24 },
+  heroTitle: { color: '#F6F3EB', fontFamily: 'Fraunces_600SemiBold', letterSpacing: -0.6 },
   heroMeta: { color: 'rgba(246,243,235,0.82)', fontFamily: 'Figtree_500Medium', fontSize: 14 },
   heroStats: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 2 },
   heroStat: { color: 'rgba(246,243,235,0.88)', fontFamily: 'Figtree_600SemiBold', fontSize: 13 },
@@ -828,12 +829,14 @@ const styles = StyleSheet.create({
   meta: { fontFamily: 'Figtree_600SemiBold', fontSize: 13, lineHeight: 19 },
   amount: { fontFamily: 'Figtree_700Bold', fontSize: 14 },
   section: { fontFamily: 'Fraunces_600SemiBold', fontSize: 26, lineHeight: 32 },
+  recipeTabs: { flexDirection: 'row', padding: 4, gap: 4, borderRadius: 16 },
+  recipeTab: { flex: 1, minHeight: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' },
   stepper: { flexDirection: 'row', alignItems: 'center', borderWidth: 0, borderRadius: 999, paddingHorizontal: 2, height: 44 },
   stepperBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   stepperSign: { fontFamily: 'Figtree_700Bold', fontSize: 20, lineHeight: 22 },
   list: { borderWidth: 1, borderRadius: 20, overflow: 'hidden' },
-  ingredient: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingHorizontal: 16, paddingVertical: 14, minHeight: 52 },
+  ingredient: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10, minHeight: 64 },
   check: { width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   inline: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1, borderStyle: 'dashed', borderRadius: 16, height: 48 },
   step: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, padding: 16 },
@@ -870,6 +873,7 @@ function clock(seconds: number) {
 }
 
 export function CookScreen() {
+  const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ id: string; have?: string; servings?: string; planStart?: string; planDay?: string; planMeal?: string; handsfree?: string; revision?: string; chloe?: string }>();
   const { id, have: haveParam } = params;
   const [targetServings, setTargetServings]=useState(Math.min(24, Math.max(0, Number(params.servings)||0)));
@@ -890,6 +894,8 @@ export function CookScreen() {
   // One timer per step. Timers keep running when the cook moves to another step, and stay pinned under the header.
   const [timers, setTimers] = useState<CookTimer[]>([]);
   const [repeatLine, setRepeatLine] = useState('');
+  const [photoFailed, setPhotoFailed] = useState(false);
+  useEffect(() => { setPhotoFailed(false); }, [id]);
   const timerState = timers.find((item) => item.step === step && !item.manual) || null;
   const setTimerState = (next: CookTimer | null | ((value: CookTimer | null) => CookTimer | null)) => setTimers((list) => {
     const current = list.find((item) => item.step === step && !item.manual) || null;
@@ -1251,26 +1257,26 @@ export function CookScreen() {
           </Pressable>
         </> : null}
       </View>
-      {recipe.servings!==data?.recipe.servings?<Text style={{color:colors.warning, lineHeight:22, paddingHorizontal:20}}>Amounts are adjusted to {recipe.servings} servings, in the ingredients and wherever a step states one. An amount in words, like “a splash”, stays as written. Cooking times, pan size, oven temperature, and seasoning to taste are not scaled. Go by the heat and the signs in each step, and taste as you go.</Text>:null}
+      {recipe.servings!==data?.recipe.servings?<Text style={{color:colors.textMuted, fontFamily:'Figtree_500Medium', fontSize:13, lineHeight:18, paddingHorizontal:20, paddingBottom:8}}>Scaled for {recipe.servings} servings. Times and heat stay as written.</Text>:null}
       <View accessibilityRole="progressbar" accessibilityLabel={`Step ${done ? steps.length : step + 1} of ${steps.length}`} accessibilityValue={{ min: 0, max: steps.length, now: done ? steps.length : step + 1 }} style={[styles.progress, { backgroundColor: colors.surfaceSoft }]}>
         <View style={[styles.progressFill, { backgroundColor: colors.accentFill, width: `${steps.length ? Math.round(((done ? steps.length : step + 1) / steps.length) * 100) : 0}%` }]} />
       </View>
       {!done && !tight ? <View style={{ paddingHorizontal: 20, paddingTop: 10, gap: 8 }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-          <Pressable accessibilityRole="button" accessibilityState={{ expanded: overview }} onPress={() => setOverview((open) => !open)} style={{ minHeight: 44, justifyContent: 'center', paddingRight: 8 }}>
-            <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>{overview ? 'Hide all steps' : 'All steps'}</Text>
+          <Pressable accessibilityRole="button" accessibilityState={{ expanded: overview }} onPress={() => setOverview((open) => !open)} style={{ minHeight: 36, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }}>
+            <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>{overview ? 'Hide steps' : 'All steps'}</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="Smaller step text" disabled={textSize === 0} onPress={() => changeText(-1)} style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', opacity: textSize === 0 ? 0.4 : 1 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Smaller step text" disabled={textSize === 0} onPress={() => changeText(-1)} style={{ minHeight: 36, minWidth: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 999, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, opacity: textSize === 0 ? 0.4 : 1 }}>
             <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 14 }}>A−</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="Larger step text" disabled={textSize === 3} onPress={() => changeText(1)} style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', opacity: textSize === 3 ? 0.4 : 1 }}>
-            <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 20 }}>A+</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Larger step text" disabled={textSize === 3} onPress={() => changeText(1)} style={{ minHeight: 36, minWidth: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 999, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, opacity: textSize === 3 ? 0.4 : 1 }}>
+            <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>A+</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel={`Units: ${UNIT_LABELS[unitSystem]}. Tap to change.`} onPress={() => chooseUnits(UNIT_SYSTEMS[(UNIT_SYSTEMS.indexOf(unitSystem) + 1) % UNIT_SYSTEMS.length])} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 }}>
-            <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>Units: {UNIT_LABELS[unitSystem]}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Units: ${UNIT_LABELS[unitSystem]}. Tap to change.`} onPress={() => chooseUnits(UNIT_SYSTEMS[(UNIT_SYSTEMS.indexOf(unitSystem) + 1) % UNIT_SYSTEMS.length])} style={{ minHeight: 36, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }}>
+            <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>{UNIT_LABELS[unitSystem]}</Text>
           </Pressable>
-          <Pressable accessibilityRole="switch" aria-checked={keepAwake} accessibilityState={{ checked: keepAwake }} accessibilityLabel="Keep the screen on while cooking" onPress={() => setKeepAwake((value) => !value)} style={{ minHeight: 44, justifyContent: 'center' }}>
-            <Text style={{ color: keepAwake && wake === 'on' ? colors.success : colors.textMuted, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>{!keepAwake ? 'Screen may sleep' : wake === 'on' ? 'Screen stays on' : wake === 'unsupported' ? 'This browser may let the screen sleep' : wake === 'blocked' ? 'Screen may sleep (blocked)' : 'Screen stays on…'}</Text>
+          <Pressable accessibilityRole="switch" aria-checked={keepAwake} accessibilityState={{ checked: keepAwake }} accessibilityLabel="Keep the screen on while cooking" onPress={() => setKeepAwake((value) => !value)} style={{ minHeight: 36, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }}>
+            <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>{keepAwake ? 'Screen stays on' : 'Screen can sleep'}</Text>
           </Pressable>
         </View>
         {overview ? <View style={{ gap: 4, paddingBottom: 8 }}>
@@ -1299,54 +1305,7 @@ export function CookScreen() {
             <Button label={`Continue from step ${remoteCook.step + 1}`} onPress={() => { const last = Math.max(0, (recipe.steps?.length || 1) - 1); setStep(Math.min(remoteCook.step, last)); startedFor.current = Math.min(remoteCook.step, last); mate.replace(restoreCompanion(remoteCook as never)); setPrepared(remoteCook.prepared.slice(0, 80)); setCompletedSteps(remoteCook.completedSteps || []); if (remoteCook.servings) setTargetServings(remoteCook.servings); setRemoteLeft(true); }} />
             <Button label="Keep this device's place" variant="secondary" onPress={() => setRemoteLeft(true)} />
           </View> : null}
-          {offlineCopy ? <Text accessibilityLiveRegion="polite" style={{ color: colors.warning, lineHeight: 22 }}>You are offline. This is the copy saved on this device. Steps and timers work. Voice recognition and the live coach need the internet.</Text> : null}
-          {elsewhere.length ? <View style={{ gap: 8 }}>
-            <Text style={[styles.tileLabel, { color: colors.textMuted }]}>Timers from another recipe</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {elsewhere.map((item) => { const seconds = timerSeconds(item) ?? 0; const finishedTimer = seconds === 0; const key = item.id || `${item.recipeId}:${item.step}:${item.cue ?? 0}`; return <View key={key} style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 999, borderWidth: 1, borderColor: colors.line, backgroundColor: finishedTimer ? colors.accentFill : colors.surface }}>
-                <Pressable accessibilityRole="button" accessibilityLabel={`Open ${item.recipeTitle || 'that recipe'}. ${item.purpose || 'Timer'}. ${finishedTimer ? 'Timer finished' : clock(seconds)}`} onPress={() => router.push(`/cook/${item.recipeId}`)} style={{ minHeight: 44, paddingLeft: 14, paddingRight: 8, justifyContent: 'center' }}>
-                  <Text style={{ color: finishedTimer ? colors.onAccent : colors.text, fontFamily: 'Figtree_700Bold', fontSize: 13 }}>{`${item.recipeTitle || 'Recipe'} · ${item.purpose || 'Timer'} · ${finishedTimer ? 'Timer finished' : clock(seconds)}`}</Text>
-                </Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel={`Dismiss ${item.purpose || 'timer'} from ${item.recipeTitle || 'that recipe'}`} onPress={() => setElsewhere((list) => list.filter((entry) => entry !== item))} style={{ minHeight: 44, minWidth: 40, alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={{ color: finishedTimer ? colors.onAccent : colors.textMuted, fontSize: 18 }}>×</Text>
-                </Pressable>
-              </View>; })}
-            </View>
-          </View> : null}
-          {timers.some((item) => item.step !== step && !item.manual) ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {timers.filter((item) => item.step !== step && !item.manual).map((item) => { const seconds = timerSeconds(item) ?? 0; const finishedTimer = seconds === 0; return <Pressable key={item.id || `${item.step}:${item.cue ?? 0}`} accessibilityRole="button" accessibilityLabel={`Timer for step ${item.step + 1}: ${item.purpose || 'this step'}. ${finishedTimer ? 'Timer finished' : clock(seconds)}. ${item.recipeTitle || ''}`} onPress={() => setStep(item.step)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: 999, backgroundColor: finishedTimer ? colors.accentFill : colors.surface, borderWidth: 1, borderColor: colors.line }}>
-              <Icon name="clock" size={14} color={finishedTimer ? colors.onAccent : colors.text} />
-              <Text style={{ color: finishedTimer ? colors.onAccent : colors.text, fontFamily: 'Figtree_700Bold', fontSize: 13 }}>{`${item.recipeTitle ? `${item.recipeTitle} · ` : ''}Step ${item.step + 1}${item.purpose ? ` · ${item.purpose}` : ''} · ${finishedTimer ? 'Timer finished' : clock(seconds)}${item.endsAt == null && seconds ? ' · paused' : ''}`}</Text>
-            </Pressable>; })}
-          </View> : null}
-          {timers.some((item) => item.manual) ? <View style={{ gap: 8 }}>
-            <Text style={[styles.tileLabel, { color: colors.textMuted }]}>Your timers</Text>
-            {timers.filter((item) => item.manual).map((item) => {
-              const seconds = timerSeconds(item) ?? 0;
-              const finishedTimer = seconds === 0;
-              const active = item.endsAt != null;
-              const id = item.id || '';
-              const ink = finishedTimer ? colors.onAccent : colors.text;
-              return <View key={id} style={{ gap: 6, padding: 12, borderRadius: 16, borderWidth: 1, borderColor: colors.line, backgroundColor: finishedTimer ? colors.accentFill : colors.surface }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                  <Icon name="clock" size={22} color={finishedTimer ? colors.onAccent : colors.accent} />
-                  <Text accessibilityRole={finishedTimer ? 'alert' : 'text'} accessibilityLiveRegion={finishedTimer ? 'assertive' : 'none'} style={{ color: ink, fontFamily: 'Figtree_700Bold', fontSize: 26, lineHeight: 32 }}>{finishedTimer ? 'Timer finished' : clock(seconds)}{!active && !finishedTimer ? ' · paused' : ''}</Text>
-                  <TextInput accessibilityLabel="Timer name" value={item.purpose || ''} onChangeText={(value) => patchTimer(id, { ...item, purpose: value.slice(0, 40) })} placeholder="Name this timer" placeholderTextColor={colors.textMuted} style={{ flex: 1, minWidth: 90, color: ink, fontFamily: 'Figtree_600SemiBold', fontSize: 15, minHeight: 36, paddingVertical: 4, textAlign: 'right' }} />
-                </View>
-                {finishedTimer ? <Text style={[styles.meta, { color: colors.onAccent }]}>A finished timer is a reminder to check the food. It does not mean the food is done.</Text> : null}
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  {finishedTimer ? <>
-                    <Chip icon="plus" label="1 more minute" onPress={() => patchTimer(id, { ...item, remaining: 60, endsAt: Date.now() + 60000, alerted: false })} />
-                    <Chip icon="close" label="Dismiss" onPress={() => patchTimer(id, null)} />
-                  </> : <>
-                    <Chip icon="clock" label={active ? 'Pause' : 'Resume'} onPress={() => patchTimer(id, active ? pauseTimer(item) : resumeTimer(item))} />
-                    <Chip icon="plus" label="1 min" onPress={() => patchTimer(id, extendTimer(item, 60))} />
-                    <Chip icon="close" label="Cancel" onPress={() => patchTimer(id, null)} />
-                  </>}
-                </View>
-              </View>;
-            })}
-          </View> : null}
+          {offlineCopy ? <Text accessibilityLiveRegion="polite" style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 15, lineHeight: 22 }}>You are offline. Steps and timers on this device still work.</Text> : null}
       {done ? (
             <View style={{ alignItems: 'center', gap: 12, paddingTop: 24 }}>
               <View style={[styles.doneMark, { backgroundColor: colors.accentSoft }]}><Icon name="sparkle" size={36} color={colors.accent} /></View>
@@ -1403,31 +1362,69 @@ export function CookScreen() {
             </View>
           ) : current ? (
             <>
-              {hideStepPhoto ? null : <View style={[styles.stepPhoto, { height: stepPhotoHeight, backgroundColor: colors.surfaceSoft }]}><DishPhoto recipe={recipe} style={[styles.stepPhoto, { height: stepPhotoHeight, marginHorizontal: 0, marginTop: 0 }]} /></View>}
+              {hideStepPhoto || photoFailed || !recipe.image ? null : <View style={[styles.stepPhoto, { height: stepPhotoHeight, borderRadius: 24, overflow: 'hidden', marginTop: 0, marginHorizontal: 0 }]}><DishPhoto recipe={recipe} onImageFailed={() => setPhotoFailed(true)} style={[styles.stepPhoto, { height: stepPhotoHeight, marginHorizontal: 0, marginTop: 0, borderRadius: 24 }]} /></View>}
               <View style={[styles.currentInstruction, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-                <Text accessibilityRole="header" style={[styles.stepText, { color: colors.text, fontSize: stepFont, lineHeight: Math.round(stepFont * 1.3) }]}>{addOtherAmounts(addOtherTemperature(scaleStepText(current, recipe.ingredients || [], 1), unitSystem), unitSystem)}</Text>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-                  <Pressable accessibilityRole="button" accessibilityLabel="Repeat this step" onPress={() => setRepeatLine(`Step ${step + 1}. ${shownSteps[step] || ''}`)} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 24, borderWidth: 1, borderColor: colors.line }}>
-                    <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 15 }}>Repeat this step</Text>
+                <Text accessibilityRole="header" style={[styles.stepText, { color: colors.text, fontSize: stepFont, lineHeight: Math.round(stepFont * 1.35) }]}>{addOtherAmounts(addOtherTemperature(scaleStepText(current, recipe.ingredients || [], 1), unitSystem), unitSystem)}</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Repeat this step" onPress={() => setRepeatLine(`Step ${step + 1}. ${shownSteps[step] || ''}`)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background }}>
+                    <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 15 }}>Repeat</Text>
                   </Pressable>
-                  <Pressable accessibilityRole="button" accessibilityLabel="Help with this step" onPress={() => talkToChloe(`I'm on step ${step + 1} of ${recipe.title}, for ${recipe.servings} servings. The step says: ${shownSteps[step] || ''}. Start with that instruction, in one or two short sentences.`)} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 24, backgroundColor: colors.accentFill }}>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Help with this step" onPress={() => talkToChloe(`I'm on step ${step + 1} of ${recipe.title}, for ${recipe.servings} servings. The step says: ${shownSteps[step] || ''}. Start with that instruction, in one or two short sentences.`)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 999, backgroundColor: colors.accentFill }}>
                     <Text style={{ color: colors.onAccent, fontFamily: 'Figtree_600SemiBold', fontSize: 15 }}>Help with this step</Text>
                   </Pressable>
                 </View>
-                {repeatLine ? <Text accessibilityLiveRegion="polite" style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 16, lineHeight: 24, marginTop: 10 }}>{repeatLine}</Text> : null}
+                {repeatLine ? <Text accessibilityLiveRegion="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}>{repeatLine}</Text> : null}
               </View>
               {(() => {
-                // The tip only repeats what this step itself says about heat and doneness. Nothing is invented.
                 const guide = readStep(current);
-                if (!guide.heat && !guide.ready) return null;
+                const sign = guide.ready.replace(/^(?:until|when)\s+/i, '');
+                if (!sign) return null;
+                const signText = sign.charAt(0).toLowerCase() + sign.slice(1);
                 return <View style={[styles.stepTip, { backgroundColor: colors.accentSoft }]}>
-                  <Icon name="bulb" size={20} color={colors.accent} />
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 15 }}>Tip</Text>
-                    <Text style={{ color: colors.text, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 }}>{[guide.heat && `Heat: ${guide.heat}.`, guide.ready && `Ready when ${guide.ready}.`].filter(Boolean).join(' ')}</Text>
-                  </View>
+                  <Text style={{ flex: 1, color: colors.text, fontFamily: 'Figtree_500Medium', fontSize: 15, lineHeight: 22 }}>{guide.heat ? `${guide.heat}. Done when ${signText}.` : `Done when ${signText}.`}</Text>
                 </View>;
               })()}
+              {timers.some((item) => item.manual) ? <View style={{ gap: 8 }}>
+                {timers.filter((item) => item.manual).map((item) => {
+                  const seconds = timerSeconds(item) ?? 0;
+                  const finishedTimer = seconds === 0;
+                  const active = item.endsAt != null;
+                  const timerId = item.id || '';
+                  return <View key={timerId} style={{ gap: 8, padding: 14, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                      <Icon name="clock" size={18} color={colors.accent} />
+                      <Text accessibilityRole={finishedTimer ? 'alert' : 'text'} accessibilityLiveRegion={finishedTimer ? 'assertive' : 'none'} style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 22, lineHeight: 28 }}>{finishedTimer ? 'Timer finished' : clock(seconds)}{!active && !finishedTimer ? ' · paused' : ''}</Text>
+                      <TextInput accessibilityLabel="Timer name" value={item.purpose || ''} onChangeText={(value) => patchTimer(timerId, { ...item, purpose: value.slice(0, 40) })} placeholder="Name" placeholderTextColor={colors.textMuted} style={{ flex: 1, minWidth: 72, color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 15, minHeight: 36, textAlign: 'right' }} />
+                    </View>
+                    {finishedTimer ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18 }}>Check the food. A finished timer does not mean it is done.</Text> : null}
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                      {finishedTimer ? <>
+                        <Chip icon="plus" label="1 more minute" onPress={() => patchTimer(timerId, { ...item, remaining: 60, endsAt: Date.now() + 60000, alerted: false })} />
+                        <Chip icon="close" label="Dismiss" onPress={() => patchTimer(timerId, null)} />
+                      </> : <>
+                        <Chip icon="clock" label={active ? 'Pause' : 'Resume'} onPress={() => patchTimer(timerId, active ? pauseTimer(item) : resumeTimer(item))} />
+                        <Chip icon="plus" label="1 min" onPress={() => patchTimer(timerId, extendTimer(item, 60))} />
+                        <Chip icon="close" label="Cancel" onPress={() => patchTimer(timerId, null)} />
+                      </>}
+                    </View>
+                  </View>;
+                })}
+              </View> : null}
+              {elsewhere.length ? <View style={{ gap: 6 }}>
+                {elsewhere.map((item) => { const seconds = timerSeconds(item) ?? 0; const finishedTimer = seconds === 0; const key = item.id || `${item.recipeId}:${item.step}:${item.cue ?? 0}`; return <View key={key} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44, borderRadius: 14, paddingLeft: 12, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={`Open ${item.recipeTitle || 'that recipe'}. ${item.purpose || 'Timer'}. ${finishedTimer ? 'Timer finished' : clock(seconds)}`} onPress={() => router.push(`/cook/${item.recipeId}`)} style={{ flex: 1, minHeight: 44, justifyContent: 'center' }}>
+                    <Text numberOfLines={1} style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>{`${item.recipeTitle || 'Another recipe'} · ${finishedTimer ? 'timer finished' : clock(seconds)}`}</Text>
+                  </Pressable>
+                  <Pressable accessibilityRole="button" accessibilityLabel={`Dismiss ${item.purpose || 'timer'} from ${item.recipeTitle || 'that recipe'}`} onPress={() => setElsewhere((list) => list.filter((entry) => entry !== item))} style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ color: colors.textMuted, fontSize: 18 }}>×</Text>
+                  </Pressable>
+                </View>; })}
+              </View> : null}
+              {timers.some((item) => item.step !== step && !item.manual) ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {timers.filter((item) => item.step !== step && !item.manual).map((item) => { const seconds = timerSeconds(item) ?? 0; const finishedTimer = seconds === 0; return <Pressable key={item.id || `${item.step}:${item.cue ?? 0}`} accessibilityRole="button" accessibilityLabel={`Timer for step ${item.step + 1}: ${item.purpose || 'this step'}. ${finishedTimer ? 'Timer finished' : clock(seconds)}`} onPress={() => setStep(item.step)} style={{ minHeight: 40, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }}>
+                  <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>{`Step ${item.step + 1} · ${finishedTimer ? 'timer finished' : clock(seconds)}`}</Text>
+                </Pressable>; })}
+              </View> : null}
               {techniquesInStep(current).slice(0, 3).map((technique) => (
                 <View key={technique.id} style={{ gap: 6 }}>
                   <Pressable accessibilityRole="button" accessibilityState={{ expanded: openTechnique === technique.id }} onPress={() => setOpenTechnique((value) => (value === technique.id ? null : technique.id))} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
@@ -1453,7 +1450,7 @@ export function CookScreen() {
                     ))}
                   </View>
                 </View>
-              ) : <Text style={{ color: colors.textMuted, lineHeight: 22 }}>Use the ingredient list for measured amounts and follow this step’s instructions.</Text>}
+              ) : null}
               {(recipe.ingredients || []).length ? (() => {
                 const list = recipe.ingredients || [];
                 const key = (index: number) => `${index}`;

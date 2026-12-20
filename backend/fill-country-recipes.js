@@ -219,11 +219,12 @@ function publishedTitle(title) {
     .replace(/salad/gi, 'plate');
 }
 
-function buildOne(pack, dish, usedIds) {
+export function buildCountryRecipe(pack, dish, usedIds, options = {}) {
   const [kind, rawTitle, extra] = dish;
-  const title = publishedTitle(rawTitle);
+  const title = options.keepTitle ? rawTitle : publishedTitle(rawTitle);
+  const prefix = options.prefix || 'c49';
   if (!BASE[kind]) throw new Error(`Unknown kind ${kind} for ${title}`);
-  if (BLOCK.test(title)) throw new Error(`Blocked title ${title}`);
+  if (!options.keepTitle && BLOCK.test(title)) throw new Error(`Blocked title ${title}`);
   const items = merge(kind, extra);
   if (!items.some((item) => item.unit === 'tbsp')) items.push({ name: 'Vegetable oil', amount: '1', unit: 'tbsp' });
   if (!items.some((item) => item.unit === 'cup')) items.push({ name: 'Water', amount: '0.5', unit: 'cup', note: 'US cup (240 ml)' });
@@ -234,7 +235,7 @@ function buildOne(pack, dish, usedIds) {
   const minutes = prepMinutes + cookMinutes;
   const foods = items.slice(0, 4).map((item) => item.name).join(', ');
   const meat = items.some((item) => isPoultry(item) || isGround(item) || isPork(item) || isRedMeat(item) || isFish(item) || isShrimp(item));
-  let id = `c49-${pack.code}-${slug(title)}`;
+  let id = `${prefix}-${pack.code}-${slug(title)}`;
   while (usedIds.has(id)) id += '-b';
   usedIds.add(id);
   const recipe = {
@@ -306,7 +307,7 @@ export function countryFillRecipes(existing = []) {
       if (need <= 0) break;
       const title = dish[1];
       if (titles.has(fold(title))) continue;
-      const recipe = buildOne(pack, dish, usedIds);
+      const recipe = buildCountryRecipe(pack, dish, usedIds);
       const checked = normalizeRecipe(recipe);
       const quality = assessRecipe(checked);
       const contract = validateRecipe(checked);

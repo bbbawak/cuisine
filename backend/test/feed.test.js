@@ -23,6 +23,22 @@ describe('friends feed', () => {
     assert.notEqual(other.id, first.id);
     assert.equal(feed.posts.filter((post) => post.authorId === 'ada' && post.requestId === 'studio-publish-1').length, 1);
   });
+  it('opens the exact public clip for a guest with its linked revision and valid captions', () => {
+    const feed = createFeed({ follows });
+    const clip = feed.create(ada, {
+      text: 'Cooking jollof.', audience: 'public', recipeId: 'jollof', recipeRevision: 'rev-42',
+      video: { url: '/media/videos/abc12345-ffee.mp4', captionsBurnedIn: true, captions: [
+        { start: 0, end: 2, text: 'Stir the rice.' },
+        { start: 5, end: 4, text: 'Invalid timing' },
+      ] },
+    });
+    const guest = feed.get(clip.id, {});
+    assert.equal(guest.recipeId, 'jollof');
+    assert.equal(guest.recipeRevision, 'rev-42');
+    assert.deepEqual(guest.video.captions, [{ start: 0, end: 2, text: 'Stir the rice.' }]);
+    assert.equal(guest.video.captionsBurnedIn, true);
+  });
+
   it('shows a public post to anyone and keeps a private post with its author', () => {
     const feed = createFeed({ follows });
     feed.create(ada, { text: 'Jollof for lunch.', audience: 'public' });
@@ -79,6 +95,17 @@ describe('friends feed', () => {
 });
 
 describe('video posts', () => {
+  it('can browse breakfast reels separately from breakfast posts', () => {
+    const feed = createFeed();
+    const tags = { meal: 'breakfast', cuisine: 'Nigerian', minutes: 12, audience: 'public' };
+    const written = feed.create(ada, { ...tags, text: 'How I make ogi' });
+    const reel = feed.create(ada, { ...tags, text: 'Frying akara', video: { url: '/media/videos/abc12345-ffee.mp4' } });
+    feed.create(ada, { ...tags, meal: 'dinner', text: 'Dinner tonight' });
+    const q = 'Nigerian breakfast under 15 minutes';
+    assert.deepEqual(feed.page({}, 'foryou', { q, kind: 'posts' }).posts.map(post => post.id), [written.id]);
+    assert.deepEqual(feed.page({}, 'videos', { q }).posts.map(post => post.id), [reel.id]);
+  });
+
   it('accepts an uploaded video path and lists it in the videos lane', () => {
     const feed = createFeed({ follows });
     feed.create(ada, { text: 'Folding koki parcels.', audience: 'public', video: { url: '/media/videos/abc12345-ffee.mp4' } });

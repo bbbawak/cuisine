@@ -1,11 +1,12 @@
 import { cookHref } from '../../../shared/cook-flow';
+import { useWindowDimensions } from '@/kit/appWindow';
 import { mergeGroceries } from '../../../shared/grocery-merge';
 import { mealPairing, combineIngredients, mealTiming } from '../../../shared/meal-pairing';
 import { foodKey, pantryReadiness, parseQuantity } from '../../../shared/pantry-match';
 import { fitsDiet } from '../../../shared/recipe-filters';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Image, Pressable, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Image, Pressable, Text, TextInput, View } from 'react-native';
 import { Button } from '@/kit/Button';
 import { Icon } from '@/kit/Icon';
 import { ActionButton } from '@/kit/Premium';

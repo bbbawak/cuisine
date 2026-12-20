@@ -12,9 +12,12 @@ export { INGREDIENT_SOURCES, INGREDIENT_TARGET };
 const ALIASES = { tomatoes: 'tomato', eggs: 'egg' };
 
 export const RETAILERS = [
-  { id: 'kroger', name: 'Kroger', status: 'not_connected', note: 'Product search needs a registered Kroger developer key. No prices are stored.' },
+  { id: 'kroger', name: 'Kroger', status: 'not_connected', note: 'Store lookup needs a registered Kroger developer key. No prices are stored.' },
   { id: 'walmart', name: 'Walmart', status: 'not_connected', note: 'The catalog feed needs an approved partner account. No prices are stored.' },
   { id: 'publix', name: 'Publix', status: 'not_connected', note: 'No public product API is connected. No prices are stored.' },
+  { id: 'aldi', name: 'ALDI', status: 'not_connected', note: 'No public product API is connected. No prices are stored.' },
+  { id: 'target', name: 'Target', status: 'not_connected', note: 'No public product API is connected. No prices are stored.' },
+  { id: 'costco', name: 'Costco', status: 'not_connected', note: 'No public product API is connected. No prices are stored.' },
 ];
 
 export function ingredientKey(name) {

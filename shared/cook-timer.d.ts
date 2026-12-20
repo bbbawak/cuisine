@@ -16,3 +16,4 @@ export function pauseTimer(timer: CookTimer | null, now?: number): CookTimer | n
 export function resumeTimer(timer: CookTimer | null, now?: number): CookTimer | null;
 export function extendTimer(timer: CookTimer | null, seconds: number, now?: number): CookTimer | null;
 export function resetTimer(timer: CookTimer | null): CookTimer | null;
+export function startCookTimer(timers: CookTimer[], next: CookTimer, now?: number): CookTimer[];

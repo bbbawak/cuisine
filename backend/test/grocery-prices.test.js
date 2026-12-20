@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {
   groceryPriceIntent,
+  groceryPriceFoods,
+  groceryPriceIngredient,
   groceryPriceItems,
   groceryPriceSpeech,
   zipRememberAsk,
@@ -18,15 +20,52 @@ describe('grocery price talk', () => {
     assert.deepEqual(groceryPriceItems({ missing: [] }, list), []);
   });
 
+  it('names orange juice and the stores, then repeats that search', () => {
+    assert.equal(groceryPriceIngredient('search price for orange juice in kroger, publix and walmart'), 'orange juice');
+    assert.equal(groceryPriceIngredient('Can you find prices for orange juice in Publix, Walmart, and Kroger?'), 'orange juice');
+    const ask = groceryPriceIntent('search price for orange juice in kroger, publix and walmart');
+    assert.equal(ask.kind, 'need-zip');
+    assert.equal(ask.item, 'orange juice');
+    assert.deepEqual(ask.stores, ['Walmart', 'Kroger', 'Publix']);
+    const again = groceryPriceIntent('No, Tommy just told me, when I say find the prices, just find the prices.', {
+      sessionZip: '30253',
+      rememberedItem: 'orange juice',
+      rememberedStores: ['Walmart', 'Kroger', 'Publix'],
+      dealActive: true,
+    });
+    assert.equal(again.kind, 'compare');
+    assert.equal(again.item, 'orange juice');
+    assert.equal(again.zip, '30253');
+    assert.deepEqual(again.stores, ['Walmart', 'Kroger', 'Publix']);
+    assert.equal(groceryPriceIngredient('find deals and coupons for orange juice at Publix and Kroger'), 'orange juice');
+    assert.deepEqual(groceryPriceFoods('find prices for milk and eggs at Publix and Kroger'), ['milk', 'eggs']);
+    const againPrices = groceryPriceIntent('I already asked for the prices, so why don\'t you just pretend me the prices?', { sessionZip: '30253', dealActive: true });
+    assert.equal(againPrices.kind, 'compare');
+    assert.equal(againPrices.zip, '30253');
+    assert.deepEqual(againPrices.stores, ['Kroger', 'Publix', 'Walmart', 'Target']);
+    const site = groceryPriceIntent('No, you can just check the website.', { sessionZip: '30253' });
+    assert.equal(site.kind, 'compare');
+    assert.equal(groceryPriceIntent('Yes.', { dealActive: true, sessionZip: '30253' }).kind, 'compare');
+  });
+
   it('asks for a ZIP before comparing stores', () => {
     assert.equal(groceryPriceIntent('Find the cheapest groceries near me').kind, 'need-zip');
     assert.equal(groceryPriceIntent('I have $65 for groceries this week').kind, 'need-zip');
     assert.equal(groceryPriceIntent('Compare Walmart, Publix, and Kroger').kind, 'need-zip');
     assert.deepEqual(groceryPriceIntent('Find cheaper chicken without changing the recipe').stores, []);
+    const active = {dealActive: true, sessionZip: '30253'};
+    assert.equal(groceryPriceIntent('No, you can just check the website.', active)?.zip, '30253');
+    assert.equal(groceryPriceIntent('Why don’t you just present me the prices?', active)?.kind, 'compare');
+    assert.deepEqual(groceryPriceIntent('Check the Kroger website.', active)?.stores, ['Kroger']);
+    assert.equal(groceryPriceIntent('Check the website.', {sessionZip: '30253'}), null);
     assert.equal(groceryPriceIntent('30253'), null);
     assert.equal(groceryPriceIntent('Which store did I use last time?'), null);
     assert.equal(groceryPriceIntent('Which store has everything I need?').kind, 'need-zip');
-    assert.deepEqual(groceryPriceIntent('30253', { awaitingZip: true }), { kind: 'zip', zip: '30253', stores: [], zipSource: 'spoken' });
+    assert.deepEqual(groceryPriceIntent('30253', { awaitingZip: true }), {
+      kind: 'zip', zip: '30253', stores: [], zipSource: 'spoken', channel: 'pickup', coupons: 'separate', stops: 1, clearZip: false,
+    });
+    assert.equal(groceryPriceIntent('Check what I’m missing for dinner near 30253. I only want one stop, and I don’t use digital coupons.')?.kind, 'compare');
+    assert.equal(groceryPriceIntent('Make Friday cheaper and keep everything else.'), null);
     const named = groceryPriceIntent('Compare Walmart and ALDI prices in 30253');
     assert.equal(named.kind, 'compare');
     assert.equal(named.zip, '30253');
@@ -114,6 +153,13 @@ describe('grocery price talk', () => {
     assert.equal(disconnected.quotes.length, 0);
     assert.equal(disconnected.connected.kroger, false);
     assert.ok(disconnected.notConnected.includes('Kroger'));
+    const half = await buildPriceCoverage({ zip: '30253', items: ['mozzarella'], clientId: 'saved-id' });
+    assert.deepEqual(half.incomplete, ['Kroger']);
+    assert.equal(half.notConnected.includes('Kroger'), false);
+    assert.equal(half.priced, false);
+    const halfSpeech = groceryPriceSpeech({ zip: '30253', coverage: half });
+    assert.match(halfSpeech, /client secret is missing/);
+    assert.equal(halfSpeech.includes('$'), false);
     assert.equal(disconnected.unavailable.includes('Kroger'), false);
     assert.ok(disconnected.unsupported.includes('Walmart'));
 
@@ -150,4 +196,20 @@ describe('grocery price talk', () => {
     assert.equal(quoted.unavailable.includes('Kroger'), false);
     assert.ok(calls >= 2);
   });
+});
+
+it('keeps a nearby store lookup moving through a spoken ZIP and a short coupon follow-up', () => {
+  assert.equal(groceryPriceIntent('What’s the closest Kroger store?').kind, 'need-zip');
+  assert.equal(groceryPriceIntent('ZIP code 30243', { awaitingZip: true }).zip, '30243');
+  assert.equal(groceryPriceIngredient('Check flour and if there are any coupons'), 'flour');
+  assert.equal(groceryPriceIntent('Check flour and if there are any coupons', {
+    sessionZip: '30243', preferredZip: '30253',
+  }).zip, '30243');
+});
+
+it('distinguishes an ambiguous 2-for ad from an explicit minimum purchase', async () => {
+  const { buyTwoReply } = await import('../../shared/grocery-prices.js');
+  const offer = { retailer: 'Kroger', product: 'Flour', dealNote: '2 for $5' };
+  assert.match(buyTwoReply({ offer }), /doesn’t say whether one qualifies/);
+  assert.match(buyTwoReply({ offer: { ...offer, dealNote: '2 for $5, must buy 2' } }), /discount won’t apply to one/);
 });

@@ -1,4 +1,5 @@
 import { nearSpelling } from './catalog-search.js';
+import { requestedVersionMiss } from './dish-version.js';
 import { sameDish } from './recipe-pipeline.js';
 import { cuisinePlace, matchCountry } from './world.js';
 
@@ -28,7 +29,8 @@ export function dishRecipePlan({ dishName, recipes = [], query = '' } = {}) {
   const asked = String(query || '').trim();
   const extra = asked ? askedWords(asked, name) : [];
   const related = (recipes || []).filter((recipe) => recipe?.id && cooksThisDish(recipe, name));
-  const matches = related.filter((recipe) => extra.every((word) => titleOf(recipe).includes(word)));
+  const askedName = asked || name;
+  const matches = related.filter((recipe) => extra.every((word) => titleOf(recipe).includes(word)) && !requestedVersionMiss(askedName, recipe));
   const others = related.filter((recipe) => !matches.includes(recipe));
   if (matches.length) return { action: 'show', matches, others, prepare: '' };
   const prepare = extra.length ? asked : name;

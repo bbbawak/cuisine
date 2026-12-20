@@ -81,7 +81,7 @@ export default function ShoppingScreen() {
   </View>;
   return (
     <Page title="Groceries" bare wide>
-      <DestinationHeading title={selected?.title || 'Groceries'} detail={selected ? `${selected.items.filter(item => !item.done).length} items left` : undefined}>
+      <DestinationHeading icon="cart" title={selected?.title || 'Groceries'} detail={selected ? `${selected.items.filter(item => !item.done).length} items left` : undefined}>
         {!list && create !== '1' ? <Button label="New list" fill={false} compact onPress={() => router.setParams({ create: '1' })} /> : null}
       </DestinationHeading>
       {list && !selected ? (

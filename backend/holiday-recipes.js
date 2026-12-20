@@ -120,7 +120,7 @@ const builtHolidayRecipes = [
   }),
   dish({
     id: 'hol-bread-stuffing', title: 'Bread Stuffing', cuisine: 'American', country: 'United States',
-    image: '/photos/dish-bread-stuffing.jpg',
+    image: '/photos/editorial-stuffing.jpg',
     tags: ['occasion:Thanksgiving', 'occasion:Christmas'], prepMinutes: 20, cookMinutes: 45, servings: 8,
     equipment: ['Skillet', 'Baking dish', 'Oven', 'Thermometer'],
     ingredients: [
@@ -159,7 +159,7 @@ const builtHolidayRecipes = [
   }),
   dish({
     id: 'hol-mashed-potatoes', title: 'Mashed Potatoes', cuisine: 'American', country: 'United States',
-    image: '/photos/dish-mashed-potatoes.jpg',
+    image: '/photos/editorial-mash.jpg',
     tags: ['occasion:Thanksgiving', 'occasion:Christmas', 'occasion:Easter', 'occasion:Family meals'], prepMinutes: 15, cookMinutes: 25, servings: 8,
     difficulty: 'Easy', equipment: ['Pot'],
     ingredients: [
@@ -258,7 +258,7 @@ const builtHolidayRecipes = [
   dish({
     id: 'hol-pumpkin-pie', title: 'Pumpkin Pie', cuisine: 'American', country: 'United States',
     description: 'A smooth pumpkin custard with cinnamon, ginger, and nutmeg in a butter crust. Use plain pumpkin puree, not pumpkin pie filling. The photo shows a slice with whipped cream; the cream is optional.',
-    image: '/photos/dish-pumpkin-pie.jpg',
+    image: '/photos/editorial-pumpkin-pie.jpg',
     tags: ['occasion:Thanksgiving', 'occasion:Harvest cooking'], prepMinutes: 30, cookMinutes: 55, waitMinutes: 120, servings: 8,
     waitNote: 'The two hours are cooling and chilling. A warm custard will not slice.',
     equipment: ['Pie dish', 'Oven', 'Mixing bowl', 'Baking tray'],
@@ -371,7 +371,7 @@ const builtHolidayRecipes = [
   dish({
     id: 'hol-glazed-ham', title: 'Glazed Ham', cuisine: 'American', country: 'United States',
     description: 'A fully cooked spiral-cut ham warmed in the oven and brushed with honey and brown sugar. This is not a recipe for raw ham. Read the package before you start.',
-    image: '/photos/dish-glazed-ham.jpg',
+    image: '/photos/editorial-ham.jpg',
     tags: ['occasion:Christmas', 'occasion:Easter'], prepMinutes: 20, cookMinutes: 140, waitMinutes: 10, servings: 14,
     waitNote: 'The 10 minutes are resting after the glaze. Heating time depends on the package and a thermometer, not the clock alone.',
     equipment: ['Roasting pan', 'Oven', 'Food thermometer', 'Saucepan', 'Foil'],
@@ -1107,7 +1107,7 @@ const builtHolidayRecipes = [
   dish({
     id: 'hol-baked-macaroni', title: 'Baked Macaroni and Cheese', cuisine: 'American', country: 'United States',
     description: 'Elbow macaroni in a cheddar and Monterey Jack sauce, baked until the edges bubble and the top is golden. This is a cheese-sauce version, not an egg custard. Cheese rennet is not checked here, so it is not labeled vegetarian.',
-    image: '/photos/dish-baked-macaroni-and-cheese.jpg',
+    image: '/photos/editorial-macaroni.jpg',
     tags: ['occasion:Potlucks', 'occasion:Family meals', 'occasion:Thanksgiving', 'occasion:Christmas', 'occasion:Birthdays'], prepMinutes: 20, cookMinutes: 35, waitMinutes: 10, servings: 8,
     waitNote: 'The 10 minutes are resting so the slices stay creamy instead of running.',
     equipment: ['Pot', 'Saucepan', '9-by-13-inch baking dish', 'Oven', 'Whisk'],
@@ -1167,7 +1167,7 @@ const builtHolidayRecipes = [
   dish({
     id: 'hol-hoppin-john', title: "Hoppin' John", cuisine: 'American', country: 'United States',
     description: 'Black-eyed peas and rice with onion, pepper, celery, and smoked sausage. This uses canned peas and is one contemporary Southern New Year’s pot, not every historical version.',
-    image: '/photos/dish-hoppin-john.jpg',
+    image: '/photos/editorial-hoppin.jpg',
     tags: ['occasion:New Year\'s'], prepMinutes: 15, cookMinutes: 35, waitMinutes: 10, servings: 6,
     waitNote: 'The 10 minutes are standing time after the rice is cooked, so the steam finishes it.',
     difficulty: 'Easy',

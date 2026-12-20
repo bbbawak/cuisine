@@ -65,7 +65,7 @@ export function CookTogetherCamera({
         })}
       </View>
       <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18 }}>
-        Camera shows simmer, browning, and consistency only — not a safe internal temperature. Keep the stand outside splash and heat.
+        Use the camera to check simmering, browning, and consistency. Check internal temperature with a food thermometer. Keep the stand away from splashes and heat.
       </Text>
       {layout === 'camera' ? (
         <View style={{ gap: 10 }}>

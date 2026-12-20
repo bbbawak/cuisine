@@ -140,6 +140,22 @@ describe('home feed', () => {
     assert.match(country.href, /country=JP/);
   });
 
+  it('features up to 30 distinct written meals across meal times', async () => {
+    const meals = Array.from({ length: 35 }, (_, i) => dish(`jp-${i}`, 'Japanese', { meals: i % 2 ? ['breakfast'] : ['dinner'] }));
+    const recipes = [dish('duplicate', 'Japanese', { title: meals[0].title }), dish('unfinished', 'Japanese', { steps: [] }), ...meals];
+    const search = async ({ country, limit }) => country === 'JP'
+      ? { total: recipes.length, recipes: recipes.slice(0, limit) }
+      : { total: 0, recipes: [] };
+    const feed = await buildHomeFeed({ hour: 12, country: 'JP', recipes, search });
+    const feature = feed.shelves.find(shelf => shelf.id === 'country');
+    assert.equal(feature.items.length, 30);
+    assert.ok(feature.items.some(card => card.meal === 'breakfast'));
+    assert.ok(feature.items.some(card => card.meal === 'dinner'));
+    assert.ok(!feature.items.some(card => card.id === 'unfinished'));
+    assert.equal(new Set(feature.items.map(card => card.title)).size, 30);
+    assert.doesNotMatch(feature.href, /meal=/);
+  });
+
   it('sets country card cookable counts from the Explore country search', async () => {
     const feed = await buildHomeFeed({
       now: new Date('2026-08-20T19:00:00Z'),

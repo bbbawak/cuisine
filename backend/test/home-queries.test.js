@@ -74,7 +74,11 @@ describe('front page sentences', () => {
     for (const recipe of bundled.filter((item) => item.tags?.includes('caribbean'))) {
       assert.ok(recipe.ingredients.every((item) => Number(item.amount) > 0), `${recipe.id} has amounts`);
       assert.ok(recipe.steps.length >= 4 && recipe.steps.every((step) => step.length > 40), `${recipe.id} has real steps`);
-      if (recipe.image) assert.ok(recipe.imageCredit && recipe.imageSource === 'photograph', `${recipe.id} credits its photograph`);
+      if (recipe.image && recipe.imageSource === 'generated') {
+        assert.match(recipe.imageLabel || '', /AI.generated/i, `${recipe.id} discloses its generated image`);
+      } else if (recipe.image) {
+        assert.ok(recipe.imageCredit && recipe.imageSource === 'photograph', `${recipe.id} credits its photograph`);
+      }
     }
   });
 });

@@ -2,6 +2,7 @@
 // different known dish is not the dish that was asked for.
 import { dishRecords, matchCountry, cuisinePlace } from './world.js';
 import { stemWord } from './word-stem.js';
+import { explicitSimplified, requestedVersionMiss, versionClaim } from './dish-version.js';
 
 const SATISFIES = new Set(['exact', 'alias', 'variant', 'regional']);
 const STOP = new Set(['with', 'and', 'style', 'home', 'the', 'a']);
@@ -70,7 +71,7 @@ export function generatedTitleFits(query, title) {
   return !extra.some((word) => METHOD.has(word) && !wanted.includes(word));
 }
 
-export function recipeMatchKind(query, recipe) {
+function matchKind(query, recipe) {
   const needle = foldIdentity(query);
   const title = foldIdentity(recipe?.title);
   if (!needle || !title) return 'none';
@@ -110,6 +111,14 @@ export function recipeMatchKind(query, recipe) {
   // "Vietnamese Chicken Pho": a place and a protein around the dish name are still that dish.
   if (rest.every((word) => placeWord(word) || STOP.has(word) || PROTEIN.has(stem(word)) || PROTEIN.has(word))) return 'variant';
   return 'related';
+}
+
+export function recipeMatchKind(query, recipe) {
+  const kind = matchKind(query, recipe);
+  if (['exact', 'alias', 'variant', 'regional'].includes(kind) && requestedVersionMiss(query, recipe)) return 'adaptation';
+  const claim = versionClaim(recipe);
+  if (claim && explicitSimplified(recipe) && /\bsimplified\b/i.test(String(query || '')) && claim.names.some((name) => String(query || '').toLowerCase().includes(name))) return 'exact';
+  return kind;
 }
 
 function choicesFor(dish, recipes) {

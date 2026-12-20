@@ -1,0 +1,15 @@
+---
+description: Cuisine is a dynamic website. Home meals, discovery, and the season move. They do not freeze into a poster.
+alwaysApply: true
+---
+
+# Dynamic website
+
+Cuisine is a dynamic website. The home answers what to cook for this person, this day, and this hour.
+
+- Breakfast stays on the page all day, a few cookable plates per country. Extra plates from that country rotate in the next day. A refresh the same day shows the same plates. Countries with no cookable breakfast stay off the page. More video is in Community reels.
+- The row under breakfast follows the clock: lunch before 2pm, dinner after.
+- A pantry-ready dish moves to the front of its meal. Household kitchens stay ahead of visiting cuisines.
+- Your kitchens are the household. They do not shuffle. American stays first. Cameroon and the Caribbean follow until the household names another kitchen.
+- Meals to try, the country of the day, and the season move. The country of the day stays below the kitchens.
+- See all and Expand say what they open.

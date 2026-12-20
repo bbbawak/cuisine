@@ -50,7 +50,7 @@ describe('curated dish preview', () => {
   it('spreads chicken and rice across cuisines that are actually recorded', () => {
     const chicken = names('chicken').suggestions;
     assert.ok(chicken.some((item) => item.label === 'Jerk chicken'));
-    assert.ok(chicken.some((item) => item.label === 'Poulet DG'));
+    assert.ok(chicken.some((item) => item.label === 'Poulet DG' && item.recipeId === 'poulet-dg'));
     assert.ok(chicken.some((item) => item.label === 'Chicken tagine'));
     assert.ok(new Set(chicken.flatMap((item) => item.cuisines)).size >= 4);
     const rice = names('rice').suggestions;

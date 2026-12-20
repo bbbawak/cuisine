@@ -1,9 +1,11 @@
+import { DestinationHeading } from '@/kit/DestinationHeading';
+import { useWindowDimensions } from '@/kit/appWindow';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { recipes } from '../../../backend/data.js';
 import { occasionMenus } from '../../../shared/occasion-menus.js';
 import { Choice, DishPhoto, Page } from '@/features/menu/ui';
@@ -55,7 +57,7 @@ function Spread({ ids }: { ids: string[] }) {
       style={({ pressed }) => ({ width: columns === 1 ? '100%' : undefined, flexBasis: columns === 3 ? '32%' : columns === 2 ? '48.5%' : undefined, flexGrow: columns === 1 ? 1 : 0, gap: 8, opacity: pressed ? 0.92 : 1 })}>
       <DishPhoto recipe={recipe} style={{ width: '100%', aspectRatio: 1, borderRadius: 18 }} />
       <View style={{ paddingHorizontal: 4, paddingBottom: 6, gap: 2 }}>
-        <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>{recipe.title}</Text>
+        <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 18 }}>{recipe.title}</Text>
         <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13 }}>{recipe.cuisine} · {cardTime(recipe)}</Text>
       </View>
     </Pressable>)}
@@ -82,7 +84,7 @@ function ThanksgivingLead() {
   const wide = width >= 720;
   return <Pressable accessibilityRole="link" accessibilityLabel="Thanksgiving, November 26" onPress={() => router.push({ pathname: '/home/occasions', params: { collection: 'thanksgiving' } })} style={({ pressed }) => ({ borderRadius: 24, overflow: 'hidden', borderWidth: 0, backgroundColor: colors.accentSoft, opacity: pressed ? 0.94 : 1 })}>
     <View style={{ flexDirection: wide ? 'row' : 'column' }}>
-      {cover ? <DishPhoto recipe={cover} style={{ width: wide ? 300 : '100%', aspectRatio: 4 / 3 }} /> : null}
+      {cover ? <DishPhoto recipe={cover} style={{ width: wide ? 300 : '100%', aspectRatio: 1 }} /> : null}
       <View style={{ flex: 1, padding: 20, gap: 8, justifyContent: 'center' }}>
         <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>November 26</Text>
         <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: wide ? 32 : 28, lineHeight: wide ? 38 : 34 }}>The Thanksgiving table</Text>
@@ -153,11 +155,7 @@ function Directory() {
   const hero = covers('Thanksgiving');
   const wide = width >= 720;
   return <Page title="Browse celebrations" bare wide>
-    <View style={{ gap: 10, paddingTop: 12, maxWidth: 720 }}>
-      <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold', fontSize: 14, letterSpacing: 0 }}>Curated for the season</Text>
-      <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: wide ? 46 : 34, lineHeight: wide ? 52 : 39, letterSpacing: -1 }}>Gather. Cook. Celebrate.</Text>
-      <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 18, lineHeight: 26 }}>Traditional holiday recipes, regional favorites, and fresh ideas for every occasion.</Text>
-    </View>
+    <DestinationHeading icon="cal" title="Occasions" />
     <View style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, borderWidth: 0, backgroundColor: colors.surface, borderRadius: 999 }}>
       <Icon name="search" size={18} color={colors.textMuted} />
       <TextInput accessibilityLabel="Search occasions" placeholder="Search any holiday, season or gathering..." placeholderTextColor={colors.textMuted}
@@ -209,8 +207,8 @@ function Collection({ title }: { title: string }) {
   const ask = (q: string) => router.push({ pathname: '/explore', params: { q, mode: 'all' } });
   const subtitle = count ? (thanksgiving ? `${count} recipes for the whole Thanksgiving table, from the turkey to the pies and the day after. Written for Cuisine, and not kitchen-tested.` : `${count} recipes in this collection. Written for Cuisine, and not kitchen-tested. Not every food served for this day.`) : 'This collection is awaiting curated recipes.';
   return <Page title={title} bare wide>
-    {cover ? <View style={{ aspectRatio: 4 / 3, borderRadius: 24, overflow: 'hidden', backgroundColor: colors.surfaceSoft, position: 'relative' }}>
-      <DishPhoto decorative recipe={cover} style={{ width: '100%', aspectRatio: 4 / 3 }} />
+    {cover ? <View style={{ aspectRatio: 1, borderRadius: 24, overflow: 'hidden', backgroundColor: colors.surfaceSoft, position: 'relative' }}>
+      <DishPhoto decorative recipe={cover} style={{ width: '100%', aspectRatio: 1 }} />
       <View style={{ position: 'absolute', left: 14, right: 14, bottom: 14, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: colors.clearDark, borderWidth: 1, borderColor: colors.glassLine }}>
         <Text style={{ color: '#F6F3EB', fontFamily: 'Figtree_700Bold', fontSize: 16 }}>{title}</Text>
         <Text style={{ color: 'rgba(246,243,235,0.78)', fontFamily: 'Figtree_500Medium', fontSize: 13, marginTop: 2 }}>{count ? `${count} recipes` : 'Collection'}</Text>

@@ -9,38 +9,27 @@ describe('Eru home method', () => {
   it('names one Southwest Cameroon pot instead of a single traditional standard', () => {
     assert.ok(eru);
     assert.equal(eru.author, '');
-    assert.match(eru.originNote, /not a single (?:traditional )?standard|not every regional pot/i);
-    assert.match(eru.originNote, /Okok/);
+    assert.match(eru.originNote, /Manyu in Southwest Cameroon/);
+    assert.match(eru.originNote, /separate preparation/);
+    assert.ok(eru.originSources.includes('https://www.maggi.cm/sites/default/files/2022-03/Recipe%2020%20CAM.pdf'));
     assert.equal(eru.tags.includes('okok'), false);
     const dish = dishRecords().find((item) => item.name === 'Eru');
     assert.deepEqual(dish.aliases, []);
   });
 
-  it('cooks waterleaf before eru and adds palm oil after the greens', () => {
-    const text = eru.steps.join('\n');
-    const waterleaf = text.indexOf('chopped waterleaf');
-    const leaves = text.indexOf('Stir in the eru');
-    const oil = text.indexOf('Pour in the palm oil');
-    assert.ok(waterleaf >= 0 && waterleaf < leaves && leaves < oil);
-    assert.equal(eru.ingredients.some((item) => item.name === 'Stock'), false);
-    const onion = eru.ingredients.find((item) => item.name === 'Onion');
-    assert.equal(onion.optional, true);
-    assert.equal(eru.ingredients.some((item) => item.name === 'Salt'), true);
-    assert.match(text, /bones/);
-    assert.match(text, /dried/);
-    assert.match(text, /water fufu or garri/i);
-    assert.match(text, /Taste and add salt/);
+  it('uses the sequence in the six-serving MAGGI Cameroon source', () => {
+    assert.equal(eru.servings, 6);
+    assert.match(eru.steps[1], /beef and kanda.*simmer/i);
+    assert.match(eru.steps[2], /eru leaves and waterleaf.*20 minutes/i);
+    assert.match(eru.steps[3], /palm oil, smoked fish, dried crayfish.*15 to 20 minutes/i);
+    assert.equal(eru.ingredients.some(item => /stock|broth/i.test(item.name)), false);
+    assert.match(eru.steps[0], /debone.*fish/i);
   });
 
-  it('keeps the cook time equal to the timed steps', () => {
-    const named = eru.steps.map(stepMinutes).filter(Boolean);
-    assert.deepEqual(named, [8, 15, 12]);
-    assert.equal(named.reduce((sum, value) => sum + value, 0), eru.cookMinutes);
-    assert.equal(eru.prepMinutes + eru.cookMinutes + eru.waitMinutes, eru.minutes);
-    const timed = timingOf(eru);
-    assert.equal(timed.minutes, 55);
-    assert.equal(timed.cookMinutes, 35);
-    assert.match(eru.timeNote, /Dried eru/);
-    assert.equal(eru.guidance.some((tip) => /acid/i.test(tip.body)), false);
+  it('includes the initial meat cooking time in the total', () => {
+    assert.deepEqual(eru.steps.map(stepMinutes).filter(Boolean), [20, 20]);
+    assert.equal(eru.cookMinutes, 90);
+    assert.equal(timingOf(eru).minutes, eru.prepMinutes + 90);
+    assert.match(eru.timeNote, /kanda and beef soften/i);
   });
 });

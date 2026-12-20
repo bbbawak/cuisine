@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
+import { useWindowDimensions } from '@/kit/appWindow';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { DishPhoto } from '@/features/menu/ui';
 import { Icon } from '@/kit/Icon';
 import { Rise } from '@/kit/Motion';
@@ -35,10 +36,10 @@ export function Heading({ kicker, title, note, count, unit = 'dishes', href, mor
   return <View style={styles.head}>
     <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
       {kicker ? <Text style={[styles.kicker, { color: colors.accent }]}>{kicker}</Text> : null}
-      <Text accessibilityRole="header" style={[styles.title, { color: colors.text }, width < 600 ? { fontSize: 22, lineHeight: 28 } : null]}>{title}</Text>
+      <Text accessibilityRole="header" style={[styles.title, { color: colors.text, fontFamily: 'Fraunces_600SemiBold' }, width < 600 ? { fontSize: 26, lineHeight: 32 } : null]}>{title}</Text>
       {note ? <Text style={[styles.note, { color: colors.textMuted }]}>{note}</Text> : null}
     </View>
-    {href ? <Pressable accessibilityRole="link" accessibilityLabel={`${title}: ${count ? `${count} ${unit}. ` : ''}${more}`} onPress={() => openFeedHref(router, href)} hitSlop={8} style={styles.more}>
+    {href ? <Pressable accessibilityRole="link" accessibilityLabel={[`${title}.`, count ? `${count} ${unit}.` : '', note, `${more}.`].filter(Boolean).join(' ')} onPress={() => openFeedHref(router, href)} hitSlop={8} style={styles.more}>
       {count ? <Text style={[styles.count, { color: colors.textMuted }]}>{count.toLocaleString()} {unit}</Text> : null}
       <Text style={[styles.moreText, { color: colors.accent }]}>{more} →</Text>
     </Pressable> : null}
@@ -96,16 +97,16 @@ export function DishCard({ card, width = 232 }: { card: HomeCard; width?: number
   const reduce = useReduceMotion();
   const [hot, setHot] = useState(false);
   const [imageReady, setImageReady] = useState(false);
+  const [focused, setFocused] = useState(false);
   const recipe = cardRecipe(card);
   const ease = reduce || Platform.OS !== 'web' ? null : ({ transitionProperty: 'transform', transitionDuration: '220ms' } as object);
-  return <Pressable accessibilityRole="link" accessibilityLabel={`${card.title}. ${cardLine(card)}. ${card.hook}`} onPress={() => router.push(dishPath(card) as never)} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} style={[{ width, gap: 6 }, ease, { transform: [{ translateY: hot && !reduce ? -4 : 0 }] }]}>
-    <View style={{ borderRadius: 18, overflow: 'hidden' }}>
-      <DishPhoto recipe={recipe} style={{ width, height: Math.round(width * 0.78), borderRadius: 18 }} onImageLoaded={() => setImageReady(true)} onImageFailed={() => setImageReady(false)} />
-      {card.imageSource === 'generated' && imageReady ? <View pointerEvents="none" style={styles.badge}><Icon name="sparkle" size={11} color="#FFFFFF" /><Text style={styles.badgeText}>AI image</Text></View> : null}
+  return <Pressable accessibilityRole="link" accessibilityLabel={`${card.title}. ${cardLine(card)}. ${card.hook}${card.imageSource === 'generated' ? '. AI image' : ''}`} onPress={() => router.push(dishPath(card) as never)} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} style={[{ width, gap: 8 }, ease, { transform: [{ translateY: hot && !reduce ? -3 : 0 }] }]}>
+    <View style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: colors.surfaceSoft, borderWidth: focused ? 2 : 0, borderColor: colors.accent }}>
+      <DishPhoto recipe={recipe} style={{ width: '100%', height: Math.round(width * 0.92) }} onImageLoaded={() => setImageReady(true)} onImageFailed={() => setImageReady(false)} />
     </View>
     <Text numberOfLines={2} style={[styles.dish, { color: colors.text }]}>{card.title}</Text>
-    {cardLine(card) ? <Text numberOfLines={1} style={[styles.line, { color: colors.accent }]}>{cardLine(card)}</Text> : null}
-    {card.hook ? <Text numberOfLines={2} style={[styles.hook, { color: colors.textMuted }]}>{card.hook}</Text> : null}
+    {cardLine(card) ? <Text numberOfLines={1} style={[styles.line, { color: colors.textMuted }]}>{cardLine(card)}</Text> : null}
+    {card.imageSource === 'generated' && imageReady ? <Text style={[styles.hook, { color: colors.textMuted }]}>AI image</Text> : null}
   </Pressable>;
 }
 
@@ -119,12 +120,12 @@ function SeeAll({ shelf, height }: { shelf: Pick<HomeShelf, 'href' | 'total' | '
   </Pressable>;
 }
 
-export function Shelf({ shelf }: { shelf: HomeShelf }) {
+export function Shelf({ shelf, compact = false, hideHeading = false, more: linkLabel }: { shelf: HomeShelf; compact?: boolean; hideHeading?: boolean; more?: string }) {
   const { width } = useWindowDimensions();
   const card = width >= 900 ? 248 : width >= 600 ? 232 : 208;
-  const more = shelf.total > shelf.items.length;
+  const more = !compact && shelf.total > shelf.items.length;
   return <View style={{ gap: 14 }}>
-    <Heading kicker={shelf.kicker} title={shelf.title} note={shelf.note} count={shelf.total} unit={shelf.unit} href={shelf.href} />
+    {!hideHeading ? <Heading kicker={shelf.kicker} title={shelf.title} note={shelf.note} count={compact ? undefined : shelf.total} unit={shelf.unit} href={shelf.href} more={linkLabel} /> : null}
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 16, paddingRight: 8 }}>
       {shelf.items.map((item, index) => <Rise key={item.id} index={Math.min(index, 5)}><DishCard card={item} width={card} /></Rise>)}
       {more ? <SeeAll shelf={shelf} height={Math.round(card * 0.78)} /> : null}
@@ -145,12 +146,11 @@ export function CelebrationsShelf({ celebrations, seasons, skip }: { celebration
     <Heading kicker="Seasons & celebrations" title="Cook for the calendar" note="Holidays and feasts from around the world, each with a full menu." count={celebrations.length} unit="celebrations" href="/home/occasions" more="All celebrations" />
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 16, paddingRight: 8 }}>
       {shown.map((item) => <Pressable key={item.id} accessibilityRole="link" accessibilityLabel={`${item.title}. ${item.when}. ${item.total} recipes`} onPress={() => open(item.id)} style={{ width: card, gap: 6 }}>
-        <View style={{ borderRadius: 18, overflow: 'hidden' }}>
-          <DishPhoto decorative recipe={cardRecipe(item.card)} style={{ width: card, height: Math.round(card * 0.78), borderRadius: 18 }} />
-          <View pointerEvents="none" style={styles.placeShade} />
-          <Text style={[styles.placeName, { fontSize: 20 }]}>{item.title}</Text>
+        <View style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: colors.surfaceSoft }}>
+          <DishPhoto decorative recipe={cardRecipe(item.card)} style={{ width: card, height: Math.round(card * 0.92), borderRadius: 20 }} />
         </View>
-        <Text numberOfLines={1} style={[styles.line, { color: colors.accent }]}>{item.when}</Text>
+        <Text numberOfLines={2} style={[styles.dish, { color: colors.text }]}>{item.title}</Text>
+        <Text numberOfLines={1} style={[styles.line, { color: colors.textMuted }]}>{item.when}</Text>
         <Text style={[styles.hook, { color: colors.textMuted }]}>{item.total} recipes</Text>
       </Pressable>)}
     </ScrollView>
@@ -178,12 +178,11 @@ export function WorldShelf({ world, countries, dishes }: { world: HomeWorld[]; c
         const line = ready === 1 ? '1 cookable recipe' : `${ready.toLocaleString()} cookable recipes`;
         const extra = known > ready ? ` · ${known.toLocaleString()} named dishes` : '';
         return <Pressable key={place.code} accessibilityRole="link" accessibilityLabel={`${place.name}. ${line}${extra}`} onPress={() => router.push(place.href as never)} style={{ width: card, gap: 6 }}>
-        <View style={{ borderRadius: 18, overflow: 'hidden' }}>
-          <DishPhoto recipe={cardRecipe(place.image)} style={{ width: card, height: Math.round(card * 0.9), borderRadius: 18 }} />
-          <View pointerEvents="none" style={styles.placeShade} />
-          <Text style={styles.placeName}>{place.name}</Text>
+        <View style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: colors.surfaceSoft }}>
+          <DishPhoto recipe={cardRecipe(place.image)} style={{ width: card, height: Math.round(card * 0.92), borderRadius: 20 }} />
         </View>
-        <Text style={[styles.line, { color: colors.accent }]}>{line}{place.region ? ` · ${place.region}` : ''}</Text>
+        <Text numberOfLines={2} style={[styles.dish, { color: colors.text }]}>{place.name}</Text>
+        <Text style={[styles.line, { color: colors.textMuted }]}>{line}{place.region ? ` · ${place.region}` : ''}</Text>
         {known > ready ? <Text numberOfLines={2} style={[styles.hook, { color: colors.textMuted }]}>{known.toLocaleString()} named dishes in the atlas · browse may list fewer until every name has a page</Text> : place.examples.length ? <Text numberOfLines={2} style={[styles.hook, { color: colors.textMuted }]}>{place.examples.join(', ')}</Text> : null}
       </Pressable>;
       })}

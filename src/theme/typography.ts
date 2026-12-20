@@ -8,7 +8,7 @@ export const fontFamily = {
   bodyMedium: 'Figtree_500Medium',
   bodySemi: 'Figtree_600SemiBold',
   bodyBold: 'Figtree_700Bold',
-  serif: 'Figtree_700Bold',
+  serif: 'Fraunces_600SemiBold',
 } as const;
 
 export const type = {
@@ -31,7 +31,7 @@ export const type = {
     letterSpacing: -0.8,
   } satisfies TextStyle,
   section: {
-    fontFamily: fontFamily.display,
+    fontFamily: fontFamily.serif,
     fontSize: 22,
     lineHeight: 28,
     letterSpacing: -0.4,

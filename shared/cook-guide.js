@@ -1,3 +1,6 @@
+import { stepReport } from './chloe-cook-progress.js';
+import { cookReturnIntent } from './chloe-return.js';
+import { groceryFollowUp } from './chloe-voice-gate.js';
 // Spoken cook-along. One next action from what is already known.
 // The same state drives the live reply and the slow-model fallback, so Chloe does not restart or switch methods.
 
@@ -6,7 +9,7 @@ import { softenSpeechTypos } from './chef-conversation.js';
 const BUTTERNUT_ID = 'butternut-squash-soup';
 
 function fold(text) {
-  return softenSpeechTypos(String(text || ''))
+  return softenSpeechTypos(String(text || '').replace(/[’]/g, "'"))
     .toLowerCase()
     .replace(/[^a-z0-9\s']/g, ' ')
     .replace(/\s+/g, ' ')
@@ -31,6 +34,9 @@ function blank(dish = '') {
     pick: '',
     lastSay: '',
     lastStepSay: '',
+    instructedStep: '',
+    confirmedStep: '',
+    squashWasSoft: false,
   };
 }
 
@@ -236,6 +242,13 @@ function butternutLine(state, text, { advancing = false } = {}) {
   const noOven = state.equipment === 'stovetop';
   const one = state.servings === 1;
 
+  if (/\b(?:too|still) (?:watery|thin|runny)\b/i.test(text)) {
+    return {
+      say: 'Leave the lid off and simmer gently, stirring until the soup coats the back of a spoon. If you haven’t mashed the soft squash yet, press it against the side of the pot with the masher or a fork. Check the texture before adding any liquid.',
+      step: state.step, aside: true,
+    };
+  }
+
   if (state.blender === 'none' && (softSquash || state.step === 'rest' || state.step === 'blend' || state.step === 'mash')) {
     return { say: masherLine(), step: 'mash' };
   }
@@ -339,6 +352,12 @@ function turnFor(state, original) {
 function finish(state, line, original) {
   const next = { ...state };
   next.step = line.step || state.step;
+  next.updatedAt = Date.now();
+  if (squashSoft(fold(original))) {
+    next.squashWasSoft = true;
+    next.confirmedStep = 'soften squash';
+  }
+  if (!line.aside) next.instructedStep = next.step;
   next.paused = Boolean(line.paused);
   next.hold = line.hold || '';
   next.lastSay = line.say;
@@ -485,8 +504,14 @@ function continueSituation(state, text, original) {
 export function advanceCookGuide(message, previous) {
   const text = fold(message);
   if (!text) return null;
-  if (/^(?:hi|hello|hey)(?: chloe| chef)?$/.test(text)) return null;
   const prior = readPrior(previous);
+  if (/^(?:hi|hello|hey)(?: chloe| chef)?$/.test(text)) {
+    if (!prior?.dish || !prior.lastStepSay || prior.step === 'start') return null;
+    return finish(prior, {
+      say: "We're still on " + prior.dish + ". " + prior.lastStepSay,
+      step: prior.step, paused: prior.paused, hold: prior.hold, aside: true,
+    }, String(message || ''));
+  }
   const named = identifyGuidedDish(text);
   const starting = isHelpMake(text) && Boolean(named);
   const soup = named === 'Butternut squash soup' || prior?.dish === 'Butternut squash soup';
@@ -514,15 +539,39 @@ export function advanceCookGuide(message, previous) {
   if (named) state.dish = named;
   if (!prior && !starting && !named) return null;
   state = applyFacts(state, text);
+  const correction = prior && groceryFollowUp(message, prior.servings);
+  if (correction?.kind === 'servings') {
+    state.servings = correction.servings;
+    return finish(state, {
+      say: `I'll plan for ${state.servings} servings. If the soup is already in the pot, tell me how much you made before we change what's cooking.`,
+      step: state.step, paused: state.paused, hold: state.hold, aside: true,
+    }, String(message || ''));
+  }
   if (alreadyDid(text)) {
     if (state.step === 'soften_onion') state.onion = 'soft';
     if (state.step === 'prep_squash' && state.squashForm === 'whole') state.squashForm = 'cubed';
   }
   const advancing = isAdvance(text) || (alreadyDid(text) && state.step === 'simmer');
+  const mashed = state.step === 'mash' && (stepReport(message, 'Mash the squash') ||
+    /^(?:(?:yes|yeah) )?(?:i |we )?(?:already )?(?:mashed (?:it|the squash)|did (?:that|it))(?: already)?$/.test(text));
+  if (mashed) {
+    state.confirmedStep = 'mash squash';
+    return finish(state, { say: 'Taste the soup and adjust the seasoning. Is it ready to serve?', step: 'season' }, String(message || ''));
+  }
   const line = butternutLine(state, text, { advancing });
   if (line.paused) state.paused = true;
   else state.paused = false;
   return finish(state, line, String(message || ''));
+}
+
+// A confirmed action already has a local next step. Use the same result for
+// text and speech before a transport or model request can consume the turn.
+export function confirmedGuideUpdate(message, previous) {
+  const cook = readPrior(previous);
+  if (!cook?.dish || !cook.lastStepSay || !stepReport(message, cook.lastStepSay)) return null;
+  const next = advanceCookGuide(message, previous);
+  if (!next?.turn?.cook?.confirmedStep || next.turn.cook.confirmedStep === cook.confirmedStep) return null;
+  return next;
 }
 
 /** Facts the live model must carry. Wording stays with the model. */
@@ -537,7 +586,8 @@ export function formatLiveCookContext(cook) {
   if (state.squashForm) bits.push(`Ingredient form: ${state.squashForm}`);
   if (state.onion) bits.push(`Onion: ${state.onion}`);
   if (state.blender === 'none') bits.push('No blender');
-  if (state.step && state.step !== 'start') bits.push(`Last confirmed step: ${state.step}`);
+  if (state.confirmedStep) bits.push(`Confirmed progress: ${state.confirmedStep}`);
+  if (state.instructedStep || (state.step && state.step !== 'start')) bits.push(`Last instruction given: ${state.instructedStep || state.step}`);
   if (state.paused) bits.push('They asked you to wait on this step');
   if (Array.isArray(state.ideas) && state.ideas.length) bits.push(`You offered, in order: ${state.ideas.join(', ')}`);
   if (state.pick) bits.push(`You picked: ${state.pick}`);
@@ -586,4 +636,26 @@ export function guideReplyAgrees(reply, cook) {
   if (state.step === 'mash' && !/\b(?:mash|masher|chunky)\b/.test(said)) return false;
   if (state.dish === 'Eru' && /\b(?:bitterleaf|peanut|cup of stock)\b/.test(said)) return false;
   return true;
+}
+
+
+/** Recover guided state from a transcript written before live voice saved its state. */
+export function restoreCookGuide(previous, transcript = []) {
+  if (previous?.cook) return previous;
+  let state = null;
+  for (const line of transcript.slice(-40)) {
+    if (line?.role !== 'user') continue;
+    const intent = cookReturnIntent(line.text);
+    if (intent?.kind === 'finished' || intent?.kind === 'ended') {
+      state = null;
+      continue;
+    }
+    const guided = advanceCookGuide(line.text, state);
+    if (guided) {
+      const at = Date.parse(line.at || '');
+      guided.turn.cook.updatedAt = Number.isFinite(at) ? at : 0;
+      state = guided.turn;
+    }
+  }
+  return state?.cook?.dish ? state : previous;
 }

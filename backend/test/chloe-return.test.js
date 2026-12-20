@@ -1,10 +1,18 @@
 import assert from 'node:assert/strict';
 import { advanceCookGuide, restoreCookGuide } from '../../shared/cook-guide.js';
-import { chloeOpening, cookReturnIntent, cookingHistoryReply, cookingMemoryIntent, cookingStepReply } from '../../shared/chloe-return.js';
+import { chloeOpening, cookReturnIntent, cookingHistoryReply, cookingMemoryIntent, cookingStepReply, suggestionPreference } from '../../shared/chloe-return.js';
 import { inventoryIntent } from '../../shared/chloe-inventory.js';
 import { admitChloeAudio } from '../../shared/chloe-voice-gate.js';
 
 describe('Chloe opens with the saved cook state', () => {
+  it('admits quiet-mode requests by voice and preserves explicit dinner requests', () => {
+    const stop = 'Stop suggesting things until I ask.';
+    assert.equal(suggestionPreference(stop), 'quiet');
+    assert.equal(admitChloeAudio(stop, {active: true}), true);
+    assert.equal(suggestionPreference('Chloe, turn on meal suggestions.'), 'enabled');
+    assert.equal(suggestionPreference('What should I eat?'), null);
+  });
+
   it('answers history from finished cooks in the prior local calendar week', () => {
     const now = new Date(2026, 10, 21, 12);
     const previous = new Date(2026, 10, 15, 23, 59).getTime();

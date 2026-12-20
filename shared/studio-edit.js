@@ -83,7 +83,12 @@ export function normalizeComposition(raw = {}) {
     if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end > 180 || end - start < 0.4) {
       throw new Error('Each clip needs a playable range of at least 0.4 seconds, within 3 minutes.');
     }
-    return { url, start, end };
+    const mutes = (Array.isArray(clip.mutes) ? clip.mutes : []).slice(0, 30).flatMap((range) => {
+      const from = Math.max(start, Number(range?.start));
+      const to = Math.min(end, Number(range?.end));
+      return Number.isFinite(from) && Number.isFinite(to) && to > from ? [{ start: from, end: to }] : [];
+    });
+    return { url, start, end, ...(mutes.length ? { mutes } : {}) };
   });
   const total = plan.reduce((sum, clip) => sum + clip.end - clip.start, 0);
   if (total < 1 || total > 180) throw new Error('The finished video needs to be between 1 second and 3 minutes.');

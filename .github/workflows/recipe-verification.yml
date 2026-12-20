@@ -1,0 +1,30 @@
+name: Recipe verification
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci --prefix backend
+      - name: Recipe contracts and source-grounded discovery
+        working-directory: backend
+        run: >-
+          ./node_modules/.bin/mocha --require ./test/test-env.js test/recipe-contract.test.js test/recipe-pipeline.test.js test/culinary-accuracy.test.js test/recipe-provenance.test.js test/recipe-quality.test.js test/timing.test.js test/reported-workflows.test.js test/catalog-search.test.js test/external-evidence.test.js test/external-evidence-integration.test.js test/images.test.js test/chloe-voice-gate.test.js test/live-media.test.js test/cook-sessions.test.js --timeout 60000 --exit
+
+      - name: Chloe conversation and authorized actions
+        if: ${{ !cancelled() }}
+        working-directory: backend
+        run: >-
+          ./node_modules/.bin/mocha --require ./test/test-env.js
+          'test/chloe*.test.js' 'test/*voice*.test.js' test/agent.test.js
+          'test/grocery*.test.js' 'test/kroger*.test.js' test/live-tools.test.js

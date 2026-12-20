@@ -78,18 +78,24 @@ export function AddGroceries({
   open,
   existing,
   start,
+  defaultLocation,
+  fridgeScan = false,
   onClose,
   onSave,
 }: {
   open: boolean;
   existing: PantryItem[];
   start?: Draft[];
+  defaultLocation?: PantryLocation;
+  fridgeScan?: boolean;
   onClose: () => void;
   onSave: (items: PantryItem[], notes: string[], key?: string) => void;
 }) {
   const { colors } = useTheme();
   const { width, height } = useWindowDimensions();
   const wide = width >= 720;
+  const location = defaultLocation || (fridgeScan ? 'fridge' : undefined);
+  const withLocation = (draft: Draft): Draft => location ? { ...draft, location } : draft;
   const [step, setStep] = useState<Step>('menu');
   const [kind, setKind] = useState<'food' | 'receipt'>('food');
   const [drafts, setDrafts] = useState<Draft[]>([]);
@@ -256,7 +262,7 @@ export function AddGroceries({
         setStep('quick');
         return;
       }
-      setDrafts(next);
+      setDrafts(next.map(withLocation));
       setStep('review');
     } catch (error) {
       const message = error instanceof Error ? error.message : '';
@@ -332,8 +338,8 @@ export function AddGroceries({
         <Pressable accessibilityLabel="Close add groceries" onPress={onClose} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} />
         <View style={{ width: '100%', maxWidth: 560, maxHeight: '92%', zIndex: 2, backgroundColor: colors.background, borderRadius: wide ? 28 : 0, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20 }}>
           <ScrollView style={{ maxHeight: Math.round(height * 0.72) }} contentContainerStyle={{ gap: 14, paddingBottom: 12 }} keyboardShouldPersistTaps="handled">
-            <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 28 }}>Add groceries</Text>
-            <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 }}>A receipt keeps food and drinks only. Each line is stored in the pantry or the refrigerator, with the date you scanned it. Nothing is saved until you review it.</Text>
+            <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 31 }}>{fridgeScan ? 'Scan fridge' : 'Add groceries'}</Text>
+            <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 }}>Review the items, amounts, and storage location before saving.</Text>
             {error ? <Text style={{ color: colors.error, fontFamily: 'Figtree_500Medium', fontSize: 14, lineHeight: 20 }}>{error}</Text> : null}
             {busy ? <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>{busy}</Text> : null}
             {step === 'menu' ? (
@@ -378,7 +384,7 @@ export function AddGroceries({
                     setError('Type at least one food.');
                     return;
                   }
-                  setDrafts(parsed.map((item) => toDraft(item, 'manual')));
+                  setDrafts(parsed.map((item) => withLocation(toDraft(item, 'manual'))));
                   setStep('review');
                 }} />
               </View>

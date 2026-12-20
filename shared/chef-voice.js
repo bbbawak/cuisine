@@ -163,6 +163,11 @@ export function categoryIdeasLine({ category = '', countryName = '', pick = '', 
   return `I can shortlist a few ${countryName ? `${countryName} ` : ''}${label} ideas. Want something quick, cozy, or from your pantry?`;
 }
 
+export const hungerBanterLine = 'I don’t get hungry, but I can help you find something to eat.';
+export function isHungerBanter(message) {
+  return /^(?:(?:hey|hi|hello|yo)[,\s]+)?(?:are you|r you|you) hungry[?!.\s]*$/i.test(stripChefAddress(message));
+}
+
 /** “Are you hungry?” / “are you there?”, chef-directed banter, not a dish title or meal search. */
 export function isChefDirectedChat(text) {
   const asked = String(text || '').trim();
@@ -297,19 +302,20 @@ export function chefLine(kind, { asked = '', total = 0, meal = '', spoken = fals
     if (ACK.test(asked) || ACK.test(stripChefAddress(asked))) return pick(ACK_LINE, seed);
     if (SMALL_TALK.test(asked) || SMALL_TALK.test(stripChefAddress(asked))) return pick(TIRED, seed);
     if (HOW_ARE_YOU.test(asked) || HOW_ARE_YOU.test(stripChefAddress(asked))) return pick(HOWDY, seed);
-    if (isChefDirectedChat(asked) && /hungry/i.test(asked)) {
-      return pick([
-        'Always a little, occupational hazard. Are you hungry, stuck on what to cook, or just saying hi?',
-        'Starving for a good idea, maybe. Want me to pick something, or are we just chatting?',
-        'Chronically snack-curious. Tell me a craving, what’s in the fridge, or say “what should I cook?”',
-      ], seed);
-    }
+    if (isHungerBanter(asked)) return hungerBanterLine;
     if (isChefDirectedChat(asked)) return 'Right here. Craving something specific, or want me to help you decide?';
     return pick(HELLO, seed);
   }
   if (kind === 'pause') return PAUSE_LINE;
   if (kind === 'continue') return CONTINUE_LINE;
   return GREETING;
+}
+
+/** One greeting. A real cook, pause, or reconnect line wins. Otherwise the same hello the typed chat uses. */
+export function naturalGreeting(asked = '', { spoken = false, cooking = false, contextual = '' } = {}) {
+  const context = String(contextual || '').trim();
+  if (context) return context;
+  return chefLine('hello', { asked, spoken, cooking });
 }
 
 // A safety question is never answered with a quip. The model is told the same thing; this is the line used without it.

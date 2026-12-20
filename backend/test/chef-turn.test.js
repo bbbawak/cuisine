@@ -13,6 +13,23 @@ import { chefLine, isMicCheck, isSocialConversation, micCheckLine } from '../../
 import { interpretCookingRequest } from '../../shared/cooking-intent.js';
 
 describe('Chef chat turn routing', () => {
+  it('keeps a host’s budget, guest count and time separate from ingredients', () => {
+    const turn = interpretChefChatTurn("Chloe, I have $70, four friends coming over, and I don't want to spend more than an hour cooking. Figure out dinner for us.");
+    assert.equal(turn.kind, 'decide');
+    assert.equal(turn.constraints.guests, 5);
+    assert.equal(turn.constraints.minutes, 60);
+    assert.equal(turn.constraints.budget, 70);
+    assert.deepEqual(turn.constraints.required, []);
+  });
+
+  it('keeps sugar, coffee, and creamer talk in the kitchen', () => {
+    const spoken = 'A lot of diseases are caused by sugar. I had some mushroom coffee today and almost added creamer. Donuts are one of the worst things you can eat.';
+    const turn = interpretChefChatTurn(spoken);
+    assert.notEqual(turn.mode, 'off_topic');
+    const follow = interpretChefChatTurn('The flavored ones are super unhealthy and I had no idea.', { previous: turn });
+    assert.notEqual(follow.mode, 'off_topic');
+  });
+
   it('treats Hey Chlo as a greeting, never a dish called Chlo', () => {
     for (const text of ['Hey Chlo', 'Hey Chloe', 'Chlo', 'Chloe']) {
       const turn = interpretChefChatTurn(text);

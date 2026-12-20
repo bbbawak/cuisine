@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
+import { useWindowDimensions } from '@/kit/appWindow';
 import React, { useState } from 'react';
-import { Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useReduceMotion } from '@/kit/useReduceMotion';
 

@@ -32,7 +32,7 @@ export const ACTIONS = {
   recommend_recipes: {
     kind: 'read', needs: [],
     summary: 'Recommend published recipes for a request. Time, meal, equipment and diet are limits; region and taste only rank.',
-    args: { request: text(500), exclude_ids: { ...text(1500), optional: true }, exclude_families: { ...text(150), optional: true }, strict_cuisine: { ...text(60), optional: true } },
+    args: { request: text(500), exclude_ids: { ...text(1500), optional: true }, exclude_families: { ...text(150), optional: true }, strict_cuisine: { ...text(60), optional: true }, equipment_only: { ...text(20), optional: true } },
   },
   discover_recipes: {
     kind: 'read', needs: [],
@@ -86,6 +86,16 @@ export const ACTIONS = {
     kind: 'device', needs: [],
     summary: 'Read the current dinner schedule, dish status, estimated serving time and named timers.',
     args: {},
+  },
+  revise_dinner_plan: {
+    kind: 'device', needs: [], confirm: false,
+    summary: 'Change the serving time only when the cook requests it. Preserve dishes, progress and running timers.',
+    args: { hour: whole(0, 23), minute: whole(0, 59), day: { type: 'enum', values: ['today', 'tomorrow'], optional: true } },
+  },
+  replace_dinner_dish: {
+    kind: 'device', needs: [], confirm: false,
+    summary: 'Replace one unstarted dinner dish only after the cook chooses the replacement. Preserves all other dishes and timers. Does not change the weekly grocery list.',
+    args: { dish: text(60), name: text(60), minutes: whole(1, 360) },
   },
   update_dinner_dish: {
     kind: 'device', needs: [], confirm: false,

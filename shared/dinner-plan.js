@@ -43,8 +43,28 @@ export function applyDinnerAction(previous, action, args, now = Date.now()) {
       dishes: args.dishes.map((dish) => ({ ...dish, state: 'waiting', startAt: target.getTime() - dish.minutes * MINUTE, finishAt: target.getTime() })),
       timers: [],
     };
+  } else if (!plan && action === 'start_dinner_timer') {
+    if (!String(args?.label || '').trim() || !Number.isFinite(Number(args.seconds))) return { plan, result: error('Name the timer and how long it should run.') };
+    plan = {
+      targetAt: now + Number(args.seconds) * 1000,
+      dishes: [],
+      timers: [{ label: String(args.label).trim(), endsAt: now + Number(args.seconds) * 1000, alerted: false }],
+    };
   } else if (!plan) {
     return { plan, result: error('Set up a dinner plan first.') };
+  } else if (action === 'revise_dinner_plan') {
+    const target = new Date(now);
+    if (args.day === 'tomorrow') target.setDate(target.getDate() + 1);
+    target.setHours(args.hour, args.minute, 0, 0);
+    if (target.getTime() <= now) return { plan, result: error('Choose a future serving time.') };
+    plan = { ...plan, targetAt: target.getTime() };
+  } else if (action === 'replace_dinner_dish') {
+    const dish = plan.dishes.find(item => key(item.name) === key(args.dish));
+    if (!dish || dish.state !== 'waiting') return { plan, result: error('Only a dish that has not started can be replaced.') };
+    if (plan.dishes.some(item => item !== dish && key(item.name) === key(args.name))) {
+      return { plan, result: error('That replacement is already in the dinner plan.') };
+    }
+    plan = { ...plan, dishes: plan.dishes.map(item => item === dish ? { ...item, name: args.name, minutes: args.minutes } : item) };
   } else if (action === 'update_dinner_dish') {
     const dish = plan.dishes.find((entry) => key(entry.name) === key(args.dish));
     if (!dish) return { plan, result: error('That dish is not in the plan. Read the dinner plan to check its name.') };

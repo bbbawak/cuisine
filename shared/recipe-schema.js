@@ -1,6 +1,7 @@
 // Versioned recipe contract. Unknown values stay empty. They are not filled in to satisfy the shape.
 import { fitsDiet, fitsTime } from './recipe-filters.js';
 import { recipeMatchKind, exactDishes, generatedTitleFits } from './dish-identity.js';
+import { definingGaps, explicitSimplified } from './dish-version.js';
 import { recipeHasFood } from './cooking-intent.js';
 
 export const PROMPT_VERSION = 'recipe-generation-2026-11-18-culinary-accuracy';
@@ -146,6 +147,8 @@ export function acceptanceErrors(recipe, request = {}) {
   const steps = Array.isArray(recipe.steps) ? recipe.steps.map(stepText) : [];
   const ingredients = Array.isArray(recipe.ingredients) ? recipe.ingredients : [];
   if (!String(recipe.title || '').trim()) errors.push('The title is missing.');
+  const gaps = definingGaps(recipe);
+  if (gaps.length && !explicitSimplified(recipe)) errors.push(`The recipe is missing ${gaps.join(' and ')}, so it does not earn this dish name.`);
   if (!Number.isInteger(Number(recipe.servings)) || Number(recipe.servings) < 1) errors.push('Servings must be a positive whole number.');
   if (ingredients.length < 2) errors.push('The ingredient list is incomplete.');
   const ids = new Set();

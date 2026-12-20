@@ -4,9 +4,21 @@ import type { CookingControls } from '@/features/voice/liveToolBridge';
 export type AssistantRequest = {
   text?: string;
   listen?: boolean;
+  resume?: boolean;
   recipeId?: string;
+  recipeRevision?: string;
+  servings?: number;
   history?: { role: 'user' | 'assistant'; text: string }[];
   getStep?: () => number;
+  markCookStep?: () => void;
+  finishCook?: (status: 'finished' | 'ended') => Promise<boolean>;
+  getCookView?: () => {
+    title: string;
+    step: number;
+    total: number;
+    instruction: string;
+    timers: { id: string; label: string; seconds: number; running: boolean }[];
+  };
   cooking?: CookingControls;
   /** Full-screen Chloe Mode (storyboard immersive voice). Default true for listen. */
   immersive?: boolean;
@@ -39,7 +51,8 @@ export function onAssistantRequest(listener: Listener) {
 // Returns false when no panel is mounted, so the caller can fall back to a screen.
 export function openAssistant(request: AssistantRequest = {}) {
   if (!listeners.size) return false;
-  listeners.forEach((listener) => listener(request));
+  const target = { immersive: true, ...request };
+  listeners.forEach((listener) => listener(target));
   return true;
 }
 

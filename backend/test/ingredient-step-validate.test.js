@@ -20,8 +20,8 @@ describe('ingredient-step validation', () => {
   it('shows practical Eru amounts at 7 servings', () => {
     const eru = recipeForServings(recipes.find((recipe) => recipe.id === 'eru'), 7);
     const palm = eru.ingredients.find((i) => /palm/i.test(i.name));
-    // Catalog stores 1/2 cup for 4 → 0.875 cup at 7 (home adaptation, not tbsp-light).
-    assert.equal(amountLabel(palm.amount, palm.unit, palm.name), '⅞ cup palm oil');
+    // MAGGI Cameroon specifies 500 ml for six. The display rounds the scaled amount.
+    assert.equal(amountLabel(palm.amount, palm.unit, palm.name), '585 ml red palm oil');
     assert.equal(amountLabel(3.5, 'pcs', 'Pepper'), '3–4 peppers');
     assert.equal(amountLabel(5.25, 'tbsp', 'Crayfish'), '5 tbsp + ¾ tsp crayfish');
     const water = convertForDisplay('525', 'g', 'us');

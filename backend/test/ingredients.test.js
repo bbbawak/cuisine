@@ -43,15 +43,17 @@ describe('master ingredients', () => {
     assert.equal(INGREDIENT_SOURCES.find((source) => source.id === 'fao-infoods').status, 'not_connected');
   });
   it('stores no retailer prices', () => {
-    assert.deepEqual(RETAILERS.map((store) => store.status), ['not_connected', 'not_connected', 'not_connected']);
+    assert.deepEqual(RETAILERS.map((store) => store.id), ['kroger', 'walmart', 'publix', 'aldi', 'target', 'costco']);
+    assert.ok(RETAILERS.every((store) => store.status === 'not_connected'));
     assert.equal(RETAILERS.some((store) => Object.hasOwn(store, 'price')), false);
     assert.match(ingredientLine(matchIngredient('Tomato', items)), /USDA FoodData Central 170457/);
     assert.match(ingredientLine(matchIngredient('Tomato paste', items)), /store prices are kept separate/);
   });
   it('stores the ingredient list apart from packaged products', async () => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'cuisine-ingredients-'));
-    const db = await openDatabase({ directory, importDirectory: directory });
+    let db;
     try {
+      db = await openDatabase({ directory, importDirectory: directory });
       await db.putIngredients(masterIngredients());
       await db.putRetailers(RETAILERS);
       const tomato = (await db.query('select source, usda_fdc_id, kcal_100g from cuisine_ingredients where id = $1', ['tomato'])).rows[0];
@@ -61,9 +63,11 @@ describe('master ingredients', () => {
       assert.equal(Number(tomato.usda_fdc_id), 170457);
       assert.equal(paste.source, 'cuisine-catalog');
       assert.equal(paste.kcal_100g, null);
-      assert.equal(stores.length, 3);
+      assert.equal(stores.length, 6);
       assert.ok(stores.every((store) => store.status === 'not_connected'));
       assert.equal(await db.productCount(), 0);
-    } finally { await db.close(); }
+    } finally {
+      try { await db?.close(); } finally { fs.rmSync(directory, { recursive: true, force: true }); }
+    }
   });
 });

@@ -134,7 +134,7 @@ export function notify(store, personId, text, code, extra = {}) {
 }
 
 /** Private community messages between signed-in Cuisine users (friend / follow graph). */
-export function sendCommunityMessage(store, { fromId, fromName, toId, toName, body }) {
+export function sendCommunityMessage(store, { fromId, fromName, toId, toName, body, requestId }) {
   const text = String(body || '').trim().slice(0, 280);
   const sender = String(fromId || '').trim();
   const recipient = String(toId || '').trim();
@@ -142,7 +142,13 @@ export function sendCommunityMessage(store, { fromId, fromName, toId, toName, bo
   if (!text) throw problem(400, 'Write a short message first.');
   if (sender === recipient) throw problem(400, 'Pick someone else to message.');
   store.messages = Array.isArray(store.messages) ? store.messages : [];
+  const earlier = requestId && store.messages.find(row => row.fromId === sender && row.requestId === requestId);
+  if (earlier) {
+    if (earlier.toId !== recipient || earlier.body !== text) throw problem(409, 'Prepare a new draft before changing the recipient or text.');
+    return earlier;
+  }
   const row = {
+    ...(requestId ? { requestId } : {}),
     id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     fromId: sender,
     fromName: String(fromName || '').slice(0, 40),

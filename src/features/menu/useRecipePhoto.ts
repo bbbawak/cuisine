@@ -1,3 +1,4 @@
+import { recipePhotoWithheld } from '../../../shared/dish-photo-fit';
 import { useEffect, useState } from 'react';
 import { requestJson } from '@/lib/http';
 import { getApiUrl } from '@/utils/api';
@@ -15,7 +16,8 @@ const PHOTO_WAIT_MS = 9000;
 
 export function useRecipePhoto<T extends Pictured>(recipe: T | null | undefined): { recipe: T | null | undefined; pending: boolean } {
   const id = recipe?.id || '';
-  const eligible = Boolean(recipe && id && !recipe.image && recipe.privacy !== 'private' && recipe.privacy !== 'followers' && recipe.source !== 'historical');
+  const withheld = recipePhotoWithheld(id, recipe?.image);
+  const eligible = Boolean(!withheld && recipe && id && !recipe.image && recipe.privacy !== 'private' && recipe.privacy !== 'followers' && recipe.source !== 'historical');
   const [photo, setPhoto] = useState<Photo | null>(id ? made.get(id) || null : null);
   const [pending, setPending] = useState(false);
   useEffect(() => {
@@ -42,6 +44,7 @@ export function useRecipePhoto<T extends Pictured>(recipe: T | null | undefined)
       .finally(() => { if (live) setPending(false); });
     return () => { live = false; };
   }, [id, eligible]);
+  if (withheld && recipe) return { recipe: { ...recipe, image: '', imageLabel: '', imageSource: '', imageCredit: '', imageStatus: '', imageLevel: undefined }, pending: false };
   if (!recipe || !photo || recipe.image) return { recipe, pending: pending && !recipe?.image };
   return { recipe: { ...recipe, image: photo.image, imageLabel: photo.imageLabel, imageSource: photo.imageSource || 'photograph' }, pending: false };
 }

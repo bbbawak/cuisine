@@ -2,6 +2,7 @@
 // A passing check is not a kitchen test and is not proof that a dish is traditional.
 
 import { applySafeCorrections, assessRecipe } from './recipe-quality.js';
+import { parseQuantity } from './pantry-match.js';
 import { stemWord } from './word-stem.js';
 
 const EXTRA = new Set(['hearty', 'classic', 'simple', 'easy', 'homemade', 'home', 'style', 'best']);
@@ -82,7 +83,7 @@ export function retrieveEvidence(query, records = []) {
   for (const record of records) {
     if (!record || typeof record !== 'object') continue;
     if (record.kind === 'catalog' && sameDish(query, record.title)) {
-      sources.push({ kind: 'catalog', id: String(record.id || ''), title: String(record.title || '') });
+      sources.push({ kind: 'catalog', id: String(record.id || ''), title: String(record.title || ''), ...(record.anchor || {}) });
     }
     if (record.kind === 'shared-food' && (record.names || []).some((label) => sameDish(query, label) || foldDish(query).includes(foldDish(label)))) {
       sources.push({ kind: 'shared-food', name: String(record.name || ''), constraint: String(record.must || ''), note: String(record.note || '') });
@@ -107,6 +108,49 @@ function dimension(findings, codes) {
   return 'pass';
 }
 
+function sourceFindings(recipe, evidence) {
+  const findings = [];
+  const ingredients = recipe.ingredients || [];
+  for (const source of evidence.sources || []) {
+    if (source.kind !== 'catalog') continue;
+    if (source.servings && Number(recipe.servings) !== Number(source.servings)) {
+      findings.push({ severity: 'critical', code: 'source-yield', message: `The source version serves ${source.servings}. Check the base recipe yield.` });
+    }
+    for (const requirement of source.requirements || []) {
+      const expected = foldDish(requirement.ingredient);
+      const item = ingredients.find((entry) => foldDish(entry.name) === expected);
+      if (expected && !item) {
+        const substitutes = (requirement.substitutes || []).map(foldDish);
+        const replacement = ingredients.find((entry) => substitutes.includes(foldDish(entry.name)));
+        findings.push({
+          severity: 'critical', code: replacement ? 'unsupported-substitution' : 'source-ingredient-missing',
+          message: replacement ? `${replacement.name} is unsupported in this version. Use ${requirement.ingredient}.` : `This version requires ${requirement.ingredient}.`,
+        });
+      }
+      if (item && requirement.preparation && !String(item.preparation || item.note || '').trim()) {
+        findings.push({ severity: 'critical', code: 'ingredient-preparation', message: `${item.name}: ${typeof requirement.preparation === 'string' ? requirement.preparation : 'Specify the ingredient form and preparation.'}` });
+      }
+      if (item && requirement.amount != null && (
+        parseQuantity(item.amount) !== parseQuantity(requirement.amount) || foldDish(item.unit) !== foldDish(requirement.unit)
+      )) {
+        findings.push({ severity: 'critical', code: 'source-quantity', message: `${item.name} should use ${requirement.amount} ${requirement.unit} in the source version.` });
+      }
+    }
+  }
+  const steps = (recipe.steps || []).map(String);
+  for (const item of ingredients) {
+    if (!/^reserved\b.*\b(?:liquid|juices|water|drippings|stock|broth)\b/i.test(item.name)) continue;
+    const note = String(item.preparation || item.note || '');
+    if (/\b(?:start with|use leftover|previously saved|store[- ]bought|buy)\b/i.test(note)) continue;
+    const firstUse = steps.findIndex((step) => /\breserved\b.*\b(?:liquid|juices|water|drippings|stock|broth)\b/i.test(step));
+    const preceding = firstUse < 0 ? steps : steps.slice(0, firstUse);
+    if (!preceding.some((step) => /\b(?:save|reserve|set aside|keep|collect)\b.*\b(?:liquid|juices|water|drippings|stock|broth)\b/i.test(step))) {
+      findings.push({ severity: 'critical', code: 'missing-subpreparation', message: `${item.name} needs an earlier step that produces and reserves it, or an explicit starting-input instruction.` });
+    }
+  }
+  return findings;
+}
+
 export function validateRecipe(recipe, evidence = { sources: [], note: '' }) {
   const corrected = applySafeCorrections(recipe || {});
   const changes = [...corrected.changes];
@@ -116,7 +160,11 @@ export function validateRecipe(recipe, evidence = { sources: [], note: '' }) {
     next = { ...next, safetyNotes: [...new Set([...(next.safetyNotes || []), safety])] };
     changes.push({ code: 'poultry-temperature', message: 'Added the 74°C / 165°F poultry temperature because the method did not state one. The steps were not rewritten.' });
   }
-  const quality = assessRecipe(next);
+  const assessed = assessRecipe(next);
+  const sourceIssues = sourceFindings(next, evidence);
+  const quality = sourceIssues.length
+    ? { ...assessed, status: 'blocked', findings: [...assessed.findings, ...sourceIssues] }
+    : assessed;
   const findings = quality.findings;
   const scores = {
     ingredients: dimension(findings, ['incomplete', 'ingredient-unused', 'step-ingredient']),

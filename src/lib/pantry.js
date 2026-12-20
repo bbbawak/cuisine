@@ -1,4 +1,4 @@
-import { convertAmount, sameFood as sameIngredient } from '../../shared/pantry-match.js';
+import { convertAmount, parseQuantity, sameFood as sameIngredient } from '../../shared/pantry-match.js';
 
 const SPECIFIC = new Set(['paste', 'sauce', 'noodles', 'oil', 'butter', 'powder', 'stock', 'broth', 'cream', 'milk', 'cheese']);
 const FILLER = new Set(['ground', 'fresh', 'dried', 'red', 'green', 'large', 'medium', 'chopped', 'whole', 'white', 'bag', 'of']);
@@ -118,6 +118,7 @@ const COLD = /\b(milk|yogurt|yoghurt|cheese|butter|cream|eggs?|chicken|beef|pork
 
 export function groceryStore(name) {
   const text = String(name || '');
+  if (/\bfrozen\b/i.test(text)) return 'freezer';
   if (/\b(bell pepper|green pepper|scotch bonnet|jalapenos?|jalapeños?|habaneros?)\b/i.test(text)) return 'fridge';
   if (SHELF.test(text)) return 'pantry';
   if (COLD.test(text)) {
@@ -125,6 +126,50 @@ export function groceryStore(name) {
     return 'fridge';
   }
   return 'pantry';
+}
+
+function voidTarget(name) {
+  const text = String(name || '').replace(/\s+/g, ' ').trim();
+  const marked = text.match(/^(?:void|return|refund|cancelled|canceled)\s+(.+)$/i);
+  if (marked) return marked[1];
+  if (/^(?:void|return|refund)$/i.test(text)) return '';
+  return null;
+}
+
+export function reviewScannedGroceries(rows, kind) {
+  if (!Array.isArray(rows)) return [];
+  const voids = [];
+  const kept = [];
+  for (const row of rows.slice(0, 40)) {
+    const name = String(row?.name || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    const negative = String(row?.quantity ?? '').trim().startsWith('-');
+    const target = voidTarget(name);
+    if (target !== null || negative) {
+      voids.push(target || name.replace(/^(?:void|return|refund|cancelled|canceled)\s+/i, ''));
+      continue;
+    }
+    if (!isEdible(name) || /^(?:(?:sales )?tax|sub\s*total|grand total|total|change due|amount due|balance due|discount|coupon|deposit|payment|tender|visa|cash|debit|mastercard|bag fee|loyalty|rewards?)\b/i.test(name)) continue;
+    const amount = parseQuantity(row.quantity);
+    const quantity = Number.isFinite(amount) && amount > 0 ? String(Number(amount.toPrecision(8))) : '';
+    const pack = String(row.unit || '').trim().match(/^x\s*(\d+(?:\.\d+)?)\s+(.+)$/i);
+    const packageSize = pack ? `${pack[1]} ${pack[2]}`.replace(/\s+/g, ' ').slice(0, 40) : '';
+    kept.push({
+      name,
+      quantity: pack ? quantity : quantity,
+      unit: pack ? '' : (quantity ? String(row.unit || '').trim().slice(0, 20) : ''),
+      packageCount: pack ? quantity : '',
+      packageSize,
+      price: kind === 'receipt' ? String(row.price || '').slice(0, 20) : '',
+      uncertain: row.uncertain === true || !quantity,
+      location: groceryStore(name),
+    });
+  }
+  for (const name of voids) {
+    if (!name) continue;
+    const index = kept.findIndex((item) => sameFood(item.name, name) || item.name.toLowerCase() === name.toLowerCase());
+    if (index >= 0) kept.splice(index, 1);
+  }
+  return kept;
 }
 
 export function scanStamp(now = new Date()) {
@@ -138,7 +183,7 @@ function draft(partial) {
     name: titleCase(partial.name),
     quantity: partial.quantity || '',
     unit: partial.unit || '',
-    location: partial.location || 'pantry',
+    location: partial.location || groceryStore(partial.name),
     purchased: partial.purchased || '',
     expires: '',
     uncertain: Boolean(partial.uncertain),
@@ -210,15 +255,15 @@ export function mergeDrafts(existing, drafts) {
     const unit = canonicalUnit(entry.unit) || entry.unit || '';
     const location = entry.location || 'pantry';
     const expires = entry.expires || '';
-    const qty = Number(entry.quantity);
+    const qty = parseQuantity(entry.quantity);
     const match = items.find((row) => sameFood(row.name, name)
       && (canonicalUnit(row.unit) || row.unit) === unit
       && (row.location || 'pantry') === location
       && (row.expires || '') === expires
-      && Number.isFinite(Number(row.amount))
-      && Number.isFinite(qty));
+      && parseQuantity(row.amount) > 0 && !row.uncertain
+      && qty > 0 && !entry.uncertain);
     if (match) {
-      const sum = Number(match.amount) + qty;
+      const sum = parseQuantity(match.amount) + qty;
       notes.push(`${match.name} in the ${location}: ${match.amount} + ${formatQty(qty)} = ${formatQty(sum)}${unit ? ` ${unit}` : ''}.`);
       match.amount = formatQty(sum);
       match.updatedAt = new Date().toISOString();
@@ -227,13 +272,13 @@ export function mergeDrafts(existing, drafts) {
     items.push(normalizeItem({
       id: `pan-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 6)}`,
       name,
-      amount: Number.isFinite(qty) ? formatQty(qty) : '',
+      amount: qty > 0 ? formatQty(qty) : '',
       unit,
       location,
       expires,
       purchased: entry.purchased || '',
       source: entry.source || 'manual',
-      uncertain: Boolean(entry.uncertain),
+      uncertain: Boolean(entry.uncertain) || !(qty > 0),
       barcode: entry.barcode || '',
       brand: entry.brand || '',
       packageSize: entry.packageSize || '',
@@ -249,7 +294,7 @@ export function mergeDrafts(existing, drafts) {
 export function quantityGaps(recipe, stock) {
   const gaps = [];
   (recipe.ingredients || []).forEach((item) => {
-    const need = Number(String(item.amount || '').replace(/[^0-9.]/g, ''));
+    const need = parseQuantity(item.amount);
     if (!Number.isFinite(need) || need <= 0) return;
     const batches = (stock || []).filter((row) => sameFood(row.name, item.name));
     if (!batches.length) return;
@@ -295,36 +340,38 @@ export function applyStock(recipe, stock) {
 export function deduct(items, uses) {
   const next = (items || []).map((item) => normalizeItem(item));
   const notes = [];
+  const emptied = new Set();
   (uses || []).forEach((use) => {
-    const qty = Number(use.quantity);
-    const unit = canonicalUnit(use.unit) || 'piece';
+    const qty = parseQuantity(use.quantity);
+    const unit = canonicalUnit(use.unit) || (!use.unit ? 'piece' : '');
     if (!Number.isFinite(qty) || qty <= 0 || !familyOf(unit)) {
       notes.push(`${use.name} was left as it is because the amount could not be compared.`);
       return;
     }
     // Each batch is drawn down in its own unit: 3 tbsp of oil from a 1 l bottle, 3 cups of rice from a 2 kg bag.
-    const inRow = (row) => { const rowUnit = canonicalUnit(row.unit) || 'piece'; return rowUnit === unit ? qty : convertAmount(qty, unit, rowUnit, row.name); };
+    const inRow = (row) => { const rowUnit = canonicalUnit(row.unit) || (!row.unit ? 'piece' : ''); return rowUnit === unit ? qty : rowUnit ? convertAmount(qty, unit, rowUnit, row.name) : null; };
     let remaining = 1;
     const batches = next
-      .filter((row) => (sameFood(row.name, use.name) || sameIngredient(row.name, use.name)) && inRow(row) !== null && Number.isFinite(Number(row.amount)))
+      .filter((row) => sameIngredient(row.name, use.name) && !row.uncertain && inRow(row) !== null && parseQuantity(row.amount) > 0)
       .sort((a, b) => String(a.expires || '9999').localeCompare(String(b.expires || '9999')));
     if (!batches.length) {
-      notes.push(`${use.name} is not in My Kitchen.`);
+      notes.push(`${use.name} has no matching measured stock in My Kitchen.`);
       return;
     }
     batches.forEach((row) => {
       if (remaining <= 1e-9) return;
-      const have = Number(row.amount);
+      const have = parseQuantity(row.amount);
       const wanted = inRow(row) * remaining;
       const take = Math.min(have, wanted);
       // Three decimals, so 3 tbsp from a 1 l bottle is kept as 0.956 l instead of rounding back to 1.
       row.amount = String(Math.round((have - take) * 1000) / 1000);
+      if (Number(row.amount) <= 0) emptied.add(row);
       row.updatedAt = new Date().toISOString();
       remaining -= wanted > 0 ? remaining * (take / wanted) : 0;
     });
     if (remaining > 0.02) notes.push(`${use.name} is now at 0. The recipe still listed more.`);
   });
-  return { items: next.filter((row) => !Number.isFinite(Number(row.amount)) || Number(row.amount) > 0), notes };
+  return { items: next.filter((row) => !emptied.has(row)), notes };
 }
 
 export function attention(item, today = new Date()) {
@@ -570,15 +617,20 @@ export function alreadyRecorded(log, key) {
 
 export function proposals(recipe, stock) {
   return (recipe?.ingredients || []).map((item) => {
-    const batches = (stock || []).filter((row) => sameFood(row.name, item.name) || sameIngredient(row.name, item.name));
+    const batches = (stock || []).filter((row) => sameIngredient(row.name, item.name) && !row.uncertain && parseQuantity(row.amount) > 0);
     if (!batches.length) return null;
-    const amount = String(item.amount || '').replace(/[^0-9.]/g, '');
-    if (!amount) return null;
+    const amount = parseQuantity(item.amount);
+    const unit = canonicalUnit(item.unit) || (!item.unit ? 'piece' : '');
+    if (!Number.isFinite(amount) || amount <= 0 || !unit) return null;
+    if (!batches.some(row => {
+      const storedUnit = canonicalUnit(row.unit) || (!row.unit ? 'piece' : '');
+      return storedUnit === unit || (storedUnit && convertAmount(amount, unit, storedUnit, row.name) !== null);
+    })) return null;
     return {
       name: item.name,
-      quantity: amount,
-      unit: canonicalUnit(item.unit) || canonicalUnit(batches[0].unit) || 'piece',
-      checked: true,
+      quantity: String(amount),
+      unit,
+      checked: !item.optional,
     };
   }).filter(Boolean);
 }

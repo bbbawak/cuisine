@@ -16,3 +16,21 @@ export const unpicturedRecipes = new Set([
   'eru',
   'katikati',
 ]);
+
+// These recipe cards had imagery that did not substantiate the exact preparation.
+// Dish overviews may still use a properly credited photograph of a named variant.
+export const needsPreparationPhoto = new Set(['ndole', 'ndole-shrimp', 'egusi', 'egusi-2', 'jollof', 'jollof-cm']);
+
+const rejectedAsset = /(?:^|\/)(?:editorial-ndole|ndole-coco-lago|ref-ndole-shrimp|editorial-egusi|egusi-soup-onyenachi64|editorial-jollof)\.(?:jpe?g|png|webp)(?:[-?#]|$)/i;
+
+export function recipePhotoWithheld(id, url = '') {
+  return needsPreparationPhoto.has(id) || unpicturedRecipes.has(id) || rejectedAsset.test(String(url));
+}
+
+export function suppressUnmatchedRecipePhoto(recipe, image) {
+  if (!recipePhotoWithheld(recipe.id, image.image)) return image;
+  return {
+    ...image, image: '', imageId: '', imageSource: '', imageStatus: '', imageLevel: 0,
+    imageLabel: '', imageCredit: '',
+  };
+}

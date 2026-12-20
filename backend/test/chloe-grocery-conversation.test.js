@@ -1,12 +1,19 @@
 import assert from 'node:assert/strict';
 import { recipes } from '../data.js';
 import { resolveCookDish } from '../../shared/world.js';
-import { chloeRecipeRequest, drivingIntent, soupContextConflict, groceryReadback, groceryReadbackIntent, pendingConfirmIntent, ingredientQuestion, namedGroceryRequest, namedIngredientRequest, retailerRequest, selectedDishName } from '../../shared/chloe-grocery-intent.js';
+import { declaredMeal, chloeRecipeRequest, drivingIntent, soupContextConflict, groceryReadback, groceryReadbackIntent, pendingConfirmIntent, ingredientQuestion, namedGroceryRequest, namedIngredientRequest, retailerRequest, selectedDishName } from '../../shared/chloe-grocery-intent.js';
 import { admitChloeAudio, groceryFollowUp } from '../../shared/chloe-voice-gate.js';
 import { pantryReadiness } from '../../shared/pantry-match.js';
 import { saveMeasuredGroceryList } from '../../shared/grocery-merge.js';
 
 describe('Chloe grocery requests from conversation', () => {
+  it('captures a spoken dish with its requested serving count', () => {
+    const said = "I'm making squash soup just for one.";
+    assert.deepEqual(declaredMeal(said), { dish: 'squash soup', servings: 1 });
+    assert.equal(admitChloeAudio(said, { active: true }), true);
+    assert.equal(declaredMeal("I'm making this question."), null);
+  });
+
   it('routes Walmart and DoorDash grocery requests to the requested retailer', () => {
     assert.equal(retailerRequest('Add it to my Walmart cart'), 'walmart');
     assert.equal(retailerRequest('Open Door Dash'), 'doordash');
@@ -65,7 +72,7 @@ describe('Chloe grocery requests from conversation', () => {
 
   it('reads the pending soup amounts and admits a spoken decision without a wake word', () => {
     const options = { active: true, spoken: 'Which store would you like to use? I can help you find one.', hasPendingConfirm: true, hasPendingGrocery: true };
-    for (const request of ['Read the list', 'Okay, read the list', 'Can you read back the grocery list?', 'What’s on my list?']) {
+    for (const request of ['Can you say the least?', 'Can you say the list?', 'Read the list', 'Okay, read the list', 'Can you read back the grocery list?', 'What’s on my list?']) {
       assert.equal(groceryReadbackIntent(request), 'all', request);
       assert.equal(admitChloeAudio(request, options), true, request);
       assert.equal(pendingConfirmIntent(request), '');

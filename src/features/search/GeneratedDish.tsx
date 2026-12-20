@@ -1,4 +1,5 @@
 import { shouldWriteGeneratedDish } from '../../../shared/generate-dish';
+import { useWindowDimensions } from '@/kit/appWindow';
 import { Photo } from '@/kit/Photo';
 import { resolvePublicRecipe, type ResolutionChoice } from '@/lib/resolveRecipe';
 import { formatMinutes } from '@/lib/time';
@@ -6,7 +7,7 @@ import { countryOf } from '../../../shared/cuisine';
 import { matchCountry } from '../../../shared/world';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Animated, Easing, Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRecipePhoto } from '@/features/menu/useRecipePhoto';
 import { Icon } from '@/kit/Icon';
 import { Rise } from '@/kit/Motion';
@@ -100,8 +101,7 @@ export function GeneratedDish({ query, enabled, onState }: { query: string; enab
       {phase === 'sign-in' && !shown ? <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
         <Badge text="AI recipe" />
         <Text style={[styles.title, { color: colors.text }]}>{asked}</Text>
-        <Text style={[styles.body, { color: colors.textMuted }]}>{note}</Text>
-        <Action label="Sign in to find or draft this recipe" onPress={() => router.push({ pathname: '/sign-in', params: { returnTo: `/explore?q=${encodeURIComponent(asked)}&mode=all` } })} />
+        <Text style={[styles.body, { color: colors.textMuted }]}>Recipe drafting is temporarily unavailable. You can still browse published recipes.</Text>
       </View> : null}
       {phase === 'choose' && !shown ? <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
         <Text style={[styles.title, { color: colors.text }]}>{note}</Text>
@@ -167,7 +167,7 @@ const WRITE_STEPS = [
   { at: 3, label: 'Gathering ingredients and amounts' },
   { at: 8, label: 'Writing clear cooking steps' },
   { at: 16, label: 'Checking times, heat, and food safety' },
-  { at: 28, label: 'Almost ready — opening the recipe next' },
+  { at: 28, label: 'Almost ready. Opening the recipe next' },
 ];
 
 // Shown while the recipe is written. Stages advance by elapsed time; the bar never claims a fake %.

@@ -180,7 +180,7 @@ export default function LifeScreen() {
       </View>
 
       <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Illustrative protein</Text>
-      <Text style={{ color: colors.textMuted, lineHeight: 20 }}>Optional, for a healthy adult. This is not a prescription. The range used here is 1.4–2.0 g per kg.</Text>
+      <Text style={{ color: colors.textMuted, lineHeight: 20 }}>Optional, for a healthy adult. This is not a prescription. The range used here is 1.4 to 2.0 g per kg.</Text>
       <Field label="Body weight, kg" value={life.weightKg} onChangeText={(weightKg) => commit({ ...life, weightKg })} placeholder="80" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {[1.4, 1.6, 1.8, 2].map((factor) => (

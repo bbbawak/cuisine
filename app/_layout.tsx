@@ -20,6 +20,7 @@ import { BotanicalBackdrop } from '@/features/community/Botanical';
 import { ToastProvider } from '@/kit/Feedback';
 import { useAuth, AuthProvider } from '@/lib/supabase';
 import { startSync } from '@/lib/sync';
+import { AppStage } from '@/kit/AppStage';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -37,9 +38,6 @@ function Gate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!ready) return;
     const onAuth = segments[0] === '(auth)';
-    if (configured && !session && !onAuth) {
-      router.replace('/sign-in');
-    }
     if (configured && session && onAuth) {
       router.replace('/home');
     }
@@ -58,21 +56,24 @@ function RootStack() {
   const { ready, session } = useAuth();
   const accountId = session?.user.id;
   const nav = { ...clearNav, colors: { ...clearNav.colors, background: colors.background, card: colors.background } };
+  const surround = scheme === 'dark' ? '#070C0A' : '#F4F1EA';
   return (
     <NavTheme value={nav}>
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <BotanicalBackdrop />
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          animation: 'none',
-          animationDuration: 0,
-          contentStyle: { backgroundColor: colors.background },
-        }}
-      />
-      <PreviewAccessibility />
-      {ready ? <ChloeMode key={accountId || 'device'} accountId={accountId} /> : null}
+    <View style={{ flex: 1, backgroundColor: surround }}>
+      <AppStage surround={surround} canvas={colors.background}>
+        <BotanicalBackdrop />
+        <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            animation: 'none',
+            animationDuration: 0,
+            contentStyle: { backgroundColor: colors.background },
+          }}
+        />
+        <PreviewAccessibility />
+        {ready ? <ChloeMode key={accountId || 'device'} accountId={accountId} /> : null}
+      </AppStage>
     </View>
     </NavTheme>
   );

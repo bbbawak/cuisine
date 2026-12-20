@@ -267,5 +267,22 @@ describe('Cuisine agent search', () => {
     assert.ok(Array.isArray(discovered.sourceLeads));
     assert.deepEqual(seen.map(([name]) => name), ['recommend_recipes', 'get_recipe_step', 'discover_recipes']);
   });
+
+  it('opens a published dinner at the stated servings and opens the keyboard when asked to type', async () => {
+    const card = catalog.find(recipe => recipe.id === 'lentilsoup');
+    const kit = makeAgentTools({
+      searchRecipes: async ({ q }) => (/dinner/i.test(q) ? [card] : []),
+      getRecipe: async id => (id === card.id ? card : null),
+      pantryReadiness,
+    });
+    const result = await runAgent({ message: 'I need dinner for two.', tools: kit });
+    assert.equal(result.chefTurn.recipeId, card.id);
+    assert.equal(result.chefTurn.servings, 2);
+    assert.match(result.reply, new RegExp(card.title));
+    assert.match(result.reply, /for 2/);
+    assert.equal(result.recipes[0].servings, 2);
+    const typed = resolveChloeLocalReply('Let me type instead.');
+    assert.match(typed.reply, /keyboard is open/i);
+  });
 });
 

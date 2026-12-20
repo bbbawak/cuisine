@@ -46,26 +46,45 @@ export function keepRanges(start, end, silences, { minKeep = 0.8, pad = 0.15 } =
 }
 
 // Highlights: windows with the most visual change, kept in their original order, up to the target length.
-export function pickHighlights(clips, { target = 30, window = 3 } = {}) {
+export function pickHighlights(clips, { target = 30, window = 3, playful = false } = {}) {
   const windows = [];
+  const protectedRanges = [];
+  let plate = null;
   clips.forEach((clip, index) => {
-    for (let at = clip.start; at < clip.end - 0.5; at += window) {
+    const marks = (clip.marks || []).filter((mark) => mark.at >= clip.start && mark.at < clip.end);
+    const finalShot = marks.filter((mark) => mark.kind === 'plate').at(-1);
+    if (playful && finalShot && clip.end - clip.start >= 0.5) {
+      const start = Math.min(Math.max(clip.start, finalShot.at - 0.4), clip.end - 0.5);
+      plate = { url: clip.url, start: round(start), end: round(Math.min(clip.end, start + 1.8)) };
+    }
+    if (clip.locked) { protectedRanges.push({ index, url: clip.url, start: clip.start, end: clip.end }); return; }
+    for (let at = clip.start; at < clip.end - 0.39999; at += window) {
       const to = Math.min(clip.end, at + window);
-      const score = (clip.changes || []).filter((time) => time >= at && time < to).length + (at === clip.start ? 0.5 : 0);
+      const marked = marks.some((mark) => mark.at >= at && mark.at < to);
+      const score = (clip.changes || []).filter((time) => time >= at && time < to).length + (marked ? 100 : 0) + (at === clip.start ? 0.5 : 0);
       windows.push({ index, url: clip.url, start: round(at), end: round(to), score });
     }
   });
-  const chosen = [];
-  let total = 0;
+  const chosen = [...protectedRanges];
+  let total = chosen.reduce((sum, item) => sum + item.end - item.start, 0);
+  if (plate && target - total < 2.3) plate = null;
+  if (plate) total += plate.end - plate.start;
   for (const item of [...windows].sort((a, b) => b.score - a.score || a.index - b.index || a.start - b.start)) {
-    if (total >= target) break;
-    chosen.push(item);
-    total += item.end - item.start;
+    const room = target - total;
+    if (room < 0.41 || chosen.length >= (plate ? 15 : 16)) break;
+    const end = round(Math.min(item.end, item.start + room));
+    if (end - item.start < 0.4) continue;
+    chosen.push({ ...item, end });
+    total += end - item.start;
   }
   chosen.sort((a, b) => a.index - b.index || a.start - b.start);
   const joined = [];
-  for (const item of chosen) { const last = joined.at(-1); if (last && last.url === item.url && last.index === item.index && Math.abs(last.end - item.start) < 0.01) last.end = item.end; else joined.push({ ...item }); }
-  return joined.map(({ url, start, end }) => ({ url, start, end }));
+  for (const item of chosen) {
+    const last = joined.at(-1);
+    if (last && last.index === item.index && Math.abs(last.end - item.start) < 0.01) last.end = item.end;
+    else joined.push({ ...item });
+  }
+  return [...(plate ? [plate] : []), ...joined.map(({ url, start, end }) => ({ url, start, end }))];
 }
 
 // Transcribed segments are timed against each clip's own audio; place them on the finished timeline.
@@ -76,7 +95,7 @@ export function timelineCaptions(perClip, { transition = 0 } = {}) {
     for (const segment of segments || []) {
       const from = Math.max(start, Number(segment.start) + start), to = Math.min(end, Number(segment.end) + start);
       const text = String(segment.text || '').replace(/\s+/g, ' ').trim();
-      if (text && to - from >= 0.3) captions.push({ start: round(offset + from - start), end: round(offset + to - start), text: text.slice(0, 90) });
+      if (text && !recordingCommand(text) && to - from >= 0.3) captions.push({ start: round(offset + from - start), end: round(offset + to - start), text: text.slice(0, 90) });
     }
     offset += end - start - (index < perClip.length - 1 ? transition : 0);
   });
@@ -230,14 +249,18 @@ export function mountStudioMedia(app, { database, directory, express, speak, tra
     if(!await limit(`studio-command-cuts:${req.actor.id}`,8))return res.status(429).json({error:'Your hourly transcription limit has been reached.'});
     const temp=[];
     try{
-      const clips=await clipsFrom(req.body.clips,req.actor);const plan=[];let removed=0;
+      const clips=await clipsFrom(req.body.clips,req.actor);const plan=[];const audio=[];let removed=0;
       for(const clip of clips){
         const target=path.join(directory,`command-${crypto.randomBytes(12).toString('hex')}.m4a`);temp.push(target);
-        try{await run('ffmpeg',['-nostdin','-y','-v','error','-ss',String(clip.start),'-t',String(clip.end-clip.start),'-i',fileFor(clip.url),'-vn','-ac','1','-ar','16000','-c:a','aac',target]);}catch{plan.push(clip);continue;}
+        try{await run('ffmpeg',['-nostdin','-y','-v','error','-ss',String(clip.start),'-t',String(clip.end-clip.start),'-i',fileFor(clip.url),'-vn','-ac','1','-ar','16000','-c:a','aac',target]);}catch{plan.push(clip);audio.push({...clip, mutes:[]});continue;}
         const segments=await transcribe(fs.readFileSync(target),'');
         const cuts=segments.filter(segment=>recordingCommand(segment.text)).map(segment=>[clip.start+Number(segment.start),clip.start+Number(segment.end)]);
+        audio.push({ ...clip, mutes: cuts.map(([start, end]) => ({ start: Math.max(clip.start, start), end: Math.min(clip.end, end) })).filter((range) => range.end > range.start) });
         const ranges=cuts.length?keepRanges(clip.start,clip.end,cuts,{pad:0,minKeep:.4}):[[clip.start,clip.end]];
         ranges.forEach(([start,end])=>plan.push({url:clip.url,start,end}));removed+=cuts.length;
+      }
+      if (req.body?.audio_only === true) {
+        return res.json({ clips: audio, note: removed ? `${removed} isolated voice cues muted. Video frames and other audio stay in the cut.` : 'No isolated voice cues found.' });
       }
       if(!plan.length)throw Object.assign(new Error('Only recording cues were found. Keep or trim the original clips manually.'),{status:400});
       if(plan.length>16)throw Object.assign(new Error('Too many cuts for one video. Trim these cues manually.'),{status:400});
@@ -255,9 +278,16 @@ export function mountStudioMedia(app, { database, directory, express, speak, tra
       if (req.body?.mode === 'highlights') {
         const target = Math.min(90, Math.max(8, Number(req.body?.target) || 30));
         const measured = [];
-        for (const clip of clips) measured.push({ ...clip, changes: await detectChanges(fileFor(clip.url), clip.start, clip.end) });
-        const plan = pickHighlights(measured, { target });
-        return res.json({ clips: plan, seconds: round(plan.reduce((sum, clip) => sum + clip.end - clip.start, 0)), note: 'These are the moments with the most movement. Review them before rendering.' });
+        for (const [index, clip] of clips.entries()) {
+          const options = req.body?.clips?.[index];
+          const marks = Array.isArray(options?.marks) ? options.marks.slice(0, 30).flatMap((mark) => {
+            const at = Number(mark?.at);
+            return Number.isFinite(at) ? [{ at, kind: mark.kind === 'plate' ? 'plate' : 'moment' }] : [];
+          }) : [];
+          measured.push({ ...clip, marks, locked: options?.locked === true, changes: await detectChanges(fileFor(clip.url), clip.start, clip.end) });
+        }
+        const plan = pickHighlights(measured, { target, playful: req.body?.look === 'Playful' });
+        return res.json({ clips: plan, seconds: round(plan.reduce((sum, clip) => sum + clip.end - clip.start, 0)), note: 'The cut favors marked moments and motion and keeps locked takes. An opening shot uses a plate you marked. Review before rendering.' });
       }
       const plan = [];
       for (const clip of clips) {

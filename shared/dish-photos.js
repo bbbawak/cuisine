@@ -1029,5 +1029,1804 @@ export const DISH_PHOTOS = {
   "license": "CC0",
   "file": "https://commons.wikimedia.org/wiki/File:Bryndzov%C3%A9_halu%C5%A1ky_so_slaninou.jpg",
   "article": "https://en.wikipedia.org/wiki/Bryndzov%C3%A9_halu%C5%A1ky"
+ },
+ "cou-cou": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/b/b7/COO_COOO.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: KINGBROBLOXZZZ · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:COO_COOO.jpg",
+  "article": "https://en.wikipedia.org/wiki/Cou-cou"
+ },
+ "boil-up": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Maori_boil_up.jpg/1280px-Maori_boil_up.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Matyas Havel · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Maori_boil_up.jpg",
+  "article": "https://en.wikipedia.org/wiki/Boil_up"
+ },
+ "pepian": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Cocinando_El_Pepian.jpg/1280px-Cocinando_El_Pepian.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: erwin.flores69 · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Cocinando_El_Pepian.jpg",
+  "article": "https://en.wikipedia.org/wiki/Pepi%C3%A1n"
+ },
+ "gumbo": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Gumbo.JPG/1280px-Gumbo.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Amadscientist · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Gumbo.JPG",
+  "article": "https://en.wikipedia.org/wiki/Gumbo"
+ },
+ "mofongo": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/4/41/Mofongo.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Diane · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Mofongo.jpg",
+  "article": "https://en.wikipedia.org/wiki/Mofongo"
+ },
+ "pozole": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Green_pozole%2C_dressed_%2829161841908%29_%28cropped%29.jpg/1280px-Green_pozole%2C_dressed_%2829161841908%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: T.Tseng · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Green_pozole,_dressed_(29161841908)_(cropped).jpg",
+  "article": "https://en.wikipedia.org/wiki/Pozole"
+ },
+ "ajiaco": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Ajiaco.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Mauricio Giraldo from Bogotá, Colombia · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Ajiaco.jpg",
+  "article": "https://en.wikipedia.org/wiki/Ajiaco"
+ },
+ "lechona": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/9/92/Plato_Lechona.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Zherghio · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Plato_Lechona.jpg",
+  "article": "https://fr.wikipedia.org/wiki/Lechona"
+ },
+ "rocoto-relleno": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Rocoto_relleno.jpg/1280px-Rocoto_relleno.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Idan Robbins · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Rocoto_relleno.jpg",
+  "article": "https://en.wikipedia.org/wiki/Rocoto_relleno"
+ },
+ "pernil": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Pernil.1.jpg/1280px-Pernil.1.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Ekem · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Pernil.1.jpg",
+  "article": "https://en.wikipedia.org/wiki/Pernil"
+ },
+ "arroz-con-gandules": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/0/03/Arrozcongandules2.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Portorricensis · Public domain · Wikimedia Commons",
+  "license": "Public domain",
+  "file": "https://commons.wikimedia.org/wiki/File:Arrozcongandules2.jpg",
+  "article": "https://en.wikipedia.org/wiki/Arroz_con_gandules"
+ },
+ "alcapurrias": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Alcapurrias-many.jpg/1280px-Alcapurrias-many.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Dave Cook / Flickr user: Eating In Translation ( https://www.flickr.com/photos/e · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Alcapurrias-many.jpg",
+  "article": "https://en.wikipedia.org/wiki/Alcapurria"
+ },
+ "tembleque": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Tembleque_-_coconut_pudding.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Arnold Gatilao from Oakland, CA, USA · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Tembleque_-_coconut_pudding.jpg",
+  "article": "https://en.wikipedia.org/wiki/Tembleque"
+ },
+ "sorullos": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Sorullitos_%28hushpuppies%29_from_Ponce%2C_Puerto_Rico_%28IMG_3046%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Roca Ruiz · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Sorullitos_(hushpuppies)_from_Ponce,_Puerto_Rico_(IMG_3046).jpg",
+  "article": "https://en.wikipedia.org/wiki/Sorullos"
+ },
+ "macaroni-and-cheese": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Original_Mac_n_Cheese_.jpg/1280px-Original_Mac_n_Cheese_.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Texasfoodgawker · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Original_Mac_n_Cheese_.jpg",
+  "article": "https://en.wikipedia.org/wiki/Macaroni_and_cheese"
+ },
+ "southern-fried-chicken": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Fried-Chicken-Set.jpg/1280px-Fried-Chicken-Set.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Evan-Amos · CC0 · Wikimedia Commons",
+  "license": "CC0",
+  "file": "https://commons.wikimedia.org/wiki/File:Fried-Chicken-Set.jpg",
+  "article": "https://en.wikipedia.org/wiki/Fried_chicken"
+ },
+ "new-england-clam-chowder": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/6/69/Quail_07_bg_041506.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Jon SullivanThe original uploader was Y6y6y6 at English Wikipedia. · Public domain · Wikimedia Commons",
+  "license": "Public domain",
+  "file": "https://commons.wikimedia.org/wiki/File:Quail_07_bg_041506.jpg",
+  "article": "https://en.wikipedia.org/wiki/Clam_chowder"
+ },
+ "apple-pie": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Apple_pie_14.jpg/1280px-Apple_pie_14.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Shisma · CC BY 4.0 · Wikimedia Commons",
+  "license": "CC BY 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Apple_pie_14.jpg",
+  "article": "https://en.wikipedia.org/wiki/Apple_pie"
+ },
+ "chicken-and-dumplings": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Chicken_and_dumplings.JPG/1280px-Chicken_and_dumplings.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Amadscientist · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Chicken_and_dumplings.JPG",
+  "article": "https://en.wikipedia.org/wiki/Chicken_and_dumplings"
+ },
+ "jambalaya": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Homemade_Jambalaya.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Amadscientist · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Homemade_Jambalaya.JPG",
+  "article": "https://en.wikipedia.org/wiki/Jambalaya"
+ },
+ "shrimp-and-grits": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Shrimp_and_grits_at_the_Green_Goddess.jpg/1280px-Shrimp_and_grits_at_the_Green_Goddess.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Jason Riedy · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Shrimp_and_grits_at_the_Green_Goddess.jpg",
+  "article": "https://en.wikipedia.org/wiki/Shrimp_and_grits"
+ },
+ "pot-roast": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/American_pot_roast.jpg/1280px-American_pot_roast.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Mark Miller · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:American_pot_roast.jpg",
+  "article": "https://en.wikipedia.org/wiki/Pot_roast"
+ },
+ "smoked-brisket": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/7/75/Smoke_Ring.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: mc · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Smoke_Ring.jpg",
+  "article": "https://en.wikipedia.org/wiki/Texas_smoked_brisket"
+ },
+ "lobster-roll": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/6/63/Lobster_Roll.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Maguy23 · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Lobster_Roll.png",
+  "article": "https://en.wikipedia.org/wiki/Lobster_roll"
+ },
+ "milanesa": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/1/18/Milanesa_con_fritas.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Unknown photographerUnknown photographer · CC BY 2.5 ar · Wikimedia Commons",
+  "license": "CC BY 2.5 ar",
+  "file": "https://commons.wikimedia.org/wiki/File:Milanesa_con_fritas.png",
+  "article": "https://en.wikipedia.org/wiki/Milanesa"
+ },
+ "humita": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Humitas.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Unknown author · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Humitas.jpg",
+  "article": "https://en.wikipedia.org/wiki/Humita"
+ },
+ "matambre": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Matambrerelleno.JPG/1280px-Matambrerelleno.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Sbassi · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Matambrerelleno.JPG",
+  "article": "https://en.wikipedia.org/wiki/Matambre"
+ },
+ "revuelto-gramajo": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Revuelto_gramajo.jpg/1280px-Revuelto_gramajo.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Neo139 · CC0 · Wikimedia Commons",
+  "license": "CC0",
+  "file": "https://commons.wikimedia.org/wiki/File:Revuelto_gramajo.jpg",
+  "article": "https://en.wikipedia.org/wiki/Revuelto_Gramajo"
+ },
+ "alfajores": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/AlfajoresP1115215_02.jpg/1280px-AlfajoresP1115215_02.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Alex Lozupone · CC BY 4.0 · Wikimedia Commons",
+  "license": "CC BY 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:AlfajoresP1115215_02.jpg",
+  "article": "https://en.wikipedia.org/wiki/Alfajor"
+ },
+ "pao-de-queijo": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Cheesebread.jpg/1280px-Cheesebread.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Murilo manzini · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Cheesebread.jpg",
+  "article": "https://en.wikipedia.org/wiki/P%C3%A3o_de_queijo"
+ },
+ "coxinha": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/%282014-11-22%29_La_Donosti_-_Agudos_-_Coxinha_de_Leitoa_Romerito_Pontes_%2815870107515%29.jpg/1280px-%282014-11-22%29_La_Donosti_-_Agudos_-_Coxinha_de_Leitoa_Romerito_Pontes_%2815870107515%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Romerito Pontes from São Carlos · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:(2014-11-22)_La_Donosti_-_Agudos_-_Coxinha_de_Leitoa_Romerito_Pontes_(15870107515).jpg",
+  "article": "https://en.wikipedia.org/wiki/Coxinha"
+ },
+ "milanesa-napolitana": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Milanesa_plated_with_lemon_slices_and_french_fries_%28in_Buenos_Aires%2C_Argentina%29.jpg/1280px-Milanesa_plated_with_lemon_slices_and_french_fries_%28in_Buenos_Aires%2C_Argentina%29.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Ben Tavener · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Milanesa_plated_with_lemon_slices_and_french_fries_(in_Buenos_Aires,_Argentina).jpg",
+  "article": "https://fr.wikipedia.org/wiki/Milanesa"
+ },
+ "pamonha": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Pamonhas.jpg/1280px-Pamonhas.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Isalinky · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Pamonhas.jpg",
+  "article": "https://en.wikipedia.org/wiki/Pamonha"
+ },
+ "moros-y-cristianos": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Ropa_viecha_2.jpg/1280px-Ropa_viecha_2.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Sarang · Public domain · Wikimedia Commons",
+  "license": "Public domain",
+  "file": "https://commons.wikimedia.org/wiki/File:Ropa_viecha_2.jpg",
+  "article": "https://en.wikipedia.org/wiki/Moros_y_Cristianos_(dish)"
+ },
+ "vaca-frita": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Vaca_frita_at_cuba_nyc.jpg/1280px-Vaca_frita_at_cuba_nyc.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Anthony Quintano · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Vaca_frita_at_cuba_nyc.jpg",
+  "article": "https://en.wikipedia.org/wiki/Vaca_frita"
+ },
+ "galinhada": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Galinhada.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Sérgio Savaman Savarese · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Galinhada.jpg",
+  "article": "https://fr.wikipedia.org/wiki/Galinhada"
+ },
+ "congri": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/a/af/Arroz_Congr%C3%AD.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: ERomeroA · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Arroz_Congr%C3%AD.jpg",
+  "article": "https://fr.wikipedia.org/wiki/Congri"
+ },
+ "medianoche": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Sandwich_de_Medianoche.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: https://www.flickr.com/people/arndog/ · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Sandwich_de_Medianoche.jpg",
+  "article": "https://en.wikipedia.org/wiki/Medianoche"
+ },
+ "pikliz": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Haitian_Pikliz.jpg/1280px-Haitian_Pikliz.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Aliceba · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Haitian_Pikliz.jpg",
+  "article": "https://en.wikipedia.org/wiki/Pikliz"
+ },
+ "mole-poblano": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/ChickRedMole.JPG/1280px-ChickRedMole.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: AlejandroLinaresGarcia · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:ChickRedMole.JPG",
+  "article": "https://en.wikipedia.org/wiki/Mole_(sauce)"
+ },
+ "chilaquiles": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Chilaquiles_at_the_Grand_Cantina%2C_Windsor%2C_Ontario%2C_2025-09-01_04.jpg/1280px-Chilaquiles_at_the_Grand_Cantina%2C_Windsor%2C_Ontario%2C_2025-09-01_04.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Chris Woodrich · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Chilaquiles_at_the_Grand_Cantina,_Windsor,_Ontario,_2025-09-01_04.jpg",
+  "article": "https://en.wikipedia.org/wiki/Chilaquiles"
+ },
+ "cochinita-pibil": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Cochinita_pibil_2.jpg/1280px-Cochinita_pibil_2.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Popo le Chien · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Cochinita_pibil_2.jpg",
+  "article": "https://en.wikipedia.org/wiki/Cochinita_pibil"
+ },
+ "carnitas": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Carnitas.jpg/1280px-Carnitas.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Mike McCune · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Carnitas.jpg",
+  "article": "https://en.wikipedia.org/wiki/Carnitas"
+ },
+ "birria": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Plato_de_birria.jpg/1280px-Plato_de_birria.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Equipo 9mkt · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Plato_de_birria.jpg",
+  "article": "https://en.wikipedia.org/wiki/Birria"
+ },
+ "sopes": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Sopes1.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Mm serg · Public domain · Wikimedia Commons",
+  "license": "Public domain",
+  "file": "https://commons.wikimedia.org/wiki/File:Sopes1.jpg",
+  "article": "https://en.wikipedia.org/wiki/Sope_(food)"
+ },
+ "guava-duff": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Guava_duff.jpg/1280px-Guava_duff.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: LittleT889 · CC BY 4.0 · Wikimedia Commons",
+  "license": "CC BY 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Guava_duff.jpg",
+  "article": "https://en.wikipedia.org/wiki/Duff_(dessert)"
+ },
+ "boiled-fish": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Pindang_fishes_marketing_at_Kalibaru%27s_traditional_market%2C_Banyuwangi%2C_East_Java%2C_Indonesia.jpg/1280px-Pindang_fishes_marketing_at_Kalibaru%27s_traditional_market%2C_Banyuwangi%2C_East_Java%2C_Indonesia.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Okkisafire · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Pindang_fishes_marketing_at_Kalibaru%27s_traditional_market,_Banyuwangi,_East_Java,_Indonesia.jpg",
+  "article": "https://en.wikipedia.org/wiki/Boiled_fish"
+ },
+ "silpancho": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Silpancho.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: No machine-readable author provided. Poshista2 assumed (based on copyright claim · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Silpancho.jpg",
+  "article": "https://en.wikipedia.org/wiki/Silpancho"
+ },
+ "pique-macho": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Pique_macho.jpg/1280px-Pique_macho.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: fabulousfabs · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Pique_macho.jpg",
+  "article": "https://en.wikipedia.org/wiki/Pique_macho"
+ },
+ "tourtiere": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/1/13/Tourtiere_Fin.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Dominic Genest · Public domain · Wikimedia Commons",
+  "license": "Public domain",
+  "file": "https://commons.wikimedia.org/wiki/File:Tourtiere_Fin.jpg",
+  "article": "https://en.wikipedia.org/wiki/Tourti%C3%A8re"
+ },
+ "butter-tarts": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/ButtertartS1360020.jpg/1280px-ButtertartS1360020.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Alex Lozupone · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:ButtertartS1360020.jpg",
+  "article": "https://en.wikipedia.org/wiki/Butter_tart"
+ },
+ "nanaimo-bars": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Nanaimo_bar.JPG/1280px-Nanaimo_bar.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Stephanie Spencer · CC BY 2.5 · Wikimedia Commons",
+  "license": "CC BY 2.5",
+  "file": "https://commons.wikimedia.org/wiki/File:Nanaimo_bar.JPG",
+  "article": "https://en.wikipedia.org/wiki/Nanaimo_bar"
+ },
+ "jiggs-dinner": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Jiggs_Dinner.jpg/1280px-Jiggs_Dinner.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Alycmy · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Jiggs_Dinner.jpg",
+  "article": "https://en.wikipedia.org/wiki/Jiggs_dinner"
+ },
+ "saskatoon-berry-pie": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/2020_366_130_A_Saskatoon_Berry_Pie_%2849915105891%29.jpg/1280px-2020_366_130_A_Saskatoon_Berry_Pie_%2849915105891%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Alan Levine from Archydal, Canada · CC0 · Wikimedia Commons",
+  "license": "CC0",
+  "file": "https://commons.wikimedia.org/wiki/File:2020_366_130_A_Saskatoon_Berry_Pie_(49915105891).jpg",
+  "article": "https://en.wikipedia.org/wiki/Saskatoon_berry_pie"
+ },
+ "porotos-granados": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Porotos_granados_and_Chilean_salad.jpg/1280px-Porotos_granados_and_Chilean_salad.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: User:Pachanka · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Porotos_granados_and_Chilean_salad.jpg",
+  "article": "https://en.wikipedia.org/wiki/Porotos_granados"
+ },
+ "charquican": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Charquic%C3%A1n.png/1280px-Charquic%C3%A1n.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Lufke · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Charquic%C3%A1n.png",
+  "article": "https://en.wikipedia.org/wiki/Charquic%C3%A1n"
+ },
+ "caldillo-de-congrio": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Caldillo_de_congrio.jpg/1280px-Caldillo_de_congrio.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Unknown author · CC BY-SA 2.5 · Wikimedia Commons",
+  "license": "CC BY-SA 2.5",
+  "file": "https://commons.wikimedia.org/wiki/File:Caldillo_de_congrio.jpg",
+  "article": "https://en.wikipedia.org/wiki/Caldillo_de_congrio"
+ },
+ "chorrillana": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/2/21/Chorrillana.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: P R from Santiago, Chile · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Chorrillana.jpg",
+  "article": "https://en.wikipedia.org/wiki/Chorrillana"
+ },
+ "curanto": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Destape_de_curanto.JPG/1280px-Destape_de_curanto.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Lin linao · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Destape_de_curanto.JPG",
+  "article": "https://en.wikipedia.org/wiki/Curanto"
+ },
+ "mote-con-huesillos": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Mote_con_huesillo.jpg/1280px-Mote_con_huesillo.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Nellu Mazilu from Mobile, Terra, Sol, Milky Way · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Mote_con_huesillo.jpg",
+  "article": "https://en.wikipedia.org/wiki/Mote_con_huesillo"
+ },
+ "sopaipillas": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Sopapillas.jpg/1280px-Sopapillas.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Popo le Chien · CC0 · Wikimedia Commons",
+  "license": "CC0",
+  "file": "https://commons.wikimedia.org/wiki/File:Sopapillas.jpg",
+  "article": "https://en.wikipedia.org/wiki/Sopaipilla"
+ },
+ "moro-de-guandules": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Moro_de_guandules.jpg/1280px-Moro_de_guandules.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Instituto Cervantes de Tokio · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Moro_de_guandules.jpg",
+  "article": "https://en.wikipedia.org/wiki/Moro_de_guandules"
+ },
+ "llapingachos": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Llapingachos._%2840491622163%29.jpg/1280px-Llapingachos._%2840491622163%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: young shanahan from Bratislava, Slovakia · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Llapingachos._(40491622163).jpg",
+  "article": "https://en.wikipedia.org/wiki/Llapingacho"
+ },
+ "hornado": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Hornado.jpg/1280px-Hornado.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: calliopejen · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Hornado.jpg",
+  "article": "https://en.wikipedia.org/wiki/Hornado"
+ },
+ "fritada": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/CUENCA_-_CIUDAD_-_GENTE_-_GASTRONOM%C3%8DA_%2818136357868%29.jpg/1280px-CUENCA_-_CIUDAD_-_GENTE_-_GASTRONOM%C3%8DA_%2818136357868%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Agencia de Noticias ANDES · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:CUENCA_-_CIUDAD_-_GENTE_-_GASTRONOM%C3%8DA_(18136357868).jpg",
+  "article": "https://en.wikipedia.org/wiki/Fritada"
+ },
+ "fanesca": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/SEMANA_SANTA_QUITE%C3%91A_%2833852581341%29.jpg/1280px-SEMANA_SANTA_QUITE%C3%91A_%2833852581341%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Agencia de Noticias ANDES · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:SEMANA_SANTA_QUITE%C3%91A_(33852581341).jpg",
+  "article": "https://en.wikipedia.org/wiki/Fanesca"
+ },
+ "sopa-de-pata": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Sopa_de_pata.jpg/1280px-Sopa_de_pata.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Mima · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Sopa_de_pata.jpg",
+  "article": "https://en.wikipedia.org/wiki/Sopa_de_pata"
+ },
+ "hilachas": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Hilacha.jpg/1280px-Hilacha.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Joshua Heller · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Hilacha.jpg",
+  "article": "https://en.wikipedia.org/wiki/Hilachas"
+ },
+ "rellenitos": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Rellenitos-de-platano-01.jpg/1280px-Rellenitos-de-platano-01.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: David Amsler · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Rellenitos-de-platano-01.jpg",
+  "article": "https://fr.wikipedia.org/wiki/Rellenitos_de_pl%C3%A1tano"
+ },
+ "tapado": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/1/10/Tapado.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Keryy13 · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Tapado.jpg",
+  "article": "https://en.wikipedia.org/wiki/Tapado"
+ },
+ "brown-stew-chicken": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Brown_stew_and_jerk_chicken.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Carl · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Brown_stew_and_jerk_chicken.jpg",
+  "article": "https://en.wikipedia.org/wiki/Brown_stew_chicken"
+ },
+ "jamaican-patty": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Jamaican_patties_and_redstripe.jpg/1280px-Jamaican_patties_and_redstripe.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: ritcharnd moskow from Toshi Station, USA · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Jamaican_patties_and_redstripe.jpg",
+  "article": "https://en.wikipedia.org/wiki/Jamaican_patty"
+ },
+ "bammy": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Bammies.jpg/1280px-Bammies.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Jongleur100 · Public domain · Wikimedia Commons",
+  "license": "Public domain",
+  "file": "https://commons.wikimedia.org/wiki/File:Bammies.jpg",
+  "article": "https://en.wikipedia.org/wiki/Bammy"
+ },
+ "mannish-water": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/6/65/Mannish_Water.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Foodista · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Mannish_Water.jpg",
+  "article": "https://en.wikipedia.org/wiki/Mannish_water"
+ },
+ "run-down": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/3/37/Plate_of_Rondon.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Jjm2311 · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Plate_of_Rondon.jpg",
+  "article": "https://en.wikipedia.org/wiki/Run_down"
+ },
+ "nacatamal": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Nicaraguan_Nacatamal.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: MiguelRamirez77 · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Nicaraguan_Nacatamal.jpg",
+  "article": "https://en.wikipedia.org/wiki/Nacatamal"
+ },
+ "vigoron": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/VIGORON.JPG/1280px-VIGORON.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Nicaraguan food · Public domain · Wikimedia Commons",
+  "license": "Public domain",
+  "file": "https://commons.wikimedia.org/wiki/File:VIGORON.JPG",
+  "article": "https://en.wikipedia.org/wiki/Vigor%C3%B3n"
+ },
+ "indio-viejo": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/3/30/Indio-viejo-nicaraguense.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: MiguelRamirez77 · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Indio-viejo-nicaraguense.jpg",
+  "article": "https://en.wikipedia.org/wiki/Indio_viejo"
+ },
+ "sopa-de-mondongo": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/3/37/Modongo_soup.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Jason Lam · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Modongo_soup.jpg",
+  "article": "https://fr.wikipedia.org/wiki/Sopa_de_mondongo"
+ },
+ "carimanolas": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Barranquilla_-_Carima%C3%B1olas.jpg/1280px-Barranquilla_-_Carima%C3%B1olas.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Jdvillalobos · CC BY 3.0 · Wikimedia Commons",
+  "license": "CC BY 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Barranquilla_-_Carima%C3%B1olas.jpg",
+  "article": "https://en.wikipedia.org/wiki/Carima%C3%B1ola"
+ },
+ "mbeju": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/3/31/Mbey%C3%BA_paraguayo.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Overkill53 · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Mbey%C3%BA_paraguayo.jpg",
+  "article": "https://en.wikipedia.org/wiki/Mbeju"
+ },
+ "chipa-guasu": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Chipa_guaz%C3%BA.jpg/1280px-Chipa_guaz%C3%BA.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Horacio Cambeiro · CC BY 3.0 · Wikimedia Commons",
+  "license": "CC BY 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Chipa_guaz%C3%BA.jpg",
+  "article": "https://en.wikipedia.org/wiki/Chipa_guasu"
+ },
+ "vori-vori": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Vor%C3%AD_vor%C3%AD_paraguay.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Overkill53 · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Vor%C3%AD_vor%C3%AD_paraguay.jpg",
+  "article": "https://en.wikipedia.org/wiki/Vori_vori"
+ },
+ "buljol": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Buljol_%28Salted_cod%2C_oil%2C_onions%2C_tomatoes%2C_pepper%2C_boiled_eggs%29.jpg/1280px-Buljol_%28Salted_cod%2C_oil%2C_onions%2C_tomatoes%2C_pepper%2C_boiled_eggs%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Kalamazadkhan · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Buljol_(Salted_cod,_oil,_onions,_tomatoes,_pepper,_boiled_eggs).jpg",
+  "article": "https://en.wikipedia.org/wiki/Buljol"
+ },
+ "bake-and-shark": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/MISC_Bake_%26_Shark.jpg/1280px-MISC_Bake_%26_Shark.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Grueslayer · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:MISC_Bake_%26_Shark.jpg",
+  "article": "https://en.wikipedia.org/wiki/Bake_and_shark"
+ },
+ "aloo-pie": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/4/49/Aloo_Pie.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Jason Lam · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Aloo_Pie.jpg",
+  "article": "https://en.wikipedia.org/wiki/Aloo_pie"
+ },
+ "pabellon-criollo": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Pabell%C3%B3n_Criollo_Venezolano.jpg/1280px-Pabell%C3%B3n_Criollo_Venezolano.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Wilfredor · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Pabell%C3%B3n_Criollo_Venezolano.jpg",
+  "article": "https://en.wikipedia.org/wiki/Pabell%C3%B3n_criollo"
+ },
+ "hallaca": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Hallacas_con_pan_de_jamon%2C_plato_Venezuelano.jpg/1280px-Hallacas_con_pan_de_jamon%2C_plato_Venezuelano.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Wilfredor · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Hallacas_con_pan_de_jamon,_plato_Venezuelano.jpg",
+  "article": "https://en.wikipedia.org/wiki/Hallaca"
+ },
+ "carne-mechada": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Carne_Mechada_%2811351611734%29.jpg/1280px-Carne_Mechada_%2811351611734%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Brian Child · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Carne_Mechada_(11351611734).jpg",
+  "article": "https://en.wikipedia.org/wiki/Carne_mechada"
+ },
+ "mandoca": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Mandocas_maracuchas.jpg/1280px-Mandocas_maracuchas.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: DamianFinol · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Mandocas_maracuchas.jpg",
+  "article": "https://en.wikipedia.org/wiki/Mandoca"
+ },
+ "bokit": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Bokit_au_poulet_01.jpg/1280px-Bokit_au_poulet_01.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: GrandCelinien · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Bokit_au_poulet_01.jpg",
+  "article": "https://en.wikipedia.org/wiki/Bokit"
+ },
+ "colombo-de-poulet": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Colombo_004.jpg/1280px-Colombo_004.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Arnaud 25 · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Colombo_004.jpg",
+  "article": "https://fr.wikipedia.org/wiki/Colombo_(recette)"
+ },
+ "pom": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Pom_gerecht.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: No machine-readable author provided. Alfredo1980 assumed (based on copyright cla · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Pom_gerecht.JPG",
+  "article": "https://en.wikipedia.org/wiki/Pom_(dish)"
+ },
+ "doubles": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/FOOD_Doubles_2.jpg/1280px-FOOD_Doubles_2.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Grueslayer · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:FOOD_Doubles_2.jpg",
+  "article": "https://en.wikipedia.org/wiki/Doubles_(food)"
+ },
+ "sancocho-de-gallina": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Sancocho_de_espinazo_de_cerdo.jpg/1280px-Sancocho_de_espinazo_de_cerdo.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Daguerreroa · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Sancocho_de_espinazo_de_cerdo.jpg",
+  "article": "https://en.wikipedia.org/wiki/Sancocho"
+ },
+ "lomo-saltado": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Lomo_Saltado_-_Lima%2C_Peru_Miraflores_%28Tiendecita_Blanca%29.jpg/1280px-Lomo_Saltado_-_Lima%2C_Peru_Miraflores_%28Tiendecita_Blanca%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Chasqui (Luis Tamayo) · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Lomo_Saltado_-_Lima,_Peru_Miraflores_(Tiendecita_Blanca).jpg",
+  "article": "https://en.wikipedia.org/wiki/Lomo_saltado"
+ },
+ "aji-de-gallina": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Aj%C3%AD_de_gallina.jpg/1280px-Aj%C3%AD_de_gallina.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Feralbt · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Aj%C3%AD_de_gallina.jpg",
+  "article": "https://en.wikipedia.org/wiki/Aj%C3%AD_de_gallina"
+ },
+ "arroz-chaufa": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Arroz_Chaufa_%282663617900%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Arnold Gatilao from Oakland, CA, USA · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Arroz_Chaufa_(2663617900).jpg",
+  "article": "https://en.wikipedia.org/wiki/Arroz_chaufa"
+ },
+ "pollo-a-la-brasa": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Un_cuarto_de_Pollo_a_la_Brasa.JPG/1280px-Un_cuarto_de_Pollo_a_la_Brasa.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Dtarazona · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Un_cuarto_de_Pollo_a_la_Brasa.JPG",
+  "article": "https://en.wikipedia.org/wiki/Pollo_a_la_brasa"
+ },
+ "pasteles-puertorriquenos": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Pasteles.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Portorricensis at English Wikipedia · Public domain · Wikimedia Commons",
+  "license": "Public domain",
+  "file": "https://commons.wikimedia.org/wiki/File:Pasteles.jpg",
+  "article": "https://en.wikipedia.org/wiki/Pasteles"
+ },
+ "asopao-de-pollo": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/b/b2/AsopaodeCamarones.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Luigis1234 · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:AsopaodeCamarones.png",
+  "article": "https://en.wikipedia.org/wiki/Asopao"
+ },
+ "cornbread": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Skillet_cornbread_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Zankopedia · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Skillet_cornbread_(cropped).jpg",
+  "article": "https://en.wikipedia.org/wiki/Cornbread"
+ },
+ "puchero-argentino": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Puchero2.jpg/1280px-Puchero2.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Rodriguín · Public domain · Wikimedia Commons",
+  "license": "Public domain",
+  "file": "https://commons.wikimedia.org/wiki/File:Puchero2.jpg",
+  "article": "https://en.wikipedia.org/wiki/Puchero"
+ },
+ "domoda": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Domoda_Senegal.jpg/1280px-Domoda_Senegal.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Marshiayers · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Domoda_Senegal.jpg",
+  "article": "https://en.wikipedia.org/wiki/Domoda"
+ },
+ "arroz-con-pollo": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Arroz-con-Pollo.jpg/1280px-Arroz-con-Pollo.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Kobako · CC BY-SA 2.5 · Wikimedia Commons",
+  "license": "CC BY-SA 2.5",
+  "file": "https://commons.wikimedia.org/wiki/File:Arroz-con-Pollo.jpg",
+  "article": "https://en.wikipedia.org/wiki/Arroz_con_pollo"
+ },
+ "hot-and-sour-soup": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Ping_SJ_hot_%26_sour_soup.JPG/1280px-Ping_SJ_hot_%26_sour_soup.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: BrokenSphere · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Ping_SJ_hot_%26_sour_soup.JPG",
+  "article": "https://en.wikipedia.org/wiki/Hot_and_sour_soup"
+ },
+ "beef-chow-fun": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Beefchowfoon.jpg/1280px-Beefchowfoon.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: stu_spivack · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Beefchowfoon.jpg",
+  "article": "https://en.wikipedia.org/wiki/Beef_chow_fun"
+ },
+ "wonton-soup": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Pork_Steamed_Wontons.jpg/1280px-Pork_Steamed_Wontons.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Sumit Surai · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Pork_Steamed_Wontons.jpg",
+  "article": "https://en.wikipedia.org/wiki/Wonton"
+ },
+ "caldo-de-costilla": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/1/14/Caldo_y_cilantro.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: No machine-readable author provided. Alextrevelian 006~commonswiki assumed (base · Public domain · Wikimedia Commons",
+  "license": "Public domain",
+  "file": "https://commons.wikimedia.org/wiki/File:Caldo_y_cilantro.JPG",
+  "article": "https://en.wikipedia.org/wiki/Caldo_de_costilla"
+ },
+ "chupe-de-camarones": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Chupe_de_Camarones.jpg/1280px-Chupe_de_Camarones.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Greg Ma · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Chupe_de_Camarones.jpg",
+  "article": "https://en.wikipedia.org/wiki/Chupe"
+ },
+ "carapulcra": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Carapulcra.jpg/1280px-Carapulcra.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: No machine-readable author provided. Manuel González Olaechea assumed (based on  · CC BY 3.0 · Wikimedia Commons",
+  "license": "CC BY 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Carapulcra.jpg",
+  "article": "https://en.wikipedia.org/wiki/Carapulcra"
+ },
+ "vatapa": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Vatap%C3%A1.jpg/1280px-Vatap%C3%A1.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Elingunnur · CC BY 3.0 · Wikimedia Commons",
+  "license": "CC BY 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Vatap%C3%A1.jpg",
+  "article": "https://en.wikipedia.org/wiki/Vatap%C3%A1"
+ },
+ "canjica": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/0/02/Dry_canjica_kernels.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Yardena (talk) (Uploads) · Public domain · Wikimedia Commons",
+  "license": "Public domain",
+  "file": "https://commons.wikimedia.org/wiki/File:Dry_canjica_kernels.jpg",
+  "article": "https://en.wikipedia.org/wiki/Canjica"
+ },
+ "pate-chinois": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Pat%C3%A9_chinois.png/1280px-Pat%C3%A9_chinois.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Marie-Jean42 · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Pat%C3%A9_chinois.png",
+  "article": "https://en.wikipedia.org/wiki/P%C3%A2t%C3%A9_chinois"
+ },
+ "toutons": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Touton_-_Canadian_breakfast_food_%28cropped%29.jpg/1280px-Touton_-_Canadian_breakfast_food_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Bigmacthealmanac · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Touton_-_Canadian_breakfast_food_(cropped).jpg",
+  "article": "https://en.wikipedia.org/wiki/Touton"
+ },
+ "guyanese-pepperpot": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Pepperpot_%2816135006279%29.jpg/1280px-Pepperpot_%2816135006279%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Simon Abrams from Brooklyn, USA · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Pepperpot_(16135006279).jpg",
+  "article": "https://en.wikipedia.org/wiki/Guyanese_pepperpot"
+ },
+ "pinolillo": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Pinolillo_2.jpg/1280px-Pinolillo_2.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: LittleT889 · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Pinolillo_2.jpg",
+  "article": "https://en.wikipedia.org/wiki/Pinolillo"
+ },
+ "eton-mess": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Eton_Mess_2025-2_%28cropped%29.jpg/1280px-Eton_Mess_2025-2_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Exx8 · CC0 · Wikimedia Commons",
+  "license": "CC0",
+  "file": "https://commons.wikimedia.org/wiki/File:Eton_Mess_2025-2_(cropped).jpg",
+  "article": "https://en.wikipedia.org/wiki/Eton_mess"
+ },
+ "bubble-and-squeak": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/-2021-12-03_Pan_fried_Bubble_and_squeak%2C_Trimingham%2C_Norfolk_%284%29.JPG/1280px--2021-12-03_Pan_fried_Bubble_and_squeak%2C_Trimingham%2C_Norfolk_%284%29.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Kolforn (Kolforn) I'd appreciate if you could mail me (Kolforn@gmail.com) if you · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:-2021-12-03_Pan_fried_Bubble_and_squeak,_Trimingham,_Norfolk_(4).JPG",
+  "article": "https://en.wikipedia.org/wiki/Bubble_and_squeak"
+ },
+ "scotch-broth": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Lunch_at_Inveraray_Castle_-_Scotch_broth_%2814342541740%29.jpg/1280px-Lunch_at_Inveraray_Castle_-_Scotch_broth_%2814342541740%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: bnhsu · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Lunch_at_Inveraray_Castle_-_Scotch_broth_(14342541740).jpg",
+  "article": "https://en.wikipedia.org/wiki/Scotch_broth"
+ },
+ "sausage-rolls": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Sausage_roll_-_One_Market%2C_One_Garden_Brighton_%28cropped%29.jpg/1280px-Sausage_roll_-_One_Market%2C_One_Garden_Brighton_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Andy Li · CC0 · Wikimedia Commons",
+  "license": "CC0",
+  "file": "https://commons.wikimedia.org/wiki/File:Sausage_roll_-_One_Market,_One_Garden_Brighton_(cropped).jpg",
+  "article": "https://en.wikipedia.org/wiki/Sausage_roll"
+ },
+ "coronation-chicken": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/English_Coronation_Chicken.jpg/1280px-English_Coronation_Chicken.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: BrigadierG · CC0 · Wikimedia Commons",
+  "license": "CC0",
+  "file": "https://commons.wikimedia.org/wiki/File:English_Coronation_Chicken.jpg",
+  "article": "https://en.wikipedia.org/wiki/Coronation_chicken"
+ },
+ "treacle-tart": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Mary_Berry_treacle_tart_%288131434026%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Tony Hall from London, UK · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Mary_Berry_treacle_tart_(8131434026).jpg",
+  "article": "https://en.wikipedia.org/wiki/Treacle_tart"
+ },
+ "apple-crumble": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Vegan_apple_crumble_%288293111737%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Suzette - www.suzette.nu from Arnhem, Netherlands · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Vegan_apple_crumble_(8293111737).jpg",
+  "article": "https://en.wikipedia.org/wiki/Crumble"
+ },
+ "stovies": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Stovies_containing_beef.jpg/1280px-Stovies_containing_beef.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Mutt Lunker · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Stovies_containing_beef.jpg",
+  "article": "https://en.wikipedia.org/wiki/Stovies"
+ },
+ "cassoulet": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Bowl_of_cassoulet.JPG/1280px-Bowl_of_cassoulet.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: BrokenSphere · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Bowl_of_cassoulet.JPG",
+  "article": "https://en.wikipedia.org/wiki/Cassoulet"
+ },
+ "pot-au-feu": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Pot-au-feu_SAM_2724.JPG/1280px-Pot-au-feu_SAM_2724.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Muesse · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Pot-au-feu_SAM_2724.JPG",
+  "article": "https://en.wikipedia.org/wiki/Pot-au-feu"
+ },
+ "gratin-dauphinois": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Gratin_dauphinois.jpg/1280px-Gratin_dauphinois.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Ludovic Péron · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Gratin_dauphinois.jpg",
+  "article": "https://en.wikipedia.org/wiki/Gratin_dauphinois"
+ },
+ "tartiflette": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Une_tartiflette_sortie_du_four.jpg/1280px-Une_tartiflette_sortie_du_four.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Benoît Prieur · CC0 · Wikimedia Commons",
+  "license": "CC0",
+  "file": "https://commons.wikimedia.org/wiki/File:Une_tartiflette_sortie_du_four.jpg",
+  "article": "https://en.wikipedia.org/wiki/Tartiflette"
+ },
+ "salade-nicoise": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Nizza-Salat_an_der_F_Mittelmeerk%C3%BCste.JPG/1280px-Nizza-Salat_an_der_F_Mittelmeerk%C3%BCste.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Wusel007 · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Nizza-Salat_an_der_F_Mittelmeerk%C3%BCste.JPG",
+  "article": "https://en.wikipedia.org/wiki/Salade_ni%C3%A7oise"
+ },
+ "blanquette-de-veau": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Blanquette_de_veau_%C3%A0_l%27ancienne_04.jpg/1280px-Blanquette_de_veau_%C3%A0_l%27ancienne_04.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Arnaud 25 · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Blanquette_de_veau_%C3%A0_l%27ancienne_04.jpg",
+  "article": "https://fr.wikipedia.org/wiki/Blanquette_de_veau"
+ },
+ "hachis-parmentier": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Hachis_parmentier_01.jpg/1280px-Hachis_parmentier_01.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Bycro · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Hachis_parmentier_01.jpg",
+  "article": "https://fr.wikipedia.org/wiki/Hachis_parmentier"
+ },
+ "moules-marinieres": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Normandy_%2710-_Saint-Vaast-la-Hougue_%284826863803%29.jpg/1280px-Normandy_%2710-_Saint-Vaast-la-Hougue_%284826863803%29.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Archangel12 · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Normandy_%2710-_Saint-Vaast-la-Hougue_(4826863803).jpg",
+  "article": "https://fr.wikipedia.org/wiki/Moules_marini%C3%A8res"
+ },
+ "steak-frites": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Reel_and_Brand_-_September_2021_-_Sarah_Stierch_05.jpg/1280px-Reel_and_Brand_-_September_2021_-_Sarah_Stierch_05.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Missvain · CC BY 4.0 · Wikimedia Commons",
+  "license": "CC BY 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Reel_and_Brand_-_September_2021_-_Sarah_Stierch_05.jpg",
+  "article": "https://en.wikipedia.org/wiki/Steak_frites"
+ },
+ "brandade-de-morue": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Brandada_de_Bacalao_-_098.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: jlastras · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Brandada_de_Bacalao_-_098.jpg",
+  "article": "https://en.wikipedia.org/wiki/Brandade"
+ },
+ "sole-meuniere": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Sole_meuniere_%284689490702%29.jpg/1280px-Sole_meuniere_%284689490702%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Jay Cross from Berkeley, California, US · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Sole_meuniere_(4689490702).jpg",
+  "article": "https://en.wikipedia.org/wiki/Sole_meuni%C3%A8re"
+ },
+ "risotto-alla-milanese": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Risotto_with_speck_and_goat_cheese_%286101067436%29.jpg/1280px-Risotto_with_speck_and_goat_cheese_%286101067436%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Luca Nebuloni from Milan, Italy · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Risotto_with_speck_and_goat_cheese_(6101067436).jpg",
+  "article": "https://en.wikipedia.org/wiki/Risotto"
+ },
+ "cacio-e-pepe": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Cacio_e_pepe.jpg/1280px-Cacio_e_pepe.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Popo le Chien · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Cacio_e_pepe.jpg",
+  "article": "https://en.wikipedia.org/wiki/Cacio_e_pepe"
+ },
+ "pasta-e-fagioli": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Pasta_e_fagioli_cannellini.jpg/1280px-Pasta_e_fagioli_cannellini.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Spinoziano · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Pasta_e_fagioli_cannellini.jpg",
+  "article": "https://en.wikipedia.org/wiki/Pasta_e_fagioli"
+ },
+ "minestrone": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Minestrone_soup_%285%29.jpg/1280px-Minestrone_soup_%285%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Daniel Ziegener · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Minestrone_soup_(5).jpg",
+  "article": "https://en.wikipedia.org/wiki/Minestrone"
+ },
+ "saltimbocca": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Saltimbocca_01.jpg/1280px-Saltimbocca_01.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Arnaud 25 · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Saltimbocca_01.jpg",
+  "article": "https://en.wikipedia.org/wiki/Saltimbocca"
+ },
+ "ribollita": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Ribollita_Siena.jpg/1280px-Ribollita_Siena.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Ta4e Negodue · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Ribollita_Siena.jpg",
+  "article": "https://en.wikipedia.org/wiki/Ribollita"
+ },
+ "arancini": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Arancini_002.jpg/1280px-Arancini_002.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: No machine-readable author provided. Gmelfi assumed (based on copyright claims). · Public domain · Wikimedia Commons",
+  "license": "Public domain",
+  "file": "https://commons.wikimedia.org/wiki/File:Arancini_002.jpg",
+  "article": "https://en.wikipedia.org/wiki/Arancini"
+ },
+ "tiramisu": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Tiramisu_-_Raffaele_Diomede.jpg/1280px-Tiramisu_-_Raffaele_Diomede.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Raffaele Diomede from Pordenone, ITALIA · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Tiramisu_-_Raffaele_Diomede.jpg",
+  "article": "https://en.wikipedia.org/wiki/Tiramisu"
+ },
+ "panna-cotta": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Panna_Cotta_with_cream_and_garnish.jpg/1280px-Panna_Cotta_with_cream_and_garnish.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: hiro · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Panna_Cotta_with_cream_and_garnish.jpg",
+  "article": "https://en.wikipedia.org/wiki/Panna_cotta"
+ },
+ "spezzatino": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/9/9b/001_Spezzatino.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: franzconde · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:001_Spezzatino.jpg",
+  "article": "https://en.wikipedia.org/wiki/Spezzatino"
+ },
+ "cincinnati-chili": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/4-way_Cincinnati_chili_from_Camp_Washington_Chili_in_Cincinnati_OH_USA.jpg/1280px-4-way_Cincinnati_chili_from_Camp_Washington_Chili_in_Cincinnati_OH_USA.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Valereee · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:4-way_Cincinnati_chili_from_Camp_Washington_Chili_in_Cincinnati_OH_USA.jpg",
+  "article": "https://en.wikipedia.org/wiki/Cincinnati_chili"
+ },
+ "philly-cheesesteak": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/PatsCheesesteak.jpg/1280px-PatsCheesesteak.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Unknown author · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:PatsCheesesteak.jpg",
+  "article": "https://en.wikipedia.org/wiki/Cheesesteak"
+ },
+ "po-boy": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/8/89/Shrimppoboy.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: The original uploader was Perlow at English Wikipedia. · Public domain · Wikimedia Commons",
+  "license": "Public domain",
+  "file": "https://commons.wikimedia.org/wiki/File:Shrimppoboy.jpg",
+  "article": "https://en.wikipedia.org/wiki/Po'_boy"
+ },
+ "reuben-sandwich": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Katz%27s_Deli_-_Lunch.jpg/1280px-Katz%27s_Deli_-_Lunch.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Ernesto Andrade · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Katz%27s_Deli_-_Lunch.jpg",
+  "article": "https://en.wikipedia.org/wiki/Reuben_sandwich"
+ },
+ "cobb-salad": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Cobb_salad%2C_15_October_2010.jpg/1280px-Cobb_salad%2C_15_October_2010.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Jodimichelle · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Cobb_salad,_15_October_2010.jpg",
+  "article": "https://en.wikipedia.org/wiki/Cobb_salad"
+ },
+ "chicken-fried-steak": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/6/6f/CountryFriedSteak.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: L’auteur n’a pas pu être identifié automatiquement. Il est supposé qu'il s'agit  · CC BY-SA 2.5 · Wikimedia Commons",
+  "license": "CC BY-SA 2.5",
+  "file": "https://commons.wikimedia.org/wiki/File:CountryFriedSteak.jpg",
+  "article": "https://fr.wikipedia.org/wiki/Chicken_fried_steak"
+ },
+ "brunswick-stew": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Brunswick_stew.jpg/1280px-Brunswick_stew.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Joe Loong · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Brunswick_stew.jpg",
+  "article": "https://en.wikipedia.org/wiki/Brunswick_stew"
+ },
+ "key-lime-pie": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Slice_of_Key_Lime_Pie.jpg/1280px-Slice_of_Key_Lime_Pie.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Louiemantia · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Slice_of_Key_Lime_Pie.jpg",
+  "article": "https://en.wikipedia.org/wiki/Key_lime_pie"
+ },
+ "whoopie-pie": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/4/43/Whoopie_pie_with_dusting_of_confectioner%27s_sugar.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Arnold Gatilao · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Whoopie_pie_with_dusting_of_confectioner%27s_sugar.jpg",
+  "article": "https://en.wikipedia.org/wiki/Whoopie_pie"
+ },
+ "shoofly-pie": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/4/43/Wet-bottom_Shoofly_Pie.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Syounan Taji · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Wet-bottom_Shoofly_Pie.jpg",
+  "article": "https://en.wikipedia.org/wiki/Shoofly_pie"
+ },
+ "oyster-stew": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Oyster_stew.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Kent Wang · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Oyster_stew.jpg",
+  "article": "https://en.wikipedia.org/wiki/Oyster_stew"
+ },
+ "grits-and-grillades": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/GreenGoddessGritsGrillades.JPG/1280px-GreenGoddessGritsGrillades.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Infrogmation of New Orleans · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:GreenGoddessGritsGrillades.JPG",
+  "article": "https://en.wikipedia.org/wiki/Grillades"
+ },
+ "hot-brown": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Hot_Brown%2C_Brown_Hotel.jpg/1280px-Hot_Brown%2C_Brown_Hotel.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: IluvatarEru · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Hot_Brown,_Brown_Hotel.jpg",
+  "article": "https://en.wikipedia.org/wiki/Hot_Brown"
+ },
+ "shrimp-creole": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Shrimp_creole.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Scott · Public domain · Wikimedia Commons",
+  "license": "Public domain",
+  "file": "https://commons.wikimedia.org/wiki/File:Shrimp_creole.jpg",
+  "article": "https://en.wikipedia.org/wiki/Shrimp_creole"
+ },
+ "crawfish-pie": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Cross-Section_of_Crawfish_Pie.jpg/1280px-Cross-Section_of_Crawfish_Pie.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Shoshanah · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Cross-Section_of_Crawfish_Pie.jpg",
+  "article": "https://en.wikipedia.org/wiki/Crawfish_pie"
+ },
+ "oysters-rockefeller": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Oysters_Rockefeller_at_Galatoires.jpg/1280px-Oysters_Rockefeller_at_Galatoires.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: David Veksler · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Oysters_Rockefeller_at_Galatoires.jpg",
+  "article": "https://en.wikipedia.org/wiki/Oysters_Rockefeller"
+ },
+ "muffuletta": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Centralcollage.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Original uploader was Perlow at en.wikipedia · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Centralcollage.jpg",
+  "article": "https://en.wikipedia.org/wiki/Muffuletta"
+ },
+ "cholent": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Chol_001.jpg/1280px-Chol_001.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Gilabrand · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Chol_001.jpg",
+  "article": "https://en.wikipedia.org/wiki/Cholent"
+ },
+ "challah": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Challah_Bread_Six_Braid_1.JPG/1280px-Challah_Bread_Six_Braid_1.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Aviv Hod · CC BY 3.0 · Wikimedia Commons",
+  "license": "CC BY 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Challah_Bread_Six_Braid_1.JPG",
+  "article": "https://en.wikipedia.org/wiki/Challah"
+ },
+ "kasha-varnishkes": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Kasha-Varnishkas.jpg/1280px-Kasha-Varnishkas.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Tjingko · CC BY 3.0 · Wikimedia Commons",
+  "license": "CC BY 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Kasha-Varnishkas.jpg",
+  "article": "https://en.wikipedia.org/wiki/Kasha_varnishkes"
+ },
+ "rugelach": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/ChocolateRugelach.JPG/1280px-ChocolateRugelach.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Yair rand · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:ChocolateRugelach.JPG",
+  "article": "https://en.wikipedia.org/wiki/Rugelach"
+ },
+ "mazamorra": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Mazamorra_de_Paraguay.jpg/1280px-Mazamorra_de_Paraguay.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Mil va · Public domain · Wikimedia Commons",
+  "license": "Public domain",
+  "file": "https://commons.wikimedia.org/wiki/File:Mazamorra_de_Paraguay.jpg",
+  "article": "https://en.wikipedia.org/wiki/Mazamorra"
+ },
+ "aguadito-de-pollo": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Aguadito.jpg/1280px-Aguadito.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: MiguelAlanCS · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Aguadito.jpg",
+  "article": "https://en.wikipedia.org/wiki/Aguadito_de_pollo"
+ },
+ "colada-morada": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Colada_morada.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Juan Jorge Arellano Lima, Perú · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Colada_morada.jpg",
+  "article": "https://en.wikipedia.org/wiki/Colada_morada"
+ },
+ "cachapas": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Cooking_a_cachapa.jpg/1280px-Cooking_a_cachapa.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Wilfredor · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Cooking_a_cachapa.jpg",
+  "article": "https://en.wikipedia.org/wiki/Cachapa"
+ },
+ "toad-in-the-hole": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/0/01/Toad_in_the_hole.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Robert Gibert · Public domain · Wikimedia Commons",
+  "license": "Public domain",
+  "file": "https://commons.wikimedia.org/wiki/File:Toad_in_the_hole.jpg",
+  "article": "https://en.wikipedia.org/wiki/Toad_in_the_hole"
+ },
+ "lancashire-hotpot": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/9/91/Lancashire_hotpot.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: alexcwood Camera location51° 23′ 55.2″ N, 0° 18′ 02.4″ W View this and other nea · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Lancashire_hotpot.jpg",
+  "article": "https://en.wikipedia.org/wiki/Lancashire_hotpot"
+ },
+ "cullen-skink": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Cullen_Skink.JPG/1280px-Cullen_Skink.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Metukkalihis · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Cullen_Skink.JPG",
+  "article": "https://en.wikipedia.org/wiki/Cullen_skink"
+ },
+ "welsh-cawl": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/4/40/Cawl_Cymreig.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Rhyshuw1 at Welsh Wikipedia · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Cawl_Cymreig.jpg",
+  "article": "https://en.wikipedia.org/wiki/Cawl"
+ },
+ "cauliflower-cheese": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Cauliflower_cheese_side_dish.jpg/1280px-Cauliflower_cheese_side_dish.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: AnemoneProjectors - Peter O'Connor (talk; Flickr) · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Cauliflower_cheese_side_dish.jpg",
+  "article": "https://en.wikipedia.org/wiki/Cauliflower_cheese"
+ },
+ "sticky-toffee-pudding": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Sticky_toffee_pudding_at_the_Black_Swan_-_Stierch.jpg/1280px-Sticky_toffee_pudding_at_the_Black_Swan_-_Stierch.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Sarah Stierch · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Sticky_toffee_pudding_at_the_Black_Swan_-_Stierch.jpg",
+  "article": "https://en.wikipedia.org/wiki/Sticky_toffee_pudding"
+ },
+ "cottage-pie": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/5/59/Shepherdspie2.JPG?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Susieclue · Public domain · Wikimedia Commons",
+  "license": "Public domain",
+  "file": "https://commons.wikimedia.org/wiki/File:Shepherdspie2.JPG",
+  "article": "https://fr.wikipedia.org/wiki/Cottage_pie"
+ },
+ "bangers-and-mash": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/6/68/Bangers_and_mash_1.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: avlxyz · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Bangers_and_mash_1.jpg",
+  "article": "https://fr.wikipedia.org/wiki/Bangers_and_mash"
+ },
+ "bouillabaisse": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/2/24/Bullabessa.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Slastic · CC BY 3.0 · Wikimedia Commons",
+  "license": "CC BY 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Bullabessa.jpg",
+  "article": "https://en.wikipedia.org/wiki/Bouillabaisse"
+ },
+ "aligot": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Bol_d%27aligot.jpg/1280px-Bol_d%27aligot.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Slastic · Public domain · Wikimedia Commons",
+  "license": "Public domain",
+  "file": "https://commons.wikimedia.org/wiki/File:Bol_d%27aligot.jpg",
+  "article": "https://en.wikipedia.org/wiki/Aligot"
+ },
+ "soupe-au-pistou": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Pistour-4.JPG/1280px-Pistour-4.JPG?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: 120 / V. Mourre · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Pistour-4.JPG",
+  "article": "https://fr.wikipedia.org/wiki/Soupe_au_pistou"
+ },
+ "crab-cakes": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/A_Delicious_Crabcake_at_the_Middleton_Tavern.jpg/1280px-A_Delicious_Crabcake_at_the_Middleton_Tavern.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Kathleen Conklin · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:A_Delicious_Crabcake_at_the_Middleton_Tavern.jpg",
+  "article": "https://en.wikipedia.org/wiki/Crab_cake"
+ },
+ "italian-beef-sandwich": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Buona_Chicago%27s_Original_Italian_Beef.jpg/1280px-Buona_Chicago%27s_Original_Italian_Beef.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: The Buona Companies · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Buona_Chicago%27s_Original_Italian_Beef.jpg",
+  "article": "https://en.wikipedia.org/wiki/Italian_beef"
+ },
+ "crawfish-etouffee": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Crawfish_etouffee.jpg/1280px-Crawfish_etouffee.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: jeffreyw · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Crawfish_etouffee.jpg",
+  "article": "https://en.wikipedia.org/wiki/%C3%89touff%C3%A9e"
+ },
+ "kreplach": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Kreplach_ClearSoup.jpg/1280px-Kreplach_ClearSoup.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Zlerman · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Kreplach_ClearSoup.jpg",
+  "article": "https://fr.wikipedia.org/wiki/Kreplach"
+ },
+ "pad-see-ew": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Pad_see_ew.jpg/1280px-Pad_see_ew.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: stu_spivack · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Pad_see_ew.jpg",
+  "article": "https://en.wikipedia.org/wiki/Pad_see_ew"
+ },
+ "kimchi-jjigae": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Korean_stew_dish_-_Kimchi-jjigae_Kimchi_Stew_2019_%2801%29.jpg/1280px-Korean_stew_dish_-_Kimchi-jjigae_Kimchi_Stew_2019_%2801%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: 한국농수산식품유통공사 · KOGL Type 1 · Wikimedia Commons",
+  "license": "KOGL Type 1",
+  "file": "https://commons.wikimedia.org/wiki/File:Korean_stew_dish_-_Kimchi-jjigae_Kimchi_Stew_2019_(01).jpg",
+  "article": "https://en.wikipedia.org/wiki/Kimchi-jjigae"
+ },
+ "sundubu-jjigae": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/0/02/Sundubu-jjigae.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: 행복한 초록개구리 · CC BY 4.0 · Wikimedia Commons",
+  "license": "CC BY 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Sundubu-jjigae.jpg",
+  "article": "https://en.wikipedia.org/wiki/Sundubu-jjigae"
+ },
+ "samgyeopsal": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Samgyeopsal-gui.jpg/1280px-Samgyeopsal-gui.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: jinsoo jang · CC0 · Wikimedia Commons",
+  "license": "CC0",
+  "file": "https://commons.wikimedia.org/wiki/File:Samgyeopsal-gui.jpg",
+  "article": "https://en.wikipedia.org/wiki/Samgyeopsal"
+ },
+ "seolleongtang": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Seolleongtang2024.jpg/1280px-Seolleongtang2024.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Kimhs5400 · CC BY 4.0 · Wikimedia Commons",
+  "license": "CC BY 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Seolleongtang2024.jpg",
+  "article": "https://en.wikipedia.org/wiki/Seolleongtang"
+ },
+ "opor-ayam": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Opor_Ayam_Telur_Pindang.JPG/1280px-Opor_Ayam_Telur_Pindang.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Sakurai Midori · CC BY 3.0 · Wikimedia Commons",
+  "license": "CC BY 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Opor_Ayam_Telur_Pindang.JPG",
+  "article": "https://en.wikipedia.org/wiki/Opor_ayam"
+ },
+ "bakwan": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Cabbage_fritters_gorengan.JPG/1280px-Cabbage_fritters_gorengan.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Sakurai Midori · CC BY 3.0 · Wikimedia Commons",
+  "license": "CC BY 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Cabbage_fritters_gorengan.JPG",
+  "article": "https://en.wikipedia.org/wiki/Bakwan"
+ },
+ "rawon": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Rawon_Setan_II.jpg/1280px-Rawon_Setan_II.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: christian razukas from Honolulu, Hawaii · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Rawon_Setan_II.jpg",
+  "article": "https://en.wikipedia.org/wiki/Rawon"
+ },
+ "soto-ayam": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Soto_ayam.JPG/1280px-Soto_ayam.JPG?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Sakurai Midori · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Soto_ayam.JPG",
+  "article": "https://fr.wikipedia.org/wiki/Soto_ayam"
+ },
+ "nasi-uduk": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Nasi_uduk_netherlands.jpg/1280px-Nasi_uduk_netherlands.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Takeaway · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Nasi_uduk_netherlands.jpg",
+  "article": "https://en.wikipedia.org/wiki/Nasi_uduk"
+ },
+ "asinan": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Asinan_Betawi_Sarinah.JPG/1280px-Asinan_Betawi_Sarinah.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Gunawan Kartapranata · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Asinan_Betawi_Sarinah.JPG",
+  "article": "https://en.wikipedia.org/wiki/Asinan"
+ },
+ "gazpacho": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Gazpacho_Malague%C3%B1o_con_su_%E2%80%9Cpica%C3%ADto%E2%80%9D_-_Moreno%2C_Playa_Burriana_%28cropped%29.jpg/1280px-Gazpacho_Malague%C3%B1o_con_su_%E2%80%9Cpica%C3%ADto%E2%80%9D_-_Moreno%2C_Playa_Burriana_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Haydn Blackey · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Gazpacho_Malague%C3%B1o_con_su_%E2%80%9Cpica%C3%ADto%E2%80%9D_-_Moreno,_Playa_Burriana_(cropped).jpg",
+  "article": "https://en.wikipedia.org/wiki/Gazpacho"
+ },
+ "pisto": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Pisto.jpg/1280px-Pisto.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Boca Dorada · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Pisto.jpg",
+  "article": "https://en.wikipedia.org/wiki/Pisto"
+ },
+ "cocido": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Cozido_de_gr%C3%A3o.jpg/1280px-Cozido_de_gr%C3%A3o.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Elingunnur · CC BY 3.0 · Wikimedia Commons",
+  "license": "CC BY 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Cozido_de_gr%C3%A3o.jpg",
+  "article": "https://en.wikipedia.org/wiki/Cocido"
+ },
+ "fabada": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Fabada_en_cazuela_de_barro.jpg/1280px-Fabada_en_cazuela_de_barro.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Juan J. Martínez from Valencia, España · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Fabada_en_cazuela_de_barro.jpg",
+  "article": "https://en.wikipedia.org/wiki/Fabada_asturiana"
+ },
+ "nikujaga": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Braised_pork_and_potatoes_%283089327692%29.jpg/1280px-Braised_pork_and_potatoes_%283089327692%29.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Yumi Kimura from Yokohama, JAPAN · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Braised_pork_and_potatoes_(3089327692).jpg",
+  "article": "https://fr.wikipedia.org/wiki/Nikujaga"
+ },
+ "oyakodon": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Oyakodon_003.jpg/1280px-Oyakodon_003.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Ocdp · CC0 · Wikimedia Commons",
+  "license": "CC0",
+  "file": "https://commons.wikimedia.org/wiki/File:Oyakodon_003.jpg",
+  "article": "https://fr.wikipedia.org/wiki/Oyakodon"
+ },
+ "tonkatsu": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Tonkatsu_of_Kimukatsu.jpg/1280px-Tonkatsu_of_Kimukatsu.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Minseong Kim · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Tonkatsu_of_Kimukatsu.jpg",
+  "article": "https://fr.wikipedia.org/wiki/Tonkatsu"
+ },
+ "yakisoba": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Yakisoba_01.jpg/1280px-Yakisoba_01.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Arnaud 25 · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Yakisoba_01.jpg",
+  "article": "https://fr.wikipedia.org/wiki/Yakisoba"
+ },
+ "onigiri": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Onigiri_002.jpg/1280px-Onigiri_002.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Ocdp · CC0 · Wikimedia Commons",
+  "license": "CC0",
+  "file": "https://commons.wikimedia.org/wiki/File:Onigiri_002.jpg",
+  "article": "https://fr.wikipedia.org/wiki/Onigiri"
+ },
+ "ochazuke": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Sake_chazuke_by_matsukawa1971.jpg/1280px-Sake_chazuke_by_matsukawa1971.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: matsukawa1971 · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Sake_chazuke_by_matsukawa1971.jpg",
+  "article": "https://fr.wikipedia.org/wiki/Ochazuke"
+ },
+ "rajma": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Rajma_Masala_%2832081557778%29.jpg/1280px-Rajma_Masala_%2832081557778%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Gaurav Nemade · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Rajma_Masala_(32081557778).jpg",
+  "article": "https://en.wikipedia.org/wiki/Rajma"
+ },
+ "baingan-bharta": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Baigan_Bharta_from_Nagpur.JPG/1280px-Baigan_Bharta_from_Nagpur.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Dheerajk88 · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Baigan_Bharta_from_Nagpur.JPG",
+  "article": "https://en.wikipedia.org/wiki/Baingan_bharta"
+ },
+ "kadhi": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Kadhi_Pakora.jpg/1280px-Kadhi_Pakora.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Ams4wiki · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Kadhi_Pakora.jpg",
+  "article": "https://en.wikipedia.org/wiki/Kadhi"
+ },
+ "seekh-kebab": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Pakistani_Food_Beef_Kabobs.jpg/1280px-Pakistani_Food_Beef_Kabobs.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Jess Lander from Culver City, CA, USA · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Pakistani_Food_Beef_Kabobs.jpg",
+  "article": "https://en.wikipedia.org/wiki/Seekh_kebab"
+ },
+ "rasam": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Rasam.JPG/1280px-Rasam.JPG?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Miansari66 · Public domain · Wikimedia Commons",
+  "license": "Public domain",
+  "file": "https://commons.wikimedia.org/wiki/File:Rasam.JPG",
+  "article": "https://fr.wikipedia.org/wiki/Rasam"
+ },
+ "pico-de-gallo": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Mmm..._Pico_de_Gallo_%285923456035%29.jpg/1280px-Mmm..._Pico_de_Gallo_%285923456035%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: jeffreyw · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Mmm..._Pico_de_Gallo_(5923456035).jpg",
+  "article": "https://en.wikipedia.org/wiki/Pico_de_gallo"
+ },
+ "picadillo": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Picadillo_and_rice.jpg/1280px-Picadillo_and_rice.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Cary Bass · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Picadillo_and_rice.jpg",
+  "article": "https://en.wikipedia.org/wiki/Picadillo"
+ },
+ "entomatadas": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Entomatadas_preparadas.jpg/1280px-Entomatadas_preparadas.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Lizbeth Gomez · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Entomatadas_preparadas.jpg",
+  "article": "https://en.wikipedia.org/wiki/Entomatada"
+ },
+ "soupe-kandia": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Soupou_Kandja_preparation.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: T.K. Naliaka · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Soupou_Kandja_preparation.jpg",
+  "article": "https://en.wikipedia.org/wiki/Soupe_kandia"
+ },
+ "zaalouk": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Zaalouk-01.JPG/1280px-Zaalouk-01.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Tamorlan · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Zaalouk-01.JPG",
+  "article": "https://en.wikipedia.org/wiki/Zaalouk"
+ },
+ "bissara": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/4/42/Bissara_Moroccan_split_pea_and_fava_bean_soup.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Ruby Josephine Smith · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Bissara_Moroccan_split_pea_and_fava_bean_soup.jpg",
+  "article": "https://en.wikipedia.org/wiki/Bissara"
+ },
+ "rfissa": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Rfissa_marocaine.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Mokhtaroo · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Rfissa_marocaine.jpg",
+  "article": "https://en.wikipedia.org/wiki/Rfissa"
+ },
+ "pastilla": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Bisteeya.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Krista · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Bisteeya.jpg",
+  "article": "https://en.wikipedia.org/wiki/Pastilla"
+ },
+ "knafeh": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/c/c8/K%C3%BCnefe.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: elif ayse · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:K%C3%BCnefe.jpg",
+  "article": "https://fr.wikipedia.org/wiki/Knafeh"
+ },
+ "hawawshi": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Egyptian_meatloaf.jpg/1280px-Egyptian_meatloaf.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Mkevy · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Egyptian_meatloaf.jpg",
+  "article": "https://en.wikipedia.org/wiki/Hawawshi"
+ },
+ "basbousa": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Basboosa.jpg/1280px-Basboosa.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: stu_spivack · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Basboosa.jpg",
+  "article": "https://en.wikipedia.org/wiki/Basbousa"
+ },
+ "om-ali": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Umm_Ali.JPG/1280px-Umm_Ali.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Miansari66 · CC0 · Wikimedia Commons",
+  "license": "CC0",
+  "file": "https://commons.wikimedia.org/wiki/File:Umm_Ali.JPG",
+  "article": "https://en.wikipedia.org/wiki/Om_Ali"
+ },
+ "fattah": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/0/08/%D9%81%D8%AA%D9%91%D8%A9_%D8%A8%D8%A7%D9%84%D9%84%D9%88%D8%B2_%D9%88_%D8%A7%D9%84%D8%B3%D9%91%D9%85%D9%86.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Eaeeae · CC BY 3.0 · Wikimedia Commons",
+  "license": "CC BY 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:%D9%81%D8%AA%D9%91%D8%A9_%D8%A8%D8%A7%D9%84%D9%84%D9%88%D8%B2_%D9%88_%D8%A7%D9%84%D8%B3%D9%91%D9%85%D9%86.jpg",
+  "article": "https://fr.wikipedia.org/wiki/Fattah"
+ },
+ "mucver": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Zucchini_Fritters_-_Lunch_at_Yanyali_Fehmi_Lokantasi_%286421047753%29.jpg/1280px-Zucchini_Fritters_-_Lunch_at_Yanyali_Fehmi_Lokantasi_%286421047753%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: William Neuheisel from DC, US · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Zucchini_Fritters_-_Lunch_at_Yanyali_Fehmi_Lokantasi_(6421047753).jpg",
+  "article": "https://en.wikipedia.org/wiki/M%C3%BCcver"
+ },
+ "chraime": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/b/b0/%D7%A6%D7%9C%D7%97%D7%AA_%D7%97%D7%A8%D7%99%D7%99%D7%9E%D7%94.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Bar.levy141 · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:%D7%A6%D7%9C%D7%97%D7%AA_%D7%97%D7%A8%D7%99%D7%99%D7%9E%D7%94.png",
+  "article": "https://en.wikipedia.org/wiki/Chraime"
+ },
+ "matbucha": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/2008_04_23_-_Laurel_-_Sauce.JPG/1280px-2008_04_23_-_Laurel_-_Sauce.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Andrew Bossi · CC BY-SA 2.5 · Wikimedia Commons",
+  "license": "CC BY-SA 2.5",
+  "file": "https://commons.wikimedia.org/wiki/File:2008_04_23_-_Laurel_-_Sauce.JPG",
+  "article": "https://en.wikipedia.org/wiki/Matbucha"
+ },
+ "orez-shu-it": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Orez_Shu%27it_rice_and_beans.jpg/1280px-Orez_Shu%27it_rice_and_beans.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: abejschwartz · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Orez_Shu%27it_rice_and_beans.jpg",
+  "article": "https://en.wikipedia.org/wiki/Orez_Shu'it"
+ },
+ "bourekas": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/1/17/Bourekas.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Shlomif at en.wikipedia · Public domain · Wikimedia Commons",
+  "license": "Public domain",
+  "file": "https://commons.wikimedia.org/wiki/File:Bourekas.jpg",
+  "article": "https://en.wikipedia.org/wiki/Bourekas"
+ },
+ "gheimeh": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Gheymeh_stew.jpg/1280px-Gheymeh_stew.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Kalpase · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Gheymeh_stew.jpg",
+  "article": "https://en.wikipedia.org/wiki/Gheimeh"
+ },
+ "fesenjan": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Khoresht-e_fesenjan.jpg/1280px-Khoresht-e_fesenjan.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: stringparts · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Khoresht-e_fesenjan.jpg",
+  "article": "https://en.wikipedia.org/wiki/Fesenj%C4%81n"
+ },
+ "khoresh-bademjan": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Eggplant_stew_persian.jpg/1280px-Eggplant_stew_persian.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: مانفی · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Eggplant_stew_persian.jpg",
+  "article": "https://en.wikipedia.org/wiki/Khoresh_bademjan"
+ },
+ "tahchin": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/8/85/Tachin.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Renegadesaba · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Tachin.jpg",
+  "article": "https://en.wikipedia.org/wiki/Tahchin"
+ },
+ "coddle": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Irish_Coddle.jpg/1280px-Irish_Coddle.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Shushshello · CC0 · Wikimedia Commons",
+  "license": "CC0",
+  "file": "https://commons.wikimedia.org/wiki/File:Irish_Coddle.jpg",
+  "article": "https://en.wikipedia.org/wiki/Coddle"
+ },
+ "boxty": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Boxty_triangle.jpg/1280px-Boxty_triangle.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: さえぼー · CC0 · Wikimedia Commons",
+  "license": "CC0",
+  "file": "https://commons.wikimedia.org/wiki/File:Boxty_triangle.jpg",
+  "article": "https://en.wikipedia.org/wiki/Boxty"
+ },
+ "bacon-and-cabbage": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/7/78/Bacon_and_Cabbage_in_Ireland.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Zackgallagher · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Bacon_and_Cabbage_in_Ireland.jpg",
+  "article": "https://en.wikipedia.org/wiki/Bacon_and_cabbage"
+ },
+ "churrasco": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Churrasco00003.jpg/1280px-Churrasco00003.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Leonardo Sakaki · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Churrasco00003.jpg",
+  "article": "https://en.wikipedia.org/wiki/Churrasco"
+ },
+ "toast-skagen": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Toast_skagen_med_l%C3%B6jrom_och_citron%2C_November_2023.jpg/1280px-Toast_skagen_med_l%C3%B6jrom_och_citron%2C_November_2023.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Liamking17 · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Toast_skagen_med_l%C3%B6jrom_och_citron,_November_2023.jpg",
+  "article": "https://en.wikipedia.org/wiki/Toast_Skagen"
+ },
+ "kladdkaka": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/1/13/Kaffereptarta.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: L’auteur n’a pas pu être identifié automatiquement. Il est supposé qu'il s'agit  · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Kaffereptarta.jpg",
+  "article": "https://fr.wikipedia.org/wiki/Kladdkaka"
+ },
+ "pyttipanna": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Pyttipanna.JPG/1280px-Pyttipanna.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Skivsamlare · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Pyttipanna.JPG",
+  "article": "https://en.wikipedia.org/wiki/Pyttipanna"
+ },
+ "edikang-ikong": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/0/07/Edikang_ikong.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Aderiqueza · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Edikang_ikong.jpg",
+  "article": "https://en.wikipedia.org/wiki/Edikang_ikong"
+ },
+ "ofada-rice": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Ofada_rise_with_fried_plantain_and_beaf.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Itsmrchacha · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Ofada_rise_with_fried_plantain_and_beaf.jpg",
+  "article": "https://en.wikipedia.org/wiki/Ofada_rice"
+ },
+ "nkwobi": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Nkwobi_made_with_Chevon.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Bukky658 · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Nkwobi_made_with_Chevon.jpg",
+  "article": "https://en.wikipedia.org/wiki/Nkwobi"
+ },
+ "gizdodo": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/4/43/Chinwe_Uzoma_kitchen_%26_Lifestyle_-_How_to_make_gizdodo_-_This_is_so_GOOD%21%21%21_Chinwe_Uzoma_Kitchen_%26_Lifestyle.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Chinwe Uzoma kitchen &amp; Lifestyle · CC BY 3.0 · Wikimedia Commons",
+  "license": "CC BY 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Chinwe_Uzoma_kitchen_%26_Lifestyle_-_How_to_make_gizdodo_-_This_is_so_GOOD!!!_Chinwe_Uzoma_Kitchen_%26_Lifestyle.png",
+  "article": "https://en.wikipedia.org/wiki/Gizdodo"
+ },
+ "linsen-mit-spatzle": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Linsen_Spaetzle_2.jpg/1280px-Linsen_Spaetzle_2.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: K. Jähne, cooking by B. Gross, Merops image editing · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Linsen_Spaetzle_2.jpg",
+  "article": "https://en.wikipedia.org/wiki/Linsen_mit_Sp%C3%A4tzle"
+ },
+ "pichelsteiner": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Pichelsteiner_Eintopf.jpg/1280px-Pichelsteiner_Eintopf.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Josef Türk Jun. from Reit im Winkl, Deutschland · CC BY-SA 2.0 · Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Pichelsteiner_Eintopf.jpg",
+  "article": "https://en.wikipedia.org/wiki/Pichelsteiner"
+ },
+ "himmel-und-erde": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/2016-01-03_Himmel_und_Erde_anagoria.JPG/1280px-2016-01-03_Himmel_und_Erde_anagoria.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Anagoria · CC BY 3.0 · Wikimedia Commons",
+  "license": "CC BY 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:2016-01-03_Himmel_und_Erde_anagoria.JPG",
+  "article": "https://en.wikipedia.org/wiki/Himmel_und_Erde"
+ },
+ "labskaus": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Hamburger_Labskaus_1.jpg/1280px-Hamburger_Labskaus_1.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: GeoTrinity · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Hamburger_Labskaus_1.jpg",
+  "article": "https://en.wikipedia.org/wiki/Labskaus"
+ },
+ "kohlrouladen": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Unsliced_Flank_Roulade.jpg/1280px-Unsliced_Flank_Roulade.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Robspinella · CC BY-SA 3.0 · Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Unsliced_Flank_Roulade.jpg",
+  "article": "https://en.wikipedia.org/wiki/Roulade"
+ },
+ "tchaka": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Tchaka.jpg/1280px-Tchaka.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: LittleT889 · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Tchaka.jpg",
+  "article": "https://en.wikipedia.org/wiki/Tchaka"
+ },
+ "pelau": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Trinidadian_Chicken_Pelau_%2815399269506%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: Arnold Gatilao from Oakland, CA, USA · CC BY 2.0 · Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Trinidadian_Chicken_Pelau_(15399269506).jpg",
+  "article": "https://en.wikipedia.org/wiki/Pelau"
+ },
+ "light-soup": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Light_soup_with_fufu.JPG/1280px-Light_soup_with_fufu.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: ZSM · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Light_soup_with_fufu.JPG",
+  "article": "https://en.wikipedia.org/wiki/Light_soup"
+ },
+ "palm-nut-soup": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Palm_nut_soup_close_up_02.jpg/1280px-Palm_nut_soup_close_up_02.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Nkansahrexford · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Palm_nut_soup_close_up_02.jpg",
+  "article": "https://en.wikipedia.org/wiki/Palm_nut_soup"
+ },
+ "chikwangue": {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/0/07/Cassava_Bread_-_cassava_cooked_in_leaf_wrap_%28Kwanga%2C_Chikwangue%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Photo: T.K. Naliaka · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Cassava_Bread_-_cassava_cooked_in_leaf_wrap_(Kwanga,_Chikwangue).jpg",
+  "article": "https://en.wikipedia.org/wiki/Chikwangue"
+ },
+ "sauce-graine": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Graine_de_plamier.JPG/1280px-Graine_de_plamier.JPG?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: Jacquitoz · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Graine_de_plamier.JPG",
+  "article": "https://fr.wikipedia.org/wiki/Sauce_graine"
+ },
+ "chicken-chettinad": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Chettinad_Chicken_Fry-Home-AndhraPradesh-005.jpg/1280px-Chettinad_Chicken_Fry-Home-AndhraPradesh-005.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Photo: M N Swarna · CC BY-SA 4.0 · Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "file": "https://commons.wikimedia.org/wiki/File:Chettinad_Chicken_Fry-Home-AndhraPradesh-005.jpg",
+  "article": "https://en.wikipedia.org/wiki/Chicken_Chettinad"
  }
 };

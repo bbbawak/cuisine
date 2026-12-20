@@ -229,12 +229,13 @@ export const starterRecipes = [
       "https://www.recipetineats.com/mushroom-risotto/"
     ],
     "originNote": "AI-assisted Cuisine preparation, not kitchen-tested. The photograph represents this dish, not this exact recipe. Related source recipes are linked for review.",
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Mushroom_risotto_%283990739885%29.jpg/960px-Mushroom_risotto_%283990739885%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "imageSource": "photograph",
+    "image": "/photos/editorial-risotto.jpg",
+    "imageSource": "generated",
     "imageLevel": 2,
-    "imageCredit": "Photo: Karen and Brad Emerson · CC BY 2.0 · Wikimedia Commons",
-    "imageLicense": "CC BY 2.0",
-    "imageFile": "https://commons.wikimedia.org/wiki/File:Mushroom_risotto_(3990739885).jpg",
+    "imageLabel": "Mushroom Risotto. AI-generated image, not a photograph of this dish.",
+    "imageCredit": "",
+    "imageLicense": "",
+    "imageFile": "",
     "aiAssisted": true
   },
   {

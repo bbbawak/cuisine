@@ -76,6 +76,7 @@ function present(post, viewer, rows) {
     sourcePost: post.sourcePost || null,
     kind: KINDS.includes(post.kind) ? post.kind : 'meal',
     recipeId: post.recipeId || '',
+    recipeRevision: post.recipeRevision || '',
     recipeTitle: post.recipeTitle || '',
     meal: ['breakfast', 'lunch', 'dinner'].includes(post.meal) ? post.meal : '',
     meals: post.meals || (post.meal ? [post.meal] : []),
@@ -148,7 +149,7 @@ export function createFeed({ file, follows: followRows } = {}) {
       return posts
         .filter((post) => (videos ? Boolean(post.video) && canSee(post, viewer, rows()) : laneMatch(post, viewer, rows(), chosen)))
         .filter(post=>postMatchesSearch(post,options.q))
-        .filter(post=>!options.kind||options.kind==='all'||(options.kind==='recipes'?Boolean(post.recipeId):options.kind==='photos'?Boolean(post.photos.length):(post.kind||'meal')===options.kind))
+        .filter(post=>!options.kind||options.kind==='all'||(options.kind==='posts'?!post.video:options.kind==='recipes'?Boolean(post.recipeId):options.kind==='photos'?Boolean(post.photos.length):(post.kind||'meal')===options.kind))
         .sort((a, b) => String(b?.createdAt).localeCompare(String(a?.createdAt)) || String(b?.id).localeCompare(String(a?.id)))
         .slice(0, options.all ? undefined : 40)
         .map((post) => present(post, viewer, rows()));
@@ -172,6 +173,22 @@ export function createFeed({ file, follows: followRows } = {}) {
       const text = String(input.text || '').trim().slice(0, 500);
       const photos = (Array.isArray(input.photos) ? input.photos : []).map((item) => String(item || '')).filter(Boolean).slice(0, 3);
       const video = input.video && typeof input.video === 'object' ? { url: String(input.video.url || '') } : null;
+      if (video && typeof input.video.cover === 'string') {
+        const cover = input.video.cover;
+        if (cover.length <= 140000 && /^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(cover)) video.cover = cover;
+      }
+      if (video && Array.isArray(input.video.captions)) {
+        const captions = input.video.captions.slice(0, 150).flatMap(cue => {
+          const { start, end } = cue || {};
+          const text = typeof cue?.text === 'string' ? cue.text.trim().slice(0, 300) : '';
+          return Number.isFinite(start) && Number.isFinite(end) && start >= 0 && end > start && end <= 3600 && text
+            ? [{ start, end, text }] : [];
+        });
+        if (captions.length) {
+          video.captions = captions;
+          video.captionsBurnedIn = input.video.captionsBurnedIn === true;
+        }
+      }
       if (video && !VIDEO_PATH.test(video.url)) throw problem(400, 'Upload the video first, then post it.');
       if (video && photos.length) throw problem(400, 'A post holds photos or one video, not both.');
       if (!text && !photos.length && !video) throw problem(400, 'Write what you cooked, or add a photo or video.');
@@ -190,6 +207,7 @@ export function createFeed({ file, follows: followRows } = {}) {
         sourcePost: input.sourcePost || null,
         kind: KINDS.includes(input.kind) ? input.kind : 'meal',
         recipeId: String(input.recipeId || '').trim().slice(0, 80),
+        recipeRevision: input.recipeId ? String(input.recipeRevision || '').trim().slice(0, 128) : '',
         recipeTitle: String(input.recipeTitle || '').trim().slice(0, 80),
         ...postFoodTags(input),
         audience,

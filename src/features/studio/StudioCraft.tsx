@@ -6,7 +6,7 @@ import { getSessionToken } from '@/lib/session';
 import { getApiUrl } from '@/utils/api';
 import { useTheme } from '@/theme/ThemeProvider';
 
-export type Range = { url: string; start: number; end: number };
+export type Range = { url: string; start: number; end: number; mutes?: { start: number; end: number }[]; marks?: { at: number; kind: 'moment' | 'plate' }[]; locked?: boolean };
 export type Craft = {
   transition: 'none' | 'fade' | 'slide' | 'wipe' | 'zoom';
   labelMotion: 'none' | 'fade' | 'slide' | 'pop';
@@ -58,7 +58,7 @@ export function StudioCraft({ craft, setCraft, uploadClips, applyClips, script, 
   const smart = (mode: 'pauses' | 'highlights' | 'commands') => task(mode, async () => {
     if(mode==='commands'&&!consent){onStatus('Confirm audio transcription in Voice first. Nothing was sent.');return;}
     const clips = await uploadClips();
-    const result = await requestJson<{ clips: Range[]; note: string; removedSeconds?: number; seconds?: number }>(`${getApiUrl()}/api/media/${mode==='commands'?'command-cuts':'smart-edit'}`, { method: 'POST', body: JSON.stringify({ mode, clips, target: 30, consent: mode==='commands'&&consent }) }, 'Smart editing did not work.', 120000);
+    const result = await requestJson<{ clips: Range[]; note: string; removedSeconds?: number; seconds?: number }>(`${getApiUrl()}/api/media/${mode==='commands'?'command-cuts':'smart-edit'}`, { method: 'POST', body: JSON.stringify({ mode, clips, target: 30, consent: mode==='commands'&&consent, audio_only: mode==='commands' }) }, 'Smart editing did not work.', 120000);
     applyClips(result.clips);
     setSmartNote(mode==='commands'?result.note:mode === 'pauses' ? `${result.removedSeconds ? `${result.removedSeconds} s of pauses removed. ` : ''}${result.note}` : `${result.clips.length} moments, ${result.seconds} s. ${result.note}`);
   });

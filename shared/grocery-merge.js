@@ -69,7 +69,7 @@ export async function saveMeasuredGroceryList({ recipe, review, save, now = new 
       done: false,
     }));
   if (!items.length) throw Error('There are no measured shortages to save.');
-  const list = { id, title, savedAt: now.toISOString(), items };
+  const list = { id, title, savedAt: now.toISOString(), recipeId: recipe.id, ...(recipe.revision ? { recipeRevision: recipe.revision } : {}), ...(review.servings ? { servings: review.servings } : {}), items };
   await save(list);
   return list;
 }

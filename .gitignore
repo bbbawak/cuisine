@@ -13,3 +13,8 @@ backend/groups.json
 backend/.runtime/
 backend/.backups/
 node_modules
+
+# Secrets and caches — never commit
+backend/.env
+.expo/
+.tmp/

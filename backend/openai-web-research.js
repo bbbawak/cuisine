@@ -70,12 +70,25 @@ export function readOpenAIWebResearch(response, query) {
   };
 }
 
-export async function researchDish(openai, query) {
+export async function researchDish(openai, query, leadUrls = []) {
   if (!openai?.responses?.create) throw new Error('OpenAI web search is not configured.');
-  const response = await openai.responses.create({
+  const leads = leadUrls.filter(url => /^https:\/\//.test(url)).slice(0, 6);
+  const input = webSearchPrompt(query);
+  const request = async (prompt) => openai.responses.create({
     model: process.env.CUISINE_WEB_SEARCH_MODEL || 'gpt-4.1-mini',
     tools: [{ type: 'web_search' }],
-    input: webSearchPrompt(query),
+    input: prompt,
   }, { timeout: 20000, maxRetries: 0 });
-  return readOpenAIWebResearch(response, query);
+
+  if (leads.length) {
+    const indexed = await request(
+      input + '\nOpen only these Cuisine source-index URLs. Compare the pages for the exact dish and version. Do not run a general search in this pass. Cite a matching page from this list, or return sameDish=false. URLs: ' + JSON.stringify(leads),
+    ).then(response => readOpenAIWebResearch(response, query)).catch(() => null);
+    const matched = indexed?.sources.filter(source => leads.includes(source.url));
+    if (matched?.length) {
+      // The index can establish identity. Full recipe evidence still has to pass the shared checks.
+      return { ...indexed, sources: matched };
+    }
+  }
+  return readOpenAIWebResearch(await request(input), query);
 }

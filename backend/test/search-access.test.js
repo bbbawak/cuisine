@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { recipes } from '../data.js';
 import { isSideOrSweet, mealsForRequest, searchCatalog } from '../../shared/catalog-search.js';
+import { fitsTime } from '../../shared/recipe-filters.js';
 import { apiOriginFallbacks, catalogFromWritten, preferredApiOrigin } from '../../shared/search-access.js';
 
 describe('search keeps working', () => {
@@ -29,6 +30,20 @@ describe('search keeps working', () => {
   it('still applies a meal filter on the written catalog', () => {
     const page = catalogFromWritten(recipes, { q: 'Jollof', meal: 'breakfast' }, 0, 12, searchCatalog);
     assert.equal(page.recipes.some((recipe) => recipe.id === 'jollof'), false);
+  });
+
+  it('keeps Breakfast and the 15 minute total limit together in the built-in catalog', () => {
+    const options = { meal: 'breakfast', time: 15 };
+    const first = catalogFromWritten(recipes, options, 0, 3, searchCatalog);
+    const second = catalogFromWritten(recipes, options, 1, 3, searchCatalog);
+    const matches = [...first.recipes, ...second.recipes];
+    const all = searchCatalog(recipes, options);
+    assert.ok(first.total >= 6);
+    assert.ok(all.recipes.some(recipe => recipe.title === 'Greek Yogurt Bowl'));
+    assert.ok(matches.every(recipe => recipe.meals.includes('breakfast') && fitsTime(recipe, 15)));
+    assert.ok(all.recipes.every(recipe => recipe.meals.includes('breakfast') && fitsTime(recipe, 15)));
+    assert.equal(new Set(matches.map(recipe => recipe.id)).size, matches.length);
+    assert.equal(first.hasMore, true);
   });
 
   it('answers a dinner request with meals, not desserts', () => {

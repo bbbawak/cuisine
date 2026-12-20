@@ -577,7 +577,7 @@ export function FeedScreen() {
         <View style={styles.main}>
         <View style={{ gap: 8 }}>
         <BrandBar />
-        <DestinationHeading title="Community">
+        <DestinationHeading icon="users" title="Community">
           <Pressable accessibilityRole="button" accessibilityLabel={writing ? 'Close composer' : 'Create post'} onPress={() => { playClick(); if (!postLane) { switchLane('foryou'); setWriting(true); } else setWriting((value) => !value); }} style={[styles.green, { backgroundColor: colors.washInk }]}>
             <Icon name={writing ? 'close' : 'plus'} color={colors.wash} size={18} />
             <Text style={[styles.greenText, { color: colors.wash }]}>{writing ? 'Close' : 'Create post'}</Text>
@@ -771,7 +771,17 @@ export function FeedScreen() {
               return (
               <Rise key={post.id} index={index}>
               <View style={styles.postCard}>
-                <View style={[styles.author,{paddingHorizontal:20,paddingTop:18}]}>
+                <PostPhotos photos={post.photos} author={post.authorName}/>
+                {post.video ? (
+                  <Pressable accessibilityRole="button" accessibilityLabel="Watch this video full screen" onPress={() => router.push(`/shorts?start=${post.id}`)} style={[styles.photo, { overflow: 'hidden', backgroundColor: '#181C19', aspectRatio: 4 / 5, height: undefined }]}>
+                    <Video source={{ uri: videoSource(post.video.url) }} style={StyleSheet.absoluteFill} resizeMode={ResizeMode.COVER} isMuted shouldPlay={false} />
+                    <View style={styles.playBadge}><Text style={{ color: '#FFFFFF', fontSize: 22 }}>▶</Text></View>
+                  </Pressable>
+                ) : null}
+                {dish ? (
+                  <Image source={{ uri: dish.uri }} accessibilityLabel={dish.label || "Linked recipe image"} resizeMode="cover" style={[styles.photo, { height: 280 }]} />
+                ) : null}
+                <View style={[styles.author,{paddingHorizontal:20,paddingTop: post.photos.length || post.video || dish ? 4 : 18}]}>
                   <View style={styles.avatar}><Text style={styles.avatarText}>{(post.authorName || 'C').slice(0, 1).toUpperCase()}</Text></View>
                   <Pressable accessibilityRole="button" accessibilityLabel={`${post.authorName} profile`} onPress={() => post.username && router.push(`/studio/chef/${post.username}`)} style={{ flex: 1 }}>
                     <Text style={styles.authorName}>{post.authorName}</Text>
@@ -787,19 +797,6 @@ export function FeedScreen() {
                 {post.kind && post.kind !== 'meal' ? <Text style={[styles.meta, { paddingHorizontal:20, color: colors.accent, fontFamily: 'Figtree_700Bold', textTransform: 'none', letterSpacing: 0 }]}>{POST_KINDS.find((item) => item.id === post.kind)?.label.replace(/^A /, '')}</Text> : null}
                 {post.text ? <Text style={[styles.body,{paddingHorizontal:20,paddingBottom:4,fontSize:16,lineHeight:25}]}>{post.text}</Text> : null}
                 {post.meal || post.cuisine || post.minutes ? <Text style={[styles.meta, { paddingHorizontal: 20, paddingBottom: 8 }]}>{[post.meal, post.cuisine, post.minutes ? `${post.minutes} min` : ''].filter(Boolean).join(' · ')}</Text> : null}
-                <PostPhotos photos={post.photos} author={post.authorName}/>
-                {post.video ? (
-                  <Pressable accessibilityRole="button" accessibilityLabel="Watch this video full screen" onPress={() => router.push(`/shorts?start=${post.id}`)} style={[styles.photo, { overflow: 'hidden', backgroundColor: '#000', aspectRatio: 4 / 5, height: undefined }]}>
-                    <Video source={{ uri: videoSource(post.video.url) }} style={StyleSheet.absoluteFill} resizeMode={ResizeMode.COVER} isMuted shouldPlay={false} />
-                    <View style={styles.playBadge}><Text style={{ color: '#FFFFFF', fontSize: 22 }}>▶</Text></View>
-                  </Pressable>
-                ) : null}
-                {dish ? (
-                  <View style={{ gap: 6 }}>
-                    <Image source={{ uri: dish.uri }} accessibilityLabel={dish.label || "Linked recipe image"} resizeMode="cover" style={styles.photo} />
-                    {dish.label ? <Text style={styles.meta}>{dish.label}</Text> : null}
-                  </View>
-                ) : null}
                 {post.recipeId ? (
                   <View style={styles.recipeLink}>
                     <Pressable accessibilityRole="button" accessibilityLabel={`Open recipe ${post.recipeTitle||''}`} onPress={()=>router.push(`/home/recipe/${post.recipeId}`)} style={styles.recipeOpen}>
@@ -815,7 +812,7 @@ export function FeedScreen() {
                   </View>
                 ) : null}
                 <View style={styles.socialActions}>
-                  <Pressable accessibilityRole="button" accessibilityLabel={post.liked?'Unlike':'Like'} accessibilityState={{selected:post.liked}} onPress={()=>perform('like:'+post.id,()=>like(post))} style={styles.socialButton}><Icon name="heart" size={24} color={post.liked?'#B75C47':colors.text} strokeWidth={post.liked?2.5:1.7}/>{post.likes>0?<Text style={styles.socialCount}>{post.likes}</Text>:null}</Pressable>
+                  <Pressable accessibilityRole="button" accessibilityLabel={post.liked?'Unlike':'Like'} accessibilityState={{selected:post.liked}} onPress={()=>perform('like:'+post.id,()=>like(post))} style={styles.socialButton}><Icon name="heart" size={24} color={post.liked?colors.accent:colors.text} strokeWidth={post.liked?2.5:1.7}/>{post.likes>0?<Text style={styles.socialCount}>{post.likes}</Text>:null}</Pressable>
                   <Pressable accessibilityRole="button" accessibilityLabel="Comment" accessibilityState={{expanded:openComments===post.id}} onPress={()=>setOpenComments(openComments===post.id?'':post.id)} style={styles.socialButton}><Icon name="chat" size={23} color={colors.text} strokeWidth={1.7}/>{post.comments.length>0?<Text style={styles.socialCount}>{post.comments.length}</Text>:null}</Pressable>
                   <Pressable accessibilityRole="button" accessibilityLabel="Share this post" onPress={()=>perform('share:'+post.id,()=>share(post))} style={styles.iconAction}><Icon name="share" size={23} color={colors.text} strokeWidth={1.7}/></Pressable>
                   <View style={{flex:1}}/>
@@ -908,7 +905,7 @@ function makeStyles(c: ThemeColors) {
   tools:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},tool:{flexDirection:'row',alignItems:'center',gap:7,minHeight:44,paddingHorizontal:3},
   discoveryLinks:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},discoveryText:{color:c.accent,fontFamily:'Figtree_600SemiBold',fontSize:12},
   postCard:{backgroundColor:c.surface,borderRadius:22,borderWidth:0,overflow:'hidden',gap:10,marginBottom:4,shadowOpacity:0,elevation:0},authorName:{color:c.text,fontFamily:'Figtree_700Bold',fontSize:14,lineHeight:20},iconAction:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center'},recipeLink:{flexDirection:'row',alignItems:'center',marginHorizontal:16,paddingHorizontal:10,borderRadius:14,backgroundColor:c.surfaceSoft},recipeOpen:{flex:1,minWidth:0,minHeight:58,flexDirection:'row',alignItems:'center',gap:10},recipeIcon:{width:40,height:40,borderRadius:12,backgroundColor:c.accentSoft,alignItems:'center',justifyContent:'center'},socialActions:{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:12,paddingBottom:10},socialButton:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,minHeight:44,minWidth:44},socialCount:{color:c.text,fontFamily:'Figtree_600SemiBold',fontSize:12},expanded:{gap:10,backgroundColor:c.surfaceSoft,padding:20,borderTopWidth:1,borderTopColor:c.line},
-  emptyFeed:{alignItems:'center',paddingHorizontal:28,paddingVertical:42,gap:16,borderWidth:0,borderRadius:24,backgroundColor:c.accentSoft},emptyArt:{width:76,height:76,borderRadius:28,backgroundColor:c.surface,alignItems:'center',justifyContent:'center',marginBottom:4},emptyTitle:{color:c.text,fontFamily:'Figtree_700Bold',fontSize:26,lineHeight:33,textAlign:'center',maxWidth:360},emptyBody:{color:c.textMuted,fontFamily:'Figtree_400Regular',fontSize:14,lineHeight:23,textAlign:'center',maxWidth:340},
+  emptyFeed:{alignItems:'center',paddingHorizontal:28,paddingVertical:42,gap:16,borderWidth:0,borderRadius:24,backgroundColor:c.accentSoft},emptyArt:{width:76,height:76,borderRadius:28,backgroundColor:c.surface,alignItems:'center',justifyContent:'center',marginBottom:4},emptyTitle:{color:c.text,fontFamily:'Fraunces_600SemiBold',fontSize:28,lineHeight:34,textAlign:'center',maxWidth:360},emptyBody:{color:c.textMuted,fontFamily:'Figtree_400Regular',fontSize:14,lineHeight:23,textAlign:'center',maxWidth:340},
   videoTile: { width: '31.5%', aspectRatio: 9 / 16, borderRadius: 16, overflow: 'hidden', backgroundColor: c.wash, justifyContent: 'flex-end' },
   videoShade: { padding: 8, backgroundColor: 'rgba(0,0,0,0.35)', gap: 2 },
   playBadge: { position: 'absolute', top: '42%', alignSelf: 'center', width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },

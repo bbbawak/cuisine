@@ -1,8 +1,13 @@
-import { krogerRoutes } from './kroger-routes.js';
+import { weatherForecast } from './chloe-weather.js';
+import { groceryListHandlers } from './grocery-list-routes.js';
+import { krogerCallback, krogerRoutes } from './kroger-routes.js';
 import { canSendChloePhoto, isHotOilPhoto } from '../shared/chloe-photo-intent.js';
-import { createInstacartList } from './grocery-checkout.js';
-import { buildPriceCoverage } from './grocery-prices.js';
-import { groceryPriceSpeech } from '../shared/grocery-prices.js';
+import { createInstacartList, nearbyInstacartStores } from './grocery-checkout.js';
+import { nearbyInstacartRetailers } from './shopping-discovery.js';
+import { findRestaurants } from './restaurant-search.js';
+import { buildGroceryComparison } from './grocery-deals.js';
+import { liveMealLookup, runMealSearch } from './meal-search.js';
+import { mealPhrase } from '../shared/meal-basket.js';
 import { groceryHandoffCatalog } from '../shared/grocery-handoff.js';
 import { postFoodTags } from '../shared/post-food-tags.js';
 import { CHEF_PERSONA, isSeriousTalk } from '../shared/chef-voice.js';
@@ -12,7 +17,7 @@ import { bundledBrowseExtras } from './browse-merge.js';
 import { reviewStudioFootage } from './studio-label-ai.js';
 import { clipSentence } from '../shared/clip-text.js';
 import { assistantMessages } from './assistant-input.js';
-import { tidyIngredients } from '../shared/ingredient-name.js';
+import { splitIngredientName, tidyIngredients } from '../shared/ingredient-name.js';
 import {searchSuggestions,normalizeSearch} from '../shared/search-suggestions.js';
 import { previewDishes } from '../shared/dish-preview.js';
 import { cuisineListGap } from '../shared/cuisine-versions.js';
@@ -26,7 +31,7 @@ import { proposeStyles, stylesWithin } from './style-proposals.js';
 import {generateRecipeDraft} from './recipe-draft.js';
 import { rankPantryRecipes, foodKey, pantryReadiness, sameFood, recipeForServings } from '../shared/pantry-match.js';
 import { LIGHT_MODEL, RECIPE_MODEL, recipeModelOptions } from './openai-models.js';
-import { analyzeCookingPhoto, askAboutPhoto, checkPhoto, boundChloePhotoReply } from './chef-photo.js';
+import { analyzeCookingPhoto, askAboutPhoto, checkPhoto, boundChloePhotoReply, readPhase4Photo } from './chef-photo.js';
 import { readinessCriteria } from '../shared/readiness.js';
 import { createCookSessions } from './cook-sessions.js';
 import { allergenNotes, applySafeCorrections, assessRecipe, auditRecipes, mealExperience } from '../shared/recipe-quality.js';
@@ -39,6 +44,8 @@ import { buildSearchPlan } from '../shared/search-plan.js';
 import { filtersActive, fitsDiet, fitsFilters, fitsTime, recipeFilters, verifiedDietLabels } from '../shared/recipe-filters.js';
 import { classifyQuery as classifyDish, exactDishes, foldIdentity, generatedTitleFits, guardSearchResult, recipeMatchKind } from '../shared/dish-identity.js';
 import { acceptanceErrors, stampProvenance } from '../shared/recipe-schema.js';
+import { definingGaps, explicitSimplified, requiredForDish } from '../shared/dish-version.js';
+import { evidenceOutcome } from '../shared/resolution-evidence.js';
 import { beginResolution, publicResolution, readResolution } from './resolution-jobs.js';
 import { buildAtlas } from './country-atlas.js';
 import { askStructuredRecipe } from './structured-recipe.js';
@@ -103,6 +110,8 @@ import { generatedPhotos } from './generated-photos.js';
 import { makeAgentTools, runAgent } from './agent.js';
 import { mountStudioMedia } from './studio-media.js';
 import { searchSourceLeads } from '../shared/source-registry.js';
+import { resolveCommunity, generatedImageMayAttach } from '../shared/community-resolution.js';
+import { indexedSupport, loadStructuredEvidence, rememberIndexedClaims, auditAnchorDraft } from '../shared/source-agreement.js';
 import { createVoiceSecret } from './voice-realtime.js';
 import { createLiveMedia } from './live-media.js';
 import { createFeed } from './feed.js';
@@ -380,12 +389,13 @@ const corsOptions = {
 app.use(cors(corsOptions));
 app.use(express.json({ limit: '8mb' }));
 app.use('/api', usageMiddleware());
-app.use('/api/shopping/kroger', krogerRoutes({
-  getConfig: () => ({
+const krogerConfig = () => ({
     clientId: process.env.KROGER_CLIENT_ID,
     clientSecret: process.env.KROGER_CLIENT_SECRET,
     redirectUri: process.env.KROGER_REDIRECT_URI,
-  }),
+});
+app.use('/api/shopping/kroger', krogerRoutes({
+  getConfig: krogerConfig,
   consume: async (...args) => {
     if (!database) await ensureDatabase();
     return Boolean(database && await database.consumeLimit(...args));
@@ -463,7 +473,7 @@ if (database || process.env.VERCEL) {
       const guestChefRead = req.path === '/chef/action' && [
         'search_recipes', 'compare_recipe_ingredients', 'recommend_recipes', 'discover_recipes', 'get_recipe_step',
       ].includes(req.body?.action);
-      const guestTool = req.method === 'POST' && (guestChefRead || ['/chloe/look','/shopping/instacart'].includes(req.path));
+      const guestTool = req.method === 'POST' && (guestChefRead || ['/chloe/look','/shopping/instacart','/shopping/meal'].includes(req.path));
       if (guestTool && !req.actor) {
         const bucket = crypto.createHash('sha256').update(String(req.socket.remoteAddress || 'local')).digest('hex');
         if (!await database.consumeLimit(`cuisine-guest:${req.path}:${bucket}`, 12, 3600) ||
@@ -910,7 +920,12 @@ app.post('/api/catalog/pantry', async (req,res) => {
     const servings=Number(req.body.servings)||0;if(servings<0||servings>24)return res.status(400).json({error:'Choose up to 24 servings.'});
     const pool=database?await database.pantryCandidates(inventory.map(row=>row.name)):{recipes:publishedCatalog(catalog.map(present),creatorStore.recipes),limited:false};
     const eligible=inventory.length?pool.recipes.filter(recipe=>recipe.ingredients.some(item=>inventory.some(row=>foodKey(row.name)===foodKey(item.name)))):pool.recipes;
-    const safe=eligible.filter(recipe=>!blockReason(recipe,req.body.life));
+    const maxMinutes = Number(req.body.maxMinutes) || 0;
+    if (!Number.isInteger(maxMinutes) || maxMinutes < 0 || maxMinutes > 240) return res.status(400).json({error:'Choose up to 240 minutes.'});
+    const safe = eligible.filter(recipe => !blockReason(recipe, req.body.life)
+      && (!maxMinutes || (recipe.minutes > 0 && recipe.minutes <= maxMinutes
+        && recipe.quality?.status !== 'blocked' && recipe.steps?.length)));
+
     const matches=rankPantryRecipes(safe,inventory,{servings:servings||undefined,assumeStaples:req.body.assumeStaples===true});
     const offset=Math.max(0,Math.floor(Number(req.body.offset)||0));const limit=12;
     res.set('Cache-Control','no-store').json({matches:matches.slice(offset,offset+limit),hasMore:matches.length>offset+limit,limited:pool.limited,excluded:eligible.length-safe.length});
@@ -1090,6 +1105,23 @@ async function cachedCoverage() {
 }
 
 // An uptime monitor needs one cheap call that does not touch the dish tables.
+app.get('/api/chloe/weather', async (req, res) => {
+  if (process.env.CUISINE_CHLOE_WEATHER === '0') return res.status(503).json({ error: 'Weather lookup is unavailable.' });
+  if (!/^\d{5}$/.test(req.query.zip || '')) return res.status(400).json({ error: 'Enter a five-digit US ZIP.' });
+  const { hour } = req.query;
+  if (hour !== undefined && (typeof hour !== 'string' || !/^(?:[01]?\d|2[0-3])$/.test(hour))) {
+    return res.status(400).json({ error: 'Enter an hour from 0 through 23.' });
+  }
+  try {
+    const bucket = crypto.createHash('sha256').update(req.ip || 'unknown').digest('hex');
+    if (!await database.consumeLimit('chloe-weather:' + bucket, 30, 600)) return res.status(429).json({ error: 'Too many weather lookups. Try again shortly.' });
+    const result = await weatherForecast(req.query.zip, req.query.day === 'tomorrow', undefined, undefined, hour === undefined ? null : Number(hour));
+    res.set('Cache-Control', 'private, max-age=60').json(result);
+  } catch {
+    res.status(503).json({ error: 'I couldn’t get a current forecast for that ZIP.' });
+  }
+});
+
 app.get('/api/health', (req, res) => {
   res.json({ ok: true, database: Boolean(database), uptimeSeconds: Math.round(process.uptime()), checkedAt: new Date().toISOString() });
 });
@@ -1681,6 +1713,7 @@ function draftOptions(raw) {
     diet: ['vegan', 'vegetarian'].includes(raw?.diet) ? raw.diet : '',
     ingredients: String(raw?.ingredients || '').replace(/\s+/g, ' ').trim().slice(0, 160),
     minutes,
+    method: String(raw?.method || '').replace(/\s+/g, ' ').trim().slice(0, 40),
   };
 }
 
@@ -1702,26 +1735,40 @@ async function regionalEvidenceFor(q, placeName) {
 async function externalEvidenceFor(q, evidence, options = {}) {
   const stored = evidence.sources.some((source) => source.kind === 'catalog');
   if (stored || options.skipExternalEvidence || process.env.CUISINE_EXTERNAL_EVIDENCE === '0') {
-    return { gathered: { sources: [], adapters: [] }, assessment: assessEvidence(q, { sources: [], adapters: [], storedVerified: false, dishRecord: evidence.sources[0] || null }) };
+    return { gathered: { sources: [], adapters: [] }, assessment: assessEvidence(q, { sources: [], adapters: [], storedVerified: false, dishRecord: evidence.sources[0] || null }), agreement: null };
+  }
+  const leads = searchSourceLeads({ query: q, country: options.place || '', limit: 8 });
+  const indexed = indexedSupport({ records: loadStructuredEvidence(), leads: leads.matches || [], dish: q, region: options.place || '', method: options.method || '' });
+  if (indexed.conflict) {
+    throw Object.assign(new Error(`Choose a version: ${indexed.versions.map((item) => item.label).join(', ')}.`), { status: 409, category: 'clarification', clarifications: indexed.versions });
+  }
+  // A usable indexed recipe is enough. A title-only URL is not, so the open web still runs.
+  if (indexed.supported) {
+    const gathered = { sources: indexed.sources, adapters: [{ adapter: 'source-index', ok: true, ms: 0, error: '', count: indexed.sources.length }] };
+    console.info(`recipe-resolution stage=index web=skipped titleOnly=false dish=${q.slice(0, 80)}`);
+    return { gathered, assessment: assessEvidence(q, { ...gathered, dishRecord: evidence.sources.find((source) => source.kind === 'shared-food') || null }), agreement: indexed.agreement, pointers: indexed.pointers };
   }
   const gathered = await gatherExternalEvidence(q, { timeoutMs: 4000 });
   // A retrieved page that ties this dish to the chosen place is evidence for that place, and nothing more.
   const regionalSources = options.place ? await regionalEvidenceFor(q, options.place) : [];
   if (regionalSources.length) { gathered.sources = [...gathered.sources, ...regionalSources]; gathered.adapters = [...(gathered.adapters || []), { adapter: 'regional-web', ok: true, ms: 0, error: '', count: regionalSources.length }]; }
   let assessment = assessEvidence(q, { ...gathered, dishRecord: evidence.sources.find((source) => source.kind === 'shared-food') || null });
-  if (openAIWebSearchEnabled() && assessment.tier === 'insufficient') {
+  if (openAIWebSearchEnabled()) {
     try {
       const leadUrls = searchSourceLeads({ query: q, country: options.place, limit: 6 }).matches.map(lead => lead.url);
       const research = await researchDish(openai, q, leadUrls);
       gathered.sources = [...gathered.sources, ...research.sources];
-      gathered.adapters = [...(gathered.adapters || []), { adapter: 'openai-web', ok: true, ms: 0, error: research.sources.length ? '' : research.reason, count: research.sources.length }];
+      gathered.adapters = [...(gathered.adapters || []), { adapter: 'openai-web', ok: research.webSearch !== false, ms: 0, error: research.sources.length ? '' : (research.reason || ''), count: research.sources.length, completed: research.webSearch === true }];
       assessment = assessEvidence(q, { ...gathered, dishRecord: evidence.sources.find((source) => source.kind === 'shared-food') || null });
     } catch (error) {
-      gathered.adapters = [...(gathered.adapters || []), { adapter: 'openai-web', ok: false, ms: 0, error: String(error?.message || 'Web search failed.').slice(0, 120), count: 0 }];
+      gathered.adapters = [...(gathered.adapters || []), { adapter: 'openai-web', ok: false, ms: 0, error: String(error?.message || 'Web search failed.').slice(0, 120), count: 0, completed: false }];
       assessment = assessEvidence(q, { ...gathered, dishRecord: evidence.sources.find((source) => source.kind === 'shared-food') || null });
     }
   }
-  return { gathered, assessment };
+  rememberIndexedClaims(gathered.sources);
+  const outcome = evidenceOutcome({ supported: false, pointers: indexed.pointers, assessment, adapters: gathered.adapters });
+  console.info(`recipe-resolution stage=${outcome.stage} category=${outcome.category || 'none'} titleOnly=${outcome.titleOnly} web=open dish=${q.slice(0, 80)}`);
+  return { gathered, assessment, agreement: null, pointers: indexed.pointers, outcome };
 }
 
 async function writeChecked(q, options = {}) {
@@ -1730,7 +1777,17 @@ async function writeChecked(q, options = {}) {
   const evidence = retrieveEvidence(q, evidenceRecords(q));
   const food = sharedFood(q);
   const chosen = draftOptions(options);
-  const { gathered, assessment } = await externalEvidenceFor(q, evidence, options);
+  const { gathered, assessment, agreement, pointers, outcome } = await externalEvidenceFor(q, evidence, options);
+  if (outcome?.category === 'provider') {
+    throw Object.assign(new Error(outcome.reason || 'The web search did not finish, so this dish was not marked as missing.'), { status: 503, category: 'provider' });
+  }
+  if (outcome?.category === 'evidence') {
+    const found = [...new Set((pointers || []).map((item) => item.title).filter(Boolean))].slice(0, 5);
+    throw Object.assign(new Error(found.length
+      ? `Cuisine found ${found.join(', ')}. The search finished, and that is not enough to write this recipe.`
+      : 'The search finished and did not find enough to write this recipe.'), { status: 422, category: 'evidence', pointers });
+  }
+  const keptDefining = (agreement?.defining || []).filter((name) => !(options.excluded || []).some((food) => String(food).toLowerCase() === String(name).toLowerCase()));
   const request = {
     externalEvidence: gathered.sources.filter((source) => namesDish(q, source)).map((source) => ({ from: source.adapter, title: source.title, aliases: source.claims.aliases.slice(0, 8), origin: source.claims.countries, ingredients: source.claims.ingredients.slice(0, 20), about: source.claims.description })),
     query: q,
@@ -1742,8 +1799,19 @@ async function writeChecked(q, options = {}) {
     servings: chosen.servings || null,
     protein: chosen.protein,
     availableIngredients: chosen.ingredients,
-    required: options.required || [],
+    required: [...new Set([...(options.required || []), ...keptDefining, ...requiredForDish(q)])],
     excluded: options.excluded || [],
+    evidenceAgreement: agreement?.note || '',
+    anchorRecipe: agreement ? {
+      ingredients: agreement.ingredients,
+      defining: agreement.defining,
+      actions: agreement.anchorActions,
+      disagreements: agreement.disagreements,
+      supportedClarifications: agreement.common,
+      sourceIds: (agreement.citations || []).map((item) => item.url),
+      selection: agreement.selection || '',
+    } : null,
+    anchorActions: agreement?.anchorActions || [],
     constraints: identity.constraints,
     sources: evidence.sources,
     sourceIds: evidence.sources.map((source) => source.id).filter(Boolean),
@@ -1767,6 +1835,20 @@ async function writeChecked(q, options = {}) {
       const mismatch = checkAgainstEvidence(judged.recipe, assessment);
       if (mismatch.length) {
         repair = mismatch.join(' ');
+        continue;
+      }
+      const unsupported = auditAnchorDraft(judged.recipe, agreement);
+      if (unsupported.length) {
+        repair = unsupported.join(' ');
+        continue;
+      }
+      const gaps = definingGaps(judged.recipe);
+      if (gaps.length && !explicitSimplified(judged.recipe)) {
+        repair = `Add ${gaps.join(' and ')} with amounts, and use each one in a step. This title does not earn the dish without them.`;
+        continue;
+      }
+      if (gaps.length && explicitSimplified(judged.recipe) && !/\bsimplified\b/i.test(q)) {
+        repair = `The cook asked for ${q}. Add ${gaps.join(' and ')} with amounts and use each one in a step. A simplified label does not answer this request.`;
         continue;
       }
       if (!checked || accuracyCost(judged) < accuracyCost(checked)) checked = judged;
@@ -1811,13 +1893,32 @@ async function writeChecked(q, options = {}) {
     recipe.evidenceCitations = assessment.citations;
     recipe.validation = { ...recipe.validation, label: recipe.evidenceNote };
   }
+  if (agreement) {
+    const dropped = (agreement.defining || []).filter((name) => (options.excluded || []).some((food) => String(food).toLowerCase() === String(name).toLowerCase()));
+    if (dropped.length) recipe.description = `Adaptation. ${recipe.description || ''}`.replace(/\s+/g, ' ').trim();
+    recipe.sourceAgreement = {
+      label: agreement.label,
+      note: agreement.note,
+      support: agreement.support,
+      count: agreement.count,
+      ratings: agreement.ratings,
+      tested: agreement.tested,
+      citations: agreement.citations,
+    };
+    recipe.documentedOrigin = agreement.documentedOrigin;
+    recipe.versionTradition = agreement.versionTradition || chosen.place || '';
+    recipe.originUncertain = agreement.originUncertain === true;
+    if (agreement.originUncertain) recipe.originNote = 'Sources name more than one origin. This page gives the requested regional version and does not say who invented the dish.';
+    recipe.evidenceNote = `${agreement.label}. ${agreement.note} ${recipe.evidenceNote || ''}`.replace(/\s+/g, ' ').trim();
+    recipe.validation = { ...(recipe.validation || {}), label: recipe.evidenceNote };
+  }
   recipe.memoryKey = recipeRequest(q, { ...chosen, required: request.required, excluded: request.excluded }).key;
   recipe.id = 'recipe-' + crypto.createHash('sha256').update(recipe.memoryKey).digest('hex').slice(0, 24);
   if (chosen.place) {
     recipe.cuisine = chosen.place;
     const context = regionalPreparation(q, chosen.place);
     if (context) recipe.regionalContext = { ...context, version: 1 };
-    if (!recipe.originNote) recipe.originNote = 'The regional fit of this draft was not checked against a stored culinary source.';
+    if (!recipe.originNote && !agreement?.documentedOrigin?.length) recipe.originNote = 'The regional fit of this draft was not checked against a stored culinary source.';
   } else if (recipe.record.evidence === 'unsupported') {
     if (!recipe.originNote) recipe.originNote = 'No stored culinary source matched this request.';
   }
@@ -1895,14 +1996,51 @@ async function waitForRecipe(key) {
   return null;
 }
 
+async function communityFirst(q, request, options = {}) {
+  if (!q) return { recipe: null, ranked: [], relatedVideos: [] };
+  const pool = [...(creatorStore.recipes || [])];
+  if (database?.search) {
+    try {
+      const found = await database.search({ q, source: 'community', limit: 24 });
+      pool.push(...(found.recipes || []));
+    } catch { /* A library that cannot be read leaves the local pool. */ }
+  }
+  const decision = resolveCommunity({
+    recipes: pool,
+    posts: feed.posts || [],
+    follows: studioStore.follows || [],
+    viewer: options.viewer || { id: '' },
+    query: request?.dish || q,
+    place: request?.place || options.place || '',
+    sort: options.sort || '',
+  });
+  if (decision.clarify) {
+    throw Object.assign(new Error(`Choose a version: ${decision.versions.map((item) => item.label).join(', ')}.`), {
+      status: 409, category: 'clarification', clarifications: decision.versions,
+    });
+  }
+  return decision;
+}
+
+function presentCommunity(recipe) {
+  const shown = withCurrentPhoto(present({ ...recipe, privacy: 'public' }));
+  if (!recipe?.image) return shown;
+  return { ...shown, image: recipe.image, imageSource: recipe.imageSource || 'upload', imageLabel: recipe.imageLabel || shown.imageLabel || '', imageCredit: recipe.imageCredit || shown.imageCredit || '' };
+}
+
 async function writeOnce(q, chosen, request) {
+  const community = await communityFirst(q, request, chosen);
+  if (community.recipe) return [presentCommunity(community.recipe)];
   const again = await reusableRecipe(request);
   if (again) return [withCurrentPhoto(await refreshValidation(again))];
   const claim = await claimJob(request.key);
   if (claim?.ready) {
     const stored = generatedRecipes.get(claim.ready) || catalog.find((item) => item.id === claim.ready) || (database?.recipe ? await database.recipe(claim.ready) : null);
-    if (stored && isCookable(stored) && recipeFitsRequest(stored, request) && !recipeNeedsRevision(stored)) return [withCurrentPhoto(stored)];
-    throw Object.assign(new Error('The saved recipe needs review before it can answer this request.'), { status: 409, category: 'validation' });
+    if (stored && isCookable(stored) && recipeFitsRequest(stored, request) && !recipeNeedsRevision(stored)) {
+      const live = await communityFirst(q, request, chosen);
+      if (live.recipe) return [presentCommunity(live.recipe)];
+      return [withCurrentPhoto(stored)];
+    }
   }
   if (claim?.failed) throw Object.assign(new Error(claim.detail || 'The recipe could not be prepared.'), { status: 422, category: 'timeout', retry: false });
   if (claim === 'wait') {
@@ -1914,6 +2052,11 @@ async function writeOnce(q, chosen, request) {
   try {
     const recipe = await writeChecked(q, chosen);
     if(!recipeFitsRequest(recipe,request))throw Object.assign(new Error('The recipe did not meet the selected country, diet or total-time limit. Try a different request.'),{status:422});
+    const publishedNow = await communityFirst(q, request, chosen);
+    if (publishedNow.recipe) {
+      await finishJob(request.key, publishedNow.recipe.id).catch((error) => console.error('Could not close recipe generation job:', error.code || error.name));
+      return [presentCommunity(publishedNow.recipe)];
+    }
     recipe.memoryKey = request.key;
     recipe.id = 'recipe-' + crypto.createHash('sha256').update(request.key).digest('hex').slice(0, 24);
     const saved = await storeGenerated(recipe);
@@ -1981,21 +2124,23 @@ async function availableDish(asked, options = {}) {
     throw Object.assign(new Error(labels.length ? `Choose a version: ${labels.join(', ')}.` : 'That name matches more than one dish.'), { status: 409, clarifications: scope.clarifications, category: 'clarification' });
   }
   const accepts = (recipe) => (scope.status === 'unscoped' || ['exact', 'alias', 'variant', 'regional'].includes(recipeMatchKind(q, recipe)) || generatedTitleFits(q, recipe.title)) && fitsFoods(recipe);
+  const community = await communityFirst(q, request, { ...chosen, viewer: options.viewer, sort: options.sort });
+  if (community.recipe && fitsFoods(community.recipe)) return [presentCommunity(community.recipe)];
   const stable = !chosen.diet && !chosen.place && !namedInQuery ? mealRecipeFor(q) : null;
-  if (stable && recipeFitsRequest(stable, request) && accepts(stable)) return [withCurrentPhoto(present({ ...stable, privacy: 'public' }))];
-  const known = dishCards(filterRecipes(catalog, { q: dishPart })).filter((recipe) => hasIngredients(recipe) && sameDish(dishPart, recipe.title) && fromPlace(recipe) && recipeFitsRequest(recipe,request) && accepts(recipe));
+  if (stable && isCookable(stable) && recipeFitsRequest(stable, request) && accepts(stable)) return [withCurrentPhoto(present({ ...stable, privacy: 'public' }))];
+  const known = dishCards(filterRecipes(catalog, { q: dishPart })).filter((recipe) => hasIngredients(recipe) && sameDish(dishPart, recipe.title) && fromPlace(recipe) && recipeFitsRequest(recipe,request) && accepts(recipe) && isCookable(recipe));
   if (known.length) return known;
   // A misspelling of a written dish ("jellof") opens that dish rather than writing a misspelled copy.
   const nearest = searchCatalog(catalog.map(presentCached), { q }).suggestions || [];
   for (const name of nearest.filter((name) => nearSpelling(q, name)).slice(0, 2)) {
-    const near = dishCards(filterRecipes(catalog, { q: name })).filter((recipe) => hasIngredients(recipe) && sameDish(name, recipe.title) && fromPlace(recipe) && recipeFitsRequest(recipe,request) && accepts(recipe));
+    const near = dishCards(filterRecipes(catalog, { q: name })).filter((recipe) => hasIngredients(recipe) && sameDish(name, recipe.title) && fromPlace(recipe) && recipeFitsRequest(recipe,request) && accepts(recipe) && isCookable(recipe));
     if (near.length) return near;
   }
   if (scope.status === 'unscoped') {
     const documented = catalog.filter((recipe) => recipe.source === 'editorial' && recipe.validation?.confidence === 'evidence-checked');
     const match = fuzzyNamedMatch(q, documented);
     const correctedRequest = { ...request, dish: recipeRequest(match.corrected).dish };
-    const close = match.recipes.filter((recipe) => fromPlace(recipe) && recipeFitsRequest(recipe, correctedRequest) && fitsFoods(recipe));
+    const close = match.recipes.filter((recipe) => fromPlace(recipe) && recipeFitsRequest(recipe, correctedRequest) && fitsFoods(recipe) && isCookable(recipe));
     if (close.length === 1) return [withCurrentPhoto(present(close[0]))];
     if (close.length > 1) throw Object.assign(new Error('Choose a documented version.'), {
       status: 409, category: 'clarification',
@@ -2091,7 +2236,7 @@ function resolutionError(error) {
   if (error?.category === 'in-flight') return { status: 'resolving' };
   if (error?.category === 'clarification') return { status: 'needs_clarification', clarifications: error.clarifications || [], error: text, retry: false, category: 'clarification' };
   if (error?.category === 'storage' || error?.status === 507 || /could not be saved|no space|enospc/i.test(text)) return { status: 'failed', error: text || 'The recipe could not be saved. Nothing was marked as saved.', retry: true, category: 'storage' };
-  if (/not configured/i.test(text)) return { status: 'failed', error: 'The recipe service is not configured. This dish was not marked as missing.', retry: false, category: 'provider' };
+  if (error?.category === 'provider' || /not configured/i.test(text)) return { status: 'failed', error: text || 'The recipe service is not configured. This dish was not marked as missing.', retry: false, category: 'provider' };
   if (/quota|rate|too many|credits remaining|\b429\b/i.test(text)) return { status: 'failed', error: 'The recipe service could not write this dish right now. Try again later.', retry: true, category: 'quota' };
   if (/timed out|timeout/i.test(text)) return { status: 'failed', error: 'The recipe service took too long. Try again.', retry: true, category: 'timeout' };
   if (error?.status === 422 || error?.category === 'validation' || error?.category === 'evidence') return { status: 'failed', error: text || 'The draft did not pass checks, so it was not saved.', retry: true, category: error?.category || 'validation' };
@@ -2115,11 +2260,17 @@ app.post('/api/recipes/resolve', async (req, res) => {
     }
     const request = recipeRequest(asked, req.body || {});
     const jobId = crypto.createHash('sha256').update(request.key).digest('hex');
-    const body = jobRequestBody(req.body);
+    const body = jobRequestBody(req.body, req.actor);
     const queued = await enqueueJob(request.key, { jobId, query: asked, payload: JSON.stringify({ q: asked, body }), ownerId: String(req.actor?.id || '') });
     if (queued.state === 'ready' && queued.recipeId) {
       const recipe = generatedRecipes.get(queued.recipeId) || catalog.find((item) => item.id === queued.recipeId) || (database?.recipe ? await database.recipe(queued.recipeId).catch(() => null) : null);
-      if (recipe) return res.json(publicResolution({ key: jobId, status: 'ready', recipe, persisted: true }));
+      const generated = recipe?.source === 'generated' || recipe?.aiAssisted === true;
+      if (recipe && !generated) return res.json(publicResolution({ key: jobId, status: 'ready', recipe, persisted: true }));
+      if (recipe && generated && isCookable(recipe) && !recipeNeedsRevision(recipe)) {
+        const community = await communityFirst(asked, request, body);
+        if (community.recipe) return res.json(publicResolution({ key: jobId, status: 'ready', recipe: presentCommunity(community.recipe), persisted: true }));
+        return res.json(publicResolution({ key: jobId, status: 'ready', recipe, persisted: true }));
+      }
     }
     if (queued.state === 'failed') {
       return res.json({ status: 'failed', stage: 'failed', jobId, recipe: null, recipes: [], clarifications: [], error: queued.detail || 'The recipe could not be prepared.', retry: false, category: 'provider', persisted: false });
@@ -2135,13 +2286,25 @@ app.post('/api/recipes/resolve', async (req, res) => {
     });
     return res.json(publicResolution(job));
   } catch (error) {
+    if (error?.category === 'clarification') {
+      return res.json({ status: 'needs_clarification', clarifications: error.clarifications || [], dish: asked, recipes: [], error: error.message, retry: false, category: 'clarification' });
+    }
     console.error('Recipe resolution failed:', error.message);
     return res.status(500).json({ status: 'failed', error: 'A recipe could not be prepared. Try again.', retry: true, category: 'provider' });
   }
 });
 
-function jobRequestBody(body = {}) {
-  return { place: body.place || '', servings: body.servings || '', protein: body.protein || '', diet: body.diet || '', minutes: body.minutes || '' };
+function jobRequestBody(body = {}, actor) {
+  return {
+    place: body.place || '',
+    servings: body.servings || '',
+    protein: body.protein || '',
+    diet: body.diet || '',
+    minutes: body.minutes || '',
+    sort: body.sort || '',
+    method: body.method || '',
+    viewer: { id: actor?.id || body.viewer?.id || '', name: actor?.name || body.viewer?.name || '', username: actor?.username || body.viewer?.username || '', blocked: Array.isArray(body.viewer?.blocked) ? body.viewer.blocked : [] },
+  };
 }
 
 async function performResolution(asked, body, dishQuery, plan, cooking, started) {
@@ -2226,7 +2389,7 @@ app.post('/api/recipes/search', async (req, res) => {
   const asked = String(req.body.q || '');
   if (req.body?.single === true) {
     try {
-      const recipes = await availableDish(asked, req.body || {});
+      const recipes = await availableDish(asked, { ...req.body, viewer: { id: req.actor?.id || '', name: req.actor?.name || '', username: req.actor?.username || '' } });
       return res.json({ recipes, more: false, expand: false, generated: recipes.some((recipe) => recipe.aiAssisted), dish: asked });
     } catch (error) {
       console.error('Available recipe failed:', error.message);
@@ -2692,7 +2855,12 @@ function isCookable(recipe) {
   const quality = anchor
     ? validateRecipe(checked, { sources: [{ kind: 'catalog', ...anchor }] }).quality
     : assessRecipe(checked);
-  return Boolean(checked.title) && steps.length >= 2 && measured.length >= 2 && quality.status !== 'blocked';
+  // A saved draft that fails a cooking check is not a recipe to reuse. The next request writes a new one
+  // through the same gate, instead of serving an unused ingredient or a meat method with no doneness cue.
+  const COOKING_CHECKS = new Set(['ingredient-amounts', 'scaling', 'culinary-checks', 'equipment', 'total-time', 'temperature-units', 'meat-doneness', 'specific-description']);
+  const contract = checkContract(normalizeForCooks({ ...checked, slug: checked.slug || checked.id || 'draft' }));
+  const unmet = contract.failed.some((item) => COOKING_CHECKS.has(item.id));
+  return Boolean(checked.title) && steps.length >= 2 && measured.length >= 2 && quality.status !== 'blocked' && !unmet;
 }
 
 function savedMatches(q) {
@@ -2717,11 +2885,10 @@ function normalizeRecipe(raw, taken = new Set()) {
   const title = String(raw.title || 'Recipe').slice(0, 80);
   const ingredients = Array.isArray(raw.ingredients)
     ? raw.ingredients.slice(0, 16).map((item) => {
-      // "butternut squash, peeled, seeded, and cubed" keeps the food as the name and the
-      // preparation as a note, so neither is cut off mid-word.
-      const [head, ...prep] = String(item?.name || item || '').split(',');
-      const name = head.trim().length > 60 ? head.trim().slice(0, 60).replace(/\s+\S*$/, '') : head.trim();
-      const note = [prep.join(',').trim(), String(item?.note || '').trim()].filter(Boolean).join('; ').slice(0, 140);
+      // A preparation after the comma becomes a note. A comma inside the food name stays in the name.
+      const split = splitIngredientName(item?.name || item || '');
+      const name = split.name.length > 80 ? split.name.slice(0, 80).replace(/\s+\S*$/, '') : split.name;
+      const note = [split.prep, String(item?.note || '').trim()].filter(Boolean).join('; ').slice(0, 140);
       return { name, amount: String(item?.amount || ''), unit: String(item?.unit || ''), ...(note ? { note } : {}) };
     }).filter((item) => item.name)
     : [];
@@ -3007,6 +3174,7 @@ function imageBudgetFile() {
 
 async function rememberDishPicture(recipe, picture) {
   const current = generatedRecipes.get(recipe.id) || recipe;
+  if (!generatedImageMayAttach(recipe, picture) || !generatedImageMayAttach(current, picture)) return;
   if (current.image && picture.imageSource !== 'photograph') return;
   const next = {
     ...current,
@@ -3206,7 +3374,12 @@ app.post('/api/chloe/look', async (req, res) => {
   if (!/^data:image\/(?:jpeg|png|webp);base64,/i.test(image)) return res.status(400).json({ error: 'Choose a JPEG, PNG, or WebP photo.' });
   if (image.length > 5500000) return res.status(400).json({ error: 'That photo is too large. Use one under 4 MB.' });
   if (!process.env.OPENAI_API_KEY) return res.status(503).json({ error: 'Vision is not configured.' });
+  const task = String(req.body?.task || '');
   try {
+    if (task) {
+      const read = await readPhase4Photo({ client: openai, model: 'gpt-4o', image, task });
+      return res.set('Cache-Control', 'no-store').json(read);
+    }
     const response = await openai.chat.completions.create({
       model: LIGHT_MODEL,
       response_format: { type: 'json_object' },
@@ -3378,12 +3551,50 @@ function chefDeps(req, life, pantry) {
 }
 
 // One validated door for model-driven actions. Reads run here. Device and confirm actions come back as requests.
-app.get('/api/shopping/handoff', (req, res) => {
+const accountGroceryLists = groceryListHandlers(() => database);
+app.get('/api/shopping/lists', accountGroceryLists.read);
+app.put('/api/shopping/lists/:id', accountGroceryLists.save);
+
+// Per-person and global hourly caps keep paid provider lookups bounded.
+const lookupBucket = (req) => req.actor?.id || crypto.createHash('sha256').update(String(req.socket.remoteAddress || 'local')).digest('hex');
+app.get('/api/dining/search', async (req, res) => {
   res.set('Cache-Control', 'no-store');
-  const krogerReady = Boolean(process.env.KROGER_CLIENT_ID && process.env.KROGER_CLIENT_SECRET && process.env.KROGER_REDIRECT_URI);
+  try {
+    if (database && (!await database.consumeLimit(`dining-search:${lookupBucket(req)}`, 15, 3600) || !await database.consumeLimit('dining-search:total', 200, 3600))) return res.status(429).json({ error: 'Please wait before searching again.' });
+    res.json(await findRestaurants({ query: req.query.q, area: req.query.area, apiKey: process.env.GOOGLE_PLACES_API_KEY }));
+  } catch (error) {
+    res.status(error.status || 502).json({ error: error.status ? error.message : 'Could not find restaurants.' });
+  }
+});
+
+app.get('/api/shopping/retailers', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    if (database && (!await database.consumeLimit(`shopping-retailers:${lookupBucket(req)}`, 20, 3600) || !await database.consumeLimit('shopping-retailers:total', 300, 3600))) {
+      return res.status(429).json({ error: 'Please wait before checking nearby stores again.' });
+    }
+    res.json(await nearbyInstacartRetailers({
+      postalCode: req.query.zip, countryCode: req.query.country || 'US',
+      apiKey: process.env.INSTACART_RETAILERS_API_KEY || process.env.INSTACART_API_KEY,
+      development: process.env.INSTACART_ENV === 'development',
+    }));
+  } catch (error) {
+    res.status(error.status || 502).json({ error: error.status ? error.message : 'Could not check nearby stores.' });
+  }
+});
+
+app.get('/api/shopping/handoff', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const krogerReady = Boolean(krogerCallback(krogerConfig()));
   res.json({
     stores: groceryHandoffCatalog({
       kroger: krogerReady,
+      nearby: await Promise.race([
+        nearbyInstacartStores(String(req.query.zip || ''), {
+          apiKey: process.env.INSTACART_API_KEY, development: process.env.INSTACART_ENV === 'development',
+        }).catch(() => []),
+        new Promise((resolve) => setTimeout(() => resolve([]), 2000)),
+      ]),
       instacart: Boolean(process.env.INSTACART_API_KEY?.trim()),
     }),
   });
@@ -3397,14 +3608,77 @@ app.get('/api/shopping/prices', async (req, res) => {
     const bucket = crypto.createHash('sha256').update(String(req.socket.remoteAddress || 'local')).digest('hex');
     if (!await database.consumeLimit(`prices:${bucket}`, 20, 3600)) return res.status(429).json({ error: 'Please wait before checking prices again.' });
   }
-  const items = String(req.query.items || '').split(',').map((item) => item.trim()).filter(Boolean).slice(0, 6);
-  const coverage = await buildPriceCoverage({
+  const items = (Array.isArray(req.query.item) ? req.query.item : (typeof req.query.item === 'string' ? [req.query.item] : String(req.query.items || '').slice(0, 2200).split(','))).map(item => String(item).slice(0, 120)).map((item) => item.trim()).filter(Boolean).slice(0, 24);
+  const retailers = String(req.query.retailers || '').split(',').map((item) => item.trim()).filter(Boolean);
+  const comparison = await buildGroceryComparison({
     zip,
     items,
+    constraints: {
+      channel: req.query.channel === 'delivery' || req.query.channel === 'in-store' ? req.query.channel : 'pickup',
+      stops: req.query.stops === '2' ? 2 : 1,
+      retailers,
+    },
     clientId: process.env.KROGER_CLIENT_ID,
     clientSecret: process.env.KROGER_CLIENT_SECRET,
   });
-  res.json({ zip, ...coverage, speech: groceryPriceSpeech({ zip, coverage }) });
+  res.json({
+    zip,
+    ...comparison.coverage,
+    comparison: comparison.comparison,
+    writes: comparison.writes,
+    speech: comparison.speech,
+  });
+});
+
+app.post('/api/shopping/meal', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const zip = String(req.body?.zip || '');
+  if (!/^\d{5}$/.test(zip)) return res.status(400).json({ error: 'Enter a five-digit ZIP code.' });
+  if (database) {
+    const bucket = crypto.createHash('sha256').update(String(req.socket.remoteAddress || 'local')).digest('hex');
+    if (!await database.consumeLimit(`prices:${bucket}`, 20, 3600)) return res.status(429).json({ error: 'Please wait before checking prices again.' });
+  }
+  const dish = String(req.body?.dish || '').slice(0, 80);
+  const retailers = (Array.isArray(req.body?.retailers) ? req.body.retailers : []).map((item) => String(item || '').trim()).filter(Boolean).slice(0, 6);
+  const named = catalog.find((recipe) => recipe.id === String(req.body?.recipeId || '') && mealPhrase(recipe.title, dish));
+  const found = searchCatalog(catalog.map(presentCached), { q: dish, limit: '8' });
+  const recipe = (named ? presentCached(named) : null) || (found.recipes || []).find((item) => mealPhrase(item.title, dish) && item.ingredients?.length);
+  const fulfillment = req.body?.fulfillment === 'delivery' ? 'delivery' : 'pickup';
+  res.set('Content-Type', 'application/x-ndjson; charset=utf-8');
+  res.flushHeaders();
+  const write = (event) => { if (!res.writableEnded) res.write(`${JSON.stringify(event)}\n`); };
+  if (!recipe) {
+    write({ type: 'speech', speech: `I don’t have a saved Cuisine recipe for ${dish || 'that meal'}, so I won’t invent a shopping list.` });
+    return res.end();
+  }
+  if (!retailers.length) {
+    write({ type: 'speech', speech: 'Name the stores to compare. I can check Kroger for a local price, and I’ll label any other price that isn’t verified for that store.' });
+    return res.end();
+  }
+  const controller = new AbortController();
+  res.on('close', () => controller.abort());
+  await runMealSearch({
+    recipe,
+    servings: Number(req.body?.servings) || 0,
+    zip,
+    retailers,
+    fulfillment,
+    have: Array.isArray(req.body?.have) ? req.body.have.map((item) => String(item || '').slice(0, 40)).slice(0, 12) : [],
+    inventory: req.body?.useInventory && Array.isArray(req.body?.inventory) ? req.body.inventory.slice(0, 40) : [],
+    useInventory: req.body?.useInventory === true,
+    skipCoupon: req.body?.skipCoupon === true,
+    requestId: String(req.body?.requestId || '1').slice(0, 40),
+    signal: controller.signal,
+    prepareLookup: (needs) => liveMealLookup({
+      zip,
+      needs,
+      fulfillment,
+      clientId: process.env.KROGER_CLIENT_ID,
+      clientSecret: process.env.KROGER_CLIENT_SECRET,
+    }),
+    onEvent: write,
+  });
+  if (!res.writableEnded) res.end();
 });
 
 app.post('/api/shopping/instacart', async (req, res) => {
@@ -3536,11 +3810,13 @@ app.post('/api/agent', async (req, res) => {
   // A dish with no published recipe is written once, saved, and reused, the same way search does it.
   const writeRecipe = async (dish) => { const [recipe] = await availableDish(dish); return recipe ? { ...recipe, householdConflict: blockReason(recipe, life) || '' } : null; };
   try {
-    // Writing a recipe is something the cook asks for, in words or with a yes to an offer. A search that finds nothing is not that.
+    // Writing a recipe is something the cook asks for, in words, with a yes to an offer, or by asking to see a named dish.
     const lastAssistant = [...(Array.isArray(req.body?.history) ? req.body.history : [])].reverse().find((line) => line?.role === 'assistant')?.content || '';
-    const allowWrite = /\b(write|create|generate|draft|invent|make up|ai[- ]?(?:written|assisted|draft|recipe))\b/i.test(message) || (/^(yes|yeah|yep|sure|ok|okay|please|go ahead|do it)\b/i.test(message) && /\b(draft|write|AI)\b/.test(String(lastAssistant)));
+    const askedToSeeDish = /\b(?:show me|recipe for)\s+(?:a |an |the )?(?:picture of |photo of )?[a-z][a-z'’ -]{2,80}/i.test(message);
+    const allowWrite = askedToSeeDish || /\b(write|create|generate|draft|invent|make up|ai[- ]?(?:written|assisted|draft|recipe))\b/i.test(message) || (/^(yes|yeah|yep|sure|ok|okay|please|go ahead|do it)\b/i.test(message) && /\b(draft|write|AI)\b/.test(String(lastAssistant)));
     const runAction = (name, args) => runChefAction(name, args, chefDeps(req, life, pantry));
-    const tools = makeAgentTools({ searchRecipes, getRecipe, pantryReadiness, findCooks, writeRecipe, runAction, allowWrite, sameFood, pantry });
+    const pantryUnavailable = req.body?.pantryStatus === 'unavailable' || !Array.isArray(req.body?.pantry);
+    const tools = makeAgentTools({ searchRecipes, getRecipe, pantryReadiness, findCooks, writeRecipe, runAction, allowWrite, sameFood, pantry, pantryUnavailable });
     const result = await runAgent({
       openai,
       model: LIGHT_MODEL,
@@ -3557,6 +3833,8 @@ app.post('/api/agent', async (req, res) => {
         declined: Array.isArray(session.declined) ? session.declined.slice(0, 20) : [],
         excludedFoods: Array.isArray(session.excludedFoods) ? session.excludedFoods.slice(0, 20) : [],
         lastTurn: session.lastTurn && typeof session.lastTurn === 'object' ? session.lastTurn : undefined,
+        mealHistory: Array.isArray(session.mealHistory) ? session.mealHistory.slice(0, 40) : undefined,
+        mealPlan: session.mealPlan && typeof session.mealPlan === 'object' ? session.mealPlan : undefined,
         preferredZip: typeof session.preferredZip === 'string' ? session.preferredZip.slice(0, 5) : undefined,
         zip: typeof session.zip === 'string' ? session.zip.slice(0, 5) : undefined,
         awaitingZip: session.awaitingZip === true,
@@ -3564,6 +3842,7 @@ app.post('/api/agent', async (req, res) => {
       },
       tools,
       pantry,
+      pantryUnavailable,
       life,
       spoken: req.body?.spoken === true,
       budgetMs: 22000,
