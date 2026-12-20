@@ -50,3 +50,5 @@ Expected behavior: one branch that contains all working local code plus ChatGPT'
 - [x] Sidebar: Market and Dining out entries with their own selection state.
 - Evidence: `npx tsc --noEmit` clean; web build OK; local Chrome screenshots of Home (phone + desktop), Community, Market, Dining with no page errors.
 - Pending: phone Playwright suite, commit/push, new Vercel preview. Not yet restyled: Discover, Plan, Kitchen, recipe detail, Studio room header.
+- Phone Playwright suite (local, 247 tests): 210 passed, 37 failed. Baseline eab59a88 on the same 12 files: 34 of those 37 already failed (stale copy such as "What are we cooking today?", "Plan your week", "Shopping list", plus catalog-growth result shifts). 3 new: Community "Host a room" duplicated by the new banner (banner now hidden on the Live tab) and search.spec tomato check (API now pages correctly; test pages through). All 3 pass after the fix.
+- Pending: the 34 pre-existing phone failures need their own pass (outdated expectations vs. real regressions not yet separated).

@@ -35,8 +35,13 @@ test('search handles ingredients, misspellings and a fast query change', async (
   await input.press('Enter');
   await expect(page.getByRole('heading', { name: /Recipes for .tomatoes./ })).toBeVisible();
   // The screen shows 12 results a page, so the ingredient match itself is checked on the API the screen uses.
-  const found = await page.request.get('http://localhost:5577/api/catalog/search?q=tomatoes&limit=200');
-  const names = ((await found.json()).recipes as { title: string }[]).map((recipe) => recipe.title);
+  // The API pages its results (50 at most per page), so walk the pages until the dish appears or they run out.
+  const names: string[] = [];
+  for (let offset = 0; offset < 1000 && !names.includes('Jollof Rice'); offset += 50) {
+    const found = await (await page.request.get(`http://localhost:5577/api/catalog/search?q=tomatoes&limit=50&offset=${offset}`)).json();
+    names.push(...(found.recipes as { title: string }[]).map((recipe) => recipe.title));
+    if (!found.hasMore) break;
+  }
   expect(names).toContain('Jollof Rice');
   await input.fill('Cameroon');
   await input.fill('miso');

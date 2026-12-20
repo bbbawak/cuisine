@@ -1,4 +1,4 @@
-const CACHE = 'cuisine-offline-770052984c59f070';
+const CACHE = 'cuisine-offline-897eb62b0485c040';
 const OFFLINE = '/offline.html';
 
 self.addEventListener('install', event => {

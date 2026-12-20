@@ -583,7 +583,7 @@ export function FeedScreen() {
             <Text style={[styles.greenText, { color: colors.wash }]}>{writing ? 'Close' : 'Create post'}</Text>
           </Pressable>
         </DestinationHeading>
-        {!writing ? <View style={{ backgroundColor: colors.wash, borderRadius: 26, padding: 22, gap: 12 }}>
+        {!writing && lane !== 'live' ? <View style={{ backgroundColor: colors.wash, borderRadius: 26, padding: 22, gap: 12 }}>
           <Text accessibilityRole="header" style={{ fontFamily: 'Fraunces_600SemiBold', fontSize: 29, lineHeight: 35, letterSpacing: -0.4, color: colors.washInk }}>Cook better, together.</Text>
           <Text style={{ fontFamily: 'Figtree_400Regular', fontSize: 15, color: colors.washMuted, lineHeight: 21 }}>Join a live room, share a recipe, or host your own cooking session.</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
