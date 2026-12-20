@@ -1,6 +1,9 @@
 import { krogerRoutes } from './kroger-routes.js';
 import { canSendChloePhoto, isHotOilPhoto } from '../shared/chloe-photo-intent.js';
 import { createInstacartList } from './grocery-checkout.js';
+import { nearbyInstacartRetailers } from './shopping-discovery.js';
+import { findRestaurants } from './restaurant-search.js';
+import { mockEnabled, mockQuote, mockCheckout, mockRestaurants } from './mealme-mock.js';
 import { buildPriceCoverage } from './grocery-prices.js';
 import { groceryPriceSpeech } from '../shared/grocery-prices.js';
 import { groceryHandoffCatalog } from '../shared/grocery-handoff.js';
@@ -3378,15 +3381,61 @@ function chefDeps(req, life, pantry) {
 }
 
 // One validated door for model-driven actions. Reads run here. Device and confirm actions come back as requests.
+app.get('/api/dining/search', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const bucket = req.actor?.id || crypto.createHash('sha256').update(String(req.socket.remoteAddress || 'local')).digest('hex');
+    if (mockEnabled()) return res.json(mockRestaurants({query: req.query.q ?? '', area:req.query.area}));
+    if (!database && process.env.NODE_ENV === 'production') return res.status(503).json({ error: 'Live restaurant search is currently unavailable.' });
+    if (database && (!await database.consumeLimit(`dining-search:${bucket}`, 15, 3600) || !await database.consumeLimit('dining-search:total', 200, 3600))) return res.status(429).json({ error: 'Please wait before searching again.' });
+    res.json(await findRestaurants({ query: req.query.q, area: req.query.area, apiKey: process.env.GOOGLE_PLACES_API_KEY }));
+  } catch (error) {
+    res.status(error.status || 502).json({ error: error.status ? error.message : 'Could not find restaurants.' });
+  }
+});
+
 app.get('/api/shopping/handoff', (req, res) => {
   res.set('Cache-Control', 'no-store');
   const krogerReady = Boolean(process.env.KROGER_CLIENT_ID && process.env.KROGER_CLIENT_SECRET && process.env.KROGER_REDIRECT_URI);
   res.json({
+    mealmeMock: mockEnabled(),
+    retailerDiscovery: Boolean((process.env.INSTACART_RETAILERS_API_KEY || process.env.INSTACART_API_KEY)?.trim()),
     stores: groceryHandoffCatalog({
       kroger: krogerReady,
       instacart: Boolean(process.env.INSTACART_API_KEY?.trim()),
     }),
   });
+});
+
+app.post('/api/shopping/mock/quote', (req,res) => {
+  res.set('Cache-Control','no-store');
+  if (!mockEnabled()) return res.status(404).json({error:'Demo commerce is disabled.'});
+  try { res.json(mockQuote(req.body?.items)); }
+  catch (error) { res.status(error.status || 500).json({error:error.status?error.message:'Demo quote unavailable.'}); }
+});
+app.post('/api/shopping/mock/checkout', (req,res) => {
+  res.set('Cache-Control','no-store');
+  if (!mockEnabled()) return res.status(404).json({error:'Demo commerce is disabled.'});
+  try { res.json(mockCheckout(req.body)); }
+  catch (error) { res.status(error.status || 500).json({error:error.status?error.message:'Demo checkout unavailable.'}); }
+});
+app.get('/api/shopping/retailers', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const bucket = req.actor?.id || crypto.createHash('sha256').update(String(req.socket.remoteAddress || 'local')).digest('hex');
+    if (database && (!await database.consumeLimit(`shopping-retailers:${bucket}`, 20, 3600)
+      || !await database.consumeLimit('shopping-retailers:total', 300, 3600))) {
+      return res.status(429).json({ error: 'Please wait before checking nearby stores again.' });
+    }
+    res.json(await nearbyInstacartRetailers({
+      postalCode: req.query.zip,
+      countryCode: req.query.country || 'US',
+      apiKey: process.env.INSTACART_RETAILERS_API_KEY || process.env.INSTACART_API_KEY,
+      development: process.env.INSTACART_ENV === 'development',
+    }));
+  } catch (error) {
+    res.status(error.status || 502).json({ error: error.status ? error.message : 'Could not check nearby stores.' });
+  }
 });
 
 app.get('/api/shopping/prices', async (req, res) => {

@@ -5,22 +5,35 @@ import { groceryStoreId, resolveGroceryHandoff } from './grocery-handoff.js';
  * Place / pay / cart intents. Cuisine can prepare a Review cart or shopping list when
  * connected; it never places or pays for an order itself.
  */
+/** @returns {{kind:string,store?:string,zip?:string,fulfillment?:string,item?:{name:string,amount:string}}|null} */
 export function groceryOrderIntent(message) {
   const text = foldText(message);
-  if (!text) return null;
+  if (!text || /\b(?:do not|don t|never|cancel|stop)\b/.test(text)) return null;
+  const zip = text.match(/\b\d{5}\b/)?.[0];
+  const fulfillment = /\b(?:pickup|pick up)\b/.test(text) ? 'pickup' : /\b(?:delivery|deliver)\b/.test(text) ? 'delivery' : '';
+  const store = groceryStoreId(text.match(/\b(kroger|instacart|walmart|publix|aldi|target|costco|doordash|uber eats)\b/)?.[1]);
   if (/\b(?:place|submit|complete|confirm)\b.{0,20}\b(?:the |my |this )?(?:order|purchase|checkout)\b/.test(text)
-    || /\b(?:pay for|checkout|check out)\b.{0,24}\b(?:it|this|that|the order|my order|the groceries|the cart)?\b/.test(text)
-    || /^(?:can|could|will|would) you (?:pay(?: for (?:it|this|the order))?|place (?:the |my )?order|checkout)[?!.]*$/.test(text)) {
-    return { kind: 'place-or-pay' };
+    || /\b(?:pay for|checkout|check out)\b/.test(text)) return { kind:'place-or-pay',store,zip,fulfillment };
+  if (/\b(?:grocery stores|supermarkets|retailers|stores)\b/.test(text) && /\b(?:near|nearby|around|available|which|find|show|list)\b/.test(text) && !/\b(?:price|prices|cheapest|compare|cheaper|cost|budget)\b/.test(text)) return {kind:'nearby-retailers',zip};
+  const match = text.match(/\b(?:add|put|send|move) (.+?) (?:to|on|in|into) (?:my |the )?(?:kroger|instacart)/);
+  let item;
+  if (match && !/^(?:them|it|this|that|the list|the items|the groceries|this list)$/.test(match[1])) {
+    const measured = match[1].match(/^((?:\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:pounds?|lbs?|ounces?|oz|cups?|bottles?|bags?|cans?|kilograms?|grams?)) (?:of )?(.+)$/);
+    item = measured ? {amount:measured[1],name:measured[2]} : {amount:'',name:match[1]};
   }
-  if (/\b(?:add (?:them|it|this|that|the (?:list|items|groceries)) to (?:my |the )?(?:kroger )?cart|review (?:my |the )?kroger cart|send (?:this |the )?list to kroger)\b/.test(text)) {
-    return { kind: 'prepare-cart', store: 'kroger' };
-  }
-  if (/\b(?:add .{0,40} to (?:my |the )?cart|prepare (?:my |the )?cart|review (?:my |the )?cart)\b/.test(text)) {
-    const store = text.match(/\b(kroger|instacart|walmart|publix|aldi|target|costco)\b/)?.[1] || '';
-    return { kind: 'prepare-cart', store: groceryStoreId(store) || '' };
-  }
+  if (store === 'instacart' && (match || /\b(?:open|review|prepare|shop|cart)\b/.test(text) || fulfillment)) return {kind:'store-handoff',store,zip,fulfillment,item};
+  if (fulfillment && /\b(?:groceries|grocery|shopping list|cart|order)\b/.test(text)) return {kind:store==='kroger'?'prepare-cart':'store-handoff',store:store||'instacart',zip,fulfillment,item};
+  if (store === 'kroger' && match) return {kind:item?'open-kroger-review':'prepare-cart',store,zip,fulfillment,item};
+  if (/\b(?:add .{0,40} to (?:my |the )?(?:kroger )?cart|prepare (?:my |the )?cart|review (?:my |the )?(?:kroger )?cart)\b/.test(text)) return {kind:'prepare-cart',store,zip,fulfillment};
   return null;
+}
+
+export function shouldOpenKrogerReview(intent, { kroger = false } = {}) {
+  return Boolean(kroger && intent && (intent.store === 'kroger' || !intent.store) && ['prepare-cart','open-kroger-review','place-or-pay'].includes(intent.kind));
+}
+export function krogerMatchedItemSpeech(quote) {
+  const price = typeof quote?.amount === 'number' && Number.isFinite(quote.amount) ? ' at $'+quote.amount.toFixed(2) : '';
+  return quote?.product ? 'Kroger returned '+quote.product+price+'. Review the selection and current price before adding.' : '';
 }
 
 /**
@@ -31,6 +44,7 @@ export function groceryOrderIntent(message) {
  *   instacart?: boolean,
  *   listReady?: boolean,
  *   cartAdded?: boolean | null,
+ *   nearby?: string[],
  * }} [options]
  */
 export function groceryOrderSpeech({
@@ -39,6 +53,7 @@ export function groceryOrderSpeech({
   instacart = false,
   listReady = false,
   cartAdded = null,
+  nearby = [],
 } = {}) {
   if (cartAdded === true) {
     return 'Kroger confirmed those selected items were added to your cart. Open your Kroger cart to review and pay — Cuisine does not place or pay for the order.';
