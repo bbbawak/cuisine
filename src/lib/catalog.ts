@@ -78,6 +78,11 @@ export async function searchPublishedCatalog(options: SearchOptions, page: numbe
 }
 const writtenById = new Map((writtenRecipes as Recipe[]).map((recipe) => [recipe.id, recipe]));
 
+// Discover surfaces these explicitly as bundled recipes when live featured dishes time out.
+export function writtenDiscoverPlace(cuisine: string): Recipe[] {
+  return catalogFromWritten(writtenRecipes, { cuisine }, 0, 60, searchCatalog).recipes as Recipe[];
+}
+
 export function writtenRecipeById(id: string): Recipe | null {
   const recipe = writtenById.get(id);
   return recipe && recipe.source !== 'community' && !recipe.ownerId ? recipe : null;

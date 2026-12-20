@@ -5,16 +5,15 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { FadeImage, Page, useLoad } from '@/features/menu/ui';
 import { Icon } from '@/kit/Icon';
 import { useWindowDimensions } from '@/kit/appWindow';
-import { searchPublishedCatalog } from '@/lib/catalog';
+import { searchPublishedCatalog, writtenDiscoverPlace } from '@/lib/catalog';
 import { useTheme } from '@/theme/ThemeProvider';
+import { loadDiscoverPlaces } from '../../../shared/discover-places';
 
 const PLACES = [
   { title: 'A taste of Italy', cuisine: 'Italian', line: 'Pasta, bread, and the long table', query: 'Italy' },
   { title: 'Japan', cuisine: 'Japanese', line: 'Rice, noodles, and the grill', query: 'Japan' },
   { title: 'West Africa', cuisine: 'Nigeria', line: 'Stews, grains, and the pepper pot', query: 'Nigeria' },
 ];
-
-type Plate = { id: string; title: string; image?: string; cuisine?: string; minutes?: number };
 
 function openPlace(router: { push: (href: never) => void }, query: string) {
   router.push({ pathname: '/home/dishes', params: { q: query } } as never);
@@ -27,17 +26,22 @@ export function DiscoverPlaces() {
   const wide = width >= 800;
   const [query, setQuery] = useState('');
   const [place, setPlace] = useState(PLACES[0].cuisine);
-  const load = useCallback(async () => {
-    const pages = await Promise.all(PLACES.map(async (item) => {
-      const result = await searchPublishedCatalog({ cuisine: item.cuisine }, 0, '', 60);
-      const recipes = (result.recipes || []).filter((recipe) => recipe.image && recipe.ingredients?.length);
-      return { cuisine: item.cuisine, recipes: recipes.slice(0, 6) as Plate[] };
-    }));
-    return pages;
-  }, []);
-  const { data } = useLoad(load);
+  const load = useCallback(() => loadDiscoverPlaces(PLACES, async (cuisine) => {
+    const controller = new AbortController();
+    // Bound the whole regional lookup, including fallback API origins.
+    const deadline = setTimeout(() => controller.abort(), 8_000);
+    try {
+      const result = await searchPublishedCatalog({ cuisine }, 0, '', 60, '', controller.signal);
+      return result.recipes || [];
+    } finally {
+      clearTimeout(deadline);
+    }
+  }, writtenDiscoverPlace), []);
+  const { data, error, loading, reload } = useLoad(load);
   const selected = PLACES.find((item) => item.cuisine === place) || PLACES[0];
-  const plates = data?.find((item) => item.cuisine === selected.cuisine)?.recipes || [];
+  const selectedPage = data?.find((item) => item.cuisine === selected.cuisine);
+  const plates = selectedPage?.recipes || [];
+  const hasUnavailable = !!error || !!data?.some((item) => item.unavailable);
   const featured = plates[0];
   const go = () => {
     const typed = query.trim();
@@ -68,6 +72,22 @@ export function DiscoverPlaces() {
           <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>All countries</Text>
         </Pressable>
       </ScrollView>
+      {loading ? <Text accessibilityLiveRegion="polite" style={{ color: colors.textMuted }}>Loading featured dishes…</Text> : null}
+      {hasUnavailable ? (
+        <View style={{ gap: 8 }}>
+          <Text accessibilityLiveRegion="polite" style={{ color: colors.textMuted }}>
+            {selectedPage?.unavailable && plates.length
+              ? 'Live featured dishes could not load. Showing recipes included with Cuisine.'
+              : selectedPage?.unavailable ? 'Featured dishes from this place could not load.' : 'Featured dishes from some places could not load.'}
+          </Text>
+          <Pressable accessibilityRole="button" onPress={reload} style={{ minHeight: 44, alignSelf: 'flex-start', justifyContent: 'center' }}>
+            <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Try again</Text>
+          </Pressable>
+        </View>
+      ) : null}
+      {!loading && selectedPage && !selectedPage.unavailable && !plates.length ? (
+        <Text style={{ color: colors.textMuted }}>No featured dishes here yet. You can still open the destination.</Text>
+      ) : null}
       <Pressable accessibilityRole="link" accessibilityLabel={`${selected.title}. Open this destination.`} onPress={() => openPlace(router, selected.query)}
         style={{ width: '100%', aspectRatio: wide ? 16 / 8 : 4 / 5, maxHeight: 560, borderRadius: 28, overflow: 'hidden', backgroundColor: colors.wash }}>
         {featured?.image ? <FadeImage uri={featured.image} label={featured.title} decorative priority slot={960} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} /> : null}
