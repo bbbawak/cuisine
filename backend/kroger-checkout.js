@@ -96,6 +96,7 @@ export async function findKrogerProducts(term, locationId, accessToken, fetcher 
     upc: item.upc,
     name: item.description,
     size: item.items?.[0]?.size || '',
+    ...(quotedPrice(item) ? { price: quotedPrice(item) } : {}),
   }));
 }
 

@@ -874,3 +874,15 @@ export function replaceInferredFilters(current = {}, query = '', pinned = {}) {
     country: cooking.country || '',
   };
 }
+
+// Preserve relevance within each tier; prefer a published human recipe over a
+// generated record for the same normalized title, not over unrelated matches.
+export function preferHumanRecipeMatches(recipes = []) {
+  const titles = new Set(recipes.filter(recipe => recipe?.source !== 'generated').map(recipe => foldSearch(recipe?.title)));
+  const preferred = [], generated = [];
+  for (const recipe of recipes) {
+    if (recipe?.source === 'generated' && titles.has(foldSearch(recipe.title))) generated.push(recipe);
+    else preferred.push(recipe);
+  }
+  return [...preferred, ...generated];
+}

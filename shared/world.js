@@ -648,3 +648,17 @@ export function relatedDishes(name, limit = 6) {
   if (!dish) return [];
   return DISHES.filter((item) => item !== dish && item.countries.some((code) => dish.countries.includes(code))).slice(0, limit).map(presentDish);
 }
+
+// Resolve only a unique, explicitly named catalog dish. Do not choose an
+// arbitrary recipe for a generic cuisine, ingredient or ambiguous name.
+export function resolveCookDish(value) {
+  const needle = fold(value);
+  if (!needle) return null;
+  const exact = DISHES.filter(dish => [dish.name, ...(dish.aliases || [])].some(name => fold(name) === needle));
+  if (exact.length === 1) return presentDish(exact[0]);
+  if (exact.length > 1) return null;
+  const stripped = needle.replace(/^(?:(?:hey )?chloe )?(?:how (?:do i|can i|to) (?:make|cook|prepare)|(?:give|show|find) me (?:a |the )?recipe for|(?:i want to|i would like to) (?:make|cook|prepare)|(?:make|cook|prepare)|recipe for) /, '').replace(/ (?:please|for \d+ (?:people|servings))$/, '');
+  if (stripped === needle) return null;
+  const hits = DISHES.filter(dish => [dish.name, ...(dish.aliases || [])].some(name => fold(name) === stripped));
+  return hits.length === 1 ? presentDish(hits[0]) : null;
+}

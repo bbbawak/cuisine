@@ -2656,7 +2656,7 @@ console.log('OPENAI_API_KEY:', process.env.OPENAI_API_KEY ? 'Set' : 'Not set');
 if(database)io.use((socket,next)=>{database.session(String(socket.handshake.auth?.sessionToken||'')).then((id)=>{socket.data.actor=accountStore.accounts.find((account)=>account.id===id)||null;next();}).catch(()=>next(new Error('The cooking service is temporarily unavailable.')));});
 
 // Correct OpenAI SDK v4+ usage
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+const openai = process.env.OPENAI_API_KEY?.trim() ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY.trim() }) : null;
 // Cities (GeoNames, CC BY 4.0) let "what to eat in Vienna" resolve to Austria. A missing file only turns city lookup off.
 try { registerGazetteer(JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'place-gazetteer.json'), 'utf8')).rows); } catch { /* city lookup stays off */ }
 const generatedRecipes = new Map();

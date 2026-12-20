@@ -168,3 +168,15 @@ export async function analyzeCookingPhoto({ client, model, image, question = '',
     stored: false,
   };
 }
+
+// The Chloe still-photo endpoint shares the same conservative output boundary.
+// For oil/grease, avoid repeating any model-generated directions about heat.
+export function boundChloePhotoReply(parsed, hotOil = false) {
+  const observation = scrubPhotoAnswer(typeof parsed?.observation === 'string' ? parsed.observation : '').answer;
+  if (hotOil) return {
+    observation: '',
+    reply: 'I cannot determine oil temperature or whether it is safe from a photo. Check it with an appropriate thermometer and follow your recipe and equipment instructions.',
+  };
+  const reply = scrubPhotoAnswer(typeof parsed?.reply === 'string' ? parsed.reply : '').answer;
+  return { observation, reply: (reply || 'I cannot tell enough from this photo. Describe what you see.') + ' A photo cannot confirm temperature or food safety.' };
+}

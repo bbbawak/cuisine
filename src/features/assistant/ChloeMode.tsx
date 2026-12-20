@@ -537,7 +537,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     if ((dining || market) && !sessionRef.current.constraints?.driving) {
       push('user',message);
       setCommerceView(dining?{href:'/home/dining?q='+encodeURIComponent(dining.query)+'&area='+encodeURIComponent(dining.area),label:'Explore dining'}:{href:'/home/market',label:'Explore market'});
-      replyWithRecipeFacts('I can show you sample '+(dining?'restaurant menus':'grocery stores and basket comparisons')+'. These are demo prices, and no purchase will be made.',spoken);
+      replyWithRecipeFacts('I can open '+(dining?'restaurant discovery':'the market and grocery list')+'. Results depend on the connected services, and checkout is completed with the retailer.',spoken);
       return true;
     }
     if (asksForActionHistory(message)) {
@@ -3668,7 +3668,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         {!cookView && <View style={{alignItems:'center',paddingVertical:8}}><IntelligenceSphere phase={phase} size={112}/></View>}
         {commerceView ? <View style={styles.marketPanel}>
           <Text style={styles.marketTitle}>{commerceView.label}</Text>
-          <Text style={styles.note}>Sample data · no real purchase</Text>
+          <Text style={styles.note}>Live provider results when connected</Text>
           <Pressable accessibilityRole="button" style={styles.recipePrimary} onPress={()=>closeMode(commerceView.href)}><Text style={styles.cookNextText}>Open {commerceView.label.toLowerCase().replace('explore ','')}</Text></Pressable>
           <Pressable accessibilityRole="button" style={styles.helpButton} onPress={()=>setCommerceView(null)}><Text style={styles.note}>Dismiss</Text></Pressable>
         </View>:null}
