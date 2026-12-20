@@ -1,5 +1,7 @@
 import { withBackfilledImage } from '../shared/recipe-image.js';
 import { completeSeedMetadata } from '../shared/recipe-audit.js';
+import { generatedUnpictured } from '../shared/generated-unpictured.js';
+import { suppressUnmatchedRecipePhoto } from '../shared/dish-photo-fit.js';
 import { normalizeRecipe } from '../shared/recipe-normalize.js';
 import { everydayRecipes } from './everyday-recipes.js';
 import { starterRecipes } from './starter-recipes.js';
@@ -11,7 +13,7 @@ import { breakfastRecipes } from './breakfast-recipes.js';
 import { withCommonsPhoto } from './commons-photos.js';
 import { americasMealRecipes } from './americas-meal-recipes.js';
 import { buildTwentyFloorRecipes } from './twenty-floor-recipes.js';
-const seededRecipes = [
+const curatedSeeds = [
   ...starterRecipes,
   ...everydayRecipes,
   ...collectionRecipes,
@@ -82,10 +84,17 @@ const seededRecipes = [
   { id: 'beansplantain', title: 'Beans and Fried Plantain', description: 'Tomato-stewed beans with sweet fried plantain. A Cameroonian and Nigerian everyday plate.', cuisine: 'Cameroon', diet: ['Vegan'], meals: ['lunch', 'dinner'], minutes: 40, prepMinutes: 10, cookMinutes: 30, waitMinutes: 0, servings: 4, difficulty: 'Easy', tags: ['beans', 'plantain', 'dodo'], image: '/photos/beansplantain.png', imageSource: 'generated', imageModel: 'gpt-image-2.6-sunburst', author: '', ingredients: [{ name: 'Cooked beans', amount: '3', unit: 'cup' }, { name: 'Ripe plantains', amount: '2', unit: 'pcs' }, { name: 'Tomato', amount: '2', unit: 'pcs' }, { name: 'Onion', amount: '1', unit: 'pcs' }, { name: 'Palm oil', amount: '3', unit: 'tbsp' }, { name: 'Vegetable oil', amount: '1', unit: 'cup' }], steps: ['Chop the onion and the tomatoes. Warm the palm oil in a pot over medium heat and cook the onion for about 5 minutes, until soft.', 'Add the tomatoes and cook, stirring, for about 8 minutes, until they break down into a thick sauce.', 'Stir in the beans with a splash of water and simmer on low heat for about 10 minutes, until the sauce clings to them. Add salt to taste.', 'Meanwhile peel the plantains and cut them on the diagonal into thick slices. Heat the vegetable oil in a frying pan over medium heat.', 'Fry the plantain for about 3 minutes a side, until deep golden with darker edges. Drain on paper and serve beside the beans.'] },
   { id: 'quesadilla', title: 'Black Bean Quesadillas', description: 'Basic variation. Crisp tortillas filled with beans, cumin, and melted cheese. Not a loaded plate, and not kitchen-tested.', cuisine: 'Mexican', diet: ['Vegetarian'], meals: ['lunch', 'dinner'], minutes: 20, prepMinutes: 8, cookMinutes: 12, waitMinutes: 0, servings: 2, difficulty: 'Easy', tags: ['quesadilla', 'beans', 'cheese', 'quick'], image: '/photos/quesadilla.png', imageSource: 'generated', imageModel: 'gpt-image-2.6-sunburst', author: '', ingredients: [{ name: 'Flour tortillas', amount: '4', unit: 'pcs' }, { name: 'Black beans', amount: '1', unit: 'cup' }, { name: 'Cheddar cheese', note: 'for a vegetarian dish, check the label for non-animal rennet', amount: '1', unit: 'cup' }, { name: 'Ground cumin', amount: '0.5', unit: 'tsp' }, { name: 'Lime', amount: '1', unit: 'pcs' }], steps: ['Drain the beans and mash them roughly with the cumin, a squeeze of lime, and a pinch of salt. Grate the cheese.', 'Spread the beans over half of each tortilla, scatter the cheese on top, and fold the tortilla over.', 'Warm a dry frying pan over medium heat for about 2 minutes.', 'Cook the quesadillas two at a time for about 2 to 3 minutes a side, pressing gently, until both sides are crisp and spotted brown and the cheese has melted.', 'Rest them for 1 minute so the cheese sets a little, then cut into wedges.'] },
   { id: 'chickpeasalad', title: 'Chickpea and Herb Salad', description: 'Chickpeas, cucumber, tomato, parsley, and lemon. No cooking.', cuisine: 'Mediterranean', diet: ['Vegan', 'Gluten-Free'], meals: ['lunch', 'dinner'], minutes: 15, prepMinutes: 15, cookMinutes: 0, waitMinutes: 0, servings: 2, difficulty: 'Easy', tags: ['salad', 'chickpeas', 'no-cook', 'occasion:Potlucks', 'occasion:Picnics'], image: '/photos/chickpeasalad.png', imageSource: 'generated', imageModel: 'gpt-image-2.6-sunburst', author: '', ingredients: [{ name: 'Cooked chickpeas', amount: '2', unit: 'cup' }, { name: 'Cucumber', amount: '1', unit: 'pcs' }, { name: 'Tomato', amount: '2', unit: 'pcs' }, { name: 'Parsley', amount: '0.5', unit: 'cup' }, { name: 'Lemon', amount: '1', unit: 'pcs' }, { name: 'Olive oil', amount: '3', unit: 'tbsp' }], steps: ['Drain and rinse the chickpeas, then shake them dry in the sieve so the dressing is not watered down.', 'Dice the cucumber and tomatoes into pieces about the size of a chickpea, and chop the parsley finely.', 'Whisk the lemon juice with the olive oil and a good pinch of salt in a large bowl.', 'Add everything to the bowl and toss well. It is served cold, and it tastes best after 5 minutes so the chickpeas take in the dressing.'] },
-  ...americasMealRecipes,
 ];
 
-export const recipes = [...seededRecipes, ...buildTwentyFloorRecipes(seededRecipes)].map(completeSeedMetadata).map(normalizeRecipe).map(recipe => withBackfilledImage(recipe)).map(withCommonsPhoto);
+// A generated Americas recipe that repeats a curated dish by name is declared a repeat, so search shows the curated one.
+const plainTitle = (title) => String(title || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+const curatedByTitle = new Map(curatedSeeds.filter((recipe) => !recipe.duplicateOf).map((recipe) => [plainTitle(recipe.title), recipe.id]));
+const seededRecipes = [...curatedSeeds, ...americasMealRecipes.map((recipe) => curatedByTitle.has(plainTitle(recipe.title)) ? { ...recipe, duplicateOf: curatedByTitle.get(plainTitle(recipe.title)) } : recipe)];
+
+const withheldGenerated = new Set(generatedUnpictured);
+export const recipes = [...seededRecipes, ...buildTwentyFloorRecipes(seededRecipes)].map(completeSeedMetadata).map(normalizeRecipe).map(recipe => withBackfilledImage(recipe)).map(withCommonsPhoto)
+  // A generated recipe whose picture failed the identity or credit check carries no picture at all.
+  .map((recipe) => withheldGenerated.has(recipe.id) ? suppressUnmatchedRecipePhoto(recipe, recipe) : recipe);
 
 export const challenges = [
   { id: 'vegan', title: '7-Day Vegan Challenge', description: 'Plant-based for a week.', reward: 'Vegan Chef Badge', points: 0, difficulty: 'Easy', starts: 'This week', ends: 'In 7 days', members: 0, sample: true },

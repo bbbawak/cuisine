@@ -25,7 +25,8 @@ export function suggestionIndex(recipes=[]){
  for(const name of ['Butternut squash','Pumpkin','Eggplant','Coriander leaves','Rice','Eggs','Tomato','Chicken','Lentils'])add(name,'ingredient');
  return [...rows.values()];
 }
-export function searchSuggestions(query,recipes=[],limit=8){
+// `max` stays 12 for every list a cook sees; a caller that filters the pool afterwards may ask for more.
+export function searchSuggestions(query,recipes=[],limit=8,max=12){
  const q=normalizeSearch(query).slice(0,120);if(!q)return [];
  const tokens=q.split(' ').filter(Boolean);
  // These depend on the query, not on the row, so they are worked out once instead of for every name.
@@ -34,6 +35,6 @@ export function searchSuggestions(query,recipes=[],limit=8){
  const close=(token,word)=>!knownToken.get(token)&&token.length>=4&&word[0]===token[0]&&Math.abs(word.length-token.length)<=2&&distance(token,word)===1;
  const score=(name,kind)=>{const n=normalizeSearch(name);if(n===q)return 0;const words=n.split(' ');if(n.startsWith(q)&&(kind==='country'||q.includes(' ')||!(isPlace(words[0])&&words[0].startsWith(q)&&words[0]!==q)))return 1;if(words.some(w=>w.startsWith(q)&&!isPlace(w)))return 3;if(tokens.length&&tokens.every(token=>words.some(word=>(word.startsWith(token)&&!isPlace(word))||close(token,word))))return 4;return 100;};
  const ranked=suggestionIndex(recipes).map(item=>({...item,score:Math.min(...[item.label,...item.aliases].map((name)=>score(name,item.kind)))})).filter(item=>item.score<100).sort((a,b)=>a.score-b.score||Number(b.available)-Number(a.available)||({recipe:0,dish:1,ingredient:2,cuisine:3,tradition:4,region:5,country:6}[a.kind]??7)-({recipe:0,dish:1,ingredient:2,cuisine:3,tradition:4,region:5,country:6}[b.kind]??7)||a.label.localeCompare(b.label));
- const seen=new Set();return ranked.filter(item=>{const key=normalizeSearch(item.label);if(seen.has(key))return false;seen.add(key);return true;}).slice(0,Math.min(12,limit));
+ const seen=new Set();return ranked.filter(item=>{const key=normalizeSearch(item.label);if(seen.has(key))return false;seen.add(key);return true;}).slice(0,Math.min(max,limit));
 }
 export function relatedSearchNames(query){const q=normalizeSearch(query);const dish=DISH_VOCABULARY.find(d=>normalizeSearch(d.name)===q||d.aliases.some(a=>normalizeSearch(a)===q));return dish?.related||[];}

@@ -196,7 +196,7 @@ export function stripRequestShell(input) {
   return stripped && content.length && stripped !== text ? stripped : text;
 }
 
-const KITCHEN_REQUEST = /\b(?:cook|cooking|recipe|recipes|make|making|eat|eating|ate|bake|fry|boil|dinner|lunch|breakfast|brunch|ingredient|pantry|dish|meal|food|want|wanna|soup|stew|salad|hungry)\b/i;
+const KITCHEN_REQUEST = /\b(?:cook|cooking|recipe|recipes|make|making|eat|eating|ate|bake|baking|fry|frying|boil|grill|grilling|roast|roasting|steam|steaming|braise|braising|sear|saute|sauté|simmer|poach|poaching|smoke|smoking|marinate|dinner|lunch|breakfast|brunch|ingredient|pantry|dish|meal|food|want|wanna|soup|stew|salad|hungry)\b/i;
 
 function dishToken(text) {
   return String(text || '').split(/\s+/).some((word) => exactDishes(word.replace(/[?!.,:;]+$/g, '')).length);

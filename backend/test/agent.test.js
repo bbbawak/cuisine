@@ -271,7 +271,7 @@ describe('Cuisine agent search', () => {
   it('opens a published dinner at the stated servings and opens the keyboard when asked to type', async () => {
     const card = catalog.find(recipe => recipe.id === 'lentilsoup');
     const kit = makeAgentTools({
-      searchRecipes: async ({ q }) => (/dinner/i.test(q) ? [card] : []),
+      searchRecipes: async ({ q, meal }) => (/dinner/i.test(q) || meal === 'dinner' ? [card] : []),
       getRecipe: async id => (id === card.id ? card : null),
       pantryReadiness,
     });

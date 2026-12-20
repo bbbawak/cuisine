@@ -46,8 +46,8 @@ assert.equal(uploadedResponse.status,200);const upload=await uploadedResponse.js
 assert.equal((await fetch(api.replace('/api','')+upload.url)).status,404);
 assert.equal((await fetch(api.replace('/api','')+upload.previewUrl)).status,200);
 const processing=await call('/media/jobs',{token,body:{url:upload.url}});let prepared;for(let i=0;i<100;i++){prepared=(await call('/media/jobs/'+processing.job.id,{token})).job;if(['ready','failed'].includes(prepared.status))break;await new Promise(r=>setTimeout(r,100));}assert.equal(prepared.status,'ready',prepared.error);
-const videoPost=(await call('/feed',{token,body:{personId:owner.account.id,text:'Private video',audience:'private',video:{url:prepared.url,duration:1},rightsConfirmed:true}})).post;
-await call('/feed',{token:other.sessionToken,body:{personId:other.account.id,text:'Copied clip',video:{url:upload.url}},expected:403});
+const videoPost=(await call('/feed',{token,body:{personId:owner.account.id,text:'Private video',audience:'private',meal:'dinner',cuisine:'Test kitchen',minutes:10,video:{url:prepared.url,duration:1},rightsConfirmed:true}})).post;
+await call('/feed',{token:other.sessionToken,body:{personId:other.account.id,text:'Copied clip',meal:'dinner',cuisine:'Test kitchen',minutes:10,video:{url:upload.url}},expected:403});
 assert.ok(videoPost.video.url.includes('mediaTicket='));
 assert.equal((await fetch(api.replace('/api','')+videoPost.video.url)).status,200);
 assert.equal((await fetch(api.replace('/api','')+upload.url,{headers:{Authorization:`Bearer ${other.sessionToken}`}})).status,404);

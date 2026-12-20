@@ -1,4 +1,4 @@
-import { DestinationHeading } from '@/kit/DestinationHeading';
+import { DestinationHeading, HeroAction } from '@/kit/DestinationHeading';
 import { useWindowDimensions } from '@/kit/appWindow';
 import { pantryReadiness } from '../../../shared/pantry-match';
 import { weekGroceryChanges } from '../../../shared/week-groceries';
@@ -372,8 +372,9 @@ export default function MealPlanScreen() {
     <View style={{ flex: 1 }}>
       <ScrollView style={{ flex: 1, backgroundColor: Platform.OS === 'web' ? 'transparent' : colors.background }} contentContainerStyle={[styles.page, { paddingTop: Math.max(20, insets.top + 8) }]}>
         <View style={styles.column}>
-          <DestinationHeading icon="cal" title="Plan Week" detail={`${servings} ${servings === 1 ? 'person' : 'people'}`}>
-            <Button label="Plan with Chloe" fill={false} onPress={() => openChloeMode({ text: 'Help me plan my week. Ask about my schedule, servings, and what I want to use up.' })} />
+          <DestinationHeading tone="feature" kicker="This week" title="Plan Week" detail={`${range} · cooking for ${servings} ${servings === 1 ? 'person' : 'people'}`}>
+            <HeroAction primary icon="mic" label="Plan with Chloe" onPress={() => openChloeMode({ text: 'Help me plan my week. Ask about my schedule, servings, and what I want to use up.' })} />
+            <HeroAction icon="cart" label="Groceries" accessibilityLabel="Grocery list" onPress={() => router.push('/cookbook/shopping' as never)} />
           </DestinationHeading>
 
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>

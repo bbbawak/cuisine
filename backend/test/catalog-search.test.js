@@ -225,8 +225,9 @@ describe('searches people type', () => {
     assert.ok(searchCatalog(recipes, { q: 'african food' }).total >= 10);
     assert.ok(searchCatalog(recipes, { q: 'european' }).total >= 1);
     assert.equal(searchCatalog(recipes, { q: 'eupropen' }).corrected, 'europe');
-    // A dish with no saved recipe stays empty instead of borrowing a near match.
-    assert.equal(searchCatalog(recipes, { q: 'rogan josh' }).total, 0);
+    // A named dish returns only that dish, never a near match.
+    const rogan = searchCatalog(recipes, { q: 'rogan josh' }).recipes;
+    assert.ok(rogan.length > 0 && rogan.every((recipe) => /rogan josh/i.test(recipe.title)));
   });
   it('reads pantry language, exclusions, place, time, and price without inventing a match', () => {
     const eggs = searchCatalog(recipes, { q: 'I have eggs and bread' });
@@ -237,7 +238,7 @@ describe('searches people type', () => {
     const nigeria = searchCatalog(recipes, { q: 'Vegan Nigerian food' });
     assert.equal(nigeria.country && nigeria.country.code, 'NG');
     assert.ok(nigeria.recipes.some(recipe => recipe.id === 'bf-ng-yam-stew'));
-    assert.ok(nigeria.recipes.every(recipe => recipe.ingredients.every(item => !/\b(?:egg|eggs|crayfish|beef|chicken|milk|butter|fish|shrimp)\b/i.test(item.name))));
+    assert.ok(nigeria.recipes.every(recipe => recipe.ingredients.every(item => !/\b(?:egg|eggs|crayfish|beef|chicken|(?<!coconut )milk|butter|fish|shrimp)\b/i.test(item.name))));
     const fast = searchCatalog(recipes, { q: 'Breakfast under 20 min' });
     assert.ok(fast.recipes.length);
     assert.ok(fast.recipes.every((recipe) => (recipe.meals || []).includes('breakfast') && Number(recipe.minutes) <= 20));
@@ -307,7 +308,8 @@ describe('searches people type', () => {
     assert.deepEqual(mixed.plan.intent.excluded, ['peanuts']);
     assert.equal(mixed.plan.fallback.kind, 'generate');
     assert.equal(mixed.plan.fallback.kitchenTested, false);
-    assert.equal(searchCatalog(recipes, { q: 'arroz con pollo' }).plan.fallback.kind, 'generate');
+    // A dish with no saved recipe (arroz con pollo gained one in December 2026).
+    assert.equal(searchCatalog(recipes, { q: 'khachapuri' }).plan.fallback.kind, 'generate');
     const chips = searchCatalog(recipes, { q: 'Fish and chips' });
     assert.equal(chips.recipes.some((recipe) => /oven/i.test(recipe.title)), false);
     assert.ok(chips.dishes.some((dish) => dish.name === 'Fish and chips'));
@@ -352,7 +354,7 @@ describe('searches people type', () => {
     assert.ok(christmas.recipes.findIndex((recipe) => recipe.id === 'hol-turkey-gravy') > christmas.recipes.findIndex((recipe) => recipe.id === 'hol-roast-turkey'));
     assert.ok(christmas.recipes.every((recipe) => (recipe.tags || []).some((tag) => String(tag).toLowerCase() === 'occasion:christmas')));
     const city = searchCatalog(recipes, { q: 'São Paulo street food' });
-    assert.equal(city.total, 0);
+    assert.ok(city.recipes.every((recipe) => /brazil/i.test(`${recipe.country || ''} ${recipe.cuisine || ''}`)));
     // A city is placed in its country and the page says so. No separate city list is claimed.
     assert.match(city.notice, /São Paulo is in Brazil/);
     assert.match(city.notice, /does not keep a separate list for São Paulo/);

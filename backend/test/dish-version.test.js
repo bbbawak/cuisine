@@ -41,10 +41,13 @@ describe('dish version', () => {
   });
 });
 
-const MISSES = ['Achu', 'oil down', 'burgoo', 'xiaolongbao', 'okonomiyaki', 'kitfo', 'sundae', 'pasteles', 'rendang', 'kare-kare', 'dosa', 'pastilla', 'efo riro', 'kontomire', 'mole negro', 'bouillabaisse', 'toad in the hole', 'sauerbraten', 'moussaka', 'osso buco', 'tortilla espanola', 'kottbullar', 'lahmacun', 'escovitch fish', 'tassot', 'vaca frita', 'molokhia', 'ghormeh sabzi', 'liboke', 'bake and shark'];
+// Dishes with no saved recipe as of December 2026. Replace a name here when the catalog gains that dish.
+const MISSES = ['Achu', 'bobotie', 'burgoo', 'xiaolongbao', 'okonomiyaki', 'kitfo', 'sundae', 'pasteles', 'cachupa', 'pierogi', 'dosa', 'bigos', 'haggis', 'kontomire', 'mole negro', 'bunny chow', 'plov', 'mansaf', 'chakalaka', 'ugali', 'matoke', 'goulash', 'lahmacun', 'pelmeni', 'char kway teow', 'kottu', 'hoppers', 'momo', 'liboke', 'nihari'];
 
 describe('catalog miss path', () => {
-  it('sends every reported miss to the open web and separates a provider failure from an evidence gap', () => {
+  it('sends every reported miss to the open web and separates a provider failure from an evidence gap', function misses() {
+    // Thirty full catalog searches over about 2,000 recipes.
+    this.timeout(60000);
     assert.equal(MISSES.length, 30);
     for (const query of MISSES) {
       const found = searchCatalog(recipes, { q: query });

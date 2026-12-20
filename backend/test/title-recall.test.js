@@ -9,7 +9,8 @@ const top = (q, n = 12) => searchCatalog(recipes, { q, limit: String(n), mode: '
 
 describe('a dish is found by its own name', () => {
   it('returns every published recipe first when its exact title is typed', function exact() {
-    this.timeout(60000);
+    // One search per published recipe; about 2,000 recipes since December 2026.
+    this.timeout(600000);
     const wrong = [];
     for (const recipe of published) {
       const found = top(recipe.title).recipes.map((item) => item.id);
@@ -34,7 +35,7 @@ describe('a dish is found by its own name', () => {
 
 describe('a misspelled dish still finds the dish, and a different dish is never bent into it', () => {
   it('recovers the dish for one missing letter, across a spread of the catalog', function typos() {
-    this.timeout(90000);
+    this.timeout(400000);
     const sample = published.filter((_, index) => index % 6 === 0);
     let tried = 0;
     const lost = [];
@@ -62,7 +63,8 @@ describe('a misspelled dish still finds the dish, and a different dish is never 
     assert.equal(found.asked, 'frech onion soup');
   });
 
-  it('never bends a short or unknown dish name into another dish', () => {
+  it('never bends a short or unknown dish name into another dish', function shortNames() {
+    this.timeout(30000);
     for (const q of ['koko', 'fufu', 'banku', 'kenkey', 'tom kha gai', 'xylophone stew', 'zorblax pie']) {
       const found = top(q);
       assert.equal(found.corrected, undefined, `${q} was not corrected`);

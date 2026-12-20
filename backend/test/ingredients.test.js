@@ -30,8 +30,9 @@ describe('master ingredients', () => {
     assert.equal(matchIngredient('bonney pepper').id, 'scotch-bonnet-pepper');
     assert.equal(matchIngredient('doenjang').id, 'doenjang');
     assert.notEqual(matchIngredient('miso').id, matchIngredient('doenjang').id);
-    assert.equal(matchIngredient('dasheen'), null);
-    assert.equal(matchIngredient('cocoyam'), null);
+    // Dasheen may have its own entry once a recipe uses it, but it is never folded into another ingredient.
+    assert.ok([undefined, 'dasheen'].includes(matchIngredient('dasheen')?.id));
+    assert.ok([undefined, 'cocoyam'].includes(matchIngredient('cocoyam')?.id));
     assert.equal(matchIngredient('Chinese coriander'), null);
     assert.ok(masterIngredients().filter((item) => item.source === 'wikidata').length >= 700);
     const linked = ingredientCuisines();

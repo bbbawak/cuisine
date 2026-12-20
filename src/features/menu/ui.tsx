@@ -654,7 +654,7 @@ const styles = StyleSheet.create({
   round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   pageHeading: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   pageHeadingText: { flex: 1, minWidth: 0, gap: 6 },
-  title: { fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.6 },
+  title: { fontFamily: 'Fraunces_600SemiBold', fontSize: 32, lineHeight: 39, letterSpacing: -0.6 },
   body: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 },
   notice: { borderRadius: 18, padding: 16, gap: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 },

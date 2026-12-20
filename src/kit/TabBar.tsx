@@ -24,6 +24,8 @@ const PLAN = ['/home/meal-plan', '/home/prep', '/profile/plan'];
 const OCCASIONS = ['/home/occasions', '/home/celebration'];
 const AI = ['/home/assistant', '/chef/talk'];
 const GROCERIES = ['/cookbook/shopping'];
+const MARKET = ['/home/market'];
+const DINING = ['/home/dining'];
 const STUDIO = ['/studio'];
 const SAVED = ['/cookbook', '/profile/saved', '/profile/saved-posts'];
 const KITCHEN = ['/kitchen', '/home/pantry', '/profile/pantry', '/explore/pantry-update', '/home/ingredients', '/home/ingredients-discovery', '/home/results', '/camera', '/profile/life'];
@@ -41,7 +43,7 @@ function section(pathname: string) {
   if (under(pathname, OCCASIONS)) return 'more';
   if (under(pathname, COMMUNITY)) return 'community';
   if (under(pathname, KITCHEN)) return 'kitchen';
-  if (under(pathname, GROCERIES) || under(pathname, SAVED)) return 'more';
+  if (under(pathname, GROCERIES) || under(pathname, SAVED) || under(pathname, MARKET) || under(pathname, DINING)) return 'more';
   if (under(pathname, STUDIO) || under(pathname, AI) || pathname.startsWith('/profile')) return 'more';
   if (pathname === '/explore' || pathname.startsWith('/explore/') || under(pathname, EXPLORE)) return 'discover';
   if (under(pathname, ELSEWHERE)) return '';
@@ -57,6 +59,9 @@ function selected(pathname: string, key: string) {
 
 // The desktop sidebar lists each destination on its own. A phone tab groups several routes together, so the sidebar uses the real path.
 function sidebarSelected(pathname: string, key: string) {
+  if (key === 'market') return under(pathname, MARKET);
+  if (key === 'dining') return under(pathname, DINING);
+  if (under(pathname, MARKET) || under(pathname, DINING)) return false;
   if (key === 'groceries') return under(pathname, GROCERIES);
   if (under(pathname, GROCERIES)) return false;
   if (key === 'saved') return under(pathname, SAVED);
@@ -138,6 +143,8 @@ const SIDE_PRIMARY: { key: string; label: string; access: string; href: string; 
 
 const SIDE_SECONDARY: { key: string; label: string; access: string; href: string; icon: IconName }[] = [
   { key: 'groceries', label: 'Groceries', access: 'Grocery List', href: '/cookbook/shopping', icon: 'cart' },
+  { key: 'market', label: 'Market', access: 'Market', href: '/home/market', icon: 'cart' },
+  { key: 'dining', label: 'Dining out', access: 'Dining out', href: '/home/dining', icon: 'utensils' },
   { key: 'saved', label: 'Saved recipes', access: 'Saved recipes', href: '/cookbook?section=saved', icon: 'bookmark' },
   { key: 'occasions', label: 'Occasions', access: 'Occasions', href: '/home/occasions', icon: 'cal' },
   { key: 'menu', label: 'All destinations', access: 'All destinations', href: '/menu', icon: 'more' },

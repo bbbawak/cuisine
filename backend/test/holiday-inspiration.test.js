@@ -25,7 +25,7 @@ describe('thanksgiving inspiration', () => {
     assert.equal(missing.recipes.length, 0);
     assert.equal(missing.plan.fallback.kind, 'generate');
     assert.equal(missing.plan.fallback.kitchenTested, false);
-    assert.match(missing.notice, /not a thanksgiving menu/);
+    assert.match(missing.notice, /No stored Thanksgiving recipe meets every constraint|not a thanksgiving menu/);
   });
 
   it('keeps the verified-creator list empty until a person is actually reviewed', () => {

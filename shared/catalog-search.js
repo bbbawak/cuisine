@@ -868,6 +868,8 @@ export function searchCatalog(recipes, options = {}) {
     const rest = (noticed.recipes || []).filter((recipe) => !first.has(recipe.id));
     const contradicting = /^(?:No saved recipe|Showing |No recipe)/i.test(String(noticed.notice || ''));
     noticed = guardSearchResult(asked, { ...noticed, recipes: [...named, ...rest], total: Math.max(Number(noticed.total) || 0, named.length + rest.length), ...(contradicting ? { notice: '', dishes: (noticed.dishes || []).filter((dish) => !named.some((recipe) => recipeIsDish(recipe, dish))), suggestions: [] } : {}) });
+    // The dish reader may ask which of several dishes was meant. A recipe called exactly what was typed is still shown.
+    if (!noticed.recipes?.length) noticed = { ...noticed, recipes: named, total: named.length };
   }
   const collapsed = collapseSameDish(noticed.recipes || [], recipes);
   if (collapsed.length !== (noticed.recipes || []).length) noticed = { ...noticed, recipes: collapsed, total: Math.max(collapsed.length, (Number(noticed.total) || 0) - ((noticed.recipes || []).length - collapsed.length)) };

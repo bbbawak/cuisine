@@ -1,14 +1,17 @@
 import { useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { FadeImage, Page, useLoad } from '@/features/menu/ui';
+import { Icon } from '@/kit/Icon';
+import { useWindowDimensions } from '@/kit/appWindow';
 import { searchPublishedCatalog } from '@/lib/catalog';
 import { useTheme } from '@/theme/ThemeProvider';
 
 const PLACES = [
   { title: 'A taste of Italy', cuisine: 'Italian', line: 'Pasta, bread, and the long table', query: 'Italy' },
   { title: 'Japan', cuisine: 'Japanese', line: 'Rice, noodles, and the grill', query: 'Japan' },
-  { title: 'West Africa', cuisine: 'Nigerian', line: 'Stews, grains, and the pepper pot', query: 'Nigeria' },
+  { title: 'West Africa', cuisine: 'Nigeria', line: 'Stews, grains, and the pepper pot', query: 'Nigeria' },
 ];
 
 type Plate = { id: string; title: string; image?: string; cuisine?: string; minutes?: number };
@@ -20,11 +23,13 @@ function openPlace(router: { push: (href: never) => void }, query: string) {
 export function DiscoverPlaces() {
   const router = useRouter();
   const { colors } = useTheme();
+  const { width } = useWindowDimensions();
+  const wide = width >= 800;
   const [query, setQuery] = useState('');
   const [place, setPlace] = useState(PLACES[0].cuisine);
   const load = useCallback(async () => {
     const pages = await Promise.all(PLACES.map(async (item) => {
-      const result = await searchPublishedCatalog({ cuisine: item.cuisine }, 0, '', 8);
+      const result = await searchPublishedCatalog({ cuisine: item.cuisine }, 0, '', 60);
       const recipes = (result.recipes || []).filter((recipe) => recipe.image && recipe.ingredients?.length);
       return { cuisine: item.cuisine, recipes: recipes.slice(0, 6) as Plate[] };
     }));
@@ -42,7 +47,11 @@ export function DiscoverPlaces() {
 
   return (
     <Page title="Discover" bare wide>
-      <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 34, lineHeight: 40 }}>Discover</Text>
+      <View style={{ gap: 6 }}>
+        <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase' }}>Food from everywhere</Text>
+        <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: wide ? 42 : 34, lineHeight: wide ? 48 : 40, letterSpacing: -0.9 }}>Discover</Text>
+        <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 }}>Pick a place and open the dishes people cook there.</Text>
+      </View>
       <TextInput accessibilityLabel="Search dishes, countries, or cuisines" value={query} onChangeText={setQuery} onSubmitEditing={go}
         placeholder="Search a country or a dish" placeholderTextColor={colors.textMuted}
         style={{ minHeight: 52, borderRadius: 999, paddingHorizontal: 18, color: colors.text, backgroundColor: colors.surface, fontFamily: 'Figtree_500Medium', fontSize: 16 }} />
@@ -59,13 +68,18 @@ export function DiscoverPlaces() {
           <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>All countries</Text>
         </Pressable>
       </ScrollView>
-      <Pressable accessibilityRole="link" accessibilityLabel={`${selected.title}. Open this destination.`} onPress={() => openPlace(router, selected.query)} style={{ gap: 10 }}>
-        <View style={{ width: '100%', aspectRatio: 4 / 5, borderRadius: 28, overflow: 'hidden', backgroundColor: colors.surfaceSoft }}>
-          {featured?.image ? <FadeImage uri={featured.image} label={featured.title} decorative priority slot={960} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} /> : null}
+      <Pressable accessibilityRole="link" accessibilityLabel={`${selected.title}. Open this destination.`} onPress={() => openPlace(router, selected.query)}
+        style={{ width: '100%', aspectRatio: wide ? 16 / 8 : 4 / 5, maxHeight: 560, borderRadius: 28, overflow: 'hidden', backgroundColor: colors.wash }}>
+        {featured?.image ? <FadeImage uri={featured.image} label={featured.title} decorative priority slot={960} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} /> : null}
+        <LinearGradient pointerEvents="none" colors={['rgba(16,20,21,0)', 'rgba(16,20,21,0.15)', 'rgba(16,20,21,0.82)']} locations={[0, 0.45, 1]} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: wide ? 28 : 20, gap: 6 }}>
+          <Text style={{ color: colors.lime, fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase' }}>{selected.line}</Text>
+          <Text style={{ color: '#F8F7F1', fontFamily: 'Fraunces_600SemiBold', fontSize: wide ? 40 : 30, lineHeight: wide ? 46 : 36, letterSpacing: -0.6 }}>{selected.title}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text style={{ color: 'rgba(248,247,241,0.85)', fontFamily: 'Figtree_500Medium', fontSize: 15 }}>{featured ? featured.title : 'Open the dishes from this place'}</Text>
+            <Icon name="arrowRight" size={16} color="rgba(248,247,241,0.85)" />
+          </View>
         </View>
-        <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>{selected.line}</Text>
-        <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 28, lineHeight: 34 }}>{selected.title}</Text>
-        <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium' }}>{featured ? featured.title : 'Open the dishes from this place'}</Text>
       </Pressable>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
         {plates.slice(1, 6).map((recipe) => (
@@ -78,15 +92,24 @@ export function DiscoverPlaces() {
         ))}
       </ScrollView>
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        {PLACES.filter((item) => item.cuisine !== selected.cuisine).map((item) => (
-          <Pressable key={item.cuisine} accessibilityRole="button" accessibilityLabel={item.title} onPress={() => setPlace(item.cuisine)}
-            style={{ flex: 1, minHeight: 88, borderRadius: 20, padding: 14, justifyContent: 'flex-end', backgroundColor: colors.surface }}>
-            <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 18 }}>{item.title}</Text>
-          </Pressable>
-        ))}
+        {PLACES.filter((item) => item.cuisine !== selected.cuisine).map((item) => {
+          const cover = data?.find((page) => page.cuisine === item.cuisine)?.recipes[0]?.image;
+          return <Pressable key={item.cuisine} accessibilityRole="button" accessibilityLabel={item.title} onPress={() => setPlace(item.cuisine)}
+            style={{ flex: 1, height: wide ? 180 : 132, borderRadius: 22, overflow: 'hidden', justifyContent: 'flex-end', backgroundColor: colors.wash }}>
+            {cover ? <FadeImage uri={cover} label={item.title} decorative slot={360} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} /> : null}
+            <LinearGradient pointerEvents="none" colors={['rgba(16,20,21,0)', 'rgba(16,20,21,0.78)']} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+            <Text style={{ color: '#F8F7F1', fontFamily: 'Fraunces_600SemiBold', fontSize: 19, padding: 14 }}>{item.title}</Text>
+          </Pressable>;
+        })}
       </View>
-      <Pressable accessibilityRole="link" accessibilityLabel="Cooking clips" onPress={() => router.push('/home/discover?clips=1' as never)} style={{ minHeight: 48, justifyContent: 'center' }}>
-        <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold', fontSize: 15 }}>Cooking clips</Text>
+      <Pressable accessibilityRole="link" accessibilityLabel="Cooking clips" onPress={() => router.push('/home/discover?clips=1' as never)}
+        style={({ pressed }) => ({ minHeight: 64, borderRadius: 20, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.wash, opacity: pressed ? 0.9 : 1 })}>
+        <Icon name="play" size={20} color={colors.lime} />
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: colors.washInk, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>Cooking clips</Text>
+          <Text style={{ color: colors.washMuted, fontFamily: 'Figtree_400Regular', fontSize: 14 }}>Short videos from the community</Text>
+        </View>
+        <Icon name="arrowRight" size={18} color={colors.washInk} />
       </Pressable>
     </Page>
   );

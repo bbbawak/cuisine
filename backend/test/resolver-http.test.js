@@ -28,7 +28,7 @@ describe('recipe resolver HTTP', function () {
       const body = JSON.parse(Buffer.concat(chunks).toString());
       const request = JSON.parse(body.messages[1].content);
       res.setHeader('Content-Type', 'application/json');
-      if (!/mofongo/i.test(request.query)) {
+      if (!/matoke/i.test(request.query)) {
         res.statusCode = 503;
         return res.end(JSON.stringify({ error: { message: 'The recipe service is not configured.' } }));
       }
@@ -39,7 +39,7 @@ describe('recipe resolver HTTP', function () {
         { id: 'garlic', name: 'Garlic', amount: '2', unit: 'cloves', preparation: 'crushed', optional: false },
       ];
       const draft = {
-        status: 'ready', canonicalName: 'Mofongo', canonicalDishId: request.canonicalDishId, region: '', title: 'Mofongo',
+        status: 'ready', canonicalName: 'Matoke', canonicalDishId: request.canonicalDishId, region: '', title: 'Matoke',
         description: 'Fried green plantains mashed with garlic.', servings: 2, prepMinutes: 10, cookMinutes: 15, restMinutes: 0,
         totalMinutes: 25, equipment: ['Pan', 'Mortar'], sourceIds: [], ingredients,
         provenance: 'ai-generated', verificationStatus: 'not-kitchen-tested',
@@ -119,19 +119,19 @@ describe('recipe resolver HTTP', function () {
   it('repairs a name-only dish, exposes a storage failure, then saves one reusable result', async () => {
     const temporary = join(directory, 'generated-recipes.json.tmp');
     await mkdir(temporary);
-    const failed = await resolve('Mofongo');
+    const failed = await resolve('Matoke');
     assert.equal(failed.status, 'failed', JSON.stringify(failed));
     assert.equal(failed.category, 'storage', JSON.stringify(failed));
     assert.equal(failed.persisted, false);
     assert.equal(generationCalls, 2);
     await rm(temporary, { recursive: true });
-    const [first, second] = await Promise.all([resolve('Mofongo'), resolve('MOFONGO')]);
+    const [first, second] = await Promise.all([resolve('Matoke'), resolve('MATOKE')]);
     const ready = [first, second].find((result) => result.status === 'ready');
     assert.ok(ready?.recipe?.id, JSON.stringify([first, second]));
     assert.equal(generationCalls, 3);
-    assert.equal((await resolve('Mofongo')).recipe.id, ready.recipe.id);
+    assert.equal((await resolve('Matoke')).recipe.id, ready.recipe.id);
     const saved = JSON.parse(await readFile(join(directory, 'generated-recipes.json'), 'utf8'));
-    assert.equal(saved.filter((recipe) => recipe.title === 'Mofongo').length, 1);
+    assert.equal(saved.filter((recipe) => recipe.title === 'Matoke').length, 1);
     assert.equal((await fetch(base + '/api/recipes/' + ready.recipe.id)).status, 200);
   });
   it('offers named versions for ambiguous dishes', async () => {

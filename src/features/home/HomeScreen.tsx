@@ -24,7 +24,9 @@ import { kitchen } from '@/lib/kitchen';
 import { requestJson } from '@/lib/http';
 import { getApiUrl } from '@/utils/api';
 import { pantryReadiness, type PantryReview } from '../../../shared/pantry-match';
-import { Icon } from '@/kit/Icon';
+import { Icon, type IconName } from '@/kit/Icon';
+import { IntelligenceSphere } from '@/features/assistant/IntelligenceSphere';
+import { openChloeMode } from '@/features/assistant/openAssistant';
 import { useReduceMotion } from '@/kit/useReduceMotion';
 import { companionMatchPath } from '../../../shared/cooking-intent';
 import { parseSearchIntent } from '../../../shared/catalog-search';
@@ -66,6 +68,7 @@ export function HomeScreen() {
         <Text accessibilityRole="header" style={[styles.heroTitle, { color: colors.text }]}>What are we cooking?</Text>
         <HomeSearch />
       </View>
+      <ChloePanel wide={wide} />
       <Pressable accessibilityRole="link" accessibilityLabel="Dinner inspiration. Open Roast Chicken."
         onPress={() => router.push('/home/recipe/hol-roast-chicken')}
         style={[styles.feature, { backgroundColor: colors.surface, borderColor: colors.line }, wide && styles.featureWide]}>
@@ -511,8 +514,8 @@ function KitchenRail() {
 
 const styles = StyleSheet.create({
   feature: { borderRadius: 26, borderWidth: 1, overflow: 'hidden' },
-  featureWide: { flexDirection: 'row', minHeight: 280 },
-  featurePhoto: { flex: 3, width: undefined, aspectRatio: undefined, minHeight: 280, borderRadius: 0 },
+  featureWide: { flexDirection: 'row', minHeight: 280, maxHeight: 420 },
+  featurePhoto: { flex: 3, width: undefined, aspectRatio: undefined, minHeight: 280, maxHeight: 420, borderRadius: 0 },
   featureCopy: { padding: 20, marginTop: 0 },
   featureCopyWide: { flex: 2, justifyContent: 'center', padding: 32 },
   kitchenMatch: { minHeight: 92, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 0, borderRadius: 18, padding: 8 },
@@ -625,4 +628,59 @@ const styles = StyleSheet.create({
   todayPhoto: { width: '100%', height: 240, borderRadius: 18 },
   kitchenPhoto: { width: 190, height: 132, borderRadius: 16 },
   readiness: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+});
+
+const CHLOE_SHORTCUTS: { label: string; href: string; icon: IconName }[] = [
+  { label: 'Market', href: '/home/market', icon: 'cart' },
+  { label: 'Dining out', href: '/home/dining', icon: 'utensils' },
+  { label: 'Cook together', href: '/challenges/feed?lane=live', icon: 'users' },
+  { label: 'My kitchen', href: '/kitchen', icon: 'basket' },
+];
+
+// Chloe's front door on Home: one dark panel with the live sphere, a voice button and four places she can take you.
+function ChloePanel({ wide }: { wide: boolean }) {
+  const router = useRouter();
+  const { colors } = useTheme();
+  const talk = () => { if (!openChloeMode()) router.push('/home/assistant'); };
+  return (
+    <View style={[chloeStyles.panel, { backgroundColor: colors.wash, padding: wide ? 28 : 18 }]}>
+      <View style={chloeStyles.top}>
+        <IntelligenceSphere phase="idle" size={wide ? 96 : 68} />
+        <View style={chloeStyles.copy}>
+          <Text style={[chloeStyles.kicker, { color: colors.lime }]}>Chloe</Text>
+          <Text style={[chloeStyles.title, { color: colors.washInk, fontSize: wide ? 34 : 26, lineHeight: wide ? 40 : 31 }]}>Good food begins here.</Text>
+          <Text style={[chloeStyles.lead, { color: colors.washMuted }]}>Talk, discover, plan or cook with Chloe.</Text>
+        </View>
+      </View>
+      <Pressable accessibilityRole="button" accessibilityLabel="Talk to Chloe" onPress={talk}
+        style={({ pressed }) => [chloeStyles.talk, { backgroundColor: colors.lime, opacity: pressed ? 0.85 : 1 }]}>
+        <Icon name="mic" color={colors.wash} />
+        <Text style={[chloeStyles.talkText, { color: colors.wash }]}>Talk to Chloe</Text>
+      </Pressable>
+      <View style={chloeStyles.grid}>
+        {CHLOE_SHORTCUTS.map((item) => (
+          <Pressable key={item.label} accessibilityRole="link" onPress={() => router.push(item.href as never)}
+            style={({ pressed }) => [chloeStyles.shortcut, { backgroundColor: pressed ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.08)' }, wide && chloeStyles.shortcutWide]}>
+            <Icon name={item.icon} color={colors.lime} />
+            <Text style={[chloeStyles.shortcutText, { color: colors.washInk }]}>{item.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+const chloeStyles = StyleSheet.create({
+  panel: { borderRadius: 28, gap: 18, marginBottom: 24 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  copy: { flex: 1, gap: 6 },
+  kicker: { fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase' },
+  title: { fontFamily: 'Fraunces_600SemiBold', letterSpacing: -0.5 },
+  lead: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 },
+  talk: { minHeight: 52, borderRadius: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  talkText: { fontFamily: 'Figtree_700Bold', fontSize: 16 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  shortcut: { flexGrow: 1, flexBasis: '42%', minHeight: 52, borderRadius: 16, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  shortcutWide: { flexBasis: '22%' },
+  shortcutText: { fontFamily: 'Figtree_600SemiBold', fontSize: 15 },
 });

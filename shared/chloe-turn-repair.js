@@ -134,6 +134,8 @@ export function heardDishAsk(message) {
   const text = softenSpeechTypos(message);
   if (cookTimeAsk(text) || cuisineMealAsk(text) || showDishAsk(text) || cuisinePopularAsk(text) || namedIngredientRequest(text)) return null;
   if (!/\b(?:make|cook|need|want)\b/i.test(text)) return null;
+  // "Can I make jollof with what I have?" is a pantry check, not a request to open the card.
+  if (/^(?:hey chloe[, ]+)?(?:can|could) (?:i|we) (?:make|cook)\b/i.test(text) || /\b(?:with what (?:i|we) (?:have|got)|from (?:my|our) (?:pantry|kitchen|fridge)|do (?:i|we) have (?:everything|enough|what)|what (?:am i|are we|do i|do we) (?:missing|need to buy)|enough (?:to make|for))\b/i.test(text)) return null;
   return dishNamedIn(text);
 }
 

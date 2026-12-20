@@ -1,4 +1,4 @@
-import { DestinationHeading } from '@/kit/DestinationHeading';
+import { DestinationHeading, HeroAction } from '@/kit/DestinationHeading';
 import { useWindowDimensions } from '@/kit/appWindow';
 import { useFocusEffect } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
@@ -72,8 +72,12 @@ export function KitchenScreen() {
 
   return (
     <Page title="Digital Kitchen" bare wide>
-      <DestinationHeading icon="basket" title="Digital Kitchen">
-        <Button label="Add groceries" fill={false} compact disabled={!data} onPress={() => { setNotice(''); setAdding(true); }} />
+      <DestinationHeading tone="feature" kicker="My kitchen" title="Digital Kitchen"
+        detail={!data ? 'Fridge, freezer, pantry, spices and drinks.' : inventory.length ? `${inventory.length} ${inventory.length === 1 ? 'ingredient' : 'ingredients'} on hand` : 'Nothing stored yet. Add what you have and Chloe can cook from it.'}>
+        <HeroAction primary icon="plus" label="Add groceries" disabled={!data} onPress={() => { setNotice(''); setAdding(true); }} />
+        <HeroAction icon="mic" label="Cook with what I have" onPress={() => {
+          if (!openChloeMode({ text: 'What can I cook with what I have?', listen: false })) router.push('/home/ingredients-discovery?pantry=1');
+        }} />
       </DestinationHeading>
       {notice ? <Text accessibilityLiveRegion="polite" style={{ color: colors.text }}>{notice}</Text> : null}
       <Status loading={loading && !data} error={error && !data ? 'Couldn’t load My Kitchen.' : ''} onRetry={reload}>
@@ -129,11 +133,6 @@ export function KitchenScreen() {
                 </Pressable>
               ))}
             </View> : null}
-            <Button label="Cook with what you have" onPress={() => {
-              if (!openChloeMode({ text: 'What can I cook with what I have?', listen: false })) {
-                router.push('/home/ingredients-discovery?pantry=1');
-              }
-            }} />
           </View>
           <View style={[styles.column, wide && styles.sidebar]}>
             {wide ? cookCard : null}

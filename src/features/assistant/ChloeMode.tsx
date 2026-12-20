@@ -118,6 +118,7 @@ import { admitChloeAudio, isLikelyTtsEcho, isChloeBackchannel, canDispatchRecipe
 import { needsTrustedStage1Lookup, pendingConfirmIntent, voiceTurnRoute } from '../../../shared/chloe-voice-stage1.js';
 import { activeCookRecall, asksCurrentStep, cookHowReply, cutQuestion, deniedKitchenScene, dishNamedIn, embeddedStepCoach, inventedKitchenCaption, isBareStop, isSpeechStop, nearestStoreAsk } from '../../../shared/chloe-turn-repair.js';
 import { applyShopList, commerceBlock, shopUtterance } from '../../../shared/chloe-shop-list.js';
+import { IntelligenceSphere } from './IntelligenceSphere';
 
 type VoicePhase = 'idle' | 'listening' | 'thinking' | 'speaking' | 'paused' | 'camera' | 'offline';
 type Line = { id: number; role: 'user' | 'chloe'; text: string; at?: string };
@@ -4711,6 +4712,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
             </Text>) : null}
           </View>
         ) : null}
+        {!cookView ? <View style={{ alignItems: 'center', paddingVertical: 8 }}><IntelligenceSphere phase={phase} size={112} /></View> : null}
         <View style={[styles.hero, canvasCalm && !cookView && styles.heroQuiet]}>
           <Hairline expanded={micLive || phase === 'speaking' || phase === 'thinking' || busy} reduce={reduce} wave={wave} />
           {canvasCalm && !cookView ? (

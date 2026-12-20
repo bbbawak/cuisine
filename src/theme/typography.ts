@@ -31,7 +31,7 @@ export const type = {
     letterSpacing: -0.8,
   } satisfies TextStyle,
   section: {
-    fontFamily: fontFamily.serif,
+    fontFamily: fontFamily.display,
     fontSize: 22,
     lineHeight: 28,
     letterSpacing: -0.4,

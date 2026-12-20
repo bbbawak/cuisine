@@ -10,9 +10,7 @@
     "grep": {},
     "grepInvert": null,
     "maxFailures": 0,
-    "metadata": {
-      "actualWorkers": 1
-    },
+    "metadata": {},
     "preserveOutput": "always",
     "reporter": [
       [
@@ -43,9 +41,7 @@
         "outputDir": "/Users/bcube/cuisine/e2e/test-results-staging",
         "repeatEach": 1,
         "retries": 0,
-        "metadata": {
-          "actualWorkers": 1
-        },
+        "metadata": {},
         "id": "phone",
         "name": "phone",
         "testDir": "/Users/bcube/cuisine/e2e/tests",
@@ -59,9 +55,7 @@
         "outputDir": "/Users/bcube/cuisine/e2e/test-results-staging",
         "repeatEach": 1,
         "retries": 0,
-        "metadata": {
-          "actualWorkers": 1
-        },
+        "metadata": {},
         "id": "tablet",
         "name": "tablet",
         "testDir": "/Users/bcube/cuisine/e2e/tests",
@@ -75,9 +69,7 @@
         "outputDir": "/Users/bcube/cuisine/e2e/test-results-staging",
         "repeatEach": 1,
         "retries": 0,
-        "metadata": {
-          "actualWorkers": 1
-        },
+        "metadata": {},
         "id": "desktop",
         "name": "desktop",
         "testDir": "/Users/bcube/cuisine/e2e/tests",
@@ -113,28 +105,8 @@
               "expectedStatus": "passed",
               "projectId": "phone",
               "projectName": "phone",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 598,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-14T02:16:23.765Z",
-                  "annotations": [],
-                  "attachments": [
-                    {
-                      "name": "screenshot",
-                      "contentType": "image/png",
-                      "path": "/Users/bcube/cuisine/e2e/test-results-staging/accessibility-recipe-page-has-no-ARIA-or-naming-violations-phone/test-finished-1.png"
-                    }
-                  ]
-                }
-              ],
-              "status": "expected"
+              "results": [],
+              "status": "skipped"
             }
           ],
           "id": "ddd864604af8a6a0198f-16f11f00307755160c54",
@@ -153,28 +125,8 @@
               "expectedStatus": "passed",
               "projectId": "phone",
               "projectName": "phone",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 406,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-14T02:16:24.814Z",
-                  "annotations": [],
-                  "attachments": [
-                    {
-                      "name": "screenshot",
-                      "contentType": "image/png",
-                      "path": "/Users/bcube/cuisine/e2e/test-results-staging/accessibility-meal-plan-has-no-ARIA-or-naming-violations-phone/test-finished-1.png"
-                    }
-                  ]
-                }
-              ],
-              "status": "expected"
+              "results": [],
+              "status": "skipped"
             }
           ],
           "id": "ddd864604af8a6a0198f-f0ecea7381bdac449fe5",
@@ -193,28 +145,8 @@
               "expectedStatus": "passed",
               "projectId": "phone",
               "projectName": "phone",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 500,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-14T02:16:25.226Z",
-                  "annotations": [],
-                  "attachments": [
-                    {
-                      "name": "screenshot",
-                      "contentType": "image/png",
-                      "path": "/Users/bcube/cuisine/e2e/test-results-staging/accessibility-cooking-mode-has-no-ARIA-or-naming-violations-phone/test-finished-1.png"
-                    }
-                  ]
-                }
-              ],
-              "status": "expected"
+              "results": [],
+              "status": "skipped"
             }
           ],
           "id": "ddd864604af8a6a0198f-fe803f81f8e1fddeb770",
@@ -233,28 +165,8 @@
               "expectedStatus": "passed",
               "projectId": "phone",
               "projectName": "phone",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 475,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-14T02:16:25.732Z",
-                  "annotations": [],
-                  "attachments": [
-                    {
-                      "name": "screenshot",
-                      "contentType": "image/png",
-                      "path": "/Users/bcube/cuisine/e2e/test-results-staging/accessibility-an-unknown-a-6c459-ot-the-developer-route-page-phone/test-finished-1.png"
-                    }
-                  ]
-                }
-              ],
-              "status": "expected"
+              "results": [],
+              "status": "skipped"
             }
           ],
           "id": "ddd864604af8a6a0198f-a52bc970685e82c2be5d",
@@ -273,37 +185,25 @@
               "expectedStatus": "passed",
               "projectId": "phone",
               "projectName": "phone",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 378,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-14T02:16:26.213Z",
-                  "annotations": [],
-                  "attachments": [
-                    {
-                      "name": "screenshot",
-                      "contentType": "image/png",
-                      "path": "/Users/bcube/cuisine/e2e/test-results-staging/accessibility-a-recipe-row-2a648-g-list-through-aria-checked-phone/test-finished-1.png"
-                    }
-                  ]
-                }
-              ],
-              "status": "expected"
+              "results": [],
+              "status": "skipped"
             }
           ],
           "id": "ddd864604af8a6a0198f-48b008e9ab770dd88e8c",
           "file": "accessibility.spec.ts",
           "line": 38,
           "column": 5
-        },
+        }
+      ]
+    },
+    {
+      "title": "chloe-actions.spec.ts",
+      "file": "chloe-actions.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
         {
-          "title": "recipe page has no ARIA or naming violations",
+          "title": "a guest can dictate groceries as text, approve the measured draft, and reopen the saved list",
           "ok": true,
           "tags": [],
           "tests": [
@@ -311,159 +211,19 @@
               "timeout": 90000,
               "annotations": [],
               "expectedStatus": "passed",
-              "projectId": "desktop",
-              "projectName": "desktop",
-              "results": [
-                {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 610,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-14T02:16:27.039Z",
-                  "annotations": [],
-                  "attachments": [
-                    {
-                      "name": "screenshot",
-                      "contentType": "image/png",
-                      "path": "/Users/bcube/cuisine/e2e/test-results-staging/accessibility-recipe-page-has-no-ARIA-or-naming-violations-desktop/test-finished-1.png"
-                    }
-                  ]
-                }
-              ],
-              "status": "expected"
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
             }
           ],
-          "id": "ddd864604af8a6a0198f-f5566f52ff50ad324318",
-          "file": "accessibility.spec.ts",
-          "line": 22,
-          "column": 7
-        },
-        {
-          "title": "meal plan has no ARIA or naming violations",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 90000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "desktop",
-              "projectName": "desktop",
-              "results": [
-                {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 408,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-14T02:16:27.878Z",
-                  "annotations": [],
-                  "attachments": [
-                    {
-                      "name": "screenshot",
-                      "contentType": "image/png",
-                      "path": "/Users/bcube/cuisine/e2e/test-results-staging/accessibility-meal-plan-has-no-ARIA-or-naming-violations-desktop/test-finished-1.png"
-                    }
-                  ]
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "ddd864604af8a6a0198f-5435ef1e72545be21221",
-          "file": "accessibility.spec.ts",
-          "line": 22,
-          "column": 7
-        },
-        {
-          "title": "cooking mode has no ARIA or naming violations",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 90000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "desktop",
-              "projectName": "desktop",
-              "results": [
-                {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 504,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-14T02:16:28.291Z",
-                  "annotations": [],
-                  "attachments": [
-                    {
-                      "name": "screenshot",
-                      "contentType": "image/png",
-                      "path": "/Users/bcube/cuisine/e2e/test-results-staging/accessibility-cooking-mode-has-no-ARIA-or-naming-violations-desktop/test-finished-1.png"
-                    }
-                  ]
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "ddd864604af8a6a0198f-4522ee815b94d2f3defa",
-          "file": "accessibility.spec.ts",
-          "line": 22,
-          "column": 7
-        },
-        {
-          "title": "an unknown address shows Cuisine's own page, not the developer route page",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 90000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "desktop",
-              "projectName": "desktop",
-              "results": [
-                {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 428,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-14T02:16:28.801Z",
-                  "annotations": [],
-                  "attachments": [
-                    {
-                      "name": "screenshot",
-                      "contentType": "image/png",
-                      "path": "/Users/bcube/cuisine/e2e/test-results-staging/accessibility-an-unknown-a-6c459-ot-the-developer-route-page-desktop/test-finished-1.png"
-                    }
-                  ]
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "ddd864604af8a6a0198f-286bedcdbd2b7412dff8",
-          "file": "accessibility.spec.ts",
-          "line": 29,
+          "id": "cda4952bb7fd6210b0cd-418268d2b02499755a5c",
+          "file": "chloe-actions.spec.ts",
+          "line": 3,
           "column": 5
         },
         {
-          "title": "a recipe row says whether it is on the shopping list through aria-checked",
+          "title": "a failed guest save keeps its draft and a retry saves exactly one list",
           "ok": true,
           "tags": [],
           "tests": [
@@ -471,35 +231,4954 @@
               "timeout": 90000,
               "annotations": [],
               "expectedStatus": "passed",
-              "projectId": "desktop",
-              "projectName": "desktop",
-              "results": [
-                {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 405,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-14T02:16:29.235Z",
-                  "annotations": [],
-                  "attachments": [
-                    {
-                      "name": "screenshot",
-                      "contentType": "image/png",
-                      "path": "/Users/bcube/cuisine/e2e/test-results-staging/accessibility-a-recipe-row-2a648-g-list-through-aria-checked-desktop/test-finished-1.png"
-                    }
-                  ]
-                }
-              ],
-              "status": "expected"
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
             }
           ],
-          "id": "ddd864604af8a6a0198f-52bea9370c9863714451",
-          "file": "accessibility.spec.ts",
-          "line": 38,
+          "id": "cda4952bb7fd6210b0cd-c6811a8db35a3c0661b6",
+          "file": "chloe-actions.spec.ts",
+          "line": 20,
+          "column": 5
+        },
+        {
+          "title": "the active soup and servings carry into the saved list from Actions",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "cda4952bb7fd6210b0cd-267dfc06f2ccc108a3fc",
+          "file": "chloe-actions.spec.ts",
+          "line": 56,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "community-navigation.spec.ts",
+      "file": "community-navigation.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "community gives each activity one home at 390px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4447a4eca0bb1d2621d2-faa0da1597c52bf7c57d",
+          "file": "community-navigation.spec.ts",
+          "line": 4,
+          "column": 7
+        },
+        {
+          "title": "community gives each activity one home at 1280px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4447a4eca0bb1d2621d2-939412b2c2438d75c713",
+          "file": "community-navigation.spec.ts",
+          "line": 4,
+          "column": 7
+        },
+        {
+          "title": "legacy community links lead to the matching section",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4447a4eca0bb1d2621d2-6150622213568311fa61",
+          "file": "community-navigation.spec.ts",
+          "line": 32,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "community.spec.ts",
+      "file": "community.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "a video post links a catalog recipe, plays in Cooking Reels, and keeps its place behind the recipe",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "6cf8406558519b2971af-b92cdacd26c4cd7c2e69",
+          "file": "community.spec.ts",
+          "line": 16,
+          "column": 5
+        },
+        {
+          "title": "the server refuses fake videos and recipes that are not in the catalog",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "6cf8406558519b2971af-6173906a4b25214196d6",
+          "file": "community.spec.ts",
+          "line": 57,
+          "column": 5
+        },
+        {
+          "title": "a bad room code explains itself and offers a way forward",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "6cf8406558519b2971af-0527aa540951d41ef28d",
+          "file": "community.spec.ts",
+          "line": 69,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "cooking-timer.spec.ts",
+      "file": "cooking-timer.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "a step timer pauses, holds its time, resumes, and resets to the full time",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "e66cc3b56bfff7221297-0973a9a2706f60a46106",
+          "file": "cooking-timer.spec.ts",
+          "line": 23,
+          "column": 5
+        },
+        {
+          "title": "a finished timer says so, raises an alert, notifies once, and can be extended or dismissed",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "e66cc3b56bfff7221297-92b35458318c1741c285",
+          "file": "cooking-timer.spec.ts",
+          "line": 46,
+          "column": 5
+        },
+        {
+          "title": "a running timer survives a reload",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "e66cc3b56bfff7221297-0f017f24ea2eb58fb410",
+          "file": "cooking-timer.spec.ts",
+          "line": 69,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "live-recovery.spec.ts",
+      "file": "live-recovery.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "live audit regressions at 390px",
+          "file": "live-recovery.spec.ts",
+          "line": 4,
+          "column": 8,
+          "specs": [
+            {
+              "title": "country-qualified typo retains Cameroon",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "eb4819c6d238413d2b19-bbd7affa90e761e9a1fe",
+              "file": "live-recovery.spec.ts",
+              "line": 16,
+              "column": 9
+            },
+            {
+              "title": "recipe Back restores breakfast and time filters",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "eb4819c6d238413d2b19-dc712d97d39adfb06d6c",
+              "file": "live-recovery.spec.ts",
+              "line": 29,
+              "column": 9
+            },
+            {
+              "title": "Ramen opens a complete saved preparation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "eb4819c6d238413d2b19-5077309215176d151c9d",
+              "file": "live-recovery.spec.ts",
+              "line": 40,
+              "column": 9
+            },
+            {
+              "title": "Diwali has recipes and preserves occasion in menu planner",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "eb4819c6d238413d2b19-89eb337990a14c50d31b",
+              "file": "live-recovery.spec.ts",
+              "line": 51,
+              "column": 9
+            },
+            {
+              "title": "Jollof count equals visible recipes and country survives refresh",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "eb4819c6d238413d2b19-43ab9cac02746f44961e",
+              "file": "live-recovery.spec.ts",
+              "line": 61,
+              "column": 9
+            }
+          ]
+        },
+        {
+          "title": "live audit regressions at 768px",
+          "file": "live-recovery.spec.ts",
+          "line": 4,
+          "column": 8,
+          "specs": [
+            {
+              "title": "country-qualified typo retains Cameroon",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "eb4819c6d238413d2b19-0dd42ad86bcdbb29cb21",
+              "file": "live-recovery.spec.ts",
+              "line": 16,
+              "column": 9
+            },
+            {
+              "title": "recipe Back restores breakfast and time filters",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "eb4819c6d238413d2b19-df388666d9c14b34ace6",
+              "file": "live-recovery.spec.ts",
+              "line": 29,
+              "column": 9
+            },
+            {
+              "title": "Ramen opens a complete saved preparation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "eb4819c6d238413d2b19-5f146a31d3109524c37c",
+              "file": "live-recovery.spec.ts",
+              "line": 40,
+              "column": 9
+            },
+            {
+              "title": "Diwali has recipes and preserves occasion in menu planner",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "eb4819c6d238413d2b19-fa17d63d2dd064711f41",
+              "file": "live-recovery.spec.ts",
+              "line": 51,
+              "column": 9
+            },
+            {
+              "title": "Jollof count equals visible recipes and country survives refresh",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "eb4819c6d238413d2b19-7150a75bb390a89f1018",
+              "file": "live-recovery.spec.ts",
+              "line": 61,
+              "column": 9
+            }
+          ]
+        },
+        {
+          "title": "live audit regressions at 1440px",
+          "file": "live-recovery.spec.ts",
+          "line": 4,
+          "column": 8,
+          "specs": [
+            {
+              "title": "country-qualified typo retains Cameroon",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "eb4819c6d238413d2b19-dcaebedf173770b66bfa",
+              "file": "live-recovery.spec.ts",
+              "line": 16,
+              "column": 9
+            },
+            {
+              "title": "recipe Back restores breakfast and time filters",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "eb4819c6d238413d2b19-61798416837ee2ea7da2",
+              "file": "live-recovery.spec.ts",
+              "line": 29,
+              "column": 9
+            },
+            {
+              "title": "Ramen opens a complete saved preparation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "eb4819c6d238413d2b19-84facd360a637aa1a4ea",
+              "file": "live-recovery.spec.ts",
+              "line": 40,
+              "column": 9
+            },
+            {
+              "title": "Diwali has recipes and preserves occasion in menu planner",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "eb4819c6d238413d2b19-bcc76b3b9f73de84f3f9",
+              "file": "live-recovery.spec.ts",
+              "line": 51,
+              "column": 9
+            },
+            {
+              "title": "Jollof count equals visible recipes and country survives refresh",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "eb4819c6d238413d2b19-5cf9f3f6ae2be907d1e7",
+              "file": "live-recovery.spec.ts",
+              "line": 61,
+              "column": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "navigation.spec.ts",
+      "file": "navigation.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "the mobile tabs navigate to valid destinations and show selected state",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "5d2868f7d23420c27cca-2508df65694ad9e0c6ff",
+          "file": "navigation.spec.ts",
+          "line": 51,
+          "column": 5
+        }
+      ],
+      "suites": [
+        {
+          "title": "every route at 390px",
+          "file": "navigation.spec.ts",
+          "line": 36,
+          "column": 8,
+          "specs": [
+            {
+              "title": "/ renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-5fb340241c6165c1686e",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/[...missing] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-bac119f95be53bfeb5a5",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/admin/coverage renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-bcbce03cb4e8163f1a3b",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/camera renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-0292cb5e03b68ecfaa15",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/challenges renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-6936ba09e06b437b6eff",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/challenges/[id] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-4bfd42c60b2e98bd2960",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/challenges/achievements renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-7a36c443b6fb7ecbc262",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/challenges/create renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-5150c9e2d586f8600f42",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/challenges/duet renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-56a0e05f8b26a4736869",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/challenges/events renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-5bf4cf36b54998cdd91f",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/challenges/feed renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-b8f3c55c4e29ae8a88c3",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/challenges/groups renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-42e6c459c0bcb30710e1",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/chef/talk renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-6e674147858cf079ecf6",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/community renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-9c5038edc38b0a2b953e",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/cook/[id] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-daebf9874b7bcee98709",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/cookbook renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-3c034b32ab888e47f55e",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/cookbook/add-recipe renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-5622ea67b2050b38d115",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/cookbook/ai-recipe renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-aecf841d7f944a014243",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/cookbook/collections renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-0ce48602a9e107018bbc",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/cookbook/create renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-ea73c8bf8453a575aa7b",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/cookbook/edit/[id] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-99f66331f4697316752b",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/cookbook/folder/[id] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-46b9d501544c73cce8f4",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/cookbook/shopping renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-1ea5ff46255eb2a168a7",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/dev/components renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-74b1dc798601bbc398bc",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/dev/directions renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-28397a53643fdd555633",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/explore renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-320a6cc210a73eaacb96",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/explore/kitchen renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-f313c2be412a3ee42d74",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/explore/nutrition/[id] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-384787702eb24c194c4e",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/explore/pantry-update renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-721fefc31e1e2c998af8",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/explore/recipe/[id] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-92c629b1ccee1995be5b",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/explore/story renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-a1765aa253fdc25c32c1",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-d921e2b3adbfc4755ee8",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/ask renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-78238d8e2430df59279f",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/assistant renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-4d593644a000041fbc05",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/atlas renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-476e5bdbaadc5987649a",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/celebration renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-9974dd5594ebd7295545",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/chef renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-d468dff0e20afed93702",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/cook renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-1dea2d456d47506acb11",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/cook-with renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-3ccabd63b05f32491ffe",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/cuisines renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-d4065d559a116ed0eb40",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/dining renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-e94cba4dd9536081b275",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/discover renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-0a3a177f851417aa0a24",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/dish/[id] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-c64753746f86926188cd",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/dishes renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-819d3dfe94bfbf5481b1",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/filters renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-df5abc613f429fe4ff39",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/ingredients renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-92c0b5cf40aa18621df0",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/ingredients-discovery renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-f8a47312c3665d30eaee",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/market renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-adb7ceb6a39cb4577cc2",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/meal renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-1dd5200b2cd1613affa2",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/meal-plan renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-a935507290a128e6078f",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/meet-chloe renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-9e263ff45dbd8009374e",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/mystery-box renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-6a280d6ca0b0d639fad8",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/notifications renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-4cc75bc3b67288111b10",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/occasions renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-0a5998c4134db7f28525",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/pantry renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-0f2804a08dcc0710c330",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/prep renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-d16dec8b86025894d3bb",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/preparing renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-697f38c986ed0fc601e3",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/recipe/[id] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-a3d1a3d0be77ade9f257",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/results renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-808abd9a73856833c364",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/search renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-9378de7c2319c3a5afc7",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/smoothie renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-281deb0606da41aa5af6",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/spin renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-550b251ec10d04643aa3",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/start-cook renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-989fc445c607115c8f35",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/tips renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-66fcce8d3b2c791485b0",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/want renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-caf4034bb2fca51bb42c",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/kitchen renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-733a27ce2f809a4b2efc",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/live/[id] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-d1706d6caa99a9f7d08c",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/menu renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-4c3eaa753c1c76e177ca",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/onboarding renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-dbac917b2592ef9f0db4",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-4c6ccdb041edf4915a1f",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/achievements renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-55ac67e014a1398b1148",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/chef-memory renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-fa9de7d3823ef6177acc",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/discovery renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-2a095b31b36ef6a1946d",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/leaderboard renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-d348659983480593f9da",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/life renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-aa6953db25ff35ce3c8b",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/notifications renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-7ea75520149cdaf86c02",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/pantry renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-4ad94dfa390810deff9f",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/photos renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-d4409ee6f9915d4681c6",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/plan renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-c690fa6178e0ddaffcd3",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/saved renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-8ba79b8b6a580773791a",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/saved-posts renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-4fc8370b9f2ddc41f7e0",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/settings renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-6390c9dad3fe7a8f190e",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/tastes renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-372a85fe4d19eab56829",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/user/[id] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-104a9136f97afae2f802",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/shorts renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-74b031ed05b92f11e5f1",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/sign-in renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-c1f179d2dc842d7b7018",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/studio/[code] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-86075fb4d07ca4c32b8b",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/studio/chef/[username] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-336188125b5cf2eed43a",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/studio/create renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-f00772afc34bb9fba197",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/studio/host renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-ace0f8919a9b7640f7e2",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/studio/library renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-e1f4d7ffe3eee1dfa392",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/studio/me renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-297a58243674960bf234",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            }
+          ]
+        },
+        {
+          "title": "every route at 1280px",
+          "file": "navigation.spec.ts",
+          "line": 36,
+          "column": 8,
+          "specs": [
+            {
+              "title": "/ renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-4337752234b926322507",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/[...missing] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-e51506641e7afff1eeab",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/admin/coverage renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-1442f2dfa6fdf441f4a7",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/camera renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-7d23cab40ddd46b1d495",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/challenges renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-a7192095d497006989a8",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/challenges/[id] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-20e813e12dad4c73d0dd",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/challenges/achievements renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-226105cb6bc2c8fa3330",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/challenges/create renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-9f7be77acbd46443e63f",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/challenges/duet renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-89bba3317feec1d1228a",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/challenges/events renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-7cbbf999402554f986bf",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/challenges/feed renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-cca50c7b6f549ca2a8e0",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/challenges/groups renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-da36f17d153836a25f9b",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/chef/talk renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-0c03abc7f498e7b53065",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/community renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-faa596779839f674234a",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/cook/[id] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-198ff4dc95cd337c490f",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/cookbook renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-3b9cc3d8fb46049700ab",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/cookbook/add-recipe renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-77a2ce613984b9ceee8b",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/cookbook/ai-recipe renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-77ac5b48164dd56e4125",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/cookbook/collections renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-e7c210c13fd6d8105784",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/cookbook/create renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-b3f7fb6add8c77c5f949",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/cookbook/edit/[id] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-ceb2bc2f0d2396ba6303",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/cookbook/folder/[id] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-9591b00eb630aab993b5",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/cookbook/shopping renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-e5c773b52918cd4dcb84",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/dev/components renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-1fb21a0574a45bc643b9",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/dev/directions renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-d0bc6f6c238e4305e56b",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/explore renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-9b2c744fa12abb06ba4c",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/explore/kitchen renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-c36ddd213aab373b569b",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/explore/nutrition/[id] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-98d772d9abfb70066a4b",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/explore/pantry-update renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-aa2deda25c79cd698931",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/explore/recipe/[id] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-237b599a1bb4cfe661b1",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/explore/story renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-d22e387986c1db9d9967",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-0c2adfde56bd0daa0f1a",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/ask renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-a6699c6f3e7c7843027e",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/assistant renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-ae16e2c3fb03bf61da36",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/atlas renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-e9dd4c9a9011a7d5e7e1",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/celebration renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-228eb81d950f3e01ab53",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/chef renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-512eda215d1f93a0dd52",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/cook renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-207fea2ebdefb7d256bb",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/cook-with renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-ef09d913db2490783dc6",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/cuisines renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-169b59782edcba59b385",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/dining renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-f6bdbfc7b7a726ccd30a",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/discover renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-9a388a082613bdfaec28",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/dish/[id] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-e6afeb990e652b19944d",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/dishes renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-e9da40a0f17a2eda9600",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/filters renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-47c512ab1f060e4b533e",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/ingredients renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-9d8a5aa76299b89c5a67",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/ingredients-discovery renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-a5acb6a6c8f982459f3a",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/market renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-b30a905866078254afd3",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/meal renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-48e3598786dc59d4a4af",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/meal-plan renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-63c474479f9407cecba8",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/meet-chloe renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-c63c5414e90295d8adeb",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/mystery-box renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-29614ba88c45c79dc27e",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/notifications renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-1f1c57ce4eedd32b8af1",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/occasions renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-6b6b0fc4a20e971b189f",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/pantry renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-52c93a26934fc1f80d8d",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/prep renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-b8209ec64cfe025e291d",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/preparing renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-c98fc35b3f5b0275ace8",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/recipe/[id] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-6ce12d33f0034b5341ee",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/results renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-5dc5cb87af8987cc8c74",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/search renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-6fdb0cf1a98be9e7d9d3",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/smoothie renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-ba23a0b172e262916e48",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/spin renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-e3d43d0754047d36c877",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/start-cook renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-8a83e1f0b46f975b28a1",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/tips renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-81945c42d92c49dedfb3",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/home/want renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-9b2181c39533bb9d5ee2",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/kitchen renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-fb7c546b159c1da3ef59",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/live/[id] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-b570387b2600b0c4baef",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/menu renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-eafdb070286c42517be8",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/onboarding renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-f60dd75fda69c330e60e",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-efdb64e546b41498d941",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/achievements renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-c8db510e99d693509b83",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/chef-memory renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-cce1f42c2b8f17bcfe92",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/discovery renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-1e6b6181bec5d82775ca",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/leaderboard renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-47c8fb91fcc8da8e6294",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/life renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-d4f3e6dfb815f583bf94",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/notifications renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-f75029183488e5f8ea77",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/pantry renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-9636b8db595a89ef73a8",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/photos renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-10bc04a3a365ef85ceb7",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/plan renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-b785f7bc80e6b60c2ff5",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/saved renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-ca85840b3489b4d041e5",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/saved-posts renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-2fdfd37a1cdca122ad6e",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/settings renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-f6b576cc83a89d72bc44",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/tastes renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-88efe08bd23cdefdd3bf",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/profile/user/[id] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-7109f81d395178a7f209",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/shorts renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-2a24595b790043f9c987",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/sign-in renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-83755af02da76807bd09",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/studio/[code] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-205a2c360930948be127",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/studio/chef/[username] renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-ba31e1692b9ebd2d6afb",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/studio/create renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-60cd2b0b3daeb753f1ef",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/studio/host renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-93565755b8d4cdb2d672",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/studio/library renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-6f858d2ce36635670216",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            },
+            {
+              "title": "/studio/me renders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5d2868f7d23420c27cca-b0d5acb4e180a8ac6aea",
+              "file": "navigation.spec.ts",
+              "line": 39,
+              "column": 11
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "occasions.spec.ts",
+      "file": "occasions.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "find an occasion, save a collection and open its menu at 390px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "9125b9948da3330a109f-acc009f58f37d91a435c",
+          "file": "occasions.spec.ts",
+          "line": 4,
+          "column": 7
+        },
+        {
+          "title": "find an occasion, save a collection and open its menu at 768px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "9125b9948da3330a109f-4cdc600bee4b5ba45e6f",
+          "file": "occasions.spec.ts",
+          "line": 4,
+          "column": 7
+        },
+        {
+          "title": "find an occasion, save a collection and open its menu at 1440px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "9125b9948da3330a109f-06dc52f74e2e6a012114",
+          "file": "occasions.spec.ts",
+          "line": 4,
+          "column": 7
+        }
+      ]
+    },
+    {
+      "title": "onboarding.spec.ts",
+      "file": "onboarding.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "first run asks four short questions and allergies hide matching dishes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "fe534f0825407f213faa-ded039d5c697cb0d6bb0",
+          "file": "onboarding.spec.ts",
+          "line": 5,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "phase2-journey.spec.ts",
+      "file": "phase2-journey.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "a generated dish can be cooked, saved, and shopped on a phone",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "2b1e4b2e6ca8636f5316-3bba2c6b164171fbfc90",
+          "file": "phase2-journey.spec.ts",
+          "line": 66,
+          "column": 5
+        },
+        {
+          "title": "the same generated dish can be cooked, saved, and shopped on a desktop",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "2b1e4b2e6ca8636f5316-e97fd7fdf4b042146020",
+          "file": "phase2-journey.spec.ts",
+          "line": 70,
+          "column": 5
+        },
+        {
+          "title": "an invalid recipe response can be retried",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "2b1e4b2e6ca8636f5316-c636373b64f707cf4034",
+          "file": "phase2-journey.spec.ts",
+          "line": 74,
+          "column": 5
+        },
+        {
+          "title": "a contradictory request is refused before a recipe is written",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "2b1e4b2e6ca8636f5316-39a99b3636f4b4dedbbb",
+          "file": "phase2-journey.spec.ts",
+          "line": 89,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "plan-cook-flow.spec.ts",
+      "file": "plan-cook-flow.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Plan hands a meal to Cook and completion updates only that slot",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "643ce7992d65e2d0df10-540b2fa1092cc18ab057",
+          "file": "plan-cook-flow.spec.ts",
+          "line": 3,
+          "column": 5
+        },
+        {
+          "title": "Cook leads with the recipe in progress and can stop it without touching the plan",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "643ce7992d65e2d0df10-fa2a20f8526efdb624f0",
+          "file": "plan-cook-flow.spec.ts",
+          "line": 26,
+          "column": 5
+        },
+        {
+          "title": "shopping has one checklist and does not contain a second recipe finder",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "643ce7992d65e2d0df10-81cd50d52bbaf39100cd",
+          "file": "plan-cook-flow.spec.ts",
+          "line": 46,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "planning.spec.ts",
+      "file": "planning.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "a generated week plans breakfast, lunch, and dinner with no recipe twice in a day",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "8b0549e55fb6efa6229e-e3f61bdddfdaa238a735",
+          "file": "planning.spec.ts",
+          "line": 15,
+          "column": 5
+        },
+        {
+          "title": "groceries follow the plan but keep hand edits, ticks, and manual items",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "8b0549e55fb6efa6229e-e025addbfa45e03f6991",
+          "file": "planning.spec.ts",
+          "line": 27,
+          "column": 5
+        },
+        {
+          "title": "a weekday limit keeps weekday dinners short and puts longer ones on the weekend",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "8b0549e55fb6efa6229e-09a4a7b599cfb9fd1894",
+          "file": "planning.spec.ts",
+          "line": 53,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "recipe.spec.ts",
+      "file": "recipe.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "recipe times include the overnight soak and the plan blocks a same-day soak dish",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "5769050c3342aff1fb08-f7bae44c8ba315e3465c",
+          "file": "recipe.spec.ts",
+          "line": 3,
+          "column": 5
+        },
+        {
+          "title": "servings scale amounts as kitchen fractions and counted foods keep their halves",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "5769050c3342aff1fb08-8d0d232599294c4e394d",
+          "file": "recipe.spec.ts",
+          "line": 13,
+          "column": 5
+        },
+        {
+          "title": "cooking mode offers a timer for the time a step names and remembers the step",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "5769050c3342aff1fb08-5979baffcef85f2938c2",
+          "file": "recipe.spec.ts",
+          "line": 23,
+          "column": 5
+        },
+        {
+          "title": "adding a recipe to the plan also puts its ingredients on the shopping list",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "5769050c3342aff1fb08-f6c4b63722e1899c02b6",
+          "file": "recipe.spec.ts",
+          "line": 34,
+          "column": 5
+        },
+        {
+          "title": "the shopping list button merges with what is already on the list",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "5769050c3342aff1fb08-0be6d2ec8e7d44fe167f",
+          "file": "recipe.spec.ts",
+          "line": 44,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "search.spec.ts",
+      "file": "search.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "search discovery at 390px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "a088064de9fe351eef5f-5171c3a80e87c452405a",
+          "file": "search.spec.ts",
+          "line": 4,
+          "column": 7
+        },
+        {
+          "title": "search discovery at 768px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "a088064de9fe351eef5f-1bae0a5e6c1d61c7120f",
+          "file": "search.spec.ts",
+          "line": 4,
+          "column": 7
+        },
+        {
+          "title": "search discovery at 1280px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "a088064de9fe351eef5f-0e2784b6bb271c065b16",
+          "file": "search.spec.ts",
+          "line": 4,
+          "column": 7
+        },
+        {
+          "title": "search handles ingredients, misspellings and a fast query change",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "a088064de9fe351eef5f-ebd7050ff0546b078fe0",
+          "file": "search.spec.ts",
+          "line": 24,
+          "column": 5
+        },
+        {
+          "title": "a search failure offers retry instead of an empty catalog",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "a088064de9fe351eef5f-e91ded829fef3d8a870f",
+          "file": "search.spec.ts",
+          "line": 49,
+          "column": 5
+        },
+        {
+          "title": "large result sets stay bounded and changing the query resets the page",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "a088064de9fe351eef5f-c9f3d8b2f59b6851273c",
+          "file": "search.spec.ts",
+          "line": 62,
+          "column": 5
+        },
+        {
+          "title": "discovery has no regional default shortlist",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "a088064de9fe351eef5f-08855f2d4f3c7601d8cb",
+          "file": "search.spec.ts",
+          "line": 88,
+          "column": 5
+        },
+        {
+          "title": "combined filters remain active while the search changes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "a088064de9fe351eef5f-08f779dd598bff199b19",
+          "file": "search.spec.ts",
+          "line": 98,
+          "column": 5
+        },
+        {
+          "title": "cuisine directory is searchable and leads to the published catalog",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "a088064de9fe351eef5f-a3543c0af8ea3a191daf",
+          "file": "search.spec.ts",
+          "line": 108,
+          "column": 5
+        },
+        {
+          "title": "search suggestions lead to the full results instead of repeating the grid",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "a088064de9fe351eef5f-0d5e93a3e81affce3a02",
+          "file": "search.spec.ts",
+          "line": 116,
+          "column": 5
+        },
+        {
+          "title": "an ingredient filter that matches nothing names the constraint and can be cleared",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "phone",
+              "projectName": "phone",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "a088064de9fe351eef5f-6d3ca8a6df192a3556d4",
+          "file": "search.spec.ts",
+          "line": 127,
           "column": 5
         }
       ]
@@ -507,10 +5186,10 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-11-14T02:16:15.257Z",
-    "duration": 14546.303,
-    "expected": 10,
-    "skipped": 0,
+    "startTime": "2026-12-20T22:10:08.453Z",
+    "duration": 113.743,
+    "expected": 0,
+    "skipped": 247,
     "unexpected": 0,
     "flaky": 0
   }

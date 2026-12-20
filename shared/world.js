@@ -206,6 +206,7 @@ const DISHES = [
   { name: 'Mapo tofu', aliases: [], countries: ['CN'], recipeId: '' },
   { name: 'Koshari', aliases: ['Koshary'], countries: ['EG'], recipeId: '' },
   { name: 'Ful medames', aliases: ['Ful'], countries: ['EG', 'SD'], recipeId: 'ful' },
+  { name: 'Egg tart', aliases: ['Egg tarts', 'Dan tat', 'Daan tat'], summary: 'A crisp pastry shell filled with baked egg custard, sold in Hong Kong and Macau bakeries.', countries: ['HK', 'MO'], recipeId: '' },
   { name: 'Githeri', aliases: ['Githeri beans', 'Nyoyo', 'Kenyan beans and maize', 'Maize and beans'], summary: 'A maize-and-bean dish. Dried maize and dried beans take much longer than precooked or canned ones.', countries: ['KE'], recipeId: '' },
   { name: 'Nyama choma', aliases: [], countries: ['KE'], recipeId: '' },
   { name: 'Ugali', aliases: [], countries: ['KE', 'TZ'], recipeId: '' },

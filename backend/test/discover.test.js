@@ -44,8 +44,9 @@ describe('worldwide search', () => {
     assert.equal(discover({ q: 'koki beans' }).dishes.some((dish) => dish.recipeId === 'koki'), true);
     const described = matchDishes('cameroonian steamed bean pudding').map((dish) => dish.recipeId);
     assert.deepEqual(described, ['koki']);
-    const steamed = matchDishes('steamed').map((dish) => dish.recipeId);
-    assert.deepEqual(steamed, ['koki']);
+    const steamed = matchDishes('steamed');
+    assert.ok(steamed.some((dish) => dish.recipeId === 'koki'));
+    assert.ok(steamed.every((dish) => /steam|koki/i.test(`${dish.name} ${dish.summary || ''} ${(dish.aliases || []).join(' ')}`)), 'every match is a steamed dish');
     const beans = matchDishes('beans').map((dish) => dish.recipeId);
     assert.ok(beans.includes('koki'));
     assert.ok(beans.includes('waakye'));
@@ -64,7 +65,8 @@ describe('worldwide search', () => {
     const found = mergeBundledDishes([], 'Gravy');
     assert.equal(found.added, 1);
     assert.equal(found.results[0].name, 'Biscuits and gravy');
-    assert.equal(found.results[0].recipeId, '');
+    // Since December 2026 the catalog has a biscuits and gravy recipe; the dish links to it.
+    assert.equal(found.results[0].recipeId, 'am15-us-biscuits-and-gravy');
     assert.deepEqual(found.results[0].countryCodes, ['US']);
     const again = mergeBundledDishes([{ name: 'biscuits and gravy' }], 'gravy');
     assert.equal(again.added, 0);

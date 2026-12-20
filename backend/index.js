@@ -902,7 +902,8 @@ app.get('/api/catalog/cuisines', async (req, res) => {
         return res.json({ version: 2, entries: countries.slice(offset, offset + limit), hasMore: offset + limit < countries.length });
       }
       const facets = database ? await database.directory({ q: req.query.q || '', kind: '', offset: 0, limit: 200 }) : { entries: local };
-      const rest = (facets.entries || []).filter((entry) => entry.kind !== 'countries');
+      // The database applies the words itself; the in-memory directory is filtered here the same way.
+      const rest = (facets.entries || []).filter((entry) => entry.kind !== 'countries' && (database || !q || foldSearch(entry.name).includes(q)));
       const entries = [...countries, ...rest].sort((a, b) => a.name.localeCompare(b.name) || a.kind.localeCompare(b.kind));
       return res.json({ version: 2, entries: entries.slice(offset, offset + limit), hasMore: offset + limit < entries.length });
     }
@@ -1179,7 +1180,6 @@ async function runCatalogSearch(query) {
   const paginate = (result) => {
     if (!result || !Array.isArray(result.recipes)) return result;
     if (!query.sort || query.sort === 'relevance') result = { ...result, recipes: preferHumanRecipeMatches(result.recipes) };
-    if (result.truncated) return result;
     // Discover asks for a small varied handful (one per region), not the whole list.
     if (query.discover) {
       const size = Math.min(50, Math.max(1, Math.floor(Number(query.limit) || 12)));
@@ -1190,7 +1190,8 @@ async function runCatalogSearch(query) {
     const size = Math.min(50, Math.max(1, Math.floor(Number(query.limit) || 12)));
     const from = Math.max(0, Math.floor(Number(query.offset) || 0));
     const { truncated, ...rest } = result;
-    const page = { ...rest, recipes: full.slice(from, from + size), total: full.length, hasMore: from + size < full.length, nextCursor: null };
+    // A store search capped before the end (truncated) is still paged; more pages exist past the cap.
+    const page = { ...rest, recipes: full.slice(from, from + size), total: truncated ? Math.max(full.length, Number(rest.total) || 0) : full.length, hasMore: from + size < full.length || Boolean(truncated), nextCursor: null };
     // Kept in this process only: later steps add to the first page without repeating a recipe from a later one.
     Object.defineProperty(page, 'fullIds', { value: new Set(full.map((recipe) => recipe.id)), enumerable: false });
     return page;

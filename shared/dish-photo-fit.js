@@ -1,5 +1,7 @@
+import { generatedUnpictured } from './generated-unpictured.js';
 // These saved files depict a different dish from the recipe. They stay off every card.
 export const unpicturedRecipes = new Set([
+  ...generatedUnpictured,
   'curry',
   'waakye',
   'masalaomelette',

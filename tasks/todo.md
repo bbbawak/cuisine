@@ -25,9 +25,28 @@
 
 Expected behavior: one branch that contains all working local code plus ChatGPT's verified shopping/dining work, builds, passes tests, and deploys. No secrets in git. MealMe stays off unless a real key exists.
 
-- [ ] Stop tracking `backend/.env` (public repo exposes OpenAI, LiveKit, ElevenLabs keys). Owner must rotate keys.
-- [ ] Commit the full local working tree (≈406 untracked + 233 modified files missing from GitHub — root cause of GitHub build failure) on a new branch.
-- [ ] Port ChatGPT shopping/dining work: restaurant-search, shopping-discovery, dining-intent, dining screen, unit-conversion guard, grocery intents. Keep approved palette (skip "Spatial" token rewrite).
-- [ ] MealMe: no key in repo, local env or Vercel. Keep disabled; do not present mock data as live.
+- [x] Stop tracking `backend/.env` (public repo exposes OpenAI, LiveKit, ElevenLabs keys). Owner must rotate keys.
+- [x] Commit the full local working tree (≈406 untracked + 233 modified files missing from GitHub — root cause of GitHub build failure) on a new branch.
+- [x] Port ChatGPT shopping/dining work: restaurant-search, shopping-discovery, dining-intent, dining screen, unit-conversion guard, grocery intents. Keep approved palette (skip "Spatial" token rewrite).
+- [x] MealMe: no key in repo, local env or Vercel. Keep disabled; do not present mock data as live.
 - [ ] Verify: tsc, backend mocha, node tests, script suites, web build, phone browser suite.
 - [ ] Push branch to GitHub, deploy preview, smoke test, then production.
+
+### Review — December 20, 2026
+
+- Pushed `chloe/release-2026-12-20` (commit eab59a88) to GitHub; remote ref verified. No uncommitted files remain.
+- Local automated: type check 0 errors; web build passes; new commerce tests 12/12; recipe-workflow fixed (stale mocks).
+- Backend mocha: 1615 passing, 41 failing. Failures are catalog search, diet constraints (for example gluten-free lists Pasta alla Norma; vegetarian browse includes meat), dish identity and featured selection. They come from untracked recipe and search changes made November 24 – December 7 by another agent (`twenty-floor-recipes.js`, `americas-meal-recipes.js`, `breakfast-recipes.js` and others). Excluding the Americas set alone fixes 1 of 10 in a sample, so the cause is broader.
+- Node test runner: Thanksgiving inspiration message mismatch.
+- Script suites failing under heavy machine load (platform, discovery, database-backend): rerun pending at normal load.
+- Production deploy: blocked until diet-constraint failures are fixed.
+- MealMe: no key in repo, env files or Vercel; integration not built. Needs the key added to Vercel as `MEALME_API_KEY`.
+- Security: public repo history contains OpenAI, LiveKit and ElevenLabs keys from `backend/.env`. Owner must rotate.
+
+## Premium design pass — December 20, 2026
+- [x] ChatGPT palette/typography (tokens.ts, typography.ts), IntelligenceSphere, calm route transitions (reduce-motion aware).
+- [x] Home: Chloe panel (sphere, Talk to Chloe, Market / Dining out / Cook together / My kitchen); desktop dinner card capped at 420px.
+- [x] Community: "Cook better, together." banner (live rooms, host a room). Chloe mode: sphere reflects voice phase.
+- [x] Sidebar: Market and Dining out entries with their own selection state.
+- Evidence: `npx tsc --noEmit` clean; web build OK; local Chrome screenshots of Home (phone + desktop), Community, Market, Dining with no page errors.
+- Pending: phone Playwright suite, commit/push, new Vercel preview. Not yet restyled: Discover, Plan, Kitchen, recipe detail, Studio room header.

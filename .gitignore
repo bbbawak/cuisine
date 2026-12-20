@@ -18,3 +18,4 @@ node_modules
 backend/.env
 .expo/
 .tmp/
+e2e/test-results-staging/

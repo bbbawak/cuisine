@@ -583,6 +583,14 @@ export function FeedScreen() {
             <Text style={[styles.greenText, { color: colors.wash }]}>{writing ? 'Close' : 'Create post'}</Text>
           </Pressable>
         </DestinationHeading>
+        {!writing ? <View style={{ backgroundColor: colors.wash, borderRadius: 26, padding: 22, gap: 12 }}>
+          <Text accessibilityRole="header" style={{ fontFamily: 'Fraunces_600SemiBold', fontSize: 29, lineHeight: 35, letterSpacing: -0.4, color: colors.washInk }}>Cook better, together.</Text>
+          <Text style={{ fontFamily: 'Figtree_400Regular', fontSize: 15, color: colors.washMuted, lineHeight: 21 }}>Join a live room, share a recipe, or host your own cooking session.</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+            <Pressable accessibilityRole="button" onPress={() => switchLane('live')} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 18, borderRadius: 16, backgroundColor: colors.lime }}><Text style={{ color: colors.wash, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Explore live rooms</Text></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/studio/host')} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 18, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.1)' }}><Text style={{ color: colors.washInk, fontFamily: 'Figtree_600SemiBold', fontSize: 15 }}>Host a room</Text></Pressable>
+          </View>
+        </View> : null}
 
         <ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.tabs, { borderBottomColor: colors.line }]}>
           {LANES.map((item) => (
