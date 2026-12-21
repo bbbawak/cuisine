@@ -15,6 +15,7 @@ import React, { useState } from 'react';
 import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GroupsBoard, PeopleFinder } from '@/features/community/GroupsBoard';
+import { StagingVideoRehearsal } from '@/features/community/StagingVideoRehearsal';
 import { RecipeLookup } from '@/features/search/RecipeLookup';
 import { BrandBar } from '@/kit/BrandBar';
 import { Status, useLoad } from '@/features/menu/ui';
@@ -681,6 +682,7 @@ export function FeedScreen() {
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{quickReel ? 'Post a Reel' : params.compose === 'photo' ? 'Post a Photo' : params.compose === 'recipe' ? 'Share a Recipe' : 'Share with the community'}</Text>
             {!data?.signedIn && !loading ? <Text style={styles.meta}>Posting is unavailable in guest mode.</Text> : null}
+            {quickReel && data?.signedIn && you?.id ? <StagingVideoRehearsal accountKey={you.id} /> : null}
             {data?.failures.catalog ? <Text style={styles.meta}>Recipe linking is unavailable right now. You can still share text or a photo.</Text> : null}
             <TextInput value={text} onChangeText={setText} placeholder={quickReel ? "Write a caption" : "What did you cook, discover, or want to ask?"} placeholderTextColor={colors.textMuted} accessibilityLabel="Post text" multiline style={styles.input} />
             <Pressable accessibilityRole="button" accessibilityState={{ expanded: kindsOpen }} onPress={() => setKindsOpen((value) => !value)} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={styles.action}>{kindsOpen ? 'Hide post type' : `Post type · ${POST_KINDS.find((item) => item.id === kind)?.label || 'Cooked this'}`}</Text></Pressable>
