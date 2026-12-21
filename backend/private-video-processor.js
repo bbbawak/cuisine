@@ -14,6 +14,7 @@ export function createPrivateVideoWorkerQueue(db, {
   now = Date.now,
   leaseMs = 120000,
   createLease = () => randomUUID().replaceAll('-', ''),
+  owners = null,
 } = {}) {
   if (!Number.isSafeInteger(leaseMs) || leaseMs < 1000 || leaseMs > 600000) throw Error('Invalid media lease duration.');
   const guard = `id=$1 and owner_id=$2 and object_key=$3 and object_version=$4
@@ -27,17 +28,19 @@ export function createPrivateVideoWorkerQueue(db, {
         const at = now();
         await tx.query(`with abandoned as (select id from ${table}
           where status='processing' and lease_until <= $1 and attempts >= $2
+            and ($3::text[] is null or owner_id=any($3::text[]))
           order by lease_until limit 25 for update skip locked)
           update ${table} u set status='failed', lease_id=null, lease_until=null, failure_code='processing-failed'
-          from abandoned a where u.id=a.id`, [at, ATTEMPTS]);
+          from abandoned a where u.id=a.id`, [at, ATTEMPTS, owners]);
         const { rows: [row] } = await tx.query(`with eligible as (
           select id from ${table} where attempts < $4 and
             ((status='queued' and retry_at <= $1) or (status='processing' and lease_until <= $1))
+            and ($5::text[] is null or owner_id=any($5::text[]))
           order by queued_at, id limit 1 for update skip locked
         )
         update ${table} u set status='processing', attempts=attempts+1, lease_id=$2, lease_until=$3, failure_code=null
         from eligible e where u.id=e.id
-        returning u.id,u.owner_id,u.object_key,u.object_version,u.content_type,u.bytes,u.attempts,u.lease_id,u.lease_until`, [at, id, at + leaseMs, ATTEMPTS]);
+        returning u.id,u.owner_id,u.object_key,u.object_version,u.content_type,u.bytes,u.attempts,u.lease_id,u.lease_until`, [at, id, at + leaseMs, ATTEMPTS, owners]);
         return row ? { id: row.id, ownerId: row.owner_id, key: row.object_key, version: row.object_version,
           type: row.content_type, bytes: row.bytes, attempts: row.attempts, leaseId: row.lease_id, leaseUntil: Number(row.lease_until) } : null;
       });

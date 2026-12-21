@@ -1,3 +1,4 @@
+import { mountPrivateVideoStagingRoutes } from './private-video-staging.js';
 import { privateMediaRead } from './private-media-storage.js';
 import { blockEphemeralMediaWrite, hostedMediaUnavailable } from './hosted-media-policy.js';
 import { databaseTarget, isStagingDatabase } from './database-target.js';
@@ -520,6 +521,7 @@ if (database || process.env.VERCEL) {
     } catch {res.status(503).json({error:'Could not verify your session. Please try again.'});}
   });
 }
+mountPrivateVideoStagingRoutes(app, { getDatabase: () => database });
 app.get('/api/system/health', (req,res)=>{
   res.json({ok:durableHealthy(),catalogVersion:2,storage:database?.engine||'json',authenticatedWrites:Boolean(database),databaseTarget:databaseTarget(process.env.DATABASE_URL),staging:isStagingDatabase()});
 });

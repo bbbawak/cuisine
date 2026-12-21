@@ -3,6 +3,8 @@ import { privateMediaSettings } from './private-media-storage.js';
 
 export const DIRECT_VIDEO_BYTES = 6 * 1024 * 1024;
 export const UPLOAD_TICKET_TTL_MS = 15 * 60 * 1000;
+// If-Match requires a quoted strong entity tag, not an assumed version.
+export const strongVideoVersion = (tag) => typeof tag === 'string' && /^"[\x21\x23-\x7e]{1,180}"$/.test(tag);
 const TYPES = Object.freeze({ 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm' });
 const issue = (status, message) => Object.assign(new Error(message), { status });
 const missing = () => issue(404, 'That upload is not available.');
@@ -104,7 +106,7 @@ export function createDirectVideoUploads({ ledger, storage, now = Date.now, crea
       if (row.status !== 'pending' || now() >= row.expiresAt) throw missing();
       const object = await storage.inspect(row.key, { type: row.type });
       if (!object || object.bytes !== row.bytes || object.type !== row.type ||
-          typeof object.version !== 'string' || !object.version || object.version.length > 200) {
+          !strongVideoVersion(object.version)) {
         throw issue(409, 'The uploaded file does not match this ticket.');
       }
       // Atomic compare-and-transition; one queue job per ticket. Head metadata
