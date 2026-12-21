@@ -175,6 +175,7 @@ import {
 import { likeVisibleRecipe, loadCreatorLibrary, readVisibleRecipe, removeOwnedRecipe, saveCreatorLibrary, saveOwnedRecipe, visibleRecipes } from './creator-library.js';
 import { loadAccounts, loginAccount, registerAccount, saveAccounts } from './accounts.js';
 import { createMealMeDiscovery } from './mealme-discovery.js';
+import { createMealMeCheckoutPreview } from './mealme-checkout-preview.js';
 import { ingredientRecord, USDA_FOOD_COUNT } from './foods.js';
 import { askedWords, hasIngredients, planMeals, planOccasion } from './planner.js';
 import { withTiming } from './timing.js';
@@ -4074,6 +4075,14 @@ app.post('/api/library/recipes/:id/like', (req, res) => {
 
 }
 
+const mealMeCheckoutPreview = createMealMeCheckoutPreview({ consumeLimit: (key, max, seconds) => database?.consumeLimit(key, max, seconds) });
+for (const kind of ['menu', 'quote']) {
+  app.post('/api/commerce/mealme/' + kind, async (req,res) => {
+    res.set('Cache-Control','no-store');
+    const result = await mealMeCheckoutPreview(kind, { actorId: req.actor?.id, body: req.body });
+    res.status(result.status).json(result.body);
+  });
+}
 const mealMeDiscovery = createMealMeDiscovery({
   consumeLimit: async (...args) => {
     if (!database) throw new Error('Durable rate limit unavailable');

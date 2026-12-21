@@ -8,7 +8,7 @@ const unavailable = () => response(503, { status: 'unavailable' });
 const text = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
 const coord = (value, max) => typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= max;
 
-async function boundedJson(res) {
+export async function boundedJson(res) {
   if (!res.ok || !/^application\/(?:[\w.+-]+\+)?json\b/i.test(res.headers.get('content-type') || '') ||
       Number(res.headers.get('content-length')) > maxBytes || !res.body) {
     void res.body?.cancel().catch(() => {});
@@ -39,7 +39,7 @@ function selectStores(payload, type, key) {
   const stores = [];
   const seen = new Set();
   for (const store of payload.stores) {
-    const id = safe(store?._id, 100);
+    const id = typeof store?._id === 'string' && store._id.length <= 350 ? safe(store._id, 350) : '';
     const name = safe(store?.name, 140);
     if (!id || !name || store?.type !== type || seen.has(id)) continue;
     seen.add(id);
@@ -57,7 +57,7 @@ function selectStores(payload, type, key) {
 
 // v2 is an explicit opt-in. Use area-level input only, and never fall back to
 // another provider endpoint if account mode or response is uncertain.
-function isFreeAccount(value, depth = 0) {
+export function isFreeAccount(value, depth = 0) {
   if (!value || typeof value !== 'object' || Array.isArray(value) || depth > 4) return false;
   if (Object.hasOwn(value, 'apiCallsFree')) return value.apiCallsFree === true;
   return Object.values(value).some((item) => isFreeAccount(item, depth + 1));
@@ -83,7 +83,7 @@ async function searchV2({ fetcher, key, signal, zipCode, query, type, fulfillmen
     address: typeof store?.address === 'object' ? store.address : undefined,
     is_open: store?.isOpen,
   }));
-  return response(200, { status: 'ok', source: 'mealme', stores: selectStores({ stores }, type, key) });
+  return response(200, { status: 'ok', source: 'mealme', stores: selectStores({ stores }, type, key), ...(coord(data.location?.latitude, 90) && coord(data.location?.longitude, 180) ? { location: { latitude: data.location.latitude, longitude: data.location.longitude } } : {}) });
 }
 
 export function createMealMeDiscovery({

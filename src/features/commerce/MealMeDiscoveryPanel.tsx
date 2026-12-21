@@ -3,18 +3,20 @@ import { Pressable, Text, View } from 'react-native';
 import { requestJson } from '@/lib/http';
 import { useTheme } from '@/theme/ThemeProvider';
 import { getApiUrl } from '@/utils/api';
+import { MealMeCheckoutPreview } from './MealMeCheckoutPreview';
 import { searchMealMe, type MealMeKind, type MealMeStore } from './mealMeSearch';
 
 export function MealMeDiscoveryPanel({ kind, area, query, preferredFulfillment }: { kind: MealMeKind; area: string; query: string; preferredFulfillment?: 'pickup' | 'delivery' }) {
   const { colors: c } = useTheme();
   const [fulfillment, setFulfillment] = useState<'pickup' | 'delivery'>(preferredFulfillment || 'pickup');
   useEffect(() => { if (preferredFulfillment) setFulfillment(preferredFulfillment); }, [preferredFulfillment]);
+  const [activeStore,setActiveStore]=useState('');
   const [status, setStatus] = useState('');
   const [stores, setStores] = useState<MealMeStore[]>([]);
   const [busy, setBusy] = useState(false);
   const active = useRef<AbortController | null>(null);
   useEffect(() => {
-    setStatus(''); setStores([]); setBusy(false);
+    setStatus(''); setStores([]); setBusy(false); setActiveStore('');
     return () => { active.current?.abort(); active.current = null; };
   }, [area, query, kind, fulfillment]);
 
@@ -37,7 +39,7 @@ export function MealMeDiscoveryPanel({ kind, area, query, preferredFulfillment }
 
   return <View style={{ backgroundColor: c.surface, borderColor: c.line, borderWidth: 1, borderRadius: 24, padding: 20, gap: 10 }}>
     <Text accessibilityRole="header" style={{ color: c.text, fontFamily: 'Figtree_700Bold', fontSize: 23 }}>MealMe discovery</Text>
-    <Text style={{ color: c.textMuted }}>Optional separate search. Enter a five-digit US ZIP above (city names won’t work for MealMe). Results show places only, not prices, ordering or reservations.</Text>
+    <Text style={{ color: c.textMuted }}>Optional separate search. Enter a five-digit US ZIP above (city names won’t work for MealMe). Choose a store to check live menu prices and request a quote when checkout preview is enabled. Real ordering is not enabled.</Text>
     <View style={{ flexDirection: 'row', gap: 8 }}>{(['pickup', 'delivery'] as const).map(mode => <Pressable key={mode} accessibilityRole="button" accessibilityState={{ selected: fulfillment === mode }} onPress={() => setFulfillment(mode)} style={{ minHeight: 44, padding: 12, borderRadius: 14, backgroundColor: fulfillment === mode ? c.accentFill : c.surfaceSoft }}><Text style={{ color: fulfillment === mode ? c.onAccent : c.text }}>{mode === 'pickup' ? 'Pickup' : 'Delivery'}</Text></Pressable>)}</View>
     <Pressable accessibilityRole="button" accessibilityState={{ disabled: busy, busy }} disabled={busy} onPress={() => void run()} style={{ minHeight: 48, padding: 12, justifyContent: 'center', backgroundColor: c.surfaceSoft, borderRadius: 16 }}>
       <Text style={{ color: c.text, textAlign: 'center' }}>{busy ? 'Searching…' : `Search MealMe ${fulfillment}`}</Text>
@@ -46,6 +48,8 @@ export function MealMeDiscoveryPanel({ kind, area, query, preferredFulfillment }
     {stores.map(store => <View key={store.id} style={{ gap: 4 }}>
       <Text style={{ color: c.text, fontWeight: '700' }}>{store.name}</Text>
       <Text style={{ color: c.textMuted }}>{[[store.city, store.region].filter(Boolean).join(', '), store.open === null ? '' : store.open ? 'Reported open' : 'Reported closed'].filter(Boolean).join(' · ')}</Text>
+      <Pressable accessibilityRole="button" onPress={()=>setActiveStore(activeStore===store.id?'':store.id)} style={{minHeight:44,justifyContent:'center'}}><Text style={{color:c.accent}}>{activeStore===store.id?'Close menu':'View menu'}</Text></Pressable>
+      {activeStore===store.id ? <MealMeCheckoutPreview key={store.id+fulfillment} store={store} area={area} query={query} fulfillment={fulfillment}/> : null}
     </View>)}
   </View>;
 }

@@ -14,7 +14,7 @@ export function checkPreview(env = {}) {
     stagingClient: url?.origin === 'https://' + ref + '.supabase.co' && !url.username && !url.password && url.pathname === '/' && !url.search && !url.hash,
     clientKeyClass: /^sb_publishable_[A-Za-z0-9_-]+$/.test(key) || (key.startsWith('eyJ') && legacyRole === 'anon'),
     stagingDatabase: ['postgres:', 'postgresql:'].includes(db?.protocol) && Boolean(db.password) && (direct || pool),
-    mealMeDisabled: env.MEALME_DISCOVERY_ENABLED !== '1',
+    mealMeDisabled: env.MEALME_DISCOVERY_ENABLED !== '1' && env.MEALME_CHECKOUT_PREVIEW_ENABLED !== '1',
   };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
