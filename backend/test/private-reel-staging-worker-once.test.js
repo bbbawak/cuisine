@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { workerConfig,runRehearsalWorkerOnce } from '../private-reel-staging-worker-once.js';
+import { workerConfig,runRehearsalWorkerOnce,probeRehearsalWorkerConnection,safeWorkerDiagnostic } from '../private-reel-staging-worker-once.js';
 import { createSupabasePrivateVideoWorkerStorage } from '../private-reel-staging-supabase.js';
 const ref='ebvxalfksspuclrfstmh', role='cuisine_reel_worker_abcdef123456';
 const env={CUISINE_STAGING:'1',VERCEL_ENV:'preview',CUISINE_STAGING_REEL_WORKER_ENABLED:'1',CUISINE_STAGING_REEL_PLAYBACK_ENABLED:'1',
@@ -32,8 +32,29 @@ describe('staging one-shot reel runner',()=>{
       opened++;assert.equal(config.role,role);return {db:{},close:async()=>closed++};
     },storageFactory:({env})=>{assert.equal(env.DATABASE_URL,env.CUISINE_REEL_WORKER_DATABASE_URL);return {};},
     process:async({ownerId})=>{attempted++;assert.equal(ownerId,'creator');throw Error('fixture failure');}};
-    await assert.rejects(runRehearsalWorkerOnce(options),/fixture failure/);
+    await assert.rejects(runRehearsalWorkerOnce(options),{phase:'job-claim'});
     assert.deepEqual([opened,closed,attempted],[1,1,1]);
     assert.deepEqual(await runRehearsalWorkerOnce({...options,ownerId:'unknown'}),{status:'disabled'});
   });
+  it('logs only phase and allowlisted SQLSTATE/transport categories even when exceptions contain secrets',async()=>{
+    const params={env,ownerId:'creator',explicit:true,storageFactory:()=>({})};
+    for(const [code,expected] of [['28P01',{sqlstate:'28P01'}],['ETIMEDOUT',{transport:'ETIMEDOUT'}],['secret-code',{}]]){
+      await assert.rejects(runRehearsalWorkerOnce({...params,open:async()=>{throw Object.assign(new Error('secret endpoint and token'),{code});}}),error=>{
+        assert.deepEqual(safeWorkerDiagnostic(error),{status:'failed',phase:'db-connect',...expected});
+        assert.equal(error.message,'Staging reel worker check failed.');
+        return true;
+      });
+    }
+    assert.deepEqual(safeWorkerDiagnostic({phase:'unsafe freeform',code:'11111',message:'do not print'},'another secret'),
+      {status:'failed',phase:'configuration'});
+  });
+
+  it('connection-only probe closes without querying a job or requiring a storage transport',async()=>{
+    let opened=0,closed=0;
+    const open=async()=>{opened++;return {db:{query(){throw Error('would claim');}},close:async()=>closed++};};
+    assert.deepEqual(await probeRehearsalWorkerConnection({env,ownerId:'creator',open}),{status:'disabled'});
+    assert.deepEqual(await probeRehearsalWorkerConnection({env,ownerId:'creator',open,explicit:true}),{status:'acl-ready'});
+    assert.deepEqual([opened,closed],[1,1]);
+  });
+
 });
