@@ -48,3 +48,12 @@ export function marketHttpsUrl(value) {
 export function marketMoney(value) {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
 }
+
+// Maps is a user-operated navigation fallback; it never needs a Places key.
+export function marketMapsUrl(kind, query = '', area = '', placeId = '') {
+  const name = kind === 'grocery' ? 'grocery stores' : String(query).trim() || 'restaurants';
+  const location = String(area).trim() || 'near me';
+  const params = new URLSearchParams({ api: '1', query: [name, location].join(' ') });
+  if (kind === 'restaurant' && /^[a-z0-9_-]{1,250}$/i.test(placeId)) params.set('query_place_id', placeId);
+  return 'https://www.google.com/maps/search/?' + params.toString();
+}

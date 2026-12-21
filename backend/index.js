@@ -1,3 +1,8 @@
+import { mountPrivateVideoStagingRoutes, privateVideoStagingConfig } from './private-video-staging.js';
+import { createPrivateVideoLedger } from './private-video-ledger.js';
+import { isManagedPrivateRenditionPath, ownedReadyRendition } from './private-video-rendition-policy.js';
+import { privateMediaRead } from './private-media-storage.js';
+import { blockEphemeralMediaWrite, hostedMediaUnavailable } from './hosted-media-policy.js';
 import { databaseTarget, isStagingDatabase } from './database-target.js';
 import { weatherForecast } from './chloe-weather.js';
 import { groceryListHandlers } from './grocery-list-routes.js';
@@ -518,6 +523,7 @@ if (database || process.env.VERCEL) {
     } catch {res.status(503).json({error:'Could not verify your session. Please try again.'});}
   });
 }
+mountPrivateVideoStagingRoutes(app, { getDatabase: () => database });
 app.get('/api/system/health', (req,res)=>{
   res.json({ok:durableHealthy(),catalogVersion:2,storage:database?.engine||'json',authenticatedWrites:Boolean(database),databaseTarget:databaseTarget(process.env.DATABASE_URL),staging:isStagingDatabase()});
 });
@@ -4629,6 +4635,12 @@ app.get('/api/feed', async (req, res) => {
   });
 });
 
+app.use((req, res, next) => {
+  if (!blockEphemeralMediaWrite({ serverless: Boolean(process.env.VERCEL), method: req.method, path: req.path, body: req.body })) return next();
+  res.set('Cache-Control', 'no-store');
+  return res.status(503).json({ error: hostedMediaUnavailable });
+});
+
 app.post('/api/feed', async (req, res) => {
   await refreshCommunity();
   const indexedRecipe=database&&req.body.recipeId?await database.recipe(req.body.recipeId):null;
@@ -4676,6 +4688,17 @@ async function protectVideo(req,res,next){
   const mediaPath=`/api/media/videos/${path.basename(req.path)}`;
   let actor=req.actor;
   if(!actor&&req.query.mediaTicket){const id=await database.mediaViewer(req.query.mediaTicket,mediaPath);actor=accountStore.accounts.find((account)=>account.id===id);}
+  if (isManagedPrivateRenditionPath(mediaPath)) {
+    // Ready staging renditions remain private even if a legacy registration
+    // still exists after archiving. This never opens a publication path.
+    const pilot=privateVideoStagingConfig();
+    if (!actor?.id || !pilot?.owners.includes(actor.id)) return res.status(404).json({ error:'That video is not available.' });
+    const ready=await ownedReadyRendition({ actorId:actor.id,path:mediaPath,ledger:createPrivateVideoLedger(database),
+      ownsMedia:(uri,owner)=>database.ownsMedia(uri,owner) }).catch(()=>null);
+    if (!ready) return res.status(404).json({ error:'That video is not available.' });
+    req.privateVideoExpectedVersion=ready.version;
+    return next();
+  }
   await flushDurableStore();
   await refreshCommunity();
   const viewer={personId:actor?.id||'',name:actor?.name||'',username:actor?.username||''};
@@ -4683,8 +4706,9 @@ async function protectVideo(req,res,next){
   next();
 }
 
-app.use('/api/media/videos', protectVideo, (req, res, next) => (req.method === 'GET' || req.method === 'HEAD' ? videoFiles(req, res, next) : next()));
-app.use('/media/videos', protectVideo, (req, res, next) => (req.method === 'GET' || req.method === 'HEAD' ? videoFiles(req, res, next) : next()));
+const readPrivateVideo = privateMediaRead();
+app.use('/api/media/videos', protectVideo, readPrivateVideo, (req, res, next) => (req.method === 'GET' || req.method === 'HEAD' ? videoFiles(req, res, next) : next()));
+app.use('/media/videos', protectVideo, readPrivateVideo, (req, res, next) => (req.method === 'GET' || req.method === 'HEAD' ? videoFiles(req, res, next) : next()));
 
 function videoKind(buffer) {
   if (buffer.length > 12 && buffer.toString('ascii', 4, 8) === 'ftyp') {
