@@ -5,11 +5,12 @@ import { kitchen, type ShopItem } from '@/lib/kitchen';
 import { requestJson } from '@/lib/http';
 import { getApiUrl } from '@/utils/api';
 import { useTheme } from '@/theme/ThemeProvider';
+import { marketHttpsUrl } from '../../../shared/market-ui';
 import { groceryHandoffCatalog, groceryStoreId } from '../../../shared/grocery-handoff';
 
 type StoreChoice = { id: string; name: string; mode: 'review-cart' | 'shopping-list' | 'copy-list'; label: string; detail: string; browse?: string };
 
-export function GroceryCheckout({ items, title, preferredStore }: { items: ShopItem[]; title?: string; preferredStore?: string }) {
+export function GroceryCheckout({ items, title, preferredStore, checkoutZip }: { items: ShopItem[]; title?: string; preferredStore?: string; checkoutZip?: string }) {
   const { colors } = useTheme();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -17,11 +18,11 @@ export function GroceryCheckout({ items, title, preferredStore }: { items: ShopI
   const [handoff, setHandoff] = useState<{ key: string; url: string }>();
   const [stores, setStores] = useState<StoreChoice[]>(() => groceryHandoffCatalog().filter(store => store !== null));
   const [storeId, setStoreId] = useState(() => groceryStoreId(preferredStore));
-  const [zip, setZip] = useState('');
-  const [lookupZip, setLookupZip] = useState('');
+  const [zip, setZip] = useState(checkoutZip && /^\d{5}$/.test(checkoutZip) ? checkoutZip : '');
+  const [lookupZip, setLookupZip] = useState(checkoutZip && /^\d{5}$/.test(checkoutZip) ? checkoutZip : '');
   const pending = useRef(false);
   const groceries = items.filter(item => !item.done).map(({ name, amount }) => ({ name, amount }));
-  const cartKey = JSON.stringify([title, groceries]);
+  const cartKey = JSON.stringify([title, groceries, zip, storeId]);
   const picked = stores.find(store => store.id === storeId) || null;
   // Keep Review cart when Kroger is connected — never rewrite every store to Copy list.
   // Native apps still need the Cuisine browser origin for Kroger OAuth cookies.
@@ -38,6 +39,9 @@ export function GroceryCheckout({ items, title, preferredStore }: { items: ShopI
     return () => { live = false; };
   }, []);
   useEffect(() => {
+    if (checkoutZip && /^\d{5}$/.test(checkoutZip)) { setZip(checkoutZip); setLookupZip(checkoutZip); }
+  }, [checkoutZip]);
+  useEffect(() => {
     let live = true;
     requestJson<{ stores?: StoreChoice[] }>(`${getApiUrl()}/api/shopping/handoff?zip=${encodeURIComponent(lookupZip)}`, {}, 'Could not check store handoff.', 8000)
       .then((result) => {
@@ -51,7 +55,9 @@ export function GroceryCheckout({ items, title, preferredStore }: { items: ShopI
 
   const browse = (destination: string) => {
     setError('');
-    void Linking.openURL(destination).catch(() => setError('Couldn’t open that store. Please try again.'));
+    const safe = marketHttpsUrl(destination);
+    if (!safe) { setError('This store link is unavailable.'); return; }
+    void Linking.openURL(safe).catch(() => setError('Couldn’t open that store. Please try again.'));
   };
   const shareList = async () => {
     const message = groceries.map(({ name, amount }) => amount ? `${amount} ${name}` : name).join('\n');
@@ -74,6 +80,7 @@ export function GroceryCheckout({ items, title, preferredStore }: { items: ShopI
       setError('Kroger Review cart needs Cuisine in a browser for sign-in. Use Copy list here, or open this grocery list on the web to approve a cart add. Cuisine still never places or pays for the order.');
       return;
     }
+    if (!/^\d{5}$/.test(zip)) { setError('Enter a five-digit ZIP code before reviewing a local cart.'); return; }
     if (pending.current) return;
     pending.current = true;
     setBusy(true);
@@ -99,7 +106,9 @@ export function GroceryCheckout({ items, title, preferredStore }: { items: ShopI
         'Couldn’t prepare your Instacart list.',
         16000,
       );
-      setHandoff({ key: cartKey, url: result.url });
+      const safe = marketHttpsUrl(result.url);
+      if (!safe) throw new Error('The store returned an invalid shopping link.');
+      setHandoff({ key: cartKey, url: safe });
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : 'Couldn’t prepare your Instacart list.');
     } finally {
@@ -124,7 +133,7 @@ export function GroceryCheckout({ items, title, preferredStore }: { items: ShopI
       <Text style={{ color: colors.textMuted, lineHeight: 20 }}>
         {selected ? selected.detail : 'Choose a store. Cuisine uses Review cart, a shopping list, or a copy, depending on what that store can accept.'}
       </Text>
-      {stores.some(store => store.id === 'instacart' && store.mode === 'shopping-list') && (
+      {stores.some(store => store.mode === 'review-cart' || (store.id === 'instacart' && store.mode === 'shopping-list')) && (
         <TextInput accessibilityLabel="ZIP code for local stores" placeholder="ZIP code for local stores" keyboardType="number-pad"
           value={zip} maxLength={5} onChangeText={value => {
             const digits = value.replace(/\D/g, '');
