@@ -1680,8 +1680,18 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         } else if (turn.kind === 'draft') {
           replyText = `I can draft an AI-assisted ${turn.dish || 'recipe'}, labeled, not kitchen-tested. Want me to open the draft flow?`;
         } else if (turn.kind === 'recipe' && turn.dish && canDispatchRecipeLookup(askText, turn)) {
-          // Clear retrieval intent only, never announce a catalog card hunt.
-          replyText = `Got it, ${String(turn.dish).replace(/\b(?:chef|chloe)\b$/i, '').trim()}. Want the steps, a quicker version, or something else with that?`;
+          // Clear retrieval intent only, never announce a catalog card hunt. A dish the catalog has by name shows its card.
+          const dishName = String(turn.dish).replace(/\b(?:chef|chloe)\b$/i, '').trim();
+          const fold = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+          const listed = await searchPublishedCatalog({ q: dishName }, 0, '', 8).then(result => result.recipes || []).catch(() => [] as Recipe[]);
+          if (turnOpening !== opening.current) return;
+          const match = listed.find(recipe => fold(recipe.title) === fold(dishName)) || writtenRecipeFor(dishName);
+          if (match?.id) {
+            replyText = `Here’s ${match.title}. Want the steps, or should I check what you’ll need?`;
+            showMealActions(match.id, match.title, { image: match.image || '', minutes: Number(match.minutes) || undefined, detail: match.cuisine || '' });
+          } else {
+            replyText = `Got it, ${dishName}. Want the steps, a quicker version, or something else with that?`;
+          }
         } else if (turn.kind === 'recipe') {
           replyText = mealIdeasLine();
         } else if (turn.kind === 'decide') {
@@ -4712,9 +4722,9 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
             </Text>) : null}
           </View>
         ) : null}
-        {!cookView ? <View style={{ alignItems: 'center', paddingVertical: 8 }}><IntelligenceSphere phase={phase} size={112} /></View> : null}
+        {!cookView ? <View style={{ alignItems: 'center', paddingVertical: 8 }}><IntelligenceSphere phase={phase} size={showingWork ? 72 : 112} /></View> : null}
         <View style={[styles.hero, canvasCalm && !cookView && styles.heroQuiet]}>
-          <Hairline expanded={micLive || phase === 'speaking' || phase === 'thinking' || busy} reduce={reduce} wave={wave} />
+          {cookView || micLive || phase === 'speaking' || phase === 'thinking' || busy ? <Hairline expanded={micLive || phase === 'speaking' || phase === 'thinking' || busy} reduce={reduce} wave={wave} /> : null}
           {canvasCalm && !cookView ? (
             <Text accessibilityRole="header" style={styles.calmTitle}>What are we cooking?</Text>
           ) : micLive && phase !== 'speaking' ? <>
@@ -5056,14 +5066,24 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         ) : welcome.cards?.length ? <View style={styles.cardRail}>
           {welcome.cards.map((card, index) => <Rise key={card.id} index={index}>
             <Pressable accessibilityRole="button" accessibilityLabel={`${card.title}. ${card.detail}`} onPress={() => chooseWelcome(() => closeMode(`/home/recipe/${encodeURIComponent(card.id)}?servings=${card.servings || ''}`))} style={styles.glassCard}>
-              {card.image ? <Photo uri={card.image} width={280} style={styles.glassPhoto} accessible={false} /> : null}
+              {card.image ? <Photo uri={card.image} width={640} style={styles.glassPhoto} accessible={false} /> : (
+                <View style={[styles.glassPhoto, styles.photoPending]} accessible={false}>
+                  <Icon name="utensils" size={26} color="#5E6B63" />
+                  <Text style={styles.photoPendingText}>No verified photo yet</Text>
+                </View>
+              )}
               <Text style={styles.welcomeTitle}>{card.title}</Text>
               <Text style={styles.note}>{[card.minutes ? `${card.minutes} min` : '', card.servings ? `${card.servings} servings` : ''].filter(Boolean).join(' · ')}</Text>
               <Text style={styles.cameraNote}>{card.detail}</Text>
             </Pressable>
           </Rise>)}
         </View> : welcome.recipe ? <View style={styles.recommendationHeader}>
-          {welcome.recipe.image ? <Photo uri={welcome.recipe.image} width={72} style={styles.recommendationPhoto} accessible={false} /> : null}
+          {welcome.recipe.image ? <Photo uri={welcome.recipe.image} width={640} style={styles.recommendationPhoto} accessible={false} /> : (
+            <View style={[styles.recommendationPhoto, styles.photoPending]} accessible={false}>
+              <Icon name="utensils" size={26} color="#5E6B63" />
+              <Text style={styles.photoPendingText}>No verified photo yet</Text>
+            </View>
+          )}
           <View style={styles.recommendationCopy}>
             <Text accessibilityRole="header" style={styles.welcomeTitle}>{welcome.line}</Text>
             {welcome.recipe.minutes ? <Text style={styles.note}>{welcome.recipe.minutes} min</Text> : null}
@@ -5223,8 +5243,8 @@ const styles = StyleSheet.create({
   cameraChoice: { flex: 1, minWidth: 126, padding: 16, gap: 8, borderRadius: 18, backgroundColor: '#EDF0E7', borderWidth: 1, borderColor: LINE },
   welcomePanel: { backgroundColor: 'transparent', borderWidth: 0, paddingVertical: 8, marginBottom: 8, gap: 12 },
   welcomeTitle: { color: IVORY, fontFamily: 'Figtree_700Bold', fontSize: 22, lineHeight: 28, letterSpacing: -0.3 },
-  recommendationHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  recommendationPhoto: { width: 72, height: 72, borderRadius: 12 },
+  recommendationHeader: { gap: 12 },
+  recommendationPhoto: { width: '100%', aspectRatio: 4 / 3, maxHeight: 300, borderRadius: 22, overflow: 'hidden' },
   voiceFallback: { color: MUTED, textAlign: 'center', fontFamily: 'Figtree_500Medium', fontSize: 13, lineHeight: 18, marginTop: 4, marginBottom: 2 },
   resumePanel: { paddingTop: 8, paddingBottom: 4, gap: 8, backgroundColor: 'transparent' },
   resumeBlock: { gap: 12 },
@@ -5237,7 +5257,7 @@ const styles = StyleSheet.create({
   resumeQuietText: { color: NIGHT, fontFamily: 'Figtree_600SemiBold', fontSize: 15 },
   recommendationActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 14 },
   recipePrimary: { minHeight: 44, paddingHorizontal: 16, borderRadius: 12, backgroundColor: '#FFF1D8', justifyContent: 'center' },
-  recommendationCopy: { flex: 1, gap: 3 },
+  recommendationCopy: { gap: 3 },
   primaryWelcomeTile: { backgroundColor: '#FFF1D8' },
   welcomeTile: { gap: 6, justifyContent: 'space-between' },
   welcomePressed: { backgroundColor: '#E4E6DE' },
@@ -5269,8 +5289,10 @@ const styles = StyleSheet.create({
   marketTitle: { color: IVORY, fontFamily: 'Figtree_700Bold', fontSize: 18, flexShrink: 1 },
   marketAction: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start', paddingVertical: 6 },
   cardRail: { gap: 10 },
-  glassCard: { gap: 4, paddingVertical: 8, backgroundColor: 'transparent' },
-  glassPhoto: { width: '100%', height: 120, borderRadius: 16 },
+  glassCard: { gap: 6, paddingVertical: 8, backgroundColor: 'transparent' },
+  glassPhoto: { width: '100%', aspectRatio: 4 / 3, maxHeight: 300, borderRadius: 22, overflow: 'hidden' },
+  photoPending: { backgroundColor: '#E7ECE4', alignItems: 'center', justifyContent: 'center', gap: 8, maxHeight: 160 },
+  photoPendingText: { color: '#5E6B63', fontFamily: 'Figtree_600SemiBold', fontSize: 13 },
   marketQuote: { padding: 12, marginTop: 8, gap: 5, borderRadius: 14, backgroundColor: '#EFF2ED' },
   marketProduct: { color: '#202720', fontFamily: 'Figtree_500Medium', fontSize: 16, flexShrink: 1 },
   marketPrice: { color: '#202720', fontFamily: 'Figtree_500Medium', fontSize: 22 },

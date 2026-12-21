@@ -34,5 +34,6 @@ export async function publishedRecipes(options = {}) {
 export async function publishedDish(name) {
   const found = await publishedRecipes({ q: name });
   const exact = found.find((recipe) => recipeBlob(recipe).includes(String(name || '').toLowerCase()));
-  return exact || found[0] || null;
+  // With no exact title, lead with a match that has its own verified photo, so Chloe never shows a blank card when a pictured one fits.
+  return exact || found.find((recipe) => recipe.image) || found[0] || null;
 }

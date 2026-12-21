@@ -52,3 +52,11 @@ Expected behavior: one branch that contains all working local code plus ChatGPT'
 - Pending: phone Playwright suite, commit/push, new Vercel preview. Not yet restyled: Discover, Plan, Kitchen, recipe detail, Studio room header.
 - Phone Playwright suite (local, 247 tests): 210 passed, 37 failed. Baseline eab59a88 on the same 12 files: 34 of those 37 already failed (stale copy such as "What are we cooking today?", "Plan your week", "Shopping list", plus catalog-growth result shifts). 3 new: Community "Host a room" duplicated by the new banner (banner now hidden on the Live tab) and search.spec tomato check (API now pages correctly; test pages through). All 3 pass after the fix.
 - Pending: the 34 pre-existing phone failures need their own pass (outdated expectations vs. real regressions not yet separated).
+
+## Chloe photo cards — December 21, 2026
+- [x] Dish card photo was a 120px strip; now 4:3 (max 300px) on both card layouts. Missing photo shows a "No verified photo yet" tile instead of nothing.
+- [x] Reply no longer announces whether the card has a photo; keeps "I won’t start cooking until you ask."
+- [x] `publishedDish` prefers a pictured match when no exact title (Italian food → Caprese Salad, not Agnolotti).
+- [x] Model-unavailable fallback now looks up a named dish and shows its card (Chicken Shoyu Ramen).
+- [x] Idle hairline under the sphere hidden; sphere shrinks when a card is showing.
+- Evidence: Chloe tests 118/118; backend `npm test` 1656 passing; local Chrome screenshots of ramen, jollof, Italian, caprese.
