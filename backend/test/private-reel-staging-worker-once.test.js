@@ -1,3 +1,5 @@
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { workerConfig,runRehearsalWorkerOnce,probeRehearsalWorkerConnection,safeWorkerDiagnostic } from '../private-reel-staging-worker-once.js';
 import { createSupabasePrivateVideoWorkerStorage } from '../private-reel-staging-supabase.js';
@@ -55,6 +57,14 @@ describe('staging one-shot reel runner',()=>{
     assert.deepEqual(await probeRehearsalWorkerConnection({env,ownerId:'creator',open}),{status:'disabled'});
     assert.deepEqual(await probeRehearsalWorkerConnection({env,ownerId:'creator',open,explicit:true}),{status:'acl-ready'});
     assert.deepEqual([opened,closed],[1,1]);
+  });
+
+  it('actual one-shot CLI reads the default process environment without shadowing it',()=>{
+    const script=fileURLToPath(new URL('../private-reel-staging-worker-once.js',import.meta.url));
+    const child=spawnSync(process.execPath,[script,'--run-one-staging-reel'],{
+      env:{VERCEL_ENV:'production'},encoding:'utf8',timeout:5000});
+    assert.equal(child.status,1);assert.equal(child.stderr,'');
+    assert.deepEqual(JSON.parse(child.stdout),{status:'disabled',phase:'configuration'});
   });
 
 });

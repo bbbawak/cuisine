@@ -82,7 +82,7 @@ async function connect(config){
 }
 
 export async function runRehearsalWorkerOnce({env=process.env,explicit=false,ownerId,open=connect,
-  storageFactory=createSupabasePrivateVideoWorkerStorage,process=processOneStagingReel}={}){
+  storageFactory=createSupabasePrivateVideoWorkerStorage,process:processJob=processOneStagingReel}={}){
   const config=explicit&&workerConfig(env,ownerId);
   if(!config)return {status:'disabled'};
   let storage,execution;
@@ -94,7 +94,7 @@ export async function runRehearsalWorkerOnce({env=process.env,explicit=false,own
   // Runner reports only a fixed phase/status. Provider/renderer failures owned
   // by the processor are reduced to its bounded status, never raw logs.
   let outcome,error;
-  try{outcome=await process({env:config.workerEnv,db:execution.db,storage,ownerId});}
+  try{outcome=await processJob({env:config.workerEnv,db:execution.db,storage,ownerId});}
   catch(cause){error=tagged(cause,'job-claim');}
   try{await execution.close();}
   catch(cause){if(!error)error=tagged(cause,'close');}
