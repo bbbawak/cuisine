@@ -108,6 +108,7 @@ export function AddGroceries({
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
   const [nativeBarcodeCamera, setNativeBarcodeCamera] = useState(false);
+  const [webBarcodeCamera, setWebBarcodeCamera] = useState(false);
   const pendingBarcode = useRef<number | null>(null);
   const cameraId = React.useId().replace(/[^a-zA-Z0-9]/g, '');
   const stream = useRef<MediaStream | null>(null);
@@ -122,6 +123,7 @@ export function AddGroceries({
     setText('');
     setCode('');
     setNativeBarcodeCamera(false);
+    setWebBarcodeCamera(false);
     if (start?.length) {
       setDrafts(start);
       setStep('review');
@@ -138,16 +140,27 @@ export function AddGroceries({
 
   useEffect(() => {
     if (!open || (step !== 'camera' && step !== 'barcode') || Platform.OS !== 'web' || !navigator.mediaDevices?.getUserMedia) return undefined;
+    if (step === 'barcode' && !webBarcodeCamera) return undefined;
+    const abort = new AbortController();
     let cancelled = false;
     let timer = 0;
+    let detector: WebProductDetector | null = null;
     const wait = window.setTimeout(() => {
       void (async () => {
         try {
-          let detector: WebProductDetector | null = null;
           if (step === 'barcode') {
             detector = await makeWebProductDetector((window as Window & { BarcodeDetector?: WebProductDetectorConstructor }).BarcodeDetector);
             if (cancelled) return;
             if (!detector) {
+              try {
+                const { createWebBarcodeFallback } = await import('./webBarcodeFallback');
+                if (cancelled) return;
+                detector = await createWebBarcodeFallback(abort.signal);
+              } catch { /* The typed input stays available if the reader cannot load. */ }
+            }
+            if (cancelled) return;
+            if (!detector) {
+              setWebBarcodeCamera(false);
               setError('Live barcode scanning is unavailable in this browser. Type the barcode numbers below.');
               return; // Do not ask for or leave on a camera when we cannot decode it.
             }
@@ -166,6 +179,7 @@ export function AddGroceries({
           if (cancelled) return;
           if (!root) {
             stopCamera();
+            if (step === 'barcode') setWebBarcodeCamera(false);
             setError('The camera view did not open. Upload a photo instead.');
             return;
           }
@@ -183,6 +197,7 @@ export function AddGroceries({
         } catch (error) {
           if (!cancelled) {
             stopCamera();
+            if (step === 'barcode') setWebBarcodeCamera(false);
             setError(cameraMessage(error));
           }
         }
@@ -190,11 +205,13 @@ export function AddGroceries({
     }, 60);
     return () => {
       cancelled = true;
+      abort.abort();
+      detector?.dispose?.();
       window.clearTimeout(wait);
       if (timer) window.clearInterval(timer);
       stopCamera();
     };
-  }, [open, step, cameraId]);
+  }, [open, step, cameraId, webBarcodeCamera]);
 
   function scanBarcode(video: HTMLVideoElement, detector: WebProductDetector, active: () => boolean) {
     let reading = false;
@@ -204,6 +221,7 @@ export function AddGroceries({
       if (Date.now() >= deadline) {
         window.clearInterval(timer);
         stopCamera();
+        setWebBarcodeCamera(false);
         setError('No barcode was found. Type the numbers below.');
         return;
       }
@@ -221,6 +239,7 @@ export function AddGroceries({
         if (active()) {
           window.clearInterval(timer);
           stopCamera();
+          setWebBarcodeCamera(false);
           setError('The barcode scanner stopped. Type the numbers instead.');
         }
       } finally { reading = false; }
@@ -248,7 +267,7 @@ export function AddGroceries({
       else pickImage(readKind, true);
       return;
     }
-    if (!navigator.mediaDevices?.getUserMedia) setError('This browser cannot open the camera. Choose a photo instead.');
+    if (!navigator.mediaDevices?.getUserMedia) setError(next === 'barcode' ? 'This browser cannot open the camera. Type the numbers below.' : 'This browser cannot open the camera. Choose a photo instead.');
     setStep(next);
   }
 
@@ -363,6 +382,7 @@ export function AddGroceries({
     pendingBarcode.current = session;
     stopCamera();
     setNativeBarcodeCamera(false);
+    setWebBarcodeCamera(false);
     setCode(digits);
     setBusy('Looking up that barcode…');
     setError('');
@@ -451,7 +471,7 @@ export function AddGroceries({
                 {Platform.OS === 'web' ? <Option title="Live camera" body="Use the camera preview in this browser" onPress={() => startCamera('camera', 'receipt')} /> : null}
               </View>
             ) : null}
-            {Platform.OS === 'web' && (step === 'camera' || step === 'barcode') ? <View nativeID={cameraId} style={{ width: '100%', minHeight: 180, borderRadius: 16, backgroundColor: colors.surfaceSoft, overflow: 'hidden' }} /> : null}
+            {Platform.OS === 'web' && (step === 'camera' || (step === 'barcode' && webBarcodeCamera)) ? <View nativeID={cameraId} style={{ width: '100%', minHeight: 180, borderRadius: 16, backgroundColor: colors.surfaceSoft, overflow: 'hidden' }} /> : null}
             {step === 'camera' ? (
               <View style={{ gap: 8 }}>
                 <Text style={{ color: colors.text, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 }}>The photo is read for each food and how many are visible. Check the amounts, then save them to My Kitchen.</Text>
@@ -466,6 +486,11 @@ export function AddGroceries({
                 {Platform.OS !== 'web' && (nativeBarcodeCamera
                   ? <NativeBarcodeCamera onCode={(value) => void lookup(value)} onClose={() => setNativeBarcodeCamera(false)} />
                   : <Action label="Open barcode camera" onPress={() => { if (!busy) setNativeBarcodeCamera(true); }} />)}
+                {Platform.OS === 'web' && typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getUserMedia === 'function' ? (
+                  <Action label={webBarcodeCamera ? 'Close barcode camera' : 'Open barcode camera'} onPress={() => {
+                    if (!busy) { setError(''); setWebBarcodeCamera((current) => !current); }
+                  }} />
+                ) : null}
                 <TextInput value={code} onChangeText={setCode} placeholder="Barcode numbers" placeholderTextColor={colors.textMuted} keyboardType="number-pad" style={inputStyle(colors)} />
                 <Action label="Look up" onPress={() => lookup(code)} />
               </View>
@@ -516,7 +541,7 @@ export function AddGroceries({
                 <Action label="Save to My Kitchen" onPress={save} />
               </View>
             ) : null}
-            {step !== 'menu' ? <Pressable accessibilityRole="button" onPress={() => { photoSession.current += 1; stopCamera(); setStep('menu'); setBusy(''); setError(''); }}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Back</Text></Pressable> : null}
+            {step !== 'menu' ? <Pressable accessibilityRole="button" onPress={() => { photoSession.current += 1; stopCamera(); setWebBarcodeCamera(false); setStep('menu'); setBusy(''); setError(''); }}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Back</Text></Pressable> : null}
           </ScrollView>
         </View>
       </View>
