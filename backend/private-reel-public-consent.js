@@ -2,8 +2,8 @@ import { privateVideoStagingConfig } from './private-reel-staging-config.js';
 import { isManagedPrivateRenditionPath, verifiedRenditionForPublication } from './private-video-rendition-policy.js';
 import { strongVideoVersion } from './private-reel-staging-upload.js';
 
-const r = 'cuisine_runtime.private_reel_public_consent';
-const uploads = 'cuisine_runtime.private_video_upload';
+const r = 'cuisine_reel_rehearsal.private_reel_public_consent';
+const uploads = 'cuisine_reel_rehearsal.private_video_upload';
 const validRef = (value) => typeof value==='string' && /^[a-f0-9]{32}$/.test(value);
 const bad = (status,message) => Object.assign(new Error(message),{status});
 const hidden = () => bad(404,'This reel is not available for public review.');
@@ -13,9 +13,9 @@ const signedIn = (actor) => {
 };
 
 export const privateReelPublicConsentSchema = `
-create table if not exists cuisine_runtime.private_reel_public_consent (
+create table if not exists cuisine_reel_rehearsal.private_reel_public_consent (
   id text primary key check(id ~ '^[a-f0-9]{32}$'),
-  upload_id text not null unique references cuisine_runtime.private_video_upload(id),
+  upload_id text not null unique references cuisine_reel_rehearsal.private_video_upload(id),
   owner_id text not null,
   rendition_path text not null unique,
   rendition_version text not null,
@@ -27,7 +27,7 @@ create table if not exists cuisine_runtime.private_reel_public_consent (
   withdrawn_at bigint,
   check ((status='withdrawn') = (withdrawn_at is not null))
 );
-revoke all on cuisine_runtime.private_reel_public_consent from public;
+revoke all on cuisine_reel_rehearsal.private_reel_public_consent from public;
 `;
 
 // Disabled schema/adapter only. A consent row cannot create a Community post.
@@ -43,7 +43,7 @@ export function createPrivateReelPublicConsentStore(db,{now=Date.now}={}) {
           and status='ready' and archived_at is null for update`,[ownerId,path,version]);
         if(!clip)return null;
         const {rows:[registration]}=await tx.query(
-          'select path from cuisine_media_uploads where path=$1 and owner_id=$2 for share',[path,ownerId]);
+          'select path from cuisine_reel_rehearsal.rendition_registration where path=$1 and owner_id=$2 for share',[path,ownerId]);
         if(!registration)return null;
         await tx.query(`insert into ${r}
           (id,upload_id,owner_id,rendition_path,rendition_version,audience,rights_confirmed,public_visibility_confirmed,created_at)

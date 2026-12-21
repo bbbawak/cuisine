@@ -19,8 +19,9 @@ export function mountStagingReels(app,{env=process.env,getDatabase=()=>null,stor
     try {
       const db=getDatabase();
       if(!db)return res.status(503).end();
+      const ledger=createPrivateVideoLedger(db);
       const service=createPrivateReelConsentService({env,store:createPrivateReelPublicConsentStore(db),
-        ledger:createPrivateVideoLedger(db),ownsMedia:(path,id)=>db.ownsMedia(path,id),storage:metadata});
+        ledger,ownsMedia:ledger.ownsRendition,storage:metadata});
       const listings=createPrivateReelPublicationStore(db,{verifyBeforePublicWrite:service.verifyBeforePublicWrite});
       await fn(req,res,service,listings);
     } catch (e) {

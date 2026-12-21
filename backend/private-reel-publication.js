@@ -1,6 +1,6 @@
 // Isolated store for staging rehearsal. Intentionally not mounted in feed,
 // playback, boot or any runtime. No storage URLs are exposed to viewers.
-const schema = 'cuisine_runtime';
+const schema = 'cuisine_reel_rehearsal';
 const approval = schema + '.private_reel_public_consent';
 const clip = schema + '.private_video_upload';
 const listing = schema + '.private_reel_publication';
@@ -21,7 +21,7 @@ from ${listing} p
 join ${approval} c on c.id=p.approval_id
 join ${clip} v on v.id=c.upload_id and v.owner_id=c.owner_id
   and v.rendition_path=c.rendition_path and v.rendition_version=c.rendition_version
-join cuisine_runtime.cuisine_media_uploads m on m.path=v.rendition_path and m.owner_id=v.owner_id
+join cuisine_reel_rehearsal.rendition_registration m on m.path=v.rendition_path and m.owner_id=v.owner_id
 where c.status='consent-recorded' and c.audience='public'
   and c.rights_confirmed and c.public_visibility_confirmed
   and v.status='ready' and v.archived_at is null;
@@ -44,7 +44,7 @@ export function createPrivateReelPublicationStore(db, { verifyBeforePublicWrite,
           and v.status='ready' and v.archived_at is null for update of v`,
           [approvalId,actor.id,proof.path,proof.version]);
         if (!ticket) return null;
-        const {rows:[registered]} = await tx.query('select path from cuisine_runtime.cuisine_media_uploads where path=$1 and owner_id=$2 for share',[proof.path,actor.id]);
+        const {rows:[registered]} = await tx.query('select path from cuisine_reel_rehearsal.rendition_registration where path=$1 and owner_id=$2 for share',[proof.path,actor.id]);
         if (!registered) return null;
         const {rows:[live]} = await tx.query(`select id from ${approval} where id=$1 and owner_id=$2 and upload_id=$3
           and rendition_path=$4 and rendition_version=$5 and audience='public' and rights_confirmed

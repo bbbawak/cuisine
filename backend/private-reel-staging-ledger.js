@@ -1,13 +1,13 @@
 // Staged migration/adapter only. No API or server startup currently initializes it.
 export const privateVideoLedgerSchema = `
-create schema if not exists cuisine_runtime;
-revoke all on schema cuisine_runtime from public;
-create table if not exists cuisine_runtime.private_video_upload_owner (
+create schema if not exists cuisine_reel_rehearsal;
+revoke all on schema cuisine_reel_rehearsal from public;
+create table if not exists cuisine_reel_rehearsal.private_video_upload_owner (
   owner_id text primary key
 );
-create table if not exists cuisine_runtime.private_video_upload (
+create table if not exists cuisine_reel_rehearsal.private_video_upload (
   id text primary key check (id ~ '^[a-f0-9]{32}$'),
-  owner_id text not null references cuisine_runtime.private_video_upload_owner(owner_id),
+  owner_id text not null references cuisine_reel_rehearsal.private_video_upload_owner(owner_id),
   object_key text unique not null,
   content_type text not null check (content_type in ('video/mp4','video/quicktime','video/webm')),
   bytes integer not null check (bytes between 16 and 6291456),
@@ -29,16 +29,21 @@ create table if not exists cuisine_runtime.private_video_upload (
   check ((status = 'ready') = (rendition_path is not null and rendition_version is not null))
 );
 create index if not exists private_video_upload_by_owner
-  on cuisine_runtime.private_video_upload(owner_id, created_at);
+  on cuisine_reel_rehearsal.private_video_upload(owner_id, created_at);
 create index if not exists private_video_upload_queue
-  on cuisine_runtime.private_video_upload(retry_at, queued_at) where status = 'queued' and archived_at is null;
+  on cuisine_reel_rehearsal.private_video_upload(retry_at, queued_at) where status = 'queued' and archived_at is null;
 create index if not exists private_video_upload_expired_lease
-  on cuisine_runtime.private_video_upload(lease_until) where status = 'processing';
-revoke all on cuisine_runtime.private_video_upload, cuisine_runtime.private_video_upload_owner from public;
+  on cuisine_reel_rehearsal.private_video_upload(lease_until) where status = 'processing';
+create table if not exists cuisine_reel_rehearsal.rendition_registration (
+  path text primary key check (path ~ '^/api/media/videos/rendition-[a-f0-9]{32}-[a-f0-9]{32}[.]mp4$'),
+  owner_id text not null references cuisine_reel_rehearsal.private_video_upload_owner(owner_id)
+);
+revoke all on cuisine_reel_rehearsal.rendition_registration from public;
+revoke all on cuisine_reel_rehearsal.private_video_upload, cuisine_reel_rehearsal.private_video_upload_owner from public;
 `;
 
-const uploads = 'cuisine_runtime.private_video_upload';
-const owners = 'cuisine_runtime.private_video_upload_owner';
+const uploads = 'cuisine_reel_rehearsal.private_video_upload';
+const owners = 'cuisine_reel_rehearsal.private_video_upload_owner';
 const HOUR = 3600000;
 
 export function createPrivateVideoLedger(db, { now = Date.now } = {}) {
@@ -81,6 +86,11 @@ export function createPrivateVideoLedger(db, { now = Date.now } = {}) {
         await tx.query(`update ${uploads} set archived_at=$3 where id=$1 and owner_id=$2`, [id,ownerId,now()]);
         return 'archived';
       });
+    },
+    async ownsRendition(path,ownerId) {
+      const {rows:[row]}=await db.query(
+        'select path from cuisine_reel_rehearsal.rendition_registration where path=$1 and owner_id=$2',[path,ownerId]);
+      return Boolean(row);
     },
     async readyOwnedRendition({ ownerId, path, id }) {
       const { rows: [row] }=await db.query(`select id,owner_id,rendition_path,rendition_version from ${uploads}

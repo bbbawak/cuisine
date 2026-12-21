@@ -17,14 +17,13 @@ describe('mounted staging reel rehearsal',function(){
     const id='a'.repeat(32),approvalId='b'.repeat(32),version='"ready"';
     const renditionPath='/api/media/videos/rendition-'+id+'-'+approvalId+'.mp4';
     await db.exec(privateVideoLedgerSchema);
-    await db.exec('set search_path=cuisine_runtime,public; create table cuisine_media_uploads(path text primary key,owner_id text not null);');
+    await db.exec('create schema cuisine_runtime; create table cuisine_runtime.private_video_upload(id text primary key); create table cuisine_runtime.cuisine_media_uploads(path text primary key,owner_id text not null);');
     await db.exec(privateReelPublicConsentSchema+privateReelPublicationSchema);
-    await db.query('insert into cuisine_runtime.private_video_upload_owner values($1)',['owner']);
-    await db.query(`insert into cuisine_runtime.private_video_upload
+    await db.query('insert into cuisine_reel_rehearsal.private_video_upload_owner values($1)',['owner']);
+    await db.query(`insert into cuisine_reel_rehearsal.private_video_upload
       (id,owner_id,object_key,content_type,bytes,created_at,expires_at,status,object_version,queued_at,rendition_path,rendition_version)
       values($1,'owner',$2,'video/mp4',32,1,1000,'ready','"input"',2,$3,$4)`,[id,'raw-'+id+'.mp4',renditionPath,version]);
-    await db.query('insert into cuisine_media_uploads values($1,$2)',[renditionPath,'owner']);
-    db.ownsMedia=async(path,actor)=>(await db.query('select 1 from cuisine_media_uploads where path=$1 and owner_id=$2',[path,actor])).rows.length>0;
+    await db.query('insert into cuisine_runtime.cuisine_media_uploads values($1,$2)',[renditionPath,'owner']);
     let calls=0;
     const storage={read: async(key,{ifMatch})=>{
       calls++;assert.equal(ifMatch,version);assert.equal(key,renditionPath.split('/').at(-1));
@@ -48,6 +47,8 @@ describe('mounted staging reel rehearsal',function(){
       assert.equal((await request('viewer','/'+approvalId)).status,404);
       assert.equal((await request('owner','','POST',{...input,rightsConfirmed:false})).status,400);
       assert.equal((await request('viewer','','POST',input)).status,404);
+      assert.equal((await request('owner','','POST',input)).status,404);
+      await db.query('insert into cuisine_reel_rehearsal.rendition_registration values($1,$2)',[renditionPath,'owner']);
       assert.equal((await request('owner','','POST',input)).status,200);
       const listing=await (await request('viewer','/'+approvalId)).json();
       assert.deepEqual(listing,{id:approvalId,stagingOnly:true,playbackPath:'/api/staging/reels/'+approvalId+'/playback'});
@@ -60,6 +61,8 @@ describe('mounted staging reel rehearsal',function(){
       assert.equal((await request('viewer','/'+approvalId)).status,404);
       assert.equal((await request('viewer','/'+approvalId+'/playback')).status,404);
       assert.equal(calls,1);
+      assert.deepEqual((await db.query('select * from cuisine_runtime.private_video_upload')).rows,[]);
+      assert.deepEqual((await db.query('select * from cuisine_runtime.cuisine_media_uploads')).rows,[{path:renditionPath,owner_id:'owner'}]);
     } finally { server.closeAllConnections();await new Promise(resolve=>server.close(resolve));await db.close(); }
   });
 });
