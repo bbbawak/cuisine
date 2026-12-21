@@ -1,3 +1,4 @@
+import { blockEphemeralMediaWrite, hostedMediaUnavailable } from './hosted-media-policy.js';
 import { databaseTarget, isStagingDatabase } from './database-target.js';
 import { weatherForecast } from './chloe-weather.js';
 import { groceryListHandlers } from './grocery-list-routes.js';
@@ -4627,6 +4628,12 @@ app.get('/api/feed', async (req, res) => {
     const result=req.query.limit||req.query.cursor||req.query.q||req.query.kind?feed.page(viewer,lane,{limit:req.query.limit,cursor:req.query.cursor,q:String(req.query.q||'').slice(0,200),kind:String(req.query.kind||'')}):{posts:feed.list(viewer,lane)};
     return {...result,posts:result.posts.map(post=>withFollow(post,req.query.personId))};
   });
+});
+
+app.use((req, res, next) => {
+  if (!blockEphemeralMediaWrite({ serverless: Boolean(process.env.VERCEL), method: req.method, path: req.path, body: req.body })) return next();
+  res.set('Cache-Control', 'no-store');
+  return res.status(503).json({ error: hostedMediaUnavailable });
 });
 
 app.post('/api/feed', async (req, res) => {

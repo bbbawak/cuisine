@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { useWindowDimensions } from '@/kit/appWindow';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Page } from '@/features/menu/ui';
@@ -12,7 +12,7 @@ import { requestJson } from '@/lib/http';
 import { getApiUrl } from '@/utils/api';
 import { MealMeDiscoveryPanel } from './MealMeDiscoveryPanel';
 import { shoppingQuantityError } from '@/lib/shopping';
-import { marketSearchItems, marketSearchPath, marketHttpsUrl, marketMoney } from '../../../shared/market-ui';
+import { marketSearchItems, marketSearchPath, marketHttpsUrl, marketMoney, marketMapsUrl } from '../../../shared/market-ui';
 
 type CommerceKind = 'grocery' | 'restaurant';
 type Channel = 'pickup' | 'delivery' | 'in-store';
@@ -111,7 +111,13 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
     if (!url) { setErrors(['This link is not available.']); return; }
     void Linking.openURL(url).catch(() => setErrors(['Could not open the website.']));
   };
-  const maps = (name: string, address = '') => open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([name, address].filter(Boolean).join(' ')));
+  const maps = (destination: string) => {
+    if (Platform.OS === 'web') {
+      window.location.assign(destination);
+      return;
+    }
+    open(destination);
+  };
   const addItem = (name = itemName, quantity = amount) => {
     const clean = name.trim().slice(0,100); const problem = shoppingQuantityError(quantity);
     if (!clean || problem) { setListError(problem || 'Enter an item name.'); return; }
@@ -157,7 +163,7 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
     <View style={{flexDirection:'row',flexWrap:'wrap',gap:10}}>
       {action(grocery?'Dining out':'Market',()=>router.replace(grocery?'/home/dining':'/home/market'))}
       {grocery?action('My grocery lists',()=>router.push('/cookbook/shopping')):null}
-      {action('Open Maps',()=>maps(query.trim()||(grocery?'grocery stores':'restaurants'),area.trim()||'near me'))}
+      {action('Open Maps',()=>maps(marketMapsUrl(kind, query, area)))}
     </View>
     {!grocery && (params.mode === 'reserve' || params.mode === 'order') ? <Text style={{ color: c.textMuted }}>{params.mode === 'reserve' ? 'Open a restaurant’s listing to check availability and reserve a table.' : 'Review menus, delivery and pickup options with the restaurant.'} Chloe does not submit it for you.</Text> : null}
     <MealMeDiscoveryPanel key={kind} kind={kind} area={area} query={query} />
@@ -200,8 +206,8 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
           {publicPrices.length?heading('Online product listings'):null}
           {publicPrices.filter(row=>visible(row.retailer)).map((row,index)=><View key={row.retailer+row.product+index} style={{borderTopWidth:1,borderColor:c.line,paddingVertical:12,gap:6}}><Text style={{color:c.text,fontFamily:'Figtree_600SemiBold'}}>{row.product} · {row.retailer}</Text>{label('Online listing · Local availability not verified')}{typeof row.priceCents==='number'&&Number.isFinite(row.priceCents)&&row.priceCents>=0?<Text style={{color:c.text,fontSize:20,fontFamily:'Figtree_700Bold'}}>{money(row.priceCents/100)}</Text>:null}{marketHttpsUrl(row.url)?action('View product',()=>open(row.url!)):null}</View>)}
           {retailers.length||coverage?.places?.length?heading('Nearby retailers'):null}
-          {retailers.map(store=><View key={store.key} style={{flexDirection:'row',alignItems:'center',gap:10}}><Icon name="cart" color={c.accent}/><Text style={{flex:1,color:c.text,fontFamily:'Figtree_600SemiBold'}}>{store.name}</Text>{action('Map',()=>maps(store.name,resultArea))}</View>)}
-          {coverage?.places?.map(place=><View key={place.id} style={{flexDirection:'row',alignItems:'center',gap:10}}><Icon name="cart" color={c.accent}/><Text style={{flex:1,color:c.text}}>{place.label||place.name}</Text>{action('Map',()=>maps(place.label||place.name,resultArea))}</View>)}
+          {retailers.map(store=><View key={store.key} style={{flexDirection:'row',alignItems:'center',gap:10}}><Icon name="cart" color={c.accent}/><Text style={{flex:1,color:c.text,fontFamily:'Figtree_600SemiBold'}}>{store.name}</Text>{action('Map',()=>maps(marketMapsUrl('retailer',store.name,resultArea)))}</View>)}
+          {coverage?.places?.map(place=><View key={place.id} style={{flexDirection:'row',alignItems:'center',gap:10}}><Icon name="cart" color={c.accent}/><Text style={{flex:1,color:c.text}}>{place.label||place.name}</Text>{action('Map',()=>maps(marketMapsUrl('retailer',place.label||place.name,resultArea)))}</View>)}
           {coverage?.notConnected?.length?label('Price connection unavailable: '+coverage.notConnected.join(', ')):null}
           {coverage?.incomplete?.length?label('Price connection incomplete: '+coverage.incomplete.join(', ')):null}
           {coverage?.unavailable?.length?label('No usable prices returned: '+coverage.unavailable.join(', ')):null}
@@ -210,7 +216,7 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
         </>:<>
           {restaurants.map(place=><View key={place.id} style={{borderTopWidth:1,borderColor:c.line,paddingVertical:14,gap:10}}>
             <View style={{flexDirection:'row',alignItems:'center',gap:12}}><View style={{backgroundColor:c.accentSoft,borderRadius:15,padding:12}}><Icon name="utensils" size={22} color={c.accent}/></View><View style={{flex:1}}><Text style={{color:c.text,fontFamily:'Figtree_700Bold',fontSize:19}}>{place.name}</Text>{label(place.address)}</View></View>
-            {action('Menu, hours & directions',()=>open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place.name+' '+place.address)+'&query_place_id='+encodeURIComponent(place.id)),true)}
+            {action('Menu, hours & directions',()=>maps(marketMapsUrl('restaurant', place.name, place.address, place.id)),true)}
           </View>)}
           {searched&&!busy&&!restaurants.length?label('No restaurant results. Try another cuisine or check Maps.'):null}
           {!searched&&!busy?label('Search nearby restaurants by city or ZIP code. Review menus and availability on the restaurant’s listing. Chloe does not place orders or reservations.'):null}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { marketSearchItems, marketSearchPath, marketHttpsUrl, marketMoney } from '../shared/market-ui.js';
+import { marketSearchItems, marketSearchPath, marketHttpsUrl, marketMoney, marketMapsUrl } from '../shared/market-ui.js';
 import { readFileSync } from 'node:fs';
 
 test('measured grocery needs preserve quantities and exclude completed items', () => {
@@ -50,4 +50,11 @@ test('pantry defaults to visible inventory and creator has direct camera and upl
   const creator=readFileSync(new URL('../src/features/recipes/RecipeEditorScreen.tsx',import.meta.url),'utf8');
   assert.match(creator,/pickPhoto\(120000,\{camera\}\)/);
   assert.match(creator,/Take a photo/);
+});
+
+test('Maps uses a store query for Market and retains cuisine for Dining', () => {
+  assert.equal(new URL(marketMapsUrl('grocery','2 lb rice',' 30309 ')).searchParams.get('query'),'grocery stores 30309');
+  assert.equal(new URL(marketMapsUrl('restaurant','Italian','Atlanta')).searchParams.get('query'),'Italian Atlanta');
+  assert.equal(new URL(marketMapsUrl('restaurant','','')).searchParams.get('query'),'restaurants near me');
+  assert.equal(new URL(marketMapsUrl('restaurant','Cafe','Atlanta','ChIJ_test')).searchParams.get('query_place_id'),'ChIJ_test');
 });
