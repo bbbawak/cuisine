@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { PGlite } from '@electric-sql/pglite';
 import { createPrivateVideoLedger, privateVideoLedgerSchema } from '../private-video-ledger.js';
 import { createPrivateReelPublicConsentStore, createPrivateReelConsentService, privateReelPublicConsentSchema } from '../private-reel-public-consent.js';
+import { createPrivateReelPublicationStore, privateReelPublicationSchema } from '../private-reel-publication.js';
 import { blockEphemeralMediaWrite } from '../hosted-media-policy.js';
 
 const owner='creator-a', outsider='creator-b';
@@ -21,10 +22,11 @@ describe('unmounted public reel consent boundary',function(){
   before(async()=>{
     db=new PGlite();await db.exec(privateVideoLedgerSchema+privateReelPublicConsentSchema);
     await db.exec('set search_path=cuisine_runtime,public; create table cuisine_media_uploads(path text primary key,owner_id text not null);');
+    await db.exec(privateReelPublicationSchema);
   });
   after(async()=>db.close());
   beforeEach(async()=>{
-    await db.exec('truncate cuisine_runtime.private_reel_public_consent,cuisine_runtime.private_video_upload,cuisine_runtime.private_video_upload_owner,cuisine_media_uploads');
+    await db.exec('truncate cuisine_runtime.private_reel_publication,cuisine_runtime.private_reel_public_consent,cuisine_runtime.private_video_upload,cuisine_runtime.private_video_upload_owner,cuisine_media_uploads');
     await db.query('insert into cuisine_runtime.private_video_upload_owner values($1)',[owner]);
     await db.query(`insert into cuisine_runtime.private_video_upload
       (id,owner_id,object_key,content_type,bytes,created_at,expires_at,status,object_version,queued_at,rendition_path,rendition_version)
@@ -91,4 +93,46 @@ describe('unmounted public reel consent boundary',function(){
       storage:{inspect:async()=>{await repo.withdraw({id,ownerId:owner});return ready;}}});
     assert.equal(await racing.verifyBeforePublicWrite({id:owner},id),null);
   });
+  it('stores one listing from live consent, immediately excluding it on owner withdrawal',async()=>{
+    const listings=createPrivateReelPublicationStore(db,{verifyBeforePublicWrite:service.verifyBeforePublicWrite});
+    const request={id:otherId,approvalId:id};
+    assert.equal(await listings.publish({id:owner},request),null);
+    assert.equal(await listings.getVisible(otherId),null);
+    await service.request({id:owner},approval);
+    assert.equal(await listings.publish({id:outsider},request),null);
+    assert.deepEqual(await listings.publish({id:owner},request),{id:otherId});
+    assert.deepEqual(await listings.publish({id:owner},request),{id:otherId});
+    assert.equal(await listings.publish({id:owner},{...request,id:lease}),null);
+    assert.deepEqual(Object.keys(await listings.getVisible(otherId)).sort(),['created_at','id']);
+    await assert.rejects(service.withdraw({id:outsider},id),{status:404});
+    assert.ok(await listings.getVisible(otherId));
+    await service.withdraw({id:owner},id);
+    assert.equal(await listings.getVisible(otherId),null);
+    assert.equal(await listings.publish({id:owner},request),null);
+    assert.equal((await db.query('select id from cuisine_runtime.private_reel_publication')).rows.length,1);
+  });
+  it('rejects consent revoked after provider preflight and before the publication transaction',async()=>{
+    await service.request({id:owner},approval);
+    const listings=createPrivateReelPublicationStore(db,{verifyBeforePublicWrite:async(...args)=>{
+      const proof=await service.verifyBeforePublicWrite(...args);
+      await service.withdraw({id:owner},id);
+      return proof;
+    }});
+    assert.equal(await listings.publish({id:owner},{id:otherId,approvalId:id}),null);
+    assert.equal((await db.query('select id from cuisine_runtime.private_reel_publication')).rows.length,0);
+  });
+  it('excludes visible listings after archive, registration loss, or a rendition version change',async()=>{
+    await service.request({id:owner},approval);
+    const listings=createPrivateReelPublicationStore(db,{verifyBeforePublicWrite:service.verifyBeforePublicWrite});
+    assert.deepEqual(await listings.publish({id:owner},{id:otherId,approvalId:id}),{id:otherId});
+    await db.query('delete from cuisine_runtime.cuisine_media_uploads where path=$1',[path]);
+    assert.equal(await listings.getVisible(otherId),null);
+    await db.query('insert into cuisine_runtime.cuisine_media_uploads values($1,$2)',[path,owner]);
+    await db.query('update cuisine_runtime.private_video_upload set rendition_version=$1 where id=$2',['"replacement"',clipId]);
+    assert.equal(await listings.getVisible(otherId),null);
+    await db.query('update cuisine_runtime.private_video_upload set rendition_version=$1 where id=$2',[version,clipId]);
+    await ledger.archiveOwned({id:clipId,ownerId:owner});
+    assert.equal(await listings.getVisible(otherId),null);
+  });
+
 });
