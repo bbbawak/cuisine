@@ -71,6 +71,9 @@ describe('Stuffed Acorn Squash', () => {
       assert.equal(amount('Acorn squash') * 2, servings, `${servings} servings need ${servings} halves`);
       assert.equal(amount('Cooked rice'), 75 * servings);
       assert.equal(amount('Mushroom'), 50 * servings);
+      assert.match(scaled.steps[0], /200°C \/ 400°F/);
+      assert.equal(stepMinutes(scaled.steps[0]), 25);
+      assert.equal(scaled.minutes, 60);
       assert.ok(scaled.ingredients.every((item) => Number(item.amount) > 0));
     }
   });

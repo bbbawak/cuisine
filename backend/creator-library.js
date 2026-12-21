@@ -121,7 +121,7 @@ function recipeFrom(input, current) {
     sourceRestricted: Boolean(current?.sourceRestricted ?? input.sourceRestricted),
     source: 'community',
     chefVerified: current?.chefVerified === true,
-    kitchenTest: documentedKitchenTest(current?.kitchenTest) ? current.kitchenTest : undefined,
+    kitchenTest: documentedKitchenTest(current?.kitchenTest, current?.revision) ? current.kitchenTest : undefined,
     minutes,
     prepMinutes,
     cookMinutes,

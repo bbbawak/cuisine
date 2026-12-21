@@ -269,8 +269,26 @@ export function createLibrary({ file } = {}) {
         records.push(own);
         save();
       }
+      // A recipe that now has its own plate replaces an older remote stock photo of that same dish.
+      if (recipe.imageSource === 'generated' && localPlate) {
+        for (const record of records) {
+          if (record.recipeId !== identity.recipeId || record.source === 'upload') continue;
+          if (!/^https?:/i.test(String(record.url || ''))) continue;
+          record.url = plate;
+          record.source = 'generated';
+          record.status = 'approved';
+          record.model = recipe.imageModel || record.model || '';
+          record.attribution = `Generated with ${record.model || 'an image model'}`;
+          record.note = GENERATED_LABEL;
+          record.updatedAt = new Date().toISOString();
+          save();
+        }
+      }
       const exact = records.find((record) => realPhoto(record) && record.source === 'upload' && record.recipeId === identity.recipeId);
-      const sameDish = records.find((record) => realPhoto(record) && ingredientText(record.cuisine) === ingredientText(identity.cuisine) && related(record, identity));
+      const ownPhoto = records.find((record) => realPhoto(record) && record.recipeId === identity.recipeId);
+      const sameDish = records.find((record) => realPhoto(record) && ingredientText(record.cuisine) === ingredientText(identity.cuisine)
+        && related(record, identity) && sharesFood(record, identity) && record.method === identity.method
+        && (record.proteins || []).join('+') === identity.proteins.join('+'));
       const similar = records.find((record) => realPhoto(record) && ingredientText(record.cuisine) !== ingredientText(identity.cuisine) && related(record, identity) && sharesFood(record, identity));
       const generatedRecord = records.find((record) => ownedGenerated(record) && record.recipeId === identity.recipeId);
       // The recipe's current plate replaces an older generated file for that same dish.
@@ -283,7 +301,7 @@ export function createLibrary({ file } = {}) {
         save();
       }
       const generated = generatedRecord ? { record: generatedRecord, level: 2 } : null;
-      const chosen = exact ? { record: exact, level: 1 } : generated ? generated : sameDish ? { record: sameDish, level: 2 } : (similar ? { record: similar, level: 3 } : { record: own, level: 4 });
+      const chosen = exact ? { record: exact, level: 1 } : ownPhoto || sameDish ? { record: ownPhoto || sameDish, level: 2 } : generated || (similar ? { record: similar, level: 3 } : { record: own, level: 4 });
       if (chosen.level < 4) chosen.record.uses += 1;
       return publicView(chosen.record, chosen.level, own.id);
     },

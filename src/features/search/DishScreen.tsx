@@ -1,7 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useWindowDimensions } from '@/kit/appWindow';
 import { Photo } from '@/kit/Photo';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Image, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 import { Page, Status, useLoad } from '@/features/menu/ui';
 import { Icon } from '@/kit/Icon';
 import { ReadinessBadge } from '@/kit/ReadinessBadge';

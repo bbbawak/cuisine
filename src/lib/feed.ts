@@ -17,10 +17,11 @@ export type Post = {
   username: string;
   text: string;
   photos: string[];
-  video?: { url: string } | null;
+  video?: { url: string; cover?: string; captions?: { start: number; end: number; text: string }[]; captionsBurnedIn?: boolean } | null;
   sourcePost?:{id:string;authorName:string;username:string;video:boolean}|null;
   kind?: PostKind;
   recipeId: string;
+  recipeRevision?: string;
   recipeTitle: string;
   meals?:string[];
   meal?: '' | 'breakfast' | 'lunch' | 'dinner';

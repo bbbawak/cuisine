@@ -4,14 +4,20 @@
 
 import fs from 'fs';
 import path from 'path';
+import { gunzipSync } from 'node:zlib';
 import { fileURLToPath } from 'url';
+import { foldText } from './search-text.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 
+const configuredRegistry = process.env.CUISINE_SOURCE_REGISTRY_PATH;
+const bundledRegistry = path.join(root, 'backend/data/recipe-source-leads.json.gz');
 const CANDIDATES = [
+  ...(configuredRegistry ? [configuredRegistry] : []),
   path.join(root, '.tmp/source-research/source_leads.json'),
   path.join(root, '.tmp/source-research/source_leads.csv'),
+  bundledRegistry,
   path.join(root, 'benchmark/results/source-inventory.json'),
 ];
 
@@ -56,24 +62,28 @@ export function sourceInventorySummary() {
 
 function loadLeads() {
   if (cachedLeads) return cachedLeads;
-  const jsonPath = path.join(root, '.tmp/source-research/source_leads.json');
-  if (fs.existsSync(jsonPath)) {
-    const raw = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+  const override = configuredRegistry && fs.existsSync(configuredRegistry) ? configuredRegistry : '';
+  const localJson = path.join(root, '.tmp/source-research/source_leads.json');
+  const jsonRegistry = override ? (/\.json(?:\.gz)?$/.test(override) ? override : '')
+    : fs.existsSync(localJson) ? localJson : bundledRegistry;
+  if (jsonRegistry && fs.existsSync(jsonRegistry)) {
+    const bytes = fs.readFileSync(jsonRegistry);
+    const raw = JSON.parse((jsonRegistry.endsWith('.gz') ? gunzipSync(bytes) : bytes).toString('utf8'));
     cachedLeads = Array.isArray(raw) ? raw : (raw.sources || []);
     return cachedLeads;
   }
-  const csvPath = path.join(root, '.tmp/source-research/source_leads.csv');
+  const csvPath = override || path.join(root, '.tmp/source-research/source_leads.csv');
   if (!fs.existsSync(csvPath)) {
     cachedLeads = [];
     return cachedLeads;
   }
-  const text = fs.readFileSync(csvPath, 'utf8');
+  const text = fs.readFileSync(csvPath, 'utf8').replace(/^\uFEFF/, '');
   const lines = text.split(/\r?\n/).filter(Boolean);
   const header = lines.shift()?.split(',') || [];
   const idx = (name) => header.indexOf(name);
   cachedLeads = lines.map((line) => {
     // Minimal CSV parse for known columns; quoted fields with commas are rare in this register.
-    const parts = line.match(/("([^"]|"")*"|[^,]*)/g) || [];
+    const parts = Array.from(line.matchAll(/(?:^|,)("(?:[^"]|"")*"|[^,]*)/g), match => match[1]);
     const cell = (name) => {
       const value = parts[idx(name)] || '';
       return value.replace(/^"|"$/g, '').replace(/""/g, '"');
@@ -99,7 +109,7 @@ function loadLeads() {
  * @param {{ query?: string, country?: string, limit?: number }} input
  */
 export function searchSourceLeads(input = {}) {
-  const query = String(input.query || '').trim().toLowerCase();
+  const terms = foldText(input.query).split(' ').filter(Boolean);
   const country = String(input.country || '').trim().toLowerCase();
   const limit = Math.max(1, Math.min(25, Number(input.limit) || 8));
   const leads = loadLeads();
@@ -112,12 +122,27 @@ export function searchSourceLeads(input = {}) {
     };
   }
   const scored = [];
+  const seen = new Set();
   for (const lead of leads) {
     if (country && !(lead.country || '').toLowerCase().includes(country)) continue;
-    const hay = `${lead.title} ${lead.country} ${lead.domain} ${lead.url}`.toLowerCase();
-    if (query && !hay.includes(query) && !query.split(/\s+/).every((word) => hay.includes(word))) continue;
+    const titleWords = new Set(foldText(`${lead.title} ${lead.url}`).split(' '));
+    if (!terms.every(term => titleWords.has(term))) continue;
+    let url;
+    try {
+      url = new URL(lead.url);
+    } catch {
+      continue;
+    }
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) continue;
+    url.hash = '';
+    for (const name of [...url.searchParams.keys()]) {
+      if (/^utm_|^(?:fbclid|gclid)$/i.test(name)) url.searchParams.delete(name);
+    }
+    url.searchParams.sort();
+    if (seen.has(url.href)) continue;
+    seen.add(url.href);
     scored.push(lead);
-    if (scored.length >= limit * 4) break;
+    if (scored.length >= limit) break;
   }
   return {
     available: true,

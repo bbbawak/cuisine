@@ -1,4 +1,5 @@
 import { exactDishes, recipeMatchKind } from './dish-identity.js';
+import { findTechnique as techniqueEntry } from './techniques.js';
 import { REQUEST_WORDS, cuisinePlace } from './world.js';
 import { foodKey, sameFood } from './pantry-match.js';
 import { fitsDiet } from './recipe-filters.js';
@@ -121,7 +122,7 @@ function blank(extra = {}) {
 }
 
 function tidy(value) {
-  return String(value || '').replace(/\s+/g, ' ').trim();
+  return String(value || '').replace(/[\u2018\u2019\u201B\u2032]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\s+/g, ' ').trim();
 }
 
 function splitFoods(phrase) {
@@ -195,14 +196,52 @@ export function stripRequestShell(input) {
   return stripped && content.length && stripped !== text ? stripped : text;
 }
 
+const KITCHEN_REQUEST = /\b(?:cook|cooking|recipe|recipes|make|making|eat|eating|ate|bake|baking|fry|frying|boil|grill|grilling|roast|roasting|steam|steaming|braise|braising|sear|saute|sauté|simmer|poach|poaching|smoke|smoking|marinate|dinner|lunch|breakfast|brunch|ingredient|pantry|dish|meal|food|want|wanna|soup|stew|salad|hungry)\b/i;
+
+function dishToken(text) {
+  return String(text || '').split(/\s+/).some((word) => exactDishes(word.replace(/[?!.,:;]+$/g, '')).length);
+}
+
+/** “What does sauté mean?” uses the written technique guide. A named dish stays a dish. */
+export function techniqueQuestion(text) {
+  const asked = tidy(text);
+  const match = asked.match(/^(?:what does|what is|what's|whats|how do i|how do you|how to|explain|define)\s+(.+?)\s*\??$/i);
+  if (!match || dishToken(asked)) return null;
+  const rest = match[1].replace(/\s+mean$/i, '').trim();
+  const words = rest.split(/\s+/).filter(Boolean);
+  for (let count = Math.min(3, words.length); count >= 1; count -= 1) {
+    const hit = techniqueEntry(words.slice(0, count).join(' '));
+    if (hit) return hit;
+  }
+  return null;
+}
+
+/** A question with no dish and no cooking request is not a recipe name. */
+export function unrelatedQuestion(text) {
+  const asked = tidy(text);
+  if (!asked || dishToken(asked) || KITCHEN_REQUEST.test(asked)) return false;
+  return /^(?:what|who|when|where|why|how|is|are|can|could|do|does|did|will|would|tell me|set)\b/i.test(asked);
+}
+
 export function interpretCookingRequest(input, previous = null) {
   const original = tidy(input).slice(0, 160);
   if (!original) return blank({ intent: 'empty', original, reason: 'Name a dish or the foods you want to cook.' });
   if (isSocialConversation(original)) return blank({ intent: 'social', original, reason: 'Ordinary conversation — not a recipe search.' });
+  const askedTechnique = techniqueQuestion(original);
+  if (askedTechnique) {
+    return blank({
+      intent: 'technique',
+      original,
+      dish: '',
+      technique: askedTechnique.id,
+      reason: `${askedTechnique.name}: ${askedTechnique.how} ${askedTechnique.ready}`.replace(/\s+/g, ' ').trim(),
+    });
+  }
+  const spoken = softenSpeechTypos(original);
+  if (unrelatedQuestion(spoken)) return blank({ intent: 'general', original, dish: '', reason: 'Not a recipe request.' });
   if (UNSAFE.test(original)) return blank({ intent: 'refuse', original, reason: 'That is not safe to cook. Spoiled food should be thrown away, not cooked.' });
   // The pantry comes first: "what can I cook with my pantry?" must not be read as a lunch category.
   {
-    const spoken = softenSpeechTypos(original);
     if (/^(?:use|check|from|with) my pantry\b/i.test(spoken) || /what can i (?:cook|make) with (?:my )?(?:pantry|fridge|kitchen)\b/i.test(spoken) || /what can i (?:cook|make) with what i have\b/i.test(spoken) || /what(?:'s| is) in my (?:fridge|pantry|kitchen)/i.test(spoken) || /with what(?:'s| is) in my (?:fridge|pantry|kitchen)/i.test(spoken) || /help me cook with what i have\b/i.test(spoken)) {
       return blank({ intent: 'pantry', original, reason: 'Comparing the ingredients saved in your pantry. If the pantry is empty, add the foods you have.' });
     }
@@ -230,8 +269,6 @@ export function interpretCookingRequest(input, previous = null) {
       reason: conversational.reason,
     });
   }
-  // Soften common ASR/typos for the rest of recipe-intent parsing (never invent a dish from the raw typo string).
-  const spoken = softenSpeechTypos(original);
   const kind = followUpKind(spoken);
   if (kind && previous?.dish && !(kind === 'exclude' && (MEAL_ANYWHERE.test(original) || Object.values(GEAR_RULES).some((rule) => rule.ask.test(original)) ))) return mergeFollowUp(previous, original);
   // "under 30 min" on its own is a time search. "add chicken" still needs a dish.
@@ -445,6 +482,21 @@ export function interpretCookingRequest(input, previous = null) {
     countryName: place?.name || '',
     constrained: Boolean(known && (foodsIn.length || foodsOut.length)),
   });
+}
+
+/** Foods plus a time or a serving count open ingredient matching. A named dish, a country, or a diet stays on its own path. */
+export function companionMatchPath(request) {
+  const foods = (request?.required || []).map((food) => String(food || '').trim()).filter(Boolean);
+  if (!foods.length || request?.dish) return '';
+  if (['refuse', 'contradiction', 'clarify', 'undecided', 'social', 'pantry', 'suggest', 'empty'].includes(request?.intent)) return '';
+  if (request.country || request.excluded?.length || request.diet || request.technique || request.price || request.occasion) return '';
+  const params = new URLSearchParams();
+  params.set('ingredients', foods.join(','));
+  const servings = Number(request.servings);
+  if (Number.isInteger(servings) && servings >= 1 && servings <= 24) params.set('servings', String(servings));
+  const minutes = Number(request.minutes);
+  if (Number.isInteger(minutes) && minutes >= 1 && minutes <= 240) params.set('maxMinutes', String(minutes));
+  return `/home/ingredients-discovery?${params.toString()}`;
 }
 
 export function describeCookingRequest(intent) {

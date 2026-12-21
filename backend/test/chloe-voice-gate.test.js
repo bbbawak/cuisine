@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {
   admitChloeAudio,
+  isChloeBackchannel,
   groceryFollowUp,
   canDispatchRecipeLookup,
   isLikelyTtsEcho,
@@ -13,6 +14,54 @@ import { interpretChefChatTurn } from '../../shared/chef-turn.js';
 import { categoryIdeasLine } from '../../shared/chef-voice.js';
 
 describe('Chloe voice gate (hands-free listening)', () => {
+  it('admits a contextual request to save the measured grocery list', () => {
+    assert.equal(admitChloeAudio('Save that to my grocery list', { active: true, hasPendingGrocery: true }), true);
+  });
+
+  it('admits a request to switch from the microphone to typing', () => {
+    assert.equal(admitChloeAudio('Let me type instead.', { active: true, playbackRecent: true }), true);
+  });
+
+  it('admits a Phase 2 correction and a misheard dish name during playback', () => {
+    assert.equal(admitChloeAudio('I meant Senegalese, not Italian.', { active: true, playbackRecent: true, spoken: 'Still Nigeria. A different dish is Abacha.' }), true);
+    assert.equal(admitChloeAudio('Chebujen.', { active: true, playbackRecent: true }), true);
+    assert.equal(admitChloeAudio('Севюджен', { active: true, playbackRecent: true }), true);
+    assert.equal(admitChloeAudio('Çeviyücen', { active: true, playbackRecent: true }), true);
+    assert.equal(admitChloeAudio('Something else.', { active: true, playbackRecent: true, spoken: 'I’d go with egg fried rice if you want something quick.' }), true);
+    assert.equal(admitChloeAudio("I'm see something else.", { active: true, playbackRecent: true, spoken: 'Percy Spencer invented the microwave oven in 1945, while working at Raytheon.' }), true);
+    assert.equal(admitChloeAudio('Percy Spencer invented the microwave oven in 1945, while working at Raytheon. Something else.', {
+      active: true,
+      playbackRecent: true,
+      spoken: 'Percy Spencer invented the microwave oven in 1945, while working at Raytheon.',
+    }), true);
+    assert.equal(admitChloeAudio('Percy Spencer invented the microwave oven in 1945, while working at Raytheon.', {
+      active: true,
+      playbackRecent: true,
+      spoken: 'Percy Spencer invented the microwave oven in 1945, while working at Raytheon.',
+    }), false);
+    assert.equal(admitChloeAudio('No meat.', { active: true, playbackRecent: true }), true);
+    assert.equal(admitChloeAudio('No mead.', { active: true, playbackRecent: true }), true);
+    assert.equal(admitChloeAudio('ChatGPT', { active: true, playbackRecent: true, spoken: 'I’d make Abacha for 2. Do you want something quick or something you can prep ahead?' }), false);
+    assert.equal(admitChloeAudio('The cook may say these Senegalese dish names: Thieboudienne, Chebujen, Thieboujen, Tiep bou dien.', { active: true, playbackRecent: true }), false);
+    assert.equal(admitChloeAudio('A cook may say these Senegal dish names: Thieboudienne, Chebujen, Thieboujen, Tiep bou dienn.', { active: true, playbackRecent: false }), false);
+  });
+
+  it('admits a long direct cooking question with restarts and filters nearby conversation', () => {
+    const request = 'Can you help me with this soup because, you know, I mean, I already added the broth, and like, I was thinking I should simmer it a bit longer before adding the spinach?';
+    assert.equal(admitChloeAudio(request, { active: true }), true);
+    assert.equal(admitChloeAudio(request, { active: true, spoken: request, playbackRecent: true }), false);
+    assert.equal(admitChloeAudio('Can you tell her about the soup because, you know, I mean, the game was on, and like, I was thinking we would call her after the kids got home from their practice and everyone had settled down for the evening?', { active: true }), false);
+  });
+
+  it('does not treat assent or an unexplained weekday as a brunch decision', () => {
+    const choice = 'Would you prefer pancakes or an omelette?';
+    for (const said of ['OK.', 'Yes.', 'Yeah.', 'Thursday.']) assert.equal(isChloeBackchannel(said, choice), true);
+    assert.equal(isChloeBackchannel('Thursday.', 'Which day should I use?'), false);
+    assert.equal(isChloeBackchannel('Yes.', 'Should I save this list?', true), false);
+    assert.equal(isChloeBackchannel('Yeah.', 'Want me to walk you through it?'), false);
+    assert.equal(admitChloeAudio('Ah, yes, I have some rice and spinach.', { active: true, spoken: choice }), true);
+  });
+
   it('accepts natural planning and cooking follow-ups without a wake word', () => {
     const planning = { active: true, spoken: 'The second one is lentil soup. Do you want both meals for four?' };
     for (const turn of ['The second one', 'Just two', 'For two', 'Tuesday and Thursday', 'Actually, Friday instead', 'No onions', 'Yes']) {
@@ -65,6 +114,8 @@ describe('Chloe voice gate (hands-free listening)', () => {
   it('rejects unfinished and background transcripts — stay silent', () => {
     assert.equal(shouldAcceptVoiceTurn('I mean, because').ok, false);
     assert.equal(shouldAcceptVoiceTurn('I mean, because').hold, true);
+    assert.equal(shouldAcceptVoiceTurn('The soup is simmering so', { active: true }).ok, true);
+    assert.equal(shouldAcceptVoiceTurn('The soup is simmering so').ok, false);
     assert.equal(shouldAcceptVoiceTurn('Breaking news about Nvidia CEO Jensen Huang may have been compromised').ok, false);
     assert.equal(shouldAcceptVoiceTurn('um').ok, false);
     assert.equal(shouldAcceptVoiceTurn('').ok, false);

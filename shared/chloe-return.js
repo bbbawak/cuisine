@@ -17,7 +17,7 @@ export function chloeOpening({ active, guide, outcome, dinner, returning, stocke
     const recent = Number.isFinite(cook.updatedAt) && now - cook.updatedAt < RECENT_COOK;
     return { kind: recent ? 'resume' : 'check', line: recent
       ? `Want to finish ${cook.title}?`
-      : `Did you finish ${cook.title}, or should I leave it paused?` };
+      : `${cook.title} is paused.` };
   }
   if (outcome?.status === 'finished' && !outcome.reviewed && now - outcome.at < RECENT_OUTCOME) {
     return { kind: 'review', line: `How did ${outcome.title} turn out?` };
@@ -31,6 +31,7 @@ export function chloeOpening({ active, guide, outcome, dinner, returning, stocke
 export function cookingMemoryIntent(message) {
   const text = String(message || '').trim().replace(/[’]/g, "'").replace(/^(?:hey[, ]+)?chloe[, ]+/i, '').replace(/[.!?]+$/, '');
   if (/^(?:what step am i on|what(?:'s| is) (?:my|the) current step|where am i in (?:this|the) recipe)$/i.test(text)) return 'current-step';
+  if (/\bwhat step (?:am i|was i) on\b/i.test(text)) return 'current-step';
   if (/^what did (?:i|we) (?:cook|make) last week$/i.test(text)) return 'last-week';
   if (/^(?:what did (?:i|we) (?:cook|make) (?:recently|last)|(?:show|read) (?:me )?my cooking history)$/i.test(text)) return 'recent';
   return null;
@@ -57,4 +58,12 @@ export function cookingStepReply(active, guide) {
   if (active?.title && Number.isInteger(active.step) && active.step >= 0) return `You’re on step ${active.step + 1} of ${active.title}.`;
   if (guide?.title && guide.lastStepSay) return `We were making ${guide.title}. The last step I gave you was: ${guide.lastStepSay}`;
   return 'I don’t have an active cooking step. Open a recipe or tell me what you’re making.';
+}
+
+/** Explicit consent for unsolicited meal prompts when Chloe opens. */
+export function suggestionPreference(message) {
+  const words = String(message || '').trim().toLowerCase().replace(/^(?:hey[, ]+)?chloe[, ]+/, '').replace(/[.!?]+$/, '');
+  if (/^(?:please )?(?:stop suggesting (?:things|meals)(?: until i ask)?|turn off (?:proactive |meal )?suggestions|enable quiet mode)$/.test(words)) return 'quiet';
+  if (/^(?:please )?(?:start suggesting (?:things|meals) again|turn on (?:proactive |meal )?suggestions|disable quiet mode)$/.test(words)) return 'enabled';
+  return null;
 }

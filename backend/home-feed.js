@@ -268,17 +268,23 @@ export async function buildHomeFeed({ now = new Date(), hour, country = '', sear
   const remember = (card) => { used.add(card.id); titles.add(norm(card.title)); };
 
   // Every shelf search starts at once. The shelves are still filled in order, so a dish is never repeated.
-  const ask = (spec) => { const params = { ...spec.params, limit: 24 }; return search(params); };
+  const ask = (spec) => search({ ...spec.params, limit: spec.id === 'country' ? 50 : 24 });
   async function shelf(spec, early) {
     const found = await (early || ask(spec));
     const total = Number(found.total) || 0;
     const items = [];
+    const featured = spec.id === 'country';
+    const families = new Set();
     for (const recipe of found.recipes || []) {
-      if (!recipe?.id || !recipe.image || used.has(recipe.id) || sameTitle(recipe) || items.some((item) => norm(item.title) === norm(recipe.title))) continue;
+      if (featured && (!recipe || recipe.quality?.status === 'blocked' || !(recipe.ingredients || []).length || !(recipe.steps || []).length || !(recipe.meals || []).some(meal => ['breakfast', 'lunch', 'dinner'].includes(meal)) || isMealSide(recipe))) continue;
+      if (!recipe?.id || (!featured && !recipe.image) || used.has(recipe.id) || sameTitle(recipe) || items.some((item) => norm(item.title) === norm(recipe.title))) continue;
       // Dinner/lunch/breakfast shelves must not lead with dips, breads, fritters, or sweets.
       if (spec.params?.meal && isMealSide(recipe)) continue;
+      const family = norm(recipe.dish || recipe.title);
+      if (featured && families.has(family)) continue;
+      families.add(family);
       items.push(cardOf(recipe));
-      if (items.length >= shelfSize) break;
+      if (items.length >= (featured ? 30 : shelfSize)) break;
     }
     for (const item of items) remember(item);
     return { id: spec.id, kicker: spec.kicker || '', title: spec.title, note: spec.note || '', total, unit: spec.unit || 'dishes', href: exploreHref(spec.params), params: spec.params, items };
@@ -288,8 +294,8 @@ export async function buildHomeFeed({ now = new Date(), hour, country = '', sear
     { id: 'tonight', kicker: WHEN[part], title: `${WHEN[part]}, made easy`, note: `Easy ${part === 'dinner' ? 'dinners' : part === 'lunch' ? 'lunches' : 'breakfasts'} that need 45 minutes or less.`, params: { meal: part, difficulty: 'Easy', time: 45 } },
   ];
   if (tonightCountry) {
-    const params = { country: tonightCountry.code, meal: part };
-    specs.push({ id: 'country', kicker: 'A different country every day', title: `${WHEN[part]} in ${tonightCountry.name}`, note: `Written recipes from ${tonightCountry.name}.`, params });
+    const params = { country: tonightCountry.code };
+    specs.push({ id: 'country', title: `A taste of ${tonightCountry.name}`, params });
   }
   // Sweet and drinkable food each get one shelf. Their totals come from the same searches the "See all" links run.
   specs.push({ id: 'desserts', kicker: 'Baking & sweets', title: 'Baking & desserts', note: 'Cakes, pies, cookies, puddings and sweet treats.', params: { q: 'desserts' } });
@@ -301,9 +307,7 @@ export async function buildHomeFeed({ now = new Date(), hour, country = '', sear
   for (const promise of [...early.values(), kitchensAsk, everythingAsk]) promise.catch(() => {});
   const shelves = [];
   for (const spec of specs) {
-    let made = await shelf(spec, early.get(spec.id));
-    // A country with few dinners on a given part of the day still shows what it has, and says so.
-    if (spec.id === 'country' && made.total < 4) made = await shelf({ ...spec, title: `Cooking from ${tonightCountry.name}`, params: { country: tonightCountry.code } });
+    const made = await shelf(spec, early.get(spec.id));
     if (made.total > 0 && made.items.length) shelves.push(made);
   }
 

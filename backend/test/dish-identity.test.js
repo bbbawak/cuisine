@@ -54,7 +54,7 @@ describe('dish identity', () => {
   });
 
   it('recognizes name-only dishes without pretending a recipe is saved', () => {
-    for (const name of ['Githeri', 'Mofongo', 'Nasi lemak', 'Palak paneer', 'Shawarma', 'Pozole', 'Okonomiyaki', 'Sinigang']) {
+    for (const name of ['Githeri', 'Khachapuri', 'Nasi lemak', 'Palak paneer', 'Shawarma', 'Laksa', 'Okonomiyaki', 'Sinigang']) {
       const found = searchCatalog(recipes, { q: name });
       assert.equal(found.recipes.length, 0, name);
       assert.equal(found.dishes.some((dish) => dish.name.toLowerCase() === name.toLowerCase() && !dish.recipe), true, name);

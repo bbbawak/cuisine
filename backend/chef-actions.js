@@ -1,3 +1,4 @@
+import { recipeNeedsGear } from '../shared/cooking-intent.js';
 import { mealFamily } from '../shared/chloe-meal-task.js';
 // Server side of the AI Chef's action table (shared/chef-actions.js). Only "read" actions run here, against published data.
 // "device" and "confirm" actions are checked and handed back as requests: the server cannot touch a cook's screen, timers,
@@ -40,7 +41,14 @@ export async function runChefAction(name, rawArgs, deps) {
       const excluded = new Set((args.exclude_ids || '').split(',').filter(Boolean));
       const families = new Set((args.exclude_families || '').split(',').filter(Boolean));
       if (args.strict_cuisine) request.strictPlace = true;
-      const pool = (await deps.recipes()).filter(recipe => !excluded.has(recipe.id) && !families.has(mealFamily(recipe.title)));
+      const skilletOnly = args.equipment_only === 'skillet';
+      const extraVessel = /\b(?:saucepan|stockpot|rice cooker|wok|pot|baking (?:dish|sheet)|tray|steamer)\b/i;
+      const pool = (await deps.recipes()).filter(recipe => {
+        if (excluded.has(recipe.id) || families.has(mealFamily(recipe.title))) return false;
+        if (!skilletOnly) return true;
+        return !['oven', 'microwave', 'air-fryer', 'slow-cooker', 'blender'].some(gear => recipeNeedsGear(recipe, gear))
+          && !extraVessel.test([...(recipe.equipment || []), ...(recipe.steps || [])].join(' '));
+      });
       const plan = proposeCook(request, pool, deps.pantry || [], '', { signals: deps.signals, now: deps.now });
       return { ok: true, action: name, kind, executed: true, result: { understood: plan.understood, notes: plan.notes, options: plan.options, longer: plan.longer } };
     }

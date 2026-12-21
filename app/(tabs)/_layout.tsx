@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router';
+import { useWindowDimensions } from '@/kit/appWindow';
 import React from 'react';
-import { useWindowDimensions } from 'react-native';
 import { TabBar } from '@/kit/TabBar';
 
 export default function TabsLayout() {

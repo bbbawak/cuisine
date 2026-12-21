@@ -3,6 +3,15 @@
  * Catalog search still finds candidates; this layer decides what a tired cook should hear.
  */
 
+import { AVOID_CHOICES, canonicalAvoid, fitsAvoid } from './recipe-filters.js';
+
+const recognizedExclusions = new Set(AVOID_CHOICES.map(choice => choice.key));
+
+export function confirmedPantryItem(item) {
+  return Boolean(item?.name && !item.uncertain && (!item.purchased || item.uncertain === false)
+    && !(item.amount != null && String(item.amount).trim() && Number(item.amount) <= 0));
+}
+
 export function activeMinutes(recipe) {
   const prep = Number(recipe?.prepMinutes) || 0;
   const cook = Number(recipe?.cookMinutes) || 0;
@@ -32,6 +41,16 @@ export function isHeavyLift(recipe) {
 /** True when a recipe violates hard kitchen capability limits. */
 export function recipeBreaksKitchen(recipe, constraints = {}) {
   const blob = `${recipe?.title || ''} ${(recipe?.tags || []).join(' ')} ${(recipe?.equipment || []).join(' ')} ${(recipe?.steps || []).map((step) => (typeof step === 'string' ? step : '')).join(' ')}`.toLowerCase();
+  for (const food of constraints.excluded || []) {
+    const key = canonicalAvoid(food);
+    if (recognizedExclusions.has(key)) {
+      if (!fitsAvoid(recipe, key)) return true;
+    } else {
+      const term = String(food).trim().toLowerCase().replace(/s$/, '');
+      const ingredients = recipe?.ingredients || [];
+      if (term && (!ingredients.length || ingredients.some(item => String(item?.name ?? item).toLowerCase().includes(term)))) return true;
+    }
+  }
   const missing = constraints.gearMissing || [];
   const required = constraints.gearRequired || [];
   if (missing.includes('oven') && /\b(?:oven|bake|roast|broil)\b/.test(blob)) return true;
@@ -66,7 +85,7 @@ export function rankChloePicks(recipes, options = {}) {
     if (banned.has(String(recipe.id))) return false;
     if (recipeBreaksKitchen(recipe, constraints)) return false;
     const active = activeMinutes(recipe);
-    if (maxActive > 0 && active > maxActive) return false;
+    if (maxActive > 0 && (active <= 0 || active > maxActive)) return false;
     if (tired && isHeavyLift(recipe)) return false;
     if (tired && active > (maxActive || 25)) return false;
     if (guests <= 1 && Number(recipe.servings) >= 8 && active > 35) return false;
@@ -125,7 +144,7 @@ export function chloePickLine(recipe, context = {}) {
 /** Fallback when the catalog has nothing that fits a tired solo cook. */
 export function pantryHas(pantry, needle) {
   const want = String(needle || '').toLowerCase();
-  return (pantry || []).some((item) => String(item?.name || '').toLowerCase().includes(want));
+  return Boolean(want) && (pantry || []).some((item) => confirmedPantryItem(item) && item.name.toLowerCase().includes(want));
 }
 
 /** Purchase clue vs confirmed stock, for Chloe’s first kitchen question. */

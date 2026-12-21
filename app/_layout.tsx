@@ -20,6 +20,7 @@ import { BotanicalBackdrop } from '@/features/community/Botanical';
 import { ToastProvider } from '@/kit/Feedback';
 import { useAuth, AuthProvider } from '@/lib/supabase';
 import { startSync } from '@/lib/sync';
+import { AppStage } from '@/kit/AppStage';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -54,6 +55,7 @@ const clearNav = {
 };
 
 function RootStack() {
+  // Native screens fade gently unless the device asks for reduced motion.
   const [reduceMotion, setReduceMotion] = React.useState(true);
   useEffect(() => {
     let active = true;
@@ -65,21 +67,24 @@ function RootStack() {
   const { ready, session } = useAuth();
   const accountId = session?.user.id;
   const nav = { ...clearNav, colors: { ...clearNav.colors, background: colors.background, card: colors.background } };
+  const surround = scheme === 'dark' ? '#070C0A' : '#F4F1EA';
   return (
     <NavTheme value={nav}>
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <BotanicalBackdrop />
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          animation: reduceMotion || Platform.OS === 'web' ? 'none' : 'fade',
-          animationDuration: reduceMotion ? 0 : 220,
-          contentStyle: { backgroundColor: colors.background },
-        }}
-      />
-      <PreviewAccessibility />
-      {ready ? <ChloeMode key={accountId || 'device'} accountId={accountId} /> : null}
+    <View style={{ flex: 1, backgroundColor: surround }}>
+      <AppStage surround={surround} canvas={colors.background}>
+        <BotanicalBackdrop />
+        <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            animation: reduceMotion || Platform.OS === 'web' ? 'none' : 'fade',
+            animationDuration: reduceMotion ? 0 : 220,
+            contentStyle: { backgroundColor: colors.background },
+          }}
+        />
+        <PreviewAccessibility />
+        {ready ? <ChloeMode key={accountId || 'device'} accountId={accountId} /> : null}
+      </AppStage>
     </View>
     </NavTheme>
   );

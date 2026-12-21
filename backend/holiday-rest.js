@@ -739,7 +739,7 @@ export const restHolidayRecipes = [
 {
   id: 'hol-baby-back-ribs', title: 'Baby Back Ribs', cuisine: 'American', country: 'United States',
   description: 'Pork baby back ribs rubbed and baked, covered, until the meat pulls back from the bones, then brushed with sauce. An adult handles the oven and the raw pork. They are done when they are tender, and the meat is well above 63°C / 145°F.',
-  image: '/photos/hol-baby-back-ribs.jpg',
+  image: '/photos/editorial-ribs.jpg',
   tags: ['occasion:Fourth of July', 'occasion:Barbecues', 'occasion:Father\'s Day'], sections: { 'Fourth of July': 'From the grill', Barbecues: 'Mains', "Father's Day": 'The plate' },
   prepMinutes: 15, cookMinutes: 150, waitMinutes: 5, servings: 4,
   waitNote: 'The 5 minutes are after the ribs leave the oven.',
@@ -811,7 +811,7 @@ export const restHolidayRecipes = [
 {
   id: 'hol-elote', title: 'Elote', cuisine: 'Mexican', country: 'Mexico',
   description: 'Corn on the cob charred, then brushed with mayonnaise and rolled in cotija, chile, and lime. An adult handles the hot pan or grill.',
-  image: '/photos/hol-elote.jpg',
+  image: '/photos/editorial-elote.jpg',
   tags: ['occasion:Fourth of July', 'occasion:Cinco de Mayo', 'occasion:Summer meals'], sections: { 'Fourth of July': 'With the meal', 'Cinco de Mayo': 'The table', 'Summer meals': 'Sides' },
   prepMinutes: 10, cookMinutes: 15, waitMinutes: 0, servings: 4, diet: ['vegetarian'],
   equipment: ['Skillet or grill'],
@@ -1200,7 +1200,7 @@ export const restHolidayRecipes = [
 {
   id: 'hol-bratwurst', title: 'Bratwurst', cuisine: 'German', country: 'Germany',
   description: 'Fresh bratwurst simmered, then browned, until the center reaches 71°C / 160°F. An adult handles the raw sausage and the pan. These are fresh brats, not the smoked kind that is already cooked.',
-  image: '/photos/hol-bratwurst.jpg',
+  image: '/photos/editorial-bratwurst.jpg',
   tags: ['occasion:Oktoberfest'], sections: { Oktoberfest: 'The table' },
   prepMinutes: 5, cookMinutes: 25, waitMinutes: 0, servings: 4,
   equipment: ['Skillet', 'Food thermometer'],
@@ -1324,7 +1324,7 @@ export const restHolidayRecipes = [
 {
   id: 'hol-lemon-bars', title: 'Lemon Bars', cuisine: 'American', country: 'United States',
   description: 'A shortbread base with a lemon curd baked on top until the curd is just set. An adult handles the oven. Cool them before cutting.',
-  image: '/photos/hol-lemon-bars.jpg',
+  image: '/photos/editorial-lemon-bars.jpg',
   tags: ['occasion:Easter', 'occasion:Spring meals'], sections: { Easter: 'To share', 'Spring meals': 'From the market' },
   prepMinutes: 20, cookMinutes: 40, waitMinutes: 60, servings: 16, diet: ['vegetarian'],
   waitNote: 'The 60 minutes are cooling so the bars cut cleanly.',

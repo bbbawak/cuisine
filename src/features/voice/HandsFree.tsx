@@ -380,14 +380,14 @@ export function HandsFree(props: HandsFreeProps) {
   const modePills = (
     <>
       {pill('Guided', () => setMode('guided'), 'guided', voice.mode === 'guided')}
-      {pill('Ask Chef', () => setMode('ask'), 'ask', voice.mode === 'ask')}
+      {pill('Ask Chloe', () => setMode('ask'), 'ask', voice.mode === 'ask')}
       {pill('Extra coaching', () => setMode('coach'), 'coach', voice.mode === 'coach')}
     </>
   );
 
   const coachCard = coachOffer ? (
     <View accessibilityRole="alert" style={{ gap: 8, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface }}>
-      <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', lineHeight: 20 }}>AI Chef live voice can answer: “{coachOffer}”</Text>
+      <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', lineHeight: 20 }}>Chloe can answer: “{coachOffer}”</Text>
       <Text style={{ color: colors.textMuted, fontSize: 13, lineHeight: 19 }}>Live voice uses your microphone and sends audio to OpenAI.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {pill('Open live voice', () => { const question = coachOffer; setCoachOffer(null); turnOff('off'); latest.current.onCoach(question || undefined); }, 'coach-open')}
@@ -525,7 +525,7 @@ export function HandsFree(props: HandsFreeProps) {
       ) : null}
 
       <Text style={{ color: colors.textMuted, fontSize: 13, lineHeight: 19 }}>
-        {voice.mode === 'guided' ? 'Guided: the chef reads each step when you move, and answers the cooking commands.' : voice.mode === 'ask' ? 'Ask Chef: quiet until you ask. It still speaks up at once for fire, smoke, or a finished timer. For an open question, AI Chef live voice is offered here, and it only starts when you choose it.' : 'Extra coaching: the chef reads each step, says what to look for, and asks you the check question when a timer ends. Your answers are your own report.'}
+        {voice.mode === 'guided' ? 'Guided: the chef reads each step when you move, and answers the cooking commands.' : voice.mode === 'ask' ? 'Ask Chloe: quiet until you ask. It still speaks up at once for fire, smoke, or a finished timer. For an open question, Chloe is offered here, and it only starts when you choose it.' : 'Extra coaching: the chef reads each step, says what to look for, and asks you the check question when a timer ends. Your answers are your own report.'}
       </Text>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

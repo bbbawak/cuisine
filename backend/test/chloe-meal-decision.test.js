@@ -24,6 +24,20 @@ describe('Chloe delegated meal decision', () => {
   ];
   const deps = { recipes: async () => catalog, pantry: [{ name: 'Rice', amount: 300, unit: 'g' }] };
 
+  it('resolves a cuisine-qualified request to a single published lunch with measured ingredients', async () => {
+    const decision = mealDecision('Pick a Japanese lunch for me', null);
+    assert.equal(decision?.delegated, true);
+    assert.equal(decision.meal, 'lunch');
+    assert.equal(decision.cuisine, 'Japan');
+    assert.equal(mealDecision('Find me dinner', null)?.meal, 'dinner');
+    const ranked = await runChefAction('recommend_recipes', {
+      request: 'Recommend Japan lunch recipes', strict_cuisine: decision.cuisine, exclude_ids: 'chicken-pan',
+    }, deps);
+    assert.equal(ranked.result.options[0].id, 'oyakodon');
+    assert.deepEqual(catalog.find(item => item.id === ranked.result.options[0].id).ingredients,
+      [{ name: 'Rice', amount: 200, unit: 'g' }]);
+  });
+
   it('replays Bernard’s Japanese late-lunch transcript across voice, reconnect, and typing', async () => {
     assert.equal(isCasualHello('Hey, hey, hey, Chloe.'), true);
 
@@ -109,7 +123,7 @@ describe('Chloe delegated meal decision', () => {
     assert.equal(welcomeKitchenLine('unavailable', 'Hey, what are you in the mood for?'), 'Hey, what are you in the mood for?');
     assert.equal(welcomeKitchenLine('unlogged', 'Hey, what are you in the mood for?'), 'Hey, what are you in the mood for?');
     assert.match(welcomeKitchenLine('stocked', 'fallback'), /I checked My Kitchen/);
-    assert.equal(mealKitchenAside('unavailable'), '');
+    assert.match(mealKitchenAside('unavailable'), /couldn’t verify/);
 
     const dinner = mealDecision('Plan dinner for tonight', session.mealTask);
     assert.equal(dinner.meal, 'dinner');
@@ -124,4 +138,26 @@ describe('Chloe delegated meal decision', () => {
     assert.equal(result.ok, true);
     assert.deepEqual(result.result.options, []);
   });
+  it('carries a compound spoken correction and filters to skillet-friendly Japanese lunch', async () => {
+    const message = 'Actually, Japanese lunch. Pick for me. I only have a skillet.';
+    const previous = { delegated: true, meal: 'dinner', rejected: [catalog[0]] };
+    assert.equal(admitChloeAudio(message, { active: true, mealTask: previous }), true);
+    const task = mealDecision(message, previous);
+    assert.equal(task.cuisine, 'Japan');
+    assert.equal(task.meal, 'lunch');
+    assert.equal(task.equipment, 'skillet');
+    assert.deepEqual(task.rejected.map(item => item.id), previous.rejected.map(item => item.id));
+    const ovenDish = { ...recipe('oven', 'Baked rice', 'Japanese', ['lunch']), steps: ['Bake it in the oven.'] };
+    const riceCookerDish = { ...recipe('rice-cooker', 'Rice bowl', 'Japanese', ['lunch']), equipment: ['Rice cooker'] };
+    const skilletDish = { ...catalog[4], steps: ['Cook in a skillet.'] };
+    const { result } = await runChefAction('recommend_recipes', {
+      request: 'Recommend Japan lunch recipes', strict_cuisine: 'Japan', equipment_only: 'skillet',
+    }, { ...deps, recipes: async () => [ovenDish, riceCookerDish, skilletDish] });
+    assert.deepEqual(result.options.map(option => option.id), ['oyakodon']);
+    const corrected = mealDecision('Actually, I don’t have an oven.', task);
+    assert.deepEqual(corrected.gearMissing, ['oven']);
+    assert.equal(corrected.equipment, 'skillet');
+    assert.equal(corrected.cuisine, 'Japan');
+  });
+
 });

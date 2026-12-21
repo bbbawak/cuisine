@@ -127,7 +127,9 @@ export function softenSpeechTypos(text) {
     .replace(/\bbutenu\b/gi, 'butternut')
     .replace(/\bbutter\s*nut\b/gi, 'butternut')
     .replace(/\bbutternutt\b/gi, 'butternut')
-    .replace(/\bsquach\b/gi, 'squash');
+    .replace(/\bsquach\b/gi, 'squash')
+    .replace(/\b(?:dolle|dolly|dollie|ndolee)\b/gi, 'Ndole')
+    .replace(/\b(?:goosh|gushi|agooshi|egushi)\b/gi, 'Egusi');
 }
 
 export function interpretChefTurn(input, context = {}) {

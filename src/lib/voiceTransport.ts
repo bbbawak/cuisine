@@ -1,3 +1,4 @@
+import { awaitVoiceStartup, localOfferSdp } from '../../shared/voice-startup';
 import { mediaDevices, RTCPeerConnection, RTCSessionDescription } from '@livekit/react-native-webrtc';
 import { registerGlobals } from '@livekit/react-native';
 import { acquireNativeAudio } from './nativeAudioSession';
@@ -10,10 +11,12 @@ export async function createVoiceTransport(options: VoiceOptions): Promise<Voice
   let channel: ReturnType<RTCPeerConnection['createDataChannel']> | undefined;
   let releaseAudio: (() => void) | undefined;
   let closed = false;
+  let disconnectTimer: ReturnType<typeof setTimeout> | undefined;
 
   const close = () => {
     if (closed) return;
     closed = true;
+    clearTimeout(disconnectTimer);
     options.signal.removeEventListener('abort', close);
     stream?.getTracks().forEach((track) => track.stop());
     channel?.close();
@@ -25,12 +28,19 @@ export async function createVoiceTransport(options: VoiceOptions): Promise<Voice
   options.signal.addEventListener('abort', close, { once: true });
   try {
     if (options.signal.aborted) throw Error('Voice was stopped.');
-    releaseAudio = await acquireNativeAudio();
+    releaseAudio = await awaitVoiceStartup(acquireNativeAudio(), options.signal, (release: () => void) => release());
     if (options.signal.aborted) {
       releaseAudio();
       throw Error('Voice was stopped.');
     }
-    const local = stream = await mediaDevices.getUserMedia({ audio: true, video: false });
+    options.onEvent({ type: 'microphone.requesting' });
+    const local = stream = await awaitVoiceStartup(
+      mediaDevices.getUserMedia({ audio: true, video: false }),
+      options.signal,
+      (late: Awaited<ReturnType<typeof mediaDevices.getUserMedia>>) => late.getTracks().forEach(track => track.stop()),
+      8000,
+    );
+    options.onEvent({ type: 'microphone.ready' });
     if (options.signal.aborted) {
       local.getTracks().forEach((track) => track.stop());
       throw Error('Voice was stopped.');
@@ -39,10 +49,19 @@ export async function createVoiceTransport(options: VoiceOptions): Promise<Voice
     const connection = peer = new RTCPeerConnection({});
     connection.addEventListener('connectionstatechange', () => {
       if (closed) return;
+      clearTimeout(disconnectTimer);
       if (connection.connectionState === 'failed') options.onState('failed');
       if (connection.connectionState === 'closed') options.onState('disconnected');
+      if (connection.connectionState === 'disconnected') {
+        disconnectTimer = setTimeout(() => {
+          if (!closed && connection.connectionState === 'disconnected') options.onState('disconnected');
+        }, 3000);
+      }
     });
     local.getAudioTracks().forEach((track) => {
+      track.addEventListener('ended', () => {
+        if (!closed) options.onState('disconnected');
+      });
       track.enabled = !options.initiallyMuted;
       connection.addTrack(track, local);
     });
@@ -58,11 +77,13 @@ export async function createVoiceTransport(options: VoiceOptions): Promise<Voice
     });
 
     const offer = await connection.createOffer({});
-    await connection.setLocalDescription(offer);
+    await awaitVoiceStartup(connection.setLocalDescription(offer), options.signal, () => undefined, 4000);
+    const sdp = await localOfferSdp(connection, options.signal, 2000);
+    options.onEvent({ type: 'realtime.negotiating' });
     const response = await fetch('https://api.openai.com/v1/realtime/calls', {
       method: 'POST',
       headers: { Authorization: `Bearer ${options.token}`, 'Content-Type': 'application/sdp' },
-      body: offer.sdp,
+      body: sdp,
       signal: options.signal,
     });
     if (!response.ok) throw Object.assign(Error('Live voice could not connect.'), { status: response.status });
@@ -73,6 +94,7 @@ export async function createVoiceTransport(options: VoiceOptions): Promise<Voice
         clearTimeout(timeout);
         events.removeEventListener('open', ready);
         events.removeEventListener('close', failed);
+        events.removeEventListener('error', failed);
         options.signal.removeEventListener('abort', failed);
         if (error) reject(error);
         else resolve();
@@ -82,12 +104,14 @@ export async function createVoiceTransport(options: VoiceOptions): Promise<Voice
       const timeout = setTimeout(failed, 8000);
       events.addEventListener('open', ready);
       events.addEventListener('close', failed);
+      events.addEventListener('error', failed);
       options.signal.addEventListener('abort', failed, { once: true });
       if (options.signal.aborted || events.readyState === 'closed') failed();
       else if (events.readyState === 'open') ready();
     });
 
     events.addEventListener('close', () => { if (!closed) options.onState('disconnected'); });
+    events.addEventListener('error', () => { if (!closed) options.onState('failed'); });
     const send = (event: unknown) => {
       if (events.readyState === 'open') events.send(JSON.stringify(event));
     };

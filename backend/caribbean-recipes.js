@@ -356,7 +356,7 @@ export const caribbeanRecipes = [
     ],
   }),
   dish({
-    id: 'cuban-sandwich', title: 'Cuban Sandwich', cuisine: 'Cuban', country: 'Cuba',
+    id: 'cuban-sandwich', image: '/photos/cuban-sandwich.jpg', imageSource: 'generated', imageModel: 'gpt-image-2.6-sunburst', imageLabel: 'AI-generated image, not a photograph of this dish.', title: 'Cuban Sandwich', cuisine: 'Cuban', country: 'Cuba',
     description: 'A pressed sandwich of roast pork, ham, Swiss cheese, pickles, and mustard on soft Cuban bread, griddled until the crust cracks. The roast pork is the defining ingredient. Use leftover mojo pork roast, sliced thin.',
     meals: ['lunch', 'dinner'], prepMinutes: 15, cookMinutes: 10, servings: 4, difficulty: 'Easy', tags: ['sandwich', 'pork', 'pressed', 'quick'],
     equipment: ['Heavy skillet', 'A second heavy pan or a foil-wrapped brick for pressing', 'Food thermometer'],

@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { recipes } from '../data.js';
+import { pantryReadiness } from '../../shared/pantry-match.js';
 import { accuracyCost, applyDefiningConstraint, identifyDish, moreAccurate, retrieveEvidence, sameDish, validateRecipe } from '../../shared/recipe-pipeline.js';
 
 const soup = {
@@ -26,6 +28,42 @@ const soup = {
 };
 
 describe('recipe pipeline', () => {
+  it('keeps the six-serving Eru source quantities and rejects the old blended card', () => {
+    const eru = recipes.find(recipe => recipe.id === 'eru');
+    const evidence = retrieveEvidence('Eru', [{ kind: 'catalog', id: 'eru', title: 'Eru', anchor: eru.sourceAnchor }]);
+    assert.equal(validateRecipe(eru, evidence).confidence, 'evidence-checked');
+    assert.equal(eru.servings, 6);
+    const quantities = Object.fromEntries(eru.ingredients.map(item => [item.name, [item.amount, item.unit]]));
+    assert.deepEqual(quantities, {
+      'Eru leaves': ['500', 'g'], Waterleaf: ['1000', 'g'], Beef: ['500', 'g'], Kanda: ['1000', 'g'],
+      'Smoked fish': ['200', 'g'], 'Dried crayfish': ['100', 'g'], 'Red palm oil': ['500', 'ml'],
+      'Shrimp seasoning cube': ['2', 'piece'], Water: ['500', 'ml'],
+    });
+    const drifted = { ...eru, servings: 4, ingredients: eru.ingredients
+      .filter(item => item.name !== 'Kanda')
+      .map(item => item.name === 'Waterleaf' ? { ...item, amount: '300' } : item) };
+    const blocked = validateRecipe(drifted, evidence);
+    assert.equal(blocked.confidence, 'blocked');
+    for (const code of ['source-quantity', 'source-yield', 'source-ingredient-missing']) {
+      assert.ok(blocked.quality.findings.some(finding => finding.code === code));
+    }
+    const shopping = pantryReadiness(eru, [], { servings: 3 });
+    assert.equal(shopping.missing.find(item => item.name === 'Waterleaf').amount, 500);
+    assert.ok(!shopping.missing.some(item => item.name === 'Water'));
+    const teaspoon = { ...eru, ingredients: eru.ingredients.map(item =>
+      item.name === 'Dried crayfish' ? { ...item, amount: '1', unit: 'tsp' } : item) };
+    const unsupported = validateRecipe(teaspoon, evidence);
+    assert.equal(unsupported.confidence, 'blocked');
+    assert.ok(unsupported.quality.findings.some(issue => issue.code === 'source-quantity' && /100 g/.test(issue.message)));
+
+  });
+  it('distinguishes an accompaniment from an ingredient cooked in the recipe', () => {
+    const steps = [...soup.steps, 'Rice is the usual accompaniment and is not included here.'];
+    const asSide = validateRecipe({ ...soup, steps });
+    assert.ok(!asSide.quality.findings.some(item => item.code === 'step-ingredient' && /rice/.test(item.message)));
+    const cooked = validateRecipe({ ...soup, steps: [...steps, 'Stir the rice into the soup.'] });
+    assert.ok(cooked.quality.findings.some(item => item.code === 'step-ingredient' && /rice/.test(item.message)));
+  });
   it('keeps the draft with fewer method problems', () => {
     const unused = validateRecipe({ ...soup, ingredients: [...soup.ingredients, { name: 'Plantain', amount: '2', unit: 'pcs' }] }, { sources: [], note: '' });
     const clean = validateRecipe(soup, { sources: [], note: '' });

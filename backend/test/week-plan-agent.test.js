@@ -49,6 +49,7 @@ describe('Chloe Week Plan agent', () => {
 
   it('does not treat idea-only week questions as saves', () => {
     assert.equal(parseWeekPlanSave('What could I cook this week?'), null);
+    assert.equal(parseWeekPlanSave('Let’s plan next week. Start with Monday.'), null);
     assert.notEqual(interpretChefChatTurn('What could I cook this week?').kind, 'week_plan');
   });
 

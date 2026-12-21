@@ -51,7 +51,14 @@ export async function renderComposition({ clips, destination, title, caption, te
     const videoIndex = cursor;
     cursor += 1;
     filters.push(`[${videoIndex}:v]scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2:color=0x101b17,setsar=1,fps=30,format=yuv420p[v${index}]`);
-    if (clip.hasAudio) filters.push(`[${videoIndex}:a]aformat=sample_rates=44100:channel_layouts=stereo,aresample=async=1:first_pts=0[a${index}]`);
+    if (clip.hasAudio) {
+      const mutes = (clip.mutes || []).flatMap((range) => {
+        const from = Math.max(0, range.start - clip.start);
+        const to = Math.min(Number(length), range.end - clip.start);
+        return Number.isFinite(from) && Number.isFinite(to) && to > from ? [`,volume=0:enable='between(t,${from.toFixed(3)},${to.toFixed(3)})'`] : [];
+      }).join('');
+      filters.push(`[${videoIndex}:a]aformat=sample_rates=44100:channel_layouts=stereo,aresample=async=1:first_pts=0${mutes}[a${index}]`);
+    }
     else {
       args.push('-f', 'lavfi', '-t', length, '-i', 'anullsrc=r=44100:cl=stereo');
       filters.push(`[${cursor}:a]aformat=sample_rates=44100:channel_layouts=stereo[a${index}]`);
@@ -87,7 +94,7 @@ export async function renderComposition({ clips, destination, title, caption, te
   };
   if (FONT && template !== 'Minimal') {
     const cards = Array.isArray(labels) ? labels.filter((label) => label?.text).slice(0, 8) : [];
-    cards.forEach((label) => draw(plain(label.text, 48), label.kind === 'title' ? 40 : 24, '36', label.kind === 'title' ? '64' : label.kind === 'ingredient' ? 'h*0.43' : '120', label.start, label.end, labelMotion));
+    cards.forEach((label) => draw(plain(label.text, 48), label.kind === 'title' ? 40 : 24, '36', label.kind === 'title' ? 'h*0.10' : label.kind === 'ingredient' ? 'h*0.18' : 'h*0.24', label.start, label.end, labelMotion));
     const heading = cards.length ? '' : plain(title, 40);
     const line = cards.length ? '' : plain(caption, 60);
     if (heading) draw(heading, template === 'Traditional Story' ? 48 : 36, '36', '56', 0, Math.min(3, total), labelMotion);
@@ -116,14 +123,16 @@ export async function renderComposition({ clips, destination, title, caption, te
   if (music?.path) { args.push('-stream_loop', '-1', '-i', music.path); extras.push(['mus', cursor]); cursor += 1; }
   if (extras.length || Number(originalVolume) !== 1) {
     const fmt = 'aformat=sample_rates=44100:channel_layouts=stereo';
-    const mixed = [`[aorig]volume=${Number(originalVolume).toFixed(2)}[base]`];
-    const inputs = ['[base]'];
     const nar = extras.find(([kind]) => kind === 'nar'), mus = extras.find(([kind]) => kind === 'mus');
+    const original = `[aorig]volume=${Number(originalVolume).toFixed(2)}`;
+    const mixed = [mus && !nar ? `${original},asplit=2[base][key]` : `${original}[base]`];
+    const inputs = ['[base]'];
     if (nar) mixed.push(`[${nar[1]}:a]${fmt},atrim=0:${total.toFixed(3)},asplit=2[nar][key]`), inputs.push('[nar]');
     if (mus) {
       const fadeOut = Math.max(0, total - 1.5).toFixed(3);
       mixed.push(`[${mus[1]}:a]${fmt},atrim=0:${total.toFixed(3)},asetpts=PTS-STARTPTS,afade=t=in:d=1,afade=t=out:st=${fadeOut}:d=1.5,volume=${Number(music.volume ?? 0.18).toFixed(2)}[musraw]`);
-      if (nar) { mixed.push('[musraw][key]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[mus]'); inputs.push('[mus]'); } else inputs.push('[musraw]');
+      mixed.push('[musraw][key]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[mus]');
+      inputs.push('[mus]');
     } else if (nar) mixed.push('[key]anullsink');
     mixed.push(`${inputs.join('')}amix=inputs=${inputs.length}:duration=first:normalize=0[aout]`);
     filters.push(...mixed);

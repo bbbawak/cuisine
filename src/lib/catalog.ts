@@ -28,7 +28,7 @@ export async function loadPublishedCatalog(): Promise<{ recipes: Recipe[]; commu
 }
 
 import { searchCatalog, foldSearch } from '../../shared/catalog-search';
-import { sameDish } from '../../shared/recipe-pipeline';
+import { recipeMatchKind } from '../../shared/dish-identity.js';
 import { namedCountry } from '../../shared/cuisine';
 import { recipeCountry } from '../../shared/country-recipes';
 import { apiOriginFallbacks, catalogFromWritten } from '../../shared/search-access';
@@ -55,8 +55,17 @@ export async function searchPublishedCatalog(options: SearchOptions, page: numbe
     if (remote?.version === 2) return { ...remote, communityUnavailable: false, writtenCatalog: false } as { recipes: Recipe[]; hasMore: boolean; suggestions: string[]; completions?: string[]; related?: Recipe[]; excluded?: Recipe[]; dishes?: { name: string; recipeId?: string; countries?: string[]; aliases?: string[] }[]; country?: { code: string; name: string } | null; communityUnavailable: boolean; nextCursor?: string | null; writtenCatalog?: boolean; corrected?: string; asked?: string };
   }
   if (signal?.aborted) throw new Error('The search was cancelled.');
-  // Never silently fall back to the tiny written catalog on web — that is what made Home promise hundreds of dinners while Explore showed zero.
-  if (typeof window !== 'undefined') throw lastError || new Error('Could not search recipes. Check your connection and try again.');
+  // When the live service is unavailable, a filtered browse can still show
+  // written matches. The caller identifies these as a limited result set.
+  if (typeof window !== 'undefined') {
+    const status = (lastError as (Error & { status?: number }) | null)?.status;
+    if (!seed && !options.q?.trim() && !options.source && !options.creator
+      && (options.meal || Number(options.time) > 0) && (!status || status >= 500)) {
+      const fallback = catalogFromWritten(writtenRecipes, options, page, pageSize, searchCatalog);
+      if (fallback.recipes.length) return fallback;
+    }
+    throw lastError || new Error('Could not search recipes.');
+  }
   try {
     const catalog = await loadPublishedCatalog();
     const result = searchCatalog(catalog.recipes, options);
@@ -69,6 +78,11 @@ export async function searchPublishedCatalog(options: SearchOptions, page: numbe
 }
 const writtenById = new Map((writtenRecipes as Recipe[]).map((recipe) => [recipe.id, recipe]));
 
+// Discover surfaces these explicitly as bundled recipes when live featured dishes time out.
+export function writtenDiscoverPlace(cuisine: string): Recipe[] {
+  return catalogFromWritten(writtenRecipes, { cuisine }, 0, 60, searchCatalog).recipes as Recipe[];
+}
+
 export function writtenRecipeById(id: string): Recipe | null {
   const recipe = writtenById.get(id);
   return recipe && recipe.source !== 'community' && !recipe.ownerId ? recipe : null;
@@ -78,7 +92,7 @@ export function writtenRecipeFor(query: string) {
   const asked = query.trim();
   if (!asked) return null;
   const local = catalogFromWritten(writtenRecipes, { q: asked }, 0, 8, searchCatalog);
-  const exact = local.recipes.filter((recipe: Recipe) => recipe.id && sameDish(asked, recipe.title));
+  const exact = local.recipes.filter((recipe: Recipe) => recipe.id && ['exact', 'alias', 'variant', 'regional'].includes(recipeMatchKind(asked, recipe)));
   if (exact.length === 1) return exact[0];
   const place = namedCountry(asked);
   if (!place || exact.length < 2) return null;

@@ -44,6 +44,10 @@ export function TextField({
   error,
   placeholder,
   secure = false,
+  autoComplete,
+  keyboardType,
+  editable = true,
+  onSubmitEditing,
 }: {
   label: string;
   value: string;
@@ -51,6 +55,10 @@ export function TextField({
   error?: string;
   placeholder?: string;
   secure?: boolean;
+  autoComplete?: React.ComponentProps<typeof TextInput>['autoComplete'];
+  keyboardType?: React.ComponentProps<typeof TextInput>['keyboardType'];
+  editable?: boolean;
+  onSubmitEditing?: () => void;
 }) {
   const { colors } = useTheme();
   return (
@@ -62,6 +70,12 @@ export function TextField({
         placeholder={placeholder}
         placeholderTextColor={colors.textMuted}
         secureTextEntry={secure}
+        autoComplete={autoComplete}
+        autoCapitalize={autoComplete ? 'none' : undefined}
+        keyboardType={keyboardType}
+        editable={editable}
+        onSubmitEditing={onSubmitEditing}
+        returnKeyType={onSubmitEditing ? 'go' : undefined}
         accessibilityLabel={label}
         style={[
           styles.field,

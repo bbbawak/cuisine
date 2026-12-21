@@ -1,121 +1,198 @@
+import { DestinationHeading, HeroAction } from '@/kit/DestinationHeading';
+import { useWindowDimensions } from '@/kit/appWindow';
 import { useFocusEffect } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { openAssistant } from '@/features/assistant/openAssistant';
-import { GroupRow, MenuGroup, Page, Status, useLoad } from '@/features/menu/ui';
-import { Icon, IconName } from '@/kit/Icon';
-import { Rise } from '@/kit/Motion';
-import { useReduceMotion } from '@/kit/useReduceMotion';
-import { kitchen } from '@/lib/kitchen';
-import { IngredientLink } from '@/features/pantry/IngredientLink';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { IngredientMark } from '@/lib/marks';
+import { openChloeMode } from '@/features/assistant/openAssistant';
+import { Page, Status, useLoad } from '@/features/menu/ui';
+import { AddGroceries } from '@/features/pantry/AddGroceries';
+import { Button } from '@/kit/Button';
+import { Icon } from '@/kit/Icon';
+import { kitchen, type PantryLocation } from '@/lib/kitchen';
 import { useTheme } from '@/theme/ThemeProvider';
+import { cookHref } from '../../../shared/cook-flow';
+import { pantryExpiries } from '../../../shared/pantry-expiry';
+import { timerSeconds } from '../../../shared/cook-timer';
 
-// Kitchen is everything you own: the pantry, the grocery list and your recipes. Cooking from the
-// pantry is the main action because it is where those three meet.
+const SPICE = /pepper|salt|cumin|cinnamon|spice|herb|basil|thyme|oregano|paprika|turmeric|ginger|garlic|curry|nutmeg|clove|bay|seasoning/i;
+const DRINK = /juice|soda|water|milk|tea|coffee|wine|beer|drink|cola|smoothie/i;
+
+const locations = [
+  { id: 'fridge', label: 'Fridge' },
+  { id: 'freezer', label: 'Freezer' },
+  { id: 'pantry', label: 'Pantry' },
+] as const;
+
 export function KitchenScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
+  const wide = width >= 900;
+  const [query, setQuery] = useState('');
+  const [adding, setAdding] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [location, setLocation] = useState<'all' | PantryLocation | 'spices' | 'drinks'>('all');
   const load = useCallback(async () => {
-    const [pantry, shop, saved, folders] = await Promise.all([kitchen.pantry(), kitchen.shop(), kitchen.saved(), kitchen.folders()]);
-    return { pantry, open: shop.filter((row) => !row.done), bought: shop.filter((row) => row.done).length, saved: saved.length, folders: folders.length };
+    const [pantry, cook, lists, shop] = await Promise.all([
+      kitchen.pantry(), kitchen.cook(), kitchen.groceryLists(), kitchen.shop(),
+    ]);
+    return { pantry, cook, lists, hasChecklist: shop.some(item => !item.done) };
   }, []);
   const { data, error, loading, reload } = useLoad(load);
   const seen = React.useRef(false);
-  useFocusEffect(useCallback(() => { if (seen.current) reload(); else seen.current = true; }, [reload]));
-  const pantry = data?.pantry.length || 0;
-  const open = data?.open || [];
-  const wide = width >= 720;
+  useFocusEffect(useCallback(() => {
+    if (seen.current) reload();
+    else seen.current = true;
+  }, [reload]));
+  const inventory = data?.pantry || [];
+  const useSoon = pantryExpiries(inventory).filter(item => item.days >= 0).slice(0, 4);
+  const shelfRows = locations.map(shelf => ({ ...shelf, items: inventory.filter(item => item.location === shelf.id) }));
+  const needle = query.trim().toLocaleLowerCase();
+  const visibleShelves = shelfRows
+    .map(shelf => ({ ...shelf, items: shelf.items.filter(item => item.name.toLocaleLowerCase().includes(needle)) }))
+  const itemsAt = (shelf: typeof location) => inventory.filter(item =>
+    shelf === 'all' || (shelf === 'spices' ? SPICE.test(item.name)
+      : shelf === 'drinks' ? DRINK.test(item.name) : item.location === shelf));
+  const shownItems = itemsAt(location).filter(item => !needle || item.name.toLocaleLowerCase().includes(needle));
+  const cook = data?.cook?.timersOnly ? null : data?.cook;
+  const timers = cook ? (cook.timers || (cook.timer ? [cook.timer] : []))
+    .filter(timer => (timerSeconds(timer) ?? 0) > 0 && (!timer.recipeId || timer.recipeId === cook.recipeId)) : [];
+  const cookCard = cook ? (
+    <View style={[styles.card, { backgroundColor: colors.accentSoft, borderColor: colors.line }]}>
+      <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>{cook.title}</Text>
+      <Text style={{ color: colors.textMuted }}>Paused at step {cook.step + 1}</Text>
+      {timers.map((timer, index) => <Text key={timer.id || index} style={{ color: colors.textMuted }}>
+        {timer.purpose || 'Timer'} · {timer.endsAt ? 'Ends at ' + new Date(timer.endsAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : `Paused with ${Math.ceil((timerSeconds(timer) ?? 0) / 60)} min left`}
+      </Text>)}
+      <Button label="Resume cook" onPress={() => router.push(cookHref(cook.recipeId, cook.plan, cook.servings, cook.revision) as never)} />
+    </View>
+  ) : null;
+
   return (
-    <Page title="My Kitchen" subtitle="Pantry, plans, shopping, and saved recipes, in one place.">
-      <Status loading={loading && !data} error={error && !data ? "Couldn't open your kitchen on this device." : ''} onRetry={reload}>
-        <Rise>
-          <View style={[styles.hero, { backgroundColor: colors.midnight }]}>
-            <Text style={[styles.eyebrow, { color: colors.stone }]}>{pantry ? `${pantry} ${pantry === 1 ? 'ingredient' : 'ingredients'} in your pantry` : 'Your culinary workspace'}</Text>
-            <Text style={[styles.heroTitle, { color: colors.ivory }]}>{pantry ? 'Cook with what you have' : 'Start with what you have'}</Text>
-            <Text style={[styles.heroBody, { color: colors.washMuted }]}>{pantry ? 'See recipes your quantities already cover, and what a few more would need.' : 'Add the food you already own and Cuisine shows what you can cook with it.'}</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6, alignItems: 'center' }}>
-              <HeroButton label={pantry ? 'Find recipes' : 'Add ingredients'} icon={pantry ? 'search' : 'plus'} onPress={() => router.push(pantry ? '/home/ingredients-discovery?pantry=1' : '/profile/pantry')} />
-              <Pressable accessibilityRole="button" accessibilityLabel="Ask Chloe" onPress={() => { if (!openAssistant({})) router.push('/home/assistant'); }} style={styles.quiet}><Text style={[styles.quietText, { color: colors.ivory }]}>Ask Chloe</Text></Pressable>
+    <Page title="Digital Kitchen" bare wide>
+      <DestinationHeading tone="feature" kicker="My kitchen" title="Digital Kitchen"
+        detail={!data ? 'Fridge, freezer, pantry, spices and drinks.' : inventory.length ? `${inventory.length} ${inventory.length === 1 ? 'ingredient' : 'ingredients'} on hand` : 'Nothing stored yet. Add what you have and Chloe can cook from it.'}>
+        <HeroAction primary icon="plus" label="Add groceries" disabled={!data} onPress={() => { setNotice(''); setAdding(true); }} />
+        <HeroAction icon="mic" label="Cook with what I have" onPress={() => {
+          if (!openChloeMode({ text: 'What can I cook with what I have?', listen: false })) router.push('/home/ingredients-discovery?pantry=1');
+        }} />
+      </DestinationHeading>
+      {notice ? <Text accessibilityLiveRegion="polite" style={{ color: colors.text }}>{notice}</Text> : null}
+      <Status loading={loading && !data} error={error && !data ? 'Couldn’t load My Kitchen.' : ''} onRetry={reload}>
+        <View style={[styles.layout, wide && styles.desktop]}>
+          {!wide ? cookCard : null}
+          <View style={[styles.column, wide && styles.inventory]}>
+            <View style={styles.plain}>
+              {inventory.length ? <TextInput accessibilityLabel="Search kitchen inventory" value={query}
+                onChangeText={setQuery} placeholder="Search ingredients" placeholderTextColor={colors.textMuted}
+                style={{ minHeight: 48, borderRadius: 999, paddingHorizontal: 16, color: colors.text, backgroundColor: colors.surface }} /> : null}
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+                {([
+                  { id: 'fridge' as const, label: 'Refrigerator' },
+                  { id: 'freezer' as const, label: 'Freezer' },
+                  { id: 'pantry' as const, label: 'Pantry' },
+                  { id: 'spices' as const, label: 'Spices' },
+                  { id: 'drinks' as const, label: 'Drinks' },
+                ]).map((room) => {
+                  const selected = location === room.id;
+                  const count = itemsAt(room.id).length;
+                  return <Pressable key={room.id} accessibilityRole="button" accessibilityState={{ selected }}
+                    accessibilityLabel={`${room.label}, ${count} ${count === 1 ? 'item' : 'items'}`}
+                    onPress={() => setLocation(selected ? 'all' : room.id)}
+                    style={{ width: '47%', flexGrow: 1, minHeight: 120, borderRadius: 24, padding: 16, justifyContent: 'space-between', backgroundColor: selected ? colors.accentFill : colors.surface }}>
+                    <Text style={{ color: selected ? colors.onAccent : colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 22 }}>{room.label}</Text>
+                    <Text style={{ color: selected ? colors.onAccent : colors.textMuted }}>{count} {count === 1 ? 'item' : 'items'}</Text>
+                  </Pressable>;
+                })}
+              </View>
+              {location === 'all' ? <Text style={{ color: colors.textMuted }}>Open a place to see what is stored there.</Text> : !shownItems.length ? <Text style={{ color: colors.textMuted }}>{needle ? 'No ingredients match this search.' : 'Nothing is stored here yet.'}</Text> : (
+                <View style={styles.grid}>
+                  {shownItems.map((item) => (
+                    <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={`Edit ${item.name}`}
+                      style={[styles.tile, { backgroundColor: colors.surface }]}
+                      onPress={() => router.push({ pathname: '/profile/pantry', params: { edit: item.id } })}>
+                      <IngredientMark name={item.name} />
+                      <Text numberOfLines={2} style={[styles.tileName, { color: colors.text }]}>{item.name}</Text>
+                      <Text style={{ color: colors.textMuted, fontSize: 13 }}>{item.amount ? [item.amount, item.unit].filter(Boolean).join(' ') : 'Amount unknown'}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              )}
+            </View>
+            {useSoon.length ? <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+              <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>Use soon</Text>
+              {useSoon.map(item => (
+                <Pressable key={item.id} accessibilityRole="button"
+                  onPress={() => router.push({ pathname: '/profile/pantry', params: { edit: item.id } })}
+                  style={[styles.row, { borderTopColor: colors.line }]}>
+                  <Text style={[styles.itemName, { color: colors.text }]}>{item.name}</Text>
+                  <Text style={{ color: colors.textMuted }}>{item.days === 0 ? 'Dated today' : item.days === 1 ? 'Dated tomorrow' : `Dated in ${item.days} days`}</Text>
+                  <Icon name="chev" size={16} color={colors.textMuted} />
+                </Pressable>
+              ))}
+            </View> : null}
+          </View>
+          <View style={[styles.column, wide && styles.sidebar]}>
+            {wide ? cookCard : null}
+            <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+              <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>Grocery Lists</Text>
+              {data?.lists.slice(0, 3).map(list => {
+                const count = list.items.filter(item => !item.done).length;
+                return <Pressable key={list.id} accessibilityRole="button" style={[styles.row, { borderTopColor: colors.line }]}
+                  onPress={() => router.push({ pathname: '/cookbook/shopping', params: { list: list.id } })}>
+                  <Text style={[styles.itemName, { color: colors.text }]}>{list.title}</Text>
+                  <Text style={{ color: colors.textMuted }}>{count} {count === 1 ? 'item' : 'items'} left</Text>
+                </Pressable>;
+              })}
+              {!data?.lists.length ? <Text style={{ color: colors.textMuted }}>No lists yet</Text> : null}
+              <Button label={data?.lists.length || data?.hasChecklist ? 'View lists' : 'Create a list'} variant="secondary" onPress={() => router.push({ pathname: '/cookbook/shopping', params: { create: data?.lists.length || data?.hasChecklist ? '' : '1' } })} />
+            </View>
+            <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+              <View style={styles.header}>
+                <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>Your Recipes</Text>
+                <Button label="Write a recipe" fill={false} compact variant="secondary" onPress={() => router.push('/cookbook/create')} />
+              </View>
+              {(['saved', 'mine', 'collections'] as const).map((section, index) => (
+                <Pressable key={section} accessibilityRole="button" style={[styles.row, { borderTopColor: colors.line }]}
+                  onPress={() => router.push({ pathname: '/cookbook', params: { section } })}>
+                  <Text style={[styles.itemName, { color: colors.text }]}>{['Saved', 'My recipes', 'Collections'][index]}</Text>
+                  <Icon name="chev" size={16} color={colors.textMuted} />
+                </Pressable>
+              ))}
             </View>
           </View>
-        </Rise>
-        <View style={[styles.pair, wide ? styles.pairWide : null]}>
-          <Rise index={1}><Tile icon="basket" title="Pantry" value={pantry ? `${pantry} ${pantry === 1 ? 'item' : 'items'}` : 'Empty'} body={pantry ? data!.pantry.slice(0, 4).map((item) => item.name).join(', ') + (pantry > 4 ? '…' : '') : 'Type, scan a receipt or photograph your shelf.'} onPress={() => router.push('/profile/pantry')} /></Rise>
-          <Rise index={2}><Tile icon="cart" title="Grocery list" value={open.length ? `${open.length} to buy` : 'Nothing to buy'} body={open.length ? open.slice(0, 4).map((row) => row.name).join(', ') + (open.length > 4 ? '…' : '') : 'Missing ingredients from recipes and your plan land here.'} onPress={() => router.push('/cookbook/shopping')} /></Rise>
         </View>
-        {open.length ? <Rise index={3}>
-          <View style={[styles.list, { backgroundColor: 'transparent', borderWidth: 0 }]}>
-            {open.slice(0, 6).map((row, index) => <View key={row.id} style={[styles.row, index ? { borderTopWidth: 1, borderTopColor: colors.line } : null]}>
-              <View style={[styles.dot, { borderColor: colors.line }]} />
-              <Text style={[styles.rowName, { color: colors.text }]}>{row.name}</Text>
-              {row.amount ? <Text style={[styles.rowAmount, { color: colors.textMuted }]}>{row.amount}</Text> : null}
-            </View>)}
-            <Pressable accessibilityRole="button" onPress={() => router.push('/cookbook/shopping')} style={[styles.more, { borderTopColor: colors.line }]}><Text style={[styles.moreText, { color: colors.accent }]}>{open.length > 6 ? `Open the full list · ${open.length - 6} more` : 'Open the list'}</Text></Pressable>
-          </View>
-        </Rise> : null}
-        <MenuGroup title="Cook with Cuisine">
-          <GroupRow icon="mic" title="Ask Chloe" body="Ingredients, plans, or what went wrong" onPress={() => router.push('/home/assistant')} />
-          <GroupRow icon="cal" title="Meal plan" body="Place a recipe on a day" onPress={() => router.push('/home/meal-plan')} />
-          <GroupRow icon="utensils" title="Start cooking" body="Open cook mode and active sessions" onPress={() => router.push('/home/cook')} />
-          <GroupRow icon="explore" title="Explore the world" body="Countries, cuisines, and dishes" onPress={() => router.push('/explore')} />
-        </MenuGroup>
-        <MenuGroup title="Your recipes">
-          <GroupRow icon="heart" title="Saved recipes" body={data?.saved ? `${data.saved} saved` : 'Recipes you keep for later'} onPress={() => router.push('/cookbook?section=saved')} />
-          <GroupRow icon="pen" title="My recipes" body="Recipes you wrote or adapted" onPress={() => router.push('/cookbook?section=mine')} />
-          <GroupRow icon="list" title="Collections" body={data?.folders ? `${data.folders} ${data.folders === 1 ? 'collection' : 'collections'}` : 'Group recipes your way'} onPress={() => router.push('/cookbook?section=collections')} />
-          <GroupRow icon="plus" title="Write a recipe" body="Add your own, or adapt one you saved" onPress={() => router.push('/cookbook/create')} />
-        </MenuGroup>
       </Status>
+      <AddGroceries open={adding} existing={inventory} defaultLocation={location === 'fridge' || location === 'freezer' || location === 'pantry' ? location : undefined}
+        onClose={() => setAdding(false)} onSave={async (items, notes, key) => {
+          try {
+            const saved = await kitchen.commitPantry(items, 'Added groceries', key);
+            setNotice(saved ? notes[0] || 'Items added.' : 'These groceries are already recorded.');
+            setAdding(false);
+            reload();
+          } catch { setNotice('Couldn’t save these items. Try again.'); }
+        }} />
     </Page>
   );
 }
 
-function HeroButton({ label, icon, onPress }: { label: string; icon: IconName; onPress: () => void }) {
-  const { colors } = useTheme();
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.heroButton, { backgroundColor: colors.accentFill, opacity: pressed ? 0.9 : 1 }]}>
-    <Icon name={icon} size={18} color={colors.onAccent} />
-    <Text style={[styles.heroButtonText, { color: colors.onAccent }]}>{label}</Text>
-  </Pressable>;
-}
-
-function Tile({ icon, title, value, body, onPress }: { icon: IconName; title: string; value: string; body: string; onPress: () => void }) {
-  const { colors } = useTheme();
-  const reduce = useReduceMotion();
-  const [hot, setHot] = useState(false);
-  return <Pressable accessibilityRole="button" accessibilityLabel={`${title}, ${value}`} onPress={onPress} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} style={({ pressed }) => [styles.tile, { backgroundColor: hot ? '#D7E0C6' : colors.accentSoft, borderWidth: 0, shadowOpacity: 0, transform: [{ scale: pressed && !reduce ? 0.99 : 1 }] }]}>
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-      <View style={[styles.tileIcon, { backgroundColor: colors.surface }]}><Icon name={icon} size={18} color={colors.accent} /></View>
-      <Text style={[styles.tileTitle, { color: colors.text }]}>{title}</Text>
-      <Icon name="chev" size={16} color={colors.textMuted} />
-    </View>
-    <Text style={[styles.tileValue, { color: colors.text }]}>{value}</Text>
-    <Text style={[styles.tileBody, { color: colors.textMuted }]}>{body}</Text>
-  </Pressable>;
-}
-
 const styles = StyleSheet.create({
-  hero: { borderRadius: 26, padding: 24, gap: 8 },
-  eyebrow: { fontFamily: 'Figtree_600SemiBold', fontSize: 13 },
-  heroTitle: { fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
-  heroBody: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 },
-  heroButton: { minHeight: 48, borderRadius: 24, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  heroButtonText: { fontFamily: 'Figtree_700Bold', fontSize: 15 },
-  quiet: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 12 },
-  quietText: { fontFamily: 'Figtree_600SemiBold', fontSize: 14 },
-  pair: { gap: 12 },
-  pairWide: { flexDirection: 'row' },
-  tile: { flex: 1, borderRadius: 22, borderWidth: 0, padding: 18, gap: 6 },
-  tileIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  tileTitle: { flex: 1, fontFamily: 'Figtree_700Bold', fontSize: 16 },
-  tileValue: { fontFamily: 'Figtree_700Bold', fontSize: 22, lineHeight: 28, marginTop: 4 },
-  tileBody: { fontFamily: 'Figtree_400Regular', fontSize: 14, lineHeight: 20 },
-  list: { borderRadius: 20, borderWidth: 1, overflow: 'hidden' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, minHeight: 48, paddingVertical: 10 },
-  dot: { width: 18, height: 18, borderRadius: 6, borderWidth: 1.5 },
-  rowName: { flex: 1, fontFamily: 'Figtree_500Medium', fontSize: 15 },
-  rowAmount: { fontFamily: 'Figtree_600SemiBold', fontSize: 14 },
-  more: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, borderTopWidth: 1 },
-  moreText: { fontFamily: 'Figtree_700Bold', fontSize: 14 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
+  layout: { gap: 20 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  desktop: { flexDirection: 'row', alignItems: 'flex-start' },
+  column: { gap: 12, minWidth: 0 },
+  inventory: { flex: 2 },
+  sidebar: { flex: 1 },
+  card: { padding: 14, borderWidth: 1, borderRadius: 20, gap: 12 },
+  plain: { gap: 12 },
+  heading: { fontFamily: 'Fraunces_600SemiBold', fontSize: 22 },
+  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  tab: { minHeight: 88, flexBasis: '30%', flexGrow: 1, padding: 12, gap: 4, borderRadius: 16, justifyContent: 'center' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  tile: { width: '47%', flexGrow: 1, minHeight: 132, borderRadius: 18, padding: 12, gap: 6 },
+  tileName: { fontFamily: 'Figtree_600SemiBold', fontSize: 15, lineHeight: 20 },
+  itemName: { flex: 1, fontFamily: 'Figtree_500Medium', fontSize: 15 },
 });

@@ -13,12 +13,13 @@ export function videoSource(url: string) {
   return /^https?:/.test(url) ? url : `${getApiUrl()}${url}`;
 }
 
-async function chooseVideo(): Promise<Blob | { error: string } | null> {
+export async function chooseVideo(record = false): Promise<Blob | { error: string } | null> {
   if (Platform.OS === 'web') {
     const file = await new Promise<File | null>((resolve) => {
       const input = document.createElement('input');
       input.type = 'file';
       input.accept = 'video/mp4,video/quicktime,video/webm';
+      if (record) input.setAttribute('capture', 'environment');
       input.style.display='none';document.body.appendChild(input);
       const finish=(file:File|null)=>{input.remove();resolve(file);};
       input.onchange = () => finish(input.files?.[0] || null);
@@ -29,9 +30,10 @@ async function chooseVideo(): Promise<Blob | { error: string } | null> {
     if (file.size > VIDEO_LIMIT) return { error: 'That video is over 60 MB. Trim it and try again.' };
     return file;
   }
-  const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-  if (!permission.granted) return { error: 'Allow photo and video access in Settings to add a video.' };
-  const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Videos, quality: 0.8, videoMaxDuration: 180 });
+  const permission = record ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+  if (!permission.granted) return { error: record ? 'Allow camera access to record a reel.' : 'Allow photo and video access in Settings to add a video.' };
+  const options = { mediaTypes: ImagePicker.MediaTypeOptions.Videos, quality: 0.8, videoMaxDuration: 180 };
+  const result = record ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
   if (result.canceled || !result.assets?.[0]) return null;
   const blob = await (await fetch(result.assets[0].uri)).blob();
   if (blob.size > VIDEO_LIMIT) return { error: 'That video is over 60 MB. Trim it and try again.' };
@@ -42,8 +44,12 @@ async function chooseVideo(): Promise<Blob | { error: string } | null> {
 export async function uploadVideo(personId: string, onProgress?:(status:string)=>void,options:VideoOptions={}): Promise<PreparedVideo | { error: string } | null> {
   const chosen = await chooseVideo();
   if (!chosen || 'error' in chosen) return chosen;
+  const uploaded = await uploadVideoFile(personId, chosen);
+  return 'error' in uploaded ? uploaded : processUploadedVideo(uploaded.url, options, onProgress);
+}
+
+export async function uploadVideoFile(personId: string, chosen: Blob): Promise<{ url: string } | { error: string }> {
   try {
-    onProgress?.('Uploading your video…');
     const uploadUrl = `${getApiUrl()}/api/media/videos?personId=${encodeURIComponent(personId)}`;
     const sessionToken = await getSessionToken(uploadUrl);
     const response = await fetch(uploadUrl, {
@@ -52,16 +58,40 @@ export async function uploadVideo(personId: string, onProgress?:(status:string)=
       body: chosen,
     });
     const body = await response.json().catch(() => ({}));
-    if (!response.ok) return { error: body.error || 'The video could not be uploaded.' };
-    return await processUploadedVideo(String(body.url),options,onProgress);
+    if (!response.ok || typeof body.url !== 'string') return { error: body.error || 'The video could not be uploaded.' };
+    return { url: body.url };
   } catch {
     return { error: 'The video could not be uploaded. Check the connection and try again.' };
   }
 }
 
+type StudioReel = { previewUrl: string; caption: string; recipeId?: string; recipeRevision?: string };
+let studioReel: StudioReel | null = null;
+
+export function stageReelForStudio(reel: StudioReel) {
+  studioReel = reel;
+}
+
+export function readStagedReel() {
+  return studioReel;
+}
+
+export function clearStagedReel(reel: StudioReel) {
+  if (studioReel === reel) studioReel = null;
+}
+
+export function discoverClipPath(id: string) {
+  return `/home/discover?start=${encodeURIComponent(id)}`;
+}
+
+export function publicCuisineLink(path: string) {
+  const origin = Platform.OS === 'web' && typeof window !== 'undefined' ? window.location.origin : getApiUrl();
+  return `${origin}${path}`;
+}
+
 // Uses the system share sheet where there is one, and copies the link otherwise.
 export async function shareLink(title: string, path: string): Promise<string> {
-  const url = Platform.OS === 'web' && typeof window !== 'undefined' ? `${window.location.origin}${path}` : `chefbuddy://${path.replace(/^\//, '')}`;
+  const url = publicCuisineLink(path);
   try {
     if (Platform.OS !== 'web') {
       await Share.share({ message: `${title} ${url}`, url, title });

@@ -6,7 +6,7 @@ import { displayQuantity } from './quantity-display.js';
 const FRACTION = { '¼': 0.25, '½': 0.5, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125, '⅜': 0.375, '⅝': 0.625, '⅞': 0.875 };
 const NUMBER = '(\\d+\\s*[¼½¾⅓⅔⅛⅜⅝⅞]|\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:\\.\\d+)?|[¼½¾⅓⅔⅛⅜⅝⅞])';
 const UNIT = '(tsp|teaspoons?|tbsp|tablespoons?|cups?|g|grams?|kg|ml|millilit(?:re|er)s?|l|litres?|liters?|cloves?|pcs|pieces?|cans?|oz|lb)';
-const MENTION = new RegExp(`(^|[^\\w.])${NUMBER}\\s*(?:${UNIT}\\b)?\\s+((?:[A-Za-zÀ-ɏ-]+[,]?\\s+){0,3}[A-Za-zÀ-ɏ-]+)`, 'g');
+const MENTION = new RegExp(`(^|[^\\w.])${NUMBER}\\s*(?:${UNIT}\\b)?\\s+((?:[A-Za-zÀ-ɏ-]+[,]?\\s+){0,7}[A-Za-zÀ-ɏ-]+)`, 'g');
 const UNIT_FAMILY = (unit) => {
   const u = String(unit || '').toLowerCase().trim();
   if (/^(tsp|teaspoons?)$/.test(u)) return 'tsp';
@@ -38,7 +38,9 @@ export function stepMentions(text, ingredients = []) {
   const source = String(text || '');
   for (const match of source.matchAll(MENTION)) {
     const [, lead, number, unit = '', following] = match;
-    const words = following.toLowerCase().split(/[^a-zà-ɏ-]+/).filter(Boolean);
+    // Preparation words may precede the ingredient; a new clause cannot supply its name.
+    const foodPhrase = following.split(/\b(?:and|then|until|before|after|over|for|to)\b|,\s*(?:(?:gently|slowly|carefully|briefly|quickly)\s+)*(?:add|stir|pour|mix|fold|whisk|cook|heat|simmer|bring|serve|season|sprinkle|drizzle)\b/i)[0];
+    const words = foodPhrase.toLowerCase().split(/[^a-zà-ɏ-]+/).filter(Boolean);
     if (!unit && /^(?:min|mins|minute|minutes|hour|hours|hr|hrs|second|seconds|sec|secs|c|f|degrees?|cm|mm|inch|inches|days?|nights?|times?|x)$/.test(words[0] || '')) continue;
     const index = ingredients.findIndex((item) => {
       const own = nameWords(item.name);

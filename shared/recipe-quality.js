@@ -59,7 +59,7 @@ function cookingMentions(text, word) {
     const warning = /\b(label|optional|not required|not a required|read the)\b/i.test(sentence);
     const adds = new RegExp(`\\b(add|stir|pour|toss|lay|brush|top)\\b[^\\n.]{0,40}\\b${word}\\b|\\b${word}\\b[^\\n.]{0,40}\\b(add|stir|pour|toss)\\b`, 'i').test(sentence);
     if (warning && !adds) return false;
-    const accompaniment = /\b(serve|served|serving|accompany|alongside|goes with)\b/i.test(sentence);
+    const accompaniment = /\b(serve|served|serving|accompany|accompaniment|alongside|goes with)\b/i.test(sentence);
     const cooks = /\b(add|stir|cook|boil|simmer|fry|heat|pour|mix|fold|steam|bake|roast|saut[eé])\b/i.test(sentence);
     return !(accompaniment && !cooks);
   });

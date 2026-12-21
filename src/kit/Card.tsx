@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useReduceMotion } from '@/kit/useReduceMotion';
 import { SoftIconButton } from '@/kit/Premium';
 import { useTheme } from '@/theme/ThemeProvider';
 import { elevation, radius } from '@/theme/tokens';
@@ -7,16 +8,16 @@ import { type } from '@/theme/typography';
 import { formatMinutes } from '@/lib/time';
 
 export function Card({ children }: { children: React.ReactNode }) {
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   return (
     <View
       style={[
         styles.card,
         {
           backgroundColor: colors.surface,
-          borderWidth: 1,
-          borderColor: colors.line,
-          shadowOpacity: scheme === 'light' ? 0.035 : 0,
+          borderWidth: 0,
+          borderColor: 'transparent',
+          shadowOpacity: 0,
         },
       ]}
     >
@@ -57,6 +58,7 @@ export function RecipeCard({
   const { colors } = useTheme();
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const [hovered, setHovered] = useState(false);
+  const reduceMotion = useReduceMotion();
   const imageFailed = Boolean(imageUrl && failedUrl === imageUrl);
   const meta = [
     formatMinutes(minutes) || null,
@@ -67,6 +69,7 @@ export function RecipeCard({
     .join(' · ');
   const tall = variant === 'featured';
   const dense = variant === 'compact' || variant === 'row';
+  const lift = hovered && !dense && !reduceMotion;
 
   return (
     <Pressable
@@ -79,7 +82,7 @@ export function RecipeCard({
       style={[
         styles.grid,
         {
-          transform: [{ translateY: hovered && !dense ? -2 : 0 }],
+          transform: [{ translateY: lift ? -2 : 0 }],
         },
       ]}
     >
@@ -88,7 +91,7 @@ export function RecipeCard({
           {imageUrl && !imageFailed ? (
             <Image
               source={{ uri: imageUrl }}
-              style={[StyleSheet.absoluteFill, { transform: [{ scale: hovered && !dense ? 1.04 : 1 }] }]}
+              style={[StyleSheet.absoluteFill, { transform: [{ scale: lift ? 1.04 : 1 }] }]}
               resizeMode="cover"
               onError={() => setFailedUrl(imageUrl)}
               accessibilityLabel={`Image for ${title}`}

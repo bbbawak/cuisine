@@ -94,6 +94,8 @@ export function parseWeekPlanSave(text) {
   if (/^what (?:could|should|can) i (?:cook|make|plan)\b/.test(spoken) && !/\b(?:add|put|save|organize)\b/.test(spoken)) {
     return null;
   }
+  // “Plan next week. Start with Monday.” focuses a day. It does not name a dish to save.
+  if (/\b(?:next week|this week)\b/.test(spoken) && /\bstart with\b/.test(spoken)) return null;
 
   const placements = [];
   let cursor = 0;
@@ -150,7 +152,7 @@ export function parseWeekPlanQuery(text) {
   if (when) return { kind: 'when', dish: tidyDish(when[1]) };
   const whatDay = spoken.match(/\bwhat(?:'s| is) (?:on|for)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i);
   if (whatDay) return { kind: 'day', planDay: weekdayNameToPlanDay(whatDay[1]), weekday: whatDay[1].toLowerCase() };
-  const buyFor = spoken.match(/\b(?:read(?: me)?|tell me|what (?:do i|should i) (?:need|buy)|grocery|shopping list).{0,40}\b(?:for|of)\s+(.+?)(?:\?|$)/i)
+  const buyFor = spoken.match(/\b(?:read(?: me)?|tell me|what (?:do i|should i) (?:need|buy)|shopping list).{0,48}\b(?:for|of)\s+(.+?)(?:\?|$)/i)
     || spoken.match(/\bread me what i need to buy for\s+(.+?)(?:\?|$)/i);
   if (buyFor) return { kind: 'buy_for', dish: tidyDish(buyFor[1]) };
   return null;

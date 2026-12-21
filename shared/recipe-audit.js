@@ -10,7 +10,7 @@ export function auditRecipe(recipe={}) {
  if(!(Number(recipe.minutes)>0))missing.push('total-time');
  if(!Array.isArray(recipe.ingredients)||!recipe.ingredients.length)missing.push('ingredients');
  if(!Array.isArray(recipe.steps)||!recipe.steps.length||recipe.steps.some(step=>typeof step!=='string'||step.trim().length<12))missing.push('instructions');
- const unknown=(recipe.ingredients||[]).filter(item=>!item.name||!amountKnown(item.amount)).map(item=>item.name||'Unnamed ingredient');
+ const unknown=(recipe.ingredients||[]).filter(item=>!item.name||(!amountKnown(item.amount)&&!/^to taste$/i.test(String(item.amount||'').trim()))).map(item=>item.name||'Unnamed ingredient');
  if(unknown.length)missing.push('ingredient-quantities');
  if(!recipe.equipment?.length)missing.push('equipment');
  if(!recipe.slug)missing.push('slug');

@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Choice, Page } from '@/features/menu/ui';
+import { CountryMark } from '@/lib/marks';
 import { useTheme } from '@/theme/ThemeProvider';
 
 type Country = { code: string; name: string; region: string; dishes: number; examples: string[]; dishNames: string[] };
@@ -47,9 +48,10 @@ function ContinentPage({ name, countries, regions, dishes }: { name: string; cou
     </View>
     <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular' }}>{shown.length} {shown.length === 1 ? 'country' : 'countries'}</Text>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-      {shown.map((country) => <Pressable key={country.code} accessibilityRole="button" accessibilityLabel={`${country.name}, ${country.region}, ${country.dishes} dishes`} onPress={() => router.push(`/home/dishes?q=${encodeURIComponent(country.name)}` as never)} style={({ pressed }) => ({ flexBasis: 240, flexGrow: 1, padding: 16, borderRadius: 22, backgroundColor: pressed ? '#D7E0C6' : colors.accentSoft, gap: 4 })}>
+      {shown.map((country) => <Pressable key={country.code} accessibilityRole="button" accessibilityLabel={`${country.name}, ${country.region}, ${country.dishes} dishes`} onPress={() => router.push(`/home/dishes?q=${encodeURIComponent(country.name)}` as never)} style={({ pressed }) => ({ flexBasis: 160, flexGrow: 1, padding: 14, borderRadius: 18, backgroundColor: pressed ? colors.surfaceSoft : colors.surface, gap: 4 })}>
+        <CountryMark code={country.code} label={country.name} />
         <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 12 }}>{country.region}</Text>
-        <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>{country.name}</Text>
+        <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 17 }}>{country.name}</Text>
         <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13 }}>{country.dishes} indexed {country.dishes === 1 ? 'dish' : 'dishes'}{country.examples.length ? ` · ${country.examples.join(' · ')}` : ''}</Text>
       </Pressable>)}
     </View>

@@ -1,4 +1,5 @@
 import { openAssistant } from '@/features/assistant/openAssistant';
+import { useWindowDimensions } from '@/kit/appWindow';
 import { submittedDishHit } from '../../../shared/dish-suggestions';
 import { groupByTier } from '../../../shared/match-tier';
 import { Photo } from '@/kit/Photo';
@@ -15,7 +16,7 @@ import { ExploreKitchen } from './ExploreKitchen';
 import { pantryReadiness } from '../../../shared/pantry-match';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Modal, Platform, ScrollView, Pressable, Text, TextInput, View, Image, useWindowDimensions } from 'react-native';
+import { Modal, Platform, ScrollView, Pressable, Text, TextInput, View, Image } from 'react-native';
 import { Icon, IconName } from '@/kit/Icon';
 import { kitchen } from '@/lib/kitchen';
 import { blockedReason, type Life } from '@/lib/safety';
@@ -39,7 +40,6 @@ import { mealExperience } from '../../../shared/recipe-quality';
 import { recipeSourceLine } from '../../../shared/recipe-provenance';
 import { ResultPager } from '@/kit/ResultPager';
 import { loadCuisinePage, searchPublishedCatalog } from '@/lib/catalog';
-import { cookHref } from '../../../shared/cook-flow';
 import { cardTime } from '@/lib/time';
 import { AVOID_CHOICES, AVOID_NOTICE, DIET_CHOICES, NUTRITION_NOTICE, canonicalAvoid, canonicalDiet, dietTitle, filtersActive, fitsFilters, fitsTime, listOf, prepFact, recipeFilters } from '../../../shared/recipe-filters';
 import { useReduceMotion } from '@/kit/useReduceMotion';
@@ -112,6 +112,7 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
   const [cuisineQuery, setCuisineQuery] = useState('');
   const [ingredientFind, setIngredientFind] = useState('');
   const [excludeDraft, setExcludeDraft] = useState('');
+  const [openCuisine, setOpenCuisine] = useState(Boolean(seeded.country || params.cuisine));
   const [openEquip, setOpenEquip] = useState(Boolean(seeded.equipment));
   const [openSource, setOpenSource] = useState(Boolean(params.creator || params.ai || params.tested || params.difficulty));
   const [openIngredients, setOpenIngredients] = useState(Boolean(seeded.avoid || params.exclude || seeded.ingredients));
@@ -120,20 +121,21 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
     setQuery(params.q || ''); setCuisine(params.cuisine || ''); setCountry(next.country || ''); setSort(params.sort || 'relevance'); setTime(next.time); setBrowse(initialFilters || params.mode === 'all' || Boolean(params.q)); setMeal(next.meal); setDiet(next.diet); setAvoid(next.avoid); setCreator(params.creator || ''); setAi(params.ai || ''); setTested(params.tested || ''); setDifficulty(params.difficulty || ''); setSource(params.source || ''); setIngredients(next.ingredients); setEquipment(next.equipment); setExclude(params.exclude || '');
     if (next.avoid || params.exclude || next.ingredients) setOpenIngredients(true);
     if (next.equipment) setOpenEquip(true);
+    if (next.country || params.cuisine) setOpenCuisine(true);
     if (params.creator || params.ai || params.tested || params.difficulty) setOpenSource(true);
   }, [params.q, params.sort, params.country, params.cuisine, params.time, params.mode, params.meal, params.diet, params.avoid, params.creator, params.ai, params.tested, params.difficulty, params.source, params.ingredients, params.equipment, params.exclude, initialFilters]);
   const picked = recipeFilters({ diet, avoid, creator, ai, tested });
   const equipmentKeys = parseEquipmentFilters(equipment).keys;
   const excludeList = exclude.split(',').map((item) => item.trim()).filter(Boolean);
   const active = Boolean(query.trim() || country || cuisine || time || diet || filtersActive(picked) || difficulty || meal || source || ingredients.trim() || equipment || exclude.trim());
-  const pageKey = JSON.stringify({ query, sort, country, cuisine, diet, avoid, creator, ai, tested, time, difficulty, meal, source, ingredients, equipment, exclude, browse, filters });
+  const pageKey = JSON.stringify({ query, sort, country, cuisine, diet, avoid, creator, ai, tested, time, difficulty, meal, source, ingredients, equipment, exclude });
   const [position, setPosition] = useState({ key: '', index: 0 });
   const index = position.key === pageKey ? position.index : 0;
   const [settled, setSettled] = useState(pageKey);
   const cursors = useRef(new Map<string, string>());
   useEffect(() => { const timer = setTimeout(() => setSettled(pageKey), 200); return () => clearTimeout(timer); }, [pageKey]);
   const load = useCallback(async () => {
-    const state = JSON.parse(settled) as { query: string; sort: string; country: string; cuisine: string; diet: string; avoid: string; creator: string; ai: string; tested: string; time: number; difficulty: string; meal: string; source: string; ingredients: string; equipment: string; exclude: string; browse: boolean; filters: boolean };
+    const state = JSON.parse(settled) as { query: string; sort: string; country: string; cuisine: string; diet: string; avoid: string; creator: string; ai: string; tested: string; time: number; difficulty: string; meal: string; source: string; ingredients: string; equipment: string; exclude: string };
     const result = await searchPublishedCatalog({ q: state.query, sort: state.sort, country: state.country, cuisine: state.cuisine, diet: state.diet, avoid: state.avoid, creator: state.creator, ai: state.ai, tested: state.tested, time: state.time, difficulty: state.difficulty, meal: state.meal, source: state.source, ingredients: state.ingredients, equipment: state.equipment, exclude: state.exclude }, index, '', 12, cursors.current.get(`${settled}:${index}`) || '');
     return { ...result, requestKey: `${settled}:${index}` };
   }, [settled, index]);
@@ -148,7 +150,17 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
   }, [data, pageKey, reload]);
   // Allergies, intolerances, diets and dislikes saved in Food and lifestyle are hard filters on results.
   const [life, setLife] = useState<Life | null>(null);
-  useFocusEffect(useCallback(() => { reload(); let live = true; kitchen.saved().then((ids) => { if (live) setSavedIds(ids); }).catch(() => undefined); kitchen.life().then((value) => { if (live) setLife(value); }).catch(() => undefined); return () => { live = false; }; }, [reload]));
+  const reloadOnFocus = useRef(reload);
+  reloadOnFocus.current = reload;
+  const visited = useRef(false);
+  useFocusEffect(useCallback(() => {
+    if (visited.current) reloadOnFocus.current();
+    visited.current = true;
+    let live = true;
+    kitchen.saved().then(ids => { if (live) setSavedIds(ids); }).catch(() => undefined);
+    kitchen.life().then(value => { if (live) setLife(value); }).catch(() => undefined);
+    return () => { live = false; };
+  }, []));
   const toggleSave = async (recipe: Recipe) => { const previous = savedIds; const next = previous.includes(recipe.id) ? previous.filter((id) => id !== recipe.id) : [...previous, recipe.id]; setSavedIds(next); setSaveError(''); try { await kitchen.saveSaved(next); } catch { setSavedIds(previous); setSaveError('Could not save that recipe. Please try again.'); } };
   const pending = loading || settled !== pageKey || (!error && data?.requestKey !== `${pageKey}:${index}`);
   const [suggestionFocus, setSuggestionFocus]=useState(!params.q);
@@ -164,7 +176,7 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
   const leftOut = (data?.recipes || []).flatMap((recipe) => { const reason = blockedReason(recipe, life); return reason ? [{ id: recipe.id, title: recipe.title, reason }] : []; });
   const askedSearch = Boolean(query.trim());
   const results = {...data, recipes:(data?.recipes||[]).filter((recipe) => !leftOut.some((item) => item.id === recipe.id) && fitsFilters(recipe, picked) && fitsTime(recipe, time)), suggestions:data?.suggestions||[], completions:data?.completions||[], related:(data?.related||[]).filter((recipe: Recipe) => !blockedReason(recipe, life) && fitsFilters(recipe, picked) && fitsTime(recipe, time)), excluded:data?.excluded||[], dishes:data?.dishes||[], relatedDishes:filtersActive(picked)?[]:data?.relatedDishes||[], clarifications:data?.clarifications||[], geographic:data?.geographic||null, hasMore:data?.hasMore||false, country:data?.country||null, notice:data?.notice||'', alternatives:data?.alternatives||[]};
-  const loadCuisines = useCallback(() => cuisineQuery.trim() && filters ? loadCuisinePage(cuisineQuery, '', 0, 8) : Promise.resolve({ entries: [], hasMore: false, communityUnavailable: false }), [cuisineQuery, filters]);
+  const loadCuisines = useCallback(() => cuisineQuery.trim() && filters && openCuisine ? loadCuisinePage(cuisineQuery, '', 0, 8) : Promise.resolve({ entries: [], hasMore: false, communityUnavailable: false }), [cuisineQuery, filters, openCuisine]);
   const { data: directory } = useLoad(loadCuisines);
   const matchedEntries = (directory?.entries || []).filter((entry) => cuisineQuery.trim() && entry.name.toLocaleLowerCase().includes(cuisineQuery.trim().toLocaleLowerCase()));
   const matches = [...new Set(matchedEntries.map((entry) => entry.name))];
@@ -308,6 +320,9 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
   const askedIntent = interpretCookingRequest(query.trim());
   const constraintMiss = !results.recipes.length && Boolean(askedIntent.diet || askedIntent.excluded.length || askedIntent.minutes || askedIntent.required.length || askedIntent.price || (askedIntent.occasion && !askedIntent.dish) || askedIntent.technique);
   const intentBlocksWrite = askedIntent.intent === 'refuse' || askedIntent.intent === 'contradiction' || askedIntent.intent === 'clarify' || askedIntent.intent === 'undecided' || askedIntent.intent === 'pantry' || askedIntent.intent === 'suggest' || askedIntent.intent === 'social' || constraintMiss;
+  const canAskForDraft = !planBlocksWrite && !intentBlocksWrite && !filtersActive(picked)
+    && !source && !country && !cuisine && !time && !meal && !difficulty
+    && !ingredients.trim() && !leftOut.length && !equipmentKeys.length;
   // Block generate-on-miss only when confirmed regional versions already cover the dish, never for an empty regional shell.
   const willWrite = !regionalVersions.length && !regionalRunning && !intentBlocksWrite && !planBlocksWrite && !understood.unsupportedConstraints.length && !dishChoice && !(family && familyHasRecipe) && !pending && !dishListed && !broadSearch && !spelledDish && browse && askedDishWrite && Boolean(dishQuery) && (!source || source === 'generated') && !placeOnly && shouldWriteGeneratedDish(dishQuery, { place: placeOnly, excluded: leftOut.length > 0 || results.excluded.length > 0 || longer.length > 0, filtered: Boolean(time || diet || filtersActive(picked) || difficulty || meal || country || cuisine || ingredients.trim()), dish: askedDishWrite });
   const otherUnwritten = unwritten.filter((dish) => !results.recipes.some((recipe) => sameDish(dish.name, recipe.title) || (dish.aliases || []).some((alias) => sameDish(alias, recipe.title))) && !(willWrite && foldSearch(dish.name) === foldSearch(dishQuery)));
@@ -368,9 +383,6 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
   useEffect(() => {
     if (pickedDish?.name) draftDish(pickedDish);
   }, [pickedDish?.name]);
-  useEffect(() => {
-    if (missingPublished && exactDish?.name && !willWrite) draftDish(exactDish);
-  }, [missingPublished, exactDish?.name, willWrite]);
   const openRecipe = (recipe: Recipe) => {
     if (recipe.source === 'historical') { draftDish({ name: archiveDishName(recipe) }); return; }
     const returnTo = `/explore?${new URLSearchParams({ q: query, mode: 'all', country, cuisine, sort, time: String(time || ''), meal, diet, avoid, creator, ai, tested, difficulty, source, ingredients }).toString()}`;
@@ -381,24 +393,21 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
   const aiListed = aiRecipes.length;
   const aiLabels = [...new Set(aiRecipes.map((recipe) => recipe.validation?.label).filter(Boolean))];
   const aiStatus = aiLabels.length === 1 ? aiLabels[0] : 'AI-generated and not kitchen-tested';
-  const cookRecipe = (recipe: Recipe) => { if (recipe.source === 'historical') { draftDish({ name: archiveDishName(recipe) }); return; } router.push(cookHref(recipe.id, undefined, recipe.servings)); };
   const searching = Boolean(query.trim());
   return <Page wide bare title={searching ? 'Search recipes' : 'Explore'}>
     {searching ? null : <View style={{ gap: 8, paddingTop: 8, paddingBottom: 4, width: '100%', maxWidth: 1080, alignSelf: 'center' }}>
-      <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: split ? 48 : 34, lineHeight: split ? 52 : 40, letterSpacing: -1.2 }}>A world of flavors.</Text>
+      <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 26, lineHeight: 32, letterSpacing: -0.6 }}>A world of flavors.</Text>
       <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 24 }}>Find familiar favorites or something new.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        <Choice label="Recipes" selected onPress={() => write({ mode: 'all' })} />
         <Choice label="Countries" selected={false} onPress={() => router.push('/home/atlas')} />
-        <Choice label="Ask Cuisine" selected={false} onPress={() => { if (!openAssistant({})) router.push('/home/assistant'); }} />
         <Choice label="Occasions" selected={false} onPress={() => router.push('/home/occasions')} />
       </View>
     </View>}
-    <View style={{ minHeight: 58, borderRadius: 999, borderWidth: 1, borderColor: searchOn ? colors.terracotta : colors.line, paddingLeft: 18, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, width: '100%', maxWidth: 720, alignSelf: 'center', shadowColor: colors.midnight, shadowOpacity: 0.06, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } }}>
+    <View style={{ minHeight: 52, borderRadius: 999, borderWidth: 0, paddingLeft: 18, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
       <Icon name="search" color={searchOn ? colors.forest : colors.textMuted} />
       <TextInput value={query} onFocus={()=>{setSuggestionFocus(true);setSearchOn(true);}} onBlur={()=>setSearchOn(false)} onChangeText={(value) => { setQuery(value); if (!(country || cuisine || time || diet || filtersActive(picked) || difficulty || meal || source || ingredients.trim())) setBrowse(false); setSuggestionFocus(true); setActiveSuggestion(-1); }} onKeyPress={event=>{const key=event.nativeEvent.key;if(key==='ArrowDown'||key==='ArrowUp'){event.preventDefault();setActiveSuggestion(old=>suggestKeys(key, old, dishSuggest.rows.length));}else if(key==='Escape'){setSuggestionFocus(false);} }} onSubmitEditing={() => {const hit=showSuggestions&&activeSuggestion>=0?dishSuggest.rows[activeSuggestion]:submittedDishHit(query, dishSuggest.data, dishSuggest.rows);if(hit){setSuggestionFocus(false);router.push(hitHref(hit, query) as never);}else write({ q: query });}} accessibilityRole="combobox" aria-autocomplete="list" aria-expanded={showSuggestions}  returnKeyType="search" autoCorrect={false} maxLength={120} accessibilityLabel="Search any dish, cuisine or ingredient" placeholder="Dish, ingredient, or idea..." placeholderTextColor={colors.textMuted} style={{ flex: 1, minWidth: 0, minHeight: 54, color: colors.text, fontFamily: 'Figtree_400Regular', fontSize: 16, outlineStyle: 'none' } as object} />
       {query.trim() ? <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => write({ q: '', mode: (country || cuisine || time || diet || filtersActive(picked) || difficulty || meal || source || ingredients.trim()) ? 'all' : '' })} style={{ minWidth: 44, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}><Icon name="close" color={colors.textMuted} /></Pressable> : null}
-      <Pressable accessibilityRole="button" accessibilityLabel="Ask Cuisine by voice" onPress={() => { if (!openAssistant({ text: query.trim(), listen: true })) router.push({ pathname: '/home/assistant', params: { voice: '1', ...(query.trim() ? { q: query.trim() } : {}) } }); }} style={{ width: 44, height: 44, marginRight: 6, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.terracotta }}><Icon name="mic" size={18} color={colors.onCta} /></Pressable>
+      {searching ? <Pressable accessibilityRole="button" accessibilityLabel="Ask Chloe about this search" onPress={() => { if (!openAssistant({ text: query.trim(), listen: true })) router.push({ pathname: '/home/assistant', params: { voice: '1', ...(query.trim() ? { q: query.trim() } : {}) } }); }} style={{ width: 44, height: 44, marginRight: 6, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentFill }}><Icon name="sparkle" size={18} color={colors.onAccent} /></Pressable> : null}
     </View>
     {showSuggestions?<DishDropdown query={query} data={dishSuggest.data} rows={dishSuggest.rows} loading={dishSuggest.loading} error={dishSuggest.error} active={activeSuggestion} onFill={(name)=>{setQuery(name);setActiveSuggestion(-1);setSuggestionFocus(true);}} onClose={()=>setSuggestionFocus(false)} onSearchRecipes={(q)=>write({ q })}/>:null}
     {(pickedIngredients.length||(suggestionFocus&&ingredientSuggestions.length))?<View style={{width:'100%', maxWidth:720, alignSelf:'center', gap:8}}><Text style={muted}>Check the ingredients you want in the recipe.</Text>{[...pickedIngredients.map((label)=>({id:`picked:${label.toLowerCase()}`, label})), ...(suggestionFocus?ingredientSuggestions:[]).filter((item)=>!ingredientOn(item.label)).map((item)=>({id:item.id, label:item.label}))].map((item)=><Pressable key={item.id} accessibilityRole="checkbox" aria-checked={ingredientOn(item.label)} accessibilityState={{checked:ingredientOn(item.label)}} accessibilityLabel={`${item.label}, ingredient`} onPress={()=>toggleIngredient(item.label)} style={{minHeight:48, borderRadius:14, borderWidth:1, borderColor:ingredientOn(item.label)?colors.accent:colors.line, backgroundColor:ingredientOn(item.label)?colors.accentSoft:colors.surface, paddingHorizontal:14, flexDirection:'row', alignItems:'center', gap:10}}><Text style={{color:ingredientOn(item.label)?colors.accent:colors.textMuted, fontFamily:'Figtree_700Bold', width:18}}>{ingredientOn(item.label)?'✓':'○'}</Text><Text style={ink}>{item.label}</Text></Pressable>)}</View>:null}
@@ -406,45 +415,39 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
     {active ? <View style={{ width: '100%', maxWidth: 720, alignSelf: 'center', alignItems: 'flex-start' }}>
       <ActionLink icon="basket" title="Recipes from my pantry" tint={colors.accentSoft} iconColor={colors.accent} onPress={() => router.push('/home/ingredients-discovery?pantry=1')} chevron />
     </View> : null}
-    {/* On phones the filters scroll in one row instead of wrapping into a block of chips. */}
-    {!active ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, width: '100%', maxWidth: 1080, alignSelf: 'center' }}>
-      {quick('By country', 'explore', false, () => router.push('/home/atlas'))}
-      {quick('Vegetarian', 'leaf', false, () => write({ diet: 'vegetarian' }))}
-      {quick('20 min or less', 'clock', false, () => write({ time: '20' }))}
-      {quick('Ask Cuisine', 'mic', false, () => { if (!openAssistant({})) router.push('/home/assistant'); })}
-      {quick('More filters', 'filter', false, () => setFilters(true))}
-    </View> : null}
-    {active ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, width: '100%', maxWidth: 1080, alignSelf: 'center' }}>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: filters }} onPress={() => setFilters(true)} style={[pill, { flexDirection: 'row', gap: 8, alignItems: 'center' }]}><Icon name="filter" size={16} color={colors.text} /><Text style={ink}>Filters</Text></Pressable>
-      {quick('Breakfast', 'sun', meal === 'breakfast', () => write({ meal: meal === 'breakfast' ? '' : 'breakfast' }))}
-      {quick('Lunch', 'sun', meal === 'lunch', () => write({ meal: meal === 'lunch' ? '' : 'lunch' }))}
-      {quick('Dinner', 'moon', meal === 'dinner', () => write({ meal: meal === 'dinner' ? '' : 'dinner' }))}
-      {quick('20 min or less', 'clock', time === 20, () => write({ time: time === 20 ? '' : '20' }))}
-      {quick('30 min or less', 'clock', time === 30, () => write({ time: time === 30 ? '' : '30' }))}
-      {quick('45 min or less', 'clock', time === 45, () => write({ time: time === 45 ? '' : '45' }))}
-      {quick('Vegetarian', 'leaf', dietList.includes('vegetarian'), () => write({ diet: toggleIn(dietList, 'vegetarian').join(',') }))}
-    </View> : null}
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, width: '100%', maxWidth: 1080, alignSelf: 'center' }}>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: filters }} onPress={() => setFilters(true)} style={[pill, { flexDirection: 'row', gap: 8, alignItems: 'center' }]}>
+        <Icon name="filter" size={16} color={colors.text} /><Text style={ink}>Filters{chips.length ? ` (${chips.length})` : ''}</Text>
+      </Pressable>
+      {!time ? quick('30 min or less', 'clock', false, () => write({ time: '30' })) : null}
+      {!meal ? quick('Dinner', 'moon', false, () => write({ meal: 'dinner' })) : null}
+      {!dietList.includes('vegetarian') ? quick('Vegetarian', 'leaf', false, () => write({ diet: toggleIn(dietList, 'vegetarian').join(',') })) : null}
+    </View>
     <View style={{ width: '100%', gap: 14 }}>
     <Modal visible={filters} transparent animationType="fade" onRequestClose={() => setFilters(false)}><View style={{ flex: 1, backgroundColor: 'rgba(15,25,20,0.45)', justifyContent: 'center', alignItems: 'center', padding: 20 }}><View accessibilityViewIsModal style={{ width: '100%', maxWidth: 620, maxHeight: '90%', backgroundColor: colors.surface, borderRadius: 24, overflow: 'hidden' }}><View style={{ padding: 20, borderBottomWidth: 1, borderColor: colors.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Text style={heading}>Refine your recipes</Text><Pressable accessibilityRole="button" accessibilityLabel="Close filters" onPress={() => setFilters(false)} style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name="close" color={colors.text} /></Pressable></View><ScrollView contentContainerStyle={{ padding: 24 }}><View style={{ gap: 18 }}>
+      <Text style={ink}>Meal</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{['', 'breakfast', 'lunch', 'dinner'].map(value => <Choice key={value} label={value ? value[0].toUpperCase() + value.slice(1) : 'Any meal'} selected={meal === value} onPress={() => write({ meal: value })} />)}</View>
+      <Text style={ink}>Total time</Text>
+      <Text style={muted}>Includes prep, cooking, and required waiting.</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{[0, 15, 20, 30, 45, 60].map(value => <Choice key={value} label={value ? `${value} min or less` : 'Any time'} selected={time === value} onPress={() => write({ time: String(value || '') })} />)}</View>
+      <Text style={ink}>Diet</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}><Choice label="Any diet" selected={!dietList.length} onPress={() => write({ diet: '' })} />{DIET_CHOICES.map((choice) => <Choice key={choice.key} multi label={choice.label} selected={dietList.includes(choice.key)} onPress={() => write({ diet: toggleIn(dietList, choice.key).join(',') })} />)}</View>
+      {dietList.length ? <View style={{ gap: 4 }}>{dietList.map((key) => <Text key={key} style={muted}><Text style={ink}>{dietTitle(key)}.</Text> {DIET_CHOICES.find((choice) => choice.key === key)?.note}</Text>)}</View> : <Text style={muted}>Any diet is the default. Pick as many as you need, a recipe has to meet every one.</Text>}
+      {dietList.some((key) => key === 'low-carb' || key === 'high-protein') ? <Text style={muted}>{NUTRITION_NOTICE}</Text> : null}
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: openCuisine }} onPress={() => setOpenCuisine(value => !value)} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text style={ink}>Country or tradition{countryLabel || cuisine ? ` · ${countryLabel || cuisine}` : ''}</Text><Text style={muted}>{openCuisine ? 'Hide' : 'Show'}</Text>
+      </Pressable>
+      {openCuisine ? <View style={{ gap: 8 }}>
       {(countryLabel || cuisine) ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}><Pressable accessibilityRole="button" accessibilityLabel={`Remove ${countryLabel || cuisine}`} onPress={() => write({ country: '', cuisine: '' })} style={{ minHeight: 36, borderRadius: 999, backgroundColor: colors.warningSoft, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6 }}><Text style={{ color: colors.warning, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>{countryLabel || cuisine}</Text><Text style={{ color: colors.warning, fontFamily: 'Figtree_600SemiBold' }}>×</Text></Pressable></View> : null}
-      <Text style={ink}>Country or tradition</Text>
       <Text style={muted}>Search a country, region, or tradition. The selected scope appears as a removable chip.</Text>
       <TextInput accessibilityLabel="Search countries, regions, and traditions" value={cuisineQuery} onChangeText={setCuisineQuery} onSubmitEditing={() => cuisineQuery.trim() && applyClassification(cuisineQuery)} placeholder="Search countries, regions, traditions…" placeholderTextColor={colors.textMuted} style={{ minHeight: 48, borderWidth: 1, borderColor: colors.line, borderRadius: 12, paddingHorizontal: 12, color: colors.text }} />
       <Pressable accessibilityRole="button" onPress={openDirectory} style={pill}><Text style={{ ...ink, color: colors.accent }}>Browse all countries and traditions →</Text></Pressable>
       {cuisineQuery.trim() && !ambiguousCongo ? <Pressable accessibilityRole="button" onPress={() => applyClassification(cuisineQuery)} style={pill}><Text style={{ ...ink, color: colors.accent }}>Use “{cuisineQuery.trim()}” →</Text></Pressable> : null}
       {ambiguousCongo ? <View style={{ gap: 8 }}><Text style={ink}>Which country?</Text>{['Republic of the Congo', 'Democratic Republic of the Congo'].map(name => <Pressable key={name} accessibilityRole="button" onPress={() => applyClassification(name)} style={pill}><Text style={{ ...ink, color: colors.accent }}>{name}</Text></Pressable>)}</View> : null}
       {matches.filter(name => name.toLowerCase() !== 'congo').slice(0, 8).map((name) => <Pressable key={name} accessibilityRole="button" accessibilityLabel={dishOnly.has(name) ? `${name}. Dishes, no written recipes yet` : name} style={{ minHeight: 44, justifyContent: 'center' }} onPress={() => dishOnly.has(name) ? router.push(`/home/dishes?q=${encodeURIComponent(name)}` as never) : applyClassification(name)}><Text style={{ ...ink, color: colors.accent }}>{name}{dishOnly.has(name) ? <Text style={muted}> · dishes, no recipes yet</Text> : null}</Text></Pressable>)}
-      <Text style={ink}>Meal</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{['', 'breakfast', 'lunch', 'dinner'].map(value => <Choice key={value} label={value ? value[0].toUpperCase() + value.slice(1) : 'Any meal'} selected={meal === value} onPress={() => write({ meal: value })} />)}</View>
-      <Text style={ink}>Total time</Text>
-      <Text style={muted}>This limit is total time on the recipe card (prep + cook + required waiting), not hands-on time alone. A step that names a longer stretch than the limit is left out too.</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{[0, 15, 20, 30, 45, 60].map(value => <Choice key={value} label={value ? `${value} min or less` : 'Any time'} selected={time === value} onPress={() => write({ time: String(value || '') })} />)}</View>
-      <Text style={ink}>Diet</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}><Choice label="Any diet" selected={!dietList.length} onPress={() => write({ diet: '' })} />{DIET_CHOICES.map((choice) => <Choice key={choice.key} multi label={choice.label} selected={dietList.includes(choice.key)} onPress={() => write({ diet: toggleIn(dietList, choice.key).join(',') })} />)}</View>
-      {dietList.length ? <View style={{ gap: 4 }}>{dietList.map((key) => <Text key={key} style={muted}><Text style={ink}>{dietTitle(key)}.</Text> {DIET_CHOICES.find((choice) => choice.key === key)?.note}</Text>)}</View> : <Text style={muted}>Any diet is the default. Pick as many as you need, a recipe has to meet every one.</Text>}
-      {dietList.some((key) => key === 'low-carb' || key === 'high-protein') ? <Text style={muted}>{NUTRITION_NOTICE}</Text> : null}
+      </View> : null}
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: openIngredients }} onPress={() => setOpenIngredients((value) => !value)} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Text style={ink}>Ingredients</Text><Text style={muted}>{openIngredients ? 'Hide' : 'Show'}</Text></Pressable>
-      {openIngredients || width >= 720 ? <View style={{ gap: 12 }}>
+      {openIngredients ? <View style={{ gap: 12 }}>
         <Text style={ink}>Ingredients to include</Text>
         <Pressable accessibilityRole="button" onPress={()=>{setFilters(false);router.push('/home/ingredients-discovery');}}><Text style={{...muted, color:colors.accent}}>Have ingredients already? Cook with ingredients →</Text></Pressable>
         <TextInput accessibilityLabel="Find an ingredient to include" value={ingredientFind} onChangeText={setIngredientFind} maxLength={80} placeholder="Type an ingredient, then check it" placeholderTextColor={colors.textMuted} style={{ minHeight: 48, borderWidth: 1, borderColor: colors.line, borderRadius: 12, paddingHorizontal: 12, color: colors.text }} />
@@ -462,12 +465,12 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
         <Text style={muted}>{AVOID_NOTICE}</Text>
       </View> : null}
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: openEquip }} onPress={() => setOpenEquip((value) => !value)} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Text style={ink}>Equipment</Text><Text style={muted}>{openEquip ? 'Hide' : 'Show'}</Text></Pressable>
-      {openEquip || width >= 720 ? <View style={{ gap: 10 }}>
+      {openEquip ? <View style={{ gap: 10 }}>
         <Text style={muted}>Equipment can decide whether a recipe is cookable at all. Cuisine reads this from the written steps and equipment list.</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{EQUIPMENT_CHOICES.map((choice) => <Choice key={choice.key} multi label={choice.label} selected={equipmentKeys.includes(choice.key)} onPress={() => toggleEquipment(choice.key)} />)}</View>
       </View> : null}
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: openSource }} onPress={() => setOpenSource((value) => !value)} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Text style={ink}>Recipe source & testing</Text><Text style={muted}>{openSource ? 'Hide' : 'Show'}</Text></Pressable>
-      {openSource || width >= 720 ? <View style={{ gap: 12 }}>
+      {openSource ? <View style={{ gap: 12 }}>
         <Text style={ink}>Recipe creator</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}><Choice label="Anyone" selected={!creator} onPress={() => write({ creator: '' })} /><Choice label="Community cooks" selected={creator === 'community'} onPress={() => write({ creator: 'community' })} /><Choice label="Verified chefs" selected={creator === 'chef'} onPress={() => write({ creator: 'chef' })} /></View>
         <Text style={muted}>A cook is a verified chef only after their credentials are reviewed.</Text>
@@ -487,12 +490,12 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
     {query.trim() && (understood.q !== query.trim() || Number(understood.time) > 0 || understood.meal || ((understood as { diets?: string[] }).diets || []).length) ? <Text style={muted}>{understood.q ? `Searching for ${understood.q}` : 'Browsing recipes'}{[Number(understood.time) > 0 ? `${understood.time} min total or less` : '', understood.meal || '', ...((understood as { diets?: string[] }).diets || []).map(dietTitle)].filter(Boolean).map((part) => ` · ${part}`).join('')}</Text> : null}
     {chips.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{chips.map((item) => <Pressable key={item.label} accessibilityRole="button" accessibilityLabel={`Remove ${item.label.replace(/^With /, '')}`} onPress={item.clear} style={{ minHeight: 36, borderRadius: 999, backgroundColor: colors.warningSoft, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6 }}><Text style={{ color: colors.warning, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>{item.label}</Text><Text style={{ color: colors.warning, fontFamily: 'Figtree_600SemiBold' }}>×</Text></Pressable>)}</View> : null}
     {/* With nothing typed or filtered, Explore starts from the cook's pantry and every dish by cuisine. */}
-    {!active ? <ExploreKitchen /> : <Status loading={pending} loadingLabel="Finding recipes…" error={error ? "Couldn't load recipes. Check your connection and try again." : source === 'community' && data?.communityUnavailable ? "Couldn't load community recipes. Please try again." : ''} onRetry={reload}>
+    {!active ? <ExploreKitchen /> : <Status loading={pending} loadingLabel="Finding recipes…" error={error ? "The recipe catalog couldn’t load. Try again." : source === 'community' && data?.communityUnavailable ? "Couldn't load community recipes. Please try again." : ''} onRetry={reload}>
       {data?.communityUnavailable ? <Text style={muted}>Community recipes couldn't be loaded. <Text onPress={reload} style={{ color: colors.accent }}>Try again</Text></Text> : null}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}><Text accessibilityRole="header" style={{ ...heading, flex: 1 }}>{resultTitle}</Text></View>
       {leftOut.length ? <Pressable accessibilityRole="link" onPress={() => router.push('/profile/life')} style={{ gap: 4, padding: 12, borderRadius: 14, backgroundColor: colors.warningSoft }}><Text style={{ ...ink, color: colors.warning }}>Left out for your household · {leftOut.length}</Text><Text style={muted}>{leftOut.slice(0, 3).map((item) => `${item.title}: ${item.reason}`).join(' ')}{leftOut.length > 3 ? ` +${leftOut.length - 3} more.` : ''} Only written ingredient names are checked; this is not an allergy-safe label.</Text></Pressable> : null}
       {data?.corrected ? <Text style={muted}>Showing results for <Text style={ink}>{data.corrected}</Text>. <Text accessibilityRole="link" onPress={() => write({ q: `"${data.asked || query}"` })} style={{ ...ink, color: colors.accent }}>Search for “{data.asked || query}” instead</Text></Text> : null}
-      {data?.writtenCatalog ? <Text style={muted}>Showing the Cuisine recipes saved in the app. The wider catalog could not be reached.</Text> : null}
+      {data?.writtenCatalog ? <Text style={muted}>Showing matching recipes from Cuisine’s built-in catalog. <Text accessibilityRole="button" onPress={reload} style={{ color: colors.accent }}>Retry full catalog</Text></Text> : null}
       {results.ignored?.length ? <Text style={muted}>Cuisine cannot check {results.ignored.map((word: string) => `“${word}”`).join(', ')} against a recipe, so {results.ignored.length > 1 ? 'those words were' : 'that word was'} not applied. Time, meal, and the foods you named were.</Text> : null}
       {understood.unsupportedConstraints.length ? <Text accessibilityRole="alert" style={muted}>Diet exclusions such as “not vegan” are not supported in this search. No matching recipes or AI draft will be supplied for that request. Reword your request or select a positive dietary filter.</Text> : null}
       {query.trim().startsWith('@') ? <PeopleFinder embedded hideEmpty={Boolean(results.recipes.length || family)} initialQuery={query.trim()} /> : null}
@@ -504,7 +507,7 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
       {family && results.recipes.length ? <Text style={ink}>Recipes already written</Text> : null}
       {saveError ? <Text accessibilityLiveRegion="polite" style={{ color: colors.error, fontFamily: 'Figtree_400Regular' }}>{saveError}</Text> : null}
       {!showSuggestions && previewing && (results.completions || []).length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{results.completions.map((name) => <Pressable key={name} accessibilityRole="button" accessibilityLabel={`Search ${name}`} onPress={() => write({ q: name })} style={pill}><Text style={{ ...ink, color: colors.accent }}>{name}</Text></Pressable>)}</View> : null}
-      {!pending && listedRecipes.length ? previewing ? <View style={{ gap: 8 }}>{tiers.map((group) => <View key={group.tier || 'all'} style={{ gap: 8 }}>{group.tier ? <View accessibilityRole="header"><Text style={{ ...ink, fontFamily: 'Figtree_700Bold' }}>{group.title}</Text><Text style={muted}>{group.note}</Text></View> : null}{group.recipes.map((recipe) => <ResultRow key={recipe.id} title={recipe.title} lines={[[mealExperience(recipe).label, recipe.cuisine, cardTime(recipe)].filter(Boolean).join(' · '), recipeSourceLine(recipe)]} accent={rowNote(recipe)} action={recipe.source === 'historical' ? 'Draft' : 'Open'} onPress={() => openRecipe(recipe)} />)}</View>)}<Pressable accessibilityRole="button" onPress={() => setBrowse(true)} style={pill}><Text style={{ ...ink, color: colors.accent }}>See all results →</Text></Pressable></View> : <View style={{ gap: 18 }}>{tiers.map((group) => <View key={group.tier || 'all'} style={{ gap: 10 }}>{group.tier ? <View accessibilityRole="header" style={{ gap: 2 }}><Text style={{ ...ink, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>{group.title}</Text><Text style={muted}>{group.note}</Text></View> : null}<RecipeGrid recipes={group.recipes} base="/home/recipe" pageKey={`${pageKey}${group.tier ? `:${group.tier}` : ''}`} noteFor={rowNote} columns={split ? 3 : width >= 720 ? 2 : 1} savedIds={savedIds} onSave={toggleSave} onCook={cookRecipe} onOpen={openRecipe} /></View>)}</View> : null}
+      {!pending && listedRecipes.length ? previewing ? <View style={{ gap: 8 }}>{tiers.map((group) => <View key={group.tier || 'all'} style={{ gap: 8 }}>{group.tier ? <View accessibilityRole="header"><Text style={{ ...ink, fontFamily: 'Figtree_700Bold' }}>{group.title}</Text><Text style={muted}>{group.note}</Text></View> : null}{group.recipes.map((recipe) => <ResultRow key={recipe.id} title={recipe.title} lines={[[mealExperience(recipe).label, recipe.cuisine, cardTime(recipe)].filter(Boolean).join(' · '), recipeSourceLine(recipe)]} accent={rowNote(recipe)} action={recipe.source === 'historical' ? 'Draft' : 'Open'} onPress={() => openRecipe(recipe)} />)}</View>)}<Pressable accessibilityRole="button" onPress={() => setBrowse(true)} style={pill}><Text style={{ ...ink, color: colors.accent }}>See all results →</Text></Pressable></View> : <View style={{ gap: 18 }}>{tiers.map((group) => <View key={group.tier || 'all'} style={{ gap: 10 }}>{group.tier ? <View accessibilityRole="header" style={{ gap: 2 }}><Text style={{ ...ink, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>{group.title}</Text><Text style={muted}>{group.note}</Text></View> : null}<RecipeGrid recipes={group.recipes} base="/home/recipe" pageKey={`${pageKey}${group.tier ? `:${group.tier}` : ''}`} noteFor={rowNote} columns={split ? 3 : 2} savedIds={savedIds} onSave={toggleSave} onOpen={openRecipe} /></View>)}</View> : null}
       {/* Nothing fits the time limit: one short way out, without loosening the filter silently. */}
       {time > 0 && !pending && !results.recipes.length ? <View style={{ gap: 10 }}>
         <Text style={ink}>No recipe in the current catalog fits {time} minutes{country ? ` for ${countryLabel}` : cuisine ? ` for ${cuisine}` : ''}.</Text>
@@ -524,9 +527,9 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
       {missingPublished && exactDish && !willWrite ? <View style={{ gap: 10, padding: 22, borderRadius: 22, backgroundColor: colors.surfaceSoft }}>
         <Text style={heading}>{exactDish.name}{(exactDish.countries || []).length ? ` · ${(exactDish.countries || []).join(', ')}` : ''}</Text>
         {exactDish.summary ? <Text style={muted}>{exactDish.summary}</Text> : null}
-        <Text accessibilityLiveRegion="polite" style={muted}>{writingDish ? `Preparing ${exactDish.name}. AI-assisted. Not kitchen-tested.` : saveError || 'No stored recipe yet. Cuisine is preparing an AI-assisted draft for this dish.'}</Text>
+        <Text accessibilityLiveRegion="polite" style={muted}>{writingDish ? `Preparing ${exactDish.name}. AI-assisted. Not kitchen-tested.` : saveError || 'Cuisine has a dish record. A recipe for this version still needs to be found or drafted.'}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {saveError && !writingDish ? <Pressable accessibilityRole="button" onPress={() => draftDish(exactDish)} style={pill}><Text style={{ ...ink, color: colors.accent }}>Try again</Text></Pressable> : null}
+          {!writingDish && canAskForDraft ? <Pressable accessibilityRole="button" onPress={() => draftDish(exactDish)} style={pill}><Text style={{ ...ink, color: colors.accent }}>{saveError ? 'Try again' : 'Find a recipe or draft'}</Text></Pressable> : null}
           {(results.relatedDishes || []).length ? <Pressable accessibilityRole="button" onPress={() => write({ country: (matchCountry(exactDish.countries?.[0] || '') || countryByCode(exactDish.countries?.[0] || ''))?.code || country, q: '' })} style={pill}><Text style={ink}>Browse related dishes</Text></Pressable> : null}
         </View>
         {(results.relatedDishes || []).length ? <Section title="Related dishes" note="From the same part of the world. Different dishes, not other names for this one." items={results.relatedDishes} resetKey={pageKey} render={(dish: { name: string; countries?: string[]; recipeId?: string }) => <ResultRow key={dish.name} title={dish.name} lines={[(dish.countries || []).join(' · '), dish.recipeId ? 'Recipe in Cuisine' : 'Recipe on request']} action={dish.recipeId ? 'Open' : 'Draft'} onPress={() => dish.recipeId ? router.push(`/home/recipe/${dish.recipeId}` as never) : draftDish(dish)} />} /> : null}
@@ -534,16 +537,12 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
       {(data?.adaptations || []).length ? <Section title="Simplified adaptation" note="This is a shorter version already in Cuisine. It is not the standard dish." items={data?.adaptations || []} resetKey={pageKey} render={(recipe: Recipe) => <ResultRow key={recipe.id} title={recipe.title} lines={[[recipe.cuisine, cardTime(recipe)].filter(Boolean).join(' · '), 'Simplified adaptation']} action="Open" onPress={() => openRecipe(recipe)} />} /> : null}
       {plan?.fallback?.kind === 'choose' ? <View style={{ gap: 10 }}><Text style={ink}>{plan.fallback.reason}</Text>{(plan.fallback.choices || []).map((choice: { kind: string; name: string; label?: string; code?: string }) => <Pressable key={`${choice.kind}-${choice.name}`} accessibilityRole="button" accessibilityLabel={choice.label || choice.name} onPress={() => choice.kind === 'cuisine' ? write({ q: '', country: choice.code || '' }) : write({ q: choice.name })} style={pill}><Text style={ink}>{choice.label || choice.name}</Text></Pressable>)}</View> : null}
       {plan?.intent && (plan.intent.diet || plan.intent.meal || plan.intent.maximumMinutes || plan.intent.required?.length || plan.intent.excluded?.length || plan.intent.technique) ? <Text style={muted}>{[plan.intent.cuisine, plan.intent.meal, plan.intent.diet, plan.intent.maximumMinutes ? `under ${plan.intent.maximumMinutes} min` : '', plan.intent.technique, plan.intent.required?.length ? `with ${plan.intent.required.join(', ')}` : '', plan.intent.excluded?.length ? `without ${plan.intent.excluded.join(', ')}` : ''].filter(Boolean).join(' · ')}</Text> : null}
-      {plan?.fallback?.kind === 'generate' && !pending && !results.recipes.length && !generated.failed && !generated.writing && !generated.ready ? <View style={{ gap: 10, padding: 18, borderRadius: 18, backgroundColor: colors.surfaceSoft }}>
-        <Text style={muted}>{plan.fallback.reason} It will be labeled {plan.fallback.label || 'AI-assisted'} and is not kitchen-tested.{picked.avoid.length ? ` Keeps ${picked.avoid.map(avoidTitle).join(' and ')} out.` : ''}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Write an AI-assisted recipe for this search" onPress={() => draftDish({ name: quoted || query.trim() || [meal, dietList.map(dietTitle).join(' ')].filter(Boolean).join(' ') || 'this meal' })} style={pill}><Text style={{ ...ink, color: colors.accent }}>Write an AI-assisted recipe</Text></Pressable>
-      </View> : null}
       {results.notice ? <Text style={muted}>{results.notice}</Text> : null}
       {(results.alternatives || []).length ? <Section title="Missing a requested food" note="These recipes do not include every food in this search. The missing food is named on each one." items={results.alternatives} resetKey={pageKey} render={(recipe: Recipe & { constraintNote?: string }) => <ResultRow key={recipe.id} title={recipe.title} lines={[recipe.constraintNote || 'Does not meet every requested food.', [recipe.cuisine, cardTime(recipe)].filter(Boolean).join(' · ')]} action="Open" onPress={() => openRecipe(recipe)} />} /> : null}
       {(results.clarifications || []).length ? <View style={{ gap: 10 }}><Text style={ink}>{dishChoice ? 'Which dish did you mean?' : 'Which place did you mean?'}</Text>{results.clarifications.map((choice: { name: string; label?: string; code?: string; kind?: string; query?: string }) => <Pressable key={`${choice.kind}-${choice.code}-${choice.name}`} accessibilityRole="button" onPress={() => choice.kind === 'dish' ? write({ q: choice.query || choice.name }) : choice.kind === 'city' ? write({ q: choice.name }) : write({ q: '', country: choice.code || '' })} style={pill}><Text style={ink}>{choice.label || choice.name}</Text></Pressable>)}</View> : null}
       {results.geographic?.kind === 'city' ? <Text style={muted}>Dishes associated with {results.geographic.name}. Recipes below are from {results.geographic.countryName || 'that country'} and are not all local specialties. This is not every dish from there.</Text> : null}
       {!pending && !regional && !results.recipes.length && !generatedShown && !generated.failed && !missingPublished && !(results.clarifications || []).length ? <View style={{ gap: 14, padding: 22, borderRadius: 22, backgroundColor: colors.surfaceSoft }}>
-        <Text style={heading}>No exact match yet.</Text><Text style={muted}>{[countryLabel || cuisine, meal, picked.avoid.length ? `without ${picked.avoid.map(avoidTitle).join(' or ')}` : ''].filter(Boolean).length ? `Keep ${[countryLabel || cuisine, meal, picked.avoid.length ? `without ${picked.avoid.map(avoidTitle).join(' or ')}` : ''].filter(Boolean).join(' and ')}, or broaden your search. Each choice below names the constraint it changes.` : query.trim() ? `No published recipe matches “${query.trim()}” yet. Cuisine can write an AI-assisted recipe for it.` : 'Published recipes will appear here as cooks add them.'}</Text>
+        <Text style={heading}>No exact match yet.</Text><Text style={muted}>{[countryLabel || cuisine, meal, picked.avoid.length ? `without ${picked.avoid.map(avoidTitle).join(' or ')}` : ''].filter(Boolean).length ? `Keep ${[countryLabel || cuisine, meal, picked.avoid.length ? `without ${picked.avoid.map(avoidTitle).join(' or ')}` : ''].filter(Boolean).join(' and ')}, or broaden your search. Each choice below names the constraint it changes.` : query.trim() ? `No published recipe matches “${query.trim()}” yet. Check for a documented version or browse related recipes.` : 'Published recipes will appear here as cooks add them.'}</Text>
         {source === 'community' ? <Pressable accessibilityRole="button" onPress={() => write({ source: '' })} style={pill}><Text style={ink}>Include all recipe sources</Text></Pressable> : null}
         {source === 'catalog' ? <Pressable accessibilityRole="button" onPress={() => write({ source: '' })} style={pill}><Text style={ink}>Include community recipes too</Text></Pressable> : null}
         {meal ? <Pressable accessibilityRole="button" onPress={() => write({ meal: '' })} style={pill}><Text style={ink}>Drop {meal}. Keep the rest of this search.</Text></Pressable> : null}
@@ -551,15 +550,15 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
         {country ? <Pressable accessibilityRole="button" onPress={() => write({ country: '' })} style={pill}><Text style={ink}>Search beyond {countryLabel}. Keep the rest of this search.</Text></Pressable> : null}
         {cuisine && !country ? <Pressable accessibilityRole="button" onPress={() => write({ cuisine: '' })} style={pill}><Text style={ink}>Search beyond {cuisine}. Keep the rest of this search.</Text></Pressable> : null}
         {(results.excluded || []).length ? null : results.suggestions.map((name) => <Pressable key={name} accessibilityRole="button" onPress={() => write({ q: name })} style={pill}><Text style={{ ...ink, color: colors.accent }}>Try {name}</Text></Pressable>)}
-        {query.trim() ? <Pressable accessibilityRole="button" accessibilityLabel="Find or draft this recipe" onPress={() => draftDish({ name: query.trim() })} style={pill}><Text style={{ ...ink, color: colors.accent }}>Find or draft this recipe{picked.avoid.length ? ` without ${picked.avoid.map(avoidTitle).join(' or ')}` : ''}</Text></Pressable> : null}
-        {(meal || time || country || cuisine || dietList.length || picked.avoid.length) ? <Pressable accessibilityRole="button" onPress={() => draftDish({ name: ['A', meal || 'meal', dietList.length ? dietList.map(dietTitle).join(' ') : '', quoted ? `matching ${quoted}` : '', country ? `from ${countryLabel}` : '', time ? `ready in ${time} minutes` : '', picked.avoid.length ? `without ${picked.avoid.map(avoidTitle).join(' or ')}` : ''].filter(Boolean).join(' ') })} style={pill}><Text style={{ ...ink, color: colors.accent }}>Write a recipe for these filters</Text></Pressable> : null}
+        {query.trim() && canAskForDraft ? <Pressable accessibilityRole="button" accessibilityLabel="Find or draft this recipe" onPress={() => draftDish({ name: query.trim() })} style={pill}><Text style={{ ...ink, color: colors.accent }}>Find a recipe or draft{picked.avoid.length ? ` without ${picked.avoid.map(avoidTitle).join(' or ')}` : ''}</Text></Pressable> : null}
+        {(!query.trim() && (meal || time || country || cuisine || dietList.length || picked.avoid.length)) ? <Pressable accessibilityRole="button" onPress={() => draftDish({ name: ['A', meal || 'meal', dietList.length ? dietList.map(dietTitle).join(' ') : '', quoted ? `matching ${quoted}` : '', country ? `from ${countryLabel}` : '', time ? `ready in ${time} minutes` : '', picked.avoid.length ? `without ${picked.avoid.map(avoidTitle).join(' or ')}` : ''].filter(Boolean).join(' ') })} style={pill}><Text style={{ ...ink, color: colors.accent }}>Write a recipe for these filters</Text></Pressable> : null}
         {(results.related || []).length ? <Section title="Related recipes" note="Similar, but not the dish you searched for." items={results.related} resetKey={pageKey} render={(recipe: Recipe) => <ResultRow key={recipe.id} title={recipe.title} lines={[[recipe.cuisine, cardTime(recipe)].filter(Boolean).join(' · '), recipe.source === 'historical' ? 'Recipe on request' : recipeSourceLine(recipe)]} action={recipe.source === 'historical' ? 'Draft' : 'Open'} onPress={() => openRecipe(recipe)} />} /> : null}
-        {chips.filter(Boolean).length ? <Pressable accessibilityRole="button" onPress={() => write({ q: '', country: '', cuisine: '', time: '', meal: '', diet: '', avoid: '', creator: '', ai: '', tested: '', difficulty: '', source: '', ingredients: '', sort: 'relevance' })} style={pill}><Text style={ink}>Clear all and browse recipes</Text></Pressable> : null}
+        {chips.filter(Boolean).length ? <Pressable accessibilityRole="button" onPress={() => write({ q: '', country: '', cuisine: '', time: '', meal: '', diet: '', avoid: '', creator: '', ai: '', tested: '', difficulty: '', source: '', ingredients: '', sort: 'relevance', equipment: '', exclude: '' })} style={pill}><Text style={ink}>Clear all and browse recipes</Text></Pressable> : null}
       </View> : null}
       {!previewing && (results.hasMore || index > 0) ? <ResultPager label="recipe results" page={{ index, pages: results.hasMore ? index + 2 : index + 1, previous: () => setPosition({ key: pageKey, index: Math.max(0, index - 1) }), next: () => { if (data?.nextCursor) cursors.current.set(`${pageKey}:${index + 1}`, data.nextCursor); setPosition({ key: pageKey, index: index + 1 }); } }} /> : null}
       {query.trim().startsWith('@') ? <Pressable accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }} onPress={() => router.push({ pathname: '/challenges/feed', params: { lane: 'following', chef: query.trim().replace(/^@/, '') } })}><Text style={{ ...ink, color: colors.accent }}>Find cooks in Community →</Text></Pressable> : null}
     </Status>}
-    {chips.filter(Boolean).length && active && !pending && !error && !results.recipes.length && !generatedShown ? <Pressable accessibilityRole="button" onPress={() => write({q:'', country:'', cuisine:'', time:'', diet:'', avoid:'', creator:'', ai:'', tested:'', difficulty:'', meal:'', source:'', ingredients:''})} style={{minHeight:44, justifyContent:'center'}}><Text style={{...ink, color:colors.accent}}>Browse the catalog without these filters →</Text></Pressable> : null}
+
     </View>
   </Page>;
 }

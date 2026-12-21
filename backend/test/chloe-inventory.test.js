@@ -1,5 +1,6 @@
+import { needsTrustedStage1Lookup } from '../../shared/chloe-voice-stage1.js';
 import assert from 'node:assert/strict';
-import { conversationInventory, inventoryIntent, inventoryStatus, pantryContext, savedInventoryReply } from '../../shared/chloe-inventory.js';
+import { inventoryCorrections, restoreInventoryCorrections, conversationInventory, spokenPantryStatement, pantryMealBrief, inventoryIntent, inventoryStatus, pantryContext, savedInventoryReply } from '../../shared/chloe-inventory.js';
 import { admitChloeAudio } from '../../shared/chloe-voice-gate.js';
 import { rankPantryRecipes } from '../../shared/pantry-match.js';
 
@@ -15,6 +16,48 @@ const recipes = [
 ];
 
 describe('Chloe conversation inventory', () => {
+  it('routes a natural spoken meal question to the kitchen suggestion flow', () => {
+    const question = 'What do you think I should cook?';
+    assert.deepEqual(inventoryIntent(question), { kind: 'ideas' });
+    assert.equal(admitChloeAudio(question, { active: true }), true);
+  });
+
+  it('keeps food, deadline, and yield separate in a single spoken brief', () => {
+    const message = 'I have eggs, tomatoes, and onions, 20 minutes, and I’m cooking for two.';
+    assert.deepEqual(pantryMealBrief(message), { foods: 'eggs, tomatoes, and onions', minutes: 20, servings: 2 });
+    assert.equal(admitChloeAudio(message, { active: true }), true);
+    assert.equal(pantryMealBrief('I have eggs, 0 minutes, for two'), null);
+  });
+
+  it('keeps negative stock corrections and the age of confirmations through a session reload', () => {
+    const memory = { removed: new Set(['Rice']), fridgeEmpty: true, confirmed: [{name: 'Beans', amount: '1', updatedAt: '2026-10-01'}] };
+    const saved = JSON.parse(JSON.stringify(inventoryCorrections(memory)));
+    const restored = restoreInventoryCorrections(saved);
+    assert.equal(restored.active, true);
+    const rows = conversationInventory(stock, restored.removed, restored.confirmed, restored.fridgeEmpty, now);
+    assert.deepEqual(rows.map(row => row.name), ['Beans']);
+    assert.equal(rows[0].uncertain, true);
+    assert.equal(restoreInventoryCorrections().active, false);
+  });
+
+  it('keeps rice, spinach, and unmeasured chicken from successive spoken turns', () => {
+    assert.equal(spokenPantryStatement('Ah, yes, I have some rice and spinach.'), 'rice and spinach');
+    assert.equal(spokenPantryStatement('I have some other chicken, just small.'), 'chicken');
+    assert.equal(spokenPantryStatement('I have a question about Saturday.', { inKitchenConversation: true }), '');
+  });
+
+  it('routes the reported pantry follow-up to saved inventory even with spoken lead-ins', () => {
+    for (const message of ['Okay, what do I have in my pantry?', 'Hey, Chloe, okay, what do I have in my pantry?', 'Well, what is in my pantry?']) {
+      const turn = inventoryIntent(message);
+      assert.deepEqual(turn, { kind: 'list', location: 'pantry' });
+      assert.equal(needsTrustedStage1Lookup(message), true);
+      assert.match(savedInventoryReply([{ name: 'Rice', amount: '300', unit: 'g' }], turn.location), /Rice 300 g/);
+      assert.equal(savedInventoryReply([], turn.location), 'Nothing is saved in your pantry yet.');
+      assert.match(savedInventoryReply(null, turn.location), /couldn’t check/);
+    }
+    assert.deepEqual(inventoryIntent('What do I have in My Kitchen?'), { kind: 'list', location: 'all' });
+  });
+
   it('reads a named pantry-enough ask without trailing save chatter', () => {
     assert.deepEqual(inventoryIntent('Do I have everything for Egusi soup?'), { kind: 'enough', dish: 'Egusi soup' });
     assert.deepEqual(

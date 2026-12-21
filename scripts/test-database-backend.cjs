@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');const fs=require('node:fs');const os=
 const {io}=require('socket.io-client');
 const event=(socket,name)=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Socket event timed out: '+name)),3000);socket.once(name,(value)=>{clearTimeout(timer);resolve(value);});});
 const root=path.resolve(__dirname,'..');const dir=fs.mkdtempSync(path.join(os.tmpdir(),'cuisine-secure-api-'));const port=5583;const api=`http://127.0.0.1:${port}/api`;let child;let log='';
-async function start(){child=spawn(process.execPath,[path.join(root,'backend/index.js')],{cwd:path.join(root,'backend'),env:{...process.env,NODE_ENV:'e2e',CUISINE_DATABASE:'1',CUISINE_DB_DIR:path.join(dir,'db'),CUISINE_IMPORT_DIR:dir,DATA_DIR:dir,VIDEO_DIR:path.join(dir,'videos'),PORT:String(port),OPENAI_API_KEY:'test-key',VERCEL:''},stdio:['ignore','pipe','pipe']});child.stdout.on('data',x=>{log=(log+x).slice(-3000)});child.stderr.on('data',x=>{log=(log+x).slice(-3000)});for(let i=0;i<150;i++){if(child.exitCode!==null)throw new Error('Test API exited: '+log);try{const r=await fetch(api+'/system/health');if(r.ok)return;}catch{}await new Promise(r=>setTimeout(r,100));}throw new Error('API did not start: '+log);}
+async function start(){child=spawn(process.execPath,[path.join(root,'backend/index.js')],{cwd:path.join(root,'backend'),env:{...process.env,NODE_ENV:'e2e',DATABASE_URL:'',CUISINE_DATABASE:'1',CUISINE_DB_DIR:path.join(dir,'db'),CUISINE_IMPORT_DIR:dir,DATA_DIR:dir,VIDEO_DIR:path.join(dir,'videos'),PORT:String(port),OPENAI_API_KEY:'test-key',VERCEL:''},stdio:['ignore','pipe','pipe']});child.stdout.on('data',x=>{log=(log+x).slice(-3000)});child.stderr.on('data',x=>{log=(log+x).slice(-3000)});for(let i=0;i<600;i++){if(child.exitCode!==null)throw new Error('Test API exited: '+log);try{const r=await fetch(api+'/system/health');if(r.ok)return;}catch{}await new Promise(r=>setTimeout(r,100));}throw new Error('API did not start: '+log);}
 async function stop(){if(child&&child.exitCode===null){const exit=new Promise(r=>child.once('exit',r));child.kill('SIGTERM');await exit;}}
 async function call(route,{token,body,method,expected=200}={}){const response=await fetch(api+route,{method:method||(body?'POST':'GET'),headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},...(body?{body:JSON.stringify(body)}:{})});const result=await response.json();assert.equal(response.status,expected,`${route}: ${result.error||response.status}`);return result;}
 (async()=>{try{
@@ -18,7 +18,7 @@ await call(`/library/recipes/${secret.id}?personId=${owner.account.id}`,{expecte
 await call('/library/recipes/'+pub.id+'/like',{token:other.sessionToken,body:{personId:other.account.id}});
 await call('/library/recipes/'+secret.id+'/like',{token:other.sessionToken,body:{personId:other.account.id},expected:404});
 assert.equal((await call('/feed',{token,body:{personId:owner.account.id,text:'Carrot broth',recipeId:pub.id}})).post.recipeId,pub.id);
-await call('/voice/realtime',{body:{recipeId:pub.id},expected:401});await call('/voice/realtime',{token:other.sessionToken,body:{recipeId:secret.id},expected:404});
+await call('/voice/realtime',{body:{roomCode:'PRIVATE-TEST'},expected:401});await call('/voice/realtime',{token:other.sessionToken,body:{recipeId:secret.id},expected:404});
 const variation=(await call('/library/recipes',{token:other.sessionToken,body:{...base,personId:other.account.id,name:other.account.name,title:'My carrot variation',privacy:'private',sourceRecipeId:pub.id,sourceRecipeTitle:'Forged title',sourceRecipeAuthor:'Forged author'}})).recipe;
 assert.notEqual(variation.id,pub.id);assert.equal(variation.ownerId,other.account.id);assert.equal(variation.sourceRecipeTitle,pub.title);assert.equal(variation.sourceRecipeAuthor,owner.account.name);assert.equal((await call('/library/recipes/'+pub.id)).recipe.title,pub.title);
 await call('/library/recipes',{token:other.sessionToken,body:{...base,personId:other.account.id,name:other.account.name,title:'Forbidden private source',privacy:'private',sourceRecipeId:secret.id},expected:404});
@@ -46,8 +46,8 @@ assert.equal(uploadedResponse.status,200);const upload=await uploadedResponse.js
 assert.equal((await fetch(api.replace('/api','')+upload.url)).status,404);
 assert.equal((await fetch(api.replace('/api','')+upload.previewUrl)).status,200);
 const processing=await call('/media/jobs',{token,body:{url:upload.url}});let prepared;for(let i=0;i<100;i++){prepared=(await call('/media/jobs/'+processing.job.id,{token})).job;if(['ready','failed'].includes(prepared.status))break;await new Promise(r=>setTimeout(r,100));}assert.equal(prepared.status,'ready',prepared.error);
-const videoPost=(await call('/feed',{token,body:{personId:owner.account.id,text:'Private video',audience:'private',video:{url:prepared.url,duration:1},rightsConfirmed:true}})).post;
-await call('/feed',{token:other.sessionToken,body:{personId:other.account.id,text:'Copied clip',video:{url:upload.url}},expected:403});
+const videoPost=(await call('/feed',{token,body:{personId:owner.account.id,text:'Private video',audience:'private',meal:'dinner',cuisine:'Test kitchen',minutes:10,video:{url:prepared.url,duration:1},rightsConfirmed:true}})).post;
+await call('/feed',{token:other.sessionToken,body:{personId:other.account.id,text:'Copied clip',meal:'dinner',cuisine:'Test kitchen',minutes:10,video:{url:upload.url}},expected:403});
 assert.ok(videoPost.video.url.includes('mediaTicket='));
 assert.equal((await fetch(api.replace('/api','')+videoPost.video.url)).status,200);
 assert.equal((await fetch(api.replace('/api','')+upload.url,{headers:{Authorization:`Bearer ${other.sessionToken}`}})).status,404);

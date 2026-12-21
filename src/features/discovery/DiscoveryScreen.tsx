@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useWindowDimensions } from '@/kit/appWindow';
 import { formatMinutes } from '@/lib/time';
 import { amountLabel } from '../../../shared/quantity-display';
-import { ActivityIndicator, FlatList, Image, ScrollView, TextInput, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View, ViewToken } from 'react-native';
+import { ActivityIndicator, FlatList, Image, ScrollView, TextInput, Platform, Pressable, StyleSheet, Text, View, ViewToken } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -32,7 +33,7 @@ const white = '#FFF4E1';
 const palette = ['#3E2C40', '#45343A', '#3E3430', '#33303F', '#44383C'];
 
 function Action({ icon, label, selected, onPress }: {icon: IconName; label: string; selected?: boolean; onPress: () => void}) {
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{selected}} onPress={onPress} style={s.action}><View style={[s.actionIcon, selected && {backgroundColor:'#BA644B'}]}><Icon name={icon} size={23} color={white} /></View><Text style={s.actionText}>{label}</Text></Pressable>;
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{selected}} onPress={onPress} style={s.action}><View style={[s.actionIcon, selected && {backgroundColor:'#234736'}]}><Icon name={icon} size={23} color={white} /></View><Text style={s.actionText}>{label}</Text></Pressable>;
 }
 
 // Follow a cook from wherever you meet them. Private cooks approve requests first, so the pill says
@@ -303,6 +304,8 @@ export function DiscoveryScreen() {
     <Sheet visible={help} onClose={() => setHelp(false)} title="About this clip" tone="warm">
       <Text style={{ color: '#58483D', lineHeight: 22 }}>{items[active]?.reason}</Text>
       {!items[active]?.recipe?.ingredients?.length ? <Text style={{ color: '#58483D' }}>Ingredients are unknown for this clip.</Text> : null}
+      <SheetRow icon="cal" label="Browse occasions" onPress={() => { setHelp(false); router.push('/home/occasions'); }} />
+      <SheetRow icon="explore" label="All destinations" onPress={() => { setHelp(false); router.push('/menu'); }} />
       <SheetRow icon="more" label="Show less like this" onPress={() => void showLess()} />
       <SheetRow icon="filter" label="Discovery preferences" onPress={async () => {
         try { setInterests((await discoveryPreferences()).interests.join(', ')); setHelp(false); setSettings(true); }
@@ -315,13 +318,13 @@ export function DiscoveryScreen() {
 const s=StyleSheet.create({
   postButton: { backgroundColor: '#FFF4E1', borderRadius: 22, paddingHorizontal: 12, minHeight: 44, justifyContent: 'center' },
   spokenCaption: { alignSelf: 'center', backgroundColor: '#171713', color: white, padding: 7, fontSize: 15, textAlign: 'center' },
-  screen:{flex:1,backgroundColor:'#1D1510',overflow:'hidden'},slide:{alignItems:'center',justifyContent:'center'},stage:{width:'100%',height:'100%',overflow:'hidden'},stageWide:{maxWidth:560,shadowColor:'#000',shadowOpacity:.5,shadowRadius:48,shadowOffset:{width:0,height:0}},center:{flex:1,justifyContent:'center',alignItems:'center',gap:16,padding:28},dim:{color:'#C3CEC6',fontSize:15,textAlign:'center'},emptyTitle:{color:white,fontFamily:'Figtree_700Bold',fontSize:28,textAlign:'center'},
-  top:{position:'absolute',top:0,left:0,right:0,height:66,paddingHorizontal:14,paddingTop:8,paddingBottom:8,flexDirection:'row',alignItems:'center',justifyContent:'space-between',backgroundColor:'rgba(29,21,16,.8)'},topName:{flexDirection:'row',alignItems:'center',gap:10},brand:{color:white,fontFamily:'Figtree_700Bold',fontSize:25},liveDot:{width:6,height:6,borderRadius:3,backgroundColor:'#C6D9B9'},topActions:{flexDirection:'row',gap:8},circle:{width:42,height:42,borderRadius:24,backgroundColor:'rgba(255,255,255,.12)',justifyContent:'center',alignItems:'center'},
-  feedTabs: { flexDirection: 'row', alignItems: 'center', borderRadius: 28, padding: 2, backgroundColor: 'rgba(20,15,11,.82)', borderWidth: 1, borderColor: 'rgba(249,226,190,.28)' },
+  screen:{flex:1,backgroundColor:'#181C19',overflow:'hidden'},slide:{alignItems:'center',justifyContent:'center'},stage:{width:'100%',height:'100%',overflow:'hidden'},stageWide:{maxWidth:560,shadowColor:'#000',shadowOpacity:.5,shadowRadius:48,shadowOffset:{width:0,height:0}},center:{flex:1,justifyContent:'center',alignItems:'center',gap:16,padding:28},dim:{color:'#C3CEC6',fontSize:15,textAlign:'center'},emptyTitle:{color:white,fontFamily:'Figtree_700Bold',fontSize:28,textAlign:'center'},
+  top:{position:'absolute',top:0,left:0,right:0,height:66,paddingHorizontal:14,paddingTop:8,paddingBottom:8,flexDirection:'row',alignItems:'center',justifyContent:'space-between',backgroundColor:'rgba(24,28,25,.82)'},topName:{flexDirection:'row',alignItems:'center',gap:10},brand:{color:white,fontFamily:'Figtree_700Bold',fontSize:25},liveDot:{width:6,height:6,borderRadius:3,backgroundColor:'#C6D9B9'},topActions:{flexDirection:'row',gap:8},circle:{width:42,height:42,borderRadius:24,backgroundColor:'rgba(255,255,255,.12)',justifyContent:'center',alignItems:'center'},
+  feedTabs: { flexDirection: 'row', alignItems: 'center', borderRadius: 28, padding: 2, backgroundColor: 'rgba(24,28,25,.82)', borderWidth: 1, borderColor: 'rgba(145,170,150,.45)' },
   feedTab: { minHeight: 44, paddingHorizontal: 11, borderRadius: 22, justifyContent: 'center' },
-  feedTabActive: { backgroundColor: '#F5DFC0' },
+  feedTabActive: { backgroundColor: '#E7ECE4' },
   feedTabText: { color: white, fontFamily: 'Figtree_600SemiBold', fontSize: 13 },
-  feedTabTextActive: { color: '#281A11' },
+  feedTabTextActive: { color: '#181C19' },
   slideTop:{position:'absolute',top:74,left:24,right:20,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},tag:{color:white,fontFamily:'Figtree_600SemiBold',fontSize:10,letterSpacing:1.6,borderWidth:1,borderColor:'rgba(255,255,255,.3)',borderRadius:6,paddingHorizontal:10,paddingVertical:7,backgroundColor:'rgba(0,0,0,.12)'},
   editorial:{position:'absolute',top:'23%',left:28,right:28,gap:8},editorialLabel:{color:'#BDCAB8',fontFamily:'Figtree_600SemiBold',fontSize:10,letterSpacing:2.5,marginBottom:10},ingredient:{color:'#E9ECDD',fontFamily:'Figtree_700Bold',fontSize:32,lineHeight:40},editorialLine:{width:44,height:1,backgroundColor:'#A6B59F',marginTop:8},editorialNote:{color:'#BCC6B6',fontFamily:'Figtree_400Regular',fontSize:13,marginTop:6},
   caption:{position:'absolute',bottom:24,left:18,right:76,gap:8},byline:{flexDirection:'row',alignItems:'center',gap:8},follow:{minHeight:30,borderRadius:15,borderWidth:1,paddingHorizontal:12,justifyContent:'center'},followLarge:{alignSelf:'flex-start',minHeight:44,borderRadius:22,paddingHorizontal:22},followText:{fontFamily:'Figtree_700Bold',fontSize:12},avatar:{width:28,height:28,borderRadius:16,borderWidth:1,borderColor:'rgba(255,255,255,.3)',alignItems:'center',justifyContent:'center'},bylineText:{color:white,fontFamily:'Figtree_600SemiBold',fontSize:12},title:{color:white,fontFamily:'Figtree_700Bold',fontSize:40,lineHeight:45,letterSpacing:-1.1},meta:{color:'#D2DBD4',fontFamily:'Figtree_500Medium',fontSize:12,lineHeight:18},description:{color:'#C5CEC8',fontFamily:'Figtree_400Regular',fontSize:13,lineHeight:19},primary:{backgroundColor:'#F5F3E9',borderRadius:12,paddingHorizontal:16,paddingVertical:15,minHeight:48,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,marginTop:4},primaryText:{color:'#2C3326',fontFamily:'Figtree_700Bold',fontSize:13},

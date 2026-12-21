@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { advanceCookGuide, guideReplyAgrees } from '../../shared/cook-guide.js';
+import { admitChloeAudio } from '../../shared/chloe-voice-gate.js';
+import { voiceSessionConfig } from '../voice-realtime.js';
+import { advanceCookGuide, guideReplyAgrees, restoreCookGuide } from '../../shared/cook-guide.js';
 import { runAgent, makeAgentTools } from '../agent.js';
 import { pantryReadiness } from '../../shared/pantry-match.js';
 
@@ -164,6 +166,38 @@ describe('Chloe cook-along', () => {
     assert.match(steps[5].say, /potato masher/i);
     assert.match(steps[5].say, /chunky/i);
     assert.doesNotMatch(steps[5].say, /blend until/i);
+
+    const extra = advanceCookGuide('Actually, make enough for tomorrow too.', steps[5].turn);
+    assert.equal(extra.turn.cook.servings, 2);
+    assert.equal(extra.turn.cook.step, 'mash');
+    assert.equal(extra.turn.cook.blender, 'none');
+    assert.match(advanceCookGuide('hey', JSON.parse(JSON.stringify(extra.turn))).say, /potato masher/i);
+
+    const transcript = JSON.parse(JSON.stringify(lines.flatMap((text, index) => [
+      { role: 'user', text }, { role: 'assistant', text: steps[index].say },
+    ])));
+    for (let index = 0; index < lines.length; index += 1) {
+      assert.equal(admitChloeAudio(lines[index], { active: true, spoken: steps[index - 1]?.say }), true, lines[index]);
+    }
+    const restored = restoreCookGuide(null, transcript);
+    const resumed = advanceCookGuide('hey', restored);
+    assert.equal(resumed.turn.cook.step, 'mash');
+    assert.equal(resumed.turn.cook.servings, 1);
+    assert.equal(resumed.turn.cook.blender, 'none');
+    assert.equal(resumed.turn.cook.squashForm, 'frozen_cubed');
+    assert.equal(resumed.turn.cook.onion, 'soft');
+    assert.match(resumed.say, /still on butternut squash soup.*potato masher/i);
+    const watery = advanceCookGuide('It is too watery.', resumed.turn);
+    assert.equal(watery.turn.cook.step, 'mash');
+    assert.equal(watery.turn.cook.blender, 'none');
+    assert.match(watery.say, /lid off.*coats the back of a spoon/i);
+    assert.doesNotMatch(watery.say, /splash of stock/i);
+
+    const config = voiceSessionConfig(null, 0, { mode: 'chloe', cook: restored.cook, context: { gateAudio: true, history: transcript } });
+    assert.equal(config.audio.input.turn_detection.create_response, false);
+    assert.equal(config.audio.input.turn_detection.interrupt_response, false);
+    assert.match(config.instructions, /never replay an opening/i);
+    assert.doesNotMatch(config.instructions, /Opening cue/);
   });
 
   it('explains, repeats, and writes the whole recipe as three different replies', () => {

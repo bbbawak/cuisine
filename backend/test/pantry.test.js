@@ -1,5 +1,75 @@
 import assert from 'assert';
-import { alreadyRecorded, applyStatement, applyStock, cookUsage, deduct, groceryStore, isEdible, mergeDrafts, parseQuickAdd, parseStatement, quantityGaps, sameFood, scanStamp } from '../../src/lib/pantry.js';
+import { admitChloeAudio, chloePantryStatement, isUseFirstAsk } from '../../shared/chloe-voice-gate.js';
+import { alreadyRecorded, applyStatement, applyStock, cookUsage, deduct, groceryStore, isEdible, mergeDrafts, parseQuickAdd, parseStatement, proposals, quantityGaps, reviewScannedGroceries, sameFood, scanStamp } from '../../src/lib/pantry.js';
+
+describe('pantry capture and cooking use', () => {
+  it('routes recorded voice and typed pantry commands through the same measured inventory logic', () => {
+    const add = 'Add 12 eggs to my pantry';
+    const correction = 'I actually have eight eggs';
+    assert.ok(admitChloeAudio(add, { active: true }));
+    assert.ok(admitChloeAudio(correction, { active: true }));
+    assert.ok(admitChloeAudio('confirm pantry update', { active: true }));
+    assert.ok(admitChloeAudio('What should I use first?', { active: true }));
+    assert.ok(isUseFirstAsk('What should I use first?'));
+    assert.equal(chloePantryStatement('I have chicken and rice to cook'), '');
+    const preview = parseStatement(chloePantryStatement(add), []);
+    assert.equal(preview.confirm, true);
+    const original = applyStatement([], preview).items;
+    assert.equal(original[0].amount, '12');
+    const revised = applyStatement(original, parseStatement(chloePantryStatement(correction), original)).items;
+    assert.equal(revised[0].amount, '8');
+    assert.equal(original[0].amount, '12');
+  });
+
+  it('keeps explicitly frozen groceries in the freezer', () => {
+    assert.equal(groceryStore('Frozen chicken thighs'), 'freezer');
+  });
+
+  it('filters non-food and payment lines without fabricating receipt quantities', () => {
+    const reviewed = reviewScannedGroceries([
+      { name: 'Frozen chicken thighs', quantity: '1/2', unit: 'lb' },
+      { name: 'Milk', quantity: '1–2', unit: 'carton' },
+      { name: 'Unclear berry item', quantity: '', uncertain: true },
+      { name: 'Sales tax 7%', quantity: '1' },
+      { name: 'Visa ending 0123', quantity: '1' },
+      { name: 'Paper towels', quantity: '2' },
+      null,
+    ], 'receipt');
+    assert.deepEqual(reviewed.map(({ name, quantity, unit, location, uncertain }) => [name, quantity, unit, location, uncertain]), [
+      ['Frozen chicken thighs', '0.5', 'lb', 'freezer', false],
+      ['Milk', '', '', 'fridge', true],
+      ['Unclear berry item', '', '', 'fridge', true],
+    ]);
+    const saved = mergeDrafts([{ name: 'Milk', amount: '2', unit: 'carton', location: 'fridge' }], reviewed);
+    assert.equal(saved.items.find(item => item.name === 'Milk').amount, '2');
+    assert.ok(saved.items.some(item => item.name === 'Milk' && item.amount === '' && item.uncertain));
+    const weighed = reviewScannedGroceries([
+      { name: 'Eggs', quantity: '12', unit: 'piece' },
+      { name: 'VOID Eggs', quantity: '12', unit: 'piece' },
+      { name: 'Milk', quantity: '-1', unit: 'carton' },
+      { name: 'Bananas', quantity: '1.42', unit: 'lb' },
+      { name: 'Broth', quantity: '2', unit: 'x 32 fl oz' },
+      { name: 'Laundry detergent', quantity: '1', unit: 'bottle' },
+      { name: 'Coupon', quantity: '1' },
+    ], 'receipt');
+    assert.deepEqual(weighed.map((item) => [item.name, item.quantity, item.unit, item.packageCount || '', item.packageSize || '']), [
+      ['Bananas', '1.42', 'lb', '', ''],
+      ['Broth', '2', '', '2', '32 fl oz'],
+    ]);
+  });
+
+  it('preserves fractional use and leaves unmeasured stock alone', () => {
+    const stock = [
+      { id: 'oil', name: 'Olive oil', amount: '2', unit: 'cup' },
+      { id: 'lettuce', name: 'Lettuce', amount: '', unit: 'piece' },
+    ];
+    const [use] = proposals({ ingredients: [{ name: 'Olive oil', amount: '1/2', unit: 'cup' }] }, stock);
+    assert.equal(use.quantity, '0.5');
+    const updated = deduct(stock, [use]).items;
+    assert.equal(updated.find(row => row.id === 'oil').amount, '1.5');
+    assert.equal(updated.find(row => row.id === 'lettuce').amount, '');
+  });
+});
 
 describe('quick add', () => {
   it('parses a grocery sentence into names, quantities, and units', () => {

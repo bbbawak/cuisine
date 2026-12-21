@@ -48,6 +48,31 @@ describe('Cuisine AI Chef planner HTTP', function () {
     return { status: response.status, body: await response.json() };
   };
 
+  it('serves the corrected Ndolé card with a stable revision', async () => {
+    const endpoint = base + '/api/recipes/ndole';
+    const response = await fetch(endpoint);
+    assert.equal(response.status, 200);
+    const { recipe } = await response.json();
+    assert.match(recipe.revision, /^[a-f0-9]{64}$/);
+    assert.equal(recipe.servings, 6);
+    assert.ok(recipe.ingredients.some(({ name }) => /raw shelled groundnuts/i.test(name)));
+    assert.ok(!recipe.ingredients.some(({ name }) => /peanut butter|cooking liquid/i.test(name)));
+    assert.ok(recipe.originSources.length > 0);
+    assert.equal((await (await fetch(endpoint)).json()).recipe.revision, recipe.revision);
+  });
+
+  it('reads Waakye from the same card revision without resolving another recipe', async () => {
+    const { recipe } = await (await fetch(base + '/api/recipes/waakye')).json();
+    const response = await fetch(base + '/api/chef/action', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'get_recipe_step', args: { recipe_id: 'waakye', step: 1 } }),
+    });
+    assert.equal(response.status, 200);
+    const { result } = await response.json();
+    assert.equal(result.recipeRevision, recipe.revision);
+    assert.equal(result.text, recipe.steps[0]);
+  });
+
   it('treats the dinner request as limits, never as a model call', async () => {
     const { status, body } = await ask({ message: 'Chef, I have chicken, rice, tomatoes, and onions. What can I make for dinner in 30 minutes? I don\'t have an oven.', pantry: [] });
     assert.equal(status, 200);

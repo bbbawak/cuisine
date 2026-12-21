@@ -38,13 +38,17 @@ const home = read('src/features/home/HomeScreen.tsx');
 assert.equal((home.match(/<HomeSearch \/>/g) || []).length, 1);
 assert(home.indexOf('<HomeSearch />') < home.indexOf('<Discover '), 'Search sits above the food');
 assert(home.includes('What are we cooking today?'));
-for (const section of ['Discover something delicious', 'Made for this season', 'Explore the world', 'Your kitchen, made smarter.']) assert(home.includes(section), `Home is missing ${section}`);
+for (const section of ['Discover something delicious', 'Made for this season', 'Explore the world']) assert(home.includes(section), `Home is missing ${section}`);
 assert(home.includes('function ChipRow'));
+assert.equal((home.match(/label: 'My pantry'/g) || []).length, 1);
 
 // Cooking Mode: continuous progress, tip card from the step's own words, timer ring, terracotta Next.
 const cook = read('src/features/menu/RecipeScreen.tsx');
 assert(cook.includes('<TimerRing ') && cook.includes('styles.stepTip') && cook.includes('colors.cta'));
-assert(read('app/(tabs)/home/assistant.tsx').includes('<Waveform '), 'AI Chef shows a voice waveform');
+const chloe = read('src/features/assistant/ChloeMode.tsx');
+assert(chloe.includes('styles.waveInCore') && chloe.includes('onPress={onMicPress}'), 'Chloe Mode shows the waveform inside its voice control');
+assert.equal((nav.match(/<Icon name="mic"/g) || []).length, 2, 'Mobile and desktop each have one voice control');
+assert(nav.includes('if (wide) return') && nav.includes("href: '/menu'"), 'Both navigation layouts expose the full menu');
 
 // Occasions: the approved header and photo-on-top celebration cards.
 const occasions = read('src/features/home/Occasions.tsx');

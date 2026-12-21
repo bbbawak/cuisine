@@ -53,7 +53,7 @@ export function PeopleFinder({ you, initialQuery = '', embedded = false, hideEmp
 
   async function follow(person: Hit) {
     if (!you || !await canUseAccount(you)) {
-      router.push('/sign-in');
+      setNote('This community action is unavailable in guest mode.');
       return;
     }
     const on = !(person.youFollow || person.youPending);
@@ -171,7 +171,7 @@ export function GroupsBoard() {
 
   async function create() {
     if (!you || !await canUseAccount(you)) {
-      router.push('/sign-in');
+      setNote('This community action is unavailable in guest mode.');
       return;
     }
     try {
@@ -193,7 +193,7 @@ export function GroupsBoard() {
 
   async function join(group: CookingGroup) {
     if (!you || !await canUseAccount(you)) {
-      router.push('/sign-in');
+      setNote('This community action is unavailable in guest mode.');
       return;
     }
     try {
@@ -248,7 +248,7 @@ export function GroupsBoard() {
       {note ? <Text style={{ color: colors.text }}>{note}</Text> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <Text style={{ flex: 1, color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 21 }}>Cooking groups</Text>
-        <Tap accessibilityLabel={creating ? 'Close new group' : 'New group'} onPress={async () => {if(!await canUseAccount(you || null)){router.push('/sign-in');return;}setCreating(value=>!value);}} style={{ backgroundColor: creating ? colors.accentSoft : colors.accentFill, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 8 }}>
+        <Tap accessibilityLabel={creating ? 'Close new group' : 'New group'} onPress={async () => {if(!await canUseAccount(you || null)){setNote('This community action is unavailable in guest mode.');return;}setCreating(value=>!value);}} style={{ backgroundColor: creating ? colors.accentSoft : colors.accentFill, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 8 }}>
           <Text style={{ color: creating ? colors.text : '#fff', fontFamily: 'Figtree_700Bold' }}>{creating ? 'Cancel' : 'New group'}</Text>
         </Tap>
       </View>

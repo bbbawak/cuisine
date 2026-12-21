@@ -112,7 +112,7 @@ export async function chloeMoveWeekPlan(asked: string, focusTitle?: string) {
   const dish = parsed.dish || focusTitle || '';
   const current = findPlanMeal(week, { dish: dish || undefined, meal: parsed.meal });
   if (!current && parsed.focus && !dish) {
-    return { ok: false as const, line: 'Which dish should I move — name it, or open it first.' };
+    return { ok: false as const, line: 'Which dish should I move? Name it or open it first.' };
   }
   if (!current) {
     return { ok: false as const, line: `I don’t see ${dish || 'that meal'} on your Week Plan yet. Add it first, or open Week Plan.` };

@@ -6,7 +6,7 @@ export const moreHolidayRecipes = [
 {
   id: 'hol-herb-butter-turkey', title: 'Herb-Butter Turkey', cuisine: 'American', country: 'United States',
   description: 'A whole turkey with rosemary, thyme, and sage butter under the skin, roasted until the breast, thigh, and wing all reach 74°C / 165°F. An adult handles the oven and the raw bird.',
-  image: '/photos/hol-herb-butter-turkey.jpg',
+  image: '/photos/editorial-herb-butter-turkey.jpg',
   tags: ['occasion:Thanksgiving'], sections: { Thanksgiving: 'The bird' },
   prepMinutes: 30, cookMinutes: 210, waitMinutes: 25, servings: 10,
   waitNote: 'The 25 minutes are after the turkey leaves the oven.',
@@ -32,7 +32,7 @@ export const moreHolidayRecipes = [
 {
   id: 'hol-garlic-butter-turkey', title: 'Garlic-Butter Turkey', cuisine: 'American', country: 'United States',
   description: 'A whole turkey coated in garlic butter and roasted until the breast, thigh, and wing reach 74°C / 165°F. An adult handles the oven and the raw bird.',
-  image: '/photos/hol-garlic-butter-turkey.jpg',
+  image: '/photos/editorial-garlic-butter-turkey.jpg',
   tags: ['occasion:Thanksgiving'], sections: { Thanksgiving: 'The bird' },
   prepMinutes: 30, cookMinutes: 210, waitMinutes: 25, servings: 10,
   waitNote: 'The 25 minutes are after the turkey leaves the oven.',

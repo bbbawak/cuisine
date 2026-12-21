@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { applyCookingConstraints, describeCookingRequest, interpretCookingRequest, recipeHasFood } from '../../shared/cooking-intent.js';
+import { applyCookingConstraints, companionMatchPath, describeCookingRequest, interpretCookingRequest, recipeHasFood } from '../../shared/cooking-intent.js';
+import { journeyGroup } from '../../shared/pantry-match.js';
 import { searchCatalog } from '../../shared/catalog-search.js';
 import { acceptanceErrors } from '../../shared/recipe-schema.js';
 import { recipeRequest } from '../../shared/recipe-memory.js';
@@ -144,5 +145,25 @@ describe('cooking requests', () => {
     assert.equal(heard.minutes, 20);
     assert.equal(heard.servings, 2);
     assert.equal(heard.dish, '');
+    const typed = interpretCookingRequest('I have eggs, tomatoes, and onions, 20 minutes, and I\u2019m cooking for two.');
+    assert.deepEqual(typed.required, ['eggs', 'tomatoes', 'onions']);
+    assert.equal(companionMatchPath(typed), '/home/ingredients-discovery?ingredients=eggs%2Ctomatoes%2Conions&servings=2&maxMinutes=20');
+    assert.equal(companionMatchPath(heard), '/home/ingredients-discovery?ingredients=eggs%2Ctomatoes%2Conions&servings=2&maxMinutes=20');
+    assert.equal(companionMatchPath({ ...heard, servings: 4 }), '/home/ingredients-discovery?ingredients=eggs%2Ctomatoes%2Conions&servings=4&maxMinutes=20');
+  });
+
+  it('keeps a country or a named dish off the plain ingredient path', () => {
+    const cameroon = interpretCookingRequest('I have chicken, rice, tomatoes, and onions. Make me something Cameroonian tonight.');
+    assert.equal(companionMatchPath(cameroon), '');
+    const named = interpretCookingRequest('How do I make jollof rice?');
+    assert.equal(companionMatchPath(named), '');
+  });
+
+  it('separates cook now, almost ready, a defining miss, and an unknown amount', () => {
+    assert.equal(journeyGroup({ ready: true, missing: [], unknown: [] }), 'cook');
+    assert.equal(journeyGroup({ ready: false, missing: [{ name: 'black pepper' }], unknown: [] }), 'almost');
+    assert.equal(journeyGroup({ ready: false, missing: [{ name: 'eggs' }], unknown: [] }), 'more');
+    assert.equal(journeyGroup({ ready: false, missing: [{ name: 'pepper' }, { name: 'garlic' }, { name: 'cumin' }], unknown: [] }), 'more');
+    assert.equal(journeyGroup({ ready: false, missing: [], unknown: [{ name: 'tomato' }] }), 'check');
   });
 });

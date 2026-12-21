@@ -2,14 +2,24 @@
 // different known dish is not the dish that was asked for.
 import { dishRecords, matchCountry, cuisinePlace } from './world.js';
 import { stemWord } from './word-stem.js';
+import { explicitSimplified, requestedVersionMiss, versionClaim } from './dish-version.js';
 
 const SATISFIES = new Set(['exact', 'alias', 'variant', 'regional']);
 const STOP = new Set(['with', 'and', 'style', 'home', 'the', 'a']);
 const PROTEIN = new Set(['shrimp', 'prawn', 'prawns', 'chicken', 'beef', 'pork', 'fish', 'tofu', 'lamb', 'vegetable', 'vegetables', 'egg', 'eggs', 'goat', 'meat', 'mutton', 'duck', 'crab', 'sausage', 'seafood', 'turkey', 'bacon', 'ham', 'salmon', 'tuna', 'oxtail', 'mushroom', 'mushrooms', 'bean', 'beans', 'lentil', 'chickpea', 'cheese', 'veggie', 'plantain', 'plantains']);
 const METHOD = new Set(['fried', 'baked', 'grilled', 'roasted', 'steamed', 'boiled', 'braised', 'stir', 'oven']);
 
+// Dish and alias names are folded on every search, so each distinct text is folded once and remembered.
+const folded = new Map();
 export function foldIdentity(value) {
-  return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const text = String(value || '');
+  let result = folded.get(text);
+  if (result === undefined) {
+    result = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    if (folded.size > 50000) folded.clear();
+    folded.set(text, result);
+  }
+  return result;
 }
 
 const stem = stemWord;
@@ -70,7 +80,7 @@ export function generatedTitleFits(query, title) {
   return !extra.some((word) => METHOD.has(word) && !wanted.includes(word));
 }
 
-export function recipeMatchKind(query, recipe) {
+function matchKind(query, recipe) {
   const needle = foldIdentity(query);
   const title = foldIdentity(recipe?.title);
   if (!needle || !title) return 'none';
@@ -112,6 +122,14 @@ export function recipeMatchKind(query, recipe) {
   return 'related';
 }
 
+export function recipeMatchKind(query, recipe) {
+  const kind = matchKind(query, recipe);
+  if (['exact', 'alias', 'variant', 'regional'].includes(kind) && requestedVersionMiss(query, recipe)) return 'adaptation';
+  const claim = versionClaim(recipe);
+  if (claim && explicitSimplified(recipe) && /\bsimplified\b/i.test(String(query || '')) && claim.names.some((name) => String(query || '').toLowerCase().includes(name))) return 'exact';
+  return kind;
+}
+
 function choicesFor(dish, recipes) {
   const versions = (dish.versions || []).map((version) => {
     if (version && typeof version === 'object') return { name: version.name, label: version.label || version.name, query: version.name, kind: 'dish' };
@@ -133,7 +151,8 @@ function choicesFor(dish, recipes) {
 // ready: a saved recipe may answer. resolving: the dish is known and has no complete recipe.
 // needs_clarification: the name covers more than one dish. unscoped: not a known dish name.
 export function classifyQuery(query, recipes = []) {
-  const dishes = exactDishes(query);
+  // "Egg tart recipe" names the dish Egg tart; a trailing "recipe" is not part of the name.
+  const dishes = exactDishes(query).length ? exactDishes(query) : exactDishes(String(query || '').replace(/\s+recipes?\s*$/i, ''));
   if (!dishes.length) return { status: 'unscoped', dishes: [], recipes: [], clarifications: [] };
   if (dishes.length > 1 || dishes.some((dish) => dish.broad)) {
     const clarifications = dishes.flatMap((dish) => dish.broad ? choicesFor(dish, recipes) : [{ name: dish.name, label: dish.name, query: dish.name, kind: 'dish' }]);

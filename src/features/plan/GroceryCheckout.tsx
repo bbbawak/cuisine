@@ -1,6 +1,7 @@
+import { requestKrogerReview } from '@/lib/krogerHandoff';
 import React, { useEffect, useRef, useState } from 'react';
-import { Linking, Platform, Pressable, Share, Text, View } from 'react-native';
-import type { ShopItem } from '@/lib/kitchen';
+import { Linking, Platform, Pressable, Share, Text, TextInput, View } from 'react-native';
+import { kitchen, type ShopItem } from '@/lib/kitchen';
 import { requestJson } from '@/lib/http';
 import { getApiUrl } from '@/utils/api';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -16,6 +17,8 @@ export function GroceryCheckout({ items, title, preferredStore }: { items: ShopI
   const [handoff, setHandoff] = useState<{ key: string; url: string }>();
   const [stores, setStores] = useState<StoreChoice[]>(() => groceryHandoffCatalog().filter(store => store !== null));
   const [storeId, setStoreId] = useState(() => groceryStoreId(preferredStore));
+  const [zip, setZip] = useState('');
+  const [lookupZip, setLookupZip] = useState('');
   const pending = useRef(false);
   const groceries = items.filter(item => !item.done).map(({ name, amount }) => ({ name, amount }));
   const cartKey = JSON.stringify([title, groceries]);
@@ -26,14 +29,24 @@ export function GroceryCheckout({ items, title, preferredStore }: { items: ShopI
   const listUrl = handoff?.key === cartKey && selected?.mode === 'shopping-list' ? handoff.url : '';
   useEffect(() => {
     let live = true;
-    requestJson<{ stores?: StoreChoice[] }>(`${getApiUrl()}/api/shopping/handoff`, {}, 'Could not check store handoff.', 8000)
+    kitchen.groceryZip().then(location => {
+      if (live && location) {
+        setZip(current => current || location.zip);
+        setLookupZip(current => current || location.zip);
+      }
+    }).catch(() => undefined);
+    return () => { live = false; };
+  }, []);
+  useEffect(() => {
+    let live = true;
+    requestJson<{ stores?: StoreChoice[] }>(`${getApiUrl()}/api/shopping/handoff?zip=${encodeURIComponent(lookupZip)}`, {}, 'Could not check store handoff.', 8000)
       .then((result) => {
         if (!live || !Array.isArray(result.stores) || !result.stores.length) return;
         setStores(result.stores.filter(store => store && store.id && store.mode && store.label && store.detail));
       })
-      .catch(() => { /* The local catalog stays on Copy list. */ });
+      .catch(() => { if (live) setStores(groceryHandoffCatalog().filter(store => store !== null)); });
     return () => { live = false; };
-  }, []);
+  }, [lookupZip]);
   if (!groceries.length) return null;
 
   const browse = (destination: string) => {
@@ -66,20 +79,7 @@ export function GroceryCheckout({ items, title, preferredStore }: { items: ShopI
     setBusy(true);
     setError('');
     try {
-      const response = await fetch('/api/shopping/kroger/start', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: groceries.map(item => ({ ...item, amount: item.amount || '' })) }),
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || 'Kroger cart setup could not start.');
-      if (!result?.url) throw new Error('Kroger did not return a sign-in link.');
-      const next = new URL(result.url);
-      if (next.origin !== 'https://api.kroger.com' || next.pathname !== '/v1/connect/oauth2/authorize') {
-        throw new Error('Kroger sign-in could not start.');
-      }
-      window.location.assign(next.href);
+      window.location.assign(await requestKrogerReview(groceries, undefined, zip));
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : 'Kroger sign-in could not start.');
     } finally {
@@ -124,6 +124,18 @@ export function GroceryCheckout({ items, title, preferredStore }: { items: ShopI
       <Text style={{ color: colors.textMuted, lineHeight: 20 }}>
         {selected ? selected.detail : 'Choose a store. Cuisine uses Review cart, a shopping list, or a copy, depending on what that store can accept.'}
       </Text>
+      {stores.some(store => store.id === 'instacart' && store.mode === 'shopping-list') && (
+        <TextInput accessibilityLabel="ZIP code for local stores" placeholder="ZIP code for local stores" keyboardType="number-pad"
+          value={zip} maxLength={5} onChangeText={value => {
+            const digits = value.replace(/\D/g, '');
+            setZip(digits);
+            if (lookupZip !== digits) {
+              setStores(current => current.map(store => store.id !== 'instacart' && store.mode === 'shopping-list'
+                ? groceryHandoffCatalog().find(local => local?.id === store.id) || store : store));
+              setLookupZip(digits.length === 5 ? digits : '');
+            }
+          }} style={{ color: colors.text, borderColor: colors.line, borderWidth: 1, padding: 10, borderRadius: 10 }} />
+      )}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {stores.map((store) => {
           const on = store.id === selected?.id;

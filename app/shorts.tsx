@@ -1,10 +1,11 @@
 import { useIsFocused } from '@react-navigation/native';
+import { useWindowDimensions } from '@/kit/appWindow';
 import { useReduceMotion } from '@/kit/useReduceMotion';
 import { canUseAccount } from '@/lib/accountAccess';
 import { ResizeMode, Video } from 'expo-av';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { NativeScrollEvent, NativeSyntheticEvent, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { NativeScrollEvent, NativeSyntheticEvent, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/kit/Button';
 import { Icon, IconName } from '@/kit/Icon';
@@ -159,7 +160,7 @@ export default function ShortsScreen() {
 
   function needAccount(action: string) {
     if (you?.username&&signedIn) return false;
-    router.push('/sign-in');
+    setNote(action + ' is unavailable in guest mode.');
     return true;
   }
 

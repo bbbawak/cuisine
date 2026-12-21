@@ -13,7 +13,7 @@ let log = '';
 child.stdout.on('data', (chunk) => { log = (log + chunk).slice(-4000); });
 child.stderr.on('data', (chunk) => { log = (log + chunk).slice(-4000); });
 async function call(url, body, method) {
-  const response = await fetch(api + url, { method: method || (body ? 'POST' : 'GET'), headers: { 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(5000) });
+  const response = await fetch(api + url, { method: method || (body ? 'POST' : 'GET'), headers: { 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(30000) });
   const result = await response.json();
   assert.ok(response.ok, `${url}: ${response.status} ${result.error || ''}`);
   return result;
@@ -21,7 +21,7 @@ async function call(url, body, method) {
 (async () => {
   try {
     let ready = false;
-    for (let attempt = 0; attempt < 50; attempt++) {
+    for (let attempt = 0; attempt < 600; attempt++) {
       if (child.exitCode !== null) throw new Error(log);
       try { await call('/catalog/search'); ready = true; break; } catch { await new Promise((resolve) => setTimeout(resolve, 100)); }
     }
@@ -29,8 +29,21 @@ async function call(url, body, method) {
     const catalog = await call('/catalog/search?limit=50');
     assert.ok(catalog.total > 20);
     for (const recipe of catalog.recipes) assert.equal((await call(`/recipes/${recipe.id}`)).recipe.id, recipe.id);
-    assert.ok((await call('/catalog/search?q=tomatoes&limit=100')).recipes.some((recipe) => recipe.id === 'jollof'));
-    assert.ok((await call('/catalog/search?q=Italian')).recipes.some((recipe) => recipe.id === 'aglio'));
+    // About 380 recipes use tomatoes since December 2026; the ingredient search must reach Jollof on some page.
+    let tomatoJollof = false;
+    for (let offset = 0; offset < 600 && !tomatoJollof; offset += 50) {
+      const page = await call(`/catalog/search?q=tomatoes&limit=50&offset=${offset}`);
+      tomatoJollof = page.recipes.some((recipe) => recipe.id === 'jollof');
+      if (!page.recipes.length) break;
+    }
+    assert.ok(tomatoJollof, 'a tomato search reaches Jollof');
+    let italianAglio = false;
+    for (let offset = 0; offset < 600 && !italianAglio; offset += 50) {
+      const page = await call(`/catalog/search?q=Italian&limit=50&offset=${offset}`);
+      italianAglio = page.recipes.some((recipe) => recipe.id === 'aglio');
+      if (!page.recipes.length) break;
+    }
+    assert.ok(italianAglio, 'an Italian search reaches Aglio e Olio');
     // A misspelling either opens Jollof directly (auto-corrected) or offers it as a suggestion.
     const misspelt = await call('/catalog/search?q=jolloff');
     assert.ok((misspelt.corrected === 'jollof' && misspelt.recipes.some((recipe) => recipe.id === 'jollof')) || misspelt.suggestions.includes('Jollof'));

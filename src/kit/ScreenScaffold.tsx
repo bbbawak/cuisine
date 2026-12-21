@@ -20,21 +20,21 @@ export function ScreenScaffold({
     <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={styles.content}>
       <View style={styles.header}>
         {router.canGoBack() ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={styles.back}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={[styles.back, { backgroundColor: colors.surface, borderColor: colors.line }]}>
             <Ionicons name="chevron-back" size={22} color={colors.text} />
           </Pressable>
         ) : (
           <View style={styles.back} />
         )}
       </View>
-      <Text style={[type.display, { color: colors.text, fontSize: 28 }]}>{title}</Text>
+      <Text accessibilityRole="header" style={[type.display, { color: colors.text }]}>{title}</Text>
       {children ?? <UnavailableButton />}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: space.screen, paddingBottom: 120, gap: space.section },
+  content: { padding: space.screen, paddingBottom: 120, gap: space[24], width: '100%', maxWidth: 960, alignSelf: 'center' },
   header: { minHeight: 44, justifyContent: 'center' },
-  back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  back: { width: 44, height: 44, borderWidth: 1, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
 });

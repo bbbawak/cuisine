@@ -1,6 +1,7 @@
 import { Redirect, useRouter } from 'expo-router';
+import { useWindowDimensions } from '@/kit/appWindow';
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { DIRECTIONS, DirectionId, SELECTION_REASON, SELECTED_DIRECTION, COOK_DIRECTION } from '@/theme/directions';
 
 // Interactive preview of the three Cuisine creative directions. Development only.

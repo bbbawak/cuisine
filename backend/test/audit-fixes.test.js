@@ -41,6 +41,11 @@ describe('audit fixes', () => {
   it('maps difficulty words to Easy, Medium and Hard', () => {
     assert.equal(tidyIngredients({ difficulty: 'Moderate', ingredients: [] }).difficulty, 'Medium');
     assert.equal(tidyIngredients({ difficulty: 'Hard', ingredients: [] }).difficulty, 'Hard');
+    const squash = tidyIngredients({ ingredients: [{ name: 'butternut squash, peeled, seeded, and cubed', amount: '1', unit: '' }] });
+    assert.equal(squash.ingredients[0].name, 'butternut squash');
+    assert.match(squash.ingredients[0].note, /peeled/);
+    const chicken = tidyIngredients({ ingredients: [{ name: 'Boneless, skinless chicken thighs', amount: '450', unit: 'g' }] });
+    assert.equal(chicken.ingredients[0].name, 'Boneless, skinless chicken thighs');
   });
 });
 
