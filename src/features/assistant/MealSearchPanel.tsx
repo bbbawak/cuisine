@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F7F4EE',
     gap: 8,
   },
-  title: { color: '#24231F', fontFamily: 'Fraunces_600SemiBold', fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
+  title: { color: '#24231F', fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
   context: { color: '#5C584F', fontFamily: 'Figtree_500Medium', fontSize: 15, lineHeight: 20 },
   quiet: { color: '#6E6A60', fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18 },
   sr: { position: 'absolute', width: 1, height: 1, overflow: 'hidden' },

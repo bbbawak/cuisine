@@ -146,7 +146,7 @@ function AccountSignInScreen() {
 const styles = StyleSheet.create({
   content: { padding: space.screen, paddingTop: 72, gap: 14, paddingBottom: 48, maxWidth: 480, width: '100%', alignSelf: 'center' },
   brandMark: { width: 50, height: 50, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: 'Fraunces_600SemiBold', fontSize: 28, lineHeight: 34, letterSpacing: -0.6 },
+  title: { fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.6 },
   form: { borderRadius: 0, borderWidth: 0, padding: 0, gap: 14 },
   gallery: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, justifyContent: 'center' },
 });

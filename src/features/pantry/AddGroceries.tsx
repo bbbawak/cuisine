@@ -389,7 +389,7 @@ export function AddGroceries({
         <Pressable accessibilityLabel="Close add groceries" onPress={close} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} />
         <View style={{ width: '100%', maxWidth: 560, maxHeight: '92%', zIndex: 2, backgroundColor: colors.background, borderRadius: wide ? 28 : 0, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20 }}>
           <ScrollView style={{ maxHeight: Math.round(height * 0.72) }} contentContainerStyle={{ gap: 14, paddingBottom: 12 }} keyboardShouldPersistTaps="handled">
-            <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 31 }}>{fridgeScan ? 'Scan fridge' : 'Add groceries'}</Text>
+            <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 31 }}>{fridgeScan ? 'Scan fridge' : 'Add groceries'}</Text>
             <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 }}>Review the items, amounts, and storage location before saving.</Text>
             {error ? <Text style={{ color: colors.error, fontFamily: 'Figtree_500Medium', fontSize: 14, lineHeight: 20 }}>{error}</Text> : null}
             {busy ? <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>{busy}</Text> : null}

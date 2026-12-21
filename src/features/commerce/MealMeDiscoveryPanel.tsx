@@ -34,7 +34,7 @@ export function MealMeDiscoveryPanel({ kind, area, query }: { kind: MealMeKind; 
   }
 
   return <View style={{ backgroundColor: c.surface, borderColor: c.line, borderWidth: 1, borderRadius: 24, padding: 20, gap: 10 }}>
-    <Text accessibilityRole="header" style={{ color: c.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 23 }}>MealMe discovery</Text>
+    <Text accessibilityRole="header" style={{ color: c.text, fontFamily: 'Figtree_700Bold', fontSize: 23 }}>MealMe discovery</Text>
     <Text style={{ color: c.textMuted }}>Optional separate search. Enter a five-digit US ZIP above (city names won’t work for MealMe). Results show places only, not prices, ordering or reservations.</Text>
     <Pressable accessibilityRole="button" accessibilityState={{ disabled: busy, busy }} disabled={busy} onPress={() => void run()} style={{ minHeight: 48, padding: 12, justifyContent: 'center', backgroundColor: c.surfaceSoft, borderRadius: 16 }}>
       <Text style={{ color: c.text, textAlign: 'center' }}>{busy ? 'Searching…' : 'Search with MealMe'}</Text>

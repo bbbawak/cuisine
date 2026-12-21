@@ -57,7 +57,7 @@ export function DiscoverPlaces() {
       </Tap></Rise>
       <View style={{ gap: 6 }}>
         <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase' }}>Food from everywhere</Text>
-        <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: wide ? 42 : 34, lineHeight: wide ? 48 : 40, letterSpacing: -0.9 }}>Browse cuisines and recipes</Text>
+        <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: wide ? 42 : 34, lineHeight: wide ? 48 : 40, letterSpacing: -0.9 }}>Browse cuisines and recipes</Text>
         <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 }}>Pick a place and open the dishes people cook there.</Text>
       </View>
       <TextInput accessibilityLabel="Search dishes, countries, or cuisines" value={query} onChangeText={setQuery} onSubmitEditing={go}
@@ -98,7 +98,7 @@ export function DiscoverPlaces() {
         <LinearGradient pointerEvents="none" colors={['rgba(16,20,21,0)', 'rgba(16,20,21,0.15)', 'rgba(16,20,21,0.82)']} locations={[0, 0.45, 1]} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: wide ? 28 : 20, gap: 6 }}>
           <Text style={{ color: colors.lime, fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase' }}>{selected.line}</Text>
-          <Text style={{ color: '#F8F7F1', fontFamily: 'Fraunces_600SemiBold', fontSize: wide ? 40 : 30, lineHeight: wide ? 46 : 36, letterSpacing: -0.6 }}>{selected.title}</Text>
+          <Text style={{ color: '#F8F7F1', fontFamily: 'Figtree_700Bold', fontSize: wide ? 40 : 30, lineHeight: wide ? 46 : 36, letterSpacing: -0.6 }}>{selected.title}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Text style={{ color: 'rgba(248,247,241,0.85)', fontFamily: 'Figtree_500Medium', fontSize: 15 }}>{featured ? featured.title : 'Open the dishes from this place'}</Text>
             <Icon name="arrowRight" size={16} color="rgba(248,247,241,0.85)" />
@@ -111,7 +111,7 @@ export function DiscoverPlaces() {
             <View style={{ height: 210, borderRadius: 20, overflow: 'hidden', backgroundColor: colors.surfaceSoft }}>
               {recipe.image ? <FadeImage uri={recipe.image} label={recipe.title} decorative slot={360} style={{ width: '100%', height: '100%' }} /> : null}
             </View>
-            <Text numberOfLines={2} style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 16 }}>{recipe.title}</Text>
+            <Text numberOfLines={2} style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>{recipe.title}</Text>
           </Pressable>
         ))}
       </ScrollView>
@@ -122,7 +122,7 @@ export function DiscoverPlaces() {
             style={{ flex: 1, height: wide ? 180 : 132, borderRadius: 22, overflow: 'hidden', justifyContent: 'flex-end', backgroundColor: colors.wash }}>
             {cover ? <FadeImage uri={cover} label={item.title} decorative slot={360} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} /> : null}
             <LinearGradient pointerEvents="none" colors={['rgba(16,20,21,0)', 'rgba(16,20,21,0.78)']} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
-            <Text style={{ color: '#F8F7F1', fontFamily: 'Fraunces_600SemiBold', fontSize: 19, padding: 14 }}>{item.title}</Text>
+            <Text style={{ color: '#F8F7F1', fontFamily: 'Figtree_700Bold', fontSize: 19, padding: 14 }}>{item.title}</Text>
           </Pressable>;
         })}
       </View>

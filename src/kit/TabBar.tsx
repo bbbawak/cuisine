@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
   iconWrap: { minWidth: 44, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   label: { fontFamily: 'Figtree_600SemiBold', fontSize: 11 },
   brand: { alignItems: 'flex-start', justifyContent: 'center', paddingHorizontal: 10, minHeight: 54, marginBottom: 16 },
-  sideWordmark: { fontFamily: 'Fraunces_600SemiBold', fontSize: 31, letterSpacing: -1.1 },
+  sideWordmark: { fontFamily: 'Figtree_700Bold', fontSize: 31, letterSpacing: -1.1 },
   sideContent: { gap: 4, paddingBottom: 12 },
   sideLink: { minHeight: 44, borderRadius: 12, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 9 },
   sideGlyph: { width: 31, height: 31, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },

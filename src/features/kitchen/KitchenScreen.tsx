@@ -102,7 +102,7 @@ export function KitchenScreen() {
                     accessibilityLabel={`${room.label}, ${count} ${count === 1 ? 'item' : 'items'}`}
                     onPress={() => setLocation(selected ? 'all' : room.id)}
                     style={{ width: '47%', flexGrow: 1, minHeight: 120, borderRadius: 24, padding: 16, justifyContent: 'space-between', backgroundColor: selected ? colors.accentFill : colors.surface }}>
-                    <Text style={{ color: selected ? colors.onAccent : colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 22 }}>{room.label}</Text>
+                    <Text style={{ color: selected ? colors.onAccent : colors.text, fontFamily: 'Figtree_700Bold', fontSize: 22 }}>{room.label}</Text>
                     <Text style={{ color: selected ? colors.onAccent : colors.textMuted }}>{count} {count === 1 ? 'item' : 'items'}</Text>
                   </Pressable>;
                 })}
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
   sidebar: { flex: 1 },
   card: { padding: 14, borderWidth: 1, borderRadius: 20, gap: 12 },
   plain: { gap: 12 },
-  heading: { fontFamily: 'Fraunces_600SemiBold', fontSize: 22 },
+  heading: { fontFamily: 'Figtree_700Bold', fontSize: 22 },
   tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tab: { minHeight: 88, flexBasis: '30%', flexGrow: 1, padding: 12, gap: 4, borderRadius: 16, justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },

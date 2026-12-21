@@ -58,7 +58,7 @@ export default function CreateEntry() {
 const styles = StyleSheet.create({
   content: { width: '100%', maxWidth: 660, alignSelf: 'center', paddingHorizontal: 20, paddingVertical: 32, gap: 12 },
   eyebrow: { fontFamily: 'Figtree_700Bold', fontSize: 11, letterSpacing: 1.3, marginBottom: 8 },
-  heading: { fontFamily: 'Fraunces_600SemiBold', fontSize: 35, marginBottom: 8 },
+  heading: { fontFamily: 'Figtree_700Bold', fontSize: 35, marginBottom: 8 },
   copy: { fontFamily: 'Figtree_400Regular', fontSize: 14, lineHeight: 21 },
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderRadius: 18, minHeight: 92, padding: 14 },
   badge: { width: 44, height: 44, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },

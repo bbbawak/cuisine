@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
   medallion: { width: 46, height: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   copy: { flexGrow: 1, flexShrink: 1, flexBasis: 160, gap: 6 },
   kicker: { fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase' },
-  title: { fontFamily: 'Fraunces_600SemiBold', fontSize: 34, lineHeight: 40, letterSpacing: -0.9 },
+  title: { fontFamily: 'Figtree_700Bold', fontSize: 34, lineHeight: 40, letterSpacing: -0.9 },
   detail: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 },
   actions: { flexShrink: 1, alignItems: 'flex-start' },
   featureActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center', flexBasis: '100%', flexShrink: 0 },

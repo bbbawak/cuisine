@@ -317,7 +317,7 @@ export default function StudioScreen() {
       <Text style={{ color: session?.status === 'live' ? colors.orange : colors.textMuted, fontFamily: 'Figtree_700Bold' }}>
         {session?.status === 'live' ? `LIVE · ${roomAccess(session?.visibility)} · ${watching} watching` : `${session?.status === 'scheduled' ? 'UPCOMING' : 'ENDED'} · ${roomAccess(session?.visibility)}`}
       </Text>
-      <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 32, lineHeight: 38 }}>{session?.title}</Text>
+      <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 32, lineHeight: 38 }}>{session?.title}</Text>
       <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', lineHeight: 20 }}>
         {[session?.hostName, session?.cuisine, session?.language].filter((part) => part && String(part).trim()).join(' · ')}
       </Text>
@@ -656,7 +656,7 @@ export default function StudioScreen() {
       ) : <Text style={{ color: colors.textMuted }}>Opening the room…</Text>      ) : session.status === 'ended' ? (
         <View style={{ gap: 14, width: '100%', maxWidth: 520 }}>
           <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_700Bold' }}>Finished</Text>
-          <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 32, lineHeight: 38 }}>{session.title}</Text>
+          <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 32, lineHeight: 38 }}>{session.title}</Text>
           <Text style={{ color: colors.textMuted, lineHeight: 20 }}>{[session.hostName, session.cuisine, session.language].filter((part) => part && String(part).trim()).join(' · ')}</Text>
           {recipe ? <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 18 }}>{recipe.title}</Text> : null}
           {recipe ? (

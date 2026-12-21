@@ -1,26 +1,23 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Image, Platform, StyleSheet, type ImageProps } from 'react-native';
-import { cardPhoto, localVariant } from '../../shared/card-photo';
+import { photoCandidates } from '../../shared/card-photo';
+import { getApiUrl } from '@/utils/api';
 
 // The address to load for a slot that shows a picture at `cssWidth`. On the web a shipped picture loads its small
 // copy. If that copy is missing (a dev server, an older build) the original loads instead, so a card never goes blank.
 export function usePhotoUri(uri: string, cssWidth: number) {
-  const [step, setStep] = useState(0);
-  useEffect(() => { setStep(0); }, [uri, cssWidth]);
-  const remote = cardPhoto(uri, cssWidth);
-  // Prefer the sized WebP for this slot, then the smallest WebP, then the remote card URL, then the original.
-  // Always keep the original as a last resort so a missing sized copy never leaves a blank plate.
-  const sized = Platform.OS === 'web' ? localVariant(uri, cssWidth) : '';
-  const tiny = Platform.OS === 'web' ? localVariant(uri, 160) : '';
-  const original = String(uri || '').trim();
-  const options = [sized, tiny, remote, original].filter((item, index, list) => item && list.indexOf(item) === index);
-  const current = options[Math.min(step, Math.max(0, options.length - 1))] || remote || original;
-  // Returns true when another candidate remains, so the caller does not treat this as a broken picture yet.
+  const web = Platform.OS === 'web';
+  const options = photoCandidates(uri, cssWidth, { web, origin: web ? '' : getApiUrl() });
+  const key = JSON.stringify(options);
+  const [attempt, setAttempt] = useState({ key: '', step: 0 });
+  const step = attempt.key === key ? attempt.step : 0;
   return {
-    uri: current,
+    uri: options[step] || '',
     retried: () => {
-      if (step + 1 < options.length) { setStep(step + 1); return true; }
-      return false;
+      if (step + 1 >= options.length) return false;
+      // A timeout and onError may both fire for one request. Advance at most once.
+      setAttempt(previous => previous.key === key && previous.step > step ? previous : { key, step: step + 1 });
+      return true;
     },
   };
 }
