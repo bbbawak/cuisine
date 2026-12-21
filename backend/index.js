@@ -173,6 +173,7 @@ import {
 } from './studio.js';
 import { likeVisibleRecipe, loadCreatorLibrary, readVisibleRecipe, removeOwnedRecipe, saveCreatorLibrary, saveOwnedRecipe, visibleRecipes } from './creator-library.js';
 import { loadAccounts, loginAccount, registerAccount, saveAccounts } from './accounts.js';
+import { createMealMeDiscovery } from './mealme-discovery.js';
 import { ingredientRecord, USDA_FOOD_COUNT } from './foods.js';
 import { askedWords, hasIngredients, planMeals, planOccasion } from './planner.js';
 import { withTiming } from './timing.js';
@@ -4065,6 +4066,18 @@ app.post('/api/library/recipes/:id/like', (req, res) => {
 
 
 }
+
+const mealMeDiscovery = createMealMeDiscovery({
+  consumeLimit: async (...args) => {
+    if (!database) throw new Error('Durable rate limit unavailable');
+    return database.consumeLimit(...args);
+  },
+});
+app.post('/api/commerce/discovery', async (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+  const result = await mealMeDiscovery({ actorId: req.actor?.id, body: req.body });
+  return res.status(result.status).json(result.body);
+});
 
 app.post('/api/accounts/provision', async (req, res) => {
   const stagingHost = !String(process.env.DATABASE_URL || '').includes('krmxdqohgonudtllgzfm');
