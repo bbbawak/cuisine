@@ -9,7 +9,7 @@ import React, { useEffect } from 'react';
 import { AccessibilityInfo, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-// Import only the Figtree weights that Chloe actually uses.
+// Each weight is imported from its own file so the app ships only the faces it uses.
 import { Figtree_400Regular } from '@expo-google-fonts/figtree/400Regular';
 import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium';
 import { Figtree_600SemiBold } from '@expo-google-fonts/figtree/600SemiBold';
@@ -91,6 +91,8 @@ export default function RootLayout() {
     Figtree_500Medium,
     Figtree_600SemiBold,
     Figtree_700Bold,
+    // Legacy heading family remains an alias until all screens migrate to theme typography.
+    Fraunces_600SemiBold: Figtree_700Bold,
   });
 
   const web = Platform.OS === 'web';

@@ -583,12 +583,17 @@ export function FeedScreen() {
             <Text style={[styles.greenText, { color: colors.wash }]}>{writing ? 'Close' : 'Create post'}</Text>
           </Pressable>
         </DestinationHeading>
-        {!writing && lane !== 'live' ? <View style={{ backgroundColor: colors.wash, borderRadius: 26, padding: 22, gap: 12 }}>
-          <Text accessibilityRole="header" style={{ fontFamily: 'Figtree_700Bold', fontSize: 29, lineHeight: 35, letterSpacing: -0.4, color: colors.washInk }}>Cook better, together.</Text>
-          <Text style={{ fontFamily: 'Figtree_400Regular', fontSize: 15, color: colors.washMuted, lineHeight: 21 }}>Join a live room, share a recipe, or host your own cooking session.</Text>
+        {!writing && lane !== 'live' ? <View style={{ backgroundColor: colors.wash, borderRadius: 24, padding: 20, gap: 12 }}>
+          <Text accessibilityRole="header" style={{ fontFamily: 'Figtree_700Bold', fontSize: 25, lineHeight: 31, color: colors.washInk }}>Create & cook together</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-            <Pressable accessibilityRole="button" onPress={() => switchLane('live')} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 18, borderRadius: 16, backgroundColor: colors.lime }}><Text style={{ color: colors.wash, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Explore live rooms</Text></Pressable>
-            <Pressable accessibilityRole="button" onPress={() => router.push('/studio/host')} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 18, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.1)' }}><Text style={{ color: colors.washInk, fontFamily: 'Figtree_600SemiBold', fontSize: 15 }}>Host a room</Text></Pressable>
+            {([
+              { label: 'Creator Studio', icon: 'camera', onPress: () => router.push('/studio/create') },
+              { label: 'Write a recipe', icon: 'book', onPress: () => router.push('/cookbook/create') },
+              { label: 'Live rooms', icon: 'users', onPress: () => switchLane('live') },
+              { label: 'Host a room', icon: 'plus', onPress: () => router.push('/studio/host') },
+            ] as const).map((action,index)=><Pressable key={action.label} accessibilityRole="button" onPress={action.onPress} style={{ minHeight: 48, flexDirection:'row', alignItems:'center',gap:8, paddingHorizontal:14,borderRadius:14,backgroundColor:index===0?colors.lime:'rgba(255,255,255,0.1)' }}>
+              <Icon name={action.icon} size={18} color={index===0?colors.wash:colors.washInk}/><Text style={{ color:index===0?colors.wash:colors.washInk,fontFamily:'Figtree_600SemiBold',fontSize:15 }}>{action.label}</Text>
+            </Pressable>)}
           </View>
         </View> : null}
 
