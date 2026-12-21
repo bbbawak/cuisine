@@ -19,8 +19,8 @@ jobs:
             backend/package-lock.json
       - run: npm ci
       - run: npm ci --prefix backend
-      - name: Discover regional fallback and route tests
-        run: node --test shared/discover-places.test.mjs
+      - name: Discover routes and native pantry photo fixtures
+        run: node --test shared/discover-places.test.mjs scripts/test-native-pantry-photo.mjs
       - name: Recipe contracts and source-grounded discovery
         working-directory: backend
         run: >-
