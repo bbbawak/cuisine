@@ -114,9 +114,10 @@ export function AddGroceries({
   const stream = useRef<MediaStream | null>(null);
   const photoSession = useRef(0);
   const pendingNativePhoto = useRef<number | null>(null);
+  const webPhotoRead = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    photoSession.current += 1;
+    invalidatePhoto();
     if (!open) return;
     setError('');
     setBusy('');
@@ -134,7 +135,7 @@ export function AddGroceries({
   }, [open, start]);
 
   useEffect(() => () => {
-    photoSession.current += 1;
+    invalidatePhoto();
     stopCamera();
   }, []);
 
@@ -253,22 +254,35 @@ export function AddGroceries({
     if (Platform.OS === 'web') document.getElementById(cameraId)?.replaceChildren();
   }
 
-  function close() {
+  function invalidatePhoto() {
     photoSession.current += 1;
+    webPhotoRead.current?.abort();
+    webPhotoRead.current = null;
+  }
+
+  function startNewStep(next: Step) {
+    invalidatePhoto();
+    stopCamera();
+    setWebBarcodeCamera(false);
+    setBusy('');
+    setError('');
+    setStep(next);
+  }
+
+  function close() {
+    invalidatePhoto();
     stopCamera();
     onClose();
   }
 
   function startCamera(next: Step, readKind: 'food' | 'receipt') {
+    startNewStep(next);
     setKind(readKind);
-    setError('');
     if (Platform.OS !== 'web') {
-      if (next === 'barcode') setStep('barcode');
-      else pickImage(readKind, true);
+      if (next !== 'barcode') pickImage(readKind, true);
       return;
     }
     if (!navigator.mediaDevices?.getUserMedia) setError(next === 'barcode' ? 'This browser cannot open the camera. Type the numbers below.' : 'This browser cannot open the camera. Choose a photo instead.');
-    setStep(next);
   }
 
   function pickImage(readKind: 'food' | 'receipt', capture: boolean) {
@@ -278,13 +292,15 @@ export function AddGroceries({
       void pickNativeImage(readKind, capture);
       return;
     }
+    if (webPhotoRead.current) return;
+    const session = photoSession.current;
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/*';
     if (capture) input.setAttribute('capture', 'environment');
     input.onchange = () => {
       const file = input.files?.[0];
-      if (file) analyze(file, readKind);
+      if (file) void analyze(() => Promise.resolve(file), readKind, session);
     };
     input.click();
   }
@@ -315,42 +331,57 @@ export function AddGroceries({
   }
 
   async function capture() {
+    if (webPhotoRead.current) return;
+    const session = photoSession.current;
     const video = document.getElementById(cameraId)?.querySelector('video');
-    if (!video || !video.videoWidth) {
+    if (!video || !video.videoWidth || !video.videoHeight) {
       setError('The camera does not have a picture yet.');
       return;
     }
     const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    canvas.getContext('2d')?.drawImage(video, 0, 0);
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob((value) => resolve(value), 'image/jpeg', 0.85));
+    const scale = Math.min(1, 1600 / Math.max(video.videoWidth, video.videoHeight));
+    canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+    canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+    const context = canvas.getContext('2d');
+    if (!context) { setError('The photo could not be captured.'); return; }
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    // We own the copied frame now. Turn off the camera before the asynchronous work.
     stopCamera();
-    if (!blob) {
-      setError('The photo could not be captured.');
-      return;
-    }
-    await analyze(new File([blob], 'groceries.jpg', { type: 'image/jpeg' }), kind);
+    await analyze(async () => {
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+      if (!blob) throw new Error('The photo could not be captured.');
+      return new File([blob], 'groceries.jpg', { type: 'image/jpeg' });
+    }, kind, session);
   }
 
-  async function analyze(file: File, readKind: 'food' | 'receipt') {
-    if (file.type && !file.type.startsWith('image/')) {
-      setError('Choose a photo.');
-      return;
-    }
-    if (file.size > 12 * 1024 * 1024) {
-      setError('That photo is too large. Use one under 12 MB.');
-      return;
-    }
+  async function analyze(prepareFile: () => Promise<File>, readKind: 'food' | 'receipt', session: number) {
+    if (session !== photoSession.current || webPhotoRead.current) return;
+    const controller = new AbortController();
+    webPhotoRead.current = controller;
+    const isCurrent = () => photoSession.current === session && !controller.signal.aborted;
     setBusy(readKind === 'receipt' ? 'Reading the receipt…' : 'Reading the photo…');
     setError('');
     try {
+      const file = await prepareFile();
+      if (!isCurrent()) return;
+      if (file.type && !file.type.startsWith('image/')) {
+        setError('Choose a photo.');
+        return;
+      }
+      if (file.size > 12 * 1024 * 1024) {
+        setError('That photo is too large. Use one under 12 MB.');
+        return;
+      }
+      stopCamera();
       const image = await photoData(file);
-      reviewPhoto(await chefApi.readGroceries(image, readKind), readKind);
+      if (!isCurrent()) return;
+      const result = await chefApi.readGroceries(image, readKind, controller.signal);
+      if (isCurrent()) reviewPhoto(result, readKind);
     } catch (error) {
-      photoReadFailed(error);
+      if (isCurrent()) photoReadFailed(error);
     } finally {
-      setBusy('');
+      if (webPhotoRead.current === controller) webPhotoRead.current = null;
+      if (isCurrent()) setBusy('');
     }
   }
 
@@ -458,9 +489,9 @@ export function AddGroceries({
                 <Option title="Scan groceries" body="Open the camera on food, drinks, or spices" onPress={() => pickImage('food', true)} />
                 {Platform.OS === 'web' ? <Option title="Live camera" body="Preview the camera in this browser, then use the photo" onPress={() => startCamera('camera', 'food')} /> : null}
                 <Option title="Upload a grocery photo" body="Choose a picture you already have" onPress={() => pickImage('food', false)} />
-                <Option title="Scan receipt" body="Food and drinks only, filed in the pantry or the refrigerator, with today's scan date" onPress={() => setStep('receipt')} />
+                <Option title="Scan receipt" body="Food and drinks only, filed in the pantry or the refrigerator, with today's scan date" onPress={() => startNewStep('receipt')} />
                 <Option title="Scan barcode" body="Identify one packaged product" onPress={() => startCamera('barcode', 'food')} />
-                <Option title="Quick add" body="Type amounts, like 6 eggs, 2 plantains" onPress={() => setStep('quick')} />
+                <Option title="Quick add" body="Type amounts, like 6 eggs, 2 plantains" onPress={() => startNewStep('quick')} />
               </View>
             ) : null}
             {step === 'receipt' ? (
@@ -541,7 +572,7 @@ export function AddGroceries({
                 <Action label="Save to My Kitchen" onPress={save} />
               </View>
             ) : null}
-            {step !== 'menu' ? <Pressable accessibilityRole="button" onPress={() => { photoSession.current += 1; stopCamera(); setWebBarcodeCamera(false); setStep('menu'); setBusy(''); setError(''); }}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Back</Text></Pressable> : null}
+            {step !== 'menu' ? <Pressable accessibilityRole="button" onPress={() => startNewStep('menu')}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Back</Text></Pressable> : null}
           </ScrollView>
         </View>
       </View>

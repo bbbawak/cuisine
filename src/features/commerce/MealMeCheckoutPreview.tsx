@@ -1,4 +1,4 @@
-import React,{useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
 import {Text,View} from 'react-native';
 import {Button} from '@/kit/Button';
 import {Field} from '@/features/menu/ui';
@@ -15,6 +15,7 @@ export function MealMeCheckoutPreview({store,area,query,fulfillment}:{store:Meal
  const [items,setItems]=useState<Item[]>([]);
  const [cart,setCart]=useState<Record<string,number>>({});
  const [busy,setBusy]=useState(false);
+ const pending=useRef<{kind:'menu'|'quote'; controller:AbortController}|null>(null);
  const [loaded,setLoaded]=useState(false);
  const [orderable,setOrderable]=useState<boolean|null>(null);
  const availability=mealMeQuoteAvailability(orderable,store.orderable,store.open);
@@ -23,12 +24,60 @@ export function MealMeCheckoutPreview({store,area,query,fulfillment}:{store:Meal
  const [quote,setQuote]=useState<Quote|null>(null);
  const [name,setName]=useState(''),[phone,setPhone]=useState(''),[line1,setLine1]=useState(''),[city,setCity]=useState(''),[state,setState]=useState(''),[zip,setZip]=useState(area);
  const endpoint=getApiUrl()+'/api/commerce/mealme/';
- async function run(fn:()=>Promise<void>) { if(busy)return;setBusy(true);setError('');try{await fn()}catch(e){setError(e instanceof Error?e.message:'MealMe is unavailable.')}finally{setBusy(false)} }
- async function menu(){await run(async()=>{if(!store.location)throw new Error('MealMe did not return a location for this store. Search again.');const result=await requestJson<{items:Item[];orderable:boolean|null}>(endpoint+'menu',{method:'POST',body:JSON.stringify({restaurantId:store.id,fulfillment,zipCode:area,...store.location,query:query.trim().slice(0,80)})},'Menu unavailable.',35000);setItems(result.items);setOrderable(result.orderable);setCart({});setQuote(null);setLoaded(true);});}
- function quantity(id:string,delta:number){setQuote(null);setCart(old=>({...old,[id]:Math.max(0,Math.min(20,(old[id]||0)+delta))}));}
+ useEffect(()=>()=>{
+  const active=pending.current;
+  pending.current=null;
+  active?.controller.abort();
+ },[]);
+ useEffect(()=>{
+  if(!quote)return;
+  const timer=setTimeout(()=>{
+   setQuote(null);
+   setError('This quote expired. Review your basket and request a new quote.');
+  }, Math.max(0,Date.parse(quote.expiresAt)-Date.now()));
+  return ()=>clearTimeout(timer);
+ },[quote]);
+
+ async function run(kind:'menu'|'quote',fn:(signal:AbortSignal)=>Promise<void>) {
+  if(pending.current)return;
+  const request={kind,controller:new AbortController()};
+  pending.current=request;
+  const {signal}=request.controller;
+  setBusy(true);setError('');
+  try{await fn(signal)}
+  catch(e){if(!signal.aborted)setError(e instanceof Error?e.message:'MealMe is unavailable.')}
+  finally{if(pending.current===request){pending.current=null;setBusy(false)}}
+ }
+ function invalidateQuote(){
+  if(pending.current?.kind==='quote')pending.current.controller.abort();
+  setQuote(null);setError('');
+ }
+ async function menu(){
+  await run('menu',async signal=>{
+   if(!store.location)throw new Error('MealMe did not return a location for this store. Search again.');
+   setQuote(null);
+   const result=await requestJson<{items:Item[];orderable:boolean|null}>(endpoint+'menu',{method:'POST',signal,body:JSON.stringify({restaurantId:store.id,fulfillment,zipCode:area,...store.location,query:query.trim().slice(0,80)})},'Menu unavailable.',35000);
+   if(signal.aborted)return;
+   setItems(result.items);setOrderable(result.orderable);setCart({});setLoaded(true);
+  });
+ }
+ function quantity(id:string,delta:number){invalidateQuote();setCart(old=>({...old,[id]:Math.max(0,Math.min(20,(old[id]||0)+delta))}));}
  const chosen=items.filter(i=>(cart[i.id]||0)>0);
- const edit=(setter:(v:string)=>void)=>(value:string)=>{setQuote(null);setter(value)};
- async function getQuote(){if(!canQuote||chosen.length===0)return;await run(async()=>{setQuote(null);const result=await requestJson<Quote>(endpoint+'quote',{method:'POST',body:JSON.stringify({restaurantId:store.id,fulfillment,address:{line1,city,state:state.toUpperCase(),postalCode:zip},recipient:{name,phone},items:chosen.map(i=>({id:i.id,quantity:cart[i.id],optionIds:[]}))})},'Quote unavailable.',35000);setQuote(result);});}
+ const edit=(setter:(v:string)=>void)=>(value:string)=>{invalidateQuote();setter(value)};
+ async function getQuote(){
+  if(!canQuote||chosen.length===0)return;
+  await run('quote',async signal=>{
+   setQuote(null);
+   const result=await requestJson<Quote>(endpoint+'quote',{method:'POST',signal,body:JSON.stringify({restaurantId:store.id,fulfillment,address:{line1,city,state:state.toUpperCase(),postalCode:zip},recipient:{name,phone},items:chosen.map(i=>({id:i.id,quantity:cart[i.id],optionIds:[]}))})},'Quote unavailable.',35000);
+   if(signal.aborted)return;
+   const remaining=Date.parse(result?.expiresAt)-Date.now();
+   if(!Number.isFinite(remaining)||remaining<=0)throw new Error('This quote expired or could not be dated. Request a new quote.');
+   if(remaining>2_147_483_647||result.orderPlacementEnabled!==false||result.currency!=='USD'||
+     !Number.isSafeInteger(result.totalCents)||result.totalCents<0||result.totalCents>35_000)
+    throw new Error('MealMe did not return a valid checkout preview. Try again.');
+   setQuote(result);
+  });
+ }
  return <View style={{gap:8,borderTopWidth:1,borderColor:c.line,paddingTop:12}}>
   <Button label={loaded?'Refresh menu':'View live menu and prices'} disabled={busy} variant="secondary" onPress={menu}/>
   {loaded&&availability==='unavailable'?<Text style={{color:c.textMuted}}>This store has not confirmed ordering availability.</Text>:null}
