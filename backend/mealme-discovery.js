@@ -1,5 +1,7 @@
 // Store discovery only. No quotes, inventory prices, orders or provider writes.
 const endpoint = 'https://api.mealme.ai/search/store/v3';
+const v2Account = 'https://api.mealme.ai/api/v2/account';
+const v2Search = 'https://api.mealme.ai/api/v2/restaurants/search';
 const maxBytes = 512 * 1024;
 const response = (status, body) => ({ status, body });
 const unavailable = () => response(503, { status: 'unavailable' });
@@ -53,16 +55,52 @@ function selectStores(payload, type, key) {
   return stores;
 }
 
+// v2 is an explicit opt-in. Use area-level input only, and never fall back to
+// another provider endpoint if account mode or response is uncertain.
+function isFreeAccount(value, depth = 0) {
+  if (!value || typeof value !== 'object' || Array.isArray(value) || depth > 4) return false;
+  if (Object.hasOwn(value, 'apiCallsFree')) return value.apiCallsFree === true;
+  return Object.values(value).some((item) => isFreeAccount(item, depth + 1));
+}
+
+async function searchV2({ fetcher, key, signal, zipCode, query, type }) {
+  const options = {
+    method: 'GET', headers: { accept: 'application/json', Authorization: 'Bearer ' + key },
+    redirect: 'error', signal,
+  };
+  const account = await boundedJson(await fetcher(v2Account, options));
+  if (!isFreeAccount(account?.data)) return response(503, { status: 'free_usage_not_confirmed' });
+  const url = new URL(v2Search);
+  url.search = new URLSearchParams({
+    address: zipCode, query: query.trim(), merchantType: type,
+    fulfillment: 'delivery', limit: '8',
+  });
+  const data = (await boundedJson(await fetcher(url, options)))?.data;
+  if (!Array.isArray(data?.restaurants)) return unavailable();
+  if (!data.restaurants.length && data.unavailableSources?.length) return unavailable();
+  const stores = data.restaurants.map((store) => ({
+    _id: store?.id, name: store?.name, type,
+    address: typeof store?.address === 'object' ? store.address : undefined,
+    is_open: store?.isOpen,
+  }));
+  return response(200, { status: 'ok', source: 'mealme', stores: selectStores({ stores }, type, key) });
+}
+
 export function createMealMeDiscovery({
-  env = process.env, fetcher = globalThis.fetch, consumeLimit, timeoutMs = 4000,
+  env = process.env, fetcher = globalThis.fetch, consumeLimit, timeoutMs,
 } = {}) {
   return async ({ actorId, body } = {}) => {
     if (!actorId) return response(401, { status: 'sign_in_required' });
     if (env.MEALME_DISCOVERY_ENABLED !== '1') return response(503, { status: 'disabled' });
     const key = env.MEALME_API_KEY?.trim();
     if (!key || /[\x00-\x20\x7f]/.test(key)) return response(503, { status: 'unconfigured' });
-    const { latitude, longitude, type, query = '' } = body || {};
-    if (!coord(latitude, 90) || !coord(longitude, 180) || !['grocery', 'restaurant'].includes(type) ||
+    const version = env.MEALME_DISCOVERY_API || 'v3';
+    if (!['v2', 'v3'].includes(version)) return response(503, { status: 'unconfigured' });
+    const { latitude, longitude, zipCode, type, query = '' } = body || {};
+    const validLocation = version === 'v2'
+      ? typeof zipCode === 'string' && /^[0-9]{5}$/.test(zipCode)
+      : coord(latitude, 90) && coord(longitude, 180);
+    if (!validLocation || !['grocery', 'restaurant'].includes(type) ||
         typeof query !== 'string' || query.length > 80 || /[\x00-\x1f\x7f]/.test(query)) {
       return response(400, { status: 'invalid_search' });
     }
@@ -72,6 +110,8 @@ export function createMealMeDiscovery({
           !await consumeLimit('mealme-discovery:total', 30, 3600)) {
         return response(429, { status: 'rate_limited' });
       }
+      const signal = AbortSignal.timeout(timeoutMs ?? (version === 'v2' ? 30_000 : 4_000));
+      if (version === 'v2') return await searchV2({ fetcher, key, signal, zipCode, query, type });
       const url = new URL(endpoint);
       // Neighborhood precision only; never forward a street address or caller identity.
       url.search = new URLSearchParams({
@@ -79,7 +119,6 @@ export function createMealMeDiscovery({
         store_type: type, fetch_quotes: 'false', maximum_miles: '5',
         projections: '_id,name,address,type,is_open', use_new_db: 'true', page: '0',
       });
-      const signal = AbortSignal.timeout(timeoutMs);
       const upstream = await fetcher(url, {
         method: 'GET', headers: { accept: 'application/json', 'Id-Token': key }, redirect: 'error', signal,
       });
