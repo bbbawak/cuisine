@@ -1,0 +1,92 @@
+// Store discovery only. No quotes, inventory prices, orders or provider writes.
+const endpoint = 'https://api.mealme.ai/search/store/v3';
+const maxBytes = 512 * 1024;
+const response = (status, body) => ({ status, body });
+const unavailable = () => response(503, { status: 'unavailable' });
+const text = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
+const coord = (value, max) => typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= max;
+
+async function boundedJson(res) {
+  if (!res.ok || !/^application\/(?:[\w.+-]+\+)?json\b/i.test(res.headers.get('content-type') || '') ||
+      Number(res.headers.get('content-length')) > maxBytes || !res.body) {
+    void res.body?.cancel().catch(() => {});
+    throw new Error('Provider response rejected');
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let json = '', bytes = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return JSON.parse(json + decoder.decode());
+      bytes += value.byteLength;
+      if (bytes > maxBytes) throw new Error('Provider response exceeded limit');
+      json += decoder.decode(value, { stream: true });
+    }
+  } finally {
+    void reader.cancel().catch(() => {});
+  }
+}
+
+function selectStores(payload, type, key) {
+  if (!Array.isArray(payload?.stores)) throw new Error('Provider response missing stores');
+  const safe = (value, limit) => {
+    const result = text(value, limit);
+    return result.includes(key) || /[\x00-\x1f\x7f]/.test(result) ? '' : result;
+  };
+  const stores = [];
+  const seen = new Set();
+  for (const store of payload.stores) {
+    const id = safe(store?._id, 100);
+    const name = safe(store?.name, 140);
+    if (!id || !name || store?.type !== type || seen.has(id)) continue;
+    seen.add(id);
+    stores.push({
+      id, name, type,
+      city: safe(store.address?.city, 80),
+      region: safe(store.address?.state, 40),
+      open: typeof store.is_open === 'boolean' ? store.is_open : null,
+    });
+    if (stores.length >= 20) break;
+  }
+  if (payload.stores.length && !stores.length) throw new Error('Provider stores failed validation');
+  return stores;
+}
+
+export function createMealMeDiscovery({
+  env = process.env, fetcher = globalThis.fetch, consumeLimit, timeoutMs = 4000,
+} = {}) {
+  return async ({ actorId, body } = {}) => {
+    if (!actorId) return response(401, { status: 'sign_in_required' });
+    if (env.MEALME_DISCOVERY_ENABLED !== '1') return response(503, { status: 'disabled' });
+    const key = env.MEALME_API_KEY?.trim();
+    if (!key || /[\x00-\x20\x7f]/.test(key)) return response(503, { status: 'unconfigured' });
+    const { latitude, longitude, type, query = '' } = body || {};
+    if (!coord(latitude, 90) || !coord(longitude, 180) || !['grocery', 'restaurant'].includes(type) ||
+        typeof query !== 'string' || query.length > 80 || /[\x00-\x1f\x7f]/.test(query)) {
+      return response(400, { status: 'invalid_search' });
+    }
+    try {
+      if (typeof consumeLimit !== 'function') return unavailable();
+      if (!await consumeLimit('mealme-discovery:user:' + actorId, 6, 3600) ||
+          !await consumeLimit('mealme-discovery:total', 30, 3600)) {
+        return response(429, { status: 'rate_limited' });
+      }
+      const url = new URL(endpoint);
+      // Neighborhood precision only; never forward a street address or caller identity.
+      url.search = new URLSearchParams({
+        query: query.trim(), latitude: latitude.toFixed(2), longitude: longitude.toFixed(2),
+        store_type: type, fetch_quotes: 'false', maximum_miles: '5',
+        projections: '_id,name,address,type,is_open', use_new_db: 'true', page: '0',
+      });
+      const signal = AbortSignal.timeout(timeoutMs);
+      const upstream = await fetcher(url, {
+        method: 'GET', headers: { accept: 'application/json', 'Id-Token': key }, redirect: 'error', signal,
+      });
+      return response(200, { status: 'ok', source: 'mealme', stores: selectStores(await boundedJson(upstream), type, key) });
+    } catch {
+      // Do not log or forward credentials, coordinates, provider bodies or exception messages.
+      return unavailable();
+    }
+  };
+}
