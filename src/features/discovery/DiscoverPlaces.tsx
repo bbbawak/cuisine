@@ -3,6 +3,7 @@ import React, { useCallback, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { FadeImage, Page, useLoad } from '@/features/menu/ui';
+import { Rise, Tap } from '@/kit/Motion';
 import { Icon } from '@/kit/Icon';
 import { useWindowDimensions } from '@/kit/appWindow';
 import { searchPublishedCatalog, writtenDiscoverPlace } from '@/lib/catalog';
@@ -50,10 +51,13 @@ export function DiscoverPlaces() {
   };
 
   return (
-    <Page title="Discover" bare wide>
+    <Page title="Browse cuisines" bare wide>
+      <Rise><Tap onPress={() => router.replace('/home/discover')} style={{ alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 999, backgroundColor: colors.surface }}>
+        <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Back to cooking reels</Text>
+      </Tap></Rise>
       <View style={{ gap: 6 }}>
         <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase' }}>Food from everywhere</Text>
-        <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: wide ? 42 : 34, lineHeight: wide ? 48 : 40, letterSpacing: -0.9 }}>Discover</Text>
+        <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: wide ? 42 : 34, lineHeight: wide ? 48 : 40, letterSpacing: -0.9 }}>Browse cuisines and recipes</Text>
         <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 }}>Pick a place and open the dishes people cook there.</Text>
       </View>
       <TextInput accessibilityLabel="Search dishes, countries, or cuisines" value={query} onChangeText={setQuery} onSubmitEditing={go}

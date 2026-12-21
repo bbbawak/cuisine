@@ -1,3 +1,4 @@
+import { isPublicCookingReel } from '../shared/discover-places.js';
 import { createRecommendations, rankItems, applyEvent, cleanProfile, MODES, WEIGHTS } from './recommendations.js';
 import { createHash } from 'node:crypto';
 export function mountDiscovery(app,{file,database,feed,catalog,studioStore,listSessions,searchProfiles,withFollow}) {
@@ -31,9 +32,9 @@ export function mountDiscovery(app,{file,database,feed,catalog,studioStore,listS
       const rules = Array.isArray(raw?.rules) ? raw.rules.filter(rule => rule && typeof rule.id === 'string').slice(0, 100) : [];
       life = { diets: strings(raw?.diets), medical: strings(raw?.medical), people: [{ rules }] };
     } catch { return res.status(400).json({error:'Invalid food rules.'}); }
-    const seed=String(req.query.seed||new Date().toISOString().slice(0,10)).slice(0,100);const limit=Math.min(24,Math.max(1,Number(req.query.limit)||12));const videoOnly=req.query.format==='reels';
+    const seed=String(req.query.seed||new Date().toISOString().slice(0,10)).slice(0,100);const limit=Math.min(24,Math.max(1,Number(req.query.limit)||12));const publicReels=req.query.format==='public-reels';const videoOnly=publicReels||req.query.format==='reels';
     let pantry=[];try{const raw=JSON.parse(String(req.query.pantry||'[]').slice(0,12000));pantry=Array.isArray(raw)?raw.filter(x=>typeof x==='string').slice(0,100):[];}catch{return res.status(400).json({error:'Invalid pantry filter.'});}
-    const signature=createHash('sha256').update(JSON.stringify([mode,seed,videoOnly,profile.interests,pantry,life])).digest('hex');
+    const signature=createHash('sha256').update(JSON.stringify([mode,seed,videoOnly,publicReels,profile.interests,pantry,life])).digest('hex');
     let exclude=[];if(req.query.cursor){try{const c=JSON.parse(Buffer.from(String(req.query.cursor),'base64url'));if(c.signature!==signature||!Array.isArray(c.exclude)||c.exclude.length>1000)throw Error();exclude=c.exclude;}catch{return res.status(400).json({error:'Your recommendations changed. Refresh to continue.'});}}
     const options = {mode,seed,limit:limit+1,exclude,videoOnly,pantry,life};
     let pool;
@@ -45,7 +46,8 @@ export function mountDiscovery(app,{file,database,feed,catalog,studioStore,listS
       fallback = true;
       pool = catalogRecipes.map(recipe => ({id:`recipe:${recipe.id}`,kind:'recipe',recipe}));
     }
-    const ranked=rankItems(pool,profile,options);
+    if (publicReels && fallback) return res.status(503).json({error:'Cooking reels could not load. Please try again.'});
+    const ranked=rankItems(publicReels ? pool.filter(isPublicCookingReel) : pool,profile,options);
     const personalized=Boolean(profile.interests.length||profile.events.length||pantry.length);
     const items=ranked.slice(0,limit).map(item=>fallback&&!personalized&&mode==='foryou'?{...item,reason:'From the Cuisine catalog'}:item);
     const all=[...exclude,...items.map(i=>i.id)];
