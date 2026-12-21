@@ -37,7 +37,7 @@ export function supabaseDirectVideoStorage({ settings = privateMediaSettings(), 
     const data = await r.json().catch(() => null);
     // This limit is enforced by Storage even when a signed URL holder ignores
     // the application’s declared byte count. Require a dedicated capped bucket.
-    return data?.id === bucket && data.public === false && Number.isSafeInteger(data.file_size_limit) &&
+    return data?.id === bucket && data.public === false && Number.isSafeInteger(Number(data.file_size_limit)) &&
       data.file_size_limit > 0 && data.file_size_limit <= DIRECT_VIDEO_BYTES &&
       Array.isArray(data.allowed_mime_types) && data.allowed_mime_types.includes(contentType) &&
       data.allowed_mime_types.every((type) => Object.hasOwn(TYPES, type)) ? data.file_size_limit : 0;
@@ -60,6 +60,14 @@ export function supabaseDirectVideoStorage({ settings = privateMediaSettings(), 
       if (url.origin !== origin || url.pathname !== '/storage/v1' + path || url.username || url.password ||
           url.hash || Array.from(url.searchParams.keys()).join(',') !== 'token' || !url.searchParams.get('token')) throw unavailable();
       return url.toString();
+    },
+    async putRaw(key,{type,body}) {
+      if(!privateName.test(key)||!Buffer.isBuffer(body)||body.length<16||body.length>await privateCappedBucket(type))throw unavailable();
+      const result=await call(base+'/object/'+bucket+'/'+key,{method:'POST',headers:{
+        'Content-Type':type,'Cache-Control':'no-cache','x-upsert':'false',
+      },body});
+      await result.body?.cancel().catch(()=>{});
+      if(!result.ok)throw unavailable();
     },
     async inspect(key, { type } = {}) {
       if ((!privateName.test(key) && !renditionName.test(key)) || !(await privateCappedBucket(type))) throw unavailable();

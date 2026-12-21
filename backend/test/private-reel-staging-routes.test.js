@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { Readable } from 'node:stream';
+import { processOneStagingReel } from '../private-reel-staging-worker.js';
 import { createRequire } from 'node:module';
 import { once } from 'node:events';
 import express from 'express';
@@ -12,9 +15,12 @@ import { privateReelPublicationSchema } from '../private-reel-publication.js';
 describe('mounted staging reel rehearsal',function(){
   it('publishes a rehearsal listing, plays it for a second synthetic account, and revokes it',async()=>{
     const env={CUISINE_STAGING:'1',VERCEL_ENV:'preview',CUISINE_STAGING_VIDEO_ENABLED:'1',
+      CUISINE_STAGING_REEL_UPLOAD_ENABLED:'1',CUISINE_STAGING_REEL_WORKER_ENABLED:'1',
+      CUISINE_VIDEO_FFMPEG:spawnSync('which',['ffmpeg'],{encoding:'utf8'}).stdout.trim(),
+      CUISINE_VIDEO_FFPROBE:spawnSync('which',['ffprobe'],{encoding:'utf8'}).stdout.trim(),
       CUISINE_STAGING_REEL_PLAYBACK_ENABLED:'1',CUISINE_STAGING_VIDEO_ACCOUNTS:'owner,viewer',
       DATABASE_URL:'postgres://fixture@db.ebvxalfksspuclrfstmh.supabase.co/postgres',
-      CUISINE_PRIVATE_MEDIA_BUCKET:'fixture-private',CUISINE_MEDIA_STORAGE_SECRET:'sb_secret_fixture'};
+      CUISINE_PRIVATE_MEDIA_BUCKET:'chloe-stage-clip-123abcdef456',CUISINE_MEDIA_STORAGE_SECRET:'sb_secret_fixture'};
     const app=express(),db=new PGlite();
     const id='a'.repeat(32),approvalId='b'.repeat(32),version='"ready"';
     const renditionPath='/api/media/videos/rendition-'+id+'-'+approvalId+'.mp4';
@@ -29,14 +35,36 @@ describe('mounted staging reel rehearsal',function(){
     let calls=0;
     const fixtureFile=process.env.STAGING_REELS_BROWSER_CLIP;
     const browserClip=fixtureFile&&fs.readFileSync(fixtureFile);
+    const stored=new Map();
+    const metadata={
+      inspect:async key=>stored.get(key)||{type:'video/mp4',version,bytes:32},
+      putRaw:async(key,{type,body})=>{
+        assert(!stored.has(key));stored.set(key,{type,bytes:body.length,body,version:'"raw-updated"'});
+      },
+      readSource:async(key,{ifMatch,maxBytes})=>{
+        const o=stored.get(key);assert.equal(o.version,ifMatch);assert.equal(o.bytes,maxBytes);
+        return {bytes:o.bytes,version:o.version,body:Readable.from([o.body])};
+      },
+      putRendition:async(key,{content,ifNoneMatch})=>{
+        assert.equal(ifNoneMatch,'*');assert(!stored.has(key));
+        const tag='"processed-browser"';
+        stored.set(key,{type:'video/mp4',version:tag,body:content,bytes:content.length});return {version:tag};
+      }
+    };
     const storage={read: async(key,{ifMatch,range:optionsRange})=>{
-      calls++;assert.equal(ifMatch,version);assert.ok([renditionPath,renditionPath.replace(id,'c'.repeat(32))].map(p=>p.split('/').at(-1)).includes(key));
-      if(!optionsRange&&browserClip)return new Response(browserClip,{headers:{etag:version,'content-length':String(browserClip.length)}});
+      calls++;
+      const storedClip=stored.get(key);
+      if(storedClip&&!optionsRange){assert.equal(ifMatch,storedClip.version);
+        return new Response(storedClip.body,{headers:{etag:storedClip.version,'content-length':String(storedClip.bytes)}});
+      }
+      assert.equal(ifMatch,version);assert.equal(key,renditionPath.split('/').at(-1));
       return new Response('abc',{status:206,headers:{etag:version,'content-range':'bytes 0-2/32',location:'https://provider.invalid/private'}});
     }};
-    const metadata={inspect:async()=>({type:'video/mp4',version,bytes:32})};
     const options={getDatabase:()=>db,storage,metadata};
-    for(const changes of [{VERCEL_ENV:'production'},{DATABASE_URL:'postgres://fixture@db.krmxdqohgonudtllgzfm.supabase.co/postgres'},{CUISINE_STAGING_REEL_PLAYBACK_ENABLED:'0'}]){
+    for(const changes of [{VERCEL_ENV:'production'},{DATABASE_URL:'postgres://fixture@db.krmxdqohgonudtllgzfm.supabase.co/postgres'},{CUISINE_STAGING_REEL_UPLOAD_ENABLED:'1',CUISINE_STAGING_REEL_WORKER_ENABLED:'1',
+      CUISINE_VIDEO_FFMPEG:spawnSync('which',['ffmpeg'],{encoding:'utf8'}).stdout.trim(),
+      CUISINE_VIDEO_FFPROBE:spawnSync('which',['ffprobe'],{encoding:'utf8'}).stdout.trim(),
+      CUISINE_STAGING_REEL_PLAYBACK_ENABLED:'0'}]){
       assert.equal(mountStagingReels(app,{...options,env:{...env,...changes}}),false);
     }
     app.use(express.json(),(req,res,next)=>{req.actor={id:req.get('x-synthetic-fixture')||req.get('authorization')?.replace(/^Bearer /,'')};
@@ -71,14 +99,6 @@ describe('mounted staging reel rehearsal',function(){
         const browser=await chromium.launch({executablePath:process.env.STAGING_REELS_CHROMIUM,args:['--disable-background-networking']});
         try{
           const origin='http://127.0.0.1:'+server.address().port, surface=origin+'/api/staging/reels-rehearsal';
-          // The API test already consumed the first fixture's single consent;
-          // create a distinct ready clip for the mobile creator journey.
-          const mobileId='c'.repeat(32), mobilePath=renditionPath.replace(id,mobileId);
-          await db.query(`insert into cuisine_reel_rehearsal.private_video_upload
-            select $1,owner_id,$2,content_type,bytes,created_at,expires_at,status,object_version,queued_at,
-              attempts,retry_at,lease_id,lease_until,$3,rendition_version,failure_code,archived_at
-            from cuisine_reel_rehearsal.private_video_upload where id=$4`,[mobileId,'raw-'+mobileId+'.mp4',mobilePath,id]);
-          await db.query('insert into cuisine_reel_rehearsal.rendition_registration values($1,$2)',[mobilePath,'owner']);
           const mobile=async token=>{
             const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
             await page.addInitScript(({origin,token})=>localStorage.setItem('cuisine.api.session',JSON.stringify({origin,token})),{origin,token});
@@ -86,7 +106,15 @@ describe('mounted staging reel rehearsal',function(){
           };
           const creator=await mobile('owner'), viewer=await mobile('viewer');
           await creator.getByRole('button',{name:'Find my ready clips'}).tap();
-          await creator.locator('#clips').selectOption(mobileId);
+          assert(browserClip);
+          await creator.locator('#clipFile').setInputFiles({name:'fixture.mp4',mimeType:'video/mp4',buffer:browserClip});
+          await creator.getByRole('button',{name:'Queue test clip'}).tap();
+          await creator.getByRole('status').getByText('Test clip queued.').waitFor();
+          assert.deepEqual(await processOneStagingReel({env,db,storage:metadata,ownerId:'owner'}),{status:'ready'});
+          const {rows:[processed]}=await db.query(`select id from cuisine_reel_rehearsal.private_video_upload where status='ready' and id<>$1`,[id]);
+          assert(processed?.id);
+          await creator.getByRole('button',{name:'Find my ready clips'}).tap();
+          await creator.locator('#clips').selectOption(processed.id);
           await creator.getByRole('button',{name:'Share in rehearsal'}).tap();
           await creator.getByRole('status').getByText('Confirm both permissions first.').waitFor();
           await creator.locator('#rights').check();await creator.locator('#visibility').check();
