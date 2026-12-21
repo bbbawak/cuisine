@@ -15,7 +15,7 @@ const ITEMS: { key: string; label: string; href: string; icon: IconName }[] = [
   { key: 'home', label: 'Home', href: '/home', icon: 'home' },
   { key: 'discover', label: 'Discover', href: '/home/discover?places=1', icon: 'explore' },
   { key: 'kitchen', label: 'Kitchen', href: '/kitchen', icon: 'basket' },
-  { key: 'more', label: 'You', href: '/menu', icon: 'user' },
+  { key: 'more', label: 'More', href: '/menu', icon: 'user' },
 ];
 
 // Which tab a screen belongs to. Cooking mode, recipes and Discover keep the tab they were opened from

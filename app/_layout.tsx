@@ -9,13 +9,11 @@ import React, { useEffect } from 'react';
 import { AccessibilityInfo, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-// Each weight is imported from its own file so the app ships only the six faces it uses,
-// not every weight in the font packages.
+// Each weight is imported from its own file so the app ships only the faces it uses.
 import { Figtree_400Regular } from '@expo-google-fonts/figtree/400Regular';
 import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium';
 import { Figtree_600SemiBold } from '@expo-google-fonts/figtree/600SemiBold';
 import { Figtree_700Bold } from '@expo-google-fonts/figtree/700Bold';
-import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
 import { BotanicalBackdrop } from '@/features/community/Botanical';
 import { ToastProvider } from '@/kit/Feedback';
 import { useAuth, AuthProvider } from '@/lib/supabase';
@@ -96,7 +94,8 @@ export default function RootLayout() {
     Figtree_500Medium,
     Figtree_600SemiBold,
     Figtree_700Bold,
-    Fraunces_600SemiBold,
+    // Legacy heading family remains an alias until all screens migrate to theme typography.
+    Fraunces_600SemiBold: Figtree_700Bold,
   });
 
   const web = Platform.OS === 'web';
