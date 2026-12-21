@@ -69,7 +69,17 @@ export function convertForDisplay(amount, unit, system) {
     else if (key === 'g' || key === 'kg') out = usMass(g);
   }
   if (!out) return same;
-  return { amount: displayQuantity(out.value, out.unit), unit: out.unit, converted: true };
+  const shown = displayQuantity(out.value, out.unit);
+  // Never turn a real ingredient amount into zero or a substantially different measure.
+  // Prefer a decimal in the target system where the practical rounding grid is too coarse.
+  const scale = VOLUME_ML[out.unit] || MASS_G[out.unit];
+  const original = value * (volume || mass);
+  const estimate = parseQuantity(shown) * scale;
+  if (!Number.isFinite(estimate) || Math.abs(estimate - original) / original > 0.10) {
+    const precise = Number((original / scale).toPrecision(4));
+    return { amount: String(precise), unit: out.unit, converted: true };
+  }
+  return { amount: shown, unit: out.unit, converted: true };
 }
 
 const nearest = (value, step) => Math.round(value / step) * step;

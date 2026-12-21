@@ -43,9 +43,10 @@ describe('account switch', () => {
 });
 
 describe('curated catalog sync', () => {
-  it('ships four Japan dishes and syncs only when the stored version differs', () => {
+  it('ships the Japan dishes and syncs only when the stored version differs', () => {
     const japan = curatedDishes().filter((dish) => (dish.countryCodes || []).includes('JP')).map((dish) => dish.name).sort();
-    assert.deepEqual(japan, ['Miso soup', 'Okonomiyaki', 'Ramen', 'Sushi']);
+    for (const name of ['Miso soup', 'Okonomiyaki', 'Ramen', 'Sushi']) assert.ok(japan.includes(name), name);
+    assert.equal(new Set(japan).size, japan.length, 'no Japan dish listed twice');
     assert.equal(needsCuratedSync(''), true);
     assert.equal(needsCuratedSync(CURATED_SYNC_VERSION), false);
   });

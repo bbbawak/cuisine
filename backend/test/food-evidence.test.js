@@ -1,6 +1,6 @@
 import assert from 'assert';
 import { coverageDecision } from '../../shared/food-evidence.js';
-import { openAIWebSearchEnabled, readOpenAIWebResearch } from '../openai-web-research.js';
+import { openAIWebSearchEnabled, readOpenAIWebResearch, researchDish } from '../openai-web-research.js';
 
 function reply({ searched = true, text = '', notes = [], status = 'completed' } = {}) {
   return {
@@ -45,6 +45,23 @@ describe('food evidence', () => {
     assert.equal(read.sources[0].claims.description, 'Grated cocoyam wrapped in leaves.');
     assert.equal(read.sources[0].claims.steps, undefined);
     assert.equal(read.sources[0].claims.ingredients.length, 0);
+  });
+
+  it('checks saved URLs first and uses broad search when the saved citation does not match', async () => {
+    const lead = 'https://example.com/indexed-ekwang';
+    const other = 'https://example.org/ekwang';
+    const makeReply = url => reply({ text: '{"name":"Ekwang","sameDish":true}', notes: [{ url, title: 'Ekwang' }] });
+    for (const first of [lead, other]) {
+      const calls = [];
+      const openai = { responses: { create: async request => {
+        calls.push(request.input);
+        return makeReply(calls.length === 1 ? first : other);
+      } } };
+      const found = await researchDish(openai, 'Ekwang', [lead]);
+      assert.ok(calls[0].includes(lead));
+      assert.equal(calls.length, first === lead ? 1 : 2);
+      assert.equal(found.sources[0].url, first);
+    }
   });
 
   it('leaves OpenAI web search off unless it is explicitly enabled', () => {

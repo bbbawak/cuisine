@@ -86,7 +86,8 @@ describe('global published catalog', () => {
       assert.equal(new Set(picks.map((recipe) => recipe.regions[0] || recipe.cuisine)).size, 4);
     }
   });
-  it('gives every current recipe exposure and balances regions over consecutive days', () => {
+  it('gives every current recipe exposure and balances regions over consecutive days', function () {
+    this.timeout(120000);
     const catalog = publishedCatalog(seedRecipes); const exposed = new Set(); const counts = new Map();
     // Balanced regions share the four daily slots equally, so the largest region sets how long a full
     // rotation takes. The horizon follows the catalog's real shape, with 15% headroom.

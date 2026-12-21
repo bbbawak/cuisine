@@ -576,7 +576,7 @@ function run(command, next, ctx, conf, confirmed) {
       return reply(`${speakable(techniqueSentence(found[0], next.detail), 520)}${more}`, []);
     }
     case 'language':
-      return reply('I follow your browser\'s speech language, and my commands are English only. I have only been tested in English. Live voice answers in the language you speak to it.', []);
+      return reply('I answer in English. I switch only if you ask me to. These spoken commands stay in English.', []);
     case 'pantry': {
       const pantry = ctx.pantry;
       if (!pantry || !pantry.on) return reply('My Kitchen is off or empty, so I cannot tell what you have. Open My Kitchen to add your food. I will not guess.', []);

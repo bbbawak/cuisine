@@ -1,12 +1,23 @@
 import assert from 'node:assert/strict';
+import { activeCookRecall } from '../../shared/chloe-turn-repair.js';
+import { acceptTranscript } from '../../shared/voice-session-clock.js';
 import { admitChloeAudio } from '../../shared/chloe-voice-gate.js';
 import {
   groceryPriceVoiceIntent,
   needsTrustedStage1Lookup,
   pendingConfirmIntent,
+  voiceTurnRoute,
 } from '../../shared/chloe-voice-stage1.js';
 
 describe('Chloe mic Stage 1 routing', () => {
+  it('recalls the open recipe and zero-based cooking step from a spoken turn', () => {
+    const view = { title: 'Jollof Rice', step: 0, instruction: 'Blend the tomatoes.' };
+    assert.equal(activeCookRecall('Where were we?', view), 'We’re on step 1 of Jollof Rice. Blend the tomatoes.');
+    assert.equal(activeCookRecall('Where were we?', { ...view, step: 2 }), 'We’re on step 3 of Jollof Rice. Blend the tomatoes.');
+    assert.equal(activeCookRecall('Where were we?', null), '');
+    assert.equal(activeCookRecall('What’s next?', view), '');
+  });
+
   it('admits ZIP price talk and remember answers without a wake word', () => {
     assert.equal(admitChloeAudio('Find the cheapest groceries near me', { active: true }), true);
     assert.equal(admitChloeAudio('30253', { active: true, awaitingZip: true }), true);
@@ -34,4 +45,17 @@ describe('Chloe mic Stage 1 routing', () => {
     assert.equal(pendingConfirmIntent('No thanks'), 'no');
     assert.equal(pendingConfirmIntent('save the list'), '');
   });
+});
+
+
+it('admits the hearing check once for a Jollof cook and uses the local voice reply', () => {
+  const prior = Object.freeze({ kind: 'recipe', dish: 'Jollof', recipeId: 'jollof', recipeRevision: 'saved-revision', servings: 4 });
+  const transcript = 'Hey Chloe, can you hear me?';
+  const seen = new Set();
+  assert.equal(acceptTranscript(seen, 'mic-check-01', transcript).accept, true);
+  seen.add('mic-check-01');
+  assert.equal(admitChloeAudio(transcript, { active: true }), true);
+  assert.deepEqual(voiceTurnRoute(transcript, { previous: prior }), { route: 'local', kind: 'mic_check' });
+  assert.equal(needsTrustedStage1Lookup(transcript, { previous: prior }), false);
+  assert.equal(acceptTranscript(seen, 'mic-check-01', transcript).reason, 'duplicate');
 });

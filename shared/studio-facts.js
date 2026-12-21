@@ -1,7 +1,14 @@
+export function wantsStudioRecording(text) {
+  return /^(?:(?:hey[, ]+)?chloe[, ]+)?(?:please )?(?:start recording|record|film) (?:my |this |a )?(?:recipe|cooking) video[.!]?$/i.test(String(text || '').trim());
+}
+
 // A transcript is evidence of what was said, not proof of a cooking fact.
 export function recordingCommand(text) {
   const words = String(text || '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
   if (/^cuisine (pause|continue|resume)$/.test(words)) return words.endsWith('pause') ? 'pause' : 'continue';
+  if (/^cuisine mark (?:this|that)$/.test(words)) return 'mark';
+  if (/^cuisine mark (?:the )?plate$/.test(words)) return 'plate';
+  if (words === 'cuisine retake that') return 'retake';
   return null;
 }
 export function shortCookingLabel(value) {

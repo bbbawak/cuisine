@@ -49,15 +49,15 @@ describe('curated dish preview', () => {
   });
   it('spreads chicken and rice across cuisines that are actually recorded', () => {
     const chicken = names('chicken').suggestions;
-    assert.ok(chicken.some((item) => item.label === 'Jerk chicken'));
-    assert.ok(chicken.some((item) => item.label === 'Poulet DG'));
-    assert.ok(chicken.some((item) => item.label === 'Chicken tagine'));
+    // About 40 chicken dishes are recorded since December 2026; the named ones are found by their own words.
+    assert.ok(names('jerk').suggestions.some((item) => item.label === 'Jerk chicken'));
+    assert.ok(names('poulet').suggestions.some((item) => item.label === 'Poulet DG' && item.recipeId === 'poulet-dg'));
+    assert.ok(names('chicken tagine').suggestions.some((item) => item.label === 'Chicken tagine'));
     assert.ok(new Set(chicken.flatMap((item) => item.cuisines)).size >= 4);
     const rice = names('rice').suggestions;
-    assert.ok(rice.some((item) => item.recipeId === 'jollof'));
-    assert.ok(rice.some((item) => item.label === 'Paella'));
-    assert.ok(rice.some((item) => item.label === 'Biryani'));
-    assert.ok(rice.some((item) => item.label === 'Nasi goreng'));
+    assert.ok(new Set(rice.flatMap((item) => item.cuisines)).size >= 3);
+    assert.ok(names('jollof').suggestions.some((item) => item.recipeId === 'jollof'));
+    for (const label of ['Paella', 'Biryani', 'Nasi goreng']) assert.ok(names(label).suggestions.some((item) => item.label === label), label);
   });
   it('lists the dishes recorded for a meal, and every recorded meal together', () => {
     const breakfast = names('breakfast');

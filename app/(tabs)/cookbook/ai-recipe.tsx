@@ -1,5 +1,6 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
-import {Animated,Easing,Pressable,StyleSheet,Text,useWindowDimensions,View} from 'react-native';
+import { useWindowDimensions } from '@/kit/appWindow';
+import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import {useLocalSearchParams,useRouter} from 'expo-router';
 import {Page,Field,Status,useLoad} from '@/features/menu/ui';
 import {Button} from '@/kit/Button';
@@ -33,7 +34,6 @@ export default function AIRecipeScreen(){
  const sameDish=query.trim()===String(params.q||'').trim();
  async function create(){if(busy||!data?.signedIn)return;setBusy(true);setMessage('');try{const life=await kitchen.life();const result=await requestJson<{recipe:LibraryRecipe}>(`${getApiUrl()}/api/recipes/private-draft`,{method:'POST',body:JSON.stringify({q:query.trim(),life,...(sameDish?{context}:{})})},'Could not create the recipe draft.',65000);if(!result.recipe?.id||result.recipe.privacy!=='private'||!result.recipe.aiAssisted)throw new Error('The assistant did not return a private, labeled draft.');router.replace(`/cookbook/edit/${result.recipe.id}`);}catch(error){setMessage((error as {status?:number}).status===404?'The running API needs its search update activated before AI drafts can be created. You can write a recipe below.':error instanceof Error?error.message:'Could not create the draft.');}finally{setBusy(false);}}
  useEffect(()=>{if(!data?.signedIn||started.current||String(params.q||'').trim().length<3)return;started.current=true;void create();},[data?.signedIn,params.q]);
- const signIn=()=>router.push({pathname:'/sign-in',params:{returnTo:`/cookbook/ai-recipe?${new URLSearchParams({q:query.trim(),...(sameDish&&params.countries?{countries:String(params.countries)}:{}),...(sameDish&&params.aliases?{aliases:String(params.aliases)}:{})})}`}});
  const valid=query.trim().length>=3&&query.length<=120;
  const wide=width>=720;
  const features=<Rise index={1}><View style={[styles.features,wide?styles.featuresWide:null]}>{FEATURES.map(item=><Feature key={item.title} compact={!wide} {...item}/>)}</View></Rise>;
@@ -48,7 +48,7 @@ export default function AIRecipeScreen(){
     {wide?features:null}
     <Rise index={2}><View style={[styles.panel,{backgroundColor:colors.surface,borderColor:colors.line}]}>
      <Field label="Dish to draft" value={query} onChangeText={setQuery} placeholder="Butternut squash soup"/>
-     <Button label={data?.signedIn?'Draft this recipe':'Sign in to draft this recipe'} disabled={!valid} onPress={()=>data?.signedIn?create():signIn()}/>
+     {data?.signedIn ? <Button label="Draft this recipe" disabled={!valid} onPress={create} /> : <Text style={{color:colors.textMuted}}>Private recipe drafting is unavailable in guest mode.</Text>}
      {message?<View accessibilityLiveRegion="polite" style={[styles.notice,{backgroundColor:colors.errorSoft}]}><Text style={{color:colors.error,lineHeight:22,fontFamily:'Figtree_500Medium'}}>{message}</Text></View>:null}
      <Button label="Write this recipe myself" variant="secondary" onPress={()=>router.push({pathname:'/cookbook/create',params:{title:query.trim()}})}/>
      <Text style={[styles.fine,{color:colors.textMuted}]}>Usually ready in about 30 seconds. Drafts stay private, are labeled AI-assisted, and never join public search on their own. Check every detail before cooking.</Text>

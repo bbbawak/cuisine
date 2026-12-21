@@ -1,3 +1,5 @@
+import { softenSpeechTypos } from './chef-conversation.js';
+
 function normalized(value) {
   return String(value || '').toLowerCase().replace(/[’]/g, "'").replace(/[^\p{L}\p{N}' ]/gu, ' ').replace(/\s+/g, ' ').trim();
 }
@@ -15,6 +17,14 @@ export function chloeRecipeRequest(message) {
   return dish && dish.length <= 100 && !/^(?:it|this|that|something(?: .*)?)$/i.test(dish) ? dish : '';
 }
 
+// A declared dish and yield can be resolved before Chloe offers help with it.
+export function declaredMeal(message) {
+  const match = normalized(message).match(/^(?:hey chloe |chloe )?(?:i'm|i am|we're|we are) (?:making|cooking) ([\p{L}][\p{L} '-]{0,79}?) (?:just )?for (\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?: people| servings)?$/u);
+  if (!match) return null;
+  const servings = Number(match[2]) || SERVING_WORDS.indexOf(match[2]);
+  return servings >= 1 && servings <= 24 ? { dish: match[1], servings } : null;
+}
+
 export function namedGroceryRequest(message) {
   const clean = String(message || '').trim().replace(/^(?:hey[, ]+)?chloe[, ]+/i, '');
   const match = clean.match(/^(?:please )?(?:(?:can|could|would) you )?(?:make|build|create|save) (?:me )?(?:a|the|my) (?:grocery|shopping) list for (.+?)[?!.]*$/i);
@@ -23,12 +33,12 @@ export function namedGroceryRequest(message) {
 }
 
 export function namedIngredientRequest(message) {
-  const clean = String(message || '').trim().replace(/^(?:hey[, ]+)?chloe[, ]+/i, '');
-  const match = clean.match(/^(?:what ingredients do (?:i|we) need for|(?:show|list)(?: me)? (?:the )?ingredients for) (.+?)[?!.]*$/i)
+  const clean = String(message || '').trim().replace(/^(?:(?:hey|okay|ok|all right|alright)[, ]+)*(?:chloe[, ]+)?/i, '');
+  const match = clean.match(/^(?:what ingredients do (?:i|we) need for|what do (?:i|we) need to (?:cook|make)|(?:show|list)(?: me)? (?:the )?ingredients for) (.+?)[?!.]*$/i)
     || clean.match(/^(?:i(?:['’]m| am)|we(?:['’]re| are)) (?:making|cooking|preparing) (.+?)(?:[.!?,]+\s*|\s+(?=what\b))(.+)$/i);
   if (!match || (match[2] && !ingredientQuestion(match[2]) && !/^what ingredients do (?:i|we) need[?!.]*$/i.test(match[2]))) return null;
   const serving = match[1].match(/\s+for (\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?: (?:people|servings|guests))?$/i);
-  const dish = (serving ? match[1].slice(0, serving.index) : match[1]).trim();
+  const dish = softenSpeechTypos(serving ? match[1].slice(0, serving.index) : match[1]).trim();
   if (!dish || dish.length > 100 || /^(?:it|this|that|this dish|that dish)$/i.test(dish)) return null;
   const count = serving ? Number(serving[1]) || SERVING_WORDS.indexOf(serving[1].toLowerCase()) : 0;
   return { dish, servings: count >= 1 && count <= 24 ? count : undefined };
@@ -63,6 +73,7 @@ export function drivingIntent(message) {
 export function groceryReadbackIntent(message) {
   const words = reviewWords(message).replace(/\b(?:i'm|i am|we're|we are) (?:currently )?driving$/, '').trim()
     .replace(/^(?:(?:okay|ok|yes|yeah) )+/, '');
+  if (/^(?:(?:can|could|would) you |please )?say (?:the|my) (?:list|least)$/.test(words)) return 'all';
   if (/^repeat (?:the )?last (?:three|3)(?: items)?$/.test(words)) return 'last-three';
   return /^(?:(?:can|could|would) you |please )?(?:read(?: out| back)?(?: me)? (?:the |my |that |this )?(?:(?:grocery|shopping|ingredient) list|list|ingredients|items)(?: (?:to me|aloud|out loud|out|back))?|what(?:'s| is) on (?:the |my |that |this )?(?:(?:grocery|shopping) list|list))(?: please)?$/.test(words) ? 'all' : '';
 }
@@ -84,7 +95,7 @@ export function pendingConfirmIntent(message) {
 /** @param {{title: string, missing?: string[], unknown?: number, pantryEmpty?: boolean, saved?: boolean}} preview */
 export function groceryReadback(preview) {
   const parts = [`Here’s the grocery list for ${preview.title}.`];
-  if (preview.pantryEmpty) parts.push('Your saved pantry is empty, so these are the recipe amounts.');
+  if (preview.pantryEmpty) parts.push('No pantry quantities were deducted from these recipe amounts.');
   parts.push(...(preview.missing || []).map(item => item + '.'));
   if (preview.unknown) parts.push(`Check ${preview.unknown} uncertain pantry ${preview.unknown === 1 ? 'item' : 'items'} separately.`);
   if (!preview.saved) parts.push('Should I save this list?');
@@ -96,5 +107,5 @@ export function grocerySaveRequest(message) {
 }
 
 export function contextualGrocerySave(message) {
-  return /^(?:(?:can|could|would) you |please )?(?:save (?:that|those ingredients)|add those ingredients)(?: please)?$/.test(reviewWords(message));
+  return /^(?:(?:can|could|would) you |please )?(?:save (?:that|those ingredients)|add those ingredients)(?: to (?:my|our|the) (?:grocery|shopping) list)?(?: please)?$/.test(reviewWords(message));
 }

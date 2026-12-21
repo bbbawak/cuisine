@@ -219,7 +219,7 @@ function checkAuthenticityClaims(recipe, findings) {
   if ((state === 'ai-assisted' || recipe.source === 'generated' || recipe.aiAssisted) && /\b(kitchen-tested|authentic|chef-verified|professionally verified)\b/i.test(text)) {
     findings.push(finding('high', 'false-authority', 'AI or unverified copy claims kitchen-tested / authentic / professionally verified.'));
   }
-  if (documentedKitchenTest(recipe.kitchenTest) === false && /\bkitchen-tested\b/i.test(text) && !/\bnot kitchen-tested\b/i.test(text)) {
+  if (documentedKitchenTest(recipe.kitchenTest, recipe.revision) === false && /\bkitchen-tested\b/i.test(text) && !/\bnot kitchen-tested\b/i.test(text)) {
     findings.push(finding('high', 'false-kitchen-tested', 'Recipe text claims kitchen-tested without a documented cooking record.'));
   }
 }

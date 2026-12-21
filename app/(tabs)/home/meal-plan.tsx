@@ -1,4 +1,5 @@
-import { DestinationHeading } from '@/kit/DestinationHeading';
+import { DestinationHeading, HeroAction } from '@/kit/DestinationHeading';
+import { useWindowDimensions } from '@/kit/appWindow';
 import { pantryReadiness } from '../../../shared/pantry-match';
 import { weekGroceryChanges } from '../../../shared/week-groceries';
 import { pantryExpiries } from '../../../shared/pantry-expiry';
@@ -11,7 +12,7 @@ import { ResultPager, useResultPage } from '@/kit/ResultPager';
 import { useFocusEffect } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/kit/Button';
 import { Icon, IconName } from '@/kit/Icon';
@@ -22,7 +23,7 @@ import { addDays, asDay, isoDay, Meal, MEALS, mealOf, midnight, slotKey, startOf
 import { leftoverServings, previewPlanGroceries, syncPlanGroceries } from '@/lib/planGroceries';
 import { ALLERGENS, blockedReason, DIETS, Life } from '@/lib/safety';
 import { cardTime, formatMinutes } from '@/lib/time';
-import { Choice, DishPhoto } from '@/features/menu/ui';
+import { Choice, DishPhoto, FadeImage } from '@/features/menu/ui';
 import { RecipeLookup } from '@/features/search/RecipeLookup';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -371,8 +372,9 @@ export default function MealPlanScreen() {
     <View style={{ flex: 1 }}>
       <ScrollView style={{ flex: 1, backgroundColor: Platform.OS === 'web' ? 'transparent' : colors.background }} contentContainerStyle={[styles.page, { paddingTop: Math.max(20, insets.top + 8) }]}>
         <View style={styles.column}>
-          <DestinationHeading title="Plan Week" detail={`${servings} ${servings === 1 ? 'person' : 'people'}`}>
-            <Button label="Plan with Chloe" fill={false} onPress={() => openChloeMode({ text: 'Help me plan my week. Ask about my schedule, servings, and what I want to use up.' })} />
+          <DestinationHeading tone="feature" kicker="This week" title="Plan Week" detail={`${range} · cooking for ${servings} ${servings === 1 ? 'person' : 'people'}`}>
+            <HeroAction primary icon="mic" label="Plan with Chloe" onPress={() => openChloeMode({ text: 'Help me plan my week. Ask about my schedule, servings, and what I want to use up.' })} />
+            <HeroAction icon="cart" label="Groceries" accessibilityLabel="Grocery list" onPress={() => router.push('/cookbook/shopping' as never)} />
           </DestinationHeading>
 
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
@@ -418,7 +420,7 @@ export default function MealPlanScreen() {
                   const entry = at(selected, item.id);
                   const photo = entry && byId.get(entry.id);
                   return <View key={item.id} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line, gap: 10 }]}>
-                    {photo ? <DishPhoto recipe={photo} decorative style={{ height: 175, width: '100%', borderRadius: 16 }} /> : null}
+                    {photo?.image ? <FadeImage uri={photo.image} label={photo.title} decorative priority slot={720} style={{ height: 240, width: '100%', borderRadius: 22 }} /> : null}
                     <Text style={[styles.mealTitle, { color: colors.text }]}>{entry?.title || `Add ${item.label.toLowerCase()}`}</Text>
                     {entry ? <Text style={[styles.meta, { color: colors.textMuted }]}>{[!entry.kind && cardTime(entry), !entry.kind && `for ${entry.cookFor || servings}`, mealStatus(entry), entry.assignedCook ? `Cook: ${entry.assignedCook}` : ''].filter(Boolean).join(' · ')}</Text> : null}
                     {entry && !entry.kind && leftoverServings(days, entry, servings) > 0 ? <Text style={{ color: colors.text }}>
@@ -736,7 +738,7 @@ const styles = StyleSheet.create({
   notice: { fontFamily: 'Figtree_600SemiBold', borderRadius: 14, padding: 12, lineHeight: 20, overflow: 'hidden' },
   segment: { flexDirection: 'row', borderRadius: 14, padding: 4 },
   segmentItem: { flex: 1, height: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0 },
-  day: { width: 54, height: 74, borderRadius: 18, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  day: { width: 54, height: 74, borderRadius: 18, borderWidth: 0, alignItems: 'center', justifyContent: 'center', gap: 2 },
   dot: { width: 6, height: 6, borderRadius: 3, marginTop: 2 },
   meal: { flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: 1, borderRadius: 20, padding: 10 },
   thumb: { width: 76, height: 76, borderRadius: 14 },

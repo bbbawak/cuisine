@@ -1,5 +1,6 @@
 import assert from 'assert/strict';
 import { recipes } from '../data.js';
+import { pantryReadiness } from '../../shared/pantry-match.js';
 import {
   assessCulinaryAccuracy,
   auditRecipeCollection,
@@ -37,15 +38,14 @@ describe('Culinary Accuracy Engine', () => {
     assert.ok(catalog);
     const oil = catalog.ingredients.find((item) => /palm oil/i.test(item.name));
     assert.ok(oil);
-    assert.match(String(oil.unit), /cup/i);
-    assert.ok(Number(String(oil.amount).includes('/') ? 0.5 : oil.amount) >= 0.5 || String(oil.amount) === '1/2');
+    assert.deepEqual([oil.amount, oil.unit], ['500', 'ml']);
     assert.equal(catalog.preparationStyle, 'home-adaptation');
     const live = assessCulinaryAccuracy(catalog);
     assert.ok(!live.findings.some((item) => item.code === 'light-unlabeled'), live.findings);
     assert.ok(!live.findings.some((item) => item.code === 'dish-discourages-stock'), live.findings);
   });
 
-  it('flags generic stock on Ndolé and passes reserved cooking liquid', () => {
+  it('flags generic stock on Ndolé and checks that the catalog version makes its cooking liquid', () => {
     const bad = {
       id: 'ndole',
       title: 'Ndole',
@@ -61,8 +61,21 @@ describe('Culinary Accuracy Engine', () => {
     assert.ok(badResult.findings.some((item) => item.code === 'generic-stock' || item.code === 'dish-discourages-stock'), badResult.findings);
 
     const catalog = recipes.find((recipe) => recipe.id === 'ndole');
-    assert.ok(catalog.ingredients.some((item) => /reserved meat cooking liquid/i.test(item.name)));
-    assert.ok(!catalog.ingredients.some((item) => /^stock$/i.test(item.name)));
+    assert.equal(catalog.servings, 6);
+    assert.equal(catalog.minutes, catalog.prepMinutes + catalog.cookMinutes);
+    assert.match(catalog.ingredients.find((item) => item.name === 'Bitterleaf').note, /then weigh/);
+    const reserve = catalog.steps.findIndex((step) => /reserve the cooking liquid/i.test(step));
+    const use = catalog.steps.findIndex((step) => /stir in reserved beef cooking liquid/i.test(step));
+    assert.ok(reserve >= 0 && use > reserve);
+    assert.match(catalog.steps[2], /boil.*blend/i);
+    assert.match(catalog.steps[3], /coat the spoon/i);
+    assert.equal(catalog.originSources.length, 2);
+    assert.ok(!assessCulinaryAccuracy(catalog).findings.some((item) => ['generic-stock', 'dish-discourages-stock'].includes(item.code)));
+
+    const shopping = pantryReadiness(catalog, [], { servings: 3, assumeStaples: false });
+    assert.deepEqual(shopping.missing.map((item) => item.name), ['Bitterleaf', 'Beef stew meat', 'Raw shelled groundnuts', 'Onion', 'Garlic', 'Oil']);
+    assert.equal(shopping.missing.find((item) => item.name === 'Beef stew meat').amount, 250);
+    assert.deepEqual(pantryReadiness(catalog, [], { assumeStaples: true }).assumed, ['Oil']);
   });
 
   it('stages corrections without mutating the live recipe object', () => {

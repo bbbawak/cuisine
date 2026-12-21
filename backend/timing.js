@@ -50,6 +50,7 @@ function hasUnnamedWait(steps, named) {
     const text = step
       .replace(/\b(?:was|already|previously)\s+(?:refrigerated|chilled)\b/gi, '')
       .replace(/\bchilled\b/gi, '')
+      .replace(/\bdip\b[^.!?]*?\buntil (?:it is )?soaked\b/gi, '')
       .replace(/\bthe rest (?:of|on top|underneath|on the side)\b/gi, '');
     return WAITING.test(text) && !named[index];
   });

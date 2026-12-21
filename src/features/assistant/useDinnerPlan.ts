@@ -73,5 +73,5 @@ export function useDinnerPlan(accountId?: string) {
     return () => clearInterval(clock);
   }, [key, plan]);
 
-  return { run, snapshot: dinnerSnapshot(plan, now) };
+  return { run, getPlan: () => current.current, snapshot: dinnerSnapshot(plan, now) };
 }

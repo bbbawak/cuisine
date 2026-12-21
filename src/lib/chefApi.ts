@@ -22,6 +22,7 @@ export type Ingredient = {
 };
 export type Nutrition = { calories: number; protein: number; carbs: number; fat: number };
 export type Recipe = {
+  revision?: string;
   cookingNotes?: string;
   // How faithful the recipe is to the dish it names, and why it differs.
   preparationStyle?: string; adaptationNote?: string;
@@ -133,6 +134,7 @@ export function ingredientGap(recipe: Recipe, picked: string[]) {
 }
 
 const remembered = new Map<string, Recipe>();
+const openedRevisions = new Map<string, Recipe>();
 const GENERATED = 'chefbuddy.generatedRecipes';
 const CATALOG = new Set(['jollof', 'ndole', 'egusi', 'waakye', 'groundnut', 'moambe', 'griot', 'padthai', 'chana', 'tacos', 'aglio', 'greek', 'miso', 'shakshuka', 'curry', 'tagine', 'cornchaff', 'koki', 'eru']);
 
@@ -144,20 +146,6 @@ async function readGenerated() {
     return Array.isArray(parsed) ? parsed.filter((recipe) => recipe?.id && !CATALOG.has(recipe.id) && recipe.source !== 'community' && !recipe.ownerId) : [];
   } catch {
     return [] as Recipe[];
-  }
-}
-
-const PICTURE_FIELDS = ['image', 'imageId', 'imageSource', 'imageStatus', 'imageLevel', 'imageLabel', 'imageCredit', 'imageModel', 'imageVariants', 'imageWidth', 'imageHeight', 'imagePromptVersion', 'imageRecordId'] as const;
-async function withServerPicture(known: Recipe): Promise<Recipe> {
-  try {
-    const body = await call<{ recipe?: Record<string, unknown> }>(`/recipes/${encodeURIComponent(known.id)}`);
-    const fresh = body?.recipe;
-    if (!fresh || typeof fresh.image !== 'string' || !fresh.image) return known;
-    const picture: Record<string, unknown> = {};
-    for (const field of PICTURE_FIELDS) if (fresh[field] !== undefined) picture[field] = fresh[field];
-    return { ...known, ...picture } as Recipe;
-  } catch {
-    return known;
   }
 }
 
@@ -250,7 +238,7 @@ function withCatalogFallback(
 }
 
 export type PlanFood = { name: string; amount: string; unit: string };
-export type PlanDay = { kind?: 'leftovers' | 'out'; cooksAfter?: number; assignedCook?: string; cookFor?: number; recipeServings?: number; recipeUpdatedAt?: string; day: number; meal?: 'breakfast' | 'lunch' | 'dinner'; id: string; title: string; cuisine: string; minutes: number; prepMinutes?: number; cookMinutes?: number; waitMinutes?: number; waitNote?: string; why: string; experience?: string; check?: string; ingredients?: PlanFood[] };
+export type PlanDay = { kind?: 'leftovers' | 'out' | 'open'; locked?: boolean; cooksAfter?: number; assignedCook?: string; cookFor?: number; recipeServings?: number; recipeUpdatedAt?: string; day: number; meal?: 'breakfast' | 'lunch' | 'dinner'; id: string; title: string; cuisine: string; minutes: number; prepMinutes?: number; cookMinutes?: number; waitMinutes?: number; waitNote?: string; why: string; experience?: string; check?: string; ingredients?: PlanFood[] };
 export type PlanProtein = { grams: number | null; note: string };
 
 // A recipe someone wrote into their cookbook has no cuisine, time, or photo unless they gave one,
@@ -300,24 +288,34 @@ export const chefApi = {
       recipes: withIngredients(rememberRecipes(body.recipes || [])),
       dish: body.dish || q,
     })),
-  reportRecipe: (id: string, note: string) => call<{ received: boolean; changed: boolean }>(
+  reportRecipe: (id: string, note: string, revision?: string, servings?: number) => call<{ received: boolean; changed: boolean }>(
     `/recipes/${encodeURIComponent(id)}/report`,
-    { method: 'POST', body: JSON.stringify({ note }) },
+    { method: 'POST', body: JSON.stringify({ note, revision, servings }) },
   ),
-  recipe: async (id: string) => {
+  recipe: async (id: string, revision?: string) => {
+    const pinned = revision ? openedRevisions.get(revision) : undefined;
+    if (pinned?.id === id) return { recipe: pinned };
     const known = remembered.get(id) || writtenRecipeById(id);
-    if (known && known.source !== 'community' && !known.ownerId) {
-      // The written copy ships inside the app, so its picture is only the one it was built with. The server holds
-      // the picture that was approved since, and the recipe shows that one. If the server cannot be reached the
-      // written copy is shown as it was.
-      const shown = await withServerPicture(known);
-      remembered.set(shown.id, shown);
-      return { recipe: shown };
-    }
     try {
       const body = await call<{ recipe: Recipe }>(`/recipes/${encodeURIComponent(id)}`);
+      if (revision && body.recipe?.revision !== revision) throw new Error('This recipe has changed. Open its card again to start cooking.');
+      if (body.recipe?.id === id) {
+        remembered.set(id, body.recipe);
+        if (body.recipe.revision) {
+          openedRevisions.set(body.recipe.revision, body.recipe);
+          if (openedRevisions.size > 32) {
+            const oldest = openedRevisions.keys().next().value;
+            if (oldest) openedRevisions.delete(oldest);
+          }
+        }
+      }
       return body;
     } catch (error) {
+      if (revision) {
+        if (known?.revision === revision) return { recipe: known };
+        throw error;
+      }
+      if (known && known.source !== 'community' && !known.ownerId) return { recipe: known };
       try {
         const published = await call<{ recipe: Recipe }>(`/library/recipes/${encodeURIComponent(id)}`);
         if (published.recipe) return { recipe: { ...published.recipe, source: 'community', author: published.recipe.ownerName || published.recipe.author || '', diet: published.recipe.diet || [], tags: published.recipe.tags || [] } };
@@ -343,7 +341,7 @@ export const chefApi = {
     loadPublishedCatalog().then(({recipes})=>planOccasion(recipes,body)),
   assistant: (messages: { role: string; content: string }[]) =>
     call<{ reply: string }>('/assistant/message', { method: 'POST', body: JSON.stringify({ messages }) }),
-  liveVoice: (context: {recipeId?:string;roomCode?:string;step?:number;mode?:'chloe';cook?:Record<string, unknown> | null;context?:{history:{role:'user'|'assistant';text:string}[];diet:string}}={}) => call<{ token: string; model: string;expiresAt?:number }>('/voice/realtime', { method: 'POST', body: JSON.stringify(context) }),
+  liveVoice: (context: {recipeId?:string;recipeRevision?:string;servings?:number;roomCode?:string;step?:number;mode?:'chloe';cook?:Record<string, unknown> | null;context?:{history:{role:'user'|'assistant';text:string}[];diet:string;task?:string;gateAudio?:boolean}}={}, signal?: AbortSignal) => call<{ token: string; model: string;expiresAt?:number }>('/voice/realtime', { method: 'POST', body: JSON.stringify(context), signal }),
   challenges: () => call<{ challenges: Challenge[] }>('/challenges'),
   joinChallenge: (id: string) => call<{ success: boolean }>(`/challenges/${id}/join`, { method: 'POST', body: '{}' }),
   createChallenge: (body: { title: string; description: string; difficulty: string }) =>
@@ -382,7 +380,7 @@ export const chefApi = {
       body: JSON.stringify({ userId, from }),
     }),
   readGroceries: (image: string, kind: 'food' | 'receipt') =>
-    call<{ items: { name: string; quantity: string; unit: string; price?: string; uncertain?: boolean }[] }>('/pantry/read', { method: 'POST', body: JSON.stringify({ image, kind }) }),
+    call<{ items: { name: string; quantity: string; unit: string; location?: 'pantry' | 'fridge' | 'freezer'; price?: string; uncertain?: boolean }[] }>('/pantry/read', { method: 'POST', body: JSON.stringify({ image, kind }) }),
   barcode: (code: string) => call<{ found: boolean; edible?: boolean; name?: string; size?: string; brand?: string; barcode?: string; allergens?: string[]; soldIn?: string[]; labelPer100g?: { calories: number | null; protein: number | null; carbs: number | null; fat: number | null } | null; source?: string; attribution?: string }>('/pantry/barcode/' + encodeURIComponent(code)),
   images: (query = '') => call<{ images: FoodImage[] }>(`/images${query ? `?q=${encodeURIComponent(query)}` : ''}`),
   reviewImage: (id: string, action: 'approve' | 'reject' | 'replace' | 'generate' | 'offer', url = '') =>

@@ -22,7 +22,7 @@ function nearIngredient(query, label) {
 export function ingredientChoices(query, recipes = [], limit = 6) {
   const asked = normalizeSearch(query);
   if (asked.length < 1) return [];
-  const ranked = searchSuggestions(query, recipes, 24).filter((item) => item.kind === 'ingredient' && nearIngredient(query, item.label));
+  const ranked = searchSuggestions(query, recipes, 120, 120).filter((item) => item.kind === 'ingredient' && nearIngredient(query, item.label));
   const seen = new Set();
   const choices = [];
   for (const item of ranked) {

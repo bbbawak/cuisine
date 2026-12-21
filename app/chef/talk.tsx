@@ -1,5 +1,1 @@
-import { AssistantChat } from '../(tabs)/home/assistant';
-
-export default function TalkScreen() {
-  return <AssistantChat title="Chloe" subtitle="Type, speak a question, or try live voice when it is available." />;
-}
+export { default } from '../(tabs)/home/assistant';

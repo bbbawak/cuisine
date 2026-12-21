@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createInstacartList } from '../grocery-checkout.js';
+import { createInstacartList, nearbyInstacartStores } from '../grocery-checkout.js';
 
 describe('Instacart grocery list handoff', () => {
   it('sends only grocery details and preserves measured and unparsed amounts', async () => {
@@ -38,5 +38,23 @@ describe('Instacart grocery list handoff', () => {
     ]) {
       await assert.rejects(createInstacartList([{ name: 'Rice' }], { apiKey: 'test', fetcher: async () => response }), { status: 502 });
     }
+  });
+});
+
+describe('Instacart ZIP coverage', () => {
+  it('offers named lists only for returned stores in that ZIP', async () => {
+    const { groceryHandoffCatalog } = await import('../../shared/grocery-handoff.js');
+    const nearby = await nearbyInstacartStores('01453', { apiKey: 'test', fetcher: async url => {
+      assert.equal(new URL(url).searchParams.get('postal_code'), '01453');
+      return Response.json({ retailers: [{ retailer_key: 'wegmans', name: 'Wegmans' }] });
+    } });
+    const stores = groceryHandoffCatalog({ instacart: true, nearby });
+    assert.equal(stores.find(store => store.id === 'wegmans').mode, 'shopping-list');
+    assert.equal(stores.find(store => store.id === 'publix').mode, 'copy-list');
+  });
+
+  it('makes no coverage claim for invalid ZIPs or inaccessible retailer data', async () => {
+    assert.deepEqual(await nearbyInstacartStores('123', { apiKey: 'test', fetcher: assert.fail }), []);
+    assert.deepEqual(await nearbyInstacartStores('30253', { apiKey: 'test', fetcher: async () => new Response(null, { status: 403 }) }), []);
   });
 });

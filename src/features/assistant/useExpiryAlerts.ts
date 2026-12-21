@@ -6,7 +6,7 @@ import { notifyTimerFinished } from '@/lib/timer-alert';
 import { useToast } from '@/kit/Feedback';
 import { pantryExpiries, expiryAlertKey } from '../../../shared/pantry-expiry';
 
-export function useExpiryAlerts(accountId?: string) {
+export function useExpiryAlerts(accountId: string | undefined, suggestionKey: string) {
   const toast = useToast();
   const latest = useRef(toast);
   latest.current = toast;
@@ -19,16 +19,19 @@ export function useExpiryAlerts(accountId?: string) {
       if (checking || !mounted || AppState.currentState === 'background') return;
       checking = true;
       try {
-        const [raw, preference, pantry] = await Promise.all([
+        const [raw, preference, suggestions] = await Promise.all([
           AsyncStorage.getItem(key),
           AsyncStorage.getItem('cuisine.chefUseKitchen'),
-          kitchen.pantry(),
+          AsyncStorage.getItem(suggestionKey),
         ]);
-        if (preference === 'off' || !mounted || String(AppState.currentState) === 'background') return;
+        if (suggestions === 'quiet' || preference === 'off' || !mounted || String(AppState.currentState) === 'background') return;
+        const pantry = await kitchen.pantry();
+        if (!mounted) return;
         const previous = JSON.parse(raw || '[]');
         const seen = new Set<string>(Array.isArray(previous) ? previous : []);
         const due = pantryExpiries(pantry).filter((item) => item.days >= 0 && !seen.has(expiryAlertKey(item)));
         if (!due.length) return;
+        if (await AsyncStorage.getItem(suggestionKey) === 'quiet' || !mounted) return;
         for (const item of due) seen.add(expiryAlertKey(item));
         await AsyncStorage.setItem(key, JSON.stringify([...seen].slice(-400)));
         if (!mounted) return;
@@ -44,5 +47,5 @@ export function useExpiryAlerts(accountId?: string) {
     const subscription = AppState.addEventListener('change', (state) => { if (state === 'active') void check(); });
     const interval = setInterval(() => void check(), 60000);
     return () => { mounted = false; clearInterval(interval); subscription.remove(); };
-  }, [accountId]);
+  }, [accountId, suggestionKey]);
 }

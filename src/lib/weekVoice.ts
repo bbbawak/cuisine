@@ -1,9 +1,11 @@
+import { foodKey } from '../../shared/pantry-match';
+import { weekGroceryChanges } from '../../shared/week-groceries';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { kitchen } from '@/lib/kitchen';
 import { chefApi, type Recipe } from '@/lib/chefApi';
 import { loadPublishedCatalog } from '@/lib/catalog';
 import { addDays, asDay, isoDay, mealOf, midnight, scaler, startOf, type Meal, type Week } from '@/lib/plan';
-import { syncPlanGroceries } from '@/lib/planGroceries';
+import { previewPlanGroceries, syncPlanGroceries } from '@/lib/planGroceries';
 import { blockedReason } from '@/lib/safety';
 import { applyPlanPlacements } from '../../shared/week-plan-agent.js';
 import { resolveWeekSlot } from '../../shared/week-calendar';
@@ -45,16 +47,22 @@ export async function readVoiceWeek() {
   };
 }
 
-export async function suggestVoiceWeek(mode: string, meal: Meal, account?: string) {
+export async function suggestVoiceWeek(mode: string, meal: Meal, account?: string, limits: { maxMinutes?: number; cuisine?: string; pantryFocus?: string } = {}) {
   const [{ recipes }, saved, viewed, settings, life, active] = await Promise.all([
     loadPublishedCatalog(), kitchen.saved(), recent(account), kitchen.planPrefs(), kitchen.life(), readVoiceWeek(),
   ]);
   const savedSet = new Set(saved);
   const viewedSet = new Set(viewed);
   const planned = new Set(active.meals.map((entry) => entry.recipe_id));
+  const timeLimits = [settings.maxMinutes, limits.maxMinutes || 0].filter((value) => value > 0);
+  const maxMinutes = timeLimits.length ? Math.min(...timeLimits) : 0;
+  const cuisine = limits.cuisine?.trim().toLowerCase();
+  const focus = limits.pantryFocus?.trim();
   const eligible = recipes.filter((recipe) => recipe.ingredients?.length && recipe.steps?.length
     && (!recipe.meals?.length || recipe.meals.includes(meal))
-    && (!settings.maxMinutes || (recipe.minutes > 0 && recipe.minutes <= settings.maxMinutes))
+    && (!maxMinutes || (recipe.minutes > 0 && recipe.minutes <= maxMinutes))
+    && (!cuisine || [recipe.cuisine, ...(recipe.cuisines || []), ...(recipe.countries || [])].some((name) => name.toLowerCase().includes(cuisine)))
+    && (!focus || recipe.ingredients.some((item) => foodKey(item.name) === foodKey(focus)))
     && !planned.has(recipe.id) && !blockedReason(recipe, life));
   const preferred = new Map([...saved, ...viewed].map((id, index) => [id, index]));
   const familiar = eligible.filter((recipe) => preferred.has(recipe.id)).sort((a, b) => preferred.get(a.id)! - preferred.get(b.id)!);
@@ -70,18 +78,21 @@ export async function suggestVoiceWeek(mode: string, meal: Meal, account?: strin
 }
 
 export type WeekDraft = {
+  changes: ReturnType<typeof weekGroceryChanges>;
   start: string; signature: string; expired: boolean; saveRecipes: boolean;
   placements: { planDay: number; date: string; meal: Meal; cookFor: number; recipe: Recipe; replaces?: string }[];
 };
 const signature = (week: Week) => JSON.stringify([week.start, week.days, week.cooked]);
 
-export async function draftVoiceWeek(items: { recipe_id: string; weekday: string; meal: Meal; servings: number }[], saveRecipes: boolean) {
+export async function draftVoiceWeek(items: { recipe_id: string; weekday: string; meal: Meal; servings: number }[], saveRecipes: boolean, startOverride = '') {
   const { week, start, today, expired } = await readWeek();
+  const anchor = startOverride || start;
+  const future = Boolean(startOverride && startOverride !== start);
   const life = await kitchen.life();
   const seen = new Set<string>();
   const placements: WeekDraft['placements'] = [];
   for (const item of items) {
-    const slot = resolveWeekSlot(start, today, item.weekday);
+    const slot = resolveWeekSlot(anchor, today, item.weekday);
     if (!slot) throw Error(`There is no upcoming ${item.weekday} in the displayed week. Choose a day in that calendar.`);
     const key = `${slot.day}:${item.meal}`;
     if (seen.has(key)) throw Error('Choose one recipe per meal slot.');
@@ -90,27 +101,39 @@ export async function draftVoiceWeek(items: { recipe_id: string; weekday: string
     if (!recipe?.ingredients?.length || !recipe.steps?.length || blockedReason(recipe, life)) {
       throw Error('A recipe is incomplete or conflicts with your household settings. Choose a different recipe.');
     }
-    const current = expired ? undefined : week.days?.find((day) => day.day === slot.day && mealOf(day) === item.meal);
+    const current = future || expired ? undefined : week.days?.find((day) => day.day === slot.day && mealOf(day) === item.meal);
+    if (current?.locked) throw Error('That meal is marked Keep. Unlock it in Plan Week before replacing it.');
     if (current && week.days?.some((entry) => entry.kind === 'leftovers' && entry.cooksAfter === slot.day && mealOf(entry) === item.meal)) {
       throw Error('Another day depends on these leftovers. Update the linked leftover night before replacing this meal.');
     }
     placements.push({ planDay: slot.day, date: slot.date, meal: item.meal, cookFor: item.servings, recipe, replaces: current?.title });
   }
-  return { start, signature: signature(week), expired, saveRecipes, placements };
+  const base = future ? { start: anchor, days: [], cooked: [] } : (expired ? { start } : { ...week, start });
+  const next = applyPlanPlacements(base, placements) as Week;
+  const scale = await scaler();
+  const [before, after] = await Promise.all([previewPlanGroceries(week.days || [], scale), previewPlanGroceries(next.days || [], scale)]);
+  return { start: anchor, signature: signature(week), expired, saveRecipes, placements, changes: weekGroceryChanges(before.items, after.items) };
 }
 
 export async function saveVoiceWeek(draft: WeekDraft) {
   const { week, start, today, expired } = await readWeek();
-  if (signature(week) !== draft.signature || expired !== draft.expired || start !== draft.start || draft.placements.some((item) => item.date < today)) {
+  const future = draft.start !== start && draft.placements.every((item) => item.date >= today);
+  if (signature(week) !== draft.signature || expired !== draft.expired || (!future && start !== draft.start) || draft.placements.some((item) => item.date < today)) {
     throw Error('Your week changed. Ask Chloe to prepare a fresh preview.');
   }
   const life = await kitchen.life();
   if (draft.placements.some(({ recipe }) => blockedReason(recipe, life))) throw Error('Your household settings changed. Ask Chloe to review the meals again.');
+  const base = future ? { start: draft.start, days: [], cooked: [] } : (expired ? { start } : { ...week, start });
+  const next = applyPlanPlacements(base, draft.placements) as Week;
+  const scale = await scaler();
+  const [before, after] = await Promise.all([previewPlanGroceries(week.days || [], scale), previewPlanGroceries(next.days || [], scale)]);
+  if (JSON.stringify(weekGroceryChanges(before.items, after.items)) !== JSON.stringify(draft.changes)) {
+    throw Error('Your pantry or shopping list changed. Ask Chloe for an updated preview.');
+  }
   if (expired && week.days?.length) {
     const history = await kitchen.planHistory();
     await kitchen.savePlanHistory([{ ...week, savedAt: new Date().toISOString() }, ...history]);
   }
-  const next = applyPlanPlacements(expired ? { start } : { ...week, start }, draft.placements) as Week;
   await kitchen.saveMealPlan(next);
   let grocery = true;
   let saved = !draft.saveRecipes;
@@ -120,4 +143,24 @@ export async function saveVoiceWeek(draft: WeekDraft) {
   try { await syncPlanGroceries(next.days || [], await scaler()); } catch { grocery = false; }
   for (const listener of listeners) listener();
   return { grocery, saved };
+}
+
+export async function scheduleConfirmedLeftovers(title: string, servings: number, meal: Meal) {
+  const { week, start, expired } = await readWeek();
+  const tomorrow = isoDay(addDays(midnight(), 1));
+  const first = startOf({ start });
+  const day = Array.from({ length: 7 }, (_, index) => isoDay(addDays(first, index))).indexOf(tomorrow) + 1;
+  if (!day) throw Error('Tomorrow is outside the displayed week. Open Plan Week to choose that date.');
+  const days = expired ? [] : week.days || [];
+  if (days.some(entry => entry.day === day && mealOf(entry) === meal)) {
+    throw Error(`Tomorrow’s ${meal} already has a plan. Open Plan Week to review it first.`);
+  }
+  await kitchen.saveMealPlan({
+    ...week, start, days: [...days, {
+      kind: 'leftovers', day, meal, id: `stored-leftovers-${tomorrow}-${meal}`,
+      title: `Leftover ${title}`, cookFor: servings, cuisine: '', minutes: 0,
+      why: 'Portions already set aside',
+    }],
+  });
+  listeners.forEach(listener => listener());
 }

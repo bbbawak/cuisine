@@ -1,4 +1,3 @@
-import { GroceryCheckout } from '@/features/plan/GroceryCheckout';
 import {useRouter} from 'expo-router';
 import {recipeHref} from '../../../shared/recipe-links';
 import { editShoppingQuantity } from '@/lib/shopping';
@@ -7,6 +6,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { ShopItem } from '@/lib/kitchen';
 import { foodGroup } from '@/lib/pantry';
 import { IngredientLink } from '@/features/pantry/IngredientLink';
+import { IngredientMark } from '@/lib/marks';
 import { useTheme } from '@/theme/ThemeProvider';
 
 function money(value: number, currency: string) {
@@ -49,19 +49,20 @@ export function GroceryList({ items, currency, onChange, onRemove }: { items: Sh
           <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 13 }}>{pricing ? 'Done' : 'Prices'}</Text>
         </Pressable>
       </View>
-      <GroceryCheckout items={items} />
       {groups.map(({ group, rows }) => (
         <View key={group} style={{ gap: 8 }}>
           <Text style={[styles.label, { color: colors.textMuted }]}>{group}</Text>
-          <View style={[styles.list, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-            {rows.map((item, index) => (
-              <View key={item.id} style={[styles.shopRow, index ? { borderTopWidth: 1, borderTopColor: colors.line } : null]}>
+          <View style={{ gap: 10 }}>
+            {rows.map((item) => (
+              <View key={item.id} style={[styles.shopRow, { backgroundColor: colors.surface, borderRadius: 18, padding: 12 }]}>
                 <View style={{ flex: 1, gap: 2 }}>
-                <Pressable accessibilityRole="checkbox" aria-checked={item.done} accessibilityState={{ checked: item.done }} accessibilityLabel={`${item.name} ${item.amount}`} onPress={() => toggle(item)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }}>
-                  <View style={[styles.check, { borderColor: item.done ? colors.accentFill : colors.line, backgroundColor: item.done ? colors.accentFill : 'transparent' }]}>
-                    {item.done ? <Text style={{ color: colors.onAccent, fontSize: 13, fontFamily: 'Figtree_700Bold' }}>✓</Text> : null}
+                <Pressable accessibilityRole="checkbox" aria-checked={item.done} accessibilityState={{ checked: item.done }} accessibilityLabel={`${item.name} ${item.amount}`} onPress={() => toggle(item)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 }}>
+                  <IngredientMark name={item.name} />
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={{ color: item.done ? colors.textMuted : colors.text, fontFamily: 'Figtree_600SemiBold', textDecorationLine: item.done ? 'line-through' : 'none' }}>{item.name}</Text>
+                    <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 13 }}>{item.amount || 'Amount not written'}</Text>
                   </View>
-                  <Text style={{ flex: 1, color: item.done ? colors.textMuted : colors.text, fontFamily: 'Figtree_600SemiBold', textDecorationLine: item.done ? 'line-through' : 'none' }}>{item.name}</Text>
+                  <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>{typeof item.price === 'number' ? money(item.price, currency) : 'Check price'}</Text>
                 </Pressable>
                 {(() => {
                   // The same food in the same unit from two places: say where each part comes from and the total to buy.
@@ -77,8 +78,6 @@ export function GroceryList({ items, currency, onChange, onRemove }: { items: Sh
                 </View>
                 {pricing ? (
                   <PriceInput label={`Price for ${item.name}`} value={item.price} currency={currency} onSave={(text) => price(item, text)} />
-                ) : typeof item.price === 'number' ? (
-                  <Text style={[styles.meta, { color: colors.text, marginLeft: 10 }]}>{money(item.price, currency)}</Text>
                 ) : null}
                 <AmountField item={item} onSave={async (text) => onChange(editShoppingQuantity(items, item.id, text))} />
                 <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${item.name}`} onPress={() => onRemove(item.id)} style={{ minHeight: 44, paddingLeft: 10, justifyContent: 'center' }}><Text style={{ color: colors.textMuted }}>Remove</Text></Pressable>
@@ -118,7 +117,7 @@ const styles = StyleSheet.create({
   label: { fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 0, textTransform: 'none' },
   meta: { fontFamily: 'Figtree_500Medium', fontSize: 13 },
   price: { width: 76, height: 36, borderRadius: 10, paddingHorizontal: 10, marginLeft: 10, fontFamily: 'Figtree_600SemiBold', fontSize: 14, textAlign: 'right' },
-  card: { borderWidth: 1, borderRadius: 20, padding: 16, gap: 12 },
+  card: { borderWidth: 0, borderRadius: 20, padding: 4, gap: 12 },
   action: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1 },
   list: { borderWidth: 1, borderRadius: 18, overflow: 'hidden' },
   shopRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, minHeight: 52 },

@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
+import { useWindowDimensions } from '@/kit/appWindow';
 import React from 'react';
-import { Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Icon } from '@/kit/Icon';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -9,9 +10,8 @@ export function Wordmark({ color, leaf, size = 22 }: { color: string; leaf?: str
   const { colors } = useTheme();
   void leaf;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel="Cuisine home" onPress={() => router.push('/home')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 }}>
-      <View style={{ width: size > 20 ? 40 : 32, height: size > 20 ? 40 : 32, borderRadius: size > 20 ? 12 : 10, backgroundColor: colors.accentFill, alignItems: 'center', justifyContent: 'center' }}><Icon name="hat" color={colors.onAccent} size={size > 20 ? 20 : 16} /></View>
-      <Text style={{ color, fontFamily: 'Figtree_700Bold', fontSize: size, letterSpacing: -0.6 }}>cuisine<Text style={{ color: colors.terracotta }}>.</Text></Text>
+    <Pressable accessibilityRole="button" accessibilityLabel="Cuisine home" onPress={() => router.push('/home')} style={{ minHeight: 44, justifyContent: 'center' }}>
+      <Text style={{ color, fontFamily: 'Fraunces_600SemiBold', fontSize: size + 2, letterSpacing: -0.6 }}>cuisine<Text style={{ color: colors.accent }}>.</Text></Text>
     </Pressable>
   );
 }

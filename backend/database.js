@@ -144,6 +144,8 @@ create table if not exists cuisine_events(
  occurred_at timestamptz not null default now()
 );
 alter table cuisine_events add column if not exists note text not null default '';
+alter table cuisine_events add column if not exists recipe_revision text;
+alter table cuisine_events add column if not exists recipe_servings integer;
 create table if not exists cuisine_recipe_memory(
  cache_key text primary key, recipe_id text not null default '', status text not null default 'ready', updated_at timestamptz not null default now()
 );
@@ -186,13 +188,13 @@ export function shouldImportStore(name, env = process.env) {
   return env.CUISINE_IMPORT_PERSONAL === '1';
 }
 
-export async function openDatabase({ directory, connectionString, importDirectory }) {
+export async function openDatabase({ directory, connectionString, importDirectory, existingOnly = false }) {
   let engine; let query; let transaction; let lease; let lockFile;
   if (connectionString) {
     const address = new URL(connectionString);
     for (const name of ['sslmode','sslcert','sslkey','sslrootcert']) address.searchParams.delete(name);
     const local = ['localhost','127.0.0.1','::1'].includes(address.hostname);
-    const serverless = Boolean(process.env.VERCEL);
+    const serverless = existingOnly || Boolean(process.env.VERCEL);
     const caFile = path.join(path.dirname(fileURLToPath(import.meta.url)), 'supabase-ca.pem');
     const ssl = local ? false : {rejectUnauthorized:true, ...(fs.existsSync(caFile) ? {ca:fs.readFileSync(caFile)} : {})};
     // Community opens several signed-in requests together. One connection makes the later
@@ -223,7 +225,7 @@ export async function openDatabase({ directory, connectionString, importDirector
       if (lockFile && fs.existsSync(lockFile)) fs.unlinkSync(lockFile);
     }
   };
-  const bootstrap = shouldBootstrap({hosted:Boolean(connectionString),serverless:Boolean(process.env.VERCEL)});
+  const bootstrap = !existingOnly && shouldBootstrap({hosted:Boolean(connectionString),serverless:Boolean(process.env.VERCEL)});
   try {
   if (bootstrap) {
   await query('create schema if not exists cuisine_runtime');
@@ -238,7 +240,7 @@ export async function openDatabase({ directory, connectionString, importDirector
   if (connectionString) await query(schema); else await engine.exec(qualify(schema));
   await query(`update cuisine_dishes set search_document = to_tsvector('simple', coalesce(name, '') || ' ' || array_to_string(aliases, ' ')) where search_document is null`);
   await query('revoke all on all tables in schema cuisine_runtime from public');
-  } else { await ensureAdditiveTables(query); await verifyRuntimeTables(query,tables); }
+  } else { if (!existingOnly) await ensureAdditiveTables(query); await verifyRuntimeTables(query,tables); }
   } catch (error) {
     await closeEngine();
     throw error;
@@ -254,7 +256,7 @@ export async function openDatabase({ directory, connectionString, importDirector
     ensureSearch: () => world.ensure(),
     settleSearchIndex: () => indexing,
     close: async () => {if(connectionString){if(lease){await lease.query('select pg_advisory_unlock(721462839)');lease.release();}await engine.end();}else{await engine.close();if(lockFile&&fs.existsSync(lockFile))fs.unlinkSync(lockFile);}},
-    async consumeLimit(key,limit,seconds){const windowStart=new Date(Math.floor(Date.now()/(seconds*1000))*seconds*1000).toISOString();const row=await query('insert into cuisine_limits values($1,$2,1) on conflict(key,window_start) do update set hits=cuisine_limits.hits+1 where cuisine_limits.hits<$3 returning hits',[key,windowStart,limit]);return row.rows.length>0;},
+    async consumeLimit(key,limit,seconds,windowTime=Date.now()){const windowStart=new Date(Math.floor(windowTime/(seconds*1000))*seconds*1000).toISOString();const row=await query('insert into cuisine_limits values($1,$2,1) on conflict(key,window_start) do update set hits=cuisine_limits.hits+1 where cuisine_limits.hits<$3 returning hits',[key,windowStart,limit]);return row.rows.length>0;},
     async saveDocument(key,payload) { await query('insert into cuisine_documents values($1,$2::jsonb) on conflict(key) do update set payload=excluded.payload',[key,JSON.stringify(payload)]); },
     async document(key) { return (await query('select payload from cuisine_documents where key=$1',[String(key)])).rows[0]?.payload || null; },
     async documentsLike(prefix) { return (await query('select payload from cuisine_documents where key like $1 order by key limit 200',[`${String(prefix).replace(/[\\%_]/g,'')}%`])).rows.map((row)=>row.payload); },
@@ -361,7 +363,7 @@ export async function openDatabase({ directory, connectionString, importDirector
       return rows.rows.filter((row) => row.status !== 'claimed' || Date.now() - Number(row.claimedAt) >= 15000 || (row.host === hostname() && !processAlive(row.pid)));
     },
     async putEvent(event) {
-      await query('insert into cuisine_events(id,type,actor_id,entity_type,entity_id,note) values($1,$2,$3,$4,$5,$6) on conflict(id) do nothing', [event.id, event.type, event.actorId, event.entityType, event.entityId, String(event.note || '').slice(0, 500)]);
+      await query('insert into cuisine_events(id,type,actor_id,entity_type,entity_id,note,recipe_revision,recipe_servings) values($1,$2,$3,$4,$5,$6,$7,$8) on conflict(id) do nothing', [event.id, event.type, event.actorId, event.entityType, event.entityId, String(event.note || '').slice(0, 500), event.recipeRevision ?? null, event.recipeServings ?? null]);
     },
     async putIngredientCatalog({ aliases = [], cuisines = [], nutrition = [], sources = [] }) {
       const text = (value, max) => String(value || '').replace(/\u0000/g, '').trim().slice(0, max);
@@ -484,7 +486,7 @@ export async function openDatabase({ directory, connectionString, importDirector
     async mediaTicket(mediaPath,accountId){const token=randomBytes(24).toString('base64url');await query("delete from cuisine_media_tickets where expires_at<now()");await query("insert into cuisine_media_tickets values($1,$2,$3,now()+interval '1 hour')",[hash(token),mediaPath,accountId]);return token;},
     async mediaViewer(token,mediaPath){if(!token||String(token).length>100)return null;return (await query('select account_id from cuisine_media_tickets where token_hash=$1 and path=$2 and expires_at>now()',[hash(String(token)),mediaPath])).rows[0]?.account_id||null;},
     async revokeSession(token) { if(token) await query('delete from cuisine_auth_sessions where token_hash=$1',[hash(token)]); },
-    async putRecipe(input, source='community', client=null) {
+    async putRecipe(input, source='community', client=null, { insertOnly = false } = {}) {
       const recipe = catalogRecord(input,source); const labels=classifications(recipe);
       const published=(source==='catalog'||input.privacy==='public')&&recipe.ingredients.length>0&&recipe.steps.length>0;
       const aliases=[...(recipe.aliases||[]),...(source==='catalog' ? dishKnowledge(recipe.id)?.names || [] : [])];
@@ -493,14 +495,15 @@ export async function openDatabase({ directory, connectionString, importDirector
       const write=async(tx)=>{
         const updated=await tx.query(`insert into cuisine_recipes(id,owner_id,source,visibility,published,doc,title_sort,search_text,labels,diets,meals,difficulty,minutes,rotation_group,content_hash,ingredient_names)
           values($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
-          on conflict(id) do update set owner_id=excluded.owner_id,source=excluded.source,visibility=excluded.visibility,published=excluded.published,doc=excluded.doc,title_sort=excluded.title_sort,search_text=excluded.search_text,labels=excluded.labels,diets=excluded.diets,meals=excluded.meals,difficulty=excluded.difficulty,minutes=excluded.minutes,rotation_group=excluded.rotation_group,content_hash=excluded.content_hash,ingredient_names=excluded.ingredient_names where cuisine_recipes.content_hash<>excluded.content_hash returning id`,
+          on conflict(id) ${insertOnly ? 'do nothing' : 'do update set owner_id=excluded.owner_id,source=excluded.source,visibility=excluded.visibility,published=excluded.published,doc=excluded.doc,title_sort=excluded.title_sort,search_text=excluded.search_text,labels=excluded.labels,diets=excluded.diets,meals=excluded.meals,difficulty=excluded.difficulty,minutes=excluded.minutes,rotation_group=excluded.rotation_group,content_hash=excluded.content_hash,ingredient_names=excluded.ingredient_names where cuisine_recipes.content_hash<>excluded.content_hash'} returning id`,
           [recipe.id,recipe.ownerId||'',source,input.privacy||'public',published,JSON.stringify(document),foldSearch(recipe.title),text,Object.values(labels).flat().map(foldSearch),recipe.diet.map(foldSearch),recipe.meals||[],foldSearch(tidyDifficulty(recipe.difficulty)),recipe.minutes,foldSearch(labels.regions[0]||recipe.cuisine||'unclassified'),contentHash,recipe.ingredients.map((item)=>normalized(item.name))]);
-        if(!updated.rows.length)return;
+        if(!updated.rows.length)return false;
         await tx.query('delete from cuisine_recipe_facets where recipe_id=$1',[recipe.id]);
         for(const[kind,names]of Object.entries(labels))for(const name of names){const key=foldSearch(name);if(!key)continue;await tx.query('insert into cuisine_facets values($1,$2,$3) on conflict(kind,normalized) do nothing',[kind,key,name]);await tx.query('insert into cuisine_recipe_facets values($1,$2,$3) on conflict do nothing',[recipe.id,kind,key]);}
+        return true;
       };
-      if(client)await write(client);else await transaction(write);
-      queueIndex(() => world.indexRecipe(document, published));
+      const written = client ? await write(client) : await transaction(write);
+      if (written || !insertOnly) queueIndex(() => world.indexRecipe(document, published));
       return document;
     },
     async recipe(id, allowPrivate=false) {return (await query(`select doc from cuisine_recipes where id=$1 ${allowPrivate?'':'and published'}`,[id])).rows[0]?.doc||null;},
@@ -636,7 +639,7 @@ export async function openDatabase({ directory, connectionString, importDirector
     await query('insert into cuisine_documents values($1,$2::jsonb) on conflict do nothing', ['recommendations.json', JSON.stringify(JSON.parse(fs.readFileSync(recommendations, 'utf8')))]);
   }
   // Difficulty words outside Easy/Medium/Hard ("Moderate" from AI drafts) are stored as the filter's own values.
-  await query("update cuisine_recipes set difficulty = case when difficulty in ('moderate','intermediate') then 'medium' when difficulty in ('beginner','simple') then 'easy' else 'hard' end where difficulty in ('moderate','intermediate','beginner','simple','advanced','difficult','challenging')").catch(() => undefined);
+  if (!existingOnly) await query("update cuisine_recipes set difficulty = case when difficulty in ('moderate','intermediate') then 'medium' when difficulty in ('beginner','simple') then 'easy' else 'hard' end where difficulty in ('moderate','intermediate','beginner','simple','advanced','difficult','challenging')").catch(() => undefined);
   if (bootstrap) await world.ensure().catch((error) => console.error('Search index could not be built:', error.message));
   return db;
 }

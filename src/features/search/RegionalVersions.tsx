@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
+import { useWindowDimensions } from '@/kit/appWindow';
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native';
 import { FadeImage } from '@/features/menu/ui';
 import { fetchRegional, type RegionalVersion, type RegionalView } from '@/lib/regional';
 import { writePublicRecipe } from '@/lib/writeRecipe';

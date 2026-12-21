@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
+import { useWindowDimensions } from '@/kit/appWindow';
 import React, { useCallback, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { type Recipe } from '@/lib/chefApi';
 import { loadPublishedCatalog } from '@/lib/catalog';
 import { DishPhoto, useLoad } from '@/features/menu/ui';

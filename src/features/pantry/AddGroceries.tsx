@@ -4,6 +4,8 @@ import { chefApi } from '@/lib/chefApi';
 import { PantryItem, PantryLocation } from '@/lib/kitchen';
 import { groceryStore, isEdible, mergeDrafts, parseQuickAdd, scanStamp } from '@/lib/pantry';
 import { productPantryNote } from '../../../shared/openfoodfacts';
+import { readNativePantryPhoto } from '../../../shared/pantry-photo-review';
+import { pickPhoto } from '@/lib/photo';
 import { Suggestions, UNITS } from '@/features/menu/complete';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -78,18 +80,24 @@ export function AddGroceries({
   open,
   existing,
   start,
+  defaultLocation,
+  fridgeScan = false,
   onClose,
   onSave,
 }: {
   open: boolean;
   existing: PantryItem[];
   start?: Draft[];
+  defaultLocation?: PantryLocation;
+  fridgeScan?: boolean;
   onClose: () => void;
   onSave: (items: PantryItem[], notes: string[], key?: string) => void;
 }) {
   const { colors } = useTheme();
   const { width, height } = useWindowDimensions();
   const wide = width >= 720;
+  const location = defaultLocation || (fridgeScan ? 'fridge' : undefined);
+  const withLocation = (draft: Draft): Draft => location ? { ...draft, location } : draft;
   const [step, setStep] = useState<Step>('menu');
   const [kind, setKind] = useState<'food' | 'receipt'>('food');
   const [drafts, setDrafts] = useState<Draft[]>([]);
@@ -99,8 +107,11 @@ export function AddGroceries({
   const [busy, setBusy] = useState('');
   const cameraId = React.useId().replace(/[^a-zA-Z0-9]/g, '');
   const stream = useRef<MediaStream | null>(null);
+  const photoSession = useRef(0);
+  const pendingNativePhoto = useRef<number | null>(null);
 
   useEffect(() => {
+    photoSession.current += 1;
     if (!open) return;
     setError('');
     setBusy('');
@@ -115,7 +126,10 @@ export function AddGroceries({
     }
   }, [open, start]);
 
-  useEffect(() => () => stopCamera(), []);
+  useEffect(() => () => {
+    photoSession.current += 1;
+    stopCamera();
+  }, []);
 
   useEffect(() => {
     if (!open || (step !== 'camera' && step !== 'barcode') || Platform.OS !== 'web' || !navigator.mediaDevices?.getUserMedia) return undefined;
@@ -189,13 +203,24 @@ export function AddGroceries({
   function stopCamera() {
     stream.current?.getTracks().forEach((track) => track.stop());
     stream.current = null;
-    document.getElementById(cameraId)?.replaceChildren();
+    if (Platform.OS === 'web') document.getElementById(cameraId)?.replaceChildren();
+  }
+
+  function close() {
+    photoSession.current += 1;
+    stopCamera();
+    onClose();
   }
 
   function startCamera(next: Step, readKind: 'food' | 'receipt') {
     setKind(readKind);
     setError('');
-    if (Platform.OS !== 'web' || !navigator.mediaDevices?.getUserMedia) setError('This browser cannot open the camera. Choose a photo instead.');
+    if (Platform.OS !== 'web') {
+      if (next === 'barcode') setStep('barcode');
+      else pickImage(readKind, true);
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) setError('This browser cannot open the camera. Choose a photo instead.');
     setStep(next);
   }
 
@@ -203,7 +228,7 @@ export function AddGroceries({
     setKind(readKind);
     setError('');
     if (Platform.OS !== 'web') {
-      setError('Photo upload is available in the browser.');
+      void pickNativeImage(readKind, capture);
       return;
     }
     const input = document.createElement('input');
@@ -215,6 +240,31 @@ export function AddGroceries({
       if (file) analyze(file, readKind);
     };
     input.click();
+  }
+
+  async function pickNativeImage(readKind: 'food' | 'receipt', camera: boolean) {
+    if (pendingNativePhoto.current !== null) return;
+    const session = photoSession.current;
+    pendingNativePhoto.current = session;
+    const isCurrent = () => photoSession.current === session;
+    setBusy(camera ? 'Opening camera…' : 'Opening photos…');
+    try {
+      const result = await readNativePantryPhoto({
+        camera, kind: readKind, pickPhoto, isCurrent,
+        readGroceries: (image, photoKind) => {
+          setBusy(photoKind === 'receipt' ? 'Reading the receipt…' : 'Reading the photo…');
+          return chefApi.readGroceries(image, photoKind);
+        },
+      });
+      if (!isCurrent() || result.status === 'cancelled') return;
+      if (result.status === 'error') setError(result.message);
+      else reviewPhoto(result.result, readKind);
+    } catch (error) {
+      if (isCurrent()) photoReadFailed(error);
+    } finally {
+      pendingNativePhoto.current = null;
+      if (isCurrent()) setBusy('');
+    }
   }
 
   async function capture() {
@@ -249,22 +299,29 @@ export function AddGroceries({
     setError('');
     try {
       const image = await photoData(file);
-      const result = await chefApi.readGroceries(image, readKind);
-      const next = (result.items || []).map((item) => toDraft(item, readKind === 'receipt' ? 'receipt' : 'photo')).filter((item) => isEdible(item.name));
-      if (!next.length) {
-        setError(readKind === 'receipt' ? 'No food, drink, or spice was on that receipt. Type the items instead.' : 'No food, drink, or spice was in that photo. Type the items instead.');
-        setStep('quick');
-        return;
-      }
-      setDrafts(next);
-      setStep('review');
+      reviewPhoto(await chefApi.readGroceries(image, readKind), readKind);
     } catch (error) {
-      const message = error instanceof Error ? error.message : '';
-      setError(message && message !== 'offline' && message !== 'request failed' ? message : 'The photo could not be read. You can type the foods instead.');
-      setStep('quick');
+      photoReadFailed(error);
     } finally {
       setBusy('');
     }
+  }
+
+  function reviewPhoto(result: Awaited<ReturnType<typeof chefApi.readGroceries>>, readKind: 'food' | 'receipt') {
+    const next = (result.items || []).map((item) => toDraft(item, readKind === 'receipt' ? 'receipt' : 'photo')).filter((item) => isEdible(item.name));
+    if (!next.length) {
+      setError(readKind === 'receipt' ? 'No food, drink, or spice was on that receipt. Type the items instead.' : 'No food, drink, or spice was in that photo. Type the items instead.');
+      setStep('quick');
+      return;
+    }
+    setDrafts(next.map(withLocation));
+    setStep('review');
+  }
+
+  function photoReadFailed(error: unknown) {
+    const message = error instanceof Error ? error.message : '';
+    setError(message && message !== 'offline' && message !== 'request failed' ? message : 'The photo could not be read. You can type the foods instead.');
+    setStep('quick');
   }
 
   async function lookup(value: string) {
@@ -327,38 +384,39 @@ export function AddGroceries({
   if (!open) return null;
 
   return (
-    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
       <View style={{ flex: 1, backgroundColor: 'rgba(28,40,34,0.45)', justifyContent: wide ? 'center' : 'flex-end', alignItems: 'center' }}>
-        <Pressable accessibilityLabel="Close add groceries" onPress={onClose} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} />
+        <Pressable accessibilityLabel="Close add groceries" onPress={close} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} />
         <View style={{ width: '100%', maxWidth: 560, maxHeight: '92%', zIndex: 2, backgroundColor: colors.background, borderRadius: wide ? 28 : 0, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20 }}>
           <ScrollView style={{ maxHeight: Math.round(height * 0.72) }} contentContainerStyle={{ gap: 14, paddingBottom: 12 }} keyboardShouldPersistTaps="handled">
-            <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 28 }}>Add groceries</Text>
-            <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 }}>A receipt keeps food and drinks only. Each line is stored in the pantry or the refrigerator, with the date you scanned it. Nothing is saved until you review it.</Text>
+            <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 31 }}>{fridgeScan ? 'Scan fridge' : 'Add groceries'}</Text>
+            <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 }}>Review the items, amounts, and storage location before saving.</Text>
             {error ? <Text style={{ color: colors.error, fontFamily: 'Figtree_500Medium', fontSize: 14, lineHeight: 20 }}>{error}</Text> : null}
             {busy ? <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>{busy}</Text> : null}
             {step === 'menu' ? (
               <View style={{ gap: 8 }}>
                 <Option title="Scan groceries" body="Open the camera on food, drinks, or spices" onPress={() => pickImage('food', true)} />
-                <Option title="Live camera" body="Preview the camera in this browser, then use the photo" onPress={() => startCamera('camera', 'food')} />
+                {Platform.OS === 'web' ? <Option title="Live camera" body="Preview the camera in this browser, then use the photo" onPress={() => startCamera('camera', 'food')} /> : null}
                 <Option title="Upload a grocery photo" body="Choose a picture you already have" onPress={() => pickImage('food', false)} />
                 <Option title="Scan receipt" body="Food and drinks only, filed in the pantry or the refrigerator, with today's scan date" onPress={() => setStep('receipt')} />
-                <Option title="Scan barcode" body="Identify one packaged product" onPress={() => startCamera('barcode', 'food')} />
+                <Option title={Platform.OS === 'web' ? 'Scan barcode' : 'Enter barcode'} body="Identify one packaged product" onPress={() => startCamera('barcode', 'food')} />
                 <Option title="Quick add" body="Type amounts, like 6 eggs, 2 plantains" onPress={() => setStep('quick')} />
               </View>
             ) : null}
             {step === 'receipt' ? (
               <View style={{ gap: 8 }}>
+                <Text style={{ color: colors.textMuted, fontSize: 13, lineHeight: 18 }}>Cover payment details and other personal information before taking or uploading a receipt photo for AI review.</Text>
                 <Option title="Photograph the receipt" body="Open the camera on the receipt" onPress={() => pickImage('receipt', true)} />
                 <Option title="Upload a receipt photo" body="Choose an existing picture" onPress={() => pickImage('receipt', false)} />
-                <Option title="Live camera" body="Use the camera preview in this browser" onPress={() => startCamera('camera', 'receipt')} />
+                {Platform.OS === 'web' ? <Option title="Live camera" body="Use the camera preview in this browser" onPress={() => startCamera('camera', 'receipt')} /> : null}
               </View>
             ) : null}
-            {step === 'camera' || step === 'barcode' ? <View nativeID={cameraId} style={{ width: '100%', minHeight: 180, borderRadius: 16, backgroundColor: colors.surfaceSoft, overflow: 'hidden' }} /> : null}
+            {Platform.OS === 'web' && (step === 'camera' || step === 'barcode') ? <View nativeID={cameraId} style={{ width: '100%', minHeight: 180, borderRadius: 16, backgroundColor: colors.surfaceSoft, overflow: 'hidden' }} /> : null}
             {step === 'camera' ? (
               <View style={{ gap: 8 }}>
                 <Text style={{ color: colors.text, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 }}>The photo is read for each food and how many are visible. Check the amounts, then save them to My Kitchen.</Text>
                 <Action label="Use this photo" onPress={capture} />
-                <Pressable accessibilityRole="button" accessibilityLabel="Upload a photo instead" onPress={() => pickImage(kind, true)} style={{ height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface }}>
+                <Pressable accessibilityRole="button" accessibilityLabel="Upload a photo instead" onPress={() => pickImage(kind, false)} style={{ height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface }}>
                   <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>Upload a photo instead</Text>
                 </Pressable>
               </View>
@@ -378,7 +436,7 @@ export function AddGroceries({
                     setError('Type at least one food.');
                     return;
                   }
-                  setDrafts(parsed.map((item) => toDraft(item, 'manual')));
+                  setDrafts(parsed.map((item) => withLocation(toDraft(item, 'manual'))));
                   setStep('review');
                 }} />
               </View>
@@ -415,7 +473,7 @@ export function AddGroceries({
                 <Action label="Save to My Kitchen" onPress={save} />
               </View>
             ) : null}
-            {step !== 'menu' ? <Pressable accessibilityRole="button" onPress={() => { stopCamera(); setStep('menu'); setError(''); }}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Back</Text></Pressable> : null}
+            {step !== 'menu' ? <Pressable accessibilityRole="button" onPress={() => { photoSession.current += 1; stopCamera(); setStep('menu'); setBusy(''); setError(''); }}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Back</Text></Pressable> : null}
           </ScrollView>
         </View>
       </View>

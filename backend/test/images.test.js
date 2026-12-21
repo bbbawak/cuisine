@@ -60,7 +60,7 @@ describe('food photo library', () => {
     assert.notEqual(visualIdentity(dish()).variationId, visualIdentity(dish({ cuisine: 'Ghana' })).variationId);
   });
 
-  it('uses one representative photo for the same dish when the protein changes', () => {
+  it('withholds a representative photo when the main protein changes', () => {
     const library = createLibrary();
     const beef = dish({
       id: 'ndole-beef',
@@ -76,9 +76,8 @@ describe('food photo library', () => {
       cuisine: 'Cameroon',
       ingredients: [{ name: 'Bitterleaf', amount: '300', unit: 'g' }, { name: 'Peanut butter', amount: '4', unit: 'tbsp' }, { name: 'Shrimp', amount: '400', unit: 'g' }],
     }));
-    assert.equal(shrimp.url, 'https://images.example/ndole-beef.jpg');
-    assert.equal(shrimp.level, 2);
-    assert.match(shrimp.label, /Representative/);
+    assert.equal(shrimp.url, '');
+    assert.ok(shrimp.level >= 3);
   });
 
   it('does not match a photo from the recipe name alone', () => {

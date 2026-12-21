@@ -10,7 +10,7 @@ import { validateAction } from './chef-actions.js';
 // Tools that read or change the live cook session on the cook's device. One handler, `cooking.run(name, args)`, carries them out.
 export const COOK_TOOLS = ['get_cooking_session', 'get_current_step', 'get_recipe_ingredients', 'get_readiness_criteria', 'repeat_step', 'pause_cooking', 'resume_cooking', 'get_active_timers', 'cancel_timer', 'record_user_observation', 'record_temperature', 'check_food_safety', 'check_ingredient_substitution', 'suggest_recipe_adjustment', 'request_camera_capture', 'analyze_cooking_image', 'finish_cooking_session'];
 
-export const DINNER_TOOLS = ['plan_dinner', 'get_dinner_plan', 'update_dinner_dish', 'start_dinner_timer', 'cancel_dinner_timer'];
+export const DINNER_TOOLS = ['plan_dinner', 'get_dinner_plan', 'update_dinner_dish', 'revise_dinner_plan', 'replace_dinner_dish', 'start_dinner_timer', 'cancel_dinner_timer'];
 
 export const LIVE_TOOL_NAMES = ['search_recipes', 'compare_recipe_ingredients', 'recommend_recipes', 'discover_recipes', 'get_recipe_step', 'get_my_kitchen', 'advance_step', 'create_timer', 'update_shopping_list', 'save_recipe', 'draft_cuisine_message', 'get_pantry_expiries', 'get_week_plan', 'suggest_week_meals', 'draft_week_meals', ...COOK_TOOLS, ...DINNER_TOOLS];
 
@@ -94,7 +94,7 @@ export async function runLiveTool(call, handlers, seen = new Set()) {
     }
     const queued = await handlers.confirm(checked.name, checked.args);
     return done(queued
-      ? { ok: true, executed: false, status: 'awaiting_cook_confirmation', note: 'The cook has been asked to confirm on the screen. It is NOT done yet. Say that it waits for their tap.' }
+      ? { ok: true, executed: false, status: 'awaiting_cook_confirmation', note: checked.name === 'update_shopping_list' ? 'The list is ready for review. The cook can say “Read the list” or “Yes, save it”, or use the on-screen buttons.' : 'The cook has been asked to confirm on the screen. It is NOT done yet. Say that it waits for their tap.' }
       : { ok: false, error: 'That could not be offered to the cook.' + NOTHING });
   } catch {
     return done({ ok: false, code: 'failed', error: 'That did not work.' + NOTHING });

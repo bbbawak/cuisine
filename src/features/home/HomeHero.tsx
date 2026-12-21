@@ -1,7 +1,8 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { useWindowDimensions } from '@/kit/appWindow';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { HomeSearch } from '@/features/home/HomeSearch';
 import { DishPhoto } from '@/features/menu/ui';
 import { Wordmark } from '@/kit/BrandBar';

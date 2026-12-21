@@ -319,7 +319,8 @@ describe('hands-free decisions', () => {
   it('is honest about language and about what it cannot do', () => {
     for (const phrase of ['change language', 'switch the language to french', 'speak in spanish']) {
       const out = say(phrase);
-      assert.match(out.say, /English only/, phrase);
+      assert.match(out.say, /answer in English/, phrase);
+      assert.match(out.say, /I answer in English/, phrase);
       assert.deepEqual(out.effects, []);
     }
     assert.equal(parseVoiceCommand('speak slower').intent, 'slower');

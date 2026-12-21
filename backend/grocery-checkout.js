@@ -7,6 +7,18 @@ const UNITS = new Map([
 ]);
 const failure = (status, message) => Object.assign(new Error(message), { status });
 
+export async function nearbyInstacartStores(zip, { apiKey, development = false, fetcher = fetch } = {}) {
+  if (!apiKey || !/^\d{5}$/.test(zip)) return [];
+  const host = development ? 'connect.dev.instacart.tools' : 'connect.instacart.com';
+  const response = await fetcher(`https://${host}/idp/v1/retailers?postal_code=${zip}&country_code=US`, {
+    headers: { Authorization: `Bearer ${apiKey}` }, redirect: 'error', signal: AbortSignal.timeout(4500),
+  });
+  if (!response.ok) return [];
+  const { retailers } = await response.json();
+  return Array.isArray(retailers) ? retailers.flatMap(store => [store?.retailer_key, store?.name])
+    .filter(value => typeof value === 'string').map(value => value.toLowerCase().replace(/[^a-z]/g, '')) : [];
+}
+
 export async function createInstacartList(items, { apiKey, development = false, title, fetcher = fetch } = {}) {
   if (!apiKey?.trim()) throw failure(503, 'List transfer to Instacart is unavailable. You can still browse stores below.');
   if (!Array.isArray(items) || items.length < 1 || items.length > 100) {

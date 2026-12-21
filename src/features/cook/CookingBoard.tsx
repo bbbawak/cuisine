@@ -1,7 +1,8 @@
 import { useFocusEffect } from '@react-navigation/native';
+import { useWindowDimensions } from '@/kit/appWindow';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/kit/Button';
 import { Icon, IconName } from '@/kit/Icon';
 import { Rise, usePress } from '@/kit/Motion';

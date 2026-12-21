@@ -8,6 +8,7 @@ import { DishDropdown, suggestKeys, useDishSuggest } from '@/features/search/Dis
 import { hitHref } from '@/lib/dishSearch';
 import { Icon } from '@/kit/Icon';
 import { useReduceMotion } from '@/kit/useReduceMotion';
+import { companionMatchPath } from '../../../shared/cooking-intent';
 import { parseSearchIntent } from '../../../shared/catalog-search';
 import { interpretPlaceQuery } from '../../../shared/food-discovery';
 import { writtenRecipeFor } from '@/lib/catalog';
@@ -63,8 +64,9 @@ export function HomeSearch({ onDark }: { onDark?: boolean }) {
     if (request.intent === 'undecided') { setNote(request.reason); setOpen(false); return; }
     if (request.intent === 'refuse' || request.intent === 'contradiction' || request.intent === 'clarify') { setNote(request.reason); setOpen(false); return; }
     // Foods + a place stay in Chef/Explore so Cameroonian pantry asks keep the country.
-    if (request.required.length && !request.dish && !request.excluded.length && !request.diet && !request.minutes && !request.technique && !request.price && !request.occasion && !(request as { country?: string }).country) {
-      setNote(''); setOpen(false); router.push(`/home/ingredients-discovery?ingredients=${encodeURIComponent(request.required.join(','))}` as never); return;
+    const matchPath = companionMatchPath(request);
+    if (matchPath) {
+      setNote(''); setOpen(false); router.push(matchPath as never); return;
     }
     if (request.required.length && (request as { country?: string }).country && !request.dish) {
       setNote(''); setOpen(false); openAssistant({ text: typed, listen: false }); return;

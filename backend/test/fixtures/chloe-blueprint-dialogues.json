@@ -1,0 +1,1180 @@
+[
+  {
+    "section": 1,
+    "scenario": "Emotion and effort",
+    "turns": [
+      {
+        "user": "Chloe, I'm exhausted. I haven't eaten all day.",
+        "previous": ""
+      },
+      {
+        "user": "Ten minutes, max.",
+        "previous": "Let's keep this easy. Ten minutes of cooking, or almost no work?"
+      }
+    ]
+  },
+  {
+    "section": 1,
+    "scenario": "Changing plans",
+    "turns": [
+      {
+        "user": "Let's make spaghetti tonight.",
+        "previous": ""
+      },
+      {
+        "user": "Actually, my sister's coming and she's vegetarian.",
+        "previous": "Tomato sauce or something creamy?"
+      }
+    ]
+  },
+  {
+    "section": 1,
+    "scenario": "Interruption and return",
+    "turns": [
+      {
+        "user": "Chloe, hold on. Someone's calling.",
+        "previous": ""
+      },
+      {
+        "user": "Okay, where were we?",
+        "previous": "No problem."
+      }
+    ]
+  },
+  {
+    "section": 1,
+    "scenario": "Banter versus lookup",
+    "turns": [
+      {
+        "user": "Can you hear me?",
+        "previous": ""
+      },
+      {
+        "user": "Are you hungry?",
+        "previous": "Yes, I can hear you. What’s up?"
+      }
+    ]
+  },
+  {
+    "section": 1,
+    "scenario": "Incomplete reference",
+    "turns": [
+      {
+        "user": "Can you add those things from yesterday?",
+        "previous": ""
+      },
+      {
+        "user": "Yeah.",
+        "previous": "The ingredients for chicken Parmesan?"
+      }
+    ]
+  },
+  {
+    "section": 1,
+    "scenario": "Cultural speech and dish names",
+    "turns": [
+      {
+        "user": "I want to make Bongo Chobi.",
+        "previous": ""
+      },
+      {
+        "user": "Yes, with fish.",
+        "previous": "Do you mean Cameroonian Mbongo Tchobi, the aromatic dark stew?"
+      }
+    ]
+  },
+  {
+    "section": 2,
+    "scenario": "Fresh versus dried greens",
+    "turns": [
+      {
+        "user": "How do I make Eru?",
+        "previous": ""
+      },
+      {
+        "user": "Fresh.",
+        "previous": "Are you using fresh or dried Eru leaves? That changes the preparation and quantities."
+      }
+    ]
+  },
+  {
+    "section": 2,
+    "scenario": "Explain differences between sources",
+    "turns": [
+      {
+        "user": "Why does this Eru recipe use more palm oil?",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 2,
+    "scenario": "New cuisine discovery",
+    "turns": [
+      {
+        "user": "Suggest a Georgian dish.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 2,
+    "scenario": "Authenticity and adaptations",
+    "turns": [
+      {
+        "user": "Can I make carbonara with cream?",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 2,
+    "scenario": "Explain regional recipes",
+    "turns": [
+      {
+        "user": "How is Ghanaian jollof different from Nigerian jollof?",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 3,
+    "scenario": "Cravings",
+    "turns": [
+      {
+        "user": "I want something spicy and comforting.",
+        "previous": ""
+      },
+      {
+        "user": "Surprise me.",
+        "previous": "Spicy noodles, a rich curry, or Cajun shrimp pasta?"
+      }
+    ]
+  },
+  {
+    "section": 3,
+    "scenario": "Time",
+    "turns": [
+      {
+        "user": "I have 20 minutes before I leave.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 3,
+    "scenario": "Variety",
+    "turns": [
+      {
+        "user": "I'm tired of chicken.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 3,
+    "scenario": "Single serving",
+    "turns": [
+      {
+        "user": "It’s only me tonight.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 3,
+    "scenario": "Preference memory",
+    "turns": [
+      {
+        "user": "I loved that lemon garlic salmon.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 4,
+    "scenario": "Fridge scan",
+    "turns": [
+      {
+        "user": "What can I cook with what’s in my fridge?",
+        "previous": ""
+      },
+      {
+        "user": "Yes.",
+        "previous": "I can see spinach, mushrooms and eggs. Is that chicken in the covered container?"
+      }
+    ]
+  },
+  {
+    "section": 4,
+    "scenario": "Grocery photo",
+    "turns": [
+      {
+        "user": "Add these groceries to My Kitchen.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 4,
+    "scenario": "Sauce texture",
+    "turns": [
+      {
+        "user": "Does this sauce look right?",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 4,
+    "scenario": "Product labels",
+    "turns": [
+      {
+        "user": "Is this coconut cream or coconut milk?",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 4,
+    "scenario": "Chicken safety",
+    "turns": [
+      {
+        "user": "Does this chicken look cooked?",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 5,
+    "scenario": "Check quantity",
+    "turns": [
+      {
+        "user": "Do I have any rice?",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 5,
+    "scenario": "Track usage",
+    "turns": [
+      {
+        "user": "I used three eggs.",
+        "previous": ""
+      },
+      {
+        "user": "Save it.",
+        "previous": "I’ll subtract three eggs from the fridge inventory."
+      }
+    ]
+  },
+  {
+    "section": 5,
+    "scenario": "Use ingredients before waste",
+    "turns": [
+      {
+        "user": "I forgot about that.",
+        "previous": "Your spinach has been in the fridge since Monday. Want to use it tonight?"
+      }
+    ]
+  },
+  {
+    "section": 5,
+    "scenario": "Storage advice",
+    "turns": [
+      {
+        "user": "Where do I keep strawberries?",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 5,
+    "scenario": "History and missing items",
+    "turns": [
+      {
+        "user": "What happened to last week’s shrimp?",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 5,
+    "scenario": "Check a full recipe",
+    "turns": [
+      {
+        "user": "Do I have everything for lasagna?",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 6,
+    "scenario": "Location setup",
+    "turns": [
+      {
+        "user": "Find the cheapest groceries for dinner.",
+        "previous": ""
+      },
+      {
+        "user": "30253. Pickup.",
+        "previous": "What ZIP code should I check? And do you prefer pickup, delivery or shopping in person?"
+      }
+    ]
+  },
+  {
+    "section": 6,
+    "scenario": "Specific stores",
+    "turns": [
+      {
+        "user": "Compare Walmart, Kroger, Publix and ALDI.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 6,
+    "scenario": "Single stop versus lowest total",
+    "turns": [
+      {
+        "user": "Which option is cheapest?",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 6,
+    "scenario": "Budget",
+    "turns": [
+      {
+        "user": "I have $65 for groceries this week.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 6,
+    "scenario": "Coupons",
+    "turns": [
+      {
+        "user": "Any discounts on chicken?",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 6,
+    "scenario": "Saved list",
+    "turns": [
+      {
+        "user": "Make and save a list for chicken Parmesan for five.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 6,
+    "scenario": "Pickup cart",
+    "turns": [
+      {
+        "user": "Get everything ready for pickup tomorrow.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 6,
+    "scenario": "Purchase approval",
+    "turns": [
+      {
+        "user": "Go ahead and order it.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 6,
+    "scenario": "Out of stock",
+    "turns": [
+      {
+        "user": "They are out of mozzarella.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 7,
+    "scenario": "Beginner coaching",
+    "turns": [
+      {
+        "user": "I have never made lasagna.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 7,
+    "scenario": "Knife skills",
+    "turns": [
+      {
+        "user": "How do I dice an onion?",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 7,
+    "scenario": "Completion state",
+    "turns": [
+      {
+        "user": "I’m done chopping.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 7,
+    "scenario": "Look for doneness",
+    "turns": [
+      {
+        "user": "How do I know the onions are ready?",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 7,
+    "scenario": "Pause and resume",
+    "turns": [
+      {
+        "user": "Pause a minute.",
+        "previous": ""
+      },
+      {
+        "user": "I’m back.",
+        "previous": "Instructions paused."
+      }
+    ]
+  },
+  {
+    "section": 7,
+    "scenario": "Repeat clearly",
+    "turns": [
+      {
+        "user": "Say that again.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 7,
+    "scenario": "Skill preference",
+    "turns": [
+      {
+        "user": "I already know how to cook. Keep it short.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 7,
+    "scenario": "Explain why",
+    "turns": [
+      {
+        "user": "Why rest chicken before slicing?",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 8,
+    "scenario": "Thick sauce",
+    "turns": [
+      {
+        "user": "My Alfredo is too thick.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 8,
+    "scenario": "Oversalted soup",
+    "turns": [
+      {
+        "user": "I added too much salt.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 8,
+    "scenario": "Chicken browns before cooked",
+    "turns": [
+      {
+        "user": "My chicken is dark but only 145°F inside.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 8,
+    "scenario": "Overcooked pasta",
+    "turns": [
+      {
+        "user": "My pasta is mushy.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 8,
+    "scenario": "Ingredient missing",
+    "turns": [
+      {
+        "user": "I have no heavy cream.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 8,
+    "scenario": "Fire and smoke",
+    "turns": [
+      {
+        "user": "Something is burning!",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 9,
+    "scenario": "Seven-day plan",
+    "turns": [
+      {
+        "user": "Plan dinner for the next week.",
+        "previous": ""
+      },
+      {
+        "user": "Two people. Tuesday and Thursday.",
+        "previous": "How many people and which evenings are busiest?"
+      }
+    ]
+  },
+  {
+    "section": 9,
+    "scenario": "Late workday",
+    "turns": [
+      {
+        "user": "I get home at eight on Wednesday.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 9,
+    "scenario": "Leftovers",
+    "turns": [
+      {
+        "user": "I have roast chicken left.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 9,
+    "scenario": "Batch cooking",
+    "turns": [
+      {
+        "user": "I only want to cook once for three days.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 9,
+    "scenario": "Reminder",
+    "turns": [
+      {
+        "user": "Remind me about frozen chicken tomorrow.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 9,
+    "scenario": "Change tomorrow’s meal",
+    "turns": [
+      {
+        "user": "We’re going out tomorrow. Cancel pasta.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 9,
+    "scenario": "Full workweek",
+    "turns": [
+      {
+        "user": "Plan breakfast, lunch and dinner for weekdays.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 10,
+    "scenario": "Dinner plans change",
+    "turns": [
+      {
+        "user": "Four friends are coming tonight.",
+        "previous": ""
+      },
+      {
+        "user": "Two hours.",
+        "previous": "Dinner for five including you. How much time before they arrive?"
+      }
+    ]
+  },
+  {
+    "section": 10,
+    "scenario": "Hands-free list",
+    "turns": [
+      {
+        "user": "Make a grocery list for that.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 10,
+    "scenario": "Changes en route",
+    "turns": [
+      {
+        "user": "Don’t buy mushrooms. I have some.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 10,
+    "scenario": "Recall decisions",
+    "turns": [
+      {
+        "user": "What did we settle on?",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 10,
+    "scenario": "Running late",
+    "turns": [
+      {
+        "user": "I’m going to be late home.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 11,
+    "scenario": "Guest count",
+    "turns": [
+      {
+        "user": "I am hosting eight people Saturday.",
+        "previous": ""
+      },
+      {
+        "user": "Eight guests plus me.",
+        "previous": "Eight including you, or eight guests plus you?"
+      }
+    ]
+  },
+  {
+    "section": 11,
+    "scenario": "Allergies",
+    "turns": [
+      {
+        "user": "Two guests are vegetarian and one has a peanut allergy.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 11,
+    "scenario": "Potluck",
+    "turns": [
+      {
+        "user": "Everyone wants to bring something.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 11,
+    "scenario": "Invitations",
+    "turns": [
+      {
+        "user": "Tell everyone dinner is at six.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 11,
+    "scenario": "Everything hot at 6:30",
+    "turns": [
+      {
+        "user": "How can dinner be ready at 6:30?",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 11,
+    "scenario": "Unexpected guest",
+    "turns": [
+      {
+        "user": "One more person is coming.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 12,
+    "scenario": "Peanut allergy",
+    "turns": [
+      {
+        "user": "I’m allergic to peanuts.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 12,
+    "scenario": "More vegetables",
+    "turns": [
+      {
+        "user": "I want to eat more vegetables.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 12,
+    "scenario": "Protein-rich meals",
+    "turns": [
+      {
+        "user": "I want more protein at dinner.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 12,
+    "scenario": "Avoid mushrooms",
+    "turns": [
+      {
+        "user": "I hate mushrooms.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 12,
+    "scenario": "Halal choices",
+    "turns": [
+      {
+        "user": "Show halal dinner options.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 12,
+    "scenario": "Mild family meal",
+    "turns": [
+      {
+        "user": "My kids don’t like spice.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 13,
+    "scenario": "Upcoming guests",
+    "turns": [
+      {
+        "user": "Yes, and keep it affordable.",
+        "previous": "You mentioned hosting Saturday. Want to finalize groceries today?"
+      }
+    ]
+  },
+  {
+    "section": 13,
+    "scenario": "Tomorrow’s frozen chicken",
+    "turns": []
+  },
+  {
+    "section": 13,
+    "scenario": "Vegetables to use",
+    "turns": []
+  },
+  {
+    "section": 13,
+    "scenario": "Variety",
+    "turns": []
+  },
+  {
+    "section": 13,
+    "scenario": "Busy calendar",
+    "turns": []
+  },
+  {
+    "section": 13,
+    "scenario": "Quiet mode",
+    "turns": [
+      {
+        "user": "Stop suggesting things until I ask.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 14,
+    "scenario": "Favorite recipe",
+    "turns": [
+      {
+        "user": "Save that lemon garlic salmon to favorites.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 14,
+    "scenario": "Dinner routine",
+    "turns": [
+      {
+        "user": "We usually eat around seven.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 14,
+    "scenario": "Earlier problem",
+    "turns": [
+      {
+        "user": "Remember when I overcooked chicken?",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 14,
+    "scenario": "Purchase history",
+    "turns": [
+      {
+        "user": "Where did I shop last time?",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 14,
+    "scenario": "Explain recommendations",
+    "turns": [
+      {
+        "user": "Why did you pick chicken pasta?",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 14,
+    "scenario": "Privacy request",
+    "turns": [
+      {
+        "user": "Don’t save my grocery budget.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 15,
+    "scenario": "Save a new recipe",
+    "turns": [
+      {
+        "user": "Save what I just cooked as my recipe.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 15,
+    "scenario": "Hands-free recording",
+    "turns": [
+      {
+        "user": "Start recording my recipe video.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 15,
+    "scenario": "Automatic editing",
+    "turns": [
+      {
+        "user": "Make a short video from these clips.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 15,
+    "scenario": "Captions and translation",
+    "turns": [
+      {
+        "user": "Add French captions and a voiceover.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 15,
+    "scenario": "Community post",
+    "turns": [
+      {
+        "user": "Post my lasagna recipe.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 15,
+    "scenario": "Find creators",
+    "turns": [
+      {
+        "user": "Show cooks making Cameroonian Eru.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 16,
+    "scenario": "Thanksgiving",
+    "turns": [
+      {
+        "user": "What should I make for Thanksgiving?",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 16,
+    "scenario": "Birthday",
+    "turns": [
+      {
+        "user": "My husband’s birthday is Friday.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 16,
+    "scenario": "Date night",
+    "turns": [
+      {
+        "user": "I want a romantic dinner.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 16,
+    "scenario": "Barbecue",
+    "turns": [
+      {
+        "user": "We’re having a barbecue.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 16,
+    "scenario": "Cold evening",
+    "turns": [
+      {
+        "user": "It’s freezing tonight.",
+        "previous": ""
+      }
+    ]
+  },
+  {
+    "section": 17,
+    "scenario": "Budget and dinner for friends",
+    "turns": [
+      {
+        "user": "Four friends are coming; I have $70 and one hour to cook.",
+        "previous": ""
+      },
+      {
+        "user": "Use my saved ZIP. One friend avoids dairy.",
+        "previous": "Dinner for five. I’ll check suitable recipes, your inventory and available local prices. What ZIP code should I use?"
+      }
+    ]
+  },
+  {
+    "section": 17,
+    "scenario": "Plan to actual result",
+    "turns": [
+      {
+        "user": "Get it ready for pickup.",
+        "previous": "One option is lemon herb chicken with potatoes and green beans. Here are the source-backed ingredient quantities, prep timeline and verified price estimates."
+      }
+    ]
+  },
+  {
+    "section": 18,
+    "scenario": "What should I eat?",
+    "turns": [
+      {
+        "user": "What should I eat?"
+      }
+    ]
+  },
+  {
+    "section": 18,
+    "scenario": "Surprise me.",
+    "turns": [
+      {
+        "user": "Surprise me."
+      }
+    ]
+  },
+  {
+    "section": 18,
+    "scenario": "Make it cheaper.",
+    "turns": [
+      {
+        "user": "Make it cheaper."
+      }
+    ]
+  },
+  {
+    "section": 18,
+    "scenario": "No oven.",
+    "turns": [
+      {
+        "user": "No oven."
+      }
+    ]
+  },
+  {
+    "section": 18,
+    "scenario": "No peanuts.",
+    "turns": [
+      {
+        "user": "No peanuts."
+      }
+    ]
+  },
+  {
+    "section": 18,
+    "scenario": "I have no eggs.",
+    "turns": [
+      {
+        "user": "I have no eggs."
+      }
+    ]
+  },
+  {
+    "section": 18,
+    "scenario": "Make it for 12.",
+    "turns": [
+      {
+        "user": "Make it for 12."
+      }
+    ]
+  },
+  {
+    "section": 18,
+    "scenario": "What did we cook last week?",
+    "turns": [
+      {
+        "user": "What did we cook last week?"
+      }
+    ]
+  },
+  {
+    "section": 18,
+    "scenario": "How much is left?",
+    "turns": [
+      {
+        "user": "How much is left?"
+      }
+    ]
+  },
+  {
+    "section": 18,
+    "scenario": "Save this.",
+    "turns": [
+      {
+        "user": "Save this."
+      }
+    ]
+  },
+  {
+    "section": 18,
+    "scenario": "Undo that.",
+    "turns": [
+      {
+        "user": "Undo that."
+      }
+    ]
+  },
+  {
+    "section": 18,
+    "scenario": "I changed my mind.",
+    "turns": [
+      {
+        "user": "I changed my mind."
+      }
+    ]
+  },
+  {
+    "section": 18,
+    "scenario": "What step am I on?",
+    "turns": [
+      {
+        "user": "What step am I on?"
+      }
+    ]
+  },
+  {
+    "section": 18,
+    "scenario": "Are you listening?",
+    "turns": [
+      {
+        "user": "Are you listening?"
+      }
+    ]
+  },
+  {
+    "section": 18,
+    "scenario": "Stop talking.",
+    "turns": [
+      {
+        "user": "Stop talking."
+      }
+    ]
+  },
+  {
+    "section": 18,
+    "scenario": "Show me.",
+    "turns": [
+      {
+        "user": "Show me."
+      }
+    ]
+  }
+]

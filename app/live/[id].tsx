@@ -657,7 +657,7 @@ const styles = StyleSheet.create({
   page: { paddingHorizontal: 24, paddingTop: 18, paddingBottom: 64 },
   back: { width: 44, height: 44, alignItems: 'flex-start', justifyContent: 'center' },
   kicker: { fontFamily: 'Figtree_600SemiBold', fontSize: 12, letterSpacing: 1.4 },
-  title: { fontFamily: 'Figtree_600SemiBold', fontSize: 40, lineHeight: 44, letterSpacing: -1.2 },
+  title: { fontFamily: 'Fraunces_600SemiBold', fontSize: 38, lineHeight: 44, letterSpacing: -1.2 },
   lede: { fontFamily: 'Figtree_400Regular', fontSize: 17, lineHeight: 24 },
   nameInput: { fontFamily: 'Figtree_500Medium', fontSize: 22, paddingVertical: 10, borderBottomWidth: 1 },
   recipeName: { fontFamily: 'Figtree_600SemiBold', fontSize: 17, letterSpacing: -0.3 },

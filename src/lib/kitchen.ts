@@ -1,5 +1,9 @@
+import { requestJson } from '@/lib/http';
+import { getSessionToken } from '@/lib/session';
+import { getApiUrl } from '@/utils/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { emptyLife, Life } from '@/lib/safety';
+import { decodePantryRecords } from '../../shared/chloe-inventory';
 import { store, unstore } from '@/lib/sync';
 
 export type PantryLocation = 'fridge' | 'freezer' | 'pantry';
@@ -37,7 +41,7 @@ const SAVED_POSTS = 'chefbuddy.savedPosts';
 const SHOP = 'chefbuddy.shop';
 const GROCERY_LISTS = 'cuisine.grocery.saved-lists';
 const GROCERY_ZIP = 'cuisine.grocery.preferred-zip';
-export type SavedGroceryList = { id: string; title: string; savedAt: string; items: ShopItem[] };
+export type SavedGroceryList = { id: string; title: string; savedAt: string; recipeId?: string; recipeRevision?: string; servings?: number; items: ShopItem[] };
 export type PreferredGroceryZip = { zip: string; rememberedAt: string };
 let groceryListWrite = Promise.resolve();
 const NOTES = 'chefbuddy.chefNotes';
@@ -87,6 +91,10 @@ async function read<T>(key: string, fallback: T): Promise<T> {
   }
 }
 
+async function readPantryRows(): Promise<PantryItem[]> {
+  return decodePantryRecords(await AsyncStorage.getItem(PANTRY));
+}
+
 async function readCookOutcomes() {
   const saved = await read<CookOutcome[] | CookOutcome | null>(COOK_OUTCOME, null);
   return Array.isArray(saved) ? saved : saved ? [saved] : [];
@@ -103,11 +111,11 @@ export const kitchen = {
 
   discoveryPrefs: () => read<{assumeStaples:boolean}>('chefbuddy.discoveryPrefs',{assumeStaples:false}),
   saveDiscoveryPrefs: (preferences:{assumeStaples:boolean}) => store('chefbuddy.discoveryPrefs',JSON.stringify(preferences)),
-  pantry: async () => (await read<PantryItem[]>(PANTRY, [])).map((item) => ({ ...item, location: item.location || 'pantry', unit: String(item.unit ?? ''), amount: String(item.amount ?? '') })),
+  pantry: async () => (await readPantryRows()).map((item) => ({ ...item, location: item.location || 'pantry', unit: String(item.unit ?? ''), amount: String(item.amount ?? '') })),
   savePantry: (items: PantryItem[]) => store(PANTRY, JSON.stringify(items.map((item) => ({ ...item, amount: String(item.amount ?? ''), unit: String(item.unit ?? '') })))),
   pantryLog: () => read<PantryLog[]>(PANTRY_LOG, []),
   commitPantry: async (items: PantryItem[], label: string, key?: string) => {
-    const before = await read<PantryItem[]>(PANTRY, []);
+    const before = await readPantryRows();
     const log = await read<PantryLog[]>(PANTRY_LOG, []);
     if (key && log.some((entry) => entry.key === key)) return null;
     const entry = { id: `${Date.now()}`, at: new Date().toISOString(), label, before, key: key || '' };
@@ -120,7 +128,7 @@ export const kitchen = {
     const reversed = new Set(log.map((entry) => entry.key || '').filter((key) => key.startsWith('undo:')).map((key) => key.slice(5)));
     const latest = log.find((entry) => entry.key?.startsWith('undo:') !== true && !reversed.has(entry.id));
     if (!latest) return null;
-    const current = await read<PantryItem[]>(PANTRY, []);
+    const current = await readPantryRows();
     const reversal = { id: `undo-${Date.now()}`, at: new Date().toISOString(), label: `Undid: ${latest.label}`, before: current, key: `undo:${latest.id}` };
     await store(PANTRY, JSON.stringify(latest.before));
     await store(PANTRY_LOG, JSON.stringify([reversal, ...log].slice(0, 20)));
@@ -132,8 +140,20 @@ export const kitchen = {
   saveHearted: (items: { id: string; title: string }[]) => store(HEARTED, JSON.stringify(items.filter((item) => item?.id && item?.title).slice(0, 40))),
   savedPosts: () => read<string[]>(SAVED_POSTS, []),
   saveSavedPosts: (ids: string[]) => store(SAVED_POSTS, JSON.stringify([...new Set(ids)])),
-  groceryLists: () => read<SavedGroceryList[]>(GROCERY_LISTS, []),
-  saveGroceryList: (list: SavedGroceryList) => {
+  groceryLists: async () => {
+    const url = `${getApiUrl()}/api/shopping/lists`;
+    if (await getSessionToken(url)) {
+      return (await requestJson<{ lists: SavedGroceryList[] }>(url)).lists;
+    }
+    return read<SavedGroceryList[]>(GROCERY_LISTS, []);
+  },
+  saveGroceryList: async (list: SavedGroceryList) => {
+    const url = `${getApiUrl()}/api/shopping/lists/${encodeURIComponent(list.id)}`;
+    if (await getSessionToken(url)) {
+      const result = await requestJson<{ saved: boolean; id: string }>(url, { method: 'PUT', body: JSON.stringify({ list }) });
+      if (!result.saved || result.id !== list.id) throw new Error('Cuisine couldn’t confirm that the grocery list was saved.');
+      return;
+    }
     const write = groceryListWrite.then(async () => {
       const existing = await read<SavedGroceryList[]>(GROCERY_LISTS, []);
       await AsyncStorage.setItem(GROCERY_LISTS, JSON.stringify([list, ...existing.filter(item => item.id !== list.id)]));

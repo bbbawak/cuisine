@@ -65,7 +65,7 @@ function findMissingGear(raw) {
 }
 
 export function readCookRequest(text, options = {}) {
-  const raw = String(text || '').trim().slice(0, 500);
+  const raw = String(text || '').replace(/[‘’]/g, "'").trim().slice(0, 500);
   const minutes = findMinutes(raw);
   const servings = findServings(raw);
   const staples = /\b(?:plus|and|with)\s+(?:some\s+)?(?:oil|salt|water)\b|\bstaples?\b.*\b(?:fine|ok|okay|allowed|available)\b|\b(?:oil|salt)\s*(?:,|and)\s*(?:salt|water|oil)\b/i.test(raw);

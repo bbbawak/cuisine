@@ -39,7 +39,7 @@ export default function CameraScreen() {
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = stream;
       setCameraOn(true);
-      setCameraNote('Live preview on. Cuisine still needs your description — the camera alone cannot confirm doneness or safe internal temperature.');
+      setCameraNote('Live preview on. Cuisine still needs your description. The camera alone cannot confirm doneness or safe internal temperature.');
       requestAnimationFrame(() => {
         const node = videoRef.current;
         if (!node) return;
@@ -71,18 +71,18 @@ export default function CameraScreen() {
       ]);
       setReply(result.reply);
     } catch {
-      setError('Cuisine could not answer just now. Your note is still above — retry, or open the recipe steps.');
+      setError('Cuisine could not answer just now. Your note is still above. Try again or open the recipe steps.');
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <Page title="Show your meal" subtitle="Describe what is in the pan. Optional camera preview helps you look — Cuisine Chef answers from your notes, not a fake vision claim.">
+    <Page title="Cooking check" subtitle="Describe what you see and Chloe can help with the next step.">
       <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 14, lineHeight: 20 }}>{cameraNote}</Text>
       {Platform.OS === 'web' ? (
         <View style={{ gap: 10 }}>
-          <View style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: 16, overflow: 'hidden', backgroundColor: colors.surfaceSoft }}>
+          <View style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surfaceSoft }}>
             <video
               ref={videoRef}
               muted
@@ -91,7 +91,7 @@ export default function CameraScreen() {
             />
             {!cameraOn ? (
               <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-                <Text style={{ color: colors.textMuted, textAlign: 'center', fontFamily: 'Figtree_500Medium' }}>Preview off</Text>
+                <Text style={{ color: colors.textMuted, textAlign: 'center', fontFamily: 'Figtree_500Medium' }}>Camera preview is off</Text>
               </View>
             ) : null}
           </View>
@@ -106,9 +106,9 @@ export default function CameraScreen() {
         </Text>
       )}
       <Field label="What is in the pan?" value={seen} onChangeText={setSeen} placeholder="Browned onions and a red sauce" />
-      <Button label="Ask Cuisine Chef" loading={busy} onPress={ask} />
+      <Button label="Ask Chloe" loading={busy} onPress={ask} />
       {error ? <Text style={{ color: colors.error }}>{error}</Text> : null}
-      {reply ? <Text style={{ color: colors.text, fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 22 }}>{reply}</Text> : null}
+      {reply ? <Text accessibilityLiveRegion="polite" style={{ padding: 16, borderRadius: 18, backgroundColor: colors.surfaceSoft, color: colors.text, fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 22 }}>{reply}</Text> : null}
     </Page>
   );
 }

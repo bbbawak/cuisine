@@ -29,9 +29,18 @@ describe('Chloe system and kitchen context', () => {
     assert.match(text, /Black beans/);
     assert.match(text, /purchase clues/i);
     assert.match(text, /Tortillas/);
+    assert.doesNotMatch(text.split('Recent purchase clues')[0], /Tortillas/);
+    assert.equal(pantryHas([{name: 'Tortillas', purchased: '2026-11-10', uncertain: true}], 'tortilla'), false);
     assert.match(text, /Allergies/);
     assert.match(text, /Already suggested/);
     assert.match(text, /hol-beef-tenderloin/);
+  });
+
+  it('honors ingredient exclusions for fallback meals and rejects unknown timing under a deadline', () => {
+    const candidate = { id: 'stew', title: 'Stew', minutes: 12, ingredients: [{name: 'groundnuts'}] };
+    assert.deepEqual(rankChloePicks([candidate], { constraints: { excluded: ['peanuts'] } }), []);
+    assert.deepEqual(rankChloePicks([{...candidate, minutes: undefined}], {maxActive: 20}), []);
+    assert.deepEqual(rankChloePicks([candidate], {constraints: {excluded: ['mushrooms']}}), [candidate]);
   });
 
   it('supports the tired tortillas conversation shape in routing', () => {

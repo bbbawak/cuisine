@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { fitsFilters, recipeFilters } from '../../shared/recipe-filters.js';
 import { searchCatalog } from '../../shared/catalog-search.js';
 import { documentedKitchenTest, matchesRecipeSource, publicationState, recipeDetailNote, recipeProvenance, recipeRecord, recipeSourceLine } from '../../shared/recipe-provenance.js';
 import { emptyLibrary, saveOwnedRecipe } from '../creator-library.js';
@@ -19,7 +20,7 @@ describe('recipe provenance', () => {
     assert.equal(item.source, 'cuisine');
     assert.equal(item.label, 'Cuisine');
     assert.equal(item.verification, '');
-    assert.equal(recipeSourceLine(recipe), 'Editorial · Cuisine Kitchen · Not kitchen-tested');
+    assert.equal(recipeSourceLine(recipe), 'Editorial · Cuisine Kitchen');
     assert.equal(recipeSourceLine({ id: 'ai', source: 'generated', aiAssisted: true }), 'AI-assisted recipe');
     assert.equal(recipeSourceLine({ id: 'h', source: 'historical', credit: 'Historical public-domain text from Kuchnia polsko-amerykańska (1917). Not a tested modern recipe.' }), 'Imported · Kuchnia polsko-amerykańska (1917)');
     assert.doesNotMatch(recipeDetailNote(recipe), /authentic|kitchen-tested|chef-approved/i);
@@ -63,6 +64,25 @@ describe('recipe provenance', () => {
     assert.equal(item.verification, 'kitchen-tested');
     assert.match(recipeSourceLine(recipe), /Verified chef · By Amina · Kitchen-tested/);
     assert.match(recipeDetailNote(recipe), /not evidence for every culinary tradition/);
+  });
+
+  it('drops kitchen-tested when the card revision changes', () => {
+    const revision = 'a'.repeat(64);
+    const tested = {
+      ...base, source: 'catalog', revision,
+      kitchenTest: {
+        documented: true, revision, cookedAt: '2026-11-02',
+        record: 'A second cook followed the card and measured the finished yield and timing.',
+      },
+    };
+    assert.equal(publicationState(tested), 'kitchen-tested');
+    const changed = { ...tested, revision: 'b'.repeat(64), ingredients: [{ name: 'Beans', amount: '3', unit: 'cups' }] };
+    assert.notEqual(publicationState(changed), 'kitchen-tested', 'the old test belongs to the earlier recipe revision');
+    assert.doesNotMatch(recipeSourceLine(changed), /Kitchen-tested/);
+    assert.equal(recipeRecord(changed).testing, 'untested');
+    assert.equal(fitsFilters(tested, recipeFilters({ tested: '1' })), true);
+    assert.equal(fitsFilters(changed, recipeFilters({ tested: '1' })), false);
+    assert.notEqual(publicationState({ ...tested, kitchenTest: { ...tested.kitchenTest, revision: undefined } }), 'kitchen-tested');
   });
 
   it('filters one catalog without turning a cook into a chef', () => {

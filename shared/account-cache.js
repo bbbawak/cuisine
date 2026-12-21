@@ -20,6 +20,7 @@ export const ACCOUNT_CACHE_KEYS = [
   'chefbuddy.dishSuggestions',
   'chefbuddy.discoveryProfile',
   'chefbuddy.cook',
+  'cuisine.cook.outcome',
   'chefbuddy.trust',
   'chefbuddy.studioYou',
   'chefbuddy.syncStamps',

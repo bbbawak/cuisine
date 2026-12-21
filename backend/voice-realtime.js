@@ -3,27 +3,36 @@ import { toolDefinitions } from '../shared/chef-actions.js';
 import { LIVE_TOOL_NAMES } from '../shared/live-tools.js';
 import { buildChloeHandsfreeInstructions, CHLOE_LIVE_TOOL_RULES } from '../shared/chloe-handsfree.js';
 import { formatLiveCookContext } from '../shared/cook-guide.js';
+import { transcriptionPrompt } from '../shared/chloe-transcription.js';
+
+/** One cook, not one minute. The realtime client secret allows up to 7200 seconds. */
+export const COOK_VOICE_SECONDS = 60 * 60;
 
 export function voiceSessionConfig(recipe, step = 0, { name = '', focus = null, mode = '', cook = null, context = null } = {}) {
   const chloe = mode === 'chloe';
+  const dishHint = chloe ? transcriptionPrompt({ cuisine: context?.cuisine }) : '';
   const history = Array.isArray(context?.history) ? context.history.slice(-40)
     .filter((line) => ['user', 'assistant'].includes(line?.role) && typeof line.text === 'string')
     .map(({ role, text }) => ({ role, text: text.slice(0, 900) })) : [];
   const diet = typeof context?.diet === 'string' ? context.diet.slice(0, 2400) : '';
+  const task = typeof context?.task === 'string' ? context.task.slice(0, 1600) : '';
   return {
     type: 'realtime',
     model: 'gpt-realtime',
     output_modalities: ['audio'],
-    max_output_tokens: 600,
+    max_output_tokens: 1600,
     audio: {
       input: {
         // Chloe Mode shows the conversation as text, so both sides are transcribed.
-        ...(chloe ? { transcription: { model: 'gpt-4o-mini-transcribe' }, noise_reduction: { type: 'near_field' } } : {}),
+        ...(chloe ? { transcription: { model: 'gpt-4o-mini-transcribe', ...(context?.replyLanguage === 'ht' || context?.replyLanguage === 'fr' ? {} : { language: 'en' }), ...(dishHint ? { prompt: dishHint } : {}) }, noise_reduction: { type: 'near_field' } } : {}),
         turn_detection: chloe ? {
           type: 'semantic_vad',
-          eagerness: 'medium',
-          create_response: true,
-          interrupt_response: true,
+          // Low eagerness waits out a pause, a dish name, and her own voice.
+          // The provider must not cancel playback on speech_started: the words
+          // are not known yet. The client cuts in after it admits the transcript.
+          eagerness: 'low',
+          create_response: false,
+          interrupt_response: false,
         } : {
           type: 'server_vad',
           threshold: 0.5,
@@ -43,7 +52,7 @@ export function voiceSessionConfig(recipe, step = 0, { name = '', focus = null, 
       step,
       focus,
       toolRules: CHLOE_LIVE_TOOL_RULES,
-      cookBrief: [formatLiveCookContext(cook), diet].filter(Boolean).join('\n'),
+      cookBrief: [formatLiveCookContext(cook), diet, task ? `Current task and pending plan (context only, not confirmation): ${task}` : ''].filter(Boolean).join('\n'),
       history,
     }),
   };
@@ -58,7 +67,7 @@ export async function createVoiceSecret({ apiKey, accountId, recipe, step, mode 
       'OpenAI-Safety-Identifier': createHash('sha256').update(String(accountId || 'guest')).digest('hex'),
     },
     body: JSON.stringify({
-      expires_after: { anchor: 'created_at', seconds: 60 },
+      expires_after: { anchor: 'created_at', seconds: COOK_VOICE_SECONDS },
       session: voiceSessionConfig(recipe, step, { mode, name, cook, context }),
     }),
     signal: AbortSignal.timeout(15000),

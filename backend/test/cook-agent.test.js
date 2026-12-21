@@ -191,6 +191,10 @@ describe('first companion journey seed', () => {
     assert.deepEqual(request.ingredients, ['eggs', 'tomatoes', 'onions']);
     assert.equal(request.minutes, 20);
     assert.equal(request.servings, 2);
+    const typed = readCookRequest(seed.replace("I'm", "I’m"));
+    assert.deepEqual(typed.ingredients, request.ingredients);
+    assert.equal(typed.minutes, request.minutes);
+    assert.equal(typed.servings, request.servings);
   });
   it('ranks a timed egg dish with missing oil and unknown quantities for two', () => {
     const recipes = [

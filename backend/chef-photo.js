@@ -1,5 +1,6 @@
 import { DONENESS_LINE } from '../shared/hands-free.js';
 import { assessReadiness } from '../shared/readiness.js';
+import { phase4DraftItems, phase4Reply } from '../shared/chloe-phase4.js';
 
 // Photo help while cooking. The cook chooses to share one photo for one question. It is read once and not stored.
 // The model is told to describe what is visible and what is not, and it is never allowed to say that food is done or safe:
@@ -33,6 +34,18 @@ export function scrubPhotoAnswer(text) {
   const kept = sentences.filter((sentence) => !CLAIM.test(sentence));
   const removed = sentences.length - kept.length;
   return { answer: kept.join(' ').slice(0, 900), removed };
+}
+
+export function boundChloePhotoReply(parsed, hotOil) {
+  const description = scrubPhotoAnswer(hotOil ? parsed.observation : parsed.reply || parsed.observation).answer;
+  const observation = description.split(/(?<=[.!?])\s+/).filter(sentence =>
+    !/\d+\s*(?:°|degrees|celsius|fahrenheit)|\b(?:hot enough|at (?:the )?(?:right|correct|ideal) temperature|you can add|add (?:the|your)|allergen[- ]free|no (?:smoke|risk))\b/i.test(sentence)
+    && !SENSE.test(sentence) && !NO_ALLERGEN.test(sentence)
+  ).join(' ').slice(0, 360);
+  const boundary = hotOil
+    ? 'I can’t tell how hot the oil is from a still photo. Check from a safe distance. If you see smoke, turn off the heat and keep water away from the oil.'
+    : 'I can describe what’s visible, but a photo can’t confirm temperature, doneness, or safety.';
+  return { observation, reply: [observation || 'I can’t see enough detail in this photo.', boundary].join(' ') };
 }
 
 export async function askAboutPhoto({ client, model, image, question = '', step = '', title = '' }) {
@@ -167,4 +180,34 @@ export async function analyzeCookingPhoto({ client, model, image, question = '',
     usage,
     stored: false,
   };
+}
+
+const PHASE4_PROMPTS = {
+  fridge: 'Look at this one photo of a fridge. Return JSON only: {"readable":true,"items":[{"name":"","uncertain":false}]}. Name only foods you can see. Set uncertain true when a container is covered, the item is blurry, or you are not sure. Do not invent foods that are not visible.',
+  ingredient: 'Look at this one photo of an ingredient. Return JSON only: {"readable":true,"items":[{"name":"","uncertain":false}]}. Name the food when its shape is recognizable. If you cannot tell, set uncertain true and describe only what is visible. Do not guess a brand. Do not leave the name empty.',
+  groceries: 'Look at this one photo of groceries. Return JSON only: {"readable":true,"items":[{"name":"","amount":"","unit":"","location":"fridge|freezer|pantry","uncertain":false}]}. Put a number in amount only when you can see a count or a printed size. Otherwise amount is "". Do not invent items.',
+  receipt: 'Read this one receipt photo. Return JSON only: {"readable":true,"items":[{"name":"","amount":"","grocery":true,"uncertain":false}]}. grocery is false for soap, paper, cleaner, cigarettes, tobacco, and other non-food. uncertain is true when a line is blurry. amount is the visible quantity or price printed on that line, or "". Do not invent lines.',
+  label: 'Read the product label in this one photo. Return JSON only: {"readable":true,"labelText":""}. labelText must be words you can actually read on the package, especially whether it says coconut cream or coconut milk. If you cannot read those words, readable is false and labelText is "".',
+  chicken: 'Look at this one photo. Return JSON only: {"readable":true,"notFood":false,"surface":""}. surface is only color or browning you can see. Never say the food is cooked, done, ready, or safe.',
+};
+
+export async function readPhase4Photo({ client, model, image, task }) {
+  const prompt = PHASE4_PROMPTS[task];
+  if (!prompt) return { reply: 'I need a new photo for that question.', draft: [], stored: false };
+  const response = await client.chat.completions.create({
+    model,
+    max_tokens: 500,
+    temperature: 0.1,
+    response_format: { type: 'json_object' },
+    messages: [{
+      role: 'user',
+      content: [
+        { type: 'text', text: prompt },
+        { type: 'image_url', image_url: { url: image, detail: task === 'label' || task === 'receipt' ? 'high' : 'auto' } },
+      ],
+    }],
+  });
+  let parsed = {};
+  try { parsed = JSON.parse(response.choices?.[0]?.message?.content || '{}'); } catch { parsed = { readable: false }; }
+  return { reply: phase4Reply(task, parsed), draft: task === 'groceries' ? phase4DraftItems(parsed) : [], stored: false };
 }

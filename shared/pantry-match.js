@@ -37,7 +37,7 @@ export function pantryReadiness(recipe,inventory=[],options={}){
  // A recipe ingredient draws on the pantry row with the same name, or else one that is the same food.
  const resolve=(key,name)=>keys.includes(key)?key:keys.find(have=>sameFood(inventory.find(row=>foodKey(row.name)===have)?.name||have,name))||key;
  const required=new Map();
- for(const ingredient of recipe.ingredients||[]){if(ingredient.optional)continue;const key=resolve(foodKey(ingredient.name),ingredient.name),u=unit(ingredient.unit),q=parseQuantity(ingredient.amount);const base=Number.isFinite(q)&&q>0&&Number.isFinite(factor)&&factor>0?baseAmount(q*factor,u,ingredient.name):null;const family=base?.family||units[u]?.[0]||`unknown:${u}`;const id=`${key}::${family}`;const old=required.get(id);const amount=base?base.value:NaN;if(old){old.amount+=amount;}else required.set(id,{...ingredient,key,unit:u,amount,family,id});}
+ for(const ingredient of recipe.ingredients||[]){if(ingredient.optional||(foodKey(ingredient.name)==='water'&&/^tap water\b/i.test(ingredient.note||'')))continue;const key=resolve(foodKey(ingredient.name),ingredient.name),u=unit(ingredient.unit),q=parseQuantity(ingredient.amount);const base=Number.isFinite(q)&&q>0&&Number.isFinite(factor)&&factor>0?baseAmount(q*factor,u,ingredient.name):null;const family=base?.family||units[u]?.[0]||`unknown:${u}`;const id=`${key}::${family}`;const old=required.get(id);const amount=base?base.value:NaN;if(old){old.amount+=amount;}else required.set(id,{...ingredient,key,unit:u,amount,family,id});}
  const lines=[],assumed=[];let matched=0;
  for(const need of required.values()){
   if(options.assumeStaples&&staples.has(need.key)){assumed.push(need.name);continue;}
@@ -64,6 +64,18 @@ export function pantryReadiness(recipe,inventory=[],options={}){
  if(assumed.length)bits.push('Salt, oil, and water are assumed.');
  const label=bits.join(' ')||(ready?'You have everything for this recipe.':'This recipe lists no ingredients to compare.');
  return {ready,group,label,missing,unknown,assumed,matched,lines,servings:Number(options.servings)||Number(recipe.servings)||null};
+}
+// A dish built on eggs, rice, or egusi is not "almost ready" when that food is missing.
+const DEFINING = /\b(?:chicken|beef|pork|lamb|goat|mutton|turkey|duck|fish|salmon|tuna|cod|tilapia|shrimps?|prawns?|eggs?|tofu|sausages?|bacon|ham|steak|rice|pasta|spaghetti|noodles?|bread|buns?|tortillas?|cheese|mozzarella|cheddar|egusi|palm nut)\b/i;
+export function journeyGroup(readiness = {}) {
+  const missing = readiness.missing || [];
+  const unknown = readiness.unknown || [];
+  if (readiness.ready && !unknown.length) return 'cook';
+  if (missing.some((line) => DEFINING.test(String(line.name || ''))) || missing.length >= 3) return 'more';
+  if (!missing.length && unknown.length) return 'check';
+  if (missing.length >= 1 && missing.length <= 2) return 'almost';
+  if (unknown.length) return 'check';
+  return 'more';
 }
 export function rankPantryRecipes(recipes,inventory,options={}){const order={ready:0,almost:1,more:2};const have=(r)=>r.lines.filter(line=>line.state!=='missing').length;return recipes.map(recipe=>({recipe,readiness:pantryReadiness(recipe,inventory,options)})).filter(item=>!(inventory||[]).length||options.includeUnrelated||item.readiness.matched>0||item.readiness.lines.some(line=>line.state!=='missing'&&!(item.readiness.assumed||[]).includes(line.name))).sort((a,b)=>order[a.readiness.group]-order[b.readiness.group]||a.readiness.missing.length-b.readiness.missing.length||have(b.readiness)-have(a.readiness)||a.readiness.unknown.length-b.readiness.unknown.length||(Number(a.recipe.minutes)||Infinity)-(Number(b.recipe.minutes)||Infinity)||a.recipe.title.localeCompare(b.recipe.title));}
 export function recipeForServings(recipe,servings){const target=Number(servings),base=Number(recipe.servings);if(!(target>0&&target<=24&&base>0)||target===base)return recipe;const scale=(value)=>{const amount=parseQuantity(value);return Number.isFinite(amount)?String(Number((amount*target/base).toPrecision(8))):value;};return {...recipe,servings:target,steps:(recipe.steps||[]).map(step=>typeof step==='string'?scaleStepText(step,recipe.ingredients||[],target/base):step),stepsScaled:true,...(Array.isArray(recipe.stepUses)?{stepUses:recipe.stepUses.map(step=>(step||[]).map(use=>use.amount!==undefined&&use.amount!==''?{...use,amount:scale(use.amount)}:use))}:{}),ingredients:(recipe.ingredients||[]).map(item=>{const amount=parseQuantity(item.amount);return {...item,amount:Number.isFinite(amount)?String(Number((amount*target/base).toPrecision(8))):item.amount};})};}

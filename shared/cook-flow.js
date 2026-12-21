@@ -12,11 +12,12 @@ export function parseCookPlan(params = {}) {
   return { start, day, meal };
 }
 
-export function cookHref(recipeId, plan, servings) {
+export function cookHref(recipeId, plan, servings, revision) {
   const path = `/cook/${encodeURIComponent(recipeId)}`;
   const query = new URLSearchParams();
   if (plan) { query.set('planStart', plan.start); query.set('planDay', String(plan.day)); query.set('planMeal', plan.meal); }
   if (Number(servings)>0&&Number(servings)<=24) query.set('servings',String(servings));
+  if (revision) query.set('revision', revision);
   const encoded=query.toString();
   return encoded ? `${path}?${encoded}` : path;
 }

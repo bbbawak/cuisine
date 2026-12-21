@@ -1,3 +1,5 @@
+import { packageSurplus, purchaseCost } from '../shared/grocery-package-cost.js';
+import { foldText } from '../shared/search-text.js';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 
 const ROOT = 'https://api.kroger.com/v1';
@@ -33,7 +35,7 @@ export async function exchangeKrogerCode(code, { clientId, clientSecret, redirec
   });
   const result = response.ok ? await response.json() : null;
   if (!result?.access_token) throw new Error('Kroger sign-in could not be completed.');
-  return result.access_token;
+  return { accessToken: result.access_token, expiresIn: result.expires_in };
 }
 
 export async function krogerClientToken({ clientId, clientSecret, fetcher = fetch }) {
@@ -80,7 +82,11 @@ function quotedPrice(product) {
   return { amount, kind: promoApplies ? 'promo' : 'regular', size: product.items?.[0]?.size || '' };
 }
 
-export async function findKrogerProducts(term, locationId, accessToken, fetcher = fetch) {
+function isOutOfStock(pack) {
+  return ['TEMPORARILY_OUT_OF_STOCK', 'OUT_OF_STOCK'].includes(pack?.inventory?.stockLevel);
+}
+
+export async function findKrogerProducts(term, locationId, accessToken, fetcher = fetch, packageSize = '', fulfillment = '') {
   if (typeof term !== 'string' || !term.trim() || term.length > 160 || !/^\d{1,12}$/.test(locationId || '')) {
     throw new Error('Choose a Kroger store and enter a product name.');
   }
@@ -92,14 +98,22 @@ export async function findKrogerProducts(term, locationId, accessToken, fetcher 
   });
   if (!response.ok) throw new Error('Could not look up products at this Kroger store.');
   const result = await response.json();
-  return (result.data || []).filter(item => /^\d{8,14}$/.test(item.upc || '') && item.description).map(item => ({
+  const normalizedSize = size => String(size || '').trim().toLowerCase().replace(/ounces?/g, 'oz').replace(/\s+/g, '');
+  return (result.data || []).filter(product => {
+    const pack = product.items?.[0];
+    if (isOutOfStock(pack) || (fulfillment === 'pickup' && pack?.fulfillment?.curbside === false)) return false;
+    if (!packageSize) return true;
+    const words = foldText(product.description).split(' ');
+    return normalizedSize(packageSize) === normalizedSize(pack?.size) && foldText(term).split(' ').every(word => words.includes(word));
+  }).filter(item => /^\d{8,14}$/.test(item.upc || '') && item.description).map(item => ({
     upc: item.upc,
     name: item.description,
     size: item.items?.[0]?.size || '',
+    ...(quotedPrice(item) ? { price: quotedPrice(item) } : {}),
   }));
 }
 
-export async function krogerProductQuote(term, locationId, accessToken, fetcher = fetch) {
+export async function krogerProductQuote(term, locationId, accessToken, fetcher = fetch, needed = '') {
   if (typeof term !== 'string' || !term.trim() || term.length > 80 || !/^\d{1,12}$/.test(locationId || '')) return null;
   const query = new URLSearchParams({ 'filter.term': term.trim(), 'filter.locationId': locationId, 'filter.limit': '3' });
   const response = await fetcher(`${ROOT}/products?${query}`, {
@@ -109,24 +123,41 @@ export async function krogerProductQuote(term, locationId, accessToken, fetcher 
   });
   if (!response.ok) return null;
   const result = await response.json();
-  for (const product of result.data || []) {
+  const candidates = (result.data || []).flatMap(product => {
     const price = quotedPrice(product);
-    if (!price || !product.description) continue;
-    return { item: term.trim(), product: product.description, ...price };
-  }
-  return null;
+    if (!price || !product.description || isOutOfStock(product.items?.[0])) return [];
+    const words = foldText(product.description).split(' ');
+    const wanted = foldText(term).split(' ').filter(Boolean);
+    const form = /\b(?:whole|ground|shelled|raw|dried|shredded|frozen|boneless|skinless|gluten free|unsalted)\b/;
+    if ((needed || form.test(foldText(term))) && !wanted.every(word => words.includes(word) || words.includes(word + 's'))) return [];
+    const regular = Number(product.items?.[0]?.price?.regular);
+    const promo = Number(product.items?.[0]?.price?.promo);
+    const purchase = purchaseCost(needed, price.size, regular);
+    const upc = /^\d{8,14}$/.test(product.upc || '') ? product.upc : undefined;
+    return [{
+      item: term.trim(), product: product.description, ...price, upc,
+      ...(upc && product.productId ? { url: `https://www.kroger.com/p/-/${encodeURIComponent(product.productId)}` } : {}),
+      ...(regular > 0 && regular <= 500 ? { regular } : {}),
+      ...(promo > 0 && promo < regular ? { advertisedPromo: promo, promoTerms: 'unverified' } : {}),
+      ...(purchase ? { purchase: { ...purchase, surplus: packageSurplus(needed, price.size, purchase.packages) } } : {}),
+    }];
+  });
+  return candidates.sort((a, b) => (a.purchase?.total ?? Infinity) - (b.purchase?.total ?? Infinity))[0] || null;
 }
 
-export async function addKrogerCart(items, accessToken, fetcher = fetch) {
+export async function addKrogerCart(items, accessToken, fetcher = fetch, modality = '') {
   if (!Array.isArray(items) || items.length < 1 || items.length > 50 || items.some(item =>
     !/^\d{8,14}$/.test(item?.upc || '') || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 50
   ) || new Set(items.map(item => item.upc)).size !== items.length) {
     throw new Error('Review the selected Kroger products and package quantities.');
   }
+  const mode = modality === 'PICKUP' || modality === 'DELIVERY' ? modality : '';
   const response = await fetcher(`${ROOT}/cart/add`, {
     method: 'PUT',
     headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ items: items.map(({ upc, quantity }) => ({ upc, quantity })) }),
+    body: JSON.stringify({
+      items: items.map(({ upc, quantity }) => ({ upc, quantity, ...(mode ? { modality: mode } : {}) })),
+    }),
     redirect: 'error',
     signal: AbortSignal.timeout(12000),
   });

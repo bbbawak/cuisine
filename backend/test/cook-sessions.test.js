@@ -5,6 +5,8 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:net';
+import { createServer as createHttpServer } from 'node:http';
+import { deduct, mergeDrafts } from '../../src/lib/pantry.js';
 import { fileURLToPath } from 'node:url';
 import { cleanSession, createCookSessions, SESSION_LIMITS } from '../cook-sessions.js';
 import { openDatabase } from '../database.js';
@@ -139,6 +141,8 @@ describe('cook sessions over HTTP', function () {
     assert.equal(out.status < 300, true, JSON.stringify(out.body));
     return out.body.token || out.body.sessionToken || out.body.session?.token;
   };
+  let pantryProvider;
+  let photoPrompt;
   before(async () => {
     directory = fs.mkdtempSync(path.join(os.tmpdir(), 'cuisine-cook-sessions-http-'));
     const socket = createServer().listen(0, '127.0.0.1');
@@ -146,7 +150,25 @@ describe('cook sessions over HTTP', function () {
     const port = socket.address().port;
     await new Promise((resolve) => socket.close(resolve));
     base = `http://127.0.0.1:${port}`;
-    server = spawn(process.execPath, ['index.js'], { cwd: fileURLToPath(new URL('..', import.meta.url)), env: { ...process.env, NODE_ENV: 'test', PORT: String(port), HOST: '127.0.0.1', DATA_DIR: directory, CUISINE_DB_DIR: path.join(directory, 'db'), DATABASE_URL: '', CUISINE_DATABASE: '1', OPENAI_API_KEY: '' }, stdio: ['ignore', 'pipe', 'pipe'] });
+    pantryProvider = createHttpServer(async (req, res) => {
+      let body = '';
+      for await (const chunk of req) body += chunk;
+      const content = JSON.parse(body).messages[0].content;
+      if (content[0].text.includes('Act as a technique coach')) {
+        photoPrompt = content[0].text;
+        res.setHeader('Content-Type', 'application/json');
+        res.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ reply: 'The larger onion pieces could use another pass.', safety: 'uncertain' }) } }] }));
+        return;
+      }
+      const isReceipt = /receipt/i.test(content[0].text);
+      const items = isReceipt
+        ? [{ name: 'Frozen chicken thighs', quantity: '1/2', unit: 'lb' }, { name: 'Milk' }, { name: 'Sales tax' }, { name: 'Paper towels' }]
+        : [{ name: 'Spinach' }, { name: 'Tomatoes' }];
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ items }) } }] }));
+    }).listen(0, '127.0.0.1');
+    await once(pantryProvider, 'listening');
+    server = spawn(process.execPath, ['index.js'], { cwd: fileURLToPath(new URL('..', import.meta.url)), env: { ...process.env, NODE_ENV: 'test', PORT: String(port), HOST: '127.0.0.1', DATA_DIR: directory, CUISINE_DB_DIR: path.join(directory, 'db'), DATABASE_URL: '', CUISINE_DATABASE: '1', CUISINE_STARTUP_SYNC: 'skip', INSTACART_API_KEY: '', OPENAI_API_KEY: 'fixture-key', OPENAI_BASE_URL: `http://127.0.0.1:${pantryProvider.address().port}/v1` }, stdio: ['ignore', 'pipe', 'pipe'] });
     let log = '';
     server.stdout.on('data', (chunk) => { log += chunk; });
     server.stderr.on('data', (chunk) => { log += chunk; });
@@ -159,7 +181,96 @@ describe('cook sessions over HTTP', function () {
   });
   after(async () => {
     if (server && server.exitCode === null && server.signalCode === null) { const closed = once(server, 'exit'); server.kill(); await closed; }
+    if (pantryProvider) await new Promise(resolve => pantryProvider.close(resolve));
     fs.rmSync(directory, { recursive: true, force: true });
+  });
+
+  it('lets guests reach pantry photo validation without a sign-in gate', async () => {
+    const response = await call('POST', '/api/pantry/read', null, { kind: 'receipt', image: '' });
+    assert.equal(response.status, 400, JSON.stringify(response.body));
+    assert.match(response.body.error, /photo/i);
+  });
+
+  it('lets a guest review scans and deduct only the confirmed amount used', async () => {
+    const image = 'data:image/jpeg;base64,' + fs.readFileSync(new URL('../../web/photos/hol-honey-cornbread.jpg', import.meta.url)).toString('base64');
+    const receipt = await call('POST', '/api/pantry/read', null, { kind: 'receipt', image });
+    assert.equal(receipt.status, 200, JSON.stringify(receipt.body));
+    assert.deepEqual(receipt.body.items.map(item => [item.name, item.quantity, item.location]), [
+      ['Frozen chicken thighs', '0.5', 'freezer'], ['Milk', '', 'fridge'],
+    ]);
+    const photo = await call('POST', '/api/pantry/read', null, { kind: 'food', image });
+    assert.equal(photo.status, 200, JSON.stringify(photo.body));
+    assert.deepEqual(photo.body.items.map(item => item.name), ['Spinach', 'Tomatoes']);
+    const stock = mergeDrafts([], [...receipt.body.items, ...photo.body.items]).items;
+    const used = deduct(stock, [{ name: 'Frozen chicken thighs', quantity: '4', unit: 'oz' }]).items;
+    assert.equal(used.find(item => item.name.toLowerCase() === 'frozen chicken thighs')?.amount, '0.25');
+    assert.equal(used.find(item => item.name === 'Milk').amount, '');
+  });
+
+  it('requires adult confirmation and consent before processing a Chloe photo', async () => {
+    for (const body of [{ adultConfirmed: true }, { consent: true }, { adultConfirmed: 'true', consent: true }]) {
+      const response = await call('POST', '/api/chloe/look', null, body);
+      assert.equal(response.status, 400);
+      assert.match(response.body.error, /18 or older/);
+    }
+  });
+
+  it('lets a guest request a still-photo check with their current cooking context', async () => {
+    const cookingContext = JSON.stringify({ currentStep: 'Dice the onion evenly' });
+    const response = await call('POST', '/api/chloe/look', null, {
+      image: 'data:image/jpeg;base64,AAAA', ask: 'Are these pieces too big?', cookingContext, adultConfirmed: true, consent: true,
+    });
+    assert.equal(response.status, 200, JSON.stringify(response.body));
+    assert.equal(response.body.mode, 'still-photo');
+    assert.match(photoPrompt, /Dice the onion evenly/);
+    assert.match(photoPrompt, /Are these pieces too big/);
+    assert.match(response.body.reply, /another pass/);
+  });
+
+  it('lets a guest reach the Instacart handoff configuration check', async () => {
+    const response = await call('POST', '/api/shopping/instacart', null, { items: [{ name: 'Rice' }] });
+    assert.equal(response.status, 503);
+    assert.match(response.body.error, /transfer to Instacart/i);
+  });
+
+  it('allows a guest to use Chloe recipe reads while rejecting device writes', async () => {
+    const read = await call('POST', '/api/chef/action', null, { action: 'search_recipes', args: { query: 'rice' } });
+    assert.equal(read.status, 200, JSON.stringify(read.body));
+    const write = await call('POST', '/api/chef/action', null, { action: 'update_shopping_list', args: { recipe_id: 'jollof' } });
+    assert.equal(write.status, 401);
+  });
+
+  it('serves the same Eru ingredients through the card and guest Chloe pantry tool', async () => {
+    const { body } = await call('GET', '/api/recipes/eru');
+    const { recipe } = body;
+    assert.equal(recipe.servings, 6);
+    assert.equal(recipe.quality.status, 'pass', JSON.stringify(recipe.quality));
+    assert.equal(recipe.ingredients.find(item => item.name === 'Waterleaf').amount, '1000');
+    const compare = await call('POST', '/api/chef/action', null, {
+      action: 'compare_recipe_ingredients', args: { recipe_id: 'eru', servings: 3 },
+      pantry: [{ name: 'Beef', amount: '500', unit: 'g' }],
+    });
+    assert.equal(compare.status, 200, JSON.stringify(compare.body));
+    assert.match(JSON.stringify(compare.body.result), /Waterleaf.*500/);
+    assert.doesNotMatch(JSON.stringify(compare.body.result.missing), /"name":"Water"/);
+  });
+
+  it('delivers a reviewed dinner message exactly once to the selected test inbox', async () => {
+    const host = await signUp('host');
+    const recipient = await signUp('jacinta');
+    const draft = await call('POST', '/api/chloe/message', host, { name: 'Cook jacinta', body: 'Dinner is at five.' });
+    assert.equal(draft.body.reason, 'confirm', JSON.stringify(draft.body));
+    const args = { name: 'Cook jacinta', body: draft.body.preview, confirm: true, requestId: draft.body.requestId };
+    const wrong = await call('POST', '/api/chloe/message', host, { ...args, expectedRecipientId: 'wrong' });
+    assert.equal(wrong.status, 409);
+    assert.equal((await call('GET', '/api/chloe/circle', recipient)).body.messages.length, 0);
+    const first = await call('POST', '/api/chloe/message', host, { ...args, expectedRecipientId: draft.body.recipient.id });
+    const retry = await call('POST', '/api/chloe/message', host, { ...args, expectedRecipientId: draft.body.recipient.id });
+    assert.equal(first.body.sent, true, JSON.stringify(first.body));
+    assert.equal(retry.body.messageId, first.body.messageId);
+    const inbox = await call('GET', '/api/chloe/circle', recipient);
+    assert.equal(inbox.body.messages.length, 1);
+    assert.equal(inbox.body.messages[0].body, 'Dinner is at five.');
   });
 
   it('requires an account', async () => {
@@ -194,4 +305,28 @@ describe('cook sessions over HTTP', function () {
     assert.equal(kept.status, 200);
     assert.doesNotMatch(JSON.stringify((await call('GET', '/api/cook-sessions/keep', eve)).body), /Rice|AAAA|secret words|peanut/);
   });
+  it('persists a signed-in recipe report with the revision and servings the cook saw', async () => {
+    const token = await signUp('reporter');
+    const card = await call('GET', '/api/recipes/ndole');
+    assert.equal(card.status, 200);
+    const { revision } = card.body.recipe;
+    assert.match(revision, /^[a-f0-9]{64}$/);
+    const report = { note: 'The sauce was too watery after simmering.', revision, servings: 3 };
+    assert.equal((await call('POST', '/api/recipes/ndole/report', null, report)).status, 401);
+    const response = await call('POST', '/api/recipes/ndole/report', token, report);
+    assert.equal(response.status, 200, JSON.stringify(response.body));
+    assert.deepEqual(response.body, { received: true, changed: false });
+
+    const stopped = once(server, 'exit');
+    server.kill();
+    await stopped;
+    const db = await openDatabase({ directory: path.join(directory, 'db'), importDirectory: directory });
+    try {
+      const result = await db.query("select note, recipe_revision, recipe_servings from cuisine_events where entity_id = $1 and type = $2", ['ndole', 'recipe.reported']);
+      assert.deepEqual(result.rows, [{ note: report.note, recipe_revision: revision, recipe_servings: 3 }]);
+    } finally {
+      await db.close();
+    }
+  });
+
 });

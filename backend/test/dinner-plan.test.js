@@ -60,3 +60,19 @@ describe('Chloe dinner coordination', () => {
     assert.equal(await runLiveTool(call, handlers, seen), null);
   });
 });
+
+it('moves dinner and swaps an unstarted side without resetting a running dish or timer', () => {
+  const now = new Date(2026, 10, 23, 17).getTime();
+  let { plan } = applyDinnerAction(null, 'plan_dinner', {
+    hour: 18, minute: 0, dishes: [{ name: 'Chicken', minutes: 30 }, { name: 'Rice', minutes: 25 }],
+  }, now);
+  ({ plan } = applyDinnerAction(plan, 'update_dinner_dish', { dish: 'Chicken', state: 'started' }, now));
+  ({ plan } = applyDinnerAction(plan, 'start_dinner_timer', { label: 'Chicken', seconds: 900 }, now));
+  const shifted = applyDinnerAction(plan, 'revise_dinner_plan', { hour: 19, minute: 0 }, now);
+  const swapped = applyDinnerAction(shifted.plan, 'replace_dinner_dish', { dish: 'Rice', name: 'Salad', minutes: 10 }, now);
+  assert.equal(new Date(swapped.result.targetAt).getHours(), 19);
+  assert.deepEqual(swapped.plan.dishes[0], plan.dishes[0]);
+  assert.deepEqual(swapped.plan.timers, plan.timers);
+  assert.equal(swapped.plan.dishes[1].name, 'Salad');
+  assert.equal(applyDinnerAction(swapped.plan, 'replace_dinner_dish', { dish: 'Chicken', name: 'Fish', minutes: 15 }, now).result.ok, false);
+});

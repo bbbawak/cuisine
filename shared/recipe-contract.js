@@ -89,7 +89,7 @@ export function validateRecipe(recipe = {}) {
   // 16. No unsupported verification claim.
   const status = publicationState(recipe);
   const claimed = /(?<!\bnot[- ])(?<!\bun)kitchen[- ]tested/i.test(`${recipe.verificationStatus || ''} ${recipe.verification || ''}`);
-  check(mechanical, 'provenance', !claimed || documentedKitchenTest(recipe.kitchenTest), 'Claims kitchen-tested without a documented test.');
+  check(mechanical, 'provenance', !claimed || documentedKitchenTest(recipe.kitchenTest, recipe.revision), 'Claims kitchen-tested without a documented test for this revision.');
 
   // 17. Description is specific to this dish.
   const description = String(recipe.description || '');
