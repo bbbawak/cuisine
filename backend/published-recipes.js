@@ -31,8 +31,19 @@ export async function publishedRecipes(options = {}) {
   return (result.recipes || []).slice(0, 8);
 }
 
+const foldTitle = (value) => String(value || '').toLowerCase().normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+
+export function choosePublishedDish(found, name) {
+  const wanted = foldTitle(name);
+  if (!wanted) return null;
+  const exact = found.find((recipe) => foldTitle(recipe.title) === wanted);
+  const relevant = found.filter((recipe) => foldTitle(recipe.title).includes(wanted));
+  return exact || relevant.find((recipe) => typeof recipe.image === 'string' && recipe.image.trim()) ||
+    relevant[0] || found[0] || null;
+}
+
 export async function publishedDish(name) {
-  const found = await publishedRecipes({ q: name });
-  const exact = found.find((recipe) => recipeBlob(recipe).includes(String(name || '').toLowerCase()));
-  return exact || found[0] || null;
+  if (!foldTitle(name)) return null;
+  return choosePublishedDish(await publishedRecipes({ q: name }), name);
 }

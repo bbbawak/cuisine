@@ -1114,7 +1114,7 @@ export async function runAgent({ openai, model, message, history = [], context =
             : 'The card does not list raw groundnuts, so I won’t call this a raw-groundnut version.')
           : '';
         return {
-          reply: `Here’s ${recipe.title}. ${groundnut} ${recipe.image ? 'The card has its picture.' : 'The Cuisine card doesn’t have a photograph of this dish, so I won’t invent one.'} I won’t start cooking until you ask.`.replace(/\s+/g, ' ').trim(),
+          reply: `Here’s ${recipe.title}. ${groundnut} I won’t start cooking until you ask. Want the steps, or should I check what you’ll need?`.replace(/\s+/g, ' ').trim(),
           recipes: [recipe], cooks: [], actions: [], used: ['get_recipe'],
           chefTurn: {
             kind: 'recipe',
