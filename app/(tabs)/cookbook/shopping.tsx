@@ -7,6 +7,7 @@ import { Text, View } from 'react-native';
 import { Button } from '@/kit/Button';
 import { GroceryCheckout } from '@/features/plan/GroceryCheckout';
 import { GroceryList } from '@/features/plan/GroceryList';
+import { SharedGroceryLists } from '@/features/plan/SharedGroceryLists';
 import { kitchen, ShopItem } from '@/lib/kitchen';
 import { Field, Page, Status, useLoad } from '@/features/menu/ui';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -21,6 +22,7 @@ export default function ShoppingScreen() {
   const [amount,setAmount]=useState('');const [adding,setAdding]=useState(false);
   const [items, setItems] = useState<ShopItem[]>([]);
   const [message, setMessage] = useState('');
+  const [showShared, setShowShared] = useState(false);
   const load = useCallback(async () => {
     const [shop, prefs, lists] = await Promise.all([kitchen.shop(), kitchen.planPrefs(), kitchen.groceryLists()]);
     setItems(shop);
@@ -119,6 +121,8 @@ export default function ShoppingScreen() {
         <Button label="Clear bought items" variant="secondary" onPress={() => save(items.filter((item) => !item.done))} />
       </View> : null}
       </>}
+      <Button label={showShared ? 'Hide shared lists' : 'Open shared grocery lists'} variant="secondary" onPress={() => setShowShared(value => !value)} />
+      {showShared ? <SharedGroceryLists source={currentItems} currency={data?.currency || 'USD'} /> : null}
       {message ? <Text accessibilityLiveRegion="polite" style={{ color: colors.error }}>{message}</Text> : null}
     </Page>
   );

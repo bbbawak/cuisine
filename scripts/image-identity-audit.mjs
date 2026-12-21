@@ -16,7 +16,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { identityVerdict, provenanceProblems, sharedPictures, applyReview } from '../shared/image-identity.js';
-import { unpicturedRecipes } from '../shared/dish-photo-fit.js';
+import { needsPreparationPhoto, unpicturedRecipes } from '../shared/dish-photo-fit.js';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const require = createRequire(import.meta.url);
@@ -49,9 +49,9 @@ const hamming = (a, b) => [...a].reduce((sum, bit, index) => sum + (bit === b[in
 const rows = [];
 for (const recipe of recipes) {
   const verdict = applyReview(identityVerdict(recipe, recipes), review[recipe.id]);
-  const withheld = unpicturedRecipes.has(recipe.id);
+  const withheld = unpicturedRecipes.has(recipe.id) || needsPreparationPhoto.has(recipe.id);
   // A withheld recipe keeps a file on disk, but every card and recipe page hides it (shared/shown-photo.js), so it is not judged here.
-  const row = { id: recipe.id, title: recipe.title, image: withheld ? '' : recipe.image || '', withheld, identity: withheld ? 'withheld' : verdict.status, reason: withheld ? 'Known to show a different dish. No picture is shown.' : verdict.reason, provenance: withheld ? [] : provenanceProblems(recipe), problems: [], warnings: [] };
+  const row = { id: recipe.id, title: recipe.title, image: withheld ? '' : recipe.image || '', withheld, identity: withheld ? 'withheld' : verdict.status, reason: withheld ? 'Image withheld because it does not match the recipe.' : verdict.reason, provenance: withheld ? [] : provenanceProblems(recipe), problems: [], warnings: [] };
   if (withheld) { rows.push(row); continue; }
   if (recipe.image && !/^https?:/i.test(recipe.image)) {
     const file = localFile(recipe.image);

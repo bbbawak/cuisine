@@ -1,0 +1,56 @@
+{
+  "afterSave": {
+    "plan": [],
+    "pantry": []
+  },
+  "afterReload": {
+    "plan": [],
+    "pantry": []
+  },
+  "planText": "Plan Week\n2 people\nPlan with Chloe\n‹\nNov 30 to Dec 6\n›\nMy week\nPreferences\nBreakfast\nLunch\n✓\nDinner\nMon 30\nAdd a meal\nTue 1\nAdd a meal\nWed 2\nAdd a meal\nThu 3\nAdd a meal\nFri 4\nAdd a meal\nSat 5\nAdd a meal\nSun 6\nAdd a meal\nGroceries\n0 dinners to cook · 0 leftover nights · 0 items to buy\nView grocery list\nUse first\nNo pantry dates coming up.\nGenerate week\nPrepare ahead\ncuisine.\nDiscover and cook\nHome\nDiscover\nPlan\nKitchen\nCommunity\nStudio\nYour space\nGroceries\nSaved recipes\nOccasions\nAll destinations\nAsk Chloe\nProfile",
+  "afterPantry": {
+    "plan": [],
+    "pantry": [
+      [
+        "chefbuddy.pantry",
+        "[{\"id\":\"pan-1796058641774-0-34bw\",\"name\":\"Spinach\",\"amount\":\"1\",\"unit\":\"cup\",\"location\":\"pantry\",\"expires\":\"\",\"purchased\":\"\",\"source\":\"speech\",\"lowAt\":\"\",\"updatedAt\":\"2026-11-30T17:10:44.893Z\",\"uncertain\":false,\"barcode\":\"\",\"brand\":\"\",\"packageSize\":\"\",\"note\":\"\",\"allergens\":[],\"labelPer100g\":null}]"
+      ],
+      [
+        "chefbuddy.pantryLog",
+        "[{\"id\":\"1796058644893\",\"at\":\"2026-11-30T17:10:44.893Z\",\"label\":\"Subtract 1 cup, half of the 2 cup of Spinach.\",\"before\":[{\"id\":\"pan-1796058641774-0-34bw\",\"name\":\"Spinach\",\"amount\":\"2\",\"unit\":\"cup\",\"location\":\"pantry\",\"expires\":\"\",\"purchased\":\"\",\"source\":\"speech\",\"lowAt\":\"\",\"updatedAt\":\"2026-11-30T17:10:41.774Z\",\"uncertain\":false,\"barcode\":\"\",\"brand\":\"\",\"packageSize\":\"\",\"note\":\"\",\"allergens\":[],\"labelPer100g\":null}],\"key\":\"chloe-pantry-1796058643325\"},{\"id\":\"1796058641774\",\"at\":\"2026-11-30T17:10:41.774Z\",\"label\":\"Add 2 cup Spinach to the pantry.\",\"before\":[],\"key\":\"chloe-pantry-1796058640225\"}]"
+      ]
+    ]
+  },
+  "pantryReload": {
+    "plan": [],
+    "pantry": [
+      [
+        "chefbuddy.pantry",
+        "[{\"id\":\"pan-1796058641774-0-34bw\",\"name\":\"Spinach\",\"amount\":\"1\",\"unit\":\"cup\",\"location\":\"pantry\",\"expires\":\"\",\"purchased\":\"\",\"source\":\"speech\",\"lowAt\":\"\",\"updatedAt\":\"2026-11-30T17:10:44.893Z\",\"uncertain\":false,\"barcode\":\"\",\"brand\":\"\",\"packageSize\":\"\",\"note\":\"\",\"allergens\":[],\"labelPer100g\":null}]"
+      ],
+      [
+        "chefbuddy.pantryLog",
+        "[{\"id\":\"1796058644893\",\"at\":\"2026-11-30T17:10:44.893Z\",\"label\":\"Subtract 1 cup, half of the 2 cup of Spinach.\",\"before\":[{\"id\":\"pan-1796058641774-0-34bw\",\"name\":\"Spinach\",\"amount\":\"2\",\"unit\":\"cup\",\"location\":\"pantry\",\"expires\":\"\",\"purchased\":\"\",\"source\":\"speech\",\"lowAt\":\"\",\"updatedAt\":\"2026-11-30T17:10:41.774Z\",\"uncertain\":false,\"barcode\":\"\",\"brand\":\"\",\"packageSize\":\"\",\"note\":\"\",\"allergens\":[],\"labelPer100g\":null}],\"key\":\"chloe-pantry-1796058643325\"},{\"id\":\"1796058641774\",\"at\":\"2026-11-30T17:10:41.774Z\",\"label\":\"Add 2 cup Spinach to the pantry.\",\"before\":[],\"key\":\"chloe-pantry-1796058640225\"}]"
+      ]
+    ]
+  },
+  "pantryAgain": {
+    "plan": [],
+    "pantry": [
+      [
+        "chefbuddy.pantry",
+        "[{\"id\":\"pan-1796058641774-0-34bw\",\"name\":\"Spinach\",\"amount\":\"1\",\"unit\":\"cup\",\"location\":\"pantry\",\"expires\":\"\",\"purchased\":\"\",\"source\":\"speech\",\"lowAt\":\"\",\"updatedAt\":\"2026-11-30T17:10:44.893Z\",\"uncertain\":false,\"barcode\":\"\",\"brand\":\"\",\"packageSize\":\"\",\"note\":\"\",\"allergens\":[],\"labelPer100g\":null}]"
+      ],
+      [
+        "chefbuddy.pantryLog",
+        "[{\"id\":\"1796058644893\",\"at\":\"2026-11-30T17:10:44.893Z\",\"label\":\"Subtract 1 cup, half of the 2 cup of Spinach.\",\"before\":[{\"id\":\"pan-1796058641774-0-34bw\",\"name\":\"Spinach\",\"amount\":\"2\",\"unit\":\"cup\",\"location\":\"pantry\",\"expires\":\"\",\"purchased\":\"\",\"source\":\"speech\",\"lowAt\":\"\",\"updatedAt\":\"2026-11-30T17:10:41.774Z\",\"uncertain\":false,\"barcode\":\"\",\"brand\":\"\",\"packageSize\":\"\",\"note\":\"\",\"allergens\":[],\"labelPer100g\":null}],\"key\":\"chloe-pantry-1796058643325\"},{\"id\":\"1796058641774\",\"at\":\"2026-11-30T17:10:41.774Z\",\"label\":\"Add 2 cup Spinach to the pantry.\",\"before\":[],\"key\":\"chloe-pantry-1796058640225\"}]"
+      ]
+    ]
+  },
+  "notes": [
+    {
+      "step": "plan-screen",
+      "hasTitle": false
+    }
+  ]
+}

@@ -36,7 +36,7 @@ export function Heading({ kicker, title, note, count, unit = 'dishes', href, mor
   return <View style={styles.head}>
     <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
       {kicker ? <Text style={[styles.kicker, { color: colors.accent }]}>{kicker}</Text> : null}
-      <Text accessibilityRole="header" style={[styles.title, { color: colors.text, fontFamily: 'Fraunces_600SemiBold' }, width < 600 ? { fontSize: 26, lineHeight: 32 } : null]}>{title}</Text>
+      <Text accessibilityRole="header" style={[styles.title, { color: colors.text, fontFamily: 'Figtree_700Bold' }, width < 600 ? { fontSize: 26, lineHeight: 32 } : null]}>{title}</Text>
       {note ? <Text style={[styles.note, { color: colors.textMuted }]}>{note}</Text> : null}
     </View>
     {href ? <Pressable accessibilityRole="link" accessibilityLabel={[`${title}.`, count ? `${count} ${unit}.` : '', note, `${more}.`].filter(Boolean).join(' ')} onPress={() => openFeedHref(router, href)} hitSlop={8} style={styles.more}>
@@ -120,12 +120,12 @@ function SeeAll({ shelf, height }: { shelf: Pick<HomeShelf, 'href' | 'total' | '
   </Pressable>;
 }
 
-export function Shelf({ shelf, compact = false, hideHeading = false, more: linkLabel }: { shelf: HomeShelf; compact?: boolean; hideHeading?: boolean; more?: string }) {
+export function Shelf({ shelf, compact = false, hideHeading = false, more: linkLabel, preview = false }: { shelf: HomeShelf; compact?: boolean; hideHeading?: boolean; more?: string; preview?: boolean }) {
   const { width } = useWindowDimensions();
   const card = width >= 900 ? 248 : width >= 600 ? 232 : 208;
-  const more = !compact && shelf.total > shelf.items.length;
+  const more = !compact && !preview && shelf.total > shelf.items.length;
   return <View style={{ gap: 14 }}>
-    {!hideHeading ? <Heading kicker={shelf.kicker} title={shelf.title} note={shelf.note} count={compact ? undefined : shelf.total} unit={shelf.unit} href={shelf.href} more={linkLabel} /> : null}
+    {!hideHeading ? <Heading kicker={shelf.kicker} title={shelf.title} note={shelf.note} count={compact || preview ? undefined : shelf.total} unit={shelf.unit} href={shelf.href} more={linkLabel} /> : null}
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 16, paddingRight: 8 }}>
       {shelf.items.map((item, index) => <Rise key={item.id} index={Math.min(index, 5)}><DishCard card={item} width={card} /></Rise>)}
       {more ? <SeeAll shelf={shelf} height={Math.round(card * 0.78)} /> : null}

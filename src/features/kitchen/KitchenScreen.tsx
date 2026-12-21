@@ -33,6 +33,7 @@ export function KitchenScreen() {
   const [query, setQuery] = useState('');
   const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useState('');
+  const [limit, setLimit] = useState(24);
   const [location, setLocation] = useState<'all' | PantryLocation | 'spices' | 'drinks'>('all');
   const load = useCallback(async () => {
     const [pantry, cook, lists, shop] = await Promise.all([
@@ -48,14 +49,12 @@ export function KitchenScreen() {
   }, [reload]));
   const inventory = data?.pantry || [];
   const useSoon = pantryExpiries(inventory).filter(item => item.days >= 0).slice(0, 4);
-  const shelfRows = locations.map(shelf => ({ ...shelf, items: inventory.filter(item => item.location === shelf.id) }));
   const needle = query.trim().toLocaleLowerCase();
-  const visibleShelves = shelfRows
-    .map(shelf => ({ ...shelf, items: shelf.items.filter(item => item.name.toLocaleLowerCase().includes(needle)) }))
   const itemsAt = (shelf: typeof location) => inventory.filter(item =>
     shelf === 'all' || (shelf === 'spices' ? SPICE.test(item.name)
-      : shelf === 'drinks' ? DRINK.test(item.name) : item.location === shelf));
+      : shelf === 'drinks' ? DRINK.test(item.name) : (item.location || 'pantry') === shelf));
   const shownItems = itemsAt(location).filter(item => !needle || item.name.toLocaleLowerCase().includes(needle));
+  React.useEffect(() => setLimit(24), [query, location]);
   const cook = data?.cook?.timersOnly ? null : data?.cook;
   const timers = cook ? (cook.timers || (cook.timer ? [cook.timer] : []))
     .filter(timer => (timerSeconds(timer) ?? 0) > 0 && (!timer.recipeId || timer.recipeId === cook.recipeId)) : [];
@@ -74,7 +73,7 @@ export function KitchenScreen() {
     <Page title="Digital Kitchen" bare wide>
       <DestinationHeading tone="feature" kicker="My kitchen" title="Digital Kitchen"
         detail={!data ? 'Fridge, freezer, pantry, spices and drinks.' : inventory.length ? `${inventory.length} ${inventory.length === 1 ? 'ingredient' : 'ingredients'} on hand` : 'Nothing stored yet. Add what you have and Chloe can cook from it.'}>
-        <HeroAction primary icon="plus" label="Add groceries" disabled={!data} onPress={() => { setNotice(''); setAdding(true); }} />
+        <HeroAction primary icon="plus" label="Add or scan groceries" disabled={!data} onPress={() => { setNotice(''); setAdding(true); }} />
         <HeroAction icon="mic" label="Cook with what I have" onPress={() => {
           if (!openChloeMode({ text: 'What can I cook with what I have?', listen: false })) router.push('/home/ingredients-discovery?pantry=1');
         }} />
@@ -90,6 +89,7 @@ export function KitchenScreen() {
                 style={{ minHeight: 48, borderRadius: 999, paddingHorizontal: 16, color: colors.text, backgroundColor: colors.surface }} /> : null}
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
                 {([
+                  { id: 'all' as const, label: 'All ingredients' },
                   { id: 'fridge' as const, label: 'Refrigerator' },
                   { id: 'freezer' as const, label: 'Freezer' },
                   { id: 'pantry' as const, label: 'Pantry' },
@@ -101,25 +101,28 @@ export function KitchenScreen() {
                   return <Pressable key={room.id} accessibilityRole="button" accessibilityState={{ selected }}
                     accessibilityLabel={`${room.label}, ${count} ${count === 1 ? 'item' : 'items'}`}
                     onPress={() => setLocation(selected ? 'all' : room.id)}
-                    style={{ width: '47%', flexGrow: 1, minHeight: 120, borderRadius: 24, padding: 16, justifyContent: 'space-between', backgroundColor: selected ? colors.accentFill : colors.surface }}>
-                    <Text style={{ color: selected ? colors.onAccent : colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 22 }}>{room.label}</Text>
+                    style={{ flexBasis: wide ? '28%' : '46%', flexGrow: 1, minHeight: 84, borderRadius: 18, padding: 13, gap: 5, justifyContent: 'center', borderWidth: 1, borderColor: selected ? colors.accentFill : colors.line, backgroundColor: selected ? colors.accentFill : colors.surface }}>
+                    <Text style={{ color: selected ? colors.onAccent : colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>{room.label}</Text>
                     <Text style={{ color: selected ? colors.onAccent : colors.textMuted }}>{count} {count === 1 ? 'item' : 'items'}</Text>
                   </Pressable>;
                 })}
               </View>
-              {location === 'all' ? <Text style={{ color: colors.textMuted }}>Open a place to see what is stored there.</Text> : !shownItems.length ? <Text style={{ color: colors.textMuted }}>{needle ? 'No ingredients match this search.' : 'Nothing is stored here yet.'}</Text> : (
+              {!shownItems.length ? <Text style={{ color: colors.textMuted }}>{needle ? 'No ingredients match this search.' : 'Nothing is stored here yet.'}</Text> : (
                 <View style={styles.grid}>
-                  {shownItems.map((item) => (
+                  {shownItems.slice(0, limit).map((item) => (
                     <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={`Edit ${item.name}`}
                       style={[styles.tile, { backgroundColor: colors.surface }]}
                       onPress={() => router.push({ pathname: '/profile/pantry', params: { edit: item.id } })}>
                       <IngredientMark name={item.name} />
                       <Text numberOfLines={2} style={[styles.tileName, { color: colors.text }]}>{item.name}</Text>
                       <Text style={{ color: colors.textMuted, fontSize: 13 }}>{item.amount ? [item.amount, item.unit].filter(Boolean).join(' ') : 'Amount unknown'}</Text>
+                      <Text style={{ color: colors.textMuted, fontSize: 12, textTransform: 'capitalize' }}>{item.location || 'pantry'}{item.expires ? ' · Dated ' + item.expires : ''}</Text>
                     </Pressable>
                   ))}
                 </View>
               )}
+              {shownItems.length > limit ? <Button label={'Show more (' + (shownItems.length - limit) + ' remaining)'} variant="secondary" onPress={() => setLimit(value => value + 24)} /> : null}
+              {!inventory.length ? <Button label="Scan groceries or add manually" onPress={() => setAdding(true)} /> : null}
             </View>
             {useSoon.length ? <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
               <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>Use soon</Text>
@@ -188,7 +191,7 @@ const styles = StyleSheet.create({
   sidebar: { flex: 1 },
   card: { padding: 14, borderWidth: 1, borderRadius: 20, gap: 12 },
   plain: { gap: 12 },
-  heading: { fontFamily: 'Fraunces_600SemiBold', fontSize: 22 },
+  heading: { fontFamily: 'Figtree_700Bold', fontSize: 22 },
   tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tab: { minHeight: 88, flexBasis: '30%', flexGrow: 1, padding: 12, gap: 4, borderRadius: 16, justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },

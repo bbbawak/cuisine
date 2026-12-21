@@ -1,6 +1,6 @@
 import { TextStyle } from 'react-native';
 
-// Atelier type system: Fraunces for brand/hero only; Figtree for UI and cook-step reading.
+// One family across headings, controls, and cooking instructions.
 export const fontFamily = {
   display: 'Figtree_700Bold',
   displayBold: 'Figtree_700Bold',
@@ -8,24 +8,23 @@ export const fontFamily = {
   bodyMedium: 'Figtree_500Medium',
   bodySemi: 'Figtree_600SemiBold',
   bodyBold: 'Figtree_700Bold',
-  serif: 'Fraunces_600SemiBold',
 } as const;
 
 export const type = {
   brand: {
-    fontFamily: fontFamily.serif,
+    fontFamily: fontFamily.display,
     fontSize: 28,
     lineHeight: 32,
     letterSpacing: -0.6,
   } satisfies TextStyle,
   hero: {
-    fontFamily: fontFamily.serif,
+    fontFamily: fontFamily.display,
     fontSize: 44,
     lineHeight: 50,
     letterSpacing: -1.2,
   } satisfies TextStyle,
   display: {
-    fontFamily: fontFamily.serif,
+    fontFamily: fontFamily.display,
     fontSize: 34,
     lineHeight: 40,
     letterSpacing: -0.8,
@@ -48,7 +47,7 @@ export const type = {
     letterSpacing: -0.2,
   } satisfies TextStyle,
   editorial: {
-    fontFamily: fontFamily.serif,
+    fontFamily: fontFamily.display,
     fontSize: 30,
     lineHeight: 36,
     letterSpacing: -0.5,

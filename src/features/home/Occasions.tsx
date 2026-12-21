@@ -57,7 +57,7 @@ function Spread({ ids }: { ids: string[] }) {
       style={({ pressed }) => ({ width: columns === 1 ? '100%' : undefined, flexBasis: columns === 3 ? '32%' : columns === 2 ? '48.5%' : undefined, flexGrow: columns === 1 ? 1 : 0, gap: 8, opacity: pressed ? 0.92 : 1 })}>
       <DishPhoto recipe={recipe} style={{ width: '100%', aspectRatio: 1, borderRadius: 18 }} />
       <View style={{ paddingHorizontal: 4, paddingBottom: 6, gap: 2 }}>
-        <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 18 }}>{recipe.title}</Text>
+        <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>{recipe.title}</Text>
         <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13 }}>{recipe.cuisine} · {cardTime(recipe)}</Text>
       </View>
     </Pressable>)}

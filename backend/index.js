@@ -1,5 +1,9 @@
+import { privateMediaRead } from './private-media-storage.js';
+import { blockEphemeralMediaWrite, hostedMediaUnavailable } from './hosted-media-policy.js';
+import { databaseTarget, isStagingDatabase } from './database-target.js';
 import { weatherForecast } from './chloe-weather.js';
 import { groceryListHandlers } from './grocery-list-routes.js';
+import { sharedGroceryHandlers } from './shared-grocery-routes.js';
 import { krogerCallback, krogerRoutes } from './kroger-routes.js';
 import { canSendChloePhoto, isHotOilPhoto } from '../shared/chloe-photo-intent.js';
 import { createInstacartList, nearbyInstacartStores } from './grocery-checkout.js';
@@ -174,6 +178,7 @@ import {
 import { likeVisibleRecipe, loadCreatorLibrary, readVisibleRecipe, removeOwnedRecipe, saveCreatorLibrary, saveOwnedRecipe, visibleRecipes } from './creator-library.js';
 import { loadAccounts, loginAccount, registerAccount, saveAccounts } from './accounts.js';
 import { createMealMeDiscovery } from './mealme-discovery.js';
+import { createMealMeCheckoutPreview } from './mealme-checkout-preview.js';
 import { ingredientRecord, USDA_FOOD_COUNT } from './foods.js';
 import { askedWords, hasIngredients, planMeals, planOccasion } from './planner.js';
 import { withTiming } from './timing.js';
@@ -461,8 +466,7 @@ if (database || process.env.VERCEL) {
       if(['/accounts/register','/accounts/login'].includes(req.path)){const bucket=crypto.createHash('sha256').update(req.socket.remoteAddress||'local').digest('hex');if(!await database.consumeLimit(`${req.path}:${bucket}`,req.path.endsWith('register')?10:30,900))return res.status(429).json({error:'Too many account attempts. Please wait before trying again.'});}
       if(/^\/(social|cookbook)(\/|$)/.test(req.path))return res.status(410).json({error:'This older endpoint has been replaced by Community and your personal Cookbook.'});
       const publicAccount=/^\/accounts\/(register|login)$/.test(req.path);
-      const stagingHost = !String(process.env.DATABASE_URL || '').includes('krmxdqohgonudtllgzfm');
-      const stagingProvision = req.method === 'POST' && req.path === '/accounts/provision' && process.env.CUISINE_STAGING === '1' && stagingHost && process.env.CUISINE_PROVISION_KEY && String(req.headers['x-cuisine-provision-key'] || '') === process.env.CUISINE_PROVISION_KEY;
+      const stagingProvision = req.method === 'POST' && req.path === '/accounts/provision' && isStagingDatabase() && process.env.CUISINE_PROVISION_KEY && String(req.headers['x-cuisine-provision-key'] || '') === process.env.CUISINE_PROVISION_KEY;
       // The cook planner reads the catalog and the pantry sent with the request. It uses no AI and stores nothing, so guests can use it.
       const publicPantryScan = req.method === 'POST' && req.path === '/pantry/read';
       if (publicPantryScan) {
@@ -519,9 +523,7 @@ if (database || process.env.VERCEL) {
   });
 }
 app.get('/api/system/health', (req,res)=>{
-  const url = String(process.env.DATABASE_URL || '');
-  const databaseTarget = url.includes('ebvxalfksspuclrfstmh') ? 'staging' : url.includes('krmxdqohgonudtllgzfm') ? 'production' : url ? 'other' : 'local';
-  res.json({ok:durableHealthy(),catalogVersion:2,storage:database?.engine||'json',authenticatedWrites:Boolean(database),databaseTarget,staging:process.env.CUISINE_STAGING==='1'});
+  res.json({ok:durableHealthy(),catalogVersion:2,storage:database?.engine||'json',authenticatedWrites:Boolean(database),databaseTarget:databaseTarget(process.env.DATABASE_URL),staging:isStagingDatabase()});
 });
 app.get('/api/system/quality', (req, res) => {
   const report = auditRecipes(catalog, []);
@@ -3556,12 +3558,20 @@ function chefDeps(req, life, pantry) {
 const accountGroceryLists = groceryListHandlers(() => database);
 app.get('/api/shopping/lists', accountGroceryLists.read);
 app.put('/api/shopping/lists/:id', accountGroceryLists.save);
+const sharedGroceryLists = sharedGroceryHandlers(() => database);
+app.get('/api/shopping/shared', sharedGroceryLists.read);
+app.post('/api/shopping/shared', sharedGroceryLists.create);
+app.post('/api/shopping/shared/join', sharedGroceryLists.join);
+app.put('/api/shopping/shared/:id', sharedGroceryLists.save);
+app.post('/api/shopping/shared/:id/close', sharedGroceryLists.close);
 
 // Per-person and global hourly caps keep paid provider lookups bounded.
 const lookupBucket = (req) => req.actor?.id || crypto.createHash('sha256').update(String(req.socket.remoteAddress || 'local')).digest('hex');
 app.get('/api/dining/search', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   try {
+    if (!database && (process.env.NODE_ENV === 'production' || process.env.VERCEL)) return res.status(503).json({ error: 'Live restaurant search is not available here. Open Maps to browse restaurants.' });
+    if (!process.env.GOOGLE_PLACES_API_KEY?.trim()) return res.status(503).json({ code: 'dining_provider_unconfigured', error: 'Google restaurant search is not connected on this server.' });
     if (database && (!await database.consumeLimit(`dining-search:${lookupBucket(req)}`, 15, 3600) || !await database.consumeLimit('dining-search:total', 200, 3600))) return res.status(429).json({ error: 'Please wait before searching again.' });
     res.json(await findRestaurants({ query: req.query.q, area: req.query.area, apiKey: process.env.GOOGLE_PLACES_API_KEY }));
   } catch (error) {
@@ -3572,6 +3582,7 @@ app.get('/api/dining/search', async (req, res) => {
 app.get('/api/shopping/retailers', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   try {
+    if (!database && (process.env.NODE_ENV === 'production' || process.env.VERCEL)) return res.status(503).json({ error: 'Live retailer search is not available here. You can still make a list and choose a retailer.' });
     if (database && (!await database.consumeLimit(`shopping-retailers:${lookupBucket(req)}`, 20, 3600) || !await database.consumeLimit('shopping-retailers:total', 300, 3600))) {
       return res.status(429).json({ error: 'Please wait before checking nearby stores again.' });
     }
@@ -4067,11 +4078,28 @@ app.post('/api/library/recipes/:id/like', (req, res) => {
 
 }
 
+const mealMeCheckoutPreview = createMealMeCheckoutPreview({ consumeLimit: (key, max, seconds) => database?.consumeLimit(key, max, seconds) });
+for (const kind of ['menu', 'quote']) {
+  app.post('/api/commerce/mealme/' + kind, async (req,res) => {
+    res.set('Cache-Control','no-store');
+    const result = await mealMeCheckoutPreview(kind, { actorId: req.actor?.id, body: req.body });
+    res.status(result.status).json(result.body);
+  });
+}
 const mealMeDiscovery = createMealMeDiscovery({
   consumeLimit: async (...args) => {
     if (!database) throw new Error('Durable rate limit unavailable');
     return database.consumeLimit(...args);
   },
+});
+// Local readiness only: this endpoint never contacts MealMe or consumes quota.
+app.get('/api/commerce/discovery/readiness', (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+  if (!req.actor?.id) return res.status(401).json({ status: 'sign_in_required' });
+  const key = process.env.MEALME_API_KEY?.trim();
+  const ready = Boolean(database && key && !/[\x00-\x20\x7f]/.test(key) &&
+    process.env.MEALME_DISCOVERY_ENABLED === '1' && process.env.MEALME_DISCOVERY_API === 'v2');
+  return res.json({ ready });
 });
 app.post('/api/commerce/discovery', async (req, res) => {
   res.set('Cache-Control', 'private, no-store');
@@ -4080,8 +4108,7 @@ app.post('/api/commerce/discovery', async (req, res) => {
 });
 
 app.post('/api/accounts/provision', async (req, res) => {
-  const stagingHost = !String(process.env.DATABASE_URL || '').includes('krmxdqohgonudtllgzfm');
-  if (process.env.CUISINE_STAGING !== '1' || !stagingHost || !process.env.CUISINE_PROVISION_KEY) return res.status(404).json({ error: 'Not found.' });
+  if (!isStagingDatabase() || !database || !process.env.CUISINE_PROVISION_KEY) return res.status(404).json({ error: 'Not found.' });
   if (String(req.headers['x-cuisine-provision-key'] || '') !== process.env.CUISINE_PROVISION_KEY) return res.status(403).json({ error: 'Provisioning is not authorized.' });
   try {
     if (database) await loadPeople();
@@ -4621,6 +4648,12 @@ app.get('/api/feed', async (req, res) => {
   });
 });
 
+app.use((req, res, next) => {
+  if (!blockEphemeralMediaWrite({ serverless: Boolean(process.env.VERCEL), method: req.method, path: req.path, body: req.body })) return next();
+  res.set('Cache-Control', 'no-store');
+  return res.status(503).json({ error: hostedMediaUnavailable });
+});
+
 app.post('/api/feed', async (req, res) => {
   await refreshCommunity();
   const indexedRecipe=database&&req.body.recipeId?await database.recipe(req.body.recipeId):null;
@@ -4675,8 +4708,9 @@ async function protectVideo(req,res,next){
   next();
 }
 
-app.use('/api/media/videos', protectVideo, (req, res, next) => (req.method === 'GET' || req.method === 'HEAD' ? videoFiles(req, res, next) : next()));
-app.use('/media/videos', protectVideo, (req, res, next) => (req.method === 'GET' || req.method === 'HEAD' ? videoFiles(req, res, next) : next()));
+const readPrivateVideo = privateMediaRead();
+app.use('/api/media/videos', protectVideo, readPrivateVideo, (req, res, next) => (req.method === 'GET' || req.method === 'HEAD' ? videoFiles(req, res, next) : next()));
+app.use('/media/videos', protectVideo, readPrivateVideo, (req, res, next) => (req.method === 'GET' || req.method === 'HEAD' ? videoFiles(req, res, next) : next()));
 
 function videoKind(buffer) {
   if (buffer.length > 12 && buffer.toString('ascii', 4, 8) === 'ftyp') {

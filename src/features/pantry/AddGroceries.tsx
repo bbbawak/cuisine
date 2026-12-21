@@ -8,6 +8,8 @@ import { readNativePantryPhoto } from '../../../shared/pantry-photo-review';
 import { pickPhoto } from '@/lib/photo';
 import { Suggestions, UNITS } from '@/features/menu/complete';
 import { useTheme } from '@/theme/ThemeProvider';
+import { NativeBarcodeCamera } from './NativeBarcodeCamera';
+import { makeWebProductDetector, productBarcode, type WebProductDetector, type WebProductDetectorConstructor } from '../../../shared/pantry-barcode';
 
 type Draft = {
   name: string;
@@ -105,18 +107,24 @@ export function AddGroceries({
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
+  const [nativeBarcodeCamera, setNativeBarcodeCamera] = useState(false);
+  const [webBarcodeCamera, setWebBarcodeCamera] = useState(false);
+  const pendingBarcode = useRef<number | null>(null);
   const cameraId = React.useId().replace(/[^a-zA-Z0-9]/g, '');
   const stream = useRef<MediaStream | null>(null);
   const photoSession = useRef(0);
   const pendingNativePhoto = useRef<number | null>(null);
+  const webPhotoRead = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    photoSession.current += 1;
+    invalidatePhoto();
     if (!open) return;
     setError('');
     setBusy('');
     setText('');
     setCode('');
+    setNativeBarcodeCamera(false);
+    setWebBarcodeCamera(false);
     if (start?.length) {
       setDrafts(start);
       setStep('review');
@@ -127,75 +135,115 @@ export function AddGroceries({
   }, [open, start]);
 
   useEffect(() => () => {
-    photoSession.current += 1;
+    invalidatePhoto();
     stopCamera();
   }, []);
 
   useEffect(() => {
     if (!open || (step !== 'camera' && step !== 'barcode') || Platform.OS !== 'web' || !navigator.mediaDevices?.getUserMedia) return undefined;
+    if (step === 'barcode' && !webBarcodeCamera) return undefined;
+    const abort = new AbortController();
     let cancelled = false;
     let timer = 0;
+    let detector: WebProductDetector | null = null;
     const wait = window.setTimeout(() => {
-      openCamera().then(async (media) => {
-        if (cancelled) {
-          media.getTracks().forEach((track) => track.stop());
-          return;
+      void (async () => {
+        try {
+          if (step === 'barcode') {
+            detector = await makeWebProductDetector((window as Window & { BarcodeDetector?: WebProductDetectorConstructor }).BarcodeDetector);
+            if (cancelled) return;
+            if (!detector) {
+              try {
+                const { createWebBarcodeFallback } = await import('./webBarcodeFallback');
+                if (cancelled) return;
+                detector = await createWebBarcodeFallback(abort.signal);
+              } catch { /* The typed input stays available if the reader cannot load. */ }
+            }
+            if (cancelled) return;
+            if (!detector) {
+              setWebBarcodeCamera(false);
+              setError('Live barcode scanning is unavailable in this browser. Type the barcode numbers below.');
+              return; // Do not ask for or leave on a camera when we cannot decode it.
+            }
+          }
+          const media = await openCamera();
+          if (cancelled) {
+            media.getTracks().forEach((track) => track.stop());
+            return;
+          }
+          stream.current = media;
+          let root: HTMLElement | null = null;
+          for (let attempt = 0; attempt < 12 && !root && !cancelled; attempt += 1) {
+            root = document.getElementById(cameraId);
+            if (!root) await new Promise((resolve) => window.setTimeout(resolve, 50));
+          }
+          if (cancelled) return;
+          if (!root) {
+            stopCamera();
+            if (step === 'barcode') setWebBarcodeCamera(false);
+            setError('The camera view did not open. Upload a photo instead.');
+            return;
+          }
+          const video = document.createElement('video');
+          video.autoplay = true;
+          video.muted = true;
+          video.setAttribute('playsinline', 'true');
+          video.style.width = '100%';
+          video.style.maxHeight = '320px';
+          video.style.objectFit = 'cover';
+          video.style.borderRadius = '16px';
+          video.srcObject = media;
+          root.replaceChildren(video);
+          if (detector) timer = scanBarcode(video, detector, () => !cancelled && stream.current === media);
+        } catch (error) {
+          if (!cancelled) {
+            stopCamera();
+            if (step === 'barcode') setWebBarcodeCamera(false);
+            setError(cameraMessage(error));
+          }
         }
-        stream.current = media;
-        let root: HTMLElement | null = null;
-        for (let attempt = 0; attempt < 12 && !root; attempt += 1) {
-          root = document.getElementById(cameraId);
-          if (!root) await new Promise((resolve) => window.setTimeout(resolve, 50));
-        }
-        if (!root) {
-          media.getTracks().forEach((track) => track.stop());
-          setError('The camera view did not open. Upload a photo instead.');
-          return;
-        }
-        const video = document.createElement('video');
-        video.autoplay = true;
-        video.muted = true;
-        video.setAttribute('playsinline', 'true');
-        video.style.width = '100%';
-        video.style.maxHeight = '320px';
-        video.style.objectFit = 'cover';
-        video.style.borderRadius = '16px';
-        video.srcObject = media;
-        root.replaceChildren(video);
-        if (step === 'barcode') timer = scanBarcode(video);
-      }).catch((error) => {
-        if (!cancelled) setError(cameraMessage(error));
-      });
+      })();
     }, 60);
     return () => {
       cancelled = true;
+      abort.abort();
+      detector?.dispose?.();
       window.clearTimeout(wait);
       if (timer) window.clearInterval(timer);
       stopCamera();
     };
-  }, [open, step, cameraId]);
+  }, [open, step, cameraId, webBarcodeCamera]);
 
-  function scanBarcode(video: HTMLVideoElement) {
-    const Detector = (window as unknown as { BarcodeDetector?: new (options: { formats: string[] }) => { detect: (source: HTMLVideoElement) => Promise<{ rawValue?: string }[]> } }).BarcodeDetector;
-    if (!Detector) {
-      setError('This browser cannot scan from the camera. Type the barcode numbers.');
-      return 0;
-    }
-    const detector = new Detector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'] });
-    let timer = 0;
-    timer = window.setInterval(async () => {
-      if (video.readyState < 2) return;
+  function scanBarcode(video: HTMLVideoElement, detector: WebProductDetector, active: () => boolean) {
+    let reading = false;
+    const deadline = Date.now() + 30_000;
+    const timer = window.setInterval(async () => {
+      if (!active()) { window.clearInterval(timer); return; }
+      if (Date.now() >= deadline) {
+        window.clearInterval(timer);
+        stopCamera();
+        setWebBarcodeCamera(false);
+        setError('No barcode was found. Type the numbers below.');
+        return;
+      }
+      if (reading || video.readyState < 2) return;
+      reading = true;
       try {
         const found = await detector.detect(video);
-        const value = found[0]?.rawValue;
+        if (!active()) return;
+        const value = found.map((item) => productBarcode(item.rawValue)).find(Boolean);
         if (!value) return;
         window.clearInterval(timer);
         stopCamera();
-        lookup(value);
+        void lookup(value);
       } catch {
-        window.clearInterval(timer);
-        setError('The barcode scanner stopped. Type the numbers instead.');
-      }
+        if (active()) {
+          window.clearInterval(timer);
+          stopCamera();
+          setWebBarcodeCamera(false);
+          setError('The barcode scanner stopped. Type the numbers instead.');
+        }
+      } finally { reading = false; }
     }, 700);
     return timer;
   }
@@ -206,22 +254,35 @@ export function AddGroceries({
     if (Platform.OS === 'web') document.getElementById(cameraId)?.replaceChildren();
   }
 
-  function close() {
+  function invalidatePhoto() {
     photoSession.current += 1;
+    webPhotoRead.current?.abort();
+    webPhotoRead.current = null;
+  }
+
+  function startNewStep(next: Step) {
+    invalidatePhoto();
+    stopCamera();
+    setWebBarcodeCamera(false);
+    setBusy('');
+    setError('');
+    setStep(next);
+  }
+
+  function close() {
+    invalidatePhoto();
     stopCamera();
     onClose();
   }
 
   function startCamera(next: Step, readKind: 'food' | 'receipt') {
+    startNewStep(next);
     setKind(readKind);
-    setError('');
     if (Platform.OS !== 'web') {
-      if (next === 'barcode') setStep('barcode');
-      else pickImage(readKind, true);
+      if (next !== 'barcode') pickImage(readKind, true);
       return;
     }
-    if (!navigator.mediaDevices?.getUserMedia) setError('This browser cannot open the camera. Choose a photo instead.');
-    setStep(next);
+    if (!navigator.mediaDevices?.getUserMedia) setError(next === 'barcode' ? 'This browser cannot open the camera. Type the numbers below.' : 'This browser cannot open the camera. Choose a photo instead.');
   }
 
   function pickImage(readKind: 'food' | 'receipt', capture: boolean) {
@@ -231,13 +292,15 @@ export function AddGroceries({
       void pickNativeImage(readKind, capture);
       return;
     }
+    if (webPhotoRead.current) return;
+    const session = photoSession.current;
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/*';
     if (capture) input.setAttribute('capture', 'environment');
     input.onchange = () => {
       const file = input.files?.[0];
-      if (file) analyze(file, readKind);
+      if (file) void analyze(() => Promise.resolve(file), readKind, session);
     };
     input.click();
   }
@@ -268,42 +331,57 @@ export function AddGroceries({
   }
 
   async function capture() {
+    if (webPhotoRead.current) return;
+    const session = photoSession.current;
     const video = document.getElementById(cameraId)?.querySelector('video');
-    if (!video || !video.videoWidth) {
+    if (!video || !video.videoWidth || !video.videoHeight) {
       setError('The camera does not have a picture yet.');
       return;
     }
     const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    canvas.getContext('2d')?.drawImage(video, 0, 0);
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob((value) => resolve(value), 'image/jpeg', 0.85));
+    const scale = Math.min(1, 1600 / Math.max(video.videoWidth, video.videoHeight));
+    canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+    canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+    const context = canvas.getContext('2d');
+    if (!context) { setError('The photo could not be captured.'); return; }
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    // We own the copied frame now. Turn off the camera before the asynchronous work.
     stopCamera();
-    if (!blob) {
-      setError('The photo could not be captured.');
-      return;
-    }
-    await analyze(new File([blob], 'groceries.jpg', { type: 'image/jpeg' }), kind);
+    await analyze(async () => {
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+      if (!blob) throw new Error('The photo could not be captured.');
+      return new File([blob], 'groceries.jpg', { type: 'image/jpeg' });
+    }, kind, session);
   }
 
-  async function analyze(file: File, readKind: 'food' | 'receipt') {
-    if (file.type && !file.type.startsWith('image/')) {
-      setError('Choose a photo.');
-      return;
-    }
-    if (file.size > 12 * 1024 * 1024) {
-      setError('That photo is too large. Use one under 12 MB.');
-      return;
-    }
+  async function analyze(prepareFile: () => Promise<File>, readKind: 'food' | 'receipt', session: number) {
+    if (session !== photoSession.current || webPhotoRead.current) return;
+    const controller = new AbortController();
+    webPhotoRead.current = controller;
+    const isCurrent = () => photoSession.current === session && !controller.signal.aborted;
     setBusy(readKind === 'receipt' ? 'Reading the receipt…' : 'Reading the photo…');
     setError('');
     try {
+      const file = await prepareFile();
+      if (!isCurrent()) return;
+      if (file.type && !file.type.startsWith('image/')) {
+        setError('Choose a photo.');
+        return;
+      }
+      if (file.size > 12 * 1024 * 1024) {
+        setError('That photo is too large. Use one under 12 MB.');
+        return;
+      }
+      stopCamera();
       const image = await photoData(file);
-      reviewPhoto(await chefApi.readGroceries(image, readKind), readKind);
+      if (!isCurrent()) return;
+      const result = await chefApi.readGroceries(image, readKind, controller.signal);
+      if (isCurrent()) reviewPhoto(result, readKind);
     } catch (error) {
-      photoReadFailed(error);
+      if (isCurrent()) photoReadFailed(error);
     } finally {
-      setBusy('');
+      if (webPhotoRead.current === controller) webPhotoRead.current = null;
+      if (isCurrent()) setBusy('');
     }
   }
 
@@ -325,11 +403,23 @@ export function AddGroceries({
   }
 
   async function lookup(value: string) {
-    const digits = value.replace(/\D/g, '');
+    const digits = productBarcode(value);
+    if (!digits) {
+      setError('Enter 8 to 14 barcode digits.');
+      return;
+    }
+    const session = photoSession.current;
+    if (pendingBarcode.current === session) return;
+    pendingBarcode.current = session;
+    stopCamera();
+    setNativeBarcodeCamera(false);
+    setWebBarcodeCamera(false);
+    setCode(digits);
     setBusy('Looking up that barcode…');
     setError('');
     try {
       const result = await chefApi.barcode(digits);
+      if (photoSession.current !== session) return;
       if (result.edible === false || (result.name && !isEdible(result.name))) {
         setError('That product is not food. It was not added to the pantry or the refrigerator.');
         setStep('barcode');
@@ -343,9 +433,10 @@ export function AddGroceries({
       }
       setStep('review');
     } catch {
-      setError('The product lookup did not respond. Type the food instead.');
+      if (photoSession.current === session) setError('The product lookup did not respond. Type the food instead.');
     } finally {
-      setBusy('');
+      if (pendingBarcode.current === session) pendingBarcode.current = null;
+      if (photoSession.current === session) setBusy('');
     }
   }
 
@@ -389,7 +480,7 @@ export function AddGroceries({
         <Pressable accessibilityLabel="Close add groceries" onPress={close} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} />
         <View style={{ width: '100%', maxWidth: 560, maxHeight: '92%', zIndex: 2, backgroundColor: colors.background, borderRadius: wide ? 28 : 0, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20 }}>
           <ScrollView style={{ maxHeight: Math.round(height * 0.72) }} contentContainerStyle={{ gap: 14, paddingBottom: 12 }} keyboardShouldPersistTaps="handled">
-            <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 31 }}>{fridgeScan ? 'Scan fridge' : 'Add groceries'}</Text>
+            <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 31 }}>{fridgeScan ? 'Scan fridge' : 'Add groceries'}</Text>
             <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 }}>Review the items, amounts, and storage location before saving.</Text>
             {error ? <Text style={{ color: colors.error, fontFamily: 'Figtree_500Medium', fontSize: 14, lineHeight: 20 }}>{error}</Text> : null}
             {busy ? <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>{busy}</Text> : null}
@@ -398,9 +489,9 @@ export function AddGroceries({
                 <Option title="Scan groceries" body="Open the camera on food, drinks, or spices" onPress={() => pickImage('food', true)} />
                 {Platform.OS === 'web' ? <Option title="Live camera" body="Preview the camera in this browser, then use the photo" onPress={() => startCamera('camera', 'food')} /> : null}
                 <Option title="Upload a grocery photo" body="Choose a picture you already have" onPress={() => pickImage('food', false)} />
-                <Option title="Scan receipt" body="Food and drinks only, filed in the pantry or the refrigerator, with today's scan date" onPress={() => setStep('receipt')} />
-                <Option title={Platform.OS === 'web' ? 'Scan barcode' : 'Enter barcode'} body="Identify one packaged product" onPress={() => startCamera('barcode', 'food')} />
-                <Option title="Quick add" body="Type amounts, like 6 eggs, 2 plantains" onPress={() => setStep('quick')} />
+                <Option title="Scan receipt" body="Food and drinks only, filed in the pantry or the refrigerator, with today's scan date" onPress={() => startNewStep('receipt')} />
+                <Option title="Scan barcode" body="Identify one packaged product" onPress={() => startCamera('barcode', 'food')} />
+                <Option title="Quick add" body="Type amounts, like 6 eggs, 2 plantains" onPress={() => startNewStep('quick')} />
               </View>
             ) : null}
             {step === 'receipt' ? (
@@ -411,7 +502,7 @@ export function AddGroceries({
                 {Platform.OS === 'web' ? <Option title="Live camera" body="Use the camera preview in this browser" onPress={() => startCamera('camera', 'receipt')} /> : null}
               </View>
             ) : null}
-            {Platform.OS === 'web' && (step === 'camera' || step === 'barcode') ? <View nativeID={cameraId} style={{ width: '100%', minHeight: 180, borderRadius: 16, backgroundColor: colors.surfaceSoft, overflow: 'hidden' }} /> : null}
+            {Platform.OS === 'web' && (step === 'camera' || (step === 'barcode' && webBarcodeCamera)) ? <View nativeID={cameraId} style={{ width: '100%', minHeight: 180, borderRadius: 16, backgroundColor: colors.surfaceSoft, overflow: 'hidden' }} /> : null}
             {step === 'camera' ? (
               <View style={{ gap: 8 }}>
                 <Text style={{ color: colors.text, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 }}>The photo is read for each food and how many are visible. Check the amounts, then save them to My Kitchen.</Text>
@@ -423,6 +514,14 @@ export function AddGroceries({
             ) : null}
             {step === 'barcode' ? (
               <View style={{ gap: 8 }}>
+                {Platform.OS !== 'web' && (nativeBarcodeCamera
+                  ? <NativeBarcodeCamera onCode={(value) => void lookup(value)} onClose={() => setNativeBarcodeCamera(false)} />
+                  : <Action label="Open barcode camera" onPress={() => { if (!busy) setNativeBarcodeCamera(true); }} />)}
+                {Platform.OS === 'web' && typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getUserMedia === 'function' ? (
+                  <Action label={webBarcodeCamera ? 'Close barcode camera' : 'Open barcode camera'} onPress={() => {
+                    if (!busy) { setError(''); setWebBarcodeCamera((current) => !current); }
+                  }} />
+                ) : null}
                 <TextInput value={code} onChangeText={setCode} placeholder="Barcode numbers" placeholderTextColor={colors.textMuted} keyboardType="number-pad" style={inputStyle(colors)} />
                 <Action label="Look up" onPress={() => lookup(code)} />
               </View>
@@ -473,7 +572,7 @@ export function AddGroceries({
                 <Action label="Save to My Kitchen" onPress={save} />
               </View>
             ) : null}
-            {step !== 'menu' ? <Pressable accessibilityRole="button" onPress={() => { photoSession.current += 1; stopCamera(); setStep('menu'); setBusy(''); setError(''); }}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Back</Text></Pressable> : null}
+            {step !== 'menu' ? <Pressable accessibilityRole="button" onPress={() => startNewStep('menu')}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Back</Text></Pressable> : null}
           </ScrollView>
         </View>
       </View>

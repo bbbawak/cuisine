@@ -11,7 +11,7 @@ export function Wordmark({ color, leaf, size = 22 }: { color: string; leaf?: str
   void leaf;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel="Cuisine home" onPress={() => router.push('/home')} style={{ minHeight: 44, justifyContent: 'center' }}>
-      <Text style={{ color, fontFamily: 'Fraunces_600SemiBold', fontSize: size + 2, letterSpacing: -0.6 }}>cuisine<Text style={{ color: colors.accent }}>.</Text></Text>
+      <Text style={{ color, fontFamily: 'Figtree_700Bold', fontSize: size + 2, letterSpacing: -0.6 }}>cuisine<Text style={{ color: colors.accent }}>.</Text></Text>
     </Pressable>
   );
 }

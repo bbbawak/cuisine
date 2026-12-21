@@ -52,20 +52,16 @@ test('the mobile tabs navigate to valid destinations and show selected state', a
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/home');
   const destinations = [
-    ['Discover', '/explore'],
-    ['Plan', '/home/meal-plan'],
-    ['Community', '/challenges/feed'],
+    ['Discover', '/home/discover'],
+    ['Kitchen', '/kitchen'],
+    ['You', '/menu'],
     ['Home', '/home'],
   ];
   for (const [label, route] of destinations) {
     await page.getByRole('button', { name: new RegExp(`^${label}(?:, selected)?$`) }).last().click();
     await expect(page).toHaveURL(new RegExp(route.replaceAll('/', '\\/')));
     await expect(page.getByRole('button', { name: `${label}, selected` })).toBeVisible();
+    if (label === 'You') await expect(page.getByRole('button', { name: 'Community' })).toBeVisible();
   }
-  await page.getByRole('button', { name: /^More(?:, selected)?$/ }).last().click();
-  await expect(page.getByRole('button', { name: 'Studio' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Kitchen' })).toBeVisible();
-  await page.getByRole('button', { name: 'AI Chef' }).click();
-  await expect(page).toHaveURL(/\/home\/assistant/);
-  await expect(page.getByRole('button', { name: 'More, selected' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ask Chloe', exact: true })).toBeVisible();
 });

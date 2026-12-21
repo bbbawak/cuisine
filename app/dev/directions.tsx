@@ -49,7 +49,7 @@ function DirectionsGallery() {
         </View>
         <View style={[styles.heroCopy, { maxWidth: wide ? 560 : undefined }]}>
           <View style={[styles.photoHint, { backgroundColor: 'rgba(0,0,0,0.35)' }]}>
-            <Text style={{ color: '#fff', fontFamily: 'Fraunces_600SemiBold', fontSize: 16 }}>
+            <Text style={{ color: '#fff', fontFamily: 'Figtree_700Bold', fontSize: 16 }}>
               {active === 'A' ? 'Eru with crayfish' : active === 'B' ? 'Cooking session' : 'Cameroon · Central Africa'}
             </Text>
             <Text style={{ color: 'rgba(255,255,255,0.75)', fontFamily: 'Figtree_400Regular', fontSize: 12 }}>
@@ -63,7 +63,7 @@ function DirectionsGallery() {
             styles.headline,
             {
               color: active === 'A' ? '#FFFFFF' : d.text,
-              fontFamily: d.display === 'serif' ? 'Fraunces_600SemiBold' : 'Figtree_700Bold',
+              fontFamily: 'Figtree_700Bold',
               fontSize: wide ? 48 : 36,
               lineHeight: wide ? 54 : 42,
             },
@@ -95,7 +95,7 @@ function DirectionsGallery() {
       </View>
 
       <View style={{ paddingHorizontal: wide ? 40 : 16, paddingTop: 32, gap: 20, maxWidth: 880, alignSelf: 'center', width: '100%' }}>
-        <Text style={{ color: d.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 28 }}>{d.name}</Text>
+        <Text style={{ color: d.text, fontFamily: 'Figtree_700Bold', fontSize: 28 }}>{d.name}</Text>
         <Text style={{ color: d.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 23 }}>{SELECTION_REASON}</Text>
         <View style={[styles.swatches, { backgroundColor: d.surface, borderColor: d.line, borderRadius: d.radiusCard }]}>
           {[

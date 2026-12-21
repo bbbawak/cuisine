@@ -1,6 +1,7 @@
 import { ResultPager, useResultPage } from '@/kit/ResultPager';
 import { useWindowDimensions } from '@/kit/appWindow';
 import { usePathname, useRouter } from 'expo-router';
+import { getApiUrl } from '@/utils/api';
 import React, { useCallback, useEffect, useState, useRef } from 'react';
 import { Animated, Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button } from '@/kit/Button';
@@ -19,7 +20,7 @@ import { mealExperience } from '../../../shared/recipe-quality';
 import { recipeSourceLine } from '../../../shared/recipe-provenance';
 import { usePhotoUri } from '@/kit/Photo';
 import { recipePhotoWithheld } from '../../../shared/dish-photo-fit';
-import { cardPhoto, localVariant } from '../../../shared/card-photo';
+import { photoCandidates } from '../../../shared/card-photo';
 
 export function useLoad<T>(load: () => Promise<T>) {
   const [data, setData] = useState<T | null>(null);
@@ -282,18 +283,20 @@ export function RecipeCard({ recipe, href, wide, span, note, onOpen, detail, sav
 const warmed = new Set<string>();
 
 export function warmPhoto(uri?: string, cssWidth = 320) {
-  if (!uri || warmed.has(uri)) return;
-  warmed.add(uri);
+  const web = Platform.OS === 'web';
+  const [source] = photoCandidates(uri, cssWidth, { web, origin: web ? '' : getApiUrl() });
+  if (!source || warmed.has(source)) return;
+  warmed.add(source);
   if (Platform.OS === 'web' && typeof document !== 'undefined') {
     const link = document.createElement('link');
     link.rel = 'preload';
     link.as = 'image';
     // Preload the card-sized WebP, never the 1–2 MB original PNG/JPEG.
-    link.href = localVariant(uri, cssWidth) || cardPhoto(uri, cssWidth) || uri;
+    link.href = source;
     document.head.appendChild(link);
     return;
   }
-  Image.prefetch(localVariant(uri, cssWidth) || uri).catch(() => undefined);
+  Image.prefetch(source).catch(() => undefined);
 }
 
 const PLATES = [
@@ -654,7 +657,7 @@ const styles = StyleSheet.create({
   round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   pageHeading: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   pageHeadingText: { flex: 1, minWidth: 0, gap: 6 },
-  title: { fontFamily: 'Fraunces_600SemiBold', fontSize: 32, lineHeight: 39, letterSpacing: -0.6 },
+  title: { fontFamily: 'Figtree_700Bold', fontSize: 32, lineHeight: 39, letterSpacing: -0.6 },
   body: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 },
   notice: { borderRadius: 18, padding: 16, gap: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 },
@@ -681,7 +684,7 @@ const styles = StyleSheet.create({
   railTitle: { flexShrink: 1, minWidth: 0, fontFamily: 'Figtree_700Bold', fontSize: 21, lineHeight: 26, letterSpacing: -0.3 },
   railPhoto: { width: 168, aspectRatio: 1, borderRadius: 18, backgroundColor: '#E7EBE7' },
   railName: { fontFamily: 'Figtree_700Bold', fontSize: 15, marginTop: 10 },
-  groupTitle: { fontFamily: 'Fraunces_600SemiBold', fontSize: 22, letterSpacing: -0.3, marginLeft: 2, marginBottom: 4 },
+  groupTitle: { fontFamily: 'Figtree_700Bold', fontSize: 22, letterSpacing: -0.3, marginLeft: 2, marginBottom: 4 },
   group: { borderRadius: 20, borderWidth: 1, overflow: 'hidden' },
   groupRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, paddingVertical: 12, minHeight: 60 },
   groupIcon: { width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },

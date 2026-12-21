@@ -2,12 +2,15 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useWindowDimensions } from '@/kit/appWindow';
 import { formatMinutes } from '@/lib/time';
 import { amountLabel } from '../../../shared/quantity-display';
-import { ActivityIndicator, FlatList, Image, ScrollView, TextInput, Platform, Pressable, StyleSheet, Text, View, ViewToken } from 'react-native';
+import { ActivityIndicator, FlatList, ScrollView, TextInput, Platform, Pressable, StyleSheet, Text, View, ViewToken } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ResizeMode, Video } from 'expo-av';
+import { discoverBrowseLabel, isPublicCookingReel } from '../../../shared/discover-places';
+import { Rise } from '@/kit/Motion';
+import { Photo } from '@/kit/Photo';
 import { Icon, IconName } from '@/kit/Icon';
 import { Sheet, SheetRow } from '@/kit/Sheet';
 import { useReduceMotion } from '@/kit/useReduceMotion';
@@ -46,7 +49,7 @@ function FollowPill({name,username,initial,large,onFollow}:{name:string;username
   return <View style={{gap:4}}><Pressable accessibilityRole="button" accessibilityState={{selected:on,busy}} accessibilityLabel={on?(state==='pending'?`Follow request sent to ${name}. Cancel request`:`Following ${name}. Unfollow`):`Follow ${name}`} onPress={toggle} style={({pressed})=>[s.follow,large&&s.followLarge,{backgroundColor:on?'rgba(255,255,255,.14)':white,borderColor:on?'rgba(255,255,255,.4)':white,opacity:pressed||busy?.8:1}]}><Text style={[s.followText,large&&{fontSize:15},{color:on?white:'#2C3326'}]}>{state==='pending'?'Requested':on?'Following':'Follow'}</Text></Pressable>{note?<Text accessibilityLiveRegion="polite" style={{color:white,fontSize:12,maxWidth:180}}>{note}</Text>:null}</View>;
 }
 
-export function DiscoveryScreen() {
+export function DiscoveryScreen({ format = 'mixed' }: { format?: 'mixed' | 'public-reels' } = {}) {
   const router = useRouter();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -106,7 +109,7 @@ export function DiscoveryScreen() {
     const request=++generation.current; pending.current=true;setLoading(true);setLoadingMore(false);setError('');more.current=true;cursor.current='';
     try {
       const [first, savedIds, blocked, clips, pinned] = await Promise.all([
-        discoveryFeed(mode, seed.current, '', 'mixed').catch(error => {
+        discoveryFeed(mode, seed.current, '', format).catch(error => {
           if (!params.start || mode !== 'foryou') throw error;
           return { items: [], nextCursor: null };
         }),
@@ -118,7 +121,7 @@ export function DiscoveryScreen() {
       if(request!==generation.current)return;
       setSavedClips(clips);
       blockedNames.current=blocked;cursor.current=first.nextCursor||'';more.current=Boolean(first.nextCursor);
-      const ranked = first.items.filter(item => item.post?.video || item.recipe?.image);
+      const ranked = first.items.filter(item => format === 'public-reels' ? isPublicCookingReel(item) : (item.post?.video || item.recipe?.image));
       const publicPin = pinned?.video && pinned.audience === 'public' && !pinned.isPrivate
         && !blocked.some(name => name.toLowerCase() === pinned.authorName.toLowerCase()) ? pinned : null;
       const featured = publicPin ? ranked.find(item => item.post?.id === publicPin.id)
@@ -128,7 +131,7 @@ export function DiscoveryScreen() {
       setItems(ordered.filter(item=>!item.post||!blocked.some(name=>name.toLowerCase()===item.post?.authorName.toLowerCase())));setSaved(savedIds);setActive(0);setPaused(false);list.current?.scrollToOffset({offset:0,animated:false});
     } catch {if(request===generation.current)setError('Discovery could not load. Please try again.');}
     finally{if(request===generation.current){pending.current=false;setLoading(false);}}
-  },[mode, params.start]);
+  },[mode, params.start, format]);
   useEffect(() => { void load(); return () => { generation.current += 1; }; }, [load]);
   useFocusEffect(useCallback(()=>{let live=true;kitchen.saved().then(ids=>{if(live)setSaved(ids)}).catch(()=>{});return()=>{live=false;};},[]));
   useEffect(()=>{if(Platform.OS!=='web')return; const change=()=>setHidden(document.hidden);document.addEventListener('visibilitychange',change);return()=>document.removeEventListener('visibilitychange',change);},[]);
@@ -137,8 +140,8 @@ export function DiscoveryScreen() {
   useEffect(()=>{if(Platform.OS!=='web'||!focused)return;const onKey=(event:KeyboardEvent)=>{const target=event.target as HTMLElement;if(current.current.help||target?.closest('input,textarea,button,[contenteditable="true"]'))return;if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();move(event.key==='ArrowDown'?1:-1);}if(event.code==='Space'){event.preventDefault();if(reduced&&!manualPlay){setManualPlay(true);setPaused(false);}else setPaused(value=>!value);}};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);},[focused,reduced,manualPlay]);
   async function loadMore(){
     if(pending.current||!more.current)return;pending.current=true;setLoadingMore(true);const request=generation.current;
-    try{const result=await discoveryFeed(mode,seed.current,cursor.current,'mixed');if(request!==generation.current)return;cursor.current=result.nextCursor||'';more.current=Boolean(result.nextCursor);
-      setItems(previous=>{const known=new Set(previous.map(item=>item.id));return [...previous,...result.items.filter(item=>(item.post?.video||item.recipe?.image)&&!known.has(item.id)&&(!item.post||!blockedNames.current.some(name=>name.toLowerCase()===item.post?.authorName.toLowerCase())))];});setError('');}
+    try{const result=await discoveryFeed(mode,seed.current,cursor.current,format);if(request!==generation.current)return;cursor.current=result.nextCursor||'';more.current=Boolean(result.nextCursor);
+      setItems(previous=>{const known=new Set(previous.map(item=>item.id));return [...previous,...result.items.filter(item=>(format==='public-reels'?isPublicCookingReel(item):(item.post?.video||item.recipe?.image))&&!known.has(item.id)&&(!item.post||!blockedNames.current.some(name=>name.toLowerCase()===item.post?.authorName.toLowerCase())))];});setError('');}
     catch{if(request===generation.current)setError('More recipes could not load. Tap to try again.');}
     finally{if(request===generation.current){pending.current=false;setLoadingMore(false);}}
   }
@@ -192,11 +195,11 @@ export function DiscoveryScreen() {
   return <View onLayout={event=>{const {width,height}=event.nativeEvent.layout;setFrame(previous=>previous.width===width&&previous.height===height?previous:{width,height});}} style={s.screen}>
     {/* Wide screens: a plain dark olive surround instead of a blurred copy of the photo. */}
     {wide?<View pointerEvents="none" style={[StyleSheet.absoluteFill,{backgroundColor:'#1D1510'}]}/>:null}
-    {loading?<View style={s.center}><ActivityIndicator color={white}/><Text style={s.dim}>Finding something delicious…</Text></View>:!items.length?<View style={s.center}><Icon name="hat" size={42} color={white}/><Text style={s.emptyTitle}>{error?'Let’s try that again':'Your next meal starts here'}</Text><Text style={s.dim}>{error||(mode==='following'?'Follow cooks to see their public recipes and videos here.':mode==='live'?'No live or upcoming sessions right now. You can host one in Community.':'No creator clips are available right now. Browse recipes or check back later.')}</Text><Pressable accessibilityRole="button" onPress={error?load:()=>router.push(mode==='live'?'/studio/host':mode==='following'?'/challenges/feed?lane=following&people=1':'/explore')} style={s.primary}><Text style={s.primaryText}>{error?'Try again':mode==='live'?'Host a cooking session':mode==='following'?'Find cooks':'Browse recipes'}</Text></Pressable></View>:<FlatList
+    {loading?<View style={s.center}><ActivityIndicator color={white}/><Text style={s.dim}>Finding something delicious…</Text></View>:!items.length?<View style={s.center}><Icon name="hat" size={42} color={white}/><Text style={s.emptyTitle}>{error?'Let’s try that again':'Your next meal starts here'}</Text><Text style={s.dim}>{error||(mode==='following'?'Follow cooks to see their public recipes and videos here.':mode==='live'?'No live or upcoming sessions right now. You can host one in Community.':'No creator clips are available right now. Browse recipes or check back later.')}</Text><Pressable accessibilityRole="button" onPress={error?load:()=>router.push(mode==='live'?'/studio/host':mode==='following'?'/challenges/feed?lane=following&people=1':'/home/discover?places=1')} style={s.primary}><Text style={s.primaryText}>{error?'Try again':mode==='live'?'Host a cooking session':mode==='following'?'Find cooks':'Browse recipes'}</Text></Pressable></View>:<FlatList
       key={`${Math.round(stageWidth)}:${Math.round(availableHeight)}`} ref={list} data={items} keyExtractor={item=>item.id} pagingEnabled snapToInterval={availableHeight} snapToAlignment="start" decelerationRate="fast" showsVerticalScrollIndicator={false} initialNumToRender={2} maxToRenderPerBatch={3} windowSize={3} onViewableItemsChanged={viewability} viewabilityConfig={{itemVisiblePercentThreshold:65}} getItemLayout={(_,index)=>({length:availableHeight,offset:availableHeight*index,index})} initialScrollIndex={Math.min(active,items.length-1)} onEndReached={loadMore} onEndReachedThreshold={1.5}
       renderItem={({item,index})=>{if(item.chef||item.session){const person=item.chef;const session=item.session;return <View style={[s.slide,{height:availableHeight,width:stageWidth}]}><View style={[s.stage,wide&&s.stageWide, {backgroundColor:'#2C3326',justifyContent:'center',padding:32,gap:20}]}><Icon name={person?'user':'camera'} color={white} size={44}/><Text style={s.tag}>{person?'MEET A COOK':session?.status==='live'?'LIVE NOW':'COOK TOGETHER'}</Text><Text style={s.title}>{person?.name||session?.title}</Text>{person?.username?<FollowPill name={person.name} username={person.username} initial={item.following?'accepted':''} large/>:null}<Text style={s.description}>{person?.bio|| (person?`Explore @${person.username}’s kitchen`:`Hosted by ${session?.hostName}${session?.startsAt?' · '+new Date(session.startsAt).toLocaleString():''}`)}</Text><Text style={s.meta}>{item.reason}</Text><Pressable accessibilityRole="button" onPress={()=>router.push(person?`/studio/chef/${person.username}`:`/studio/${session?.code}`)} style={s.primary}><Text style={s.primaryText}>{person?'Visit kitchen':session?.status==='live'?'Join cooking room':'View scheduled session'}</Text></Pressable></View></View>;}const recipe=item.recipe;const post=item.post;const title=post?.recipeTitle||recipe?.title||post?.text.split(/[.!?\n]/)[0]?.slice(0,85)||'Cooking clip';const image=post?.video?.cover||post?.photos?.[0]||recipe?.image;const match=findSimilar(item);const isActive=index===active;const near=Math.abs(index-active)<=1;return <View accessibilityLabel={`Discovery item ${index+1}: ${title}`} style={[s.slide,{height:availableHeight,width:stageWidth}]}>
         <View style={[s.stage,wide&&s.stageWide, {backgroundColor:palette[index%palette.length]}]}>
-          {image?<Image source={{uri:image}} style={StyleSheet.absoluteFill} resizeMode="cover"/>:!post?.video&&availableHeight>=540?<View style={[s.editorial,{top:Math.max(194,availableHeight*.27)}]}>{recipe?.ingredients.slice(0,availableHeight<650?2:3).map((ingredient,i)=><Text numberOfLines={1} key={`${i}:${ingredient.name}`} style={[s.ingredient,{opacity:1-i*.12}]}>{ingredient.name}</Text>)}<View style={s.editorialLine}/></View>:null}
+          {image?<Photo uri={image} width={stageWidth} style={StyleSheet.absoluteFill} resizeMode="cover"/>:!post?.video&&availableHeight>=540?<View style={[s.editorial,{top:Math.max(194,availableHeight*.27)}]}>{recipe?.ingredients.slice(0,availableHeight<650?2:3).map((ingredient,i)=><Text numberOfLines={1} key={`${i}:${ingredient.name}`} style={[s.ingredient,{opacity:1-i*.12}]}>{ingredient.name}</Text>)}<View style={s.editorialLine}/></View>:null}
           {post?.video&&near?<Pressable accessibilityRole="button" accessibilityLabel={paused?'Play cooking clip':'Pause cooking clip'} onPress={()=>{if(reduced&&!manualPlay){setManualPlay(true);setPaused(false);}else setPaused(value=>!value);}} style={StyleSheet.absoluteFill}><Video ref={node => { if (node) players.current.set(item.id, node); else players.current.delete(item.id); }}
           onLoad={() => {
             const position = videoPositions.current.get(item.id);
@@ -242,10 +245,13 @@ export function DiscoveryScreen() {
         </View>
       </View>;}}/>}
     <View style={[s.top, { paddingTop: Math.max(8, insets.top), height: 58 + Math.max(8, insets.top) }]}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Search and filter recipes" onPress={() => router.push('/explore')} style={[s.circle, wide && { width: 'auto', paddingHorizontal: 14, flexDirection: 'row', gap: 8 }]}>
-        <Icon name="search" color={white} />
-        {wide ? <Text style={s.feedTabText}>Browse recipes</Text> : null}
-      </Pressable>
+      <Rise>
+        <Pressable accessibilityRole="button" accessibilityLabel="Browse cuisines and recipes"
+          onPress={() => router.push('/home/discover?places=1')}
+          style={[s.circle, { width: 'auto', paddingHorizontal: width < 390 ? 8 : 14 }]}>
+          <Text style={s.feedTabText}>{discoverBrowseLabel(width)}</Text>
+        </Pressable>
+      </Rise>
       <View accessibilityRole="tablist" style={s.feedTabs}>
         {DISCOVERY_MODES.filter(choice => choice.id === 'foryou' || choice.id === 'following').map(choice =>
           <Pressable key={choice.id} accessibilityRole="tab" accessibilityState={{ selected: mode === choice.id }}

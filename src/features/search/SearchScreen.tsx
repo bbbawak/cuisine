@@ -396,7 +396,7 @@ export function SearchScreen({ initialFilters = false }: { initialFilters?: bool
   const searching = Boolean(query.trim());
   return <Page wide bare title={searching ? 'Search recipes' : 'Explore'}>
     {searching ? null : <View style={{ gap: 8, paddingTop: 8, paddingBottom: 4, width: '100%', maxWidth: 1080, alignSelf: 'center' }}>
-      <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 26, lineHeight: 32, letterSpacing: -0.6 }}>A world of flavors.</Text>
+      <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 26, lineHeight: 32, letterSpacing: -0.6 }}>A world of flavors.</Text>
       <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 24 }}>Find familiar favorites or something new.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         <Choice label="Countries" selected={false} onPress={() => router.push('/home/atlas')} />

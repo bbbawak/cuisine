@@ -583,12 +583,17 @@ export function FeedScreen() {
             <Text style={[styles.greenText, { color: colors.wash }]}>{writing ? 'Close' : 'Create post'}</Text>
           </Pressable>
         </DestinationHeading>
-        {!writing && lane !== 'live' ? <View style={{ backgroundColor: colors.wash, borderRadius: 26, padding: 22, gap: 12 }}>
-          <Text accessibilityRole="header" style={{ fontFamily: 'Fraunces_600SemiBold', fontSize: 29, lineHeight: 35, letterSpacing: -0.4, color: colors.washInk }}>Cook better, together.</Text>
-          <Text style={{ fontFamily: 'Figtree_400Regular', fontSize: 15, color: colors.washMuted, lineHeight: 21 }}>Join a live room, share a recipe, or host your own cooking session.</Text>
+        {!writing && lane !== 'live' ? <View style={{ backgroundColor: colors.wash, borderRadius: 24, padding: 20, gap: 12 }}>
+          <Text accessibilityRole="header" style={{ fontFamily: 'Figtree_700Bold', fontSize: 25, lineHeight: 31, color: colors.washInk }}>Create & cook together</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-            <Pressable accessibilityRole="button" onPress={() => switchLane('live')} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 18, borderRadius: 16, backgroundColor: colors.lime }}><Text style={{ color: colors.wash, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Explore live rooms</Text></Pressable>
-            <Pressable accessibilityRole="button" onPress={() => router.push('/studio/host')} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 18, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.1)' }}><Text style={{ color: colors.washInk, fontFamily: 'Figtree_600SemiBold', fontSize: 15 }}>Host a room</Text></Pressable>
+            {([
+              { label: 'Creator Studio', icon: 'camera', onPress: () => router.push('/studio/create') },
+              { label: 'Write a recipe', icon: 'book', onPress: () => router.push('/cookbook/create') },
+              { label: 'Live rooms', icon: 'users', onPress: () => switchLane('live') },
+              { label: 'Host a room', icon: 'plus', onPress: () => router.push('/studio/host') },
+            ] as const).map((action,index)=><Pressable key={action.label} accessibilityRole="button" onPress={action.onPress} style={{ minHeight: 48, flexDirection:'row', alignItems:'center',gap:8, paddingHorizontal:14,borderRadius:14,backgroundColor:index===0?colors.lime:'rgba(255,255,255,0.1)' }}>
+              <Icon name={action.icon} size={18} color={index===0?colors.wash:colors.washInk}/><Text style={{ color:index===0?colors.wash:colors.washInk,fontFamily:'Figtree_600SemiBold',fontSize:15 }}>{action.label}</Text>
+            </Pressable>)}
           </View>
         </View> : null}
 
@@ -913,7 +918,7 @@ function makeStyles(c: ThemeColors) {
   tools:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},tool:{flexDirection:'row',alignItems:'center',gap:7,minHeight:44,paddingHorizontal:3},
   discoveryLinks:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},discoveryText:{color:c.accent,fontFamily:'Figtree_600SemiBold',fontSize:12},
   postCard:{backgroundColor:c.surface,borderRadius:22,borderWidth:0,overflow:'hidden',gap:10,marginBottom:4,shadowOpacity:0,elevation:0},authorName:{color:c.text,fontFamily:'Figtree_700Bold',fontSize:14,lineHeight:20},iconAction:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center'},recipeLink:{flexDirection:'row',alignItems:'center',marginHorizontal:16,paddingHorizontal:10,borderRadius:14,backgroundColor:c.surfaceSoft},recipeOpen:{flex:1,minWidth:0,minHeight:58,flexDirection:'row',alignItems:'center',gap:10},recipeIcon:{width:40,height:40,borderRadius:12,backgroundColor:c.accentSoft,alignItems:'center',justifyContent:'center'},socialActions:{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:12,paddingBottom:10},socialButton:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,minHeight:44,minWidth:44},socialCount:{color:c.text,fontFamily:'Figtree_600SemiBold',fontSize:12},expanded:{gap:10,backgroundColor:c.surfaceSoft,padding:20,borderTopWidth:1,borderTopColor:c.line},
-  emptyFeed:{alignItems:'center',paddingHorizontal:28,paddingVertical:42,gap:16,borderWidth:0,borderRadius:24,backgroundColor:c.accentSoft},emptyArt:{width:76,height:76,borderRadius:28,backgroundColor:c.surface,alignItems:'center',justifyContent:'center',marginBottom:4},emptyTitle:{color:c.text,fontFamily:'Fraunces_600SemiBold',fontSize:28,lineHeight:34,textAlign:'center',maxWidth:360},emptyBody:{color:c.textMuted,fontFamily:'Figtree_400Regular',fontSize:14,lineHeight:23,textAlign:'center',maxWidth:340},
+  emptyFeed:{alignItems:'center',paddingHorizontal:28,paddingVertical:42,gap:16,borderWidth:0,borderRadius:24,backgroundColor:c.accentSoft},emptyArt:{width:76,height:76,borderRadius:28,backgroundColor:c.surface,alignItems:'center',justifyContent:'center',marginBottom:4},emptyTitle:{color:c.text,fontFamily:'Figtree_700Bold',fontSize:28,lineHeight:34,textAlign:'center',maxWidth:360},emptyBody:{color:c.textMuted,fontFamily:'Figtree_400Regular',fontSize:14,lineHeight:23,textAlign:'center',maxWidth:340},
   videoTile: { width: '31.5%', aspectRatio: 9 / 16, borderRadius: 16, overflow: 'hidden', backgroundColor: c.wash, justifyContent: 'flex-end' },
   videoShade: { padding: 8, backgroundColor: 'rgba(0,0,0,0.35)', gap: 2 },
   playBadge: { position: 'absolute', top: '42%', alignSelf: 'center', width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {loadDiscoverPlaces, shouldShowDiscoverPlaces} from './discover-places.js';
+import {loadDiscoverPlaces, shouldShowDiscoverPlaces, discoverFeedFormat, isPublicCookingReel, discoverBrowseLabel} from './discover-places.js';
 const places = [{cuisine:'Italian'},{cuisine:'Japanese'},{cuisine:'Nigeria'}];
 const dish = (id) => ({id, image:'illustration.jpg', ingredients:['rice']});
 test('keeps successful, photo-backed regional recipes when another region fails', async () => {
@@ -40,5 +40,23 @@ test('preserves the original clips route and clips-specific deep links', () => {
   for (const p of [{clips:'1'},{preferences:'1'},{start:'post-id'}]) {
     assert.equal(shouldShowDiscoverPlaces(p), false);
     assert.equal(shouldShowDiscoverPlaces({...p, places:'1'}), false);
+  }
+});
+
+test('defaults to public reels without changing established clips URLs', () => {
+  assert.equal(discoverFeedFormat(), 'public-reels');
+  for (const p of [{ clips: '1' }, { start: 'abc' }, { preferences: '1' }]) {
+    assert.equal(discoverFeedFormat(p), 'mixed');
+  }
+  assert.equal(discoverBrowseLabel(320), 'Cuisines');
+  assert.equal(discoverBrowseLabel(1024), 'Browse cuisines');
+});
+
+test('public reels exclude private, restricted, and non-video items', () => {
+  const post = { video: { url: '/api/media/videos/fixture' }, audience: 'public' };
+  assert.equal(isPublicCookingReel({ post }), true);
+  for (const item of [null, { recipe: { image: 'photo' } }, { post: { ...post, audience: 'followers' } },
+    { post: { ...post, isPrivate: true } }, { post: { ...post, video: {} } }]) {
+    assert.equal(isPublicCookingReel(item), false);
   }
 });

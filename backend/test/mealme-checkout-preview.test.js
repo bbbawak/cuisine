@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import { createMealMeCheckoutPreview } from '../mealme-checkout-preview.js';
+
+describe('MealMe checkout preview (mocked API only)', () => {
+  const env={MEALME_API_KEY:'fixture-key',MEALME_CHECKOUT_PREVIEW_ENABLED:'1',MEALME_DISCOVERY_API:'v2'};
+  const basket={restaurantId:'fixture-store',fulfillment:'pickup',recipient:{name:'Test',phone:'2025550100'},address:{line1:'Synthetic address',city:'Test City',state:'GA',postalCode:'30303'},items:[{id:'item',quantity:2,optionIds:[]}]};
+  it('does not use a provider for disabled feature or invalid/anonymous quote',async()=>{
+    const f=createMealMeCheckoutPreview({env:{},fetcher:()=>assert.fail('network')});
+    assert.equal((await f('quote',{actorId:'user',body:basket})).status,503);
+    const g=createMealMeCheckoutPreview({env,fetcher:()=>assert.fail('network')});
+    assert.equal((await g('quote',{body:basket})).status,401);
+    assert.equal((await g('quote',{actorId:'user',body:{...basket,items:[]}})).status,400);
+    assert.equal((await g('place',{actorId:'user',body:basket})).status,404);
+  });
+  it('quotes a validated basket but cannot place an order',async()=>{
+    const calls=[];
+    const f=createMealMeCheckoutPreview({env,consumeLimit:async()=>true,fetcher:async(url,opt)=>{
+      calls.push(String(url));
+      let data={apiCallsFree:true};
+      if(String(url).endsWith('/orders/quote')){const b=JSON.parse(opt.body);assert.equal(b.fulfillmentType,'pickup');assert.equal(b.items[0].quantity,2);assert.notEqual(b.externalCustomerId,'user');assert.equal(b.confirmRealOrder,undefined);data={quoteId:'fixture-quote',checkoutUsageCredits:0,quote:{totalCents:1234,currency:'usd',expiresAt:'2099-01-01T00:00:00Z'}};}
+      return new Response(JSON.stringify({data}),{headers:{'content-type':'application/json'}});
+    }});
+    const r=await f('quote',{actorId:'user',body:basket});
+    assert.equal(r.status,200);assert.equal(r.body.totalCents,1234);assert.equal(r.body.orderPlacementEnabled,false);
+    assert.deepEqual(calls,['https://api.mealme.ai/api/v2/account','https://api.mealme.ai/api/v2/orders/quote']);
+  });
+  it('refuses paid lookups before reaching menu or quote',async()=>{
+    let calls=0;
+    const f=createMealMeCheckoutPreview({env,consumeLimit:async()=>true,fetcher:async()=>{calls++;return new Response(JSON.stringify({data:{apiCallsFree:false}}),{headers:{'content-type':'application/json'}})}});
+    assert.equal((await f('quote',{actorId:'user',body:basket})).status,503);assert.equal(calls,1);
+  });
+  it('returns only priced menu rows and marks required options',async()=>{
+    const f=createMealMeCheckoutPreview({env,consumeLimit:async()=>true,fetcher:async(url)=>{
+      const u=new URL(url);const data=u.pathname.endsWith('/account')?{apiCallsFree:true}:{orderable:true,items:[{id:'one',name:'Rice',priceCents:999,groups:[]},{id:'two',name:'Meal',priceCents:300,groups:[{min:1}]}]};
+      if(u.pathname.endsWith('/menu'))assert.equal(u.searchParams.get('fulfillment'),'delivery');
+      return new Response(JSON.stringify({data}),{headers:{'content-type':'application/json'}});
+    }});
+    const r=await f('menu',{actorId:'user',body:{restaurantId:'fixture',fulfillment:'delivery',zipCode:'30303',latitude:33,longitude:-84,query:'rice'}});
+    assert.equal(r.status,200);assert.equal(r.body.items[0].requiresOptions,false);assert.equal(r.body.items[1].requiresOptions,true);
+    assert.equal(r.body.orderable,true);
+  });
+});
+
+describe('MealMe menu availability boundary', () => {
+  it('preserves explicit false and reports a missing orderability flag as unknown', async () => {
+    for (const fixture of [undefined, false]) {
+      const run=createMealMeCheckoutPreview({
+        env:{MEALME_API_KEY:'fixture-key',MEALME_CHECKOUT_PREVIEW_ENABLED:'1',MEALME_DISCOVERY_API:'v2'},
+        consumeLimit:async()=>true,
+        fetcher:async(url)=>new Response(JSON.stringify({data:String(url).endsWith('/account')?{apiCallsFree:true}:{orderable:fixture,items:[]}}),{headers:{'content-type':'application/json'}})
+      });
+      const result=await run('menu',{actorId:'fixture',body:{restaurantId:'fixture',fulfillment:'delivery',zipCode:'30309',latitude:33,longitude:-84,query:''}});
+      assert.equal(result.status,200);
+      assert.equal(result.body.orderable,fixture??null);
+    }
+  });
+});

@@ -379,8 +379,8 @@ export const chefApi = {
       method: 'POST',
       body: JSON.stringify({ userId, from }),
     }),
-  readGroceries: (image: string, kind: 'food' | 'receipt') =>
-    call<{ items: { name: string; quantity: string; unit: string; location?: 'pantry' | 'fridge' | 'freezer'; price?: string; uncertain?: boolean }[] }>('/pantry/read', { method: 'POST', body: JSON.stringify({ image, kind }) }),
+  readGroceries: (image: string, kind: 'food' | 'receipt', signal?: AbortSignal) =>
+    call<{ items: { name: string; quantity: string; unit: string; location?: 'pantry' | 'fridge' | 'freezer'; price?: string; uncertain?: boolean }[] }>('/pantry/read', { method: 'POST', signal, body: JSON.stringify({ image, kind }) }),
   barcode: (code: string) => call<{ found: boolean; edible?: boolean; name?: string; size?: string; brand?: string; barcode?: string; allergens?: string[]; soldIn?: string[]; labelPer100g?: { calories: number | null; protein: number | null; carbs: number | null; fat: number | null } | null; source?: string; attribution?: string }>('/pantry/barcode/' + encodeURIComponent(code)),
   images: (query = '') => call<{ images: FoodImage[] }>(`/images${query ? `?q=${encodeURIComponent(query)}` : ''}`),
   reviewImage: (id: string, action: 'approve' | 'reject' | 'replace' | 'generate' | 'offer', url = '') =>

@@ -295,7 +295,7 @@ export function AssistantDock() {
       const asked = request.text.trim();
       setTimeout(() => { void askRef.current(asked); }, 0);
     }
-  }), []);
+  }, request => request.immersive !== true && (!request.listen || request.immersive === false)), []);
   useEffect(() => () => { try { recognizer.current?.abort?.(); stopEnglishVoice(); } catch { /* gone */ } }, []);
   useEffect(() => {
     if (!open) {

@@ -19,3 +19,16 @@ export async function loadDiscoverPlaces(places, loadRegion, loadWrittenRegion =
 export function shouldShowDiscoverPlaces({ places, clips, preferences, start } = {}) {
   return places === '1' && clips !== '1' && !preferences && !start;
 }
+
+export function discoverFeedFormat({ clips, preferences, start } = {}) {
+  return clips === '1' || preferences || start ? 'mixed' : 'public-reels';
+}
+
+export function isPublicCookingReel(item) {
+  const post = item?.post;
+  return Boolean(post?.video?.url && post.audience === 'public' && !post.isPrivate);
+}
+
+export function discoverBrowseLabel(width) {
+  return width < 390 ? 'Cuisines' : 'Browse cuisines';
+}

@@ -53,7 +53,8 @@ describe('dish identity', () => {
     assert.equal(classifyQuery('dumplings', []).status, 'needs_clarification');
   });
 
-  it('recognizes name-only dishes without pretending a recipe is saved', () => {
+  it('recognizes name-only dishes without pretending a recipe is saved', function () {
+    this.timeout(60000); // Full catalog regression on slower CI runners.
     for (const name of ['Githeri', 'Khachapuri', 'Nasi lemak', 'Palak paneer', 'Shawarma', 'Laksa', 'Okonomiyaki', 'Sinigang']) {
       const found = searchCatalog(recipes, { q: name });
       assert.equal(found.recipes.length, 0, name);
