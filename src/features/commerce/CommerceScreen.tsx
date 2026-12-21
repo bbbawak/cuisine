@@ -9,6 +9,7 @@ import { GroceryCheckout } from '@/features/plan/GroceryCheckout';
 import { kitchen, type ShopItem } from '@/lib/kitchen';
 import { requestJson } from '@/lib/http';
 import { getApiUrl } from '@/utils/api';
+import { MealMeDiscoveryPanel } from './MealMeDiscoveryPanel';
 import { shoppingQuantityError } from '@/lib/shopping';
 
 type CommerceKind = 'grocery' | 'restaurant';
@@ -112,6 +113,7 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
       {action('My grocery lists', () => router.push('/cookbook/shopping'))}
       {action('Open Maps', () => maps(query.trim() || (grocery ? 'grocery stores' : 'restaurants'), area.trim() || 'near me'))}
     </View>
+    <MealMeDiscoveryPanel key={kind} kind={kind} area={area} query={query} />
     {busy ? <ActivityIndicator color={c.accent} /> : null}
     {errors.map((error, index) => <Text key={index} accessibilityLiveRegion="polite" style={{ color: c.error }}>{error}</Text>)}
     <View style={{ flexDirection: width >= 1150 && grocery ? 'row' : 'column', gap: 16, alignItems: 'stretch' }}>
