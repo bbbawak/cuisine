@@ -9,7 +9,7 @@ import { processOneStagingReel } from '../private-reel-staging-worker.js';
 
 describe('isolated staged reel upload worker',function(){
   this.timeout(20000);
-  it('turns one verified upload from the allowed owner into a separately playable FFmpeg rendition',async()=>{
+  it('turns one verified upload from the allowed owner into a separately playable FFmpeg rendition',async function(){
     const find=exe=>spawnSync('which',[exe],{encoding:'utf8'}).stdout?.trim();
     const ffmpeg=find('ffmpeg'),ffprobe=find('ffprobe');
     if(!ffmpeg||!ffprobe)this.skip();
