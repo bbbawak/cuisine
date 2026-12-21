@@ -9,6 +9,7 @@ const missing = () => issue(404, 'That upload is not available.');
 const unavailable = () => issue(503, 'Private video uploads are unavailable.');
 const ticketId = /^[a-f0-9]{32}$/;
 const privateName = /^raw-[a-f0-9]{32}\.(mp4|mov|webm)$/;
+const renditionName = /^rendition-[a-f0-9]{32}-[a-f0-9]{32}\.mp4$/;
 const actorId = (actor) => {
   // Only a server-verified req.actor belongs here, never a value from req.body.
   if (typeof actor?.id !== 'string' || !actor.id.trim() || actor.id.length > 160) {
@@ -59,7 +60,7 @@ export function supabaseDirectVideoStorage({ settings = privateMediaSettings(), 
       return url.toString();
     },
     async inspect(key, { type } = {}) {
-      if (!privateName.test(key) || !(await privateCappedBucket(type))) throw unavailable();
+      if ((!privateName.test(key) && !renditionName.test(key)) || !(await privateCappedBucket(type))) throw unavailable();
       const r = await call(`${base}/object/authenticated/${bucket}/${key}`, { method: 'HEAD' });
       if ([400, 404].includes(r.status)) return null;
       if (r.status !== 200) throw unavailable();
@@ -99,7 +100,7 @@ export function createDirectVideoUploads({ ledger, storage, now = Date.now, crea
       if (typeof id !== 'string' || !ticketId.test(id)) throw missing();
       const row = await ledger.findOwned({ id, ownerId });
       if (!row || row.ownerId !== ownerId || row.id !== id) throw missing();
-      if (row.status === 'queued') return { id, status: 'queued' };
+      if (['queued', 'processing', 'ready', 'failed'].includes(row.status)) return { id, status: row.status };
       if (row.status !== 'pending' || now() >= row.expiresAt) throw missing();
       const object = await storage.inspect(row.key, { type: row.type });
       if (!object || object.bytes !== row.bytes || object.type !== row.type ||
