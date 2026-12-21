@@ -15,9 +15,9 @@ import { conversationInventory } from '../../../shared/chloe-inventory';
 import { CookingBoard } from '@/features/cook/CookingBoard';
 import { DishDropdown, suggestKeys, useDishSuggest } from '@/features/search/DishSuggest';
 import { hitHref } from '@/lib/dishSearch';
-import { CelebrationsShelf, Heading, Shelf, WorldShelf } from '@/features/home/HomeShelves';
+import { DishCard, Heading, Shelf } from '@/features/home/HomeShelves';
 import { DishPhoto, FadeImage, Page, RailSkeleton, useLoad } from '@/features/menu/ui';
-import { loadHomeFeed, rememberedHomeFeed, type HomeCard, type HomeFeed } from '@/lib/homeFeed';
+import { cardLine, cardRecipe, dishPath, type HomeCard, type HomeFeed } from '@/lib/homeFeed';
 import { isMealSide } from '../../../shared/catalog-search';
 import { useFocusEffect } from '@react-navigation/native';
 import { kitchen } from '@/lib/kitchen';
@@ -35,6 +35,8 @@ import { searchPublishedCatalog, writtenRecipeFor } from '@/lib/catalog';
 import { mealPairing } from '../../../shared/meal-pairing';
 import { Recipe } from '@/lib/chefApi';
 import { useTheme } from '@/theme/ThemeProvider';
+import { Rise, Tap } from '@/kit/Motion';
+import { homeMealAt, chooseHomePicks } from '../../../shared/home-curation';
 
 // Hand-picked plates for the "Inspired for you" grid: each id is a catalog recipe with its own photo.
 
@@ -48,7 +50,6 @@ const SEARCH_IDEAS = [
 export function HomeScreen() {
   const router = useRouter();
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
   // A first-time visitor is offered four short questions once. The screen can be skipped, and skipping is remembered.
   useEffect(() => {
     let live = true;
@@ -56,33 +57,43 @@ export function HomeScreen() {
     return () => { live = false; };
   }, [router]);
 
-  const wide = width >= 800;
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const [meal, setMeal] = useState<HomeMeal>(() => homeMealAt(new Date().getHours()));
+  const talk = () => { if (!openChloeMode()) router.push('/home/assistant'); };
 
   return (
     <Page title="Home" bare wide>
-      <CookingBoard tools={false} hideEmpty quiet />
-      <View style={styles.editorial}>
-        <Text style={[styles.greet, { color: colors.textMuted }]}>{greeting}</Text>
+      <Rise><View style={[styles.editorial, { marginBottom: 4, gap: 12 }]}>
+        <Text style={[styles.greet, { color: colors.textMuted }]}>Your kitchen, today</Text>
         <Text accessibilityRole="header" style={[styles.heroTitle, { color: colors.text }]}>What are we cooking?</Text>
-        <HomeSearch />
-      </View>
-      <ChloePanel wide={wide} />
-      <Pressable accessibilityRole="link" accessibilityLabel="Dinner inspiration. Open Roast Chicken."
-        onPress={() => router.push('/home/recipe/hol-roast-chicken')}
-        style={[styles.feature, { backgroundColor: colors.surface, borderColor: colors.line }, wide && styles.featureWide]}>
-        <View style={[styles.dinnerFrame, wide ? styles.featurePhoto : { aspectRatio: 5 / 4 }]}>
-          <FadeImage uri="/photos/home-dinner.jpg" label="Roast chicken on a board" decorative priority slot={960} style={StyleSheet.absoluteFill} />
+        <HomeSearch onTalk={talk} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <Chip label="Use my pantry" onPress={() => router.push('/home/ingredients-discovery?pantry=1')} />
+          <Chip label="Under 30 min" onPress={() => router.push({ pathname: '/explore', params: { meal, time: '30', mode: 'all' } })} />
         </View>
-        <View style={[styles.dinnerCopy, styles.featureCopy, wide && styles.featureCopyWide]}>
-          <Text style={[styles.dinnerKicker, { color: colors.accent }]}>Dinner inspiration</Text>
-          <Text style={[styles.dinnerName, { color: colors.text }]}>Roast Chicken</Text>
-          <Text style={[styles.dinnerMeta, { color: colors.textMuted }]}>A plate for tonight</Text>
+      </View></Rise>
+      <Rise index={1}><View style={{ gap: 14 }}>
+        <View accessibilityLabel="Choose a meal" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {(['breakfast', 'lunch', 'dinner'] as const).map((part) => (
+            <Tap key={part} accessibilityState={{ selected: meal === part }} onPress={() => setMeal(part)}
+              style={{ minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 999,
+                backgroundColor: meal === part ? colors.accentFill : colors.surfaceSoft }}>
+              <Text style={{ fontFamily: 'Figtree_700Bold', color: meal === part ? colors.onAccent : colors.text }}>
+                {part[0].toUpperCase() + part.slice(1)}
+              </Text>
+            </Tap>
+          ))}
         </View>
-      </Pressable>
-      <KitchenRail />
-      <HomeCatalog />
+        <MealShelf key={meal} meal={meal} title={meal === 'breakfast' ? 'Breakfast today' : meal === 'lunch' ? 'Lunch ideas' : 'Dinner tonight'} note="Three ideas. Something for the time you have." />
+      </View></Rise>
+      <CookingBoard tools={false} hideEmpty quiet />
+      <Rise index={2}><View style={{ borderRadius: 22, padding: 20, backgroundColor: colors.surfaceSoft, gap: 6 }}>
+        <Text accessibilityRole="header" style={[styles.dinnerName, { color: colors.text }]}>Explore the world by dish</Text>
+        <Text style={[styles.dinnerMeta, { color: colors.textMuted }]}>Find recipes by country, cuisine, or occasion. Start anywhere.</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 5 }}>
+          <Chip label="Browse all cuisines" primary onPress={() => router.push('/home/atlas')} />
+          <Chip label="Watch cooking reels" onPress={() => router.push('/home/discover')} />
+        </View>
+      </View></Rise>
     </Page>
   );
 }
@@ -120,6 +131,8 @@ function mealCards(recipes: Recipe[], meal: string, limit = 12) {
 
 function MealShelf({ meal, title, note }: { meal: HomeMeal; title: string; note: string }) {
   const { colors } = useTheme();
+  const router = useRouter();
+  const { width } = useWindowDimensions();
   const href = `/explore?meal=${meal}&time=45&mode=all`;
   const load = useCallback(async () => {
     const [result, tastes, stock] = await Promise.all([
@@ -139,14 +152,38 @@ function MealShelf({ meal, title, note }: { meal: HomeMeal; title: string; note:
       if (ingredient) cues.set(recipe.id, ingredient);
     }
     const ranked = rankMealDishes(recipes, { preferred: kitchensFor(tastes?.cuisines || []), readyIds: [...ready], day: homeDay() });
-    const items = mealCards(ranked, meal, 8).map((card) => {
+    const items = chooseHomePicks(mealCards(ranked, meal, 16)).map((card) => {
       const ingredient = cues.get(card.id);
       return ingredient ? { ...card, hook: `Uses your ${ingredient.toLowerCase()}` } : card;
     });
     return { total: Number(result.total) || items.length, items };
   }, [meal]);
   const { data, loading, error, reload } = useLoad(load);
-  if (data?.items.length) return <Shelf shelf={{ id: meal, kicker: '', title, note, total: data.total, unit: 'dishes', href, items: data.items }} />;
+  if (data?.items.length) {
+    const [lead, ...more] = data.items;
+    const cardWidth = Math.max(122, Math.min(235, Math.floor((width - 60) / 2)));
+    return <View style={{ gap: 14 }}>
+      <Heading title={title} note={note} href={href} more="More recipes" />
+      <Rise key={lead.id}><Pressable accessibilityRole="link" accessibilityLabel={`Open recipe: ${lead.title}`}
+        onPress={() => router.push(dishPath(lead) as never)}
+        style={({ pressed }) => ({ borderWidth: 1, borderColor: colors.line, borderRadius: 24, padding: 12,
+          gap: 10, backgroundColor: colors.surface, opacity: pressed ? 0.91 : 1 })}>
+        <View style={{ borderRadius: 16, overflow: 'hidden', backgroundColor: colors.surfaceSoft }}>
+          <DishPhoto recipe={cardRecipe(lead)} style={{ width: '100%', height: width < 600 ? 184 : 260 }} />
+        </View>
+        <View style={{ gap: 3, paddingHorizontal: 4, paddingBottom: 4 }}>
+          <Text style={[styles.dinnerKicker, { color: colors.accent }]}>TODAY’S PICK</Text>
+          <Text style={[styles.dinnerName, { color: colors.text }]}>{lead.title}</Text>
+          <Text style={[styles.dinnerMeta, { color: colors.textMuted }]}>{cardLine(lead)}</Text>
+          {lead.imageSource === 'generated' ? <Text style={{ color: colors.textMuted, fontSize: 12 }}>AI image</Text> : null}
+          <Text style={[styles.dinnerKicker, { color: colors.accent }]}>View recipe →</Text>
+        </View>
+      </Pressable></Rise>
+      {more.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+        {more.map((card) => <DishCard key={card.id} card={card} width={cardWidth} />)}
+      </View> : null}
+    </View>;
+  }
   if (loading) return <RailSkeleton />;
   return <View style={{ gap: 6 }}>
     <Heading title={title} note={note} href={href} />
@@ -255,31 +292,6 @@ function TryShelf() {
   </View>;
 }
 
-function HomeCatalog() {
-  const { colors } = useTheme();
-  const [remembered] = useState(rememberedHomeFeed);
-  const load = useCallback(() => loadHomeFeed(), []);
-  const { data, loading, error, reload } = useLoad(load);
-  const feed = data || remembered;
-  const skip = feed?.season ? decodeURIComponent((feed.season.href.split('collection=')[1] || '').split('&')[0]) : undefined;
-  const rows = mealRowsForHour(new Date().getHours());
-  const country = (feed?.shelves || []).find((shelf) => shelf.id === 'country');
-  return <View style={{ gap: 40, paddingTop: 28 }}>
-    {rows.map((row) => row.meal === 'breakfast'
-      ? <BreakfastCountries key={row.meal} title={row.title} note={row.note} />
-      : <MealShelf key={row.meal} meal={row.meal as HomeMeal} title={row.title} note="" />)}
-    <KitchenShelves />
-    <TryShelf />
-    {country ? <CountryFeature shelf={country} /> : null}
-    {feed?.season ? <Shelf shelf={{ ...feed.season, note: '' }} /> : null}
-    {feed?.celebrations?.length ? <CelebrationsShelf celebrations={feed.celebrations} seasons={feed.seasons || []} skip={skip} /> : null}
-    {feed?.world?.length ? <WorldShelf world={feed.world} countries={feed.totals.countries} dishes={feed.totals.dishes} /> : null}
-    <ContinentBrowse />
-    {loading && !feed ? <RailSkeleton /> : null}
-    {error && !feed ? <Pressable accessibilityRole="button" onPress={reload} style={styles.seeAll}><Text style={{ color: colors.accent }}>Reload Home collections</Text></Pressable> : null}
-  </View>;
-}
-
 function CountryFeature({ shelf }: { shelf: HomeFeed['shelves'][number] }) {
   return <View style={{ gap: 8 }}>
     <Heading title={shelf.title} note="One country on the table today. All recipes opens that country's dishes." href={shelf.href} more="All recipes" />
@@ -362,7 +374,7 @@ function Discover({ wide }: { wide: boolean }) {
   </View>;
 }
 
-function HomeSearch() {
+function HomeSearch({ onTalk }: { onTalk: () => void }) {
   const router = useRouter();
   const { colors } = useTheme();
   const reduce = useReduceMotion();
@@ -456,6 +468,10 @@ function HomeSearch() {
     <View style={[styles.search, { backgroundColor: colors.surface, borderColor: open ? colors.accent : colors.line }, reduce ? null : ({ transitionProperty: 'border-color', transitionDuration: '180ms' } as object)]}>
       <Icon name="search" size={18} color={colors.textMuted} />
       <TextInput value={query} onChangeText={(value) => { setQuery(value); setOpen(true); setActive(-1); }} onFocus={() => { if (blurTimer.current) clearTimeout(blurTimer.current); setOpen(true); }} onBlur={() => { blurTimer.current = setTimeout(() => setOpen(false), 250); }} onSubmitEditing={submit} onKeyPress={(event) => { const key = event.nativeEvent.key; if (!show) return; if (key === 'ArrowDown' || key === 'ArrowUp') { event.preventDefault(); setActive((old) => suggestKeys(key, old, dish.rows.length)); } else if (key === 'Escape') setOpen(false); }} accessibilityLabel="Search recipes, ingredients, cuisines or countries" {...(Platform.OS === 'web' ? { role: 'searchbox' } : { accessibilityRole: 'search' as const })}       placeholder="Search dishes, ingredients, or cuisines" placeholderTextColor={colors.textMuted} returnKeyType="search" autoCorrect={false} maxLength={120} style={[styles.searchText, { color: colors.text, minWidth: 0, outlineStyle: 'none' } as object]} />
+      <Pressable accessibilityRole="button" accessibilityLabel="Talk to Chloe" onPress={onTalk}
+        style={({ pressed }) => [styles.mic, { backgroundColor: colors.accentFill, opacity: pressed ? 0.86 : 1 }]}>
+        <Icon name="mic" size={19} color={colors.onAccent} />
+      </Pressable>
     </View>
     {note ? <Text accessibilityLiveRegion="polite" style={{ color: colors.text, fontFamily: 'Figtree_500Medium', fontSize: 13 }}>{note}</Text> : null}
     {open && !query.trim() ? <View style={{ backgroundColor: colors.surface, borderWidth: 0, borderRadius: 22, paddingVertical: 6 }}>

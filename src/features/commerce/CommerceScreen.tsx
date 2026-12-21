@@ -102,7 +102,7 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
   return <Page title={grocery ? 'Market' : 'Dining'} bare wide>
     <Rise><View style={{ backgroundColor: c.accentFill, padding: 26, borderRadius: 28, gap: 12 }}>
       <Text accessibilityRole="header" style={{ color: c.onAccent, fontFamily: 'Fraunces_600SemiBold', fontSize: width > 700 ? 46 : 34 }}>{grocery ? 'A smarter basket.' : 'A table worth sharing.'}</Text>
-      <Text style={{ color: c.onAccent, opacity: 0.82, fontSize: 15, lineHeight: 22 }}>{grocery ? 'Find nearby stores, check available retailer prices and take your grocery list to checkout.' : 'Find restaurants by cuisine and location, then open their current details and directions.'}</Text>
+      <Text style={{ color: c.onAccent, opacity: 0.82, fontSize: 15, lineHeight: 22 }}>{grocery ? 'Find nearby stores and check available retailer prices. Build a grocery list and take it to an outside retailer; Chloe doesn’t place orders.' : 'Find restaurants by cuisine and location, then open Google Maps for details and directions. Chloe doesn’t take orders or reservations.'}</Text>
       <TextInput accessibilityLabel={grocery ? 'Search ingredients' : 'Search cuisine or restaurant'} placeholder={grocery ? 'Milk, chicken, rice…' : 'Italian, salmon, jollof…'} placeholderTextColor={c.textMuted} value={query} onChangeText={setQuery} style={{ ...field, backgroundColor: c.surface, color: c.text }} />
       <TextInput accessibilityLabel={grocery ? 'US ZIP code' : 'City or ZIP'} placeholder={grocery ? 'US ZIP code' : 'City or ZIP'} placeholderTextColor={c.textMuted} value={area} onChangeText={setArea} keyboardType={grocery ? 'number-pad' : 'default'} maxLength={grocery ? 5 : 80} style={{ ...field, backgroundColor: c.surface, color: c.text }} />
       <Tap disabled={busy} onPress={() => void search()} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 16, opacity: busy ? 0.6 : 1, backgroundColor: c.onAccent }}><Text style={{ color: c.accentFill, fontFamily: 'Figtree_700Bold', textAlign: 'center' }}>{busy ? 'Searching…' : 'Search nearby'}</Text></Tap>
@@ -138,10 +138,10 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
           {restaurants.map(place => <View key={place.id} style={{ borderTopWidth: 1, borderColor: c.line, paddingVertical: 14, gap: 8 }}>
             <Text style={{ color: c.text, fontSize: 20, fontWeight: '700' }}>{place.name}</Text>
             <Text style={{ color: c.textMuted }}>{place.address}</Text>
-            {action('View menu, hours & directions', () => open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place.name + ' ' + place.address) + '&query_place_id=' + encodeURIComponent(place.id)), true)}
+            {action('Open in Google Maps', () => open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place.name + ' ' + place.address) + '&query_place_id=' + encodeURIComponent(place.id)), true)}
           </View>)}
           {searched && !busy && !restaurants.length ? <Text style={{ color: c.textMuted }}>No restaurant results available. Try another search or open Maps.</Text> : null}
-          {!searched && !busy ? <Text style={{ color: c.textMuted }}>Search for a restaurant or cuisine near a city. Menu prices and ordering are available from the restaurant, not estimated by Chloe.</Text> : null}
+          {!searched && !busy ? <Text style={{ color: c.textMuted }}>Search for a restaurant or cuisine near a city or ZIP code. Check menus, hours and ordering options with the restaurant.</Text> : null}
         </>}
       </View>
       {grocery ? <View style={{ ...panel, flex: width >= 1150 ? 0.75 : undefined }}>
