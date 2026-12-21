@@ -1,0 +1,39 @@
+import assert from 'node:assert/strict';
+import { workerConfig,runRehearsalWorkerOnce } from '../private-reel-staging-worker-once.js';
+import { createSupabasePrivateVideoWorkerStorage } from '../private-reel-staging-supabase.js';
+const ref='ebvxalfksspuclrfstmh', role='cuisine_reel_worker_abcdef123456';
+const env={CUISINE_STAGING:'1',VERCEL_ENV:'preview',CUISINE_STAGING_REEL_WORKER_ENABLED:'1',CUISINE_STAGING_REEL_PLAYBACK_ENABLED:'1',
+  CUISINE_STAGING_VIDEO_ENABLED:'1',CUISINE_STAGING_VIDEO_ACCOUNTS:'creator,viewer',CUISINE_PRIVATE_MEDIA_BUCKET:'chloe-stage-clip-123456abcdef',
+  CUISINE_MEDIA_STORAGE_SECRET:'sb_secret_fixture',CUISINE_REEL_WORKER_DATABASE_URL:'postgres://'+role+':fixture@db.'+ref+'.supabase.co/postgres',
+  CUISINE_REEL_WORKER_ROLE:role,CUISINE_REEL_WORKER_CA_FILE:'/tmp/fake.pem',CUISINE_VIDEO_FFMPEG:'/fixture/ffmpeg',CUISINE_VIDEO_FFPROBE:'/fixture/ffprobe'};
+describe('staging one-shot reel runner',()=>{
+  it('refuses production, cloud background, wrong role, or disabled gates before opening any transport',async()=>{
+    let opened=0;const open=()=>{opened++;};
+    for(const change of [{VERCEL_ENV:'production'},{VERCEL:'1'},{AWS_LAMBDA_FUNCTION_NAME:'some-app'},
+      {CUISINE_REEL_WORKER_ROLE:'postgres'},{CUISINE_PRIVATE_MEDIA_BUCKET:'recipe-photos'},{CUISINE_STAGING_REEL_WORKER_ENABLED:'0'},
+      {CUISINE_REEL_WORKER_DATABASE_URL:env.CUISINE_REEL_WORKER_DATABASE_URL.replace(ref,'krmxdqohgonudtllgzfm')}]) {
+      assert.deepEqual(await runRehearsalWorkerOnce({env:{...env,...change},ownerId:'creator',explicit:true,open}),{status:'disabled'});
+    }
+    assert.equal(opened,0);
+    assert.equal(createSupabasePrivateVideoWorkerStorage({env:{...env,DATABASE_URL:env.CUISINE_REEL_WORKER_DATABASE_URL,VERCEL_ENV:'production'}}),null);
+  });
+  it('pins a project-qualified pooler session and rejects 6543 and opportunistic TLS',()=>{
+    const host='aws-0-us-east-1.pooler.supabase.com';
+    const pooled={...env,CUISINE_REEL_WORKER_POOLER_HOST:host,
+      CUISINE_REEL_WORKER_DATABASE_URL:'postgres://'+role+'.'+ref+':fixture@'+host+':5432/postgres'};
+    assert.ok(workerConfig(pooled,'creator'));
+    for(const transform of [s=>s.replace(':5432',':6543'),s=>s+'?sslmode=disable',s=>s.replace('.'+ref,'')]){
+      assert.equal(workerConfig({...pooled,CUISINE_REEL_WORKER_DATABASE_URL:transform(pooled.CUISINE_REEL_WORKER_DATABASE_URL)},'creator'),null);
+    }
+  });
+  it('runs once with an exact synthetic owner and closes the DB even if processing fails',async()=>{
+    let opened=0,closed=0,attempted=0;
+    const options={env,ownerId:'creator',explicit:true,open:async config=>{
+      opened++;assert.equal(config.role,role);return {db:{},close:async()=>closed++};
+    },storageFactory:({env})=>{assert.equal(env.DATABASE_URL,env.CUISINE_REEL_WORKER_DATABASE_URL);return {};},
+    process:async({ownerId})=>{attempted++;assert.equal(ownerId,'creator');throw Error('fixture failure');}};
+    await assert.rejects(runRehearsalWorkerOnce(options),/fixture failure/);
+    assert.deepEqual([opened,closed,attempted],[1,1,1]);
+    assert.deepEqual(await runRehearsalWorkerOnce({...options,ownerId:'unknown'}),{status:'disabled'});
+  });
+});

@@ -1,0 +1,81 @@
+import { readFileSync,realpathSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { privateVideoStagingConfig } from './private-reel-staging-config.js';
+import { createSupabasePrivateVideoWorkerStorage } from './private-reel-staging-supabase.js';
+import { processOneStagingReel } from './private-reel-staging-worker.js';
+
+const ref='ebvxalfksspuclrfstmh';
+export function workerConfig(env,ownerId) {
+  if(env.VERCEL||env.AWS_LAMBDA_FUNCTION_NAME||env.VERCEL_ENV!=='preview'||
+    env.CUISINE_STAGING_REEL_WORKER_ENABLED!=='1'||env.CUISINE_STAGING_REEL_PLAYBACK_ENABLED!=='1'||
+    !/^chloe-stage-clip-[a-f0-9]{12}$/.test(env.CUISINE_PRIVATE_MEDIA_BUCKET||''))return null;
+  const role=env.CUISINE_REEL_WORKER_ROLE,raw=env.CUISINE_REEL_WORKER_DATABASE_URL,caFile=env.CUISINE_REEL_WORKER_CA_FILE;
+  if(!/^cuisine_reel_worker_[a-f0-9]{12}$/.test(role||'')||!caFile?.startsWith('/'))return null;
+  if(env.DATABASE_URL&&env.DATABASE_URL!==raw)return null;
+  let url,username;
+  try{url=new URL(raw);username=decodeURIComponent(url.username);}catch{return null;}
+  if(!['postgres:','postgresql:'].includes(url.protocol)||url.pathname!=='/postgres'||url.search||url.hash||!url.password)return null;
+  const direct=url.hostname==='db.'+ref+'.supabase.co'&&username===role&&(!url.port||url.port==='5432');
+  const pooler=env.CUISINE_REEL_WORKER_POOLER_HOST;
+  const session=/^aws-[0-9]+-[a-z0-9]+(?:-[a-z0-9]+)+[.]pooler[.]supabase[.]com$/.test(pooler||'')&&
+    url.hostname===pooler&&username===role+'.'+ref&&url.port==='5432';
+  if(!direct&&!session)return null;
+  const workerEnv={...env,DATABASE_URL:raw};
+  const cfg=privateVideoStagingConfig(workerEnv);
+  if(!cfg?.owners.includes(ownerId)||!env.CUISINE_VIDEO_FFMPEG?.startsWith('/')||!env.CUISINE_VIDEO_FFPROBE?.startsWith('/'))return null;
+  return {workerEnv,role,raw,caFile,ownerId};
+}
+
+async function connect(config){
+  const {default:pg}=await import('pg');
+  const ca=readFileSync(config.caFile,'utf8');
+  if(ca.length>262144||!ca.includes('-----BEGIN CERTIFICATE-----'))throw Error('Invalid worker TLS trust file.');
+  const pool=new pg.Pool({connectionString:config.raw,ssl:{ca,rejectUnauthorized:true},max:1,
+    connectionTimeoutMillis:7000,idleTimeoutMillis:3000,statement_timeout:8000,query_timeout:9000,
+    application_name:'chloe-staged-reel-once',options:'-c search_path=pg_catalog'});
+  const db={
+    query:(sql,args)=>pool.query(sql,args),
+    async transaction(fn){
+      const conn=await pool.connect();
+      try{await conn.query('begin');const value=await fn(conn);await conn.query('commit');return value;}
+      catch(e){await conn.query('rollback').catch(()=>{});throw e;}
+      finally{conn.release();}
+    },
+  };
+  try{
+    const {rows:[role]}=await db.query(`select current_user as name,rolsuper,rolbypassrls,rolcreaterole,rolcreatedb,rolreplication,rolinherit,
+      has_schema_privilege(current_user,'cuisine_reel_rehearsal','CREATE') as can_create,
+      has_schema_privilege(current_user,'cuisine_runtime','USAGE') as shared_usage,
+      has_table_privilege(current_user,to_regclass('cuisine_reel_rehearsal.private_video_upload'),'SELECT') and
+        has_table_privilege(current_user,to_regclass('cuisine_reel_rehearsal.private_video_upload'),'UPDATE') as ledger_ok,
+      has_table_privilege(current_user,to_regclass('cuisine_reel_rehearsal.rendition_registration'),'INSERT') and
+        has_table_privilege(current_user,to_regclass('cuisine_reel_rehearsal.rendition_registration'),'SELECT') as register_ok,
+      exists(select 1 from pg_auth_members m join pg_roles r on r.oid=m.member where r.rolname=current_user) as member
+      from pg_roles where rolname=current_user`);
+    if(!role||role.name!==config.role||role.rolsuper||role.rolbypassrls||role.rolcreaterole||role.rolcreatedb||
+      role.rolreplication||role.rolinherit||role.member||role.can_create||role.shared_usage||!role.ledger_ok||!role.register_ok)
+      throw Error('The isolated worker role is not scoped as required.');
+    return {db,close:()=>pool.end()};
+  }catch(e){await pool.end().catch(()=>{});throw e;}
+}
+
+export async function runRehearsalWorkerOnce({env=process.env,explicit=false,ownerId,open=connect,
+  storageFactory=createSupabasePrivateVideoWorkerStorage,process=processOneStagingReel}={}){
+  const config=explicit&&workerConfig(env,ownerId);
+  if(!config)return {status:'disabled'};
+  const storage=storageFactory({env:config.workerEnv});
+  if(!storage)return {status:'disabled'};
+  const execution=await open(config);
+  try{return await process({env:config.workerEnv,db:execution.db,storage,ownerId});}
+  finally{await execution.close();}
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(realpathSync(process.argv[1])).href){
+  try{
+    const result=await runRehearsalWorkerOnce({explicit:process.argv.slice(2).join(' ')==='--run-one-staging-reel',
+      ownerId:process.env.CUISINE_REEL_WORKER_SYNTHETIC_OWNER});
+    console.log(JSON.stringify({status:result.status}));
+    if(!['ready','idle'].includes(result.status))process.exitCode=1;
+  }catch{
+    console.error(JSON.stringify({status:'failed',reason:'staging-worker-unavailable'}));process.exitCode=1;
+  }
+}
