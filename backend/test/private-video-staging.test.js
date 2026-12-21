@@ -23,7 +23,10 @@ describe('isolated staging media entry points', function(){
     await db.exec('set search_path=cuisine_runtime,public; create table cuisine_media_uploads (path text primary key,owner_id text not null)');
   });
   after(async()=>db.close());
-  beforeEach(async()=>db.exec('truncate cuisine_runtime.private_video_upload,cuisine_runtime.private_video_upload_owner,cuisine_media_uploads'));
+  beforeEach(async()=>{
+    await db.exec('truncate cuisine_runtime.private_video_upload,cuisine_runtime.private_video_upload_owner,cuisine_media_uploads');
+    db.ownsMedia=async(path,owner)=>(await db.query('select path from cuisine_media_uploads where path=$1 and owner_id=$2',[path,owner])).rows.length===1;
+  });
   async function withServer(test, options={}){
     let signs=0, inspections=0;
     const app=express();app.use(express.json());
@@ -83,6 +86,38 @@ describe('isolated staging media entry points', function(){
       const status=await request(own,{account:'alice-test'});
       assert.deepEqual(await status.json(),{job:{id:ticket.id,status:'queued'}});
       assert.deepEqual(counts(),[1,1]);
+    });
+  });
+  it('gives only allowlisted accounts safe capabilities without resolving an object',async()=>{
+    await withServer(async({request,counts})=>{
+      const p='/api/staging/private-video/capabilities';
+      assert.equal((await request(p,{account:'unlisted-test'})).status,404);
+      const capability=await request(p,{account:'alice-test'});
+      assert.equal(capability.status,200);
+      const value=await capability.json();
+      assert.equal(value.scope,'staging-private');assert.equal(value.publish,false);assert.equal(value.archive,true);
+      assert.deepEqual(counts(),[0,0]);
+    });
+  });
+  it('an owner can archive their completed clip; status hides playback and metadata is retained',async()=>{
+    await withServer(async({request,counts})=>{
+      const path='/api/media/videos/rendition-'+'a'.repeat(32)+'-'+'b'.repeat(32)+'.mp4';
+      const id='a'.repeat(32), owner='alice-test';
+      await db.query('insert into cuisine_runtime.private_video_upload_owner(owner_id) values ($1)',[owner]);
+      await db.query(`insert into cuisine_runtime.private_video_upload
+        (id,owner_id,object_key,content_type,bytes,created_at,expires_at,status,object_version,queued_at,rendition_path,rendition_version)
+        values ($1,$2,$3,'video/mp4',23,1,1000,'ready','"input"',1,$4,'"output"')`,[id,owner,`raw-${id}.mp4`,path]);
+      await db.query('insert into cuisine_media_uploads values($1,$2)',[path,owner]);
+      const scoped=endpoint+'/'+id;
+      assert.deepEqual(await (await request(scoped,{account:owner})).json(),{job:{id,status:'ready',playbackPath:path}});
+      assert.equal((await request(scoped+'/archive',{account:'bob-test',method:'POST',payload:{}})).status,404);
+      const first=await request(scoped+'/archive',{account:owner,method:'POST',payload:{}});
+      assert.equal(first.status,200);
+      assert.deepEqual(await first.json(),{job:{id,status:'archived'}});
+      assert.deepEqual(await (await request(scoped,{account:owner})).json(),{job:{id,status:'archived'}});
+      assert.equal((await request(scoped+'/complete',{account:owner,method:'POST',payload:{}})).status,404);
+      assert(await db.ownsMedia(path,owner),'archive does not delete the original registration');
+      assert.deepEqual(counts(),[0,0],'archive does not call Storage');
     });
   });
   it('refuses worker setup on serverless or with the wrong DB/role, and normal boot never opens a connection',async()=>{

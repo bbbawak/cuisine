@@ -1,4 +1,6 @@
-import { mountPrivateVideoStagingRoutes } from './private-video-staging.js';
+import { mountPrivateVideoStagingRoutes, privateVideoStagingConfig } from './private-video-staging.js';
+import { createPrivateVideoLedger } from './private-video-ledger.js';
+import { isManagedPrivateRenditionPath, ownedReadyRendition } from './private-video-rendition-policy.js';
 import { privateMediaRead } from './private-media-storage.js';
 import { blockEphemeralMediaWrite, hostedMediaUnavailable } from './hosted-media-policy.js';
 import { databaseTarget, isStagingDatabase } from './database-target.js';
@@ -4686,6 +4688,17 @@ async function protectVideo(req,res,next){
   const mediaPath=`/api/media/videos/${path.basename(req.path)}`;
   let actor=req.actor;
   if(!actor&&req.query.mediaTicket){const id=await database.mediaViewer(req.query.mediaTicket,mediaPath);actor=accountStore.accounts.find((account)=>account.id===id);}
+  if (isManagedPrivateRenditionPath(mediaPath)) {
+    // Ready staging renditions remain private even if a legacy registration
+    // still exists after archiving. This never opens a publication path.
+    const pilot=privateVideoStagingConfig();
+    if (!actor?.id || !pilot?.owners.includes(actor.id)) return res.status(404).json({ error:'That video is not available.' });
+    const ready=await ownedReadyRendition({ actorId:actor.id,path:mediaPath,ledger:createPrivateVideoLedger(database),
+      ownsMedia:(uri,owner)=>database.ownsMedia(uri,owner) }).catch(()=>null);
+    if (!ready) return res.status(404).json({ error:'That video is not available.' });
+    req.privateVideoExpectedVersion=ready.version;
+    return next();
+  }
   await flushDurableStore();
   await refreshCommunity();
   const viewer={personId:actor?.id||'',name:actor?.name||'',username:actor?.username||''};

@@ -43,11 +43,12 @@ export function createPrivateMediaStorage({ settings = privateMediaSettings(), f
     return bucketCheck;
   }
   return {
-    async read(key, { method, range } = {}) {
+    async read(key, { method, range, ifMatch } = {}) {
       if (!objectName.test(key) || !['GET', 'HEAD'].includes(method)) return null;
       if (!await isPrivateBucket()) throw Error('Private media object storage not verified.');
       const headers = { ...auth };
       if (range) headers.Range = range;
+      if (ifMatch) headers['If-Match'] = ifMatch;
       const resource = `${settings.origin}/storage/v1/object/authenticated/${settings.bucket}/${key}`;
       return fetcher(resource, { method, headers, redirect: 'error', signal: AbortSignal.timeout(45000) });
     },
@@ -69,9 +70,15 @@ export function privateMediaRead(storage = createPrivateMediaStorage()) {
       return res.status(416).end();
     }
     let upstream;
-    try { upstream = await storage.read(key, { method: req.method, range }); }
+    const expectedVersion = req.privateVideoExpectedVersion;
+    try { upstream = await storage.read(key, { method: req.method, range, ...(expectedVersion ? { ifMatch:expectedVersion } : {}) }); }
     catch { return res.status(503).json({ error: 'Video storage is temporarily unavailable.' }); }
     if (!upstream) return deny();
+    const changedVersion = [200,206].includes(upstream.status) && upstream.headers.get('etag') !== expectedVersion;
+    if (expectedVersion && (upstream.status===412 || changedVersion)) {
+      await upstream.body?.cancel().catch(()=>{});
+      return deny();
+    }
     if (upstream.status === 416) {
       await upstream.body?.cancel().catch(() => {});
       const size = upstream.headers.get('content-range') || '';

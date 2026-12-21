@@ -1,7 +1,8 @@
 import { isStagingDatabase, databaseTarget } from './database-target.js';
 import { privateMediaSettings } from './private-media-storage.js';
 import { createPrivateVideoLedger } from './private-video-ledger.js';
-import { createDirectVideoUploads, supabaseDirectVideoStorage } from './private-video-upload.js';
+import { createDirectVideoUploads, supabaseDirectVideoStorage, DIRECT_VIDEO_BYTES, UPLOAD_TICKET_TTL_MS } from './private-video-upload.js';
+import { ownedReadyRendition } from './private-video-rendition-policy.js';
 
 const idPattern = /^[a-f0-9]{32}$/;
 const ownerPattern = /^[A-Za-z0-9:_-]{3,120}$/;
@@ -61,13 +62,19 @@ export function mountPrivateVideoStagingRoutes(app,{
       if(!db)throw unavailable();
       const ledger=createPrivateVideoLedger(db);
       const uploads=createDirectVideoUploads({ledger,storage:store});
-      await fn({req,res,actor,ledger,uploads});
+      await fn({req,res,actor,ledger,uploads,db});
     }catch(e){
       const status=[400,401,404,409,429].includes(e?.status)?e.status:503;
       res.status(status).json({error:status===503?'Staging private video is temporarily unavailable.':e.message});
     }
   };
   const root='/api/staging/private-video/tickets';
+  app.get('/api/staging/private-video/capabilities',handler(async({res,ledger})=>{
+    await ledger.composerSchemaReady();
+    res.json({scope:'staging-private',acceptsTicketRequests:true,archive:true,publish:false,
+      maxBytes:DIRECT_VIDEO_BYTES,contentTypes:['video/mp4','video/quicktime','video/webm'],
+      ticketLifetimeMs:UPLOAD_TICKET_TTL_MS});
+  }));
   app.post(root,handler(async({req,res,actor,uploads})=>{
     const input=requestFields(req.body,actor);
     if(Object.keys(input).some(k=>!['bytes','type'].includes(k)))throw error(400,'Provide only the video size and media type.');
@@ -79,14 +86,28 @@ export function mountPrivateVideoStagingRoutes(app,{
     const job=await uploads.complete(actor,req.params.id);
     res.status(['queued','processing'].includes(job.status)?202:200).json({job});
   }));
-  app.get(root+'/:id',handler(async({req,res,actor,ledger})=>{
+  app.post(root+'/:id/archive',handler(async({req,res,actor,ledger})=>{
+    const id=req.params.id;
+    if(!idPattern.test(id))throw notFound();
+    if(Object.keys(requestFields(req.body,actor)).length)throw error(400,'Archive the existing ticket without adding new data.');
+    const status=await ledger.archiveOwned({id,ownerId:actor.id});
+    if(status==='missing')throw notFound();
+    if(status==='processing')throw error(409,'Wait for the active processing to finish before archiving this clip.');
+    res.json({job:{id,status:'archived'}});
+  }));
+  app.get(root+'/:id',handler(async({req,res,actor,ledger,db})=>{
     const id=req.params.id;
     const ticket=idPattern.test(id)?await ledger.findOwned({id,ownerId:actor.id}):null;
     if(!ticket||ticket.ownerId!==actor.id)throw notFound();
-    // Metadata only. No storage paths, signed URLs or rendition publishing are
-    // exposed by status; playback and registration have their own owner gate.
-    const status=ticket.status==='pending'&&ticket.expiresAt<=Date.now()?'expired':ticket.status;
-    res.json({job:{id,status}});
+    let status=ticket.archived?'archived':ticket.status==='pending'&&ticket.expiresAt<=Date.now()?'expired':ticket.status;
+    let playbackPath;
+    if (status==='ready') {
+      const ready=await ownedReadyRendition({ actorId:actor.id,id,ledger,ownsMedia:(path, owner)=>db.ownsMedia(path,owner) });
+      if (ready) playbackPath=ready.path;
+      else status='failed';
+    }
+    // Only an app-relative owner-scoped path, never a Storage URL or signed token.
+    res.json({job:{id,status,...(playbackPath?{playbackPath}:{})}});
   }));
   return true;
 }

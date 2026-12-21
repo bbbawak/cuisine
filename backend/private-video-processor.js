@@ -18,7 +18,7 @@ export function createPrivateVideoWorkerQueue(db, {
 } = {}) {
   if (!Number.isSafeInteger(leaseMs) || leaseMs < 1000 || leaseMs > 600000) throw Error('Invalid media lease duration.');
   const guard = `id=$1 and owner_id=$2 and object_key=$3 and object_version=$4
-    and status='processing' and lease_id=$5 and lease_until>$6`;
+    and status='processing' and archived_at is null and lease_id=$5 and lease_until>$6`;
   const params = (job) => [job.id, job.ownerId, job.key, job.version, job.leaseId, now()];
   return {
     async claim() {
@@ -27,13 +27,13 @@ export function createPrivateVideoWorkerQueue(db, {
       return db.transaction(async (tx) => {
         const at = now();
         await tx.query(`with abandoned as (select id from ${table}
-          where status='processing' and lease_until <= $1 and attempts >= $2
+          where status='processing' and archived_at is null and lease_until <= $1 and attempts >= $2
             and ($3::text[] is null or owner_id=any($3::text[]))
           order by lease_until limit 25 for update skip locked)
           update ${table} u set status='failed', lease_id=null, lease_until=null, failure_code='processing-failed'
           from abandoned a where u.id=a.id`, [at, ATTEMPTS, owners]);
         const { rows: [row] } = await tx.query(`with eligible as (
-          select id from ${table} where attempts < $4 and
+          select id from ${table} where archived_at is null and attempts < $4 and
             ((status='queued' and retry_at <= $1) or (status='processing' and lease_until <= $1))
             and ($5::text[] is null or owner_id=any($5::text[]))
           order by queued_at, id limit 1 for update skip locked

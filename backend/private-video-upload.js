@@ -101,7 +101,7 @@ export function createDirectVideoUploads({ ledger, storage, now = Date.now, crea
       const ownerId = actorId(actor);
       if (typeof id !== 'string' || !ticketId.test(id)) throw missing();
       const row = await ledger.findOwned({ id, ownerId });
-      if (!row || row.ownerId !== ownerId || row.id !== id) throw missing();
+      if (!row || row.archived || row.ownerId !== ownerId || row.id !== id) throw missing();
       if (['queued', 'processing', 'ready', 'failed'].includes(row.status)) return { id, status: row.status };
       if (row.status !== 'pending' || now() >= row.expiresAt) throw missing();
       const object = await storage.inspect(row.key, { type: row.type });
