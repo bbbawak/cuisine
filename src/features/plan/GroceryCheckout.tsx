@@ -10,7 +10,7 @@ import { groceryHandoffCatalog, groceryStoreId } from '../../../shared/grocery-h
 
 type StoreChoice = { id: string; name: string; mode: 'review-cart' | 'shopping-list' | 'copy-list'; label: string; detail: string; browse?: string };
 
-export function GroceryCheckout({ items, title, preferredStore, checkoutZip }: { items: ShopItem[]; title?: string; preferredStore?: string; checkoutZip?: string }) {
+export function GroceryCheckout({ items, title, preferredStore, checkoutZip, checkoutFulfillment }: { items: ShopItem[]; title?: string; preferredStore?: string; checkoutZip?: string; checkoutFulfillment?: 'pickup' | 'delivery' }) {
   const { colors } = useTheme();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -22,7 +22,7 @@ export function GroceryCheckout({ items, title, preferredStore, checkoutZip }: {
   const [lookupZip, setLookupZip] = useState(checkoutZip && /^\d{5}$/.test(checkoutZip) ? checkoutZip : '');
   const pending = useRef(false);
   const groceries = items.filter(item => !item.done).map(({ name, amount }) => ({ name, amount }));
-  const cartKey = JSON.stringify([title, groceries, zip, storeId]);
+  const cartKey = JSON.stringify([title, groceries, zip, storeId, checkoutFulfillment]);
   const picked = stores.find(store => store.id === storeId) || null;
   // Keep Review cart when Kroger is connected — never rewrite every store to Copy list.
   // Native apps still need the Cuisine browser origin for Kroger OAuth cookies.
@@ -86,7 +86,7 @@ export function GroceryCheckout({ items, title, preferredStore, checkoutZip }: {
     setBusy(true);
     setError('');
     try {
-      window.location.assign(await requestKrogerReview(groceries, undefined, zip));
+      window.location.assign(await requestKrogerReview(groceries, checkoutFulfillment, zip));
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : 'Kroger sign-in could not start.');
     } finally {
@@ -133,6 +133,7 @@ export function GroceryCheckout({ items, title, preferredStore, checkoutZip }: {
       <Text style={{ color: colors.textMuted, lineHeight: 20 }}>
         {selected ? selected.detail : 'Choose a store. Cuisine uses Review cart, a shopping list, or a copy, depending on what that store can accept.'}
       </Text>
+      {checkoutFulfillment ? <Text style={{ color: colors.textMuted }}>Preferred: {checkoutFulfillment}. The retailer confirms availability, time, and fees.</Text> : null}
       {stores.some(store => store.mode === 'review-cart' || (store.id === 'instacart' && store.mode === 'shopping-list')) && (
         <TextInput accessibilityLabel="ZIP code for local stores" placeholder="ZIP code for local stores" keyboardType="number-pad"
           value={zip} maxLength={5} onChangeText={value => {

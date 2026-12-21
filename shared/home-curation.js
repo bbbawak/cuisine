@@ -1,3 +1,14 @@
+import { catalogFromWritten } from './search-access.js';
+import { isMealSide, searchCatalog } from './catalog-search.js';
+
+// Page after selecting cookable, pictured recipes: text-only catalog rows can fill an
+// entire first page even when this meal has plenty of verified editorial photographs.
+export function writtenHomeMealCatalog(recipes, meal) {
+  const eligible = recipes.filter(recipe => recipe?.image && recipe.ingredients?.length
+    && recipe.steps?.length && recipe.quality?.status !== 'blocked' && !isMealSide(recipe, meal));
+  return catalogFromWritten(eligible, { meal, time: 45 }, 0, 48, searchCatalog).recipes;
+}
+
 /** Choose one useful default meal without hiding any manually selectable meal. */
 export function homeMealAt(hour) {
   return hour < 11 ? 'breakfast' : hour < 16 ? 'lunch' : 'dinner';

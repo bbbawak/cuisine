@@ -42,11 +42,14 @@ test('voice launcher only reports handled immersive or dock requests', async () 
   stopMode(); stopDock();
   assert.equal(dispatch.openChloeMode(), false);
 });
-test('homepage uses bounded feed, preserves routes, and never fetches every breakfast page', () => {
+test('Home keeps bounded featured meals and immediately offers bundled recipes when needed', () => {
   const home = readFileSync(new URL('../src/features/home/HomeScreen.tsx', import.meta.url), 'utf8');
-  assert.match(home, /focusedHomeShelves\(activeFeed\)/);
-  assert.match(home, /<Discover wide=\{wide\}/);
-  assert.doesNotMatch(home, /for \(let page = 0; ; page/);
-  assert.doesNotMatch(home, /hol-roast-chicken/);
-  for (const path of ['/home/atlas', '/home/occasions', '/home/market', '/home/dining', '/kitchen', '/studio/create', '/home/meal-plan']) assert.ok(home.includes(path));
+  const rendered = home.split('function BreakfastCountries')[0];
+  assert.match(rendered, /chooseHomePicks\(mealCards/);
+  assert.match(rendered, /writtenHomeMeals\(meal\)/);
+  assert.match(rendered, /searchPublishedCatalog\(\{ meal, time: 45 \}, 0, '', 48\)/);
+  assert.match(rendered, /data\.items : localPicks/);
+  assert.doesNotMatch(rendered, /for \(let page = 0; ; page/);
+  assert.doesNotMatch(rendered, /hol-roast-chicken/);
+  for (const path of ['/home/atlas', '/home/discover', '/home/ingredients-discovery']) assert.ok(rendered.includes(path));
 });

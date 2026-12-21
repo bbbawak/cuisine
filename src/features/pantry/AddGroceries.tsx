@@ -8,6 +8,8 @@ import { readNativePantryPhoto } from '../../../shared/pantry-photo-review';
 import { pickPhoto } from '@/lib/photo';
 import { Suggestions, UNITS } from '@/features/menu/complete';
 import { useTheme } from '@/theme/ThemeProvider';
+import { NativeBarcodeCamera } from './NativeBarcodeCamera';
+import { makeWebProductDetector, productBarcode, type WebProductDetector, type WebProductDetectorConstructor } from '../../../shared/pantry-barcode';
 
 type Draft = {
   name: string;
@@ -105,6 +107,8 @@ export function AddGroceries({
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
+  const [nativeBarcodeCamera, setNativeBarcodeCamera] = useState(false);
+  const pendingBarcode = useRef<number | null>(null);
   const cameraId = React.useId().replace(/[^a-zA-Z0-9]/g, '');
   const stream = useRef<MediaStream | null>(null);
   const photoSession = useRef(0);
@@ -117,6 +121,7 @@ export function AddGroceries({
     setBusy('');
     setText('');
     setCode('');
+    setNativeBarcodeCamera(false);
     if (start?.length) {
       setDrafts(start);
       setStep('review');
@@ -136,36 +141,52 @@ export function AddGroceries({
     let cancelled = false;
     let timer = 0;
     const wait = window.setTimeout(() => {
-      openCamera().then(async (media) => {
-        if (cancelled) {
-          media.getTracks().forEach((track) => track.stop());
-          return;
+      void (async () => {
+        try {
+          let detector: WebProductDetector | null = null;
+          if (step === 'barcode') {
+            detector = await makeWebProductDetector((window as Window & { BarcodeDetector?: WebProductDetectorConstructor }).BarcodeDetector);
+            if (cancelled) return;
+            if (!detector) {
+              setError('Live barcode scanning is unavailable in this browser. Type the barcode numbers below.');
+              return; // Do not ask for or leave on a camera when we cannot decode it.
+            }
+          }
+          const media = await openCamera();
+          if (cancelled) {
+            media.getTracks().forEach((track) => track.stop());
+            return;
+          }
+          stream.current = media;
+          let root: HTMLElement | null = null;
+          for (let attempt = 0; attempt < 12 && !root && !cancelled; attempt += 1) {
+            root = document.getElementById(cameraId);
+            if (!root) await new Promise((resolve) => window.setTimeout(resolve, 50));
+          }
+          if (cancelled) return;
+          if (!root) {
+            stopCamera();
+            setError('The camera view did not open. Upload a photo instead.');
+            return;
+          }
+          const video = document.createElement('video');
+          video.autoplay = true;
+          video.muted = true;
+          video.setAttribute('playsinline', 'true');
+          video.style.width = '100%';
+          video.style.maxHeight = '320px';
+          video.style.objectFit = 'cover';
+          video.style.borderRadius = '16px';
+          video.srcObject = media;
+          root.replaceChildren(video);
+          if (detector) timer = scanBarcode(video, detector, () => !cancelled && stream.current === media);
+        } catch (error) {
+          if (!cancelled) {
+            stopCamera();
+            setError(cameraMessage(error));
+          }
         }
-        stream.current = media;
-        let root: HTMLElement | null = null;
-        for (let attempt = 0; attempt < 12 && !root; attempt += 1) {
-          root = document.getElementById(cameraId);
-          if (!root) await new Promise((resolve) => window.setTimeout(resolve, 50));
-        }
-        if (!root) {
-          media.getTracks().forEach((track) => track.stop());
-          setError('The camera view did not open. Upload a photo instead.');
-          return;
-        }
-        const video = document.createElement('video');
-        video.autoplay = true;
-        video.muted = true;
-        video.setAttribute('playsinline', 'true');
-        video.style.width = '100%';
-        video.style.maxHeight = '320px';
-        video.style.objectFit = 'cover';
-        video.style.borderRadius = '16px';
-        video.srcObject = media;
-        root.replaceChildren(video);
-        if (step === 'barcode') timer = scanBarcode(video);
-      }).catch((error) => {
-        if (!cancelled) setError(cameraMessage(error));
-      });
+      })();
     }, 60);
     return () => {
       cancelled = true;
@@ -175,27 +196,34 @@ export function AddGroceries({
     };
   }, [open, step, cameraId]);
 
-  function scanBarcode(video: HTMLVideoElement) {
-    const Detector = (window as unknown as { BarcodeDetector?: new (options: { formats: string[] }) => { detect: (source: HTMLVideoElement) => Promise<{ rawValue?: string }[]> } }).BarcodeDetector;
-    if (!Detector) {
-      setError('This browser cannot scan from the camera. Type the barcode numbers.');
-      return 0;
-    }
-    const detector = new Detector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'] });
-    let timer = 0;
-    timer = window.setInterval(async () => {
-      if (video.readyState < 2) return;
+  function scanBarcode(video: HTMLVideoElement, detector: WebProductDetector, active: () => boolean) {
+    let reading = false;
+    const deadline = Date.now() + 30_000;
+    const timer = window.setInterval(async () => {
+      if (!active()) { window.clearInterval(timer); return; }
+      if (Date.now() >= deadline) {
+        window.clearInterval(timer);
+        stopCamera();
+        setError('No barcode was found. Type the numbers below.');
+        return;
+      }
+      if (reading || video.readyState < 2) return;
+      reading = true;
       try {
         const found = await detector.detect(video);
-        const value = found[0]?.rawValue;
+        if (!active()) return;
+        const value = found.map((item) => productBarcode(item.rawValue)).find(Boolean);
         if (!value) return;
         window.clearInterval(timer);
         stopCamera();
-        lookup(value);
+        void lookup(value);
       } catch {
-        window.clearInterval(timer);
-        setError('The barcode scanner stopped. Type the numbers instead.');
-      }
+        if (active()) {
+          window.clearInterval(timer);
+          stopCamera();
+          setError('The barcode scanner stopped. Type the numbers instead.');
+        }
+      } finally { reading = false; }
     }, 700);
     return timer;
   }
@@ -325,11 +353,22 @@ export function AddGroceries({
   }
 
   async function lookup(value: string) {
-    const digits = value.replace(/\D/g, '');
+    const digits = productBarcode(value);
+    if (!digits) {
+      setError('Enter 8 to 14 barcode digits.');
+      return;
+    }
+    const session = photoSession.current;
+    if (pendingBarcode.current === session) return;
+    pendingBarcode.current = session;
+    stopCamera();
+    setNativeBarcodeCamera(false);
+    setCode(digits);
     setBusy('Looking up that barcode…');
     setError('');
     try {
       const result = await chefApi.barcode(digits);
+      if (photoSession.current !== session) return;
       if (result.edible === false || (result.name && !isEdible(result.name))) {
         setError('That product is not food. It was not added to the pantry or the refrigerator.');
         setStep('barcode');
@@ -343,9 +382,10 @@ export function AddGroceries({
       }
       setStep('review');
     } catch {
-      setError('The product lookup did not respond. Type the food instead.');
+      if (photoSession.current === session) setError('The product lookup did not respond. Type the food instead.');
     } finally {
-      setBusy('');
+      if (pendingBarcode.current === session) pendingBarcode.current = null;
+      if (photoSession.current === session) setBusy('');
     }
   }
 
@@ -399,7 +439,7 @@ export function AddGroceries({
                 {Platform.OS === 'web' ? <Option title="Live camera" body="Preview the camera in this browser, then use the photo" onPress={() => startCamera('camera', 'food')} /> : null}
                 <Option title="Upload a grocery photo" body="Choose a picture you already have" onPress={() => pickImage('food', false)} />
                 <Option title="Scan receipt" body="Food and drinks only, filed in the pantry or the refrigerator, with today's scan date" onPress={() => setStep('receipt')} />
-                <Option title={Platform.OS === 'web' ? 'Scan barcode' : 'Enter barcode'} body="Identify one packaged product" onPress={() => startCamera('barcode', 'food')} />
+                <Option title="Scan barcode" body="Identify one packaged product" onPress={() => startCamera('barcode', 'food')} />
                 <Option title="Quick add" body="Type amounts, like 6 eggs, 2 plantains" onPress={() => setStep('quick')} />
               </View>
             ) : null}
@@ -423,6 +463,9 @@ export function AddGroceries({
             ) : null}
             {step === 'barcode' ? (
               <View style={{ gap: 8 }}>
+                {Platform.OS !== 'web' && (nativeBarcodeCamera
+                  ? <NativeBarcodeCamera onCode={(value) => void lookup(value)} onClose={() => setNativeBarcodeCamera(false)} />
+                  : <Action label="Open barcode camera" onPress={() => { if (!busy) setNativeBarcodeCamera(true); }} />)}
                 <TextInput value={code} onChangeText={setCode} placeholder="Barcode numbers" placeholderTextColor={colors.textMuted} keyboardType="number-pad" style={inputStyle(colors)} />
                 <Action label="Look up" onPress={() => lookup(code)} />
               </View>
