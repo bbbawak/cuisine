@@ -14,6 +14,7 @@ import { onChloeModeOpenChange, openChloeMode } from '@/features/assistant/openA
 const ITEMS: { key: string; label: string; href: string; icon: IconName }[] = [
   { key: 'home', label: 'Home', href: '/home', icon: 'home' },
   { key: 'discover', label: 'Discover', href: '/home/discover?places=1', icon: 'explore' },
+  { key: 'create', label: 'Create', href: '/create', icon: 'plus' },
   { key: 'kitchen', label: 'Kitchen', href: '/kitchen', icon: 'basket' },
   { key: 'more', label: 'You', href: '/menu', icon: 'user' },
 ];
@@ -38,6 +39,7 @@ function under(pathname: string, roots: string[]) {
 }
 
 function section(pathname: string) {
+  if (pathname === '/create') return 'create';
   if (under(pathname, ['/menu'])) return 'more';
   if (under(pathname, PLAN)) return 'plan';
   if (under(pathname, OCCASIONS)) return 'more';
@@ -59,6 +61,7 @@ function selected(pathname: string, key: string) {
 
 // The desktop sidebar lists each destination on its own. A phone tab groups several routes together, so the sidebar uses the real path.
 function sidebarSelected(pathname: string, key: string) {
+  if (key === 'create') return pathname === '/create';
   if (key === 'market') return under(pathname, MARKET);
   if (key === 'dining') return under(pathname, DINING);
   if (under(pathname, MARKET) || under(pathname, DINING)) return false;
@@ -93,7 +96,7 @@ export function TabBar(_props: BottomTabBarProps) {
   const talk = () => { if (!openChloeMode({ returnTo: { pathname } })) router.push('/home/assistant?voice=1' as never); };
   const go = (href: string) => {
     if (pathname === href) return;
-    if (!wide && ITEMS.some(item => item.href === pathname)) router.replace(href as never);
+    if (!wide && href !== '/create' && pathname !== '/create' && ITEMS.some(item => item.href === pathname)) router.replace(href as never);
     else router.push(href as never);
   };
 
@@ -138,6 +141,7 @@ const SIDE_PRIMARY: { key: string; label: string; access: string; href: string; 
   { key: 'plan', label: 'Plan', access: 'Plan Week', href: '/home/meal-plan', icon: 'cal' },
   { key: 'kitchen', label: 'Kitchen', access: 'My Kitchen', href: '/kitchen', icon: 'basket' },
   { key: 'community', label: 'Community', access: 'Community', href: '/challenges/feed', icon: 'users' },
+  { key: 'create', label: 'Create', access: 'Create', href: '/create', icon: 'plus' },
   { key: 'studio', label: 'Studio', access: 'Studio', href: '/studio/create', icon: 'camera' },
 ];
 
