@@ -16,7 +16,7 @@ create table ${listing} (
   created_at bigint not null
 );
 create view ${visible} as
-select p.id, c.owner_id, p.created_at
+select p.id, c.owner_id, p.created_at, v.rendition_path, v.rendition_version
 from ${listing} p
 join ${approval} c on c.id=p.approval_id
 join ${clip} v on v.id=c.upload_id and v.owner_id=c.owner_id
@@ -55,6 +55,12 @@ export function createPrivateReelPublicationStore(db, { verifyBeforePublicWrite,
         const {rows:[result]} = await tx.query(`select id from ${listing} where id=$1 and approval_id=$2`,[id,approvalId]);
         return result || null;
       });
+    },
+    // Internal only: do not serialize the returned object to a viewer.
+    async resolvePlayback(id) {
+      if (!valid(id)) return null;
+      const {rows:[result]} = await db.query(`select rendition_path as path,rendition_version as version from ${visible} where id=$1`,[id]);
+      return result || null;
     },
     async getVisible(id) {
       if (!valid(id)) return null;

@@ -1,3 +1,6 @@
+import express from 'express';
+import { once } from 'node:events';
+import { createStagingReelPlayback } from '../private-reel-staging-playback.js';
 import assert from 'node:assert/strict';
 import { PGlite } from '@electric-sql/pglite';
 import { createPrivateVideoLedger, privateVideoLedgerSchema } from '../private-video-ledger.js';
@@ -133,6 +136,44 @@ describe('unmounted public reel consent boundary',function(){
     await db.query('update cuisine_runtime.private_video_upload set rendition_version=$1 where id=$2',[version,clipId]);
     await ledger.archiveOwned({id:clipId,ownerId:owner});
     assert.equal(await listings.getVisible(otherId),null);
+  });
+
+  it('plays through a staged viewer HTTP endpoint and denies new ranges after owner withdrawal',async()=>{
+    const listings=createPrivateReelPublicationStore(db,{verifyBeforePublicWrite:service.verifyBeforePublicWrite});
+    const staging={CUISINE_STAGING:'1',VERCEL_ENV:'preview',CUISINE_STAGING_VIDEO_ENABLED:'1',
+      CUISINE_STAGING_REEL_PLAYBACK_ENABLED:'1', CUISINE_STAGING_VIDEO_ACCOUNTS:owner+','+outsider,
+      DATABASE_URL:'postgres://fixture@db.ebvxalfksspuclrfstmh.supabase.co/postgres',
+      CUISINE_PRIVATE_MEDIA_BUCKET:'staging-fixture',CUISINE_MEDIA_STORAGE_SECRET:'sb_secret_fake'};
+    let calls=0, replace=false, revokeOnRead=false;
+    const storage={ async read(key,options) {
+      calls++; assert.equal(key,path.split('/').at(-1)); assert.equal(options.ifMatch,version);
+      if(revokeOnRead) await service.withdraw({id:owner},id);
+      return new Response('abc',{status:206,headers:{etag:replace?'"replacement"':version,
+        'content-range':'bytes 0-2/32','content-length':'3',location:'https://storage.invalid/?secret=fake'}});
+    }};
+    assert.equal(createStagingReelPlayback({env:{...staging,VERCEL_ENV:'production'},listings,storage}),null);
+    const handler=createStagingReelPlayback({env:staging,listings,storage});
+    const app=express();
+    app.get('/test/:id',(req,res)=>{req.actor={id:req.get('x-fixture-actor')};return handler(req,res);});
+    const server=app.listen(0,'127.0.0.1');await once(server,'listening');
+    const read=(actor=outsider)=>fetch('http://127.0.0.1:'+server.address().port+'/test/'+otherId,
+      {headers:{'x-fixture-actor':actor,range:'bytes=0-2'}});
+    try {
+      assert.equal((await read()).status,404);
+      await service.request({id:owner},approval);
+      assert.deepEqual(await listings.publish({id:owner},{id:otherId,approvalId:id}),{id:otherId});
+      assert.equal((await read('unknown')).status,404);
+      assert.equal(calls,0);
+      const response=await read();
+      assert.equal(response.status,206); assert.equal(await response.text(),'abc');
+      assert.equal(response.headers.get('location'),null);
+      assert.equal(response.headers.get('cache-control'),'private, no-store');
+      replace=true;
+      assert.equal((await read()).status,404);
+      replace=false;revokeOnRead=true;
+      assert.equal((await read()).status,404);
+      assert.equal((await read()).status,404); assert.equal(calls,3);
+    } finally { server.closeAllConnections();await new Promise(resolve=>server.close(resolve)); }
   });
 
 });
