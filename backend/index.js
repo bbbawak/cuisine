@@ -4073,6 +4073,15 @@ const mealMeDiscovery = createMealMeDiscovery({
     return database.consumeLimit(...args);
   },
 });
+// Local readiness only: this endpoint never contacts MealMe or consumes quota.
+app.get('/api/commerce/discovery/readiness', (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+  if (!req.actor?.id) return res.status(401).json({ status: 'sign_in_required' });
+  const key = process.env.MEALME_API_KEY?.trim();
+  const ready = Boolean(database && key && !/[\x00-\x20\x7f]/.test(key) &&
+    process.env.MEALME_DISCOVERY_ENABLED === '1' && process.env.MEALME_DISCOVERY_API === 'v2');
+  return res.json({ ready });
+});
 app.post('/api/commerce/discovery', async (req, res) => {
   res.set('Cache-Control', 'private, no-store');
   const result = await mealMeDiscovery({ actorId: req.actor?.id, body: req.body });
