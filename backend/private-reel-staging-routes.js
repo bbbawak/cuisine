@@ -1,3 +1,4 @@
+import { rehearsalHTML, rehearsalJS } from './private-reel-rehearsal-ui.js';
 import { privateVideoStagingConfig } from './private-reel-staging-config.js';
 import { createPrivateMediaStorage, privateMediaSettings } from './private-reel-staging-storage.js';
 import { supabaseDirectVideoStorage } from './private-reel-staging-upload.js';
@@ -13,6 +14,13 @@ export function mountStagingReels(app,{env=process.env,getDatabase=()=>null,stor
   storage ||= createPrivateMediaStorage({settings});
   metadata ||= supabaseDirectVideoStorage({settings});
   const base='/api/staging/reels';
+  const shell=(type,body)=>(_req,res)=>{
+    res.set({'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY',
+      'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; media-src blob:; frame-ancestors 'none'"});
+    res.type(type).send(body);
+  };
+  app.get('/api/staging/reels-rehearsal',shell('html',rehearsalHTML));
+  app.get('/api/staging/reels-rehearsal.js',shell('js',rehearsalJS));
   const serve=fn=>async(req,res)=>{
     res.set('Cache-Control','private, no-store');
     if (!cfg.owners.includes(req.actor?.id))return res.status(404).end();
@@ -28,8 +36,22 @@ export function mountStagingReels(app,{env=process.env,getDatabase=()=>null,stor
       return res.status([400,401,404].includes(e.status)?e.status:503).end();
     }
   };
+  app.get(base+'/ready',serve(async(req,res)=>{
+    const {rows:clips}=await getDatabase().query(`select v.id from cuisine_reel_rehearsal.private_video_upload v
+      join cuisine_reel_rehearsal.rendition_registration r on r.path=v.rendition_path and r.owner_id=v.owner_id
+      where v.owner_id=$1 and v.status='ready' and v.archived_at is null order by v.created_at desc,v.id limit 20`,[req.actor.id]);
+    const {rows:shared}=await getDatabase().query(`select id from cuisine_reel_rehearsal.visible_private_reel_publication where owner_id=$1 order by created_at desc,id limit 20`,[req.actor.id]);
+    res.json({clips,shared});
+  }));
   app.post(base,serve(async(req,res,service,listings)=>{
-    const {personId,...input}=req.body||{};
+    const {personId,clipId,...input}=req.body||{};
+    if(clipId!==undefined){
+      if(typeof clipId!=='string'||!/^[a-f0-9]{32}$/.test(clipId)||input.renditionPath!==undefined)return res.status(400).end();
+      const ledger=createPrivateVideoLedger(getDatabase());
+      const clip=await ledger.readyOwnedRendition({ownerId:req.actor.id,id:clipId});
+      if(!clip)return res.status(404).end();
+      input.renditionPath=clip.path;
+    }
     if(personId!==undefined&&personId!==req.actor.id)return res.status(400).end();
     const consent=await service.request(req.actor,input);
     const listing=await listings.publish(req.actor,{id:consent.id,approvalId:consent.id});
