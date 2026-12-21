@@ -36,6 +36,14 @@ jobs:
           'test/chloe*.test.js' 'test/*voice*.test.js' test/agent.test.js
           'test/grocery*.test.js' 'test/kroger*.test.js' test/live-tools.test.js
 
+      - name: Verify FFmpeg is available for media acceptance tests
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
+          ffprobe -version
       - name: Full backend test suite (synthetic credentials only)
         run: npm test --prefix backend
       - name: Offline voice and provider readiness fixtures
