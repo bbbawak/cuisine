@@ -63,7 +63,7 @@ function isFreeAccount(value, depth = 0) {
   return Object.values(value).some((item) => isFreeAccount(item, depth + 1));
 }
 
-async function searchV2({ fetcher, key, signal, zipCode, query, type }) {
+async function searchV2({ fetcher, key, signal, zipCode, query, type, fulfillment }) {
   const options = {
     method: 'GET', headers: { accept: 'application/json', Authorization: 'Bearer ' + key },
     redirect: 'error', signal,
@@ -73,7 +73,7 @@ async function searchV2({ fetcher, key, signal, zipCode, query, type }) {
   const url = new URL(v2Search);
   url.search = new URLSearchParams({
     address: zipCode, query: query.trim(), merchantType: type,
-    fulfillment: 'delivery', limit: '8',
+    fulfillment, limit: '8',
   });
   const data = (await boundedJson(await fetcher(url, options)))?.data;
   if (!Array.isArray(data?.restaurants)) return unavailable();
@@ -96,11 +96,11 @@ export function createMealMeDiscovery({
     if (!key || /[\x00-\x20\x7f]/.test(key)) return response(503, { status: 'unconfigured' });
     const version = env.MEALME_DISCOVERY_API || 'v3';
     if (!['v2', 'v3'].includes(version)) return response(503, { status: 'unconfigured' });
-    const { latitude, longitude, zipCode, type, query = '' } = body || {};
+    const { latitude, longitude, zipCode, type, query = '', fulfillment = 'delivery' } = body || {};
     const validLocation = version === 'v2'
       ? typeof zipCode === 'string' && /^[0-9]{5}$/.test(zipCode)
       : coord(latitude, 90) && coord(longitude, 180);
-    if (!validLocation || !['grocery', 'restaurant'].includes(type) ||
+    if (!validLocation || !['pickup', 'delivery'].includes(fulfillment) || !['grocery', 'restaurant'].includes(type) ||
         typeof query !== 'string' || query.length > 80 || /[\x00-\x1f\x7f]/.test(query)) {
       return response(400, { status: 'invalid_search' });
     }
@@ -111,12 +111,12 @@ export function createMealMeDiscovery({
         return response(429, { status: 'rate_limited' });
       }
       const signal = AbortSignal.timeout(timeoutMs ?? (version === 'v2' ? 30_000 : 4_000));
-      if (version === 'v2') return await searchV2({ fetcher, key, signal, zipCode, query, type });
+      if (version === 'v2') return await searchV2({ fetcher, key, signal, zipCode, query, type, fulfillment });
       const url = new URL(endpoint);
       // Neighborhood precision only; never forward a street address or caller identity.
       url.search = new URLSearchParams({
         query: query.trim(), latitude: latitude.toFixed(2), longitude: longitude.toFixed(2),
-        store_type: type, fetch_quotes: 'false', maximum_miles: '5',
+        store_type: type, pickup: String(fulfillment === 'pickup'), fetch_quotes: 'false', maximum_miles: '5',
         projections: '_id,name,address,type,is_open', use_new_db: 'true', page: '0',
       });
       const upstream = await fetcher(url, {

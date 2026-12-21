@@ -159,7 +159,7 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
       {grocery?action('My grocery lists',()=>router.push('/cookbook/shopping')):null}
       {action('Open Maps',()=>maps(query.trim()||(grocery?'grocery stores':'restaurants'),area.trim()||'near me'))}
     </View>
-    <MealMeDiscoveryPanel key={kind} kind={kind} area={area} query={query} />
+    <MealMeDiscoveryPanel key={kind} kind={kind} area={area} query={query} preferredFulfillment={grocery && channel !== 'in-store' ? channel : undefined} />
     {busy?<View style={{flexDirection:'row',alignItems:'center',gap:9}}><ActivityIndicator color={c.accent}/><Text accessibilityLiveRegion="polite" style={{color:c.textMuted}}>Checking available providers…</Text></View>:null}
     {errors.map((error,index)=><Text key={index} accessibilityLiveRegion="polite" style={{color:c.error}}>{error}</Text>)}
     <View style={{flexDirection:desktop&&grocery?'row':'column',gap:16,alignItems:'stretch'}}>

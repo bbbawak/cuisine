@@ -1,5 +1,6 @@
 import { weatherForecast } from './chloe-weather.js';
 import { groceryListHandlers } from './grocery-list-routes.js';
+import { sharedGroceryHandlers } from './shared-grocery-routes.js';
 import { krogerCallback, krogerRoutes } from './kroger-routes.js';
 import { canSendChloePhoto, isHotOilPhoto } from '../shared/chloe-photo-intent.js';
 import { createInstacartList, nearbyInstacartStores } from './grocery-checkout.js';
@@ -3556,6 +3557,12 @@ function chefDeps(req, life, pantry) {
 const accountGroceryLists = groceryListHandlers(() => database);
 app.get('/api/shopping/lists', accountGroceryLists.read);
 app.put('/api/shopping/lists/:id', accountGroceryLists.save);
+const sharedGroceryLists = sharedGroceryHandlers(() => database);
+app.get('/api/shopping/shared', sharedGroceryLists.read);
+app.post('/api/shopping/shared', sharedGroceryLists.create);
+app.post('/api/shopping/shared/join', sharedGroceryLists.join);
+app.put('/api/shopping/shared/:id', sharedGroceryLists.save);
+app.post('/api/shopping/shared/:id/close', sharedGroceryLists.close);
 
 // Per-person and global hourly caps keep paid provider lookups bounded.
 const lookupBucket = (req) => req.actor?.id || crypto.createHash('sha256').update(String(req.socket.remoteAddress || 'local')).digest('hex');

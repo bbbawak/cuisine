@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { recipes } from '../data.js';
 import { STARTER_COLLECTION } from '../../shared/starter-collection.js';
 import { REFERENCE_PLATES } from '../../shared/reference-plates.js';
@@ -19,7 +20,7 @@ describe('50-recipe starter collection', () => {
   it('keeps the six reference plates on the matching recipes', () => {
     for (const [id, plate] of Object.entries(REFERENCE_PLATES)) {
       assert.equal(String(plate.image).startsWith('/photos/'), true, plate.image);
-      assert.equal(fs.existsSync(`/Users/bcube/cuisine/web${plate.image}`), true, plate.image);
+      assert.equal(fs.existsSync(fileURLToPath(new URL(`../../web${plate.image}`, import.meta.url))), true, plate.image);
       assert.ok(STARTER_COLLECTION.some((item) => item.id === id), id);
     }
   });

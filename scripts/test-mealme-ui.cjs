@@ -30,9 +30,9 @@ test('sends only ZIP, lane and bounded query after explicit readiness', async ()
     if (++calls === 1) return { ready: true };
     assert.equal(url, base + '/api/commerce/discovery');
     assert.equal(init.method, 'POST');
-    assert.deepEqual(JSON.parse(init.body), { zipCode: '30303', type: 'restaurant', query: 'pizza'.repeat(16) });
+    assert.deepEqual(JSON.parse(init.body), { zipCode: '30303', type: 'restaurant', fulfillment: 'pickup', query: 'pizza'.repeat(16) });
     return { status: 'ok', stores: [store] };
-  }, base, 'restaurant', ' 30303 ', 'pizza'.repeat(20), signal());
+  }, base, 'restaurant', ' 30303 ', 'pizza'.repeat(20), signal(), 'pickup');
   assert.deepEqual(result, [store]);
 });
 test('expired session and rate limits have actionable copy', async () => {

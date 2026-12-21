@@ -7,7 +7,7 @@ on:
 jobs:
   acceptance:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -41,4 +41,5 @@ jobs:
       - name: Offline voice and provider readiness fixtures
         run: node --test scripts/voice-transport-startup.test.cjs scripts/preview-readiness.test.mjs scripts/test-mealme-ui.cjs
       - name: Production web build
+        if: ${{ !cancelled() }}
         run: npm run build:web
