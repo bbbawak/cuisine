@@ -37,5 +37,21 @@ describe('MealMe checkout preview (mocked API only)', () => {
     }});
     const r=await f('menu',{actorId:'user',body:{restaurantId:'fixture',fulfillment:'delivery',zipCode:'30303',latitude:33,longitude:-84,query:'rice'}});
     assert.equal(r.status,200);assert.equal(r.body.items[0].requiresOptions,false);assert.equal(r.body.items[1].requiresOptions,true);
+    assert.equal(r.body.orderable,true);
+  });
+});
+
+describe('MealMe menu availability boundary', () => {
+  it('preserves explicit false and reports a missing orderability flag as unknown', async () => {
+    for (const fixture of [undefined, false]) {
+      const run=createMealMeCheckoutPreview({
+        env:{MEALME_API_KEY:'fixture-key',MEALME_CHECKOUT_PREVIEW_ENABLED:'1',MEALME_DISCOVERY_API:'v2'},
+        consumeLimit:async()=>true,
+        fetcher:async(url)=>new Response(JSON.stringify({data:String(url).endsWith('/account')?{apiCallsFree:true}:{orderable:fixture,items:[]}}),{headers:{'content-type':'application/json'}})
+      });
+      const result=await run('menu',{actorId:'fixture',body:{restaurantId:'fixture',fulfillment:'delivery',zipCode:'30309',latitude:33,longitude:-84,query:''}});
+      assert.equal(result.status,200);
+      assert.equal(result.body.orderable,fixture??null);
+    }
   });
 });

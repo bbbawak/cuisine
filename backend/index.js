@@ -3571,6 +3571,7 @@ app.get('/api/dining/search', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   try {
     if (!database && (process.env.NODE_ENV === 'production' || process.env.VERCEL)) return res.status(503).json({ error: 'Live restaurant search is not available here. Open Maps to browse restaurants.' });
+    if (!process.env.GOOGLE_PLACES_API_KEY?.trim()) return res.status(503).json({ code: 'dining_provider_unconfigured', error: 'Google restaurant search is not connected on this server.' });
     if (database && (!await database.consumeLimit(`dining-search:${lookupBucket(req)}`, 15, 3600) || !await database.consumeLimit('dining-search:total', 200, 3600))) return res.status(429).json({ error: 'Please wait before searching again.' });
     res.json(await findRestaurants({ query: req.query.q, area: req.query.area, apiKey: process.env.GOOGLE_PLACES_API_KEY }));
   } catch (error) {

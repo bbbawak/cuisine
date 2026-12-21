@@ -10,13 +10,13 @@ import { GroceryCheckout } from '@/features/plan/GroceryCheckout';
 import { kitchen, type ShopItem } from '@/lib/kitchen';
 import { requestJson } from '@/lib/http';
 import { getApiUrl } from '@/utils/api';
-import { MealMeDiscoveryPanel } from './MealMeDiscoveryPanel';
+import { MealMeDiscoveryPanel, MealMeStoreResults } from './MealMeDiscoveryPanel';
+import { searchDining, type DiningSearch } from './mealMeSearch';
 import { shoppingQuantityError } from '@/lib/shopping';
 import { marketSearchItems, marketSearchPath, marketHttpsUrl, marketMoney, marketMapsUrl } from '../../../shared/market-ui';
 
 type CommerceKind = 'grocery' | 'restaurant';
 type Channel = 'pickup' | 'delivery' | 'in-store';
-type Restaurant = { id: string; name: string; address: string };
 type Retailer = { key: string; name: string };
 type Price = { retailer: string; store: string; item: string; product: string; amount: number; kind: string; size: string; checkedAt: string; purchase?: { packages: number; total: number }; url?: string };
 type Basket = { store: string; subtotal: number; complete: boolean; missing: string[] };
@@ -37,7 +37,7 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
   const [area, setArea] = useState(typeof params.area === 'string' ? params.area : '');
   const [channel, setChannel] = useState<Channel>('pickup');
   const [searchedChannel, setSearchedChannel] = useState<Channel>('pickup');
-  const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
+  const [dining, setDining] = useState<DiningSearch | null>(null);
   const [retailers, setRetailers] = useState<Retailer[]>([]);
   const [coverage, setCoverage] = useState<Coverage | null>(null);
   const [searched, setSearched] = useState(false);
@@ -60,7 +60,7 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
     // Parameter updates on an existing route must not leave old search fields.
     setQuery(typeof params.q === 'string' ? params.q : '');
     setArea(typeof params.area === 'string' ? params.area : '');
-    setBusy(false); setSearched(false); setCoverage(null); setRestaurants([]); setRetailers([]); setErrors([]);
+    setBusy(false); setSearched(false); setCoverage(null); setDining(null); setRetailers([]); setErrors([]);
     if (grocery) {
       if (!params.area) kitchen.groceryZip().then(saved => { if (active && saved) setArea(old => old || saved.zip); }).catch(() => {});
     }
@@ -82,12 +82,12 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
     if (needs.error) { setErrors([needs.error]); return; }
     controller.current?.abort();
     const request = new AbortController(); controller.current = request;
-    setBusy(true); setErrors([]); setSearched(false); setRestaurants([]); setRetailers([]); setCoverage(null);
+    setBusy(true); setErrors([]); setSearched(false); setDining(null); setRetailers([]); setCoverage(null);
     setResultArea(location); setResultQuery(selectedQuery.trim()); setSearchedChannel(channel); setSearchedCount(needs.items.length); setStoreFilter('');
     try {
       if (!grocery) {
-        const result = await api<{ restaurants: Restaurant[] }>('/api/dining/search?' + new URLSearchParams({ q: selectedQuery.trim().slice(0,120), area: location }), request.signal);
-        if (controller.current === request && !request.signal.aborted) setRestaurants(Array.isArray(result.restaurants) ? result.restaurants : []);
+        const result = await searchDining(requestJson, getApiUrl(), location, selectedQuery, request.signal, channel === 'delivery' ? 'delivery' : 'pickup');
+        if (controller.current === request && !request.signal.aborted) setDining(result);
       } else {
         // No price request is necessary if the user only wants nearby stores.
         const results = await Promise.allSettled([
@@ -158,6 +158,10 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
         <TextInput accessibilityLabel={grocery?'US ZIP code':'City or ZIP'} placeholder={grocery?'US ZIP code':'City or ZIP'} placeholderTextColor={c.textMuted} value={area} onChangeText={setArea} keyboardType={grocery?'number-pad':'default'} maxLength={grocery?5:80} onSubmitEditing={()=>void search()} style={{...field,backgroundColor:c.surface,minWidth:0,flex:1}}/>
       </View>
       {grocery?<View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{modes.map(mode=><Pressable key={mode.key} accessibilityRole="button" accessibilityState={{selected:channel===mode.key}} onPress={()=>setChannel(mode.key)} style={{minHeight:44,justifyContent:'center',paddingHorizontal:14,borderRadius:100,backgroundColor:channel===mode.key?c.lime:'rgba(255,255,255,0.12)'}}><Text style={{color:channel===mode.key?c.wash:c.washInk,fontFamily:'Figtree_600SemiBold'}}>{mode.label}</Text></Pressable>)}</View>:<View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{cuisines.map(cuisine=><Pressable key={cuisine} accessibilityRole="button" onPress={()=>{setQuery(cuisine);if(area.trim())void search(cuisine)}} style={{minHeight:44,paddingHorizontal:14,justifyContent:'center',borderRadius:100,backgroundColor:'rgba(255,255,255,0.12)'}}><Text style={{color:c.washInk,fontFamily:'Figtree_600SemiBold'}}>{cuisine}</Text></Pressable>)}</View>}
+      {!grocery ? <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
+        {modes.filter(mode=>mode.key !== 'in-store').map(mode => <Pressable key={mode.key} accessibilityRole="button" accessibilityLabel={'MealMe ' + mode.label} accessibilityState={{selected: channel === mode.key}} onPress={() => setChannel(mode.key)} style={{minHeight:44,justifyContent:'center',paddingHorizontal:14,borderRadius:100,backgroundColor:channel===mode.key?c.lime:'rgba(255,255,255,0.12)'}}><Text style={{color:channel===mode.key?c.wash:c.washInk,fontFamily:'Figtree_600SemiBold'}}>{mode.label}</Text></Pressable>)}
+        <Text style={{color:c.washMuted,fontSize:13,alignSelf:'center'}}>Applies when searching MealMe by ZIP</Text>
+      </View> : null}
       <Tap disabled={busy} onPress={()=>void search()} style={{minHeight:50,justifyContent:'center',backgroundColor:c.lime,borderRadius:15,opacity:busy ? 0.65 : 1}}><Text style={{color:c.wash,textAlign:'center',fontFamily:'Figtree_700Bold'}}>{busy?'Searching…':grocery?'Compare nearby prices':'Find restaurants'}</Text></Tap>
     </View></Rise>
     <View style={{flexDirection:'row',flexWrap:'wrap',gap:10}}>
@@ -166,7 +170,7 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
       {action('Open Maps',()=>maps(marketMapsUrl(kind, query, area)))}
     </View>
     {!grocery && (params.mode === 'reserve' || params.mode === 'order') ? <Text style={{ color: c.textMuted }}>{params.mode === 'reserve' ? 'Open a restaurant’s listing to check availability and reserve a table.' : 'Review menus, delivery and pickup options with the restaurant.'} Chloe does not submit it for you.</Text> : null}
-    <MealMeDiscoveryPanel key={kind} kind={kind} area={area} query={query} preferredFulfillment={grocery && channel !== 'in-store' ? channel : undefined} />
+    {grocery ? <MealMeDiscoveryPanel key={kind} kind={kind} area={area} query={query} preferredFulfillment={channel !== 'in-store' ? channel : undefined} /> : null}
     {busy?<View style={{flexDirection:'row',alignItems:'center',gap:9}}><ActivityIndicator color={c.accent}/><Text accessibilityLiveRegion="polite" style={{color:c.textMuted}}>Checking available providers…</Text></View>:null}
     {errors.map((error,index)=><Text key={index} accessibilityLiveRegion="polite" style={{color:c.error}}>{error}</Text>)}
     <View style={{flexDirection:desktop&&grocery?'row':'column',gap:16,alignItems:'stretch'}}>
@@ -214,11 +218,18 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
           {coverage?.unsupported?.length?label('Live adapter unavailable: '+coverage.unsupported.join(', ')):null}
           {!searched&&!busy?label('Use quantities such as 2 lb chicken or add items to your grocery list. An empty search checks available retailers.'):null}
         </>:<>
-          {restaurants.map(place=><View key={place.id} style={{borderTopWidth:1,borderColor:c.line,paddingVertical:14,gap:10}}>
+          {dining?.source === 'mealme' ? <>
+            {label('Source: MealMe · ' + (searchedChannel === 'delivery' ? 'Delivery' : 'Pickup') + ' · Search only')}
+            {dining.stores.length ? <MealMeStoreResults stores={dining.stores} area={resultArea} query={resultQuery} fulfillment={searchedChannel === 'delivery' ? 'delivery' : 'pickup'} /> :
+              label('No restaurants were returned by MealMe. Try another ZIP or cuisine, or open Maps.')}
+          </> : null}
+          {dining?.source === 'google' ? label('Source: Google Maps') : null}
+          {dining?.source === 'google' ? dining.places.map(place=><View key={place.id} style={{borderTopWidth:1,borderColor:c.line,paddingVertical:14,gap:10}}>
             <View style={{flexDirection:'row',alignItems:'center',gap:12}}><View style={{backgroundColor:c.accentSoft,borderRadius:15,padding:12}}><Icon name="utensils" size={22} color={c.accent}/></View><View style={{flex:1}}><Text style={{color:c.text,fontFamily:'Figtree_700Bold',fontSize:19}}>{place.name}</Text>{label(place.address)}</View></View>
             {action('Menu, hours & directions',()=>maps(marketMapsUrl('restaurant', place.name, place.address, place.id)),true)}
-          </View>)}
-          {searched&&!busy&&!restaurants.length?label('No restaurant results. Try another cuisine or check Maps.'):null}
+          </View>) : null}
+          {dining?.source === 'google' && !dining.places.length ? label('No restaurant results from Google Maps. Try another cuisine or open Maps.') : null}
+          {searched && errors.length ? action('Retry restaurant search', () => void search()) : null}
           {!searched&&!busy?label('Search nearby restaurants by city or ZIP code. Review menus and availability on the restaurant’s listing. Chloe does not place orders or reservations.'):null}
         </>}
       </View>

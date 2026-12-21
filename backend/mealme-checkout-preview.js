@@ -37,7 +37,7 @@ export function createMealMeCheckoutPreview({ env = process.env, fetcher = globa
         url.search = new URLSearchParams({zipCode,latitude:String(latitude),longitude:String(longitude),fulfillment,query:query.trim(),limit:'20'});
         const data=(await boundedJson(await fetcher(url,{...options,method:'GET'})))?.data;
         if (!Array.isArray(data?.items)) return unavailable();
-        return reply(200,{orderable:data.orderable===true,items:data.items.slice(0,50).filter(i=>validText(i.id,350)&&validText(i.name,160)&&cents(i.priceCents)&&!i.id.includes(key)&&!i.name.includes(key)).map(i=>({
+        return reply(200,{orderable:typeof data.orderable==='boolean'?data.orderable:null,items:data.items.slice(0,50).filter(i=>validText(i.id,350)&&validText(i.name,160)&&cents(i.priceCents)&&!i.id.includes(key)&&!i.name.includes(key)).map(i=>({
           id:i.id,name:i.name,priceCents:i.priceCents, // Only no-option items are supported in this initial preview.
           requiresOptions: !Array.isArray(i.groups) || i.groups.length>0,
         }))});

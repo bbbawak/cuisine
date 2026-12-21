@@ -10,13 +10,12 @@ export function MealMeDiscoveryPanel({ kind, area, query, preferredFulfillment }
   const { colors: c } = useTheme();
   const [fulfillment, setFulfillment] = useState<'pickup' | 'delivery'>(preferredFulfillment || 'pickup');
   useEffect(() => { if (preferredFulfillment) setFulfillment(preferredFulfillment); }, [preferredFulfillment]);
-  const [activeStore,setActiveStore]=useState('');
   const [status, setStatus] = useState('');
   const [stores, setStores] = useState<MealMeStore[]>([]);
   const [busy, setBusy] = useState(false);
   const active = useRef<AbortController | null>(null);
   useEffect(() => {
-    setStatus(''); setStores([]); setBusy(false); setActiveStore('');
+    setStatus(''); setStores([]); setBusy(false);
     return () => { active.current?.abort(); active.current = null; };
   }, [area, query, kind, fulfillment]);
 
@@ -45,11 +44,19 @@ export function MealMeDiscoveryPanel({ kind, area, query, preferredFulfillment }
       <Text style={{ color: c.text, textAlign: 'center' }}>{busy ? 'Searching…' : `Search MealMe ${fulfillment}`}</Text>
     </Pressable>
     {status ? <Text accessibilityLiveRegion="polite" style={{ color: c.textMuted }}>{status}</Text> : null}
+    <MealMeStoreResults key={JSON.stringify([area, query, fulfillment, stores.map(store=>store.id)])} stores={stores} area={area} query={query} fulfillment={fulfillment} />
+  </View>;
+}
+
+export function MealMeStoreResults({ stores, area, query, fulfillment }: { stores: MealMeStore[]; area: string; query: string; fulfillment: 'pickup' | 'delivery' }) {
+  const { colors: c } = useTheme();
+  const [activeStore, setActiveStore] = useState('');
+  return <>
     {stores.map(store => <View key={store.id} style={{ gap: 4 }}>
       <Text style={{ color: c.text, fontWeight: '700' }}>{store.name}</Text>
-      <Text style={{ color: c.textMuted }}>{[[store.city, store.region].filter(Boolean).join(', '), store.open === null ? '' : store.open ? 'Reported open' : 'Reported closed'].filter(Boolean).join(' · ')}</Text>
+      <Text style={{ color: c.textMuted }}>{[[store.city, store.region].filter(Boolean).join(', '), store.open === null ? '' : store.open ? 'Reported open' : 'Reported closed', store.orderable === true && store.open !== false ? 'Checkout offered' : store.orderable === false ? 'Menu only' : ''].filter(Boolean).join(' · ')}</Text>
       <Pressable accessibilityRole="button" onPress={()=>setActiveStore(activeStore===store.id?'':store.id)} style={{minHeight:44,justifyContent:'center'}}><Text style={{color:c.accent}}>{activeStore===store.id?'Close menu':'View menu'}</Text></Pressable>
       {activeStore===store.id ? <MealMeCheckoutPreview key={store.id+fulfillment} store={store} area={area} query={query} fulfillment={fulfillment}/> : null}
     </View>)}
-  </View>;
+  </>;
 }

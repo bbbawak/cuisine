@@ -117,3 +117,18 @@ test('v2 rejects street addresses as search inputs and honors the global off swi
   assert.equal((await run()({ ...zipSearch, body: { ...zipSearch.body, zipCode:'123 Main Street' } })).status, 400);
   assert.equal((await run({env:{...v2Env, MEALME_DISCOVERY_ENABLED:'0'}})(zipSearch)).body.status, 'disabled');
 });
+
+test('v2 presents confirmed checkout stores first without promoting closed or ambiguous stores', async () => {
+  const run = createMealMeDiscovery({ env: v2Env, consumeLimit: yes, fetcher: async url => {
+    if (new URL(url).pathname.endsWith('/account')) return success({ data: { apiCallsFree: true } });
+    return success({ data: { restaurants: [
+      { id: 'menu', name: 'Menu only', orderable: false, isOpen: true },
+      { id: 'closed', name: 'Closed', orderable: true, isOpen: false },
+      { id: 'unknown', name: 'Unknown', orderable: 'true' },
+      { id: 'open', name: 'Checkout offered', orderable: true, isOpen: true },
+    ] } });
+  }});
+  const result = await run(zipSearch);
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.body.stores.map(x=>[x.id,x.orderable]), [['open',true],['menu',false],['closed',true],['unknown',undefined]]);
+});

@@ -48,6 +48,7 @@ function selectStores(payload, type, key) {
       city: safe(store.address?.city, 80),
       region: safe(store.address?.state, 40),
       open: typeof store.is_open === 'boolean' ? store.is_open : null,
+      ...(typeof store.orderable === 'boolean' ? { orderable: store.orderable } : {}),
     });
     if (stores.length >= 20) break;
   }
@@ -81,9 +82,11 @@ async function searchV2({ fetcher, key, signal, zipCode, query, type, fulfillmen
   const stores = data.restaurants.map((store) => ({
     _id: store?.id, name: store?.name, type,
     address: typeof store?.address === 'object' ? store.address : undefined,
-    is_open: store?.isOpen,
+    is_open: store?.isOpen, orderable: store?.orderable,
   }));
-  return response(200, { status: 'ok', source: 'mealme', stores: selectStores({ stores }, type, key), ...(coord(data.location?.latitude, 90) && coord(data.location?.longitude, 180) ? { location: { latitude: data.location.latitude, longitude: data.location.longitude } } : {}) });
+  const eligible = (store) => store.orderable === true && store.open !== false ? 1 : 0;
+  const displayed = selectStores({ stores }, type, key).sort((a,b) => eligible(b) - eligible(a));
+  return response(200, { status: 'ok', source: 'mealme', stores: displayed, ...(coord(data.location?.latitude, 90) && coord(data.location?.longitude, 180) ? { location: { latitude: data.location.latitude, longitude: data.location.longitude } } : {}) });
 }
 
 export function createMealMeDiscovery({
