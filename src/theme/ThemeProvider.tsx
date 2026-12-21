@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { Platform } from 'react-native';
+import { Platform, useColorScheme } from 'react-native';
 import { darkColors, lightColors, ThemeColors } from './tokens';
 
 export type ThemeChoice = 'system' | 'light' | 'dark';
@@ -19,6 +19,7 @@ const ThemeContext = createContext<ThemeValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [choice, setChoiceState] = useState<ThemeChoice>('light');
+  const systemScheme = useColorScheme();
 
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY).then((saved) => {
@@ -33,9 +34,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     AsyncStorage.setItem(STORAGE_KEY, next).catch(() => undefined);
   };
 
-  // The attached look is the ivory paper. A dark operating system does not replace it.
-  // Dark stays available when someone chooses it in settings.
-  const scheme: 'light' | 'dark' = choice === 'dark' ? 'dark' : 'light';
+  const scheme: 'light' | 'dark' = choice === 'system' ? (systemScheme === 'dark' ? 'dark' : 'light') : choice;
   const colors = scheme === 'dark' ? darkColors : lightColors;
 
   useEffect(() => {

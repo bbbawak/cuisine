@@ -35,6 +35,7 @@ import { apiOriginFallbacks, catalogFromWritten } from '../../shared/search-acce
 import { recipes as writtenRecipes } from '../../backend/data.js';
 import { cuisineDirectory, CuisineEntry } from '../../shared/catalog-model';
 import { discoveryPicks } from '../../shared/discovery-picks';
+import { writtenHomeMealCatalog } from '../../shared/home-curation';
 type SearchOptions = { q?: string; country?: string; sort?: string; cuisine?: string; diet?: string; avoid?: string; creator?: string; ai?: string; tested?: string; time?: number; difficulty?: string; meal?: string; source?: string; ingredients?: string; equipment?: string; exclude?: string };
 export async function searchPublishedCatalog(options: SearchOptions, page: number, seed = '', limit = 12, cursor = '', signal?:AbortSignal): Promise<{plan?:ReturnType<typeof buildSearchPlan>;total?:number;named?:number;unrecorded?:any[];relatedDishes?:{name:string;countries?:string[];recipeId?:string}[];clarifications?:{name:string;label?:string;code?:string;kind?:string}[];geographic?:{kind?:string;name?:string;countryName?:string}|null;recipes: Recipe[]; hasMore: boolean; suggestions: string[]; completions?: string[]; related?: Recipe[]; excluded?: Recipe[]; longer?: Recipe[]; dishes?: {name:string;summary?:string;recipeId?:string;countries?:string[];aliases?:string[];source?:string;meals?:string[]}[]; country?: {code:string;name:string}|null; communityUnavailable:boolean; nextCursor?:string|null; writtenCatalog?:boolean;regional?:import('./regional').RegionalView|null;corrected?:string;asked?:string;ignored?:string[];proposed?:{name:string;summary?:string;cuisine?:string}[];proposedPending?:boolean;versions?:{name:string;place:string;cuisine:string;summary?:string}[];adaptations?: Recipe[]; notice?: string; alternatives?: (Recipe & { constraintNote?: string })[]}> {
   const pageSize = seed ? 4 : limit;
@@ -85,7 +86,7 @@ export function writtenDiscoverPlace(cuisine: string): Recipe[] {
 
 // Home can render a small, real editorial set while the live catalog is warming up.
 export function writtenHomeMeals(meal: 'breakfast' | 'lunch' | 'dinner'): Recipe[] {
-  return catalogFromWritten(writtenRecipes, { meal, time: 45 }, 0, 48, searchCatalog).recipes as Recipe[];
+  return writtenHomeMealCatalog(writtenRecipes as Recipe[], meal);
 }
 
 export function writtenRecipeById(id: string): Recipe | null {

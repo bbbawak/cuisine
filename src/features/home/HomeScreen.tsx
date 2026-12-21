@@ -161,10 +161,10 @@ function MealShelf({ meal, title, note }: { meal: HomeMeal; title: string; note:
   }, [meal]);
   const { data, loading, error, reload } = useLoad(load);
   const localPicks = useMemo(() => chooseHomePicks(mealCards(rankMealDishes(
-    writtenHomeMeals(meal).filter((recipe) => recipe.ingredients?.length && recipe.steps?.length && recipe.quality?.status !== 'blocked'),
+    writtenHomeMeals(meal),
     { day: homeDay() },
   ), meal, 16)), [meal]);
-  const items = data?.items.length ? data.items : (loading || error ? localPicks : []);
+  const items = data?.items.length ? data.items : localPicks;
   const bundled = data?.items.length ? data.bundled : items.length > 0;
   if (items.length) {
     const [lead, ...more] = items;

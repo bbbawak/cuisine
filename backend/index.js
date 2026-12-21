@@ -1,3 +1,4 @@
+import { databaseTarget, isStagingDatabase } from './database-target.js';
 import { weatherForecast } from './chloe-weather.js';
 import { groceryListHandlers } from './grocery-list-routes.js';
 import { krogerCallback, krogerRoutes } from './kroger-routes.js';
@@ -461,8 +462,7 @@ if (database || process.env.VERCEL) {
       if(['/accounts/register','/accounts/login'].includes(req.path)){const bucket=crypto.createHash('sha256').update(req.socket.remoteAddress||'local').digest('hex');if(!await database.consumeLimit(`${req.path}:${bucket}`,req.path.endsWith('register')?10:30,900))return res.status(429).json({error:'Too many account attempts. Please wait before trying again.'});}
       if(/^\/(social|cookbook)(\/|$)/.test(req.path))return res.status(410).json({error:'This older endpoint has been replaced by Community and your personal Cookbook.'});
       const publicAccount=/^\/accounts\/(register|login)$/.test(req.path);
-      const stagingHost = !String(process.env.DATABASE_URL || '').includes('krmxdqohgonudtllgzfm');
-      const stagingProvision = req.method === 'POST' && req.path === '/accounts/provision' && process.env.CUISINE_STAGING === '1' && stagingHost && process.env.CUISINE_PROVISION_KEY && String(req.headers['x-cuisine-provision-key'] || '') === process.env.CUISINE_PROVISION_KEY;
+      const stagingProvision = req.method === 'POST' && req.path === '/accounts/provision' && isStagingDatabase() && process.env.CUISINE_PROVISION_KEY && String(req.headers['x-cuisine-provision-key'] || '') === process.env.CUISINE_PROVISION_KEY;
       // The cook planner reads the catalog and the pantry sent with the request. It uses no AI and stores nothing, so guests can use it.
       const publicPantryScan = req.method === 'POST' && req.path === '/pantry/read';
       if (publicPantryScan) {
@@ -519,9 +519,7 @@ if (database || process.env.VERCEL) {
   });
 }
 app.get('/api/system/health', (req,res)=>{
-  const url = String(process.env.DATABASE_URL || '');
-  const databaseTarget = url.includes('ebvxalfksspuclrfstmh') ? 'staging' : url.includes('krmxdqohgonudtllgzfm') ? 'production' : url ? 'other' : 'local';
-  res.json({ok:durableHealthy(),catalogVersion:2,storage:database?.engine||'json',authenticatedWrites:Boolean(database),databaseTarget,staging:process.env.CUISINE_STAGING==='1'});
+  res.json({ok:durableHealthy(),catalogVersion:2,storage:database?.engine||'json',authenticatedWrites:Boolean(database),databaseTarget:databaseTarget(process.env.DATABASE_URL),staging:isStagingDatabase()});
 });
 app.get('/api/system/quality', (req, res) => {
   const report = auditRecipes(catalog, []);
@@ -3562,6 +3560,7 @@ const lookupBucket = (req) => req.actor?.id || crypto.createHash('sha256').updat
 app.get('/api/dining/search', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   try {
+    if (!database && (process.env.NODE_ENV === 'production' || process.env.VERCEL)) return res.status(503).json({ error: 'Live restaurant search is not available here. Open Maps to browse restaurants.' });
     if (database && (!await database.consumeLimit(`dining-search:${lookupBucket(req)}`, 15, 3600) || !await database.consumeLimit('dining-search:total', 200, 3600))) return res.status(429).json({ error: 'Please wait before searching again.' });
     res.json(await findRestaurants({ query: req.query.q, area: req.query.area, apiKey: process.env.GOOGLE_PLACES_API_KEY }));
   } catch (error) {
@@ -3572,6 +3571,7 @@ app.get('/api/dining/search', async (req, res) => {
 app.get('/api/shopping/retailers', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   try {
+    if (!database && (process.env.NODE_ENV === 'production' || process.env.VERCEL)) return res.status(503).json({ error: 'Live retailer search is not available here. You can still make a list and choose a retailer.' });
     if (database && (!await database.consumeLimit(`shopping-retailers:${lookupBucket(req)}`, 20, 3600) || !await database.consumeLimit('shopping-retailers:total', 300, 3600))) {
       return res.status(429).json({ error: 'Please wait before checking nearby stores again.' });
     }
@@ -4089,8 +4089,7 @@ app.post('/api/commerce/discovery', async (req, res) => {
 });
 
 app.post('/api/accounts/provision', async (req, res) => {
-  const stagingHost = !String(process.env.DATABASE_URL || '').includes('krmxdqohgonudtllgzfm');
-  if (process.env.CUISINE_STAGING !== '1' || !stagingHost || !process.env.CUISINE_PROVISION_KEY) return res.status(404).json({ error: 'Not found.' });
+  if (!isStagingDatabase() || !database || !process.env.CUISINE_PROVISION_KEY) return res.status(404).json({ error: 'Not found.' });
   if (String(req.headers['x-cuisine-provision-key'] || '') !== process.env.CUISINE_PROVISION_KEY) return res.status(403).json({ error: 'Provisioning is not authorized.' });
   try {
     if (database) await loadPeople();

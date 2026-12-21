@@ -13,24 +13,24 @@ export default function AssistantScreen() {
   const pathname = usePathname();
   const { colors } = useTheme();
   const [failed, setFailed] = useState(false);
-  const open = useRef<() => boolean>(() => false);
-  open.current = () => openChloeMode({
+  const open = useRef<(listen?: boolean) => boolean>(() => false);
+  open.current = (listen = false) => openChloeMode({
     text: typeof q === 'string' ? q : undefined,
     recipeId: typeof recipe === 'string' ? recipe : undefined,
-    listen: voice === '1',
+    listen,
     returnTo: { pathname },
   });
 
-  const attempt = useRef(() => {
+  const attempt = useRef((listen = false) => {
     try {
-      setFailed(!open.current());
+      setFailed(!open.current(listen));
     } catch {
       setFailed(true);
     }
   });
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || (voice === '1' && !q)) return;
     const timer = setTimeout(() => attempt.current(), 0);
     return () => clearTimeout(timer);
   }, [ready, q, recipe, voice]);
@@ -39,7 +39,8 @@ export default function AssistantScreen() {
     <Page title="Chloe">
       {!ready ? <Text accessibilityLiveRegion="polite" style={{ color: colors.textMuted }}>Getting Chloe ready…</Text> : null}
       {ready && failed ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ color: colors.error }}>Chloe couldn’t open. Try again.</Text> : null}
-      <Button label={ready && failed ? 'Try again' : 'Open Chloe'} disabled={!ready} onPress={() => attempt.current()} />
+      <Button label="Talk to Chloe" disabled={!ready} onPress={() => attempt.current(true)} />
+      <Button label="Type a message" disabled={!ready} variant="secondary" onPress={() => attempt.current(false)} />
     </Page>
   );
 }

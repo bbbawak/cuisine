@@ -19,6 +19,8 @@ jobs:
             backend/package-lock.json
       - run: npm ci
       - run: npm ci --prefix backend
+      - name: Frontend types and focused homepage checks
+        run: npm run typecheck && node --test scripts/test-focused-home.mjs scripts/test-market-ui.mjs
       - name: Discover routes and native pantry photo fixtures
         run: node --test shared/discover-places.test.mjs scripts/test-native-pantry-photo.mjs
       - name: Recipe contracts and source-grounded discovery
