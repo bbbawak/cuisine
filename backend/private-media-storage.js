@@ -18,7 +18,7 @@ export function privateMediaSettings(env = process.env) {
   const secret = String(env.CUISINE_MEDIA_STORAGE_SECRET || '').trim();
   if (!project || (env.CUISINE_STAGING === '1' && target !== 'staging') ||
       !/^[a-z0-9][a-z0-9-]{1,61}$/.test(bucket) || bucket === 'recipe-photos' ||
-      !secret || /[\x00-\x20\x7f]/.test(secret)) return null;
+      !/^(?:sb_secret_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/.test(secret)) return null;
   // The storage provider is derived from the database target, never a request parameter.
   return { origin: `https://${project}.supabase.co`, bucket, secret };
 }
@@ -26,7 +26,8 @@ export function privateMediaSettings(env = process.env) {
 export function createPrivateMediaStorage({ settings = privateMediaSettings(), fetcher = fetch } = {}) {
   if (!settings) return null;
   const secret = settings.secret;
-  const auth = { Authorization: `Bearer ${secret}`, apikey: secret };
+  // New opaque Supabase keys go only in apikey; a legacy service-role JWT also needs Authorization.
+  const auth = secret.startsWith('sb_secret_') ? { apikey: secret } : { Authorization: `Bearer ${secret}`, apikey: secret };
   let bucketCheck;
   let checkedAt = 0;
   function isPrivateBucket() {

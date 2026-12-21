@@ -4,7 +4,7 @@ import { privateMediaSettings, createPrivateMediaStorage, privateMediaRead } fro
 
 const ref = 'ebvxalfksspuclrfstmh';
 const stageUrl = `postgres://postgres@db.${ref}.supabase.co/postgres`;
-const staging = { DATABASE_URL: stageUrl, CUISINE_STAGING: '1', CUISINE_PRIVATE_MEDIA_BUCKET: 'private-clips', CUISINE_MEDIA_STORAGE_SECRET: 'test-secret' };
+const staging = { DATABASE_URL: stageUrl, CUISINE_STAGING: '1', CUISINE_PRIVATE_MEDIA_BUCKET: 'private-clips', CUISINE_MEDIA_STORAGE_SECRET: 'sb_secret_test' };
 const fixture = 'my-test-clip.mp4';
 const metadata = (isPublic = false) => Response.json({ id: 'private-clips', public: isPublic });
 
@@ -34,7 +34,8 @@ describe('private Community media gateway', () => {
     assert.match(called[1][0], /\/object\/authenticated\/private-clips\/my-test-clip\.mp4$/);
     assert.equal(called[1][1].headers.Range, 'bytes=0-3');
     assert.equal(called[1][1].redirect, 'error');
-    assert.equal(called[1][1].headers.Authorization, 'Bearer test-secret');
+    assert.equal(called[1][1].headers.apikey, 'sb_secret_test');
+    assert.equal(called[1][1].headers.Authorization, undefined);
   });
   it('keeps the unconfigured app working and rejects unsupported paths or multiple ranges', async () => {
     let next = 0, calls = 0, status = 200;
