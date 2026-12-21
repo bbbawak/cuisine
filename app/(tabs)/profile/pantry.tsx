@@ -295,15 +295,15 @@ export function PantryScreen() {
       {notice ? <Text style={{ color: colors.success, fontFamily: 'Figtree_600SemiBold' }}>{notice}</Text> : null}
 
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: moreOpen }} onPress={() => setMoreOpen((open) => !open)} style={{ minHeight: 44, justifyContent: 'center' }}>
-        <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold' }}>{moreOpen ? 'Hide advanced' : 'Advanced: voice update, undo'}</Text>
+        <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold' }}>{moreOpen ? 'Hide advanced' : 'Advanced: type an update or undo'}</Text>
       </Pressable>
 
       {moreOpen ? (
         <View style={{ gap: 10 }}>
           <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', lineHeight: 20 }}>
-            “I bought 12 eggs” or “I used half the spinach” — nothing changes until you confirm.
+            Type “I bought 12 eggs” or “I used half the spinach.” Nothing changes until you confirm.
           </Text>
-          <TextInput accessibilityLabel="Update pantry by sentence" value={said} onChangeText={setSaid} placeholder="I bought 12 eggs" placeholderTextColor={colors.textMuted} style={field(colors)} />
+          <TextInput accessibilityLabel="Type a pantry update" value={said} onChangeText={setSaid} placeholder="I bought 12 eggs" placeholderTextColor={colors.textMuted} style={field(colors)} />
           <Suggestions value={said} kind="ingredient" fill="word" onPick={setSaid} />
           <Button label={reading ? 'Checking…' : 'Review'} disabled={!said.trim() || reading} onPress={() => reviewSentence()} />
           {proposal ? (
