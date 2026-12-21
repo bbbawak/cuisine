@@ -38,9 +38,6 @@ function Gate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!ready) return;
     const onAuth = segments[0] === '(auth)';
-    if (configured && !session && !onAuth) {
-      router.replace('/sign-in');
-    }
     if (configured && session && onAuth) {
       router.replace('/home');
     }

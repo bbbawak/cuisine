@@ -1,0 +1,43 @@
+# Chloe engineering and release audit
+
+**Release decision for November 22, 2026. Hold the production rollout.** Local tests cover several failures from real conversations. A device run is still needed to establish that Chloe can hear a cook again after a long pause and finish the same meal. This audit used the existing Cuisine checkout and an isolated test database.
+
+## Architecture and changes
+
+| Area | What runs and what changed | Evidence and limits |
+| --- | --- | --- |
+| Conversation routing | The voice and text entry points in `src/features/assistant/ChloeMode.tsx` use shared turn handling. `shared/chloe-production.js` distinguishes a question about the weather from cooking heat, handles a ZIP follow-up, and keeps the cook available after an aside. `shared/chloe-everyday.js` handles simple arithmetic and local clock/calendar questions. `shared/chloe-handsfree.js` and `shared/chloe-system.js` define the general and cooking behavior. | Shared-turn and agent regressions ran locally. Arbitrary real-time web questions, spontaneous multilingual dialogue and long conversations with the live model remain unverified. |
+| Voice | WebRTC in `src/lib/voiceTransport.web.ts` and native LiveKit in `src/lib/voiceTransport.ts` feed the realtime service in `backend/voice-realtime.js`. The client previously canceled playback on raw speech detection. It now waits for the candidate utterance to be admitted. `shared/chloe-voice-gate.js` filters a wake phrase echoed from Chloe’s own reply. | Automated turn-admission checks passed. Waiting for recognition may affect interruption latency. No microphone device was enumerated on this host. Capture quality, silence recovery, first audible reply latency, and 5-, 15- and 30-minute calls remain unmeasured. An eight-minute gap is used when choosing reconnect wording. This does not explain a disconnect. |
+| Cooking and memory | Client session state, `shared/chloe-session.js` and `backend/cook-sessions.js` retain cook information. `shared/steak-coaching.js` and `shared/chloe-production.js` handle optional measurements more conservatively and distinguish poultry and whole-steak doneness guidance. Cooks can proceed using qualitative seasoning guidance. | Focused tests cover decimal ounces, unsupported estimates, troubleshooting and cooking-state behavior. A physical cook, cultural review and cross-device resume still need independent verification. |
+| My Kitchen and grocery actions | `backend/agent.js` executes a model/tool loop alongside deterministic routing. `shared/grocery-prices.js` previously treated a missing-ingredient request as a price query, diverting it to a ZIP prompt. The price route now requires price intent. | Existing grocery tests reproduced and then passed three cases involving a stale revision, pantry lookup and a requested grocery save. A simulated store response does not establish a shopper’s cart contents. |
+| Weather | New `backend/chloe-weather.js`, a rate-limited guest route in `backend/index.js`, and backend and UI routing resolve a supplied U.S. ZIP and read the National Weather Service forecast. Selection respects the forecast location’s date and period. Requests have a deadline. Late UI responses from superseded weather requests are discarded. | An isolated local server using live upstream services returned 400 for malformed input, 200 for tomorrow in ZIP 30253 in about 1.2 seconds, and 503 for an hourly request that exceeded the 8.5-second deadline. A separate direct hourly lookup succeeded. Coverage is limited to supported U.S. locations and periods. |
+| Camera and privacy | The client now attributes an analyzed camera observation as assistant output. The former system-message attribution gave inferred image text extra authority. Realtime failure logging was narrowed to avoid raw provider error text on the changed path. | This change concerns the still-image path. Camera help does not establish food temperature, allergen absence or physical doneness. Cross-account access and retention require a dedicated deployed audit. |
+| Shopping and external actions | Kroger price/cart and Instacart list handoff use distinct provider flows. An uncertain tool outcome now prompts a state check before retry. | Controlled grocery/Kroger tests ran. A signed-in cart write, duplicate prevention with the retailer, live Instacart transfer, and final checkout were not verified in this audit. There was no purchase. |
+| Catalog | `backend/breakfast-recipes.js` clarifies cooked ham, lox and blueberry instructions. `backend/timing.js` distinguishes dipping to a visible cue from an unspecified long soak. Existing pipeline, provenance and contract checks remain active. | Mechanical scan of 635 catalog recipes found 494 passing and 141 missing equipment. This scan does not certify cultural accuracy, allergen safety, yield or finished texture. |
+| Build and regression coverage | `src/kit/Sheet.tsx` uses the supported modal layout style, resolving a TypeScript failure. Tests changed in `backend/test/chloe-production.test.js`, `backend/test/live-tools.test.js` and new `backend/test/chloe-weather.test.js`. `.github/workflows/recipe-verification.yml` includes the Chloe regression group. | Typecheck passed locally. Hosted CI and the modal layout on a physical device remain unverified. |
+
+## Reproducible checks
+
+From the repository root run `npm run typecheck`. From `backend` run:
+
+```sh
+npm test
+node_modules/.bin/mocha --require ./test/test-env.js --reporter dot test/chloe*.test.js test/*voice*.test.js test/agent.test.js test/grocery*.test.js test/kroger*.test.js test/live-tools.test.js
+node_modules/.bin/mocha --require ./test/test-env.js --reporter dot test/recipe-pipeline.test.js test/culinary-accuracy.test.js test/recipe-provenance.test.js test/generation-contract-gate.test.js test/allergen-diets.test.js test/cook-sessions.test.js test/cook-timer.test.js test/household-timer-phases.test.js test/accounts.test.js test/search-access.test.js
+```
+
+The first full run recorded 1,317 passing and 15 failing. A full rerun recorded 1,325 passing and 12 failing. The final full run recorded 1,311 passing and 13 failing, including a setup timeout that prevented the worldwide search group from running. Its isolated rerun recorded 14 passing. The focused groups recorded 167 passing and 71 passing respectively. They overlap with the full suite. Tests use controlled model and retailer responses where applicable.
+
+## Outstanding release checks
+
+1. Run the actual deployed microphone flow on iOS Safari and Android Chrome. Start cooking, interrupt, allow kitchen noise, stay quiet past eight minutes, switch apps, reconnect and finish the cook. Correlate speech end, final transcript, reply generation, audible playback and cancellation reason. Record observed latency distributions and failed turns.
+2. Resolve the remaining full-suite failures. They cover discrepancies in Cameroon breakfast expectations, a Nigerian vegan filter, Eru method and serving expectations, goat-dish ranking, catalog equipment completeness and unspecified recipe waits. Compare assertions to independent recipe evidence and user-visible behavior before changing expectations.
+3. Verify a real pantry correction, grocery save, guest reload, and signed-in retailer cart from the actual UI. Capture the approved package count before and after a duplicate approval. Verify recovery from a failed handoff and only describe an order as placed upon provider confirmation.
+4. Test across real accounts and household roles for isolation, denied camera and microphone permissions, consent, and expiry/deletion of stored media. Exercise allergen correction, substitutions and interrupted instructions. Record actual kitchen-test outcomes per recipe revision.
+5. Exercise deployed weather success and upstream outages. Track availability and latency per dependency before committing to a response-time target. Roll back independently with `CUISINE_CHLOE_WEATHER=0` if needed.
+
+No deployment was performed during this audit.
+
+## Follow-up implementation
+
+The 141 missing equipment records in the breakfast catalog now have card-specific equipment. The catalog contract passes for all 635 entries. This is mechanical verification. The browser audio transport now observes a sustained OS track mute, tolerates transient mutes, and detaches the observer on close. Four controlled interruption regressions passed. No physical microphone was enumerated in the follow-up device check. TypeScript passed. The full backend rerun with loopback available recorded 1,330 passes and 11 failures in catalog search, Eru expectations, goat ranking and recipe timing.

@@ -88,7 +88,8 @@ async function accept(dish, page, lang) {
   save();
   process.stdout.write('.');
 }
-const dishes = dishRecords();
+const only = new Set(String(process.env.CUISINE_PHOTO_IDS || '').split(',').map((id) => id.trim()).filter(Boolean));
+const dishes = dishRecords().filter((dish) => !only.size || only.has(dish.id));
 for (let index = 0; index < dishes.length; index += 20) {
   const chunk = dishes.slice(index, index + 20);
   for (const lang of ['en', 'fr']) {
@@ -113,3 +114,5 @@ if (process.env.CUISINE_PHOTO_SEARCH === '1') for (const dish of dishes) {
   if (match) await accept(dish, match.page, match.lang);
   if (!out[dish.id]) { missing.push(dish.name); process.stdout.write('x'); }
   await wait(120);
+}
+console.log(`\nphotos ${Object.keys(out).length}, still missing ${missing.length}`);

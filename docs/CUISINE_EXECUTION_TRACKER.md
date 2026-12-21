@@ -23,6 +23,21 @@ Full evidence and the rollback steps are in `CUISINE_RELEASE_REPORT.md`.
 
 Statuses: NOT STARTED, IN PROGRESS, IMPLEMENTED, TEST FAILED, VERIFIED, EXTERNALLY BLOCKED. VERIFIED means a test or a browser journey was run, not a code reading.
 
+## Evening status (2 December 2026)
+
+Chloe logic suite: 280 passing, 0 failing (`backend` mocha `test/chloe-*.test.js`). Recorded 2 December 2026, 20:51, as a local logic pass. The replacement local preview and the recipe API responded, including the updated Dry-Brined Turkey plate. That is a local logic and API pass. The next check is the turkey image in the Occasions UI on mobile and desktop. The suite does not close the remaining live microphone cases and does not establish 100% end-to-end capability coverage. Live camera, Kroger, Instacart, and production remain unverified. The named capabilities PDF and mic-agent prompt are not in the repo; the available PDF is the 35-case showcase. See `docs/CHLOE_COVERAGE_MATRIX.md`.
+
+Occasions photos: 58 of 322 occasion recipes now use an editorial table plate. The new set includes the celebration, season, and gathering covers plus the Thanksgiving bird row through prime rib (dry brine, wet brine, spatchcock, smoked, Cajun, Creole, maple, honey, citrus, roulade, herb butter, garlic butter, glazed ham, prime rib). 264 occasion recipes still use their earlier pictures inside the square frames. Production was not deployed.
+
+## Owner status update (2 December 2026)
+
+- Chloe passed Phases 2–4 locally per the owner. Phases 3 and 4 passed both typed and spoken checks. CHL-023–CHL-040 are recorded as locally passed in the Chloe tracker. This build has no deployment or production verification.
+- CHL-001–CHL-022 remain open. CHL-008–CHL-020 have no individual definitions. Remaining voice evidence includes the seven-line foundation sequence, real 10-, 20-, and 30-minute captures, a 90-minute cook, a disconnect that restores the same conversation, and silence without a reply.
+- Retailer responses are needed for live price, coupons, spending total and basket. Kroger location search and cart writes require credentials and checkout requires a registered OAuth redirect. Instacart handoff is unauthorized.
+- Home, Explore and catalog search work locally per the owner. The 200-search generate-and-cook run is pending. The four production accessibility defects listed above have local candidate fixes and remain open in production.
+- The owner reports about 50 recipes without pictures. This is an approximate current status, separate from the historical inventory below. Corn Chaff, Eru, Kati Kati, Ndolé, Jollof and Egusi retain their existing photo-withheld status. Holiday coverage is 257 and the 14 titles needed to reconcile the older count of 271 are unavailable in the repo.
+- Community writes require two staging accounts. Studio publishing and real account sign-in remain unverified in the browser. Production catalog sync stays on hold to avoid copying local generated drafts as duplicates.
+
 ## Post-deployment review (15 November 2026)
 
 Update, 16 November 2026, 10:5x: the code in commits `6f5379c5`, `3a1f396b`, `735ab783`, `fe4c8cf5` and `f5c888fa` was deployed on the owner's instruction as `chefbuddy-5c7gbigtv` and aliased to https://chefbuddy-gamma.vercel.app. The rollback target is `chefbuddy-lybnwk41g`. The production database was not synced or modified by the deploy, and the startup sync is gated off for the hosted database. Production smoke test (read-only): home feed 200 with the new shelves (desserts 46, drinks 11), turkey recipes leads with Roast Turkey, Jollof, Koki, Corn Chaff and "cornchaff" return the expected dishes. 10 warm searches took 0.29 to 0.91 s (median about 0.33 s); this is a 10-query probe, not a p95 benchmark. Production shows 21 Caribbean dishes against 25 locally and 35 easy dinners against 36, because the catalog sync is on hold. Everything below was written before the deploy.

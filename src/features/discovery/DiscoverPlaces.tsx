@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { FadeImage, Page, useLoad } from '@/features/menu/ui';
 import { Icon } from '@/kit/Icon';
+import { useWindowDimensions } from '@/kit/appWindow';
 import { searchPublishedCatalog, writtenDiscoverPlace } from '@/lib/catalog';
 import { useTheme } from '@/theme/ThemeProvider';
 import { loadDiscoverPlaces } from '../../../shared/discover-places';
