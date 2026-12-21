@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useWindowDimensions } from '@/kit/appWindow';
 import { formatMinutes } from '@/lib/time';
 import { amountLabel } from '../../../shared/quantity-display';
-import { ActivityIndicator, FlatList, Image, ScrollView, TextInput, Platform, Pressable, StyleSheet, Text, View, ViewToken } from 'react-native';
+import { ActivityIndicator, FlatList, ScrollView, TextInput, Platform, Pressable, StyleSheet, Text, View, ViewToken } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -10,6 +10,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { ResizeMode, Video } from 'expo-av';
 import { discoverBrowseLabel, isPublicCookingReel } from '../../../shared/discover-places';
 import { Rise } from '@/kit/Motion';
+import { Photo } from '@/kit/Photo';
 import { Icon, IconName } from '@/kit/Icon';
 import { Sheet, SheetRow } from '@/kit/Sheet';
 import { useReduceMotion } from '@/kit/useReduceMotion';
@@ -198,7 +199,7 @@ export function DiscoveryScreen({ format = 'mixed' }: { format?: 'mixed' | 'publ
       key={`${Math.round(stageWidth)}:${Math.round(availableHeight)}`} ref={list} data={items} keyExtractor={item=>item.id} pagingEnabled snapToInterval={availableHeight} snapToAlignment="start" decelerationRate="fast" showsVerticalScrollIndicator={false} initialNumToRender={2} maxToRenderPerBatch={3} windowSize={3} onViewableItemsChanged={viewability} viewabilityConfig={{itemVisiblePercentThreshold:65}} getItemLayout={(_,index)=>({length:availableHeight,offset:availableHeight*index,index})} initialScrollIndex={Math.min(active,items.length-1)} onEndReached={loadMore} onEndReachedThreshold={1.5}
       renderItem={({item,index})=>{if(item.chef||item.session){const person=item.chef;const session=item.session;return <View style={[s.slide,{height:availableHeight,width:stageWidth}]}><View style={[s.stage,wide&&s.stageWide, {backgroundColor:'#2C3326',justifyContent:'center',padding:32,gap:20}]}><Icon name={person?'user':'camera'} color={white} size={44}/><Text style={s.tag}>{person?'MEET A COOK':session?.status==='live'?'LIVE NOW':'COOK TOGETHER'}</Text><Text style={s.title}>{person?.name||session?.title}</Text>{person?.username?<FollowPill name={person.name} username={person.username} initial={item.following?'accepted':''} large/>:null}<Text style={s.description}>{person?.bio|| (person?`Explore @${person.username}’s kitchen`:`Hosted by ${session?.hostName}${session?.startsAt?' · '+new Date(session.startsAt).toLocaleString():''}`)}</Text><Text style={s.meta}>{item.reason}</Text><Pressable accessibilityRole="button" onPress={()=>router.push(person?`/studio/chef/${person.username}`:`/studio/${session?.code}`)} style={s.primary}><Text style={s.primaryText}>{person?'Visit kitchen':session?.status==='live'?'Join cooking room':'View scheduled session'}</Text></Pressable></View></View>;}const recipe=item.recipe;const post=item.post;const title=post?.recipeTitle||recipe?.title||post?.text.split(/[.!?\n]/)[0]?.slice(0,85)||'Cooking clip';const image=post?.video?.cover||post?.photos?.[0]||recipe?.image;const match=findSimilar(item);const isActive=index===active;const near=Math.abs(index-active)<=1;return <View accessibilityLabel={`Discovery item ${index+1}: ${title}`} style={[s.slide,{height:availableHeight,width:stageWidth}]}>
         <View style={[s.stage,wide&&s.stageWide, {backgroundColor:palette[index%palette.length]}]}>
-          {image?<Image source={{uri:image}} style={StyleSheet.absoluteFill} resizeMode="cover"/>:!post?.video&&availableHeight>=540?<View style={[s.editorial,{top:Math.max(194,availableHeight*.27)}]}>{recipe?.ingredients.slice(0,availableHeight<650?2:3).map((ingredient,i)=><Text numberOfLines={1} key={`${i}:${ingredient.name}`} style={[s.ingredient,{opacity:1-i*.12}]}>{ingredient.name}</Text>)}<View style={s.editorialLine}/></View>:null}
+          {image?<Photo uri={image} width={stageWidth} style={StyleSheet.absoluteFill} resizeMode="cover"/>:!post?.video&&availableHeight>=540?<View style={[s.editorial,{top:Math.max(194,availableHeight*.27)}]}>{recipe?.ingredients.slice(0,availableHeight<650?2:3).map((ingredient,i)=><Text numberOfLines={1} key={`${i}:${ingredient.name}`} style={[s.ingredient,{opacity:1-i*.12}]}>{ingredient.name}</Text>)}<View style={s.editorialLine}/></View>:null}
           {post?.video&&near?<Pressable accessibilityRole="button" accessibilityLabel={paused?'Play cooking clip':'Pause cooking clip'} onPress={()=>{if(reduced&&!manualPlay){setManualPlay(true);setPaused(false);}else setPaused(value=>!value);}} style={StyleSheet.absoluteFill}><Video ref={node => { if (node) players.current.set(item.id, node); else players.current.delete(item.id); }}
           onLoad={() => {
             const position = videoPositions.current.get(item.id);

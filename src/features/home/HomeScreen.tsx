@@ -5,7 +5,7 @@ import { exactDishes } from '../../../shared/dish-identity';
 import { cookingQuery } from '@/lib/cookingSession';
 import { needsOnboarding } from '@/lib/onboarding';
 import { useRouter } from 'expo-router';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { cardTime } from '@/lib/time';
 import { atlasContinent, atlasContinents } from '../../../shared/food-atlas.js';
@@ -31,7 +31,7 @@ import { useReduceMotion } from '@/kit/useReduceMotion';
 import { companionMatchPath } from '../../../shared/cooking-intent';
 import { parseSearchIntent } from '../../../shared/catalog-search';
 import { interpretPlaceQuery } from '../../../shared/food-discovery';
-import { searchPublishedCatalog, writtenRecipeFor } from '@/lib/catalog';
+import { searchPublishedCatalog, writtenHomeMeals, writtenRecipeFor } from '@/lib/catalog';
 import { mealPairing } from '../../../shared/meal-pairing';
 import { Recipe } from '@/lib/chefApi';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -110,6 +110,7 @@ function mealCard(recipe: Recipe): HomeCard {
     imageSource: recipe.imageSource || '',
     imageLabel: recipe.imageLabel || '',
     imageCredit: recipe.imageCredit || '',
+    imageLevel: recipe.imageLevel,
     aiAssisted: recipe.imageSource === 'generated',
     meal: recipe.meals?.[0] || '',
   };
@@ -156,14 +157,21 @@ function MealShelf({ meal, title, note }: { meal: HomeMeal; title: string; note:
       const ingredient = cues.get(card.id);
       return ingredient ? { ...card, hook: `Uses your ${ingredient.toLowerCase()}` } : card;
     });
-    return { total: Number(result.total) || items.length, items };
+    return { items, bundled: Boolean(result.writtenCatalog) };
   }, [meal]);
   const { data, loading, error, reload } = useLoad(load);
-  if (data?.items.length) {
-    const [lead, ...more] = data.items;
+  const localPicks = useMemo(() => chooseHomePicks(mealCards(rankMealDishes(
+    writtenHomeMeals(meal).filter((recipe) => recipe.ingredients?.length && recipe.steps?.length && recipe.quality?.status !== 'blocked'),
+    { day: homeDay() },
+  ), meal, 16)), [meal]);
+  const items = data?.items.length ? data.items : (loading || error ? localPicks : []);
+  const bundled = data?.items.length ? data.bundled : items.length > 0;
+  if (items.length) {
+    const [lead, ...more] = items;
     const cardWidth = Math.max(122, Math.min(235, Math.floor((width - 60) / 2)));
     return <View style={{ gap: 14 }}>
-      <Heading title={title} note={note} href={href} more="More recipes" />
+      <Heading title={title} note={bundled ? 'From Chloe’s recipe collection' : note} href={href} more="More recipes" />
+      {error ? <Pressable accessibilityRole="button" onPress={reload}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Retry live suggestions</Text></Pressable> : null}
       <Rise key={lead.id}><Pressable accessibilityRole="link" accessibilityLabel={`Open recipe: ${lead.title}`}
         onPress={() => router.push(dishPath(lead) as never)}
         style={({ pressed }) => ({ borderWidth: 1, borderColor: colors.line, borderRadius: 24, padding: 12,
@@ -315,7 +323,7 @@ function ContinentBrowse() {
       return <View key={item.name} style={{ gap: 10, borderRadius: 22, backgroundColor: colors.surface, padding: 16 }}>
         <Pressable accessibilityRole="button" accessibilityState={{ expanded }} accessibilityLabel={`${expanded ? 'Collapse' : 'Expand'} ${item.name}`} onPress={() => setOpen((current) => ({ ...current, [item.name]: !current[item.name] }))} style={{ gap: 4 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 22 }}>{item.name}</Text>
+            <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 22 }}>{item.name}</Text>
             <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>{expanded ? 'Show less' : `Expand ${item.name}`}</Text>
           </View>
           <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15 }}>{item.countries} countries · {item.dishes.toLocaleString()} dishes{item.examples.length ? ` · ${item.examples.join(', ')}` : ''}</Text>
@@ -571,16 +579,16 @@ const styles = StyleSheet.create({
   dinnerFrame: { width: '100%', position: 'relative', aspectRatio: 1, borderRadius: 20, overflow: 'hidden', backgroundColor: '#E7ECE4' },
   dinnerCopy: { gap: 2, marginTop: 12 },
   dinnerKicker: { fontFamily: 'Figtree_600SemiBold', fontSize: 13 },
-  dinnerName: { fontFamily: 'Fraunces_600SemiBold', fontSize: 28, lineHeight: 34, letterSpacing: -0.6 },
+  dinnerName: { fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.6 },
   dinnerMeta: { fontFamily: 'Figtree_400Regular', fontSize: 15 },
   searchHero: { flexDirection: 'row', borderWidth: 1, borderRadius: 26, padding: 16, gap: 18, zIndex: 1 },
   heroContent: { flex: 1, minWidth: 0, gap: 14, justifyContent: 'center', paddingVertical: 6 },
-  heroTitle: { fontFamily: 'Fraunces_600SemiBold', fontSize: 28, lineHeight: 34, letterSpacing: -0.6 },
+  heroTitle: { fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.6 },
   searchHeroPhoto: { flex: 0.7, minHeight: 220, borderRadius: 18, overflow: 'hidden', justifyContent: 'flex-end', padding: 12 },
   heroPhotoLabel: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 12, borderRadius: 12 },
   chloeHero: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 16, borderRadius: 20 },
   homeActionCopy: { flex: 1, gap: 3 },
-  chloeHeading: { fontFamily: 'Fraunces_600SemiBold', fontSize: 26 },
+  chloeHeading: { fontFamily: 'Figtree_700Bold', fontSize: 26 },
   homeActionRow: { flexDirection: 'row', gap: 10 },
   homeAction: { flex: 1, padding: 13, gap: 4, borderRadius: 15, minHeight: 88 },
   homeActionTitle: { fontFamily: 'Figtree_700Bold', fontSize: 15 },
@@ -691,7 +699,7 @@ const chloeStyles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   copy: { flex: 1, gap: 6 },
   kicker: { fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase' },
-  title: { fontFamily: 'Fraunces_600SemiBold', letterSpacing: -0.5 },
+  title: { fontFamily: 'Figtree_700Bold', letterSpacing: -0.5 },
   lead: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 },
   talk: { minHeight: 52, borderRadius: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   talkText: { fontFamily: 'Figtree_700Bold', fontSize: 16 },

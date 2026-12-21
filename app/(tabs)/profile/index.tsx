@@ -26,7 +26,7 @@ export default function ProfileScreen() {
       <Status loading={loading} error={error?'Could not load your profile. Please try again.':''} onRetry={reload}>
       <View style={{ gap: 18 }}>
         <View style={{ gap: 6 }}>
-          <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 34, lineHeight: 40 }}>{you?.username ? you.name : 'Guest'}</Text>
+          <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 34, lineHeight: 40 }}>{you?.username ? you.name : 'Guest'}</Text>
           <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 15 }}>{you?.username ? `@${you.username}` : 'Recipes, pantry, and cooking stay on this device.'}</Text>
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

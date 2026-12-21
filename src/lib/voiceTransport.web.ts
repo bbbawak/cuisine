@@ -33,6 +33,7 @@ export async function createVoiceTransport(options: VoiceOptions): Promise<Voice
   options.signal.addEventListener('abort', close, { once: true });
 
   try {
+    if (options.signal.aborted) throw Object.assign(new Error('Voice setup was cancelled.'), { name: 'AbortError' });
     if (!navigator.mediaDevices?.getUserMedia) throw Error('Open Cuisine on HTTPS or localhost to use the microphone.');
     options.onEvent({ type: 'microphone.requesting' });
     const capture = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
@@ -46,7 +47,15 @@ export async function createVoiceTransport(options: VoiceOptions): Promise<Voice
       stream.getTracks().forEach(track => track.stop());
       throw Object.assign(new Error('Voice setup was cancelled.'), { name: 'AbortError' });
     }
+    // Keep the input disabled while waiting for the remote connection.
+    if (options.initiallyMuted) stream.getAudioTracks().forEach(track => { track.enabled = false; });
     options.onEvent({ type: 'microphone.ready' });
+
+    // Ask for permission before spending a network round trip on a session secret.
+    // A denied or cancelled microphone never requests a provider session.
+    const token = typeof options.token === 'function'
+      ? await awaitVoiceStartup(options.token(), options.signal, () => undefined, 16000)
+      : options.token;
 
     if (typeof AudioContext !== 'undefined') {
       try {
@@ -68,6 +77,9 @@ export async function createVoiceTransport(options: VoiceOptions): Promise<Voice
 
     audio = document.createElement('audio');
     audio.autoplay = true;
+    audio.setAttribute('playsinline', '');
+    audio.hidden = true;
+    document.body.appendChild(audio);
     const peer = pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
     peer.ontrack = event => {
       if (audio && !closed) {
@@ -107,7 +119,7 @@ export async function createVoiceTransport(options: VoiceOptions): Promise<Voice
     options.onEvent({ type: 'realtime.negotiating' });
     const response = await fetch('https://api.openai.com/v1/realtime/calls', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${options.token}`, 'Content-Type': 'application/sdp' },
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/sdp' },
       body: sdp,
       signal: options.signal,
     });

@@ -83,6 +83,11 @@ export function writtenDiscoverPlace(cuisine: string): Recipe[] {
   return catalogFromWritten(writtenRecipes, { cuisine }, 0, 60, searchCatalog).recipes as Recipe[];
 }
 
+// Home can render a small, real editorial set while the live catalog is warming up.
+export function writtenHomeMeals(meal: 'breakfast' | 'lunch' | 'dinner'): Recipe[] {
+  return catalogFromWritten(writtenRecipes, { meal, time: 45 }, 0, 48, searchCatalog).recipes as Recipe[];
+}
+
 export function writtenRecipeById(id: string): Recipe | null {
   const recipe = writtenById.get(id);
   return recipe && recipe.source !== 'community' && !recipe.ownerId ? recipe : null;

@@ -2361,7 +2361,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     captions.current.clear();
     realtimeCalls.current.clear();
     responseTurns.current.clear();
-    let startupStage = 'voice session';
+    let startupStage = 'microphone permission';
     const deadline = setTimeout(() => {
       if (realtimeAbort.current !== abort || realtime.current) return;
       logVoice('realtime-setup-timeout', startupStage);
@@ -2369,31 +2369,33 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       voiceUnavailable(startupStage === 'microphone permission'
         ? 'Microphone access timed out. Check browser permissions, then tap to retry or keep typing.'
         : 'Live voice connection timed out. Tap to retry or keep typing.');
-    }, 25000);
+    }, 40000);
     setVoiceEngine('connecting');
     setPhase('idle');
     voiceEngineRef.current = 'connecting';
     logVoice('realtime-connecting');
     setNote('Connecting live voice…');
     try {
-      const cook = (sessionRef.current as { lastTurn?: { cook?: Record<string, unknown> } })?.lastTurn?.cook || null;
-      // Household preferences are optional for opening a voice session.
-      let contextTimeout: ReturnType<typeof setTimeout> | undefined;
-      const contextDeadline = new Promise<null>(resolve => {
-        contextTimeout = setTimeout(() => resolve(null), 750);
-      });
-      const life = await Promise.race([household, contextDeadline]).finally(() => clearTimeout(contextTimeout));
-      if (abort.signal.aborted) throw Error('Voice connection timed out.');
-      const { getStep } = entry.current;
-      const recipeRevision = entry.current.recipeRevision || sessionRef.current.activeRecipeRevision;
-      const recipeId = entry.current.recipeId || (recipeRevision ? sessionRef.current.activeRecipeId : undefined);
-      const servings = sessionRef.current.activeServings || entry.current.servings;
-      const step = getStep?.() ?? sessionRef.current.activeStep ?? undefined;
-      const session = await chefApi.liveVoice({ mode: 'chloe', recipeId, recipeRevision, servings, step, cook, context: liveContext(life) }, abort.signal);
-      if (abort.signal.aborted) throw Error('Voice connection timed out.');
       let resumedAfterDrop = false;
       const connection = await createVoiceTransport({
-        token: session.token,
+        token: async () => {
+          const cook = (sessionRef.current as { lastTurn?: { cook?: Record<string, unknown> } })?.lastTurn?.cook || null;
+          // Household preferences are optional for opening a voice session.
+          let contextTimeout: ReturnType<typeof setTimeout> | undefined;
+          const contextDeadline = new Promise<null>(resolve => {
+            contextTimeout = setTimeout(() => resolve(null), 750);
+          });
+          const life = await Promise.race([household, contextDeadline]).finally(() => clearTimeout(contextTimeout));
+          if (abort.signal.aborted) throw Object.assign(new Error('Voice setup was cancelled.'), { name: 'AbortError' });
+          const { getStep } = entry.current;
+          const recipeRevision = entry.current.recipeRevision || sessionRef.current.activeRecipeRevision;
+          const recipeId = entry.current.recipeId || (recipeRevision ? sessionRef.current.activeRecipeId : undefined);
+          const servings = sessionRef.current.activeServings || entry.current.servings;
+          const step = getStep?.() ?? sessionRef.current.activeStep ?? undefined;
+          const session = await chefApi.liveVoice({ mode: 'chloe', recipeId, recipeRevision, servings, step, cook, context: liveContext(life) }, abort.signal);
+          if (!session.token) throw Error('The voice service returned an incomplete session.');
+          return session.token;
+        },
         initiallyMuted: true,
         signal: abort.signal,
         onLevel: (level) => {
@@ -2447,6 +2449,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     } catch (error) {
       if (realtimeAbort.current !== abort) return false;
       realtimeAbort.current = null;
+      abort.abort();
       const err = error as { name?: string; message?: string; status?: number; detail?: string };
       if (err.name === 'AbortError') return false;
       if (err.name === 'TimeoutError') {
@@ -2457,7 +2460,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           : 'Live voice connection timed out. Tap to retry or keep typing.');
         return false;
       }
-      const detail = String(err.detail || '');
+      const detail = String(err.detail || err.message || '');
 
       const blocked = err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError'
         || err.name === 'SecurityError' || /permission denied|microphone access (?:was )?(?:denied|blocked)/i.test(err.message || '');
@@ -2478,7 +2481,10 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       logVoice('realtime-connect-failed', `${err.status || ''} ${reason}`);
       voiceUnavailable(blocked ? '' : reason === 'the voice account is out of credit'
           ? 'Live voice is out of API credit. You can keep typing here.'
-          : micReason ? 'No microphone found. You can still type.' : 'Voice couldn’t connect. You can still type.');
+          : micReason ? 'No microphone found. You can still type.'
+            : err.status === 429 ? 'Voice is busy right now. Try again shortly, or keep typing.'
+              : err.status === 409 ? 'This recipe changed. Reopen it, then try voice again.'
+                : 'Voice couldn’t connect. Tap the microphone to retry or keep typing.');
       return false;
     } finally {
       clearTimeout(deadline);
@@ -5176,21 +5182,21 @@ const styles = StyleSheet.create({
   iconRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   roundBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: CARD, borderWidth: 1, borderColor: LINE, shadowColor: '#203027', shadowOpacity: 0.05, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
   roundBtnOn: { backgroundColor: '#E5EDD8', borderColor: '#19392E' },
-  quietMark: { color: '#141414', fontFamily: 'Fraunces_600SemiBold', fontSize: 18, letterSpacing: -0.3 },
+  quietMark: { color: '#141414', fontFamily: 'Figtree_700Bold', fontSize: 18, letterSpacing: -0.3 },
   hairWrap: { height: 36, alignItems: 'center', justifyContent: 'center', marginBottom: 28 },
   hair: { width: 56, height: 1, backgroundColor: '#8EA08A' },
   historyBtn: { minHeight: 36, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' },
   historySearch: { minHeight: 44, borderRadius: 14, backgroundColor: '#FFFFFF', paddingHorizontal: 12, color: '#181C19', fontFamily: 'Figtree_400Regular', fontSize: 16 },
   historyLabel: { color: '#929991', fontFamily: 'Figtree_500Medium', fontSize: 13 },
-  calmTitle: { color: '#141414', fontFamily: 'Fraunces_600SemiBold', fontSize: 28, lineHeight: 34, letterSpacing: -0.4, textAlign: 'center' },
+  calmTitle: { color: '#141414', fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.4, textAlign: 'center' },
   stateLabel: { color: '#6E6A62', fontFamily: 'Figtree_500Medium', fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', marginTop: 18 },
   silk: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, height: 56, marginBottom: 18 },
   silkBar: { width: 3, borderRadius: 3, backgroundColor: '#91AA96' },
-  listenQuote: { color: '#141414', fontFamily: 'Fraunces_600SemiBold', fontSize: 22, lineHeight: 28, textAlign: 'center', marginTop: 16 },
+  listenQuote: { color: '#141414', fontFamily: 'Figtree_700Bold', fontSize: 22, lineHeight: 28, textAlign: 'center', marginTop: 16 },
   answerLine: { color: '#181C19', fontFamily: 'Figtree_400Regular', fontSize: 17, lineHeight: 26, textAlign: 'center', marginBottom: 12 },
   thinkPill: { marginTop: 16, backgroundColor: '#E7ECE4', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, maxWidth: 320 },
   thinkPillText: { color: '#181C19', fontFamily: 'Figtree_500Medium', fontSize: 14, lineHeight: 20, textAlign: 'center' },
-  calmHint: { color: '#6E6A60', fontFamily: 'Fraunces_600SemiBold', fontSize: 18, marginTop: 12, textAlign: 'center' },
+  calmHint: { color: '#6E6A60', fontFamily: 'Figtree_700Bold', fontSize: 18, marginTop: 12, textAlign: 'center' },
   meetBtn: { alignSelf: 'center', minHeight: 32, justifyContent: 'center', marginBottom: 4 },
   meetLink: { color: '#6E6A62', fontFamily: 'Figtree_400Regular', fontSize: 11, letterSpacing: 0.4 },
   dockItem: { alignItems: 'center', gap: 6 },
@@ -5253,7 +5259,7 @@ const styles = StyleSheet.create({
   cookProgress: { height: 3, borderRadius: 3, backgroundColor: LINE, overflow: 'hidden' },
   cookProgressFill: { height: '100%', backgroundColor: GOLD },
   savedListCard: { backgroundColor: CARD, borderColor: LINE, borderWidth: 1, gap: 8, padding: 18, borderRadius: 22 },
-  cookTitle: { color: '#141414', fontFamily: 'Fraunces_600SemiBold', fontSize: 32, lineHeight: 38, letterSpacing: -0.4 },
+  cookTitle: { color: '#141414', fontFamily: 'Figtree_700Bold', fontSize: 32, lineHeight: 38, letterSpacing: -0.4 },
   cookInstructions: { maxHeight: 144 },
   cookInstructionText: { fontFamily: 'Figtree_600SemiBold', fontSize: 20, lineHeight: 28, color: IVORY },
   cookNext: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', marginVertical: 8 },
