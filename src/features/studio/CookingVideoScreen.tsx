@@ -741,11 +741,11 @@ export function CookingVideoScreen() {
   const stepLine = recipe?.steps?.[clips.length]?.slice(0, 72) || 'Preparing ingredients';
   const vague = (recipe?.ingredients || []).filter((item) => /^(oil|stock|pepper|rice)$/i.test(item.name) && !item.note);
   return <Page wide bare title="Cuisine Studio">
-    <DestinationHeading icon="camera" title="Studio" />
+    <DestinationHeading tone="feature" icon="camera" title="Creator Studio" detail={stage === 'start' ? 'Record or import footage, link your recipe and review before sharing.' : stage === 'record' ? 'Capture your cooking steps.' : 'Review footage and recipe details before publishing.'} />
     {stage === 'start' ? <View style={{ gap: 16, maxWidth: 720 }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         {([
-          { title: 'Record', icon: 'camera', detail: 'Film with the recipe in view', run: () => setStage('record') },
+          { title: 'Record', icon: 'camera', detail: Platform.OS === 'web' ? 'Film with the recipe in view' : 'Video recording is available in the web studio', run: () => setStage('record') },
           { title: 'Import', icon: 'play', detail: 'Edit your clips and photos', run: () => pickFiles('image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm', 'review') },
         ] as const).map(action => (
           <Pressable key={action.title} accessibilityRole="button" onPress={action.run}
@@ -757,6 +757,9 @@ export function CookingVideoScreen() {
           </Pressable>
         ))}
       </View>
+      <Pressable accessibilityRole="button" onPress={() => router.push('/cookbook/create')} style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, borderRadius: 16, backgroundColor: colors.surface }}>
+        <Icon name="book" size={18} color={colors.accent} /><Text style={{ ...ink, flex: 1 }}>Write a new recipe</Text><Icon name="chev" size={16} color={colors.accent} />
+      </Pressable>
       <Pressable accessibilityRole="button" onPress={() => setTool('Recipe')}
         style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, borderRadius: 16, backgroundColor: colors.surface }}>
         <Icon name="bookmark" size={18} color={colors.accent} />

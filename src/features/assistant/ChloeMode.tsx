@@ -4370,7 +4370,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     if (request.immersive === false) return;
     if (request.immersive !== true && !request.listen) return;
     openModeRef.current(request);
-  }), []);
+  }, request => request.immersive !== false && (request.immersive === true || Boolean(request.listen))), []);
 
   const startRealtimeRef = useRef(startRealtime);
   startRealtimeRef.current = startRealtime;
