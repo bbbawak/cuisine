@@ -8,6 +8,8 @@ import { readNativePantryPhoto } from '../../../shared/pantry-photo-review';
 import { pickPhoto } from '@/lib/photo';
 import { Suggestions, UNITS } from '@/features/menu/complete';
 import { useTheme } from '@/theme/ThemeProvider';
+import { NativeBarcodeCamera } from './NativeBarcodeCamera';
+import { productBarcode } from '../../../shared/pantry-barcode';
 
 type Draft = {
   name: string;
@@ -105,6 +107,8 @@ export function AddGroceries({
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
+  const [nativeBarcodeCamera, setNativeBarcodeCamera] = useState(false);
+  const pendingBarcode = useRef<number | null>(null);
   const cameraId = React.useId().replace(/[^a-zA-Z0-9]/g, '');
   const stream = useRef<MediaStream | null>(null);
   const photoSession = useRef(0);
@@ -117,6 +121,7 @@ export function AddGroceries({
     setBusy('');
     setText('');
     setCode('');
+    setNativeBarcodeCamera(false);
     if (start?.length) {
       setDrafts(start);
       setStep('review');
@@ -325,11 +330,21 @@ export function AddGroceries({
   }
 
   async function lookup(value: string) {
-    const digits = value.replace(/\D/g, '');
+    const digits = productBarcode(value);
+    if (!digits) {
+      setError('Enter 8 to 14 barcode digits.');
+      return;
+    }
+    const session = photoSession.current;
+    if (pendingBarcode.current === session) return;
+    pendingBarcode.current = session;
+    setNativeBarcodeCamera(false);
+    setCode(digits);
     setBusy('Looking up that barcode…');
     setError('');
     try {
       const result = await chefApi.barcode(digits);
+      if (photoSession.current !== session) return;
       if (result.edible === false || (result.name && !isEdible(result.name))) {
         setError('That product is not food. It was not added to the pantry or the refrigerator.');
         setStep('barcode');
@@ -343,9 +358,10 @@ export function AddGroceries({
       }
       setStep('review');
     } catch {
-      setError('The product lookup did not respond. Type the food instead.');
+      if (photoSession.current === session) setError('The product lookup did not respond. Type the food instead.');
     } finally {
-      setBusy('');
+      if (pendingBarcode.current === session) pendingBarcode.current = null;
+      if (photoSession.current === session) setBusy('');
     }
   }
 
@@ -399,7 +415,7 @@ export function AddGroceries({
                 {Platform.OS === 'web' ? <Option title="Live camera" body="Preview the camera in this browser, then use the photo" onPress={() => startCamera('camera', 'food')} /> : null}
                 <Option title="Upload a grocery photo" body="Choose a picture you already have" onPress={() => pickImage('food', false)} />
                 <Option title="Scan receipt" body="Food and drinks only, filed in the pantry or the refrigerator, with today's scan date" onPress={() => setStep('receipt')} />
-                <Option title={Platform.OS === 'web' ? 'Scan barcode' : 'Enter barcode'} body="Identify one packaged product" onPress={() => startCamera('barcode', 'food')} />
+                <Option title="Scan barcode" body="Identify one packaged product" onPress={() => startCamera('barcode', 'food')} />
                 <Option title="Quick add" body="Type amounts, like 6 eggs, 2 plantains" onPress={() => setStep('quick')} />
               </View>
             ) : null}
@@ -423,6 +439,9 @@ export function AddGroceries({
             ) : null}
             {step === 'barcode' ? (
               <View style={{ gap: 8 }}>
+                {Platform.OS !== 'web' && (nativeBarcodeCamera
+                  ? <NativeBarcodeCamera onCode={(value) => void lookup(value)} onClose={() => setNativeBarcodeCamera(false)} />
+                  : <Action label="Open barcode camera" onPress={() => { if (!busy) setNativeBarcodeCamera(true); }} />)}
                 <TextInput value={code} onChangeText={setCode} placeholder="Barcode numbers" placeholderTextColor={colors.textMuted} keyboardType="number-pad" style={inputStyle(colors)} />
                 <Action label="Look up" onPress={() => lookup(code)} />
               </View>

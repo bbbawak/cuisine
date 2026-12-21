@@ -1,3 +1,4 @@
+import { privateMediaRead } from './private-media-storage.js';
 import { blockEphemeralMediaWrite, hostedMediaUnavailable } from './hosted-media-policy.js';
 import { databaseTarget, isStagingDatabase } from './database-target.js';
 import { weatherForecast } from './chloe-weather.js';
@@ -4690,8 +4691,9 @@ async function protectVideo(req,res,next){
   next();
 }
 
-app.use('/api/media/videos', protectVideo, (req, res, next) => (req.method === 'GET' || req.method === 'HEAD' ? videoFiles(req, res, next) : next()));
-app.use('/media/videos', protectVideo, (req, res, next) => (req.method === 'GET' || req.method === 'HEAD' ? videoFiles(req, res, next) : next()));
+const readPrivateVideo = privateMediaRead();
+app.use('/api/media/videos', protectVideo, readPrivateVideo, (req, res, next) => (req.method === 'GET' || req.method === 'HEAD' ? videoFiles(req, res, next) : next()));
+app.use('/media/videos', protectVideo, readPrivateVideo, (req, res, next) => (req.method === 'GET' || req.method === 'HEAD' ? videoFiles(req, res, next) : next()));
 
 function videoKind(buffer) {
   if (buffer.length > 12 && buffer.toString('ascii', 4, 8) === 'ftyp') {
