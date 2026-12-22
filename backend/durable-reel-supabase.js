@@ -95,6 +95,28 @@ export function createDurableSupabaseStorage({env=process.env,fetcher=fetch}={})
       const type=keyType(key),signal=deadline(caller,45000);
       await privateBucket(type,maxBytes,signal);return readVersion(key,type,maxBytes,ifMatch,signal);
     },
+    async readRendition(key,{method='GET',range,ifMatch,signal:caller}={}){
+      if(!ready.test(key)||!strong(ifMatch)||!['GET','HEAD'].includes(method)||
+         (range!==undefined&&!/^bytes=(?:[0-9]{1,16}-[0-9]{0,16}|-[0-9]{1,16})$/.test(range)))throw fail();
+      const signal=deadline(caller,45000);await privateBucket('video/mp4',16,signal);
+      const response=await call(object(key),signal,{method,headers:{'If-Match':ifMatch,...(range?{Range:range}:{})}});
+      if([404,412].includes(response.status)){discard(response);return null;}
+      if(response.status===416){discard(response);return new Response(null,{status:416});}
+      try{
+        if(![200,206].includes(response.status)||response.headers.get('etag')!==ifMatch||
+          response.headers.get('content-type')?.toLowerCase()!=='video/mp4'||
+          (response.headers.get('content-encoding')||'identity').toLowerCase()!=='identity'||
+          (method==='GET'&&!response.body))throw fail();
+        const value=response.headers.get('content-length')||'',bytes=Number(value);
+        if(!/^\d{1,8}$/.test(value)||!Number.isInteger(bytes)||bytes<1||bytes>max)throw fail();
+        if(response.status===206){
+          const match=/^bytes ([0-9]+)-([0-9]+)\/([0-9]+)$/.exec(response.headers.get('content-range')||'');
+          if(!range||!match||Number(match[3])>max||Number(match[2])>=Number(match[3])||
+            Number(match[2])-Number(match[1])+1!==bytes)throw fail();
+        }else if(range)throw fail();
+        return response;
+      }catch(e){discard(response);throw e;}
+    },
     async putRendition(key,{content,contentType,ifNoneMatch,signal:caller}={}){
       if(!ready.test(key)||!Buffer.isBuffer(content)||!validLength(content.length)||contentType!=='video/mp4'||ifNoneMatch!=='*')throw fail();
       const signal=deadline(caller,45000);await privateBucket(contentType,content.length,signal);
