@@ -1,7 +1,7 @@
 import { isPublicCookingReel } from '../shared/discover-places.js';
 import { createRecommendations, rankItems, applyEvent, cleanProfile, MODES, WEIGHTS } from './recommendations.js';
 import { createHash } from 'node:crypto';
-export function mountDiscovery(app,{file,database,feed,catalog,studioStore,listSessions,searchProfiles,withFollow}) {
+export function mountDiscovery(app,{file,database,feed,catalog,studioStore,listSessions,searchProfiles,withFollow,durablePosts}) {
   const store=createRecommendations(file);
   const viewer=req=>({personId:req.actor?.id||req.query.personId||'',name:req.actor?.name||req.query.name||'',username:req.actor?.username||req.query.username||''});
   const auth=(req,res)=>{if(!req.actor){res.status(401).json({error:'Sign in to sync recommendations.'});return false;}return true;};
@@ -13,7 +13,8 @@ export function mountDiscovery(app,{file,database,feed,catalog,studioStore,listS
       const rows=await database.query("select doc from cuisine_recipes where published and source<>'historical' and coalesce(doc->>'image','')<>'' order by title_sort limit 40");
       recipes=[...new Map([...recipes,...rows.rows.map(row=>row.doc)].map(recipe=>[recipe.id,recipe])).values()];
     }
-    const posts=feed.list(who,'videos',{all:true}).concat(feed.list(who,'foryou',{all:true})).filter((post,index,list)=>list.findIndex(p=>p.id===post.id)===index).slice(0,250).map(post=>withFollow(post,who.personId));
+    let durable=[];if(typeof durablePosts==='function'){try{durable=await durablePosts(req.actor?.id||'');}catch{durable=[];}}
+    const posts=durable.concat(feed.list(who,'videos',{all:true}),feed.list(who,'foryou',{all:true})).filter((post,index,list)=>list.findIndex(p=>p.id===post.id)===index).slice(0,250).map(post=>withFollow(post,who.personId));
     const ids=new Set(recipes.map(r=>r.id));for(const post of posts){if(post.recipeId&&!ids.has(post.recipeId)){const linked=database?await database.recipe(post.recipeId):catalog.find(r=>r.id===post.recipeId);if(linked){recipes.push(linked);ids.add(linked.id);}}}
     const followed=new Set((studioStore.follows||[]).filter(f=>f.followerId===who.personId&&f.status==='accepted').map(f=>f.hostId));
     if(database&&followed.size){const rows=await database.query("select doc from cuisine_recipes where published and owner_id=any($1::text[]) order by id limit 100",[[...followed]]);for(const {doc} of rows.rows)if(!ids.has(doc.id)){recipes.push(doc);ids.add(doc.id);}}

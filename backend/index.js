@@ -525,7 +525,7 @@ if (database || process.env.VERCEL) {
   });
 }
 mountStagingReels(app,{getDatabase:()=>database});
-mountConfiguredDurableReels(app);
+mountConfiguredDurableReels(app,{resolveRecipe:async id=>(database&&await database.recipe(id))||catalog.find(item=>item.id===id)||generatedRecipes.get(id)||null});
 app.get('/api/system/health', (req,res)=>{
   res.json({ok:durableHealthy(),catalogVersion:2,storage:database?.engine||'json',authenticatedWrites:Boolean(database),databaseTarget:databaseTarget(process.env.DATABASE_URL),staging:isStagingDatabase()});
 });
@@ -4641,7 +4641,7 @@ function feedSend(res, work) {
   }
 }
 
-mountDiscovery(app,{file:dataFile('recommendations.json'),database,feed,catalog,studioStore,listSessions,searchProfiles,withFollow});
+mountDiscovery(app,{file:dataFile('recommendations.json'),database,feed,catalog,studioStore,listSessions,searchProfiles,withFollow,durablePosts:app.locals.durableReelPosts});
 
 app.get('/api/feed', async (req, res) => {
   await refreshCommunity();

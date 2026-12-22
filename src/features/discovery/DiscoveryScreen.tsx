@@ -1,3 +1,4 @@
+import { durableReels } from '@/lib/durableReels';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useWindowDimensions } from '@/kit/appWindow';
 import { formatMinutes } from '@/lib/time';
@@ -115,7 +116,7 @@ export function DiscoveryScreen({ format = 'mixed' }: { format?: 'mixed' | 'publ
         }),
         kitchen.saved(), kitchen.blocked(), kitchen.savedPosts(),
         params.start && mode === 'foryou'
-          ? feedCall<{ post: Post }>(`/feed/${encodeURIComponent(params.start)}`).then(result => result.post).catch(() => null)
+          ? feedCall<{ post: Post }>(`/feed/${encodeURIComponent(params.start)}`).then(result => result.post).catch(()=>feedCall<{post:Post}>(`/reels/${encodeURIComponent(params.start!)}`).then(result=>result.post).catch(()=>null))
           : Promise.resolve(null),
       ]);
       if(request!==generation.current)return;
@@ -237,7 +238,7 @@ export function DiscoveryScreen({ format = 'mixed' }: { format?: 'mixed' | 'publ
             </Pressable> : null}
           </View>
           <View style={s.actions}>
-            {post ? <Action icon="heart" label={post.liked ? 'Liked' : 'Like'} selected={post.liked} onPress={() => void likeClip(item)} /> : null}
+            {post&&!post.durable ? <Action icon="heart" label={post.liked ? 'Liked' : 'Like'} selected={post.liked} onPress={() => void likeClip(item)} /> : null}
             {post ? <Action icon="bookmark" label={savedClips.includes(post.id) ? 'Saved' : 'Save clip'} selected={savedClips.includes(post.id)} onPress={() => void saveClip(item)} /> : null}
             <Action icon="share" label="Share" onPress={() => void share(item)} />
             <Action icon="more" label="More" onPress={() => setHelp(true)} />
@@ -313,6 +314,7 @@ export function DiscoveryScreen({ format = 'mixed' }: { format?: 'mixed' | 'publ
       <SheetRow icon="cal" label="Browse occasions" onPress={() => { setHelp(false); router.push('/home/occasions'); }} />
       <SheetRow icon="explore" label="All destinations" onPress={() => { setHelp(false); router.push('/menu'); }} />
       <SheetRow icon="more" label="Show less like this" onPress={() => void showLess()} />
+      {items[active]?.post?.durable?<SheetRow icon="more" label="Report this cooking reel" onPress={async()=>{const post=items[active]?.post;if(!post)return;try{await durableReels.report(post.id);setHelp(false);setItems(previous=>previous.filter(item=>item.post?.id!==post.id));setActive(0);setNote('Reported and hidden from your feed.');}catch{setNote('Sign in or try reporting again.');}}}/>:null}
       <SheetRow icon="filter" label="Discovery preferences" onPress={async () => {
         try { setInterests((await discoveryPreferences()).interests.join(', ')); setHelp(false); setSettings(true); }
         catch { setNote('Preferences could not load. Try again.'); }
