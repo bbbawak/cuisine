@@ -25,6 +25,8 @@ import { requestJson } from '@/lib/http';
 import { getApiUrl } from '@/utils/api';
 import { pantryReadiness, type PantryReview } from '../../../shared/pantry-match';
 import { Icon, type IconName } from '@/kit/Icon';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Glass } from '@/kit/Glass';
 import { IntelligenceSphere } from '@/features/assistant/IntelligenceSphere';
 import { openAssistant, openChloeMode } from '@/features/assistant/openAssistant';
 import { useReduceMotion } from '@/kit/useReduceMotion';
@@ -689,35 +691,36 @@ function ChloePanel({ wide }: { wide: boolean }) {
   const { colors } = useTheme();
   const talk = () => { if (!openChloeMode()) router.push('/home/assistant'); };
   return (
-    <View style={[chloeStyles.panel, { backgroundColor: colors.wash, padding: wide ? 28 : 18 }]}>
+    <LinearGradient colors={[colors.wash, colors.washEnd, colors.wash]} start={{x:0,y:0}} end={{x:1,y:0.9}} style={[chloeStyles.panel, { padding: wide ? 28 : 18 }]}>
       <View style={chloeStyles.top}>
-        <IntelligenceSphere phase="idle" size={wide ? 96 : 68} />
+        <IntelligenceSphere phase="idle" size={wide ? 120 : 80} />
         <View style={chloeStyles.copy}>
-          <Text style={[chloeStyles.kicker, { color: colors.lime }]}>Chloe</Text>
-          <Text style={[chloeStyles.title, { color: colors.washInk, fontSize: wide ? 34 : 26, lineHeight: wide ? 40 : 31 }]}>Cook with Chloe</Text>
+          <Text accessibilityRole="header" style={[chloeStyles.title, { color: colors.washInk, fontSize: wide ? 38 : 26, lineHeight: wide ? 44 : 31 }]}>Cook with Chloe</Text>
           <Text style={[chloeStyles.lead, { color: colors.washMuted }]}>Ask for meal ideas, shopping lists or step-by-step cooking help.</Text>
         </View>
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel="Talk to Chloe" onPress={talk}
-        style={({ pressed }) => [chloeStyles.talk, { backgroundColor: colors.lime, opacity: pressed ? 0.85 : 1 }]}>
+        style={({ pressed }) => [chloeStyles.talk, wide && { alignSelf: 'flex-start', minWidth: 250, paddingHorizontal: 24 }, { backgroundColor: colors.lime, opacity: pressed ? 0.85 : 1 }]}>
         <Icon name="mic" color={colors.wash} />
         <Text style={[chloeStyles.talkText, { color: colors.wash }]}>Talk to Chloe</Text>
       </Pressable>
       <View style={chloeStyles.grid}>
         {CHLOE_SHORTCUTS.map((item) => (
           <Pressable key={item.label} accessibilityRole="link" onPress={() => router.push(item.href as never)}
-            style={({ pressed }) => [chloeStyles.shortcut, { backgroundColor: pressed ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.08)' }, wide && chloeStyles.shortcutWide]}>
-            <Icon name={item.icon} color={colors.lime} />
-            <Text style={[chloeStyles.shortcutText, { color: colors.washInk }]}>{item.label}</Text>
+            style={({ pressed }) => [chloeStyles.shortcutSlot, wide && chloeStyles.shortcutWide, { opacity: pressed ? 0.86 : 1 }]}>
+            <Glass tone="darkStrong" kind="clear" radius={16} style={chloeStyles.shortcut}>
+              <Icon name={item.icon} color={colors.lime} />
+              <Text style={[chloeStyles.shortcutText, { color: colors.washInk }]}>{item.label}</Text>
+            </Glass>
           </Pressable>
         ))}
       </View>
-    </View>
+    </LinearGradient>
   );
 }
 
 const chloeStyles = StyleSheet.create({
-  panel: { borderRadius: 28, gap: 18, marginBottom: 4 },
+  panel: { borderRadius: 28, gap: 18, marginBottom: 4, overflow: 'hidden' },
   top: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   copy: { flex: 1, gap: 6 },
   kicker: { fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase' },
@@ -726,7 +729,8 @@ const chloeStyles = StyleSheet.create({
   talk: { minHeight: 52, borderRadius: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   talkText: { fontFamily: 'Figtree_700Bold', fontSize: 16 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  shortcut: { flexGrow: 1, flexBasis: '42%', minHeight: 52, borderRadius: 16, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  shortcutSlot: { flexGrow: 1, flexBasis: '42%', minWidth: 0 },
+  shortcut: { minHeight: 54, paddingHorizontal: 12, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 8 },
   shortcutWide: { flexBasis: '22%' },
-  shortcutText: { fontFamily: 'Figtree_600SemiBold', fontSize: 15 },
+  shortcutText: { flexShrink: 1, fontFamily: 'Figtree_600SemiBold', fontSize: 15 },
 });

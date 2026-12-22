@@ -7,8 +7,9 @@ import { motion as motionTokens } from '@/theme/tokens';
 export function usePress() {
   const reduce = useReduceMotion();
   const scale = useRef(new Animated.Value(1)).current;
+  useEffect(() => { if (reduce) { scale.stopAnimation(); scale.setValue(1); } return () => scale.stopAnimation(); }, [reduce, scale]);
   const motion = (to: number, duration: number) => {
-    Animated.timing(scale, { toValue: to, duration, useNativeDriver: true }).start();
+    Animated.timing(scale, { toValue: to, duration, easing: Easing.out(Easing.cubic), useNativeDriver: true, isInteraction: false }).start();
   };
   return {
     style: { transform: [{ scale }] },
@@ -30,7 +31,7 @@ export function Rise({ index = 0, children }: { index?: number; children: React.
   const reduce = useReduceMotion();
   const shift = useRef(new Animated.Value(reduce ? 0 : 5)).current;
   // Do not hide content on navigation; a subtle rise keeps the page legible immediately.
-  const fade = useRef(new Animated.Value(1)).current;
+  const fade = useRef(new Animated.Value(reduce ? 1 : 0.96)).current;
 
   useEffect(() => {
     if (reduce) {
@@ -45,14 +46,14 @@ export function Rise({ index = 0, children }: { index?: number; children: React.
         duration: motionTokens.card,
         delay,
         easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
+        useNativeDriver: true, isInteraction: false,
       }),
       Animated.timing(fade, {
         toValue: 1,
         duration: motionTokens.card,
         delay,
         easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
+        useNativeDriver: true, isInteraction: false,
       }),
     ]);
     motion.start();
