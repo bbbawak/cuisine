@@ -1,3 +1,4 @@
+import { durableReels } from '@/lib/durableReels';
 import { useIsFocused } from '@react-navigation/native';
 import { useWindowDimensions } from '@/kit/appWindow';
 import { useReduceMotion } from '@/kit/useReduceMotion';
@@ -97,7 +98,7 @@ export default function ShortsScreen() {
       setRecommendations(Object.fromEntries(result.items.filter(i=>i.post).map(i=>[i.post!.id,i])));
       const body={posts:result.items.flatMap(i=>i.post?[i.post]:[]),nextCursor:result.nextCursor};
       nextCursor.current=body.nextCursor||'';
-      if(start&&!body.posts.some(post=>post.id===start)){const linked=await feedCall<{post:Post}>(`/feed/${encodeURIComponent(start)}?${viewerQuery(me)}`).catch(()=>null);if(linked?.post.video)body.posts.unshift(linked.post);}
+      if(start&&!body.posts.some(post=>post.id===start)){const linked=await feedCall<{post:Post}>(`/feed/${encodeURIComponent(start)}?${viewerQuery(me)}`).catch(()=>feedCall<{post:Post}>(`/reels/${encodeURIComponent(start)}`).catch(()=>null));if(linked?.post.video)body.posts.unshift(linked.post);}
       const blocked = await kitchen.blocked();blockedNames.current=blocked;
       setPosts(body.posts.filter((post) => !blocked.some((name) => name.toLowerCase() === post.authorName.toLowerCase())));
       setSavedPosts(await kitchen.savedPosts());
@@ -328,8 +329,8 @@ export default function ShortsScreen() {
                 </View>
 
                 <View style={[styles.rails, { bottom: insets.bottom + 120 }]}>
-                  <RailButton icon="heart" label={post.liked?`Unlike · ${post.likes}`:`Like · ${post.likes}`} active={post.liked} onPress={() => perform('like:'+post.id,()=>like(post))} />
-                  <RailButton icon="chat" label={`Comments · ${post.comments.length}`} onPress={() => setCommenting(true)} />
+                  {!post.durable?<RailButton icon="heart" label={post.liked?`Unlike · ${post.likes}`:`Like · ${post.likes}`} active={post.liked} onPress={() => perform('like:'+post.id,()=>like(post))} />:null}
+                  {!post.durable?<RailButton icon="chat" label={`Comments · ${post.comments.length}`} onPress={() => setCommenting(true)} />:null}
                   <RailButton icon="bookmark" label={savedPosts.includes(post.id) ? 'Saved' : 'Save'} active={savedPosts.includes(post.id)} onPress={() => perform('save:'+post.id,()=>save(post))} />
                   <RailButton icon="more" label="More" onPress={()=>setMoreOpen(true)}/>
                   <RailButton icon="share" label="Share" onPress={() => perform('share:'+post.id,()=>share(post))} />
@@ -384,7 +385,7 @@ export default function ShortsScreen() {
         ) : null}
       </Sheet>
 
-      <Sheet visible={moreOpen&&Boolean(current)} onClose={()=>setMoreOpen(false)} title="Your recommendations"><Text style={{color:'#546258',lineHeight:22}}>{trackedItem?.reason||'A cooking video shared with you'}. Ranking considers cooking interests, watch completion, saves, freshness, and varied kitchens. A skip is a weak signal.</Text><Button label="Show more like this" onPress={()=>perform('more',async()=>{if(trackedItem)await discoveryEvent(trackedItem,'more');setMoreOpen(false);setNote('Your next refresh will include more related inspiration.');})}/><Button label="Not interested" variant="secondary" onPress={()=>perform('hide',async()=>{if(!trackedItem)return;await discoveryEvent(trackedItem,'hide');setPosts(previous=>(previous||[]).filter(p=>p.id!==current?.id));setIndex(0);scroller.current?.scrollTo({y:0,animated:false});setMoreOpen(false);})}/><Button label="Reply with a video" variant="secondary" onPress={()=>{if(!current)return;setMoreOpen(false);router.push(`/challenges/feed?compose=video&replyTo=${encodeURIComponent(current.id)}${current.recipeId?'&recipe='+encodeURIComponent(current.recipeId):''}`);}}/><Button label="Report this video" variant="secondary" onPress={()=>perform('report',async()=>{if(!current||needAccount('report'))return;await feedCall(`/feed/${current.id}/report`,{method:'POST',body:JSON.stringify({personId:you?.id})});setPosts(previous=>(previous||[]).filter(p=>p.id!==current.id));setIndex(0);scroller.current?.scrollTo({y:0,animated:false});setMoreOpen(false);setNote('Reported and hidden from your feed.');})}/><Button label="Preferences & reset recommendations" variant="secondary" onPress={()=>{setMoreOpen(false);router.push('/home?preferences=1');}}/></Sheet>
+      <Sheet visible={moreOpen&&Boolean(current)} onClose={()=>setMoreOpen(false)} title="Your recommendations"><Text style={{color:'#546258',lineHeight:22}}>{trackedItem?.reason||'A cooking video shared with you'}. Ranking considers cooking interests, watch completion, saves, freshness, and varied kitchens. A skip is a weak signal.</Text><Button label="Show more like this" onPress={()=>perform('more',async()=>{if(trackedItem)await discoveryEvent(trackedItem,'more');setMoreOpen(false);setNote('Your next refresh will include more related inspiration.');})}/><Button label="Not interested" variant="secondary" onPress={()=>perform('hide',async()=>{if(!trackedItem)return;await discoveryEvent(trackedItem,'hide');setPosts(previous=>(previous||[]).filter(p=>p.id!==current?.id));setIndex(0);scroller.current?.scrollTo({y:0,animated:false});setMoreOpen(false);})}/>{!current?.durable?<Button label="Reply with a video" variant="secondary" onPress={()=>{if(!current)return;setMoreOpen(false);router.push(`/challenges/feed?compose=video&replyTo=${encodeURIComponent(current.id)}${current.recipeId?'&recipe='+encodeURIComponent(current.recipeId):''}`);}}/>:null}<Button label="Report this video" variant="secondary" onPress={()=>perform('report',async()=>{if(!current||needAccount('report'))return;if(current.durable)await durableReels.report(current.id);else await feedCall(`/feed/${current.id}/report`,{method:'POST',body:JSON.stringify({personId:you?.id})});setPosts(previous=>(previous||[]).filter(p=>p.id!==current.id));setIndex(0);scroller.current?.scrollTo({y:0,animated:false});setMoreOpen(false);setNote('Reported and hidden from your feed.');})}/><Button label="Preferences & reset recommendations" variant="secondary" onPress={()=>{setMoreOpen(false);router.push('/home?preferences=1');}}/></Sheet>
       <Sheet visible={commenting && Boolean(current)} onClose={() => setCommenting(false)} title={`${current?.comments.length || 0} comments`}>
         {current ? (
           <View style={{ gap: 12 }}>

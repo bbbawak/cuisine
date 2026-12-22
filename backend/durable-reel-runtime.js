@@ -2,6 +2,8 @@ import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {databaseTarget} from './database-target.js';
 import {createDurableSupabaseStorage} from './durable-reel-supabase.js';
+import {createDurableReelMetadataPolicy} from './durable-reel-metadata.js';
+import {createDurableReelPublication} from './durable-reel-publication.js';
 import {mountDurableReelRoutes} from './durable-reel-routes.js';
 import {processOneDurableReel} from './durable-reel-worker.js';
 
@@ -43,25 +45,30 @@ export async function openDurableReelDatabase(config){
      has_table_privilege(current_user,'cuisine_reel_media.publication','SELECT') as publication_read,
      has_column_privilege(current_user,'cuisine_reel_media.publication','withdrawn_at','UPDATE') as withdraw,
      has_table_privilege(current_user,'cuisine_reel_media.visible_publication','SELECT') as public_read,
-     (select count(*) from pg_class c join pg_namespace n on c.relnamespace=n.oid where n.nspname='cuisine_reel_media' and c.relname in ('upload','publication') and c.relrowsecurity) as rls_count
+     has_table_privilege(current_user,'cuisine_reel_media.reel_report','SELECT') as reports_read,
+     has_column_privilege(current_user,'cuisine_reel_media.reel_report','publication_id','INSERT') as reports_write,
+     (select count(*) from pg_class c join pg_namespace n on c.relnamespace=n.oid where n.nspname='cuisine_reel_media' and c.relname in ('upload','publication','reel_report') and c.relrowsecurity) as rls_count
      from pg_roles where rolname=current_user`);
    const app=config.role==='chloe_reel_app';
    if(!r||r.name!==config.role||r.rolsuper||r.rolbypassrls||r.rolcreaterole||r.rolcreatedb||r.rolreplication||r.rolinherit||
-      r.member||r.create_reel||r.shared_runtime||!r.upload_read||r.moderate||Number(r.rls_count)!==2||
-      (app?(!r.upload_create||r.rendition_write||!r.publication_read||!r.withdraw||!r.public_read):
-       (r.upload_create||!r.rendition_write||r.publication_read||r.withdraw||r.public_read)))throw Error('Durable reel role is not sufficiently scoped.');
+      r.member||r.create_reel||r.shared_runtime||!r.upload_read||r.moderate||Number(r.rls_count)!==3||
+      (app?(!r.upload_create||r.rendition_write||!r.publication_read||!r.withdraw||!r.public_read||!r.reports_read||!r.reports_write):
+       (r.upload_create||!r.rendition_write||r.publication_read||r.withdraw||r.public_read||r.reports_read||r.reports_write)))throw Error('Durable reel role is not sufficiently scoped.');
    return {db,close:()=>pool.end()};
  }catch(e){await pool.end().catch(()=>{});throw e;}
 }
 
 // Default off. Without a dedicated role and private bucket this adds no new
 // production routes, and does not use the legacy app database for reel queries.
-export function mountConfiguredDurableReels(app,{env=process.env,open=openDurableReelDatabase}={}){
+export function mountConfiguredDurableReels(app,{env=process.env,open=openDurableReelDatabase,resolveRecipe,resolveCreator}={}){
  const config=durableReelDatabaseConfig(env,'app'),storage=createDurableSupabaseStorage({env});
- if(!config||!storage)return false;
+ if(!config||!storage||(typeof resolveRecipe!=='function'||typeof resolveCreator!=='function'))return false;
  let connection;
  const getDatabase=async()=>{if(!connection)connection=open(config).catch(()=>{connection=null;return null;});return (await connection)?.db??null;};
- return mountDurableReelRoutes(app,{enabled:true,getDatabase,storage});
+ const metadataPolicy=createDurableReelMetadataPolicy({resolveRecipe,resolveCreator});
+ const mounted=mountDurableReelRoutes(app,{enabled:true,getDatabase,storage,metadataPolicy});
+ if(mounted&&app.locals)app.locals.durableReelPosts=async viewerId=>{const db=await getDatabase();if(!db)throw Error('Durable reel store unavailable');return createDurableReelPublication({db,storage,metadataPolicy}).listVisible({viewerId,limit:100});};
+ return mounted;
 }
 
 export async function runConfiguredDurableReelOnce({env=process.env,explicit=false,open=openDurableReelDatabase}={}){

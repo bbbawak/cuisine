@@ -25,7 +25,7 @@ create policy reel_worker_update on cuisine_reel_media.upload for update to chlo
   with check(state in ('queued','processing','ready','failed') and archived_at is null);
 
 grant select on cuisine_reel_media.publication to chloe_reel_app,chloe_reel_moderator;
-grant insert(id,upload_id,owner_id,rendition_version,rights_confirmed,public_visibility_confirmed)
+grant insert(id,upload_id,owner_id,rendition_version,rights_confirmed,public_visibility_confirmed,metadata)
   on cuisine_reel_media.publication to chloe_reel_app;
 grant update(withdrawn_at) on cuisine_reel_media.publication to chloe_reel_app;
 grant update(moderation) on cuisine_reel_media.publication to chloe_reel_moderator;
@@ -38,3 +38,9 @@ create policy reel_app_publication_withdraw on cuisine_reel_media.publication fo
 create policy reel_moderator_read on cuisine_reel_media.publication for select to chloe_reel_moderator using(true);
 create policy reel_moderator_update on cuisine_reel_media.publication for update to chloe_reel_moderator
   using(withdrawn_at is null) with check(withdrawn_at is null);
+
+grant select on cuisine_reel_media.reel_report to chloe_reel_app,chloe_reel_moderator;
+grant insert(publication_id,reporter_id) on cuisine_reel_media.reel_report to chloe_reel_app;
+create policy reel_report_app_read on cuisine_reel_media.reel_report for select to chloe_reel_app using(true);
+create policy reel_report_app_write on cuisine_reel_media.reel_report for insert to chloe_reel_app with check(true);
+create policy reel_report_moderator_read on cuisine_reel_media.reel_report for select to chloe_reel_moderator using(true);

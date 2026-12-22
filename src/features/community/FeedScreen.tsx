@@ -1,3 +1,5 @@
+import { DurableReelComposer } from '@/features/community/DurableReelComposer';
+import { durableReels } from '@/lib/durableReels';
 import { DestinationHeading } from '@/kit/DestinationHeading';
 import { postMatchesSearch } from '../../../shared/post-food-tags';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -157,12 +159,13 @@ export function FeedScreen() {
     setSavedPostIds(await kitchen.savedPosts());
     const query = `personId=${encodeURIComponent(you.id)}&name=${encodeURIComponent(you.name)}&username=${encodeURIComponent(you.username || '')}`;
     const feedOptions=`&limit=12&q=${encodeURIComponent(debouncedFinder)}&kind=${encodeURIComponent(filter)}`;
-    const [catalogResult, postsResult, followingResult, videosResult, inboxResult] = await Promise.allSettled([
+    const [catalogResult, postsResult, followingResult, videosResult, inboxResult, durableResult] = await Promise.allSettled([
       loadPublishedCatalog(),
       feedCall<FeedPage>(`/feed?${query}&lane=foryou${feedOptions}`),
       feedCall<FeedPage>(`/feed?${query}&lane=following${feedOptions}`),
       feedCall<FeedPage>(`/feed?${query}&lane=videos${feedOptions}`),
       you.username ? studioApi.inbox(you).then((body) => body.requests || []) : Promise.resolve([]),
+      feedCall<{reels:Post[]}>('/reels').catch(()=>({reels:[]})),
     ]);
     const catalog = catalogResult.status === 'fulfilled' ? catalogResult.value.recipes : [];
     const images: Record<string, { uri: string; label: string }> = {};
@@ -178,7 +181,7 @@ export function FeedScreen() {
       requests: inboxResult.status === 'fulfilled' ? inboxResult.value : [],
       posts: visible(postsResult.status === 'fulfilled' ? postsResult.value.posts : []),
       followingPosts: visible(followingResult.status === 'fulfilled' ? followingResult.value.posts : []),
-      videos: visible(videosResult.status === 'fulfilled' ? videosResult.value.posts : []),
+      videos: visible([...(durableResult.status==='fulfilled'?durableResult.value.reels.filter(post=>post.durable&&post.audience==='public'):[]),...(videosResult.status==='fulfilled'?videosResult.value.posts:[])]).filter((post,index,all)=>all.findIndex(x=>x.id===post.id)===index),
       failures: { posts: postsResult.status === 'rejected', following: followingResult.status === 'rejected', videos: videosResult.status === 'rejected', catalog: catalogResult.status === 'rejected', inbox: inboxResult.status === 'rejected' },
     };
   }, [debouncedFinder,filter]);
@@ -194,6 +197,8 @@ export function FeedScreen() {
   }, [reload]));
   const you = data?.you;
   const quickReel = params.compose === 'video';
+  const [durableCapability,setDurableCapability]=useState<boolean|null>(null);
+  React.useEffect(()=>{if(!quickReel||!you?.id||!data?.signedIn){setDurableCapability(false);return;}let active=true;setDurableCapability(null);durableReels.capability().then(value=>{if(active)setDurableCapability(value);});return()=>{active=false;};},[quickReel,you?.id,data?.signedIn]);
   const draftKey = quickReel && data?.signedIn && you?.id ? `cuisine.reel.draft:${you.id}` : '';
   React.useEffect(() => {
     if (!draftKey) return;
@@ -632,7 +637,7 @@ export function FeedScreen() {
               <View style={styles.actions}>
                 {videoPosts.length && !needle ? <Pressable accessibilityRole="button" accessibilityLabel="Watch Cooking Reels" onPress={() => router.push('/shorts')} style={[styles.green, { backgroundColor: colors.washInk }]}><Text style={[styles.greenText, { color: colors.wash }]}>Watch</Text></Pressable> : null}
                 {!videoPosts.length && !needle ? <Pressable accessibilityRole="button" accessibilityLabel="Open Discover reels" onPress={() => router.push('/home/discover')} style={[styles.green, { backgroundColor: colors.washInk }]}><Text style={[styles.greenText, { color: colors.wash }]}>Open Discover</Text></Pressable> : null}
-                <Pressable accessibilityRole="button" accessibilityLabel="Post a video" onPress={() => { setWriting(true); setLane('foryou'); addVideo(); }} style={[styles.quiet, { borderColor: colors.washMuted }]}><Text style={[styles.quietText, { color: colors.washInk }]}>Post a video</Text></Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel="Post a video" onPress={() => router.push('/challenges/feed?compose=video')} style={[styles.quiet, { borderColor: colors.washMuted }]}><Text style={[styles.quietText, { color: colors.washInk }]}>Post a video</Text></Pressable>
                 <Pressable accessibilityRole="button" accessibilityLabel="Create a cooking video" onPress={() => router.push('/studio/create')} style={[styles.quiet, { borderColor: colors.washMuted }]}><Text style={[styles.quietText, { color: colors.washInk }]}>Create a cooking video</Text></Pressable>
               </View>
             </View>
@@ -677,7 +682,9 @@ export function FeedScreen() {
           </View>
         ) : null}
         {lane === 'groups' ? <GroupsBoard /> : null}
-        {writing && (lane === 'foryou' || lane === 'following') ? (
+        {writing && (lane === 'foryou' || lane === 'following') && quickReel && durableCapability===null ? <Text style={styles.meta}>Checking private reel storage…</Text> : null}
+        {writing && (lane === 'foryou' || lane === 'following') && quickReel && durableCapability===true && you?.id ? <DurableReelComposer key={you.id} personId={you.id} initialRecipe={params.recipe?String(params.recipe):undefined} onSubmitted={reload}/> : null}
+        {writing && (lane === 'foryou' || lane === 'following') && (!quickReel || durableCapability===false) ? (
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{quickReel ? 'Post a Reel' : params.compose === 'photo' ? 'Post a Photo' : params.compose === 'recipe' ? 'Share a Recipe' : 'Share with the community'}</Text>
             {!data?.signedIn && !loading ? <Text style={styles.meta}>Posting is unavailable in guest mode.</Text> : null}

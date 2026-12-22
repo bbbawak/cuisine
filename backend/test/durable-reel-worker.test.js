@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createDurableReelMetadataPolicy} from '../durable-reel-metadata.js';
 import express from 'express';
 import {mountDurableReelRoutes} from '../durable-reel-routes.js';
 import {createHash} from 'node:crypto';
@@ -77,9 +78,10 @@ describe('Durable Supabase production adapter and worker',function(){
    assert.equal(generated.status,0);
    const bytes=await readFile(source);
    await db.exec(await readFile(new URL('../../supabase/migrations/20261222035900_durable_reel_media.sql',import.meta.url),'utf8'));
+   await db.exec(await readFile(new URL('../../supabase/migrations/20261222055400_durable_reel_metadata.sql',import.meta.url),'utf8'));
    const {storage,files}=provider();const app=express();app.use(express.json());
-   app.use((req,_res,next)=>{const token=req.get('authorization');req.actor=token==='Bearer fixture-owner'?{id:'test-owner'}:token==='Bearer fixture-other'?{id:'other-account'}:null;next();});
-   assert.equal(mountDurableReelRoutes(app,{enabled:true,getDatabase:()=>db,storage}),true);
+   app.use((req,_res,next)=>{const token=req.get('authorization');req.actor=token==='Bearer fixture-owner'?{id:'test-owner',name:'Fixture Cook',username:'fixture-cook'}:token==='Bearer fixture-other'?{id:'other-account',name:'Other Cook',username:'other-cook'}:null;next();});
+   assert.equal(mountDurableReelRoutes(app,{enabled:true,getDatabase:()=>db,storage,metadataPolicy:createDurableReelMetadataPolicy({resolveRecipe:async()=>null})}),true);
    server=app.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));
    const base='http://127.0.0.1:'+server.address().port+'/api/reels';
    const request=(path,actor,body)=>fetch(base+path,{method:body===undefined?'GET':'POST',headers:{...(actor?{authorization:'Bearer fixture-'+actor}:{}),'Content-Type':'application/json'},...(body!==undefined?{body:JSON.stringify(body)}:{})});
@@ -101,7 +103,9 @@ describe('Durable Supabase production adapter and worker',function(){
    assert.equal(saved.state,'ready');assert.ok(saved.rendition_key.startsWith('rendition/'+ticket.id+'/'));
    assert.equal(version(files.get(saved.rendition_key)),saved.rendition_version);
    assert.equal((await (await request('/uploads/'+ticket.id,'owner')).json()).state,'ready');
-   const pending=await request('/publications','owner',{uploadId:ticket.id,rightsConfirmed:true,publicVisibilityConfirmed:true});
+   assert.equal((await request('/uploads/'+ticket.id+'/preview','other')).status,404);
+   const preview=await request('/uploads/'+ticket.id+'/preview','owner');assert.equal(preview.status,200);assert.deepEqual(Buffer.from(await preview.arrayBuffer()),files.get(saved.rendition_key));
+   const pending=await request('/publications','owner',{uploadId:ticket.id,rightsConfirmed:true,publicVisibilityConfirmed:true,metadata:{text:'Rice dinner',meal:'dinner',cuisine:'Ghanaian',minutes:30}});
    assert.equal(pending.status,202);assert.equal((await pending.json()).status,'pending');
    assert.deepEqual((await (await request('',null)).json()).reels,[]);
    assert.equal((await db.query('select count(*)::int n from cuisine_reel_media.visible_publication')).rows[0].n,0);

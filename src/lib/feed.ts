@@ -13,6 +13,7 @@ export const POST_KINDS: { id: PostKind; label: string; prompt: string }[] = [
 export type FeedComment = { id: string; authorName: string; text: string; parentId?:string|null; createdAt: string };
 export type Post = {
   id: string;
+  durable?:boolean;
   authorName: string;
   username: string;
   text: string;
