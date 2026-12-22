@@ -17,12 +17,17 @@ describe('MealMe checkout preview (mocked API only)', () => {
     const f=createMealMeCheckoutPreview({env,consumeLimit:async()=>true,fetcher:async(url,opt)=>{
       calls.push(String(url));
       let data={apiCallsFree:true};
-      if(String(url).endsWith('/orders/quote')){const b=JSON.parse(opt.body);assert.equal(b.fulfillmentType,'pickup');assert.equal(b.items[0].quantity,2);assert.notEqual(b.externalCustomerId,'user');assert.equal(b.confirmRealOrder,undefined);data={quoteId:'fixture-quote',checkoutUsageCredits:0,quote:{totalCents:1234,currency:'usd',expiresAt:'2099-01-01T00:00:00Z'}};}
+      if(String(url).endsWith('/orders/quote')){const b=JSON.parse(opt.body);assert.equal(b.fulfillmentType,'pickup');assert.equal(b.items[0].quantity,2);assert.notEqual(b.externalCustomerId,'user');assert.equal(b.confirmRealOrder,undefined);data={quoteId:'fixture-quote',restaurantName:'Fixture Market',service:{name:'Fixture order service'},checkoutUsageCredits:0,quote:{totalCents:1234,currency:'usd',expiresAt:'2099-01-01T00:00:00Z'}};}
       return new Response(JSON.stringify({data}),{headers:{'content-type':'application/json'}});
     }});
     const r=await f('quote',{actorId:'user',body:basket});
-    assert.equal(r.status,200);assert.equal(r.body.totalCents,1234);assert.equal(r.body.orderPlacementEnabled,false);
+    assert.equal(r.status,200);assert.equal(r.body.totalCents,1234);assert.equal(r.body.orderPlacementEnabled,false);assert.deepEqual(r.body.provenance,{checkoutChannel:'MealMe',merchant:'Fixture Market',orderService:'Fixture order service',deliveryProvider:null,eta:null});assert.deepEqual(r.body.fulfillmentEvidence,{etaMinutes:null,weightGrams:null,sameTrip:null});
     assert.deepEqual(calls,['https://api.mealme.ai/api/v2/account','https://api.mealme.ai/api/v2/orders/quote']);
+  });
+  it('classifies timeout as unknown availability, not an empty menu',async()=>{
+    const f=createMealMeCheckoutPreview({env,consumeLimit:async()=>true,fetcher:async()=>{throw new DOMException('Timeout','TimeoutError')}});
+    const r=await f('menu',{actorId:'fixture',body:{restaurantId:'fixture',fulfillment:'delivery',zipCode:'30303',latitude:33,longitude:-84,query:'cilantro'}});
+    assert.equal(r.status,504);assert.match(r.body.error,/Availability is unknown/);
   });
   it('refuses paid lookups before reaching menu or quote',async()=>{
     let calls=0;

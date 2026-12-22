@@ -47,11 +47,15 @@ export function createMealMeCheckoutPreview({ env = process.env, fetcher = globa
         tipCents, items:items.map(i=>({id:i.id,quantity:i.quantity,optionIds:i.optionIds})) };
       const data=(await boundedJson(await fetcher(base+'/orders/quote',{...options,method:'POST',body:JSON.stringify(payload)})))?.data;
       const q=data?.quote;
-      if (!validText(data?.quoteId,120) || data.quoteId.includes(key) || !q || !cents(q.totalCents) || String(q.currency).toLowerCase()!=='usd' || !Number.isFinite(Date.parse(q.expiresAt)) || Date.parse(q.expiresAt)<=Date.now()) return unavailable();
+      if (data?.realOrder===true || data?.orderId || data?.expired===true || !validText(data?.quoteId,120) || data.quoteId.includes(key) || !q || !cents(q.totalCents) || String(q.currency).toLowerCase()!=='usd' || !Number.isFinite(Date.parse(q.expiresAt)) || Date.parse(q.expiresAt)<=Date.now()) return unavailable();
       // No real order endpoint is exposed. Production payment authorization and wallet
       // spending reconciliation must be implemented and verified before placement.
       return reply(200,{quoteId:data.quoteId,totalCents:q.totalCents,currency:'USD',expiresAt:q.expiresAt,
-        checkoutUsageCredits:Number.isSafeInteger(data.checkoutUsageCredits)?data.checkoutUsageCredits:null, fulfillment, orderPlacementEnabled:false});
-    } catch { return unavailable(); }
+        checkoutUsageCredits:Number.isSafeInteger(data.checkoutUsageCredits)?data.checkoutUsageCredits:null, fulfillment,
+        provenance:{checkoutChannel:'MealMe',merchant:validText(data.restaurantName,160)&&!data.restaurantName.includes(key)?data.restaurantName:null,
+          orderService:validText(data.service?.name,100)&&!data.service.name.includes(key)?data.service.name:null,
+          // Provider v2 quote schema contains no delivery-carrier identity or ETA.
+          deliveryProvider:null,eta:null}, fulfillmentEvidence:{etaMinutes:null,weightGrams:null,sameTrip:null}, orderPlacementEnabled:false});
+    } catch(error) { return error?.name==='TimeoutError' || error?.name==='AbortError' ? reply(504,{error:'MealMe did not respond in time. Availability is unknown. Try again.'}) : unavailable(); }
   };
 }
