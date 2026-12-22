@@ -34,7 +34,11 @@ function provider(){
     if(url.pathname.startsWith('/storage/v1/object/authenticated/'+bucket+'/')){
       k=url.pathname.split('/'+bucket+'/')[1];const data=files.get(k);if(!data)return new Response(null,{status:404});
       const tag=flags.changedTag?'"wrong"':version(data);
-      return new Response(init.method==='HEAD'?null:data,{headers:{etag:tag,'content-type':'video/mp4','content-length':String(data.length)}});
+      const match=/^bytes=(\d+)-(\d*)$/.exec(init.headers.Range||'');
+      const start=match?Number(match[1]):0,end=match&&match[2]?Math.min(Number(match[2]),data.length-1):data.length-1;
+      if(start>=data.length||end<start)return new Response(null,{status:416});
+      const slice=data.subarray(start,end+1);
+      return new Response(init.method==='HEAD'?null:slice,{status:match?206:200,headers:{etag:tag,'content-type':'video/mp4','content-length':String(slice.length),...(match?{'content-range':'bytes '+start+'-'+end+'/'+data.length}:{})}});
     }
     if(url.pathname.startsWith('/storage/v1/object/'+bucket+'/')){
       k=url.pathname.split('/'+bucket+'/')[1];assert.equal(init.method,'POST');assert.equal(init.headers['x-upsert'],'false');assert.equal(init.headers['If-None-Match'],'*');
@@ -109,6 +113,21 @@ describe('Durable Supabase production adapter and worker',function(){
    assert.equal(pending.status,202);assert.equal((await pending.json()).status,'pending');
    assert.deepEqual((await (await request('',null)).json()).reels,[]);
    assert.equal((await db.query('select count(*)::int n from cuisine_reel_media.visible_publication')).rows[0].n,0);
+   const listing=(await db.query('select id from cuisine_reel_media.publication')).rows[0].id;
+   assert.equal((await request('/'+listing+'/playback','other')).status,404);
+   await db.query("update cuisine_reel_media.publication set moderation='approved' where id=$1",[listing]);
+   const shown=await (await request('','other')).json();
+   assert.equal(shown.reels.length,1);assert.equal(shown.reels[0].id,listing);
+   const read=await fetch(base+'/'+listing+'/playback',{headers:{authorization:'Bearer fixture-other',Range:'bytes=0-31'}});
+   assert.equal(read.status,206);assert.deepEqual(Buffer.from(await read.arrayBuffer()),files.get(saved.rendition_key).subarray(0,32));
+   const full=await request('/'+listing+'/playback','other');
+   assert.equal(full.status,200);assert.deepEqual(Buffer.from(await full.arrayBuffer()),files.get(saved.rendition_key));
+   const revoke=async actor=>fetch(base+'/publications/'+listing,{method:'DELETE',headers:{authorization:'Bearer fixture-'+actor}});
+   assert.equal((await revoke('other')).status,404);
+   assert.equal((await revoke('owner')).status,200);
+   assert.deepEqual((await (await request('','other')).json()).reels,[]);
+   assert.equal((await request('/'+listing+'/playback','other')).status,404);
+   console.log(JSON.stringify({scenario:'synthetic durable public reel full chain',sourceBytes:bytes.length,renditionBytes:files.get(saved.rendition_key).length,issue:201,complete:202,worker:result.status,privateOther:404,consent:202,pendingOther:404,approvedViewerList:1,range:206,full:200,otherWithdraw:404,ownerWithdraw:200,withdrawnViewerList:0,withdrawnPlayback:404,provider:'in-memory Supabase protocol fixture',database:'disposable PGlite'}));
    assert.deepEqual(await processOneDurableReel({queue:separateWorker,storage,ffmpeg,ffprobe}),{status:'idle'});
   }finally{if(server)await new Promise(resolve=>server.close(resolve));await db.close();await rm(temp,{recursive:true,force:true});}
  });
