@@ -51,6 +51,10 @@ export function createDurableReelQueue(db) {
          from candidate c where u.id=c.id returning u.id,u.source_key,u.source_type,u.source_bytes,u.source_version,u.lease_id,u.attempts`,
         [randomUUID(),leaseSeconds]);
     },
+    async leaseCurrent({id,leaseId}) {
+      if (!uuid(id)||!uuid(leaseId))return false;
+      return !!await one(`select id from ${relation} where id=$1 and lease_id=$2 and state='processing' and lease_until>now() and archived_at is null`,[id,leaseId]);
+    },
     async complete({id,leaseId,key,verifiedVersion}) {
       if (!uuid(id)||!uuid(leaseId)||!version(verifiedVersion)||key!==`rendition/${id}/${leaseId}.mp4`) return null;
       return one(`update ${relation} set state='ready',lease_id=null,lease_until=null,rendition_key=$3,rendition_version=$4
