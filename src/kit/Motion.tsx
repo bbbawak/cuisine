@@ -28,8 +28,9 @@ export function usePress() {
 
 export function Rise({ index = 0, children }: { index?: number; children: React.ReactNode }) {
   const reduce = useReduceMotion();
-  const shift = useRef(new Animated.Value(reduce ? 0 : 14)).current;
-  const fade = useRef(new Animated.Value(reduce ? 1 : 0)).current;
+  const shift = useRef(new Animated.Value(reduce ? 0 : 5)).current;
+  // Do not hide content on navigation; a subtle rise keeps the page legible immediately.
+  const fade = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     if (reduce) {
@@ -37,7 +38,7 @@ export function Rise({ index = 0, children }: { index?: number; children: React.
       fade.setValue(1);
       return undefined;
     }
-    const delay = Math.min(Math.max(0, index), 8) * 50;
+    const delay = Math.min(Math.max(0, index), 4) * 25;
     const motion = Animated.parallel([
       Animated.timing(shift, {
         toValue: 0,

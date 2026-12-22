@@ -4,16 +4,16 @@
 // Avoid purple AI gradients, cream+terracotta templates, and decorative glass everywhere.
 
 export const lightColors = {
-  background: '#F8F9F6',
+  background: '#F7F5F0',
   surface: '#FFFFFF',
-  surfaceSoft: '#EEF2ED',
+  surfaceSoft: '#F0EEE7',
   text: '#192827',
   textMuted: '#5C6A62',
-  line: '#DFE5DE',
+  line: '#DDDCD2',
   accent: '#214A37',
-  accentFill: '#214A37',
+  accentFill: '#204735',
   onAccent: '#FFFFFF',
-  accentSoft: '#E4EFE5',
+  accentSoft: '#E7EEE4',
   lime: '#D8F5BA',
   olive: '#3E5C3A',
   success: '#1F6B45',
@@ -26,7 +26,7 @@ export const lightColors = {
   error: '#8E2F2A',
   errorSoft: '#F8E6E4',
   skeleton: '#E4E6DE',
-  wash: '#142C25',
+  wash: '#132D24',
   washInk: '#F8F9F6',
   washMuted: '#C9D0C4',
   focus: '#192827',
@@ -121,9 +121,9 @@ export const elevation = {
 } as const;
 
 export const radius = {
-  card: 20,
+  card: 22,
   input: 14,
-  button: 16,
+  button: 14,
   chip: 999,
   sheet: 28,
   tab: 14,
@@ -135,7 +135,7 @@ export const motion = {
   micro: 160,
   tab: 220,
   sheet: 260,
-  card: 240,
+  card: 180,
   step: 220,
   hero: 1100,
 } as const;

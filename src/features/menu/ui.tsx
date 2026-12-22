@@ -592,7 +592,7 @@ export function MenuGroup({ title, children }: { title?: string; children: React
   return (
     <View style={{ gap: 8 }}>
       {title ? <Text accessibilityRole="header" style={[styles.groupTitle, { color: colors.text }]}>{title}</Text> : null}
-      <View style={[styles.group, { backgroundColor: colors.surface }]}>
+      <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.line }]}>
         {rows.map((row, index) => (
           <View key={index} style={index ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line } : null}>{row}</View>
         ))}

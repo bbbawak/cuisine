@@ -25,9 +25,10 @@ export default function ProfileScreen() {
     <Page title="Profile">
       <Status loading={loading} error={error?'Could not load your profile. Please try again.':''} onRetry={reload}>
       <View style={{ gap: 18 }}>
-        <View style={{ gap: 6 }}>
-          <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 34, lineHeight: 40 }}>{you?.username ? you.name : 'Guest'}</Text>
-          <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 15 }}>{you?.username ? `@${you.username}` : 'Recipes, pantry, and cooking stay on this device.'}</Text>
+        <View style={{ gap: 12, padding: 22, borderRadius: 24, backgroundColor: colors.wash, flexDirection: 'row', alignItems: 'center' }}>
+          <View accessible={false} style={{ width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.lime }}><Icon name="user" color={colors.wash} size={27} /></View>
+          <View style={{ flex: 1, minWidth: 0, gap: 4 }}><Text accessibilityRole="header" style={{ color: colors.washInk, fontFamily: 'Figtree_700Bold', fontSize: 30, lineHeight: 36 }}>{you?.username ? you.name : 'Guest'}</Text>
+          <Text style={{ color: colors.washMuted, fontFamily: 'Figtree_500Medium', fontSize: 15 }}>{you?.username ? `@${you.username}` : 'Recipes, pantry, and cooking stay on this device.'}</Text></View>
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {([
@@ -37,7 +38,7 @@ export default function ProfileScreen() {
           ] as const).map(action => (
             <Pressable key={action.href} accessibilityRole="button" onPress={() => router.push(action.href)}
               style={({ pressed }) => ({ minHeight: 56, flex: 1, flexBasis: 84, gap: 5, alignItems: 'center', justifyContent: 'center',
-                padding: 6, borderRadius: 14, backgroundColor: pressed ? colors.surfaceSoft : colors.surface })}>
+                padding: 12, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: pressed ? colors.surfaceSoft : colors.surface })}>
               <Icon name={action.icon} color={colors.accent} size={18} />
               <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', textAlign: 'center' }}>{action.label}</Text>
             </Pressable>

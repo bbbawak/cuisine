@@ -10,12 +10,14 @@ import { GroceryList } from '@/features/plan/GroceryList';
 import { SharedGroceryLists } from '@/features/plan/SharedGroceryLists';
 import { kitchen, ShopItem } from '@/lib/kitchen';
 import { Field, Page, Status, useLoad } from '@/features/menu/ui';
+import { useWindowDimensions } from '@/kit/appWindow';
 import { useTheme } from '@/theme/ThemeProvider';
 
 // One shopping checklist, reached from Plan and individual recipes.
 export default function ShoppingScreen() {
   const { colors } = useTheme();
   const router = useRouter();
+  const wide = useWindowDimensions().width >= 1024;
   const { list, store, create } = useLocalSearchParams<{ list?: string; store?: string; create?: string }>();
   const [name, setName] = useState('');
   const [listTitle, setListTitle] = useState('');
@@ -76,14 +78,14 @@ export default function ShoppingScreen() {
     } finally { setAdding(false); }
   }
 
-  const addFields = <View style={{ gap: 10 }}>
-    <Field label="Add an item" value={name} onChangeText={setName} placeholder="Tomatoes" suggest="ingredient" />
-    <Field label="Quantity (optional)" value={amount} onChangeText={setAmount} placeholder="3 pieces, 500 g…" />
-    <Button label="Add item" variant="secondary" loading={adding} disabled={!name.trim() || adding} onPress={add} />
+  const addFields = <View style={{ gap: 12, padding: 16, borderRadius: 22, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, flexDirection: wide ? 'row' : 'column', alignItems: wide ? 'flex-start' : undefined }}>
+    <View style={{ flex: wide ? 2 : undefined, minWidth: 0 }}><Field label="Add an item" value={name} onChangeText={setName} placeholder="Tomatoes" suggest="ingredient" /></View>
+    <View style={{ flex: wide ? 1 : undefined, minWidth: 0 }}><Field label="Quantity (optional)" value={amount} onChangeText={setAmount} placeholder="3 pieces, 500 g…" /></View>
+    <View style={{ marginTop: wide ? 24 : 0 }}><Button label="Add item" fill={!wide} icon="plus" loading={adding} disabled={!name.trim() || adding} onPress={add} /></View>
   </View>;
   return (
     <Page title="Groceries" bare wide>
-      <DestinationHeading icon="cart" title={selected?.title || 'Groceries'} detail={selected ? `${selected.items.filter(item => !item.done).length} items left` : undefined}>
+      <DestinationHeading icon="cart" title={selected?.title || 'Groceries'} detail={`${currentItems.filter(item => !item.done).length} items left · ${currentItems.filter(item => item.done).length} bought`}>
         {!list && create !== '1' ? <Button label="New list" fill={false} compact onPress={() => router.setParams({ create: '1' })} /> : null}
       </DestinationHeading>
       {list && !selected ? (

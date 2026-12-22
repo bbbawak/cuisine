@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@/kit/Icon';
 import { Rise } from '@/kit/Motion';
+import { useWindowDimensions } from '@/kit/appWindow';
 import { WithNavigation } from '@/kit/TabBar';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -16,18 +17,20 @@ const options = [
 export default function CreateEntry() {
   const router = useRouter();
   const { colors } = useTheme();
+  const wide = useWindowDimensions().width >= 1024;
 
   return (
     <WithNavigation>
       <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background }}>
         <ScrollView contentContainerStyle={styles.content}>
-          <Rise>
-            <Text style={[styles.eyebrow, { color: colors.accent }]}>YOUR KITCHEN, YOUR STORY</Text>
-            <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>Create something</Text>
-            <Text style={[styles.copy, { color: colors.textMuted }]}>Start with a recipe, a short video, or bring the two together.</Text>
-          </Rise>
+          <Rise><View style={[styles.hero, { backgroundColor: colors.wash }]}>
+            <Text accessibilityRole="header" style={[styles.heading, { color: colors.washInk }]}>Create something</Text>
+            <Text style={[styles.copy, { color: colors.washMuted }]}>Start with a recipe, a short video, or bring the two together.</Text>
+          </View></Rise>
+          <View style={[styles.options, wide && { flexDirection: 'row' }]}>
           {options.map((option, index) => (
-            <Rise key={option.title} index={index + 1}>
+            <View key={option.title} style={{ flex: wide ? 1 : undefined, minWidth: 0 }}>
+            <Rise index={index + 1}>
               <Pressable accessibilityRole="button" accessibilityLabel={option.title} accessibilityHint={option.text}
                 onPress={() => {
                   if (option.title === 'Reel') {
@@ -36,7 +39,7 @@ export default function CreateEntry() {
                     router.push(option.route);
                   }
                 }}
-                style={({ pressed }) => [styles.card, { borderColor: colors.line, backgroundColor: pressed ? colors.accentSoft : colors.surface }]}
+                style={({ pressed }) => [styles.card, wide && styles.cardWide, { borderColor: colors.line, backgroundColor: pressed ? colors.accentSoft : colors.surface }]}
               >
                 <View style={[styles.badge, { backgroundColor: colors.accentSoft }]}>
                   <Icon name={option.icon satisfies IconName} color={colors.accent} size={22} />
@@ -47,8 +50,8 @@ export default function CreateEntry() {
                 </View>
                 <Text accessible={false} style={[styles.arrow, { color: colors.accent }]}>→</Text>
               </Pressable>
-            </Rise>
-          ))}
+            </Rise></View>
+          ))}</View>
         </ScrollView>
       </SafeAreaView>
     </WithNavigation>
@@ -56,13 +59,15 @@ export default function CreateEntry() {
 }
 
 const styles = StyleSheet.create({
-  content: { width: '100%', maxWidth: 660, alignSelf: 'center', paddingHorizontal: 20, paddingVertical: 32, gap: 12 },
-  eyebrow: { fontFamily: 'Figtree_700Bold', fontSize: 11, letterSpacing: 1.3, marginBottom: 8 },
-  heading: { fontFamily: 'Figtree_700Bold', fontSize: 35, marginBottom: 8 },
+  content: { width: '100%', maxWidth: 1060, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 32, paddingBottom: 112, gap: 16 },
+  hero: { padding: 26, borderRadius: 26, gap: 6 },
+  options: { gap: 14 },
+  cardWide: { minHeight: 218, flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'space-between', padding: 22 },
+  heading: { fontFamily: 'Figtree_700Bold', fontSize: 36, lineHeight: 42 },
   copy: { fontFamily: 'Figtree_400Regular', fontSize: 14, lineHeight: 21 },
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderRadius: 18, minHeight: 92, padding: 14 },
   badge: { width: 44, height: 44, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   cardCopy: { flex: 1, gap: 4 },
-  title: { fontFamily: 'Figtree_700Bold', fontSize: 17 },
+  title: { fontFamily: 'Figtree_700Bold', fontSize: 21, lineHeight: 26 },
   arrow: { fontSize: 18 },
 });

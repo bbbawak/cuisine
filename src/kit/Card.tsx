@@ -15,9 +15,9 @@ export function Card({ children }: { children: React.ReactNode }) {
         styles.card,
         {
           backgroundColor: colors.surface,
-          borderWidth: 0,
-          borderColor: 'transparent',
-          shadowOpacity: 0,
+          borderWidth: 1,
+          borderColor: colors.line,
+          shadowOpacity: 0.035,
         },
       ]}
     >
