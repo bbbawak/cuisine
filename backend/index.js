@@ -1,3 +1,4 @@
+import { mountConfiguredDurableReels } from './durable-reel-runtime.js';
 import { mountStagingReels } from './private-reel-staging-routes.js';
 import { privateMediaRead } from './private-media-storage.js';
 import { blockEphemeralMediaWrite, hostedMediaUnavailable } from './hosted-media-policy.js';
@@ -524,6 +525,7 @@ if (database || process.env.VERCEL) {
   });
 }
 mountStagingReels(app,{getDatabase:()=>database});
+mountConfiguredDurableReels(app);
 app.get('/api/system/health', (req,res)=>{
   res.json({ok:durableHealthy(),catalogVersion:2,storage:database?.engine||'json',authenticatedWrites:Boolean(database),databaseTarget:databaseTarget(process.env.DATABASE_URL),staging:isStagingDatabase()});
 });
