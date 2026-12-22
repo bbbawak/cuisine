@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 import { createDurableReelQueue } from '../durable-reel-queue.js';
+import { createDurableReelUploads } from '../durable-reel-upload.js';
 
 const sql = await readFile(new URL('../../supabase/migrations/20261222035900_durable_reel_media.sql', import.meta.url), 'utf8');
 const clip = '10000000-0000-4000-8000-000000000001';
@@ -62,6 +63,21 @@ describe('Durable production reel media schema (isolated database)',function(){
     assert.equal(await queue.complete({...attempt(second),key:'rendition/foreign.mp4'}),null);
     assert.equal((await queue.complete(attempt(second))).state,'ready');
     assert.equal(await queue.complete(attempt(second)),null);
+  });
+
+  it('bridges a scoped storage receipt to a durable worker job with a fresh repository instance',async()=>{
+    const id='60000000-0000-4000-8000-000000000006',owner={id:'another-owner'};
+    const storageOrigin='https://fixture.example.test',bucket='chloe-private-fixture';
+    const client=createDurableReelUploads({queue:createDurableReelQueue(db),storageOrigin,bucket,newId:()=>id,
+      storage:{signUpload:async key=>`${storageOrigin}/storage/v1/object/upload/sign/${bucket}/${key}?token=synthetic`,
+        inspect:async ()=>({type:'video/mp4',bytes:256,version:'"fixture-v1"'})}});
+    assert.equal((await client.issue(owner,{type:'video/mp4',bytes:256})).id,id);
+    assert.deepEqual(await client.complete(owner,id),{id,status:'queued'});
+    const worker=createDurableReelQueue(db);
+    const job=await worker.claim();
+    assert.equal(job.id,id);
+    assert.equal(job.source_version,'"fixture-v1"');
+    assert.equal((await worker.complete({id,leaseId:job.lease_id,key:`rendition/${id}/${job.lease_id}.mp4`,verifiedVersion:'"fixture-rendered"'})).state,'ready');
   });
 
   it('does not expose schema or private tables to an unprivileged viewer role',async()=>{

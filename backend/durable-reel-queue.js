@@ -11,6 +11,32 @@ export function createDurableReelQueue(db) {
   if (typeof db?.query !== 'function') throw new TypeError('Durable database is required');
   async function one(sql,params) { return (await db.query(sql,params)).rows[0] || null; }
   return {
+    async reserve({id,ownerId,key,type,bytes,ttlSeconds=600}) {
+      if (!uuid(id)||typeof ownerId!=='string'||!ownerId.trim()||ownerId.length>160||!Number.isInteger(bytes)||
+          bytes<16||bytes>6291456||!Number.isInteger(ttlSeconds)||ttlSeconds<30||ttlSeconds>600||
+          typeof key!=='string'||key!==`raw/${id}.${({ 'video/mp4':'mp4','video/quicktime':'mov','video/webm':'webm' })[type] || ''}`||
+          !['video/mp4','video/quicktime','video/webm'].includes(type)||typeof db.transaction!=='function')return null;
+      return db.transaction(async tx=>{
+        await tx.query("select pg_advisory_xact_lock(hashtextextended($1,0))",['chloe-reel-upload:'+ownerId]);
+        const {rows:[count]}=await tx.query(`select count(*) filter(where created_at>now()-interval '1 hour') as hourly,
+          count(*) filter(where archived_at is null and (state in ('queued','processing') or (state='reserved' and expires_at>now()))) as active
+          from ${relation} where owner_id=$1`,[ownerId]);
+        if(Number(count.hourly)>=12||Number(count.active)>=4)return null;
+        const {rows:[row]}=await tx.query(`insert into ${relation}(id,owner_id,source_key,source_type,source_bytes,expires_at)
+          values($1,$2,$3,$4,$5,now()+$6*interval '1 second') on conflict do nothing returning id,expires_at`,[id,ownerId,key,type,bytes,ttlSeconds]);
+        return row||null;
+      });
+    },
+    async findReserved({id,ownerId}) {
+      if (!uuid(id)||!ownerId)return null;
+      return one(`select source_key,source_type,source_bytes from ${relation}
+         where id=$1 and owner_id=$2 and state='reserved' and expires_at>now() and archived_at is null`,[id,ownerId]);
+    },
+    async cancelReserved({id,ownerId}) {
+      if (!uuid(id)||!ownerId)return null;
+      return one(`update ${relation} set state='canceled'
+          where id=$1 and owner_id=$2 and state='reserved' returning id`,[id,ownerId]);
+    },
     async queue({id,ownerId,bytes,type,verifiedVersion}) {
       if (!uuid(id)||!ownerId||!Number.isInteger(bytes)||!version(verifiedVersion)) return null;
       return one(`update ${relation} set state='queued',source_version=$5,retry_at=now()
