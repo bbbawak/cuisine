@@ -60,12 +60,12 @@ export async function openDurableReelDatabase(config){
 
 // Default off. Without a dedicated role and private bucket this adds no new
 // production routes, and does not use the legacy app database for reel queries.
-export function mountConfiguredDurableReels(app,{env=process.env,open=openDurableReelDatabase,resolveRecipe}={}){
+export function mountConfiguredDurableReels(app,{env=process.env,open=openDurableReelDatabase,resolveRecipe,resolveCreator}={}){
  const config=durableReelDatabaseConfig(env,'app'),storage=createDurableSupabaseStorage({env});
- if(!config||!storage||typeof resolveRecipe!=='function')return false;
+ if(!config||!storage||(typeof resolveRecipe!=='function'||typeof resolveCreator!=='function'))return false;
  let connection;
  const getDatabase=async()=>{if(!connection)connection=open(config).catch(()=>{connection=null;return null;});return (await connection)?.db??null;};
- const metadataPolicy=createDurableReelMetadataPolicy({resolveRecipe});
+ const metadataPolicy=createDurableReelMetadataPolicy({resolveRecipe,resolveCreator});
  const mounted=mountDurableReelRoutes(app,{enabled:true,getDatabase,storage,metadataPolicy});
  if(mounted&&app.locals)app.locals.durableReelPosts=async viewerId=>{const db=await getDatabase();if(!db)throw Error('Durable reel store unavailable');return createDurableReelPublication({db,storage,metadataPolicy}).listVisible({viewerId,limit:100});};
  return mounted;

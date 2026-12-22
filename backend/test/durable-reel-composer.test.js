@@ -28,12 +28,13 @@ describe('Durable composer transport and recipe policy',()=>{
  });
  it('uses verified recipe and creator data and rejects spoofed fields, private recipes, captions with contact details',async()=>{
    let recipe={id:'r1',title:'Verified recipe',revision:'v1',source:'community',privacy:'public',meals:['dinner'],cuisine:'Ghanaian',minutes:30};
-   const policy=createDurableReelMetadataPolicy({resolveRecipe:async()=>recipe});
+   let creator={username:'fixture',isPrivate:false};const policy=createDurableReelMetadataPolicy({resolveRecipe:async()=>recipe,resolveCreator:async()=>creator});
    const actor={id:'owner',name:'Fixture Chef',username:'fixture'};
    const data=await policy.prepare(actor,{text:'Dinner',recipeId:'r1',recipeRevision:'v1',cuisine:'Other',minutes:17});
    assert.equal(data.recipeTitle,'Verified recipe');assert.equal(data.authorName,'Fixture Chef');assert.equal(data.cuisine,'Ghanaian');assert.equal(data.minutes,30);
    await assert.rejects(policy.prepare(actor,{text:'Dinner',recipeId:'r1',recipeRevision:'v1',authorName:'Fake'}));
    await assert.rejects(policy.prepare(actor,{text:'Message me at someone@example.test',recipeId:'r1',recipeRevision:'v1'}));
+   creator={...creator,isPrivate:true};assert.equal(await policy.stillVisible(data,actor.id),false);await assert.rejects(policy.prepare(actor,{text:'Dinner',recipeId:'r1',recipeRevision:'v1'}),{status:403});creator={...creator,isPrivate:false};
    recipe={...recipe,privacy:'followers'};assert.equal(await policy.stillVisible(data),false);
    await assert.rejects(policy.prepare(actor,{text:'Dinner',recipeId:'r1',recipeRevision:'v1'}),{status:404});
  });

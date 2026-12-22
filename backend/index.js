@@ -525,7 +525,13 @@ if (database || process.env.VERCEL) {
   });
 }
 mountStagingReels(app,{getDatabase:()=>database});
-mountConfiguredDurableReels(app,{resolveRecipe:async id=>(database&&await database.recipe(id))||catalog.find(item=>item.id===id)||generatedRecipes.get(id)||null});
+let durableCreatorDirectoryFlight=null;
+async function resolveDurableCreator(id){
+  if(!database)return null;
+  if(!durableCreatorDirectoryFlight)durableCreatorDirectoryFlight=database.query('select payload from cuisine_documents where key=$1',['studio-sessions.json']).then(storedDocument).finally(()=>{durableCreatorDirectoryFlight=null;});
+  const doc=await durableCreatorDirectoryFlight;return Array.isArray(doc?.profiles)?doc.profiles.find(profile=>profile.id===id)||null:null;
+}
+mountConfiguredDurableReels(app,{resolveRecipe:async id=>(database&&await database.recipe(id))||catalog.find(item=>item.id===id&&!item.ownerId&&item.source!=='community')||null,resolveCreator:resolveDurableCreator});
 app.get('/api/system/health', (req,res)=>{
   res.json({ok:durableHealthy(),catalogVersion:2,storage:database?.engine||'json',authenticatedWrites:Boolean(database),databaseTarget:databaseTarget(process.env.DATABASE_URL),staging:isStagingDatabase()});
 });

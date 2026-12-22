@@ -8,13 +8,14 @@ function caption(value){
 }
 const publicRecipe=recipe=>recipe&&recipe.published!==false&&recipe.status!=='draft'&&
    (recipe.source==='community'||recipe.ownerId?recipe.privacy==='public':!recipe.privacy||recipe.privacy==='public');
-export function createDurableReelMetadataPolicy({resolveRecipe}={}){
+export function createDurableReelMetadataPolicy({resolveRecipe,resolveCreator}={}){
  if(typeof resolveRecipe!=='function')throw TypeError('Authoritative recipe resolver is required.');
  return {
   async prepare(actor,input){
    const keys=['text','recipeId','recipeRevision','meal','cuisine','minutes'];
    if(!actor?.id||typeof actor.name!=='string'||typeof actor.username!=='string'||!actor.username.trim()||
       !input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!keys.includes(k)))throw bad(400,'Complete the cooking reel details.');
+   if(resolveCreator){const creator=await resolveCreator(actor.id);if(!creator||creator.isPrivate===true||creator.username!==actor.username)throw bad(403,'A public cook profile is required to share a public reel.');}
    const text=caption(input.text??'');
    const recipeId=input.recipeId??'';
    if(typeof recipeId!=='string'||recipeId.length>160||typeof (input.recipeRevision??'')!=='string'||String(input.recipeRevision??'').length>160)throw bad(400,'Choose a valid recipe.');
@@ -31,9 +32,10 @@ export function createDurableReelMetadataPolicy({resolveRecipe}={}){
    return {text,authorName:actor.name.trim().slice(0,40)||'Cook',username:actor.username.trim().slice(0,60),
     recipeId,recipeRevision:recipe?String(recipe.revision||''):'',recipeTitle:recipe?String(recipe.title||'').slice(0,160):'',...tags};
   },
-  async stillVisible(metadata){
+  async stillVisible(metadata,ownerId){
    if(!metadata||typeof metadata.authorName!=='string'||typeof metadata.username!=='string'||!metadata.username||
      typeof metadata.recipeId!=='string'||typeof metadata.recipeRevision!=='string'||typeof metadata.text!=='string')return false;
+   if(resolveCreator){const creator=await resolveCreator(ownerId);if(!creator||creator.isPrivate===true||creator.username!==metadata.username)return false;}
    if(!metadata.recipeId)return true;
    const recipe=await resolveRecipe(metadata.recipeId);
    return publicRecipe(recipe)&&recipe.id===metadata.recipeId&&String(recipe.revision||'')===metadata.recipeRevision;

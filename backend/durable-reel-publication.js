@@ -50,7 +50,10 @@ export function createDurableReelPublication({db,storage,metadataPolicy,newId=ra
      const size=Number.isInteger(limit)?Math.max(1,Math.min(100,limit)):20;
      const {rows}=await db.query("select v.id,v.owner_id,v.created_at,v.metadata from cuisine_reel_media.visible_publication v where not exists(select 1 from cuisine_reel_media.reel_report r where r.publication_id=v.id and r.reporter_id=$1) order by v.created_at desc,v.id desc limit $2",[viewerId,size]);
      const visible=[];
-     for(const row of rows)if(await metadataPolicy.stillVisible(row.metadata))visible.push(durablePost(row));
+     for(let start=0;start<rows.length;start+=10){
+       const batch=rows.slice(start,start+10);const checks=await Promise.all(batch.map(row=>metadataPolicy.stillVisible(row.metadata,row.owner_id)));
+       visible.push(...batch.filter((_row,i)=>checks[i]).map(durablePost));
+     }
      return visible;
    },
    async resolveOwnedPlayback(actor,id){
@@ -61,12 +64,12 @@ export function createDurableReelPublication({db,storage,metadataPolicy,newId=ra
    async getVisible(id,viewerId=''){
      if(typeof id!=='string'||!uuid.test(id))return null;
      const {rows:[row]}=await db.query("select v.id,v.owner_id,v.created_at,v.metadata from cuisine_reel_media.visible_publication v where v.id=$1 and not exists(select 1 from cuisine_reel_media.reel_report r where r.publication_id=v.id and r.reporter_id=$2)",[id,viewerId]);
-     return row&&await metadataPolicy.stillVisible(row.metadata)?durablePost(row):null;
+     return row&&await metadataPolicy.stillVisible(row.metadata,row.owner_id)?durablePost(row):null;
    },
    async report(actor,id){
      const who=owner(actor);if(!uuid.test(id))throw notFound();
-     const {rows:[row]}=await db.query("select id,metadata from cuisine_reel_media.visible_publication where id=$1",[id]);
-     if(!row||!await metadataPolicy.stillVisible(row.metadata))throw notFound();
+     const {rows:[row]}=await db.query("select id,owner_id,metadata from cuisine_reel_media.visible_publication where id=$1",[id]);
+     if(!row||!await metadataPolicy.stillVisible(row.metadata,row.owner_id))throw notFound();
      await db.query("insert into cuisine_reel_media.reel_report(publication_id,reporter_id) values($1,$2) on conflict do nothing",[id,who]);
      return {id,status:'reported'};
    },
@@ -77,8 +80,8 @@ export function createDurableReelPublication({db,storage,metadataPolicy,newId=ra
    },
    async resolvePlayback(id,viewerId=''){
      if(typeof id!=='string'||!uuid.test(id))return null;
-     const {rows:[row]}=await db.query("select v.rendition_key as key,v.rendition_version as version,v.metadata from cuisine_reel_media.visible_publication v where v.id=$1 and not exists(select 1 from cuisine_reel_media.reel_report r where r.publication_id=v.id and r.reporter_id=$2)",[id,viewerId]);
-     return row&&rendition.test(row.key)&&strong(row.version)&&await metadataPolicy.stillVisible(row.metadata)?{key:row.key,version:row.version}:null;
+     const {rows:[row]}=await db.query("select v.rendition_key as key,v.rendition_version as version,v.owner_id,v.metadata from cuisine_reel_media.visible_publication v where v.id=$1 and not exists(select 1 from cuisine_reel_media.reel_report r where r.publication_id=v.id and r.reporter_id=$2)",[id,viewerId]);
+     return row&&rendition.test(row.key)&&strong(row.version)&&await metadataPolicy.stillVisible(row.metadata,row.owner_id)?{key:row.key,version:row.version}:null;
    },
  };
 }
