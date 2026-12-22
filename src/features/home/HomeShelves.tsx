@@ -7,6 +7,7 @@ import { Icon } from '@/kit/Icon';
 import { Rise } from '@/kit/Motion';
 import { useReduceMotion } from '@/kit/useReduceMotion';
 import { HomeCard, HomeCelebration, HomeClip, HomeFeed, HomeSeason, HomeShelf, HomeWorld, cardLine, cardRecipe, dishPath } from '@/lib/homeFeed';
+import { canDisplayRecipePhoto } from '../../../shared/dish-photo-fit';
 import { openAssistant } from '@/features/assistant/openAssistant';
 import { kitchen } from '@/lib/kitchen';
 import { cardTime } from '@/lib/time';
@@ -96,17 +97,21 @@ export function DishCard({ card, width = 232 }: { card: HomeCard; width?: number
   const { colors } = useTheme();
   const reduce = useReduceMotion();
   const [hot, setHot] = useState(false);
-  const [imageReady, setImageReady] = useState(false);
+  const [loadedPhotoKey, setLoadedPhotoKey] = useState('');
   const [focused, setFocused] = useState(false);
   const recipe = cardRecipe(card);
+  const [failedKey, setFailedKey] = useState('');
+  const photoKey = `${card.id}:${card.image}`;
+  const pictured = canDisplayRecipePhoto(recipe) && failedKey !== photoKey;
+  const imageReady = loadedPhotoKey === photoKey;
   const ease = reduce || Platform.OS !== 'web' ? null : ({ transitionProperty: 'transform', transitionDuration: '220ms' } as object);
-  return <Pressable accessibilityRole="link" accessibilityLabel={`${card.title}. ${cardLine(card)}. ${card.hook}${card.imageSource === 'generated' ? '. AI image' : ''}`} onPress={() => router.push(dishPath(card) as never)} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} style={[{ width, gap: 8 }, ease, { transform: [{ translateY: hot && !reduce ? -3 : 0 }] }]}>
-    <View style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: colors.surfaceSoft, borderWidth: focused ? 2 : 0, borderColor: colors.accent }}>
-      <DishPhoto recipe={recipe} style={{ width: '100%', height: Math.round(width * 0.92) }} onImageLoaded={() => setImageReady(true)} onImageFailed={() => setImageReady(false)} />
-    </View>
+  return <Pressable accessibilityRole="link" accessibilityLabel={`${card.title}. ${cardLine(card)}. ${card.hook}${card.imageSource === 'generated' && pictured && imageReady ? '. AI image' : ''}`} onPress={() => router.push(dishPath(card) as never)} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} style={[{ width, gap: 8 }, ease, { transform: [{ translateY: hot && !reduce ? -3 : 0 }] }]}>
+    {pictured ? <View style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: colors.surfaceSoft, borderWidth: focused ? 2 : 0, borderColor: colors.accent }}>
+      <DishPhoto key={photoKey} recipe={recipe} style={{ width: '100%', height: Math.round(width * 0.92) }} onImageLoaded={() => setLoadedPhotoKey(photoKey)} onImageFailed={() => setFailedKey(photoKey)} />
+    </View> : <View style={{ minHeight: 52, borderRadius: 14, padding: 12, backgroundColor: colors.surfaceSoft, justifyContent: 'center' }}><Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold' }}>View recipe</Text></View>}
     <Text numberOfLines={2} style={[styles.dish, { color: colors.text }]}>{card.title}</Text>
     {cardLine(card) ? <Text numberOfLines={1} style={[styles.line, { color: colors.textMuted }]}>{cardLine(card)}</Text> : null}
-    {card.imageSource === 'generated' && imageReady ? <Text style={[styles.hook, { color: colors.textMuted }]}>AI image</Text> : null}
+    {card.imageSource === 'generated' && pictured && imageReady ? <Text style={[styles.hook, { color: colors.textMuted }]}>AI image</Text> : null}
   </Pressable>;
 }
 

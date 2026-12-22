@@ -19,7 +19,7 @@ import { cardTime } from '@/lib/time';
 import { mealExperience } from '../../../shared/recipe-quality';
 import { recipeSourceLine } from '../../../shared/recipe-provenance';
 import { usePhotoUri } from '@/kit/Photo';
-import { recipePhotoWithheld } from '../../../shared/dish-photo-fit';
+import { canDisplayRecipePhoto } from '../../../shared/dish-photo-fit';
 import { photoCandidates } from '../../../shared/card-photo';
 
 export function useLoad<T>(load: () => Promise<T>) {
@@ -386,9 +386,7 @@ export function FadeImage({ uri, label, style, onError, onLoad, decorative, prio
 export function DishPhoto({ recipe, style, small, decorative, priority, slot, onImageFailed, onImageLoaded }: { recipe: Recipe; style: object; small?: boolean; decorative?: boolean; priority?: boolean; slot?: number; onImageFailed?: () => void; onImageLoaded?: () => void }) {
   const [failedImage, setFailedImage] = useState('');
   const generated = recipe.imageSource === 'generated';
-  // Local Cuisine photos and AI plates always show. Level ≥ 3 remote “similar dish” URLs stay hidden.
-  const localPhoto = /^\/photos\//i.test(String(recipe.image || ''));
-  if (recipe.image && !recipePhotoWithheld(recipe.id, recipe.image) && failedImage !== recipe.image && (generated || localPhoto || !recipe.imageLevel || recipe.imageLevel <= 2)) {
+  if (canDisplayRecipePhoto(recipe) && failedImage !== recipe.image) {
     return (
       <FadeImage
         priority={priority}

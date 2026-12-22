@@ -26,7 +26,7 @@ import { getApiUrl } from '@/utils/api';
 import { pantryReadiness, type PantryReview } from '../../../shared/pantry-match';
 import { Icon, type IconName } from '@/kit/Icon';
 import { IntelligenceSphere } from '@/features/assistant/IntelligenceSphere';
-import { openChloeMode } from '@/features/assistant/openAssistant';
+import { openAssistant, openChloeMode } from '@/features/assistant/openAssistant';
 import { useReduceMotion } from '@/kit/useReduceMotion';
 import { companionMatchPath } from '../../../shared/cooking-intent';
 import { parseSearchIntent } from '../../../shared/catalog-search';
@@ -36,6 +36,7 @@ import { mealPairing } from '../../../shared/meal-pairing';
 import { Recipe } from '@/lib/chefApi';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Rise, Tap } from '@/kit/Motion';
+import { canDisplayRecipePhoto } from '../../../shared/dish-photo-fit';
 import { homeMealAt, chooseHomePicks } from '../../../shared/home-curation';
 
 // Hand-picked plates for the "Inspired for you" grid: each id is a catalog recipe with its own photo.
@@ -58,14 +59,14 @@ export function HomeScreen() {
   }, [router]);
 
   const [meal, setMeal] = useState<HomeMeal>(() => homeMealAt(new Date().getHours()));
-  const talk = () => { if (!openChloeMode()) router.push('/home/assistant'); };
+  const { width } = useWindowDimensions();
 
   return (
     <Page title="Home" bare wide>
       <Rise><View style={[styles.editorial, { marginBottom: 4, gap: 12 }]}>
-        <Text style={[styles.greet, { color: colors.textMuted }]}>Your kitchen, today</Text>
+        <ChloePanel wide={width >= 1024} />
         <Text accessibilityRole="header" style={[styles.heroTitle, { color: colors.text }]}>What are we cooking?</Text>
-        <HomeSearch onTalk={talk} />
+        <HomeSearch />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           <Chip label="Use my pantry" onPress={() => router.push('/home/ingredients-discovery?pantry=1')} />
           <Chip label="Under 30 min" onPress={() => router.push({ pathname: '/explore', params: { meal, time: '30', mode: 'all' } })} />
@@ -160,6 +161,9 @@ function MealShelf({ meal, title, note }: { meal: HomeMeal; title: string; note:
     return { items, bundled: Boolean(result.writtenCatalog) };
   }, [meal]);
   const { data, loading, error, reload } = useLoad(load);
+  const [failedPhotos, setFailedPhotos] = useState<Set<string>>(() => new Set());
+  const [loadedPhoto, setLoadedPhoto] = useState('');
+  const photoKey = (card: HomeCard) => `${card.id}:${card.image}`;
   const localPicks = useMemo(() => chooseHomePicks(mealCards(rankMealDishes(
     writtenHomeMeals(meal),
     { day: homeDay() },
@@ -167,7 +171,11 @@ function MealShelf({ meal, title, note }: { meal: HomeMeal; title: string; note:
   const items = data?.items.length ? data.items : localPicks;
   const bundled = data?.items.length ? data.bundled : items.length > 0;
   if (items.length) {
-    const [lead, ...more] = items;
+    const lead = items.find((card) => canDisplayRecipePhoto(card) && !failedPhotos.has(photoKey(card))) || items[0];
+    const more = items.filter((card) => card.id !== lead.id);
+    const pictured = canDisplayRecipePhoto(lead) && !failedPhotos.has(photoKey(lead));
+    const wide = width >= 1024;
+    const leadKey = photoKey(lead);
     const cardWidth = Math.max(122, Math.min(235, Math.floor((width - 60) / 2)));
     return <View style={{ gap: 14 }}>
       <Heading title={title} note={bundled ? 'From Chloe’s recipe collection' : note} href={href} more="More recipes" />
@@ -175,15 +183,17 @@ function MealShelf({ meal, title, note }: { meal: HomeMeal; title: string; note:
       <Rise key={lead.id}><Pressable accessibilityRole="link" accessibilityLabel={`Open recipe: ${lead.title}`}
         onPress={() => router.push(dishPath(lead) as never)}
         style={({ pressed }) => ({ borderWidth: 1, borderColor: colors.line, borderRadius: 24, padding: 12,
-          gap: 10, backgroundColor: colors.surface, opacity: pressed ? 0.91 : 1 })}>
-        <View style={{ borderRadius: 16, overflow: 'hidden', backgroundColor: colors.surfaceSoft }}>
-          <DishPhoto recipe={cardRecipe(lead)} style={{ width: '100%', height: width < 600 ? 184 : 260 }} />
-        </View>
-        <View style={{ gap: 3, paddingHorizontal: 4, paddingBottom: 4 }}>
+          gap: 16, flexDirection: wide && pictured ? 'row' : 'column', backgroundColor: colors.surface, opacity: pressed ? 0.91 : 1 })}>
+        {pictured ? <View style={{ borderRadius: 16, overflow: 'hidden', backgroundColor: colors.surfaceSoft, flex: wide ? 1.3 : undefined }}>
+          <DishPhoto key={leadKey} recipe={cardRecipe(lead)} priority slot={640} style={{ width: '100%', height: wide ? 230 : 200 }}
+            onImageLoaded={() => setLoadedPhoto(leadKey)}
+            onImageFailed={() => setFailedPhotos((current) => new Set([...current, leadKey]))} />
+        </View> : null}
+        <View style={{ gap: 8, paddingHorizontal: 8, paddingVertical: 10, flex: wide && pictured ? 1 : undefined, justifyContent: 'center' }}>
           <Text style={[styles.dinnerKicker, { color: colors.accent }]}>TODAY’S PICK</Text>
           <Text style={[styles.dinnerName, { color: colors.text }]}>{lead.title}</Text>
           <Text style={[styles.dinnerMeta, { color: colors.textMuted }]}>{cardLine(lead)}</Text>
-          {lead.imageSource === 'generated' ? <Text style={{ color: colors.textMuted, fontSize: 12 }}>AI image</Text> : null}
+          {pictured && loadedPhoto === leadKey && lead.imageSource === 'generated' ? <Text style={{ color: colors.textMuted, fontSize: 12 }}>AI image</Text> : null}
           <Text style={[styles.dinnerKicker, { color: colors.accent }]}>View recipe →</Text>
         </View>
       </Pressable></Rise>
@@ -382,7 +392,7 @@ function Discover({ wide }: { wide: boolean }) {
   </View>;
 }
 
-function HomeSearch({ onTalk }: { onTalk: () => void }) {
+function HomeSearch() {
   const router = useRouter();
   const { colors } = useTheme();
   const reduce = useReduceMotion();
@@ -398,6 +408,11 @@ function HomeSearch({ onTalk }: { onTalk: () => void }) {
     const typed = text.trim();
     if (!typed) return;
     const request = cookingQuery(typed);
+    if (request.intent === 'social' || request.intent === 'recommend_category' || request.intent === 'suggest') {
+      setNote(''); setOpen(false);
+      if (!openAssistant({ text: typed, listen: false })) router.push({ pathname: '/home/assistant', params: { q: typed } });
+      return;
+    }
     if (request.intent === 'pantry') { setNote(''); setOpen(false); router.push('/home/ingredients-discovery?pantry=1' as never); return; }
     if (request.intent === 'undecided') { setNote(request.reason); setOpen(false); return; }
     if (request.intent === 'refuse' || request.intent === 'contradiction' || request.intent === 'clarify') { setNote(request.reason); setOpen(false); return; }
@@ -433,15 +448,22 @@ function HomeSearch({ onTalk }: { onTalk: () => void }) {
     if (mealPairing(q)) { router.push({ pathname: '/home/meal', params: { q } }); return; }
     const place = interpretPlaceQuery(q);
     if (!limited && place && 'code' in place && place.code && !place.clarify) { router.push({ pathname: '/home/dishes', params: { q } }); return; }
-    const heard = parseSearchIntent({ q }) as { time?: number | string; meal?: string };
+    const heard = parseSearchIntent({ q }) as { q?: string; time?: number | string; meal?: string; diet?: string; avoid?: string[] };
+    if (Number(request.minutes) > 0) heard.time = request.minutes;
+    if (request.meal && !heard.meal) heard.meal = request.meal;
+    if (request.diet) heard.diet = request.diet;
     const written = limited || Number(heard.time) || heard.meal ? null : writtenRecipeFor(q);
     if (written) { router.push(`/home/recipe/${written.id}`); return; }
     const known = !limited && !Number(heard.time) && !heard.meal ? exactDishes(q) : [];
     if (known.length === 1 && known[0].recipeId) { router.push(`/home/recipe/${known[0].recipeId}` as never); return; }
     if (known.length === 1) { router.push(`/home/dish/${known[0].id}` as never); return; }
-    const asked = new URLSearchParams({ q, mode: 'all' });
+    const asked = new URLSearchParams({ mode: 'all' });
+    if (String(heard.q || '').trim()) asked.set('q', String(heard.q).trim());
     if (Number(heard.time) > 0) asked.set('time', String(heard.time));
     if (heard.meal) asked.set('meal', heard.meal);
+    if (heard.diet) asked.set('diet', heard.diet);
+    const avoid = [...new Set([...(heard.avoid || []), ...(request.excluded || [])])];
+    if (avoid.length) asked.set('avoid', avoid.join(','));
     router.push(`/explore?${asked.toString()}`);
   };
   // Enter pressed while suggestions for this text are still loading waits for them, so a place or a
@@ -475,10 +497,10 @@ function HomeSearch({ onTalk }: { onTalk: () => void }) {
   return <View style={{ gap: 8, zIndex: 2 }}>
     <View style={[styles.search, { backgroundColor: colors.surface, borderColor: open ? colors.accent : colors.line }, reduce ? null : ({ transitionProperty: 'border-color', transitionDuration: '180ms' } as object)]}>
       <Icon name="search" size={18} color={colors.textMuted} />
-      <TextInput value={query} onChangeText={(value) => { setQuery(value); setOpen(true); setActive(-1); }} onFocus={() => { if (blurTimer.current) clearTimeout(blurTimer.current); setOpen(true); }} onBlur={() => { blurTimer.current = setTimeout(() => setOpen(false), 250); }} onSubmitEditing={submit} onKeyPress={(event) => { const key = event.nativeEvent.key; if (!show) return; if (key === 'ArrowDown' || key === 'ArrowUp') { event.preventDefault(); setActive((old) => suggestKeys(key, old, dish.rows.length)); } else if (key === 'Escape') setOpen(false); }} accessibilityLabel="Search recipes, ingredients, cuisines or countries" {...(Platform.OS === 'web' ? { role: 'searchbox' } : { accessibilityRole: 'search' as const })}       placeholder="Search dishes, ingredients, or cuisines" placeholderTextColor={colors.textMuted} returnKeyType="search" autoCorrect={false} maxLength={120} style={[styles.searchText, { color: colors.text, minWidth: 0, outlineStyle: 'none' } as object]} />
-      <Pressable accessibilityRole="button" accessibilityLabel="Talk to Chloe" onPress={onTalk}
+      <TextInput value={query} onChangeText={(value) => { setQuery(value); setOpen(true); setActive(-1); setNote(''); }} onFocus={() => { if (blurTimer.current) clearTimeout(blurTimer.current); setOpen(true); }} onBlur={() => { blurTimer.current = setTimeout(() => setOpen(false), 250); }} onSubmitEditing={submit} onKeyPress={(event) => { const key = event.nativeEvent.key; if (!show) return; if (key === 'ArrowDown' || key === 'ArrowUp') { event.preventDefault(); setActive((old) => suggestKeys(key, old, dish.rows.length)); } else if (key === 'Escape') setOpen(false); }} accessibilityLabel="Search recipes, ingredients, cuisines or countries" {...(Platform.OS === 'web' ? { role: 'searchbox' } : { accessibilityRole: 'search' as const })}       placeholder="Search dishes, ingredients, or cuisines" placeholderTextColor={colors.textMuted} returnKeyType="search" autoCorrect={false} maxLength={120} style={[styles.searchText, { color: colors.text, minWidth: 0, outlineStyle: 'none' } as object]} />
+      <Pressable accessibilityRole="button" accessibilityLabel="Search recipes" onPress={submit}
         style={({ pressed }) => [styles.mic, { backgroundColor: colors.accentFill, opacity: pressed ? 0.86 : 1 }]}>
-        <Icon name="mic" size={19} color={colors.onAccent} />
+        <Icon name="search" size={19} color={colors.onAccent} />
       </Pressable>
     </View>
     {note ? <Text accessibilityLiveRegion="polite" style={{ color: colors.text, fontFamily: 'Figtree_500Medium', fontSize: 13 }}>{note}</Text> : null}
@@ -672,8 +694,8 @@ function ChloePanel({ wide }: { wide: boolean }) {
         <IntelligenceSphere phase="idle" size={wide ? 96 : 68} />
         <View style={chloeStyles.copy}>
           <Text style={[chloeStyles.kicker, { color: colors.lime }]}>Chloe</Text>
-          <Text style={[chloeStyles.title, { color: colors.washInk, fontSize: wide ? 34 : 26, lineHeight: wide ? 40 : 31 }]}>Good food begins here.</Text>
-          <Text style={[chloeStyles.lead, { color: colors.washMuted }]}>Talk, discover, plan or cook with Chloe.</Text>
+          <Text style={[chloeStyles.title, { color: colors.washInk, fontSize: wide ? 34 : 26, lineHeight: wide ? 40 : 31 }]}>Cook with Chloe</Text>
+          <Text style={[chloeStyles.lead, { color: colors.washMuted }]}>Ask for meal ideas, shopping lists or step-by-step cooking help.</Text>
         </View>
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel="Talk to Chloe" onPress={talk}
@@ -695,7 +717,7 @@ function ChloePanel({ wide }: { wide: boolean }) {
 }
 
 const chloeStyles = StyleSheet.create({
-  panel: { borderRadius: 28, gap: 18, marginBottom: 24 },
+  panel: { borderRadius: 28, gap: 18, marginBottom: 4 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   copy: { flex: 1, gap: 6 },
   kicker: { fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase' },
