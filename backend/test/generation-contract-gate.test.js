@@ -14,22 +14,23 @@ describe('generated recipes and the recipe contract', function () {
   let server, provider, directory, base;
   const calls = [];
 
-  const draft = (request, { unusedLime }) => {
+  const draft = (request, { unusedLime, paprika }) => {
     const ingredients = [
       { id: 'plantain', name: 'Green plantains', amount: '3', unit: 'pieces', preparation: 'peeled and sliced', optional: false },
       { id: 'oil', name: 'Oil', amount: '4', unit: 'tbsp', preparation: '', optional: false },
       { id: 'garlic', name: 'Garlic', amount: '2', unit: 'cloves', preparation: 'crushed', optional: false },
       { id: 'salt', name: 'Salt', amount: '1', unit: 'tsp', preparation: '', optional: false },
+      ...(paprika ? [{ id: 'paprika', name: 'Smoked paprika', amount: '1', unit: 'tsp', preparation: '', optional: false }] : []),
       ...(unusedLime ? [{ id: 'lime', name: 'Lime', amount: '1', unit: 'piece', preparation: 'cut in wedges', optional: false }] : []),
     ];
     return {
-      status: 'ready', canonicalName: 'Tostones', canonicalDishId: request.canonicalDishId, region: '', title: 'Tostones',
+      status: 'ready', canonicalName: 'Tostones', canonicalDishId: request.canonicalDishId, region: '', title: paprika ? 'Tostones with smoked paprika' : 'Tostones',
       description: 'Twice-fried green plantain discs, flattened between frying, salted and served with garlic.',
       servings: 4, prepMinutes: 10, cookMinutes: 15, restMinutes: 0, totalMinutes: 25, equipment: ['Frying pan'], sourceIds: [], ingredients,
       provenance: 'ai-generated', verificationStatus: 'not-kitchen-tested',
       steps: [
         { number: 1, text: 'Peel and slice the green plantains into thick discs and crush the garlic. This takes about 10 minutes.', ingredientIds: ['plantain', 'garlic'], minutes: 10, heat: 'off', doneness: 'discs about 2 cm thick' },
-        { number: 2, text: 'Heat the oil in a frying pan over medium heat and fry the plantain discs for 3 minutes per side until pale gold. Press each one flat, return it to the pan for 2 minutes per side until deep golden and crisp, then toss with the garlic and salt. They are done when the edges are crisp and the centre gives under a fork.', ingredientIds: ['oil', 'plantain', 'garlic', 'salt'], minutes: 15, heat: 'medium', doneness: 'deep golden and crisp' },
+        { number: 2, text: 'Heat the oil in a frying pan over medium heat and fry the plantain discs for 3 minutes per side until pale gold. Press each one flat, return it to the pan for 2 minutes per side until deep golden and crisp, then toss with the garlic and salt. They are done when the edges are crisp and the centre gives under a fork.' + (paprika ? ' While hot, toss the cooked plantains with the smoked paprika.' : ''), ingredientIds: ['oil', 'plantain', 'garlic', 'salt', ...(paprika ? ['paprika'] : [])], minutes: 15, heat: 'medium', doneness: 'deep golden and crisp' },
       ],
     };
   };
@@ -45,7 +46,7 @@ describe('generated recipes and the recipe contract', function () {
       res.setHeader('Content-Type', 'application/json');
       calls.push(request.query);
       const unusedLime = /tostones with lime/i.test(request.query);
-      res.end(JSON.stringify({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(draft(request, { unusedLime })) } }] }));
+      res.end(JSON.stringify({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(draft(request, { unusedLime, paprika: /smoked paprika/i.test(request.query) })) } }] }));
     }).listen(0, '127.0.0.1');
     await once(provider, 'listening');
     const socket = createServer().listen(0, '127.0.0.1');
@@ -97,8 +98,11 @@ describe('generated recipes and the recipe contract', function () {
   });
 
   it('saves a draft that meets every cooking check', async () => {
-    const result = await resolve('Tostones');
+    const priorCalls = calls.length;
+    const result = await resolve('Tostones with smoked paprika');
     assert.equal(result.status, 'ready', JSON.stringify(result));
-    assert.equal(result.recipe.contract.status === 'incomplete', false, JSON.stringify(result.recipe.contract));
+    assert.ok(calls.length > priorCalls, 'The fixture must exercise generation rather than a catalog hit.');
+    assert.ok(result.recipe?.contract, 'The generated recipe must carry its contract.');
+    assert.notEqual(result.recipe.contract.status, 'incomplete', JSON.stringify(result.recipe.contract));
   });
 });
