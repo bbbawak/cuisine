@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import express from 'express';
+import {mountDurableReelRoutes} from '../durable-reel-routes.js';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {mkdtemp,readFile,rm} from 'node:fs/promises';
@@ -6,7 +8,6 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {PGlite} from '@electric-sql/pglite';
 import {createDurableReelQueue} from '../durable-reel-queue.js';
-import {createDurableReelUploads} from '../durable-reel-upload.js';
 import {createDurableSupabaseStorage,durableReelStorageSettings} from '../durable-reel-supabase.js';
 import {processOneDurableReel} from '../durable-reel-worker.js';
 
@@ -26,7 +27,8 @@ function provider(){
     if(url.pathname==='/storage/v1/bucket/'+bucket)return Response.json({id:bucket,public:flags.public,file_size_limit:6291456,allowed_mime_types:['video/mp4','video/quicktime','video/webm']});
     if(url.pathname.startsWith('/storage/v1/object/upload/sign/'+bucket+'/')){
       assert.equal(init.headers['x-upsert'],'false');
-      return Response.json({url:flags.wrongUrl?'https://other.invalid/not-the-object':'/object/upload/sign/'+bucket+'/'+raw+'?token=fixture'});
+      const key=url.pathname.split('/'+bucket+'/')[1];
+      return Response.json({url:flags.wrongUrl?'https://other.invalid/not-the-object':'/object/upload/sign/'+bucket+'/'+key+'?token=fixture'});
     }
     if(url.pathname.startsWith('/storage/v1/object/authenticated/'+bucket+'/')){
       k=url.pathname.split('/'+bucket+'/')[1];const data=files.get(k);if(!data)return new Response(null,{status:404});
@@ -68,27 +70,42 @@ describe('Durable Supabase production adapter and worker',function(){
  });
  it('real FFmpeg + durable database + provider protocol fixture: signed upload to processed rendition',async function(){
   const ffmpeg=executable('ffmpeg'),ffprobe=executable('ffprobe');if(!ffmpeg||!ffprobe)this.skip();
-  const temp=await mkdtemp(join(tmpdir(),'chloe-durable-fixture-'));const db=new PGlite();
+  const temp=await mkdtemp(join(tmpdir(),'chloe-durable-fixture-'));const db=new PGlite();let server;
   try{
    const source=join(temp,'sample.mp4');
    const generated=spawnSync(ffmpeg,['-nostdin','-v','error','-f','lavfi','-i','color=c=orange:s=96x96:r=15','-t','1','-threads','1','-c:v','libx264','-pix_fmt','yuv420p',source],{stdio:'ignore'});
    assert.equal(generated.status,0);
    const bytes=await readFile(source);
    await db.exec(await readFile(new URL('../../supabase/migrations/20261222035900_durable_reel_media.sql',import.meta.url),'utf8'));
-   const {storage,files}=provider();const queue=createDurableReelQueue(db);
-   const upload=createDurableReelUploads({queue,storage,storageOrigin:storage.origin,bucket:storage.bucket,newId:()=>id});
-   const ticket=await upload.issue({id:'test-owner'},{type:'video/mp4',bytes:bytes.length});assert.equal(ticket.id,id);
-   files.set(raw,bytes); // synthetic browser PUT to the fixture; no external upload
-   await assert.rejects(upload.complete({id:'other-account'},id),{status:404});
-   assert.equal((await upload.complete({id:'test-owner'},id)).status,'queued');
+   const {storage,files}=provider();const app=express();app.use(express.json());
+   app.use((req,_res,next)=>{const token=req.get('authorization');req.actor=token==='Bearer fixture-owner'?{id:'test-owner'}:token==='Bearer fixture-other'?{id:'other-account'}:null;next();});
+   assert.equal(mountDurableReelRoutes(app,{enabled:true,getDatabase:()=>db,storage}),true);
+   server=app.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));
+   const base='http://127.0.0.1:'+server.address().port+'/api/reels';
+   const request=(path,actor,body)=>fetch(base+path,{method:body===undefined?'GET':'POST',headers:{...(actor?{authorization:'Bearer fixture-'+actor}:{}),'Content-Type':'application/json'},...(body!==undefined?{body:JSON.stringify(body)}:{})});
+   assert.equal((await request('/uploads',null,{type:'video/mp4',bytes:bytes.length,personId:'test-owner'})).status,401);
+   assert.equal((await request('/uploads','other',{type:'video/mp4',bytes:bytes.length,personId:'test-owner'})).status,400);
+   const issued=await request('/uploads','owner',{type:'video/mp4',bytes:bytes.length});
+   assert.equal(issued.status,201);
+   const ticket=await issued.json();
+   const uploadedKey='raw/'+ticket.id+'.mp4';assert.ok(ticket.uploadUrl.includes(uploadedKey));
+   files.set(uploadedKey,bytes); // synthetic browser PUT to the fixture; no external upload
+   assert.equal((await request('/uploads/'+ticket.id+'/complete','other',{})).status,404);
+   const completed=await request('/uploads/'+ticket.id+'/complete','owner',{});
+   assert.equal(completed.status,202);assert.equal((await completed.json()).status,'queued');
+   assert.equal((await request('/uploads/'+ticket.id,'other')).status,404);
    const separateWorker=createDurableReelQueue(db);
    const result=await processOneDurableReel({queue:separateWorker,storage,ffmpeg,ffprobe});
    assert.deepEqual(result,{status:'ready'});
-   const {rows:[saved]}=await db.query('select state,rendition_key,rendition_version from cuisine_reel_media.upload where id=$1',[id]);
-   assert.equal(saved.state,'ready');assert.ok(saved.rendition_key.startsWith('rendition/'+id+'/'));
+   const {rows:[saved]}=await db.query('select state,rendition_key,rendition_version from cuisine_reel_media.upload where id=$1',[ticket.id]);
+   assert.equal(saved.state,'ready');assert.ok(saved.rendition_key.startsWith('rendition/'+ticket.id+'/'));
    assert.equal(version(files.get(saved.rendition_key)),saved.rendition_version);
+   assert.equal((await (await request('/uploads/'+ticket.id,'owner')).json()).state,'ready');
+   const pending=await request('/publications','owner',{uploadId:ticket.id,rightsConfirmed:true,publicVisibilityConfirmed:true});
+   assert.equal(pending.status,202);assert.equal((await pending.json()).status,'pending');
+   assert.deepEqual((await (await request('',null)).json()).reels,[]);
    assert.equal((await db.query('select count(*)::int n from cuisine_reel_media.visible_publication')).rows[0].n,0);
    assert.deepEqual(await processOneDurableReel({queue:separateWorker,storage,ffmpeg,ffprobe}),{status:'idle'});
-  }finally{await db.close();await rm(temp,{recursive:true,force:true});}
+  }finally{if(server)await new Promise(resolve=>server.close(resolve));await db.close();await rm(temp,{recursive:true,force:true});}
  });
 });
