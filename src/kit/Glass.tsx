@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius } from '@/theme/tokens';
 import { useReduceTransparency } from '@/kit/useReduceTransparency';
@@ -7,18 +7,17 @@ import { useReduceTransparency } from '@/kit/useReduceTransparency';
 type Tone = 'light' | 'dark' | 'strong' | 'darkStrong';
 type Kind = 'clear' | 'frosted';
 
-// Clear = real alpha transparency (food shows through, no blur).
-// Frosted = optional milky blur for rare cases that need it.
-// Cook Mode, ingredients, steps, and safety stay on solid surfaces — never pass them through Glass.
+// Clear glass preserves the actual background. Frosting uses web backdrop filtering
+// only where available. Essential text and controls should use strong tones or solid panels.
 export function Glass({
   children,
   tone = 'dark',
   kind = 'clear',
   style,
-  blur = 16,
+  blur = 18,
   radius: corner = radius.glass,
-}: {
-  children?: React.ReactNode;
+  ...viewProps
+}: Omit<ViewProps, 'style'> & {
   tone?: Tone;
   kind?: Kind;
   style?: StyleProp<ViewStyle>;
@@ -28,45 +27,22 @@ export function Glass({
   const { colors } = useTheme();
   const reduceTransparency = useReduceTransparency();
   const dark = tone.startsWith('dark');
-
-  if (reduceTransparency) {
-    const solid = dark ? colors.midnight : colors.surface;
-    return (
-      <View style={[styles.base, { backgroundColor: solid, borderColor: dark ? colors.glassLineDark : colors.line, borderRadius: corner }, style]}>
-        {children}
-      </View>
-    );
-  }
-
-  const clearFill =
-    tone === 'darkStrong' ? colors.clearDarkStrong
-      : tone === 'dark' ? colors.clearDark
-        : tone === 'strong' ? colors.clearLightStrong
-          : colors.clearLight;
-  const frostFill =
-    tone === 'strong' ? colors.glassStrong
-      : tone === 'dark' ? colors.glassDark
-        : tone === 'darkStrong' ? colors.glassDarkStrong
-          : colors.glass;
-  const fill = kind === 'clear' ? clearFill : frostFill;
-  const border = dark ? colors.glassLine : colors.glassLine;
-  const frost = kind === 'frosted' && Platform.OS === 'web'
-    ? ({
-        backdropFilter: `blur(${blur}px) saturate(1.1)`,
-        WebkitBackdropFilter: `blur(${blur}px) saturate(1.1)`,
-      } as object)
-    : ({ backdropFilter: 'none', WebkitBackdropFilter: 'none' } as object);
-
-  return (
-    <View style={[styles.base, { backgroundColor: fill, borderColor: border, borderRadius: corner }, Platform.OS === 'web' ? frost : null, style]}>
-      {children}
-    </View>
-  );
+  const canFrost = Platform.OS === 'web' && typeof CSS !== 'undefined'
+    && (CSS.supports('backdrop-filter', 'blur(1px)') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)'));
+  const solid = reduceTransparency || (kind === 'frosted' && !canFrost);
+  const clearFill = tone === 'darkStrong' ? colors.clearDarkStrong
+    : tone === 'dark' ? colors.clearDark : tone === 'strong' ? colors.clearLightStrong : colors.clearLight;
+  const frostFill = tone === 'strong' ? colors.glassStrong
+    : tone === 'dark' ? colors.glassDark : tone === 'darkStrong' ? colors.glassDarkStrong : colors.glass;
+  const fill = solid ? (dark ? colors.midnight : colors.surface) : kind === 'clear' ? clearFill : frostFill;
+  const border = dark ? colors.glassLineDark : colors.line;
+  const amount = Math.max(0, Math.min(32, blur));
+  const filter = !solid && kind === 'frosted' && canFrost
+    ? `blur(${amount}px) saturate(1.15)` : 'none';
+  const effect = Platform.OS === 'web' ? ({ backdropFilter: filter, WebkitBackdropFilter: filter } as object) : null;
+  return <View {...viewProps} style={[styles.base, { borderRadius: corner, borderColor: border }, style, { backgroundColor: fill }, effect]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
-  base: {
-    borderWidth: 1,
-    overflow: 'hidden',
-  },
+  base: { borderWidth: 1, overflow: 'hidden' },
 });

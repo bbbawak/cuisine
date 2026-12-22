@@ -150,8 +150,8 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
   const desktop = width >= 1200;
 
   return <Page title={grocery ? 'Market' : 'Dining'} bare wide>
-    <Rise><View style={{ backgroundColor: c.wash, padding: 24, borderRadius: 26, gap: 14 }}>
-      <View style={{flexDirection:'row',alignItems:'center',gap:12}}><Icon name={grocery?'cart':'utensils'} size={24} color={c.lime}/><Text accessibilityRole="header" style={{ color:c.washInk, fontFamily:'Figtree_700Bold', fontSize:width>700?40:32 }}>{grocery?'Market':'Dining out'}</Text></View>
+    <Rise><View style={{ backgroundColor: c.wash, padding: desktop ? 28 : 18, borderRadius: 26, gap: 16 }}>
+      <View style={{flexDirection:'row',alignItems:'center',gap:12}}><Icon name={grocery?'cart':'utensils'} size={24} color={c.lime}/><Text accessibilityRole="header" style={{ color:c.washInk, fontFamily:'Figtree_700Bold', fontSize:desktop?38:30,lineHeight:desktop?44:36 }}>{grocery?'Market':'Dining out'}</Text></View>
       <Text style={{color:c.washMuted,fontSize:15,lineHeight:22}}>{grocery?'Compare groceries, review store availability and plan your basket.':'Find a restaurant by cuisine or name and check its details before you go.'}</Text>
       <View style={{flexDirection:desktop?'row':'column',gap:10}}>
         <TextInput accessibilityLabel={grocery?'Search ingredients and quantities':'Search cuisine or restaurant'} placeholder={grocery?'2 lb chicken, 1 lb rice…':'Italian, jollof, pizza…'} placeholderTextColor={c.textMuted} value={query} maxLength={1000} onChangeText={setQuery} onSubmitEditing={()=>void search()} style={{...field,backgroundColor:c.surface,minWidth:0,flex:2}}/>
@@ -162,7 +162,7 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
         {modes.filter(mode=>mode.key !== 'in-store').map(mode => <Pressable key={mode.key} accessibilityRole="button" accessibilityLabel={'MealMe ' + mode.label} accessibilityState={{selected: channel === mode.key}} onPress={() => setChannel(mode.key)} style={{minHeight:44,justifyContent:'center',paddingHorizontal:14,borderRadius:100,backgroundColor:channel===mode.key?c.lime:'rgba(255,255,255,0.12)'}}><Text style={{color:channel===mode.key?c.wash:c.washInk,fontFamily:'Figtree_600SemiBold'}}>{mode.label}</Text></Pressable>)}
         <Text style={{color:c.washMuted,fontSize:13,alignSelf:'center'}}>Applies when searching MealMe by ZIP</Text>
       </View> : null}
-      <Tap disabled={busy} onPress={()=>void search()} style={{minHeight:50,justifyContent:'center',backgroundColor:c.lime,borderRadius:15,opacity:busy ? 0.65 : 1}}><Text style={{color:c.wash,textAlign:'center',fontFamily:'Figtree_700Bold'}}>{busy?'Searching…':grocery?'Compare nearby prices':'Find restaurants'}</Text></Tap>
+      <Tap accessibilityState={{busy,disabled:busy}} disabled={busy} onPress={()=>void search()} style={{minHeight:50,alignSelf:desktop?'flex-end':'stretch',minWidth:desktop?240:undefined,paddingHorizontal:20,justifyContent:'center',backgroundColor:c.lime,borderRadius:15,opacity:busy ? 0.65 : 1}}><Text style={{color:c.wash,textAlign:'center',fontFamily:'Figtree_700Bold'}}>{busy?'Searching…':grocery?'Compare nearby prices':'Find restaurants'}</Text></Tap>
     </View></Rise>
     <View style={{flexDirection:'row',flexWrap:'wrap',gap:10}}>
       {action(grocery?'Dining out':'Market',()=>router.replace(grocery?'/home/dining':'/home/market'))}

@@ -57,3 +57,12 @@ Expected behavior: one branch that contains all working local code plus ChatGPT'
 - [ ] Replace mixed serif/sans display faces with one readable UI family.
 - [ ] Keep the type hierarchy and allow app startup if fonts cannot load.
 - [ ] Verify TypeScript and check Home, Discover, and Create at narrow and wide sizes.
+
+
+## Chloe home recovery — December 22, 2026
+- [x] Reproduce missing lead photo on public Home; masalaomelette is deliberately withheld by the image identity policy, not a valid lead image.
+- [x] Restore the interactive Chloe voice panel and actual kitchen, market, dining and live community routes.
+- [x] Use one photo eligibility policy; promote an eligible meal alternative, retry on image errors and preserve text-only recipes without fake attribution.
+- [x] Route conversational searches to Chloe and retain meal, time, diet and exclusion filters in Explore.
+- [ ] Full TypeScript and production browser verification after CI builds the branch; validate authenticated voice, shopping and pantry independently.
+- Review: three regression cases passed via Node test runner; all three edited TSX files transpiled without syntax errors. Full typecheck/build still pending.

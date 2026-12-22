@@ -4,22 +4,26 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, IconName } from '@/kit/Icon';
 import { useTheme } from '@/theme/ThemeProvider';
+import { useReduceMotion } from '@/kit/useReduceMotion';
+import { useReduceTransparency } from '@/kit/useReduceTransparency';
 
 export function Sheet({ visible, onClose, title, children, placement='bottom', footer, scrollKey, tone }: {placement?:'bottom'|'side'; visible: boolean; onClose: () => void; title: string; children: React.ReactNode; footer?: React.ReactNode; scrollKey?: number; tone?: 'warm' }) {
   // A chat keeps its message box in `footer`, below the scrolling messages, and `scrollKey` brings the newest message into view.
   const scroller = React.useRef<ScrollView>(null);
-  React.useEffect(() => { if (scrollKey !== undefined) { const timer = setTimeout(() => scroller.current?.scrollToEnd({ animated: true }), 60); return () => clearTimeout(timer); } return undefined; }, [scrollKey]);
-  const { colors } = useTheme();
+  const reduceMotion = useReduceMotion();
+  const reduceTransparency = useReduceTransparency();
+  React.useEffect(() => { if (scrollKey !== undefined) { const timer = setTimeout(() => scroller.current?.scrollToEnd({ animated: !reduceMotion }), 60); return () => clearTimeout(timer); } return undefined; }, [scrollKey, reduceMotion]);
+  const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const useSideSheet = placement === 'side' && width >= 640;
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable accessible={false} onPress={onClose} style={styles.scrim} />
+    <Modal visible={visible} transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={onClose}>
+      <Pressable accessible={false} onPress={onClose} style={[styles.scrim, reduceTransparency && { backgroundColor: colors.midnight }]} />
       <View accessibilityViewIsModal style={[styles.sheet,  { backgroundColor: colors.surface, paddingBottom: Math.max(12, insets.bottom), borderColor: colors.line }, useSideSheet ? { left: undefined, right: 20, top: 80, bottom: 24, width: Math.min(360, width - 40), maxHeight: undefined, borderRadius: 24 } : { left: Math.max(0, (width - 640) / 2), right: undefined }]}>
         {useSideSheet ? null : <View style={[styles.grab, { backgroundColor: colors.line }]} />}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Text accessibilityRole="header" style={[styles.title, { color: tone === 'warm' ? '#2D211A' : colors.text }]}>{title}</Text>
+          <Text accessibilityRole="header" style={[styles.title, { color: tone === 'warm' && scheme === 'light' ? '#2D211A' : colors.text }]}>{title}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={[styles.close, { backgroundColor: colors.surfaceSoft }]}>
             <Icon name="close" size={20} color={colors.text} />
           </Pressable>

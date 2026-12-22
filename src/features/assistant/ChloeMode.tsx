@@ -4,6 +4,7 @@ import { BasketGlance, KitchenGlance } from '@/features/assistant/ChloeBoard';
 import { currentCanvasLines } from '../../../shared/chloe-canvas';
 import { LiveCameraPreview } from '@/features/cook/LiveCameraPreview';
 import { Photo } from '@/kit/Photo';
+import { useWindowDimensions } from '@/kit/appWindow';
 import { Rise } from '@/kit/Motion';
 import { scheduleConfirmedLeftovers } from '@/lib/weekVoice';
 import { familyRecipeCapture } from '../../../shared/family-recipe-capture.js';
@@ -202,6 +203,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { height: canvasHeight } = useWindowDimensions();
   const reduce = useReduceMotion();
   const [open, setOpen] = useState(false);
   const idlePrompts = ['“What can I make with eggs and spinach?”', '“I need dinner for two.”', '“What’s the next step?”'];
@@ -4736,7 +4738,14 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         <View style={[styles.hero, canvasCalm && !cookView && styles.heroQuiet]}>
           {cookView || micLive || phase === 'speaking' || phase === 'thinking' || busy ? <Hairline expanded={micLive || phase === 'speaking' || phase === 'thinking' || busy} reduce={reduce} wave={wave} /> : null}
           {canvasCalm && !cookView ? (
-            <Text accessibilityRole="header" style={styles.calmTitle}>What are we cooking?</Text>
+            <View style={styles.calmActions}>
+              <Text accessibilityRole="header" style={styles.calmTitle}>What are we cooking?</Text>
+              <Text style={styles.calmSub}>Ask a question, plan a meal or get help in the kitchen.</Text>
+              {!pausedCook && canvasHeight >= 650 ? <View style={styles.promptGrid}>
+                {['What should I cook?', 'Use my pantry', 'Make a grocery list', 'Plan my week'].map(prompt => <Pressable key={prompt} accessibilityRole="button" onPress={() => void answer(prompt)} style={({ pressed }) => [styles.promptCard, pressed && { backgroundColor: '#E5EDD8' }]}><Text style={styles.promptText}>{prompt}</Text><Icon name="chev" color="#42634F" size={16}/></Pressable>)}
+              </View> : null}
+              <Pressable accessibilityRole="button" onPress={() => { setHistoryOpen(false); setChatOpen(true); setTimeout(() => composerRef.current?.focus(), 60); }} style={styles.typePrompt}><Icon name="chat" color="#F7F5F0" size={18}/><Text style={styles.typePromptText}>Type a message</Text></Pressable>
+            </View>
           ) : micLive && phase !== 'speaking' ? <>
             <Text style={styles.stateLabel} accessibilityLiveRegion="polite">Listening</Text>
             {interim ? <Text style={styles.listenQuote}>{interim}</Text> : null}
@@ -5212,6 +5221,13 @@ const styles = StyleSheet.create({
   historyBtn: { minHeight: 36, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' },
   historySearch: { minHeight: 44, borderRadius: 14, backgroundColor: '#FFFFFF', paddingHorizontal: 12, color: '#181C19', fontFamily: 'Figtree_400Regular', fontSize: 16 },
   historyLabel: { color: '#929991', fontFamily: 'Figtree_500Medium', fontSize: 13 },
+  calmActions: { alignItems:'center',width:'100%',maxWidth:540,gap:12,paddingVertical:8 },
+  calmSub: { color:'#555E54',fontFamily:'Figtree_400Regular',fontSize:15,lineHeight:21,textAlign:'center' },
+  promptGrid: { flexDirection:'row',flexWrap:'wrap',gap:8,width:'100%' },
+  promptCard: { flexBasis:'46%',flexGrow:1,minHeight:46,borderRadius:14,paddingHorizontal:12,paddingVertical:9,borderWidth:1,borderColor:'#D5DCD0',backgroundColor:'#FBFAF5',flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:4 },
+  promptText: { color:'#234334',fontFamily:'Figtree_600SemiBold',fontSize:14,flex:1 },
+  typePrompt: { backgroundColor:'#19392E',borderRadius:14,minHeight:46,alignItems:'center',justifyContent:'center',paddingHorizontal:20,flexDirection:'row',gap:8 },
+  typePromptText: { color:'#F7F5F0',fontFamily:'Figtree_600SemiBold',fontSize:15 },
   calmTitle: { color: '#141414', fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.4, textAlign: 'center' },
   stateLabel: { color: '#6E6A62', fontFamily: 'Figtree_500Medium', fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', marginTop: 18 },
   silk: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, height: 56, marginBottom: 18 },
@@ -5229,7 +5245,7 @@ const styles = StyleSheet.create({
   hero: { alignItems: 'center', justifyContent: 'flex-start', width: '100%', paddingTop: 12 },
   thinkingMark: { width: 50, height: 50, borderRadius: 25, borderWidth: 6, borderColor: '#91AA96', backgroundColor: '#EFF4EF' },
   primaryVoiceControl: { backgroundColor: 'transparent' },
-  heroQuiet: { flex: 1, justifyContent: 'center', paddingTop: 0 },
+  heroQuiet: { flexGrow: 1, flexShrink: 1, justifyContent: 'center', paddingTop: 0, paddingBottom: 12 },
   heroName: { color: NIGHT, fontFamily: 'Figtree_700Bold', fontSize: 22, letterSpacing: -0.4, textAlign: 'center' },
   heroRole: { color: MUTED, fontFamily: 'Figtree_500Medium', fontSize: 13, marginTop: 4, letterSpacing: 0.2, textAlign: 'center' },
   statusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 24, marginTop: 10 },

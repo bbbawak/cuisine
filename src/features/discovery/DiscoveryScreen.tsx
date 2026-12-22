@@ -16,7 +16,9 @@ import { Icon, IconName } from '@/kit/Icon';
 import { Sheet, SheetRow } from '@/kit/Sheet';
 import { useReduceMotion } from '@/kit/useReduceMotion';
 import { blockedReason, type Life } from '@/lib/safety';
-import { writtenRecipeFor } from '@/lib/catalog';
+import { DishPhoto } from '@/features/menu/ui';
+import { canDisplayRecipePhoto } from '../../../shared/dish-photo-fit';
+import { writtenHomeMeals, writtenRecipeFor } from '@/lib/catalog';
 import { chefApi } from '@/lib/chefApi';
 import { Button } from '@/kit/Button';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -195,8 +197,25 @@ export function DiscoveryScreen({ format = 'mixed' }: { format?: 'mixed' | 'publ
 
   return <View onLayout={event=>{const {width,height}=event.nativeEvent.layout;setFrame(previous=>previous.width===width&&previous.height===height?previous:{width,height});}} style={s.screen}>
     {/* Wide screens: a plain dark olive surround instead of a blurred copy of the photo. */}
-    {wide?<View pointerEvents="none" style={[StyleSheet.absoluteFill,{backgroundColor:'#1D1510'}]}/>:null}
-    {loading?<View style={s.center}><ActivityIndicator color={white}/><Text style={s.dim}>Finding something delicious…</Text></View>:!items.length?<View style={s.center}><Icon name="hat" size={42} color={white}/><Text style={s.emptyTitle}>{error?'Let’s try that again':'Your next meal starts here'}</Text><Text style={s.dim}>{error||(mode==='following'?'Follow cooks to see their public recipes and videos here.':mode==='live'?'No live or upcoming sessions right now. You can host one in Community.':'No creator clips are available right now. Browse recipes or check back later.')}</Text><Pressable accessibilityRole="button" onPress={error?load:()=>router.push(mode==='live'?'/studio/host':mode==='following'?'/challenges/feed?lane=following&people=1':'/home/discover?places=1')} style={s.primary}><Text style={s.primaryText}>{error?'Try again':mode==='live'?'Host a cooking session':mode==='following'?'Find cooks':'Browse recipes'}</Text></Pressable></View>:<FlatList
+    {wide?<View pointerEvents="none" style={[StyleSheet.absoluteFill,{backgroundColor:'#182820'}]}/>:null}
+    {loading?<View style={s.center}><ActivityIndicator color={white}/><Text style={s.dim}>Finding something delicious…</Text></View>:!items.length?<ScrollView contentContainerStyle={s.emptyCanvas} showsVerticalScrollIndicator={false}>
+      <View style={s.emptyPanel}>
+        <Icon name="hat" size={32} color="#D8F5BA"/>
+        <Text accessibilityRole="header" style={s.emptyTitle}>{error?'Let’s try that again':mode==='following'?'Find cooks to follow':mode==='live'?'Cook together':'Your next meal starts here'}</Text>
+        <Text style={s.dim}>{error||(mode==='following'?'Follow cooks to see their public recipes and videos here.':mode==='live'?'No live or upcoming sessions right now. You can host one in Community.':'No creator clips are available right now. Explore the recipe collection in the meantime.')}</Text>
+        <Pressable accessibilityRole="button" onPress={error?load:()=>router.push(mode==='live'?'/studio/host':mode==='following'?'/challenges/feed?lane=following&people=1':'/home/discover?places=1')} style={s.primary}><Text style={s.primaryText}>{error?'Try again':mode==='live'?'Host a cooking session':mode==='following'?'Find cooks':'Browse recipes'}</Text></Pressable>
+      </View>
+      {!error && mode==='foryou' && foodRules !== undefined ? <View style={s.emptyCollection}>
+        <Text accessibilityRole="header" style={s.collectionTitle}>From the recipe collection</Text>
+        <View style={{flexDirection:wide?'row':'column',gap:14}}>
+          {(['breakfast','lunch','dinner'] as const).map(meal=>writtenHomeMeals(meal).find(recipe=>recipe.ingredients?.length && recipe.steps?.length && recipe.quality?.status !== 'blocked' && canDisplayRecipePhoto(recipe) && !blockedReason(recipe,foodRules))).filter((recipe): recipe is Recipe=>Boolean(recipe)).filter((recipe,index,all)=>all.findIndex(item=>item.id===recipe.id)===index).map(recipe=><Pressable key={recipe.id} accessibilityRole="link" accessibilityLabel={`Open recipe: ${recipe.title}`} onPress={()=>router.push(`/home/recipe/${recipe.id}` as never)} style={s.collectionCard}>
+            <DishPhoto recipe={recipe} style={{width:'100%',height:wide?190:160,borderRadius:14,overflow:'hidden'}} />
+            <Text style={s.collectionName}>{recipe.title}</Text>
+            <Text style={s.collectionMeta}>{[recipe.cuisine,cardTime(recipe)].filter(Boolean).join(' · ')}</Text>
+          </Pressable>)}
+        </View>
+      </View>:null}
+    </ScrollView>:<FlatList
       key={`${Math.round(stageWidth)}:${Math.round(availableHeight)}`} ref={list} data={items} keyExtractor={item=>item.id} pagingEnabled snapToInterval={availableHeight} snapToAlignment="start" decelerationRate="fast" showsVerticalScrollIndicator={false} initialNumToRender={2} maxToRenderPerBatch={3} windowSize={3} onViewableItemsChanged={viewability} viewabilityConfig={{itemVisiblePercentThreshold:65}} getItemLayout={(_,index)=>({length:availableHeight,offset:availableHeight*index,index})} initialScrollIndex={Math.min(active,items.length-1)} onEndReached={loadMore} onEndReachedThreshold={1.5}
       renderItem={({item,index})=>{if(item.chef||item.session){const person=item.chef;const session=item.session;return <View style={[s.slide,{height:availableHeight,width:stageWidth}]}><View style={[s.stage,wide&&s.stageWide, {backgroundColor:'#2C3326',justifyContent:'center',padding:32,gap:20}]}><Icon name={person?'user':'camera'} color={white} size={44}/><Text style={s.tag}>{person?'MEET A COOK':session?.status==='live'?'LIVE NOW':'COOK TOGETHER'}</Text><Text style={s.title}>{person?.name||session?.title}</Text>{person?.username?<FollowPill name={person.name} username={person.username} initial={item.following?'accepted':''} large/>:null}<Text style={s.description}>{person?.bio|| (person?`Explore @${person.username}’s kitchen`:`Hosted by ${session?.hostName}${session?.startsAt?' · '+new Date(session.startsAt).toLocaleString():''}`)}</Text><Text style={s.meta}>{item.reason}</Text><Pressable accessibilityRole="button" onPress={()=>router.push(person?`/studio/chef/${person.username}`:`/studio/${session?.code}`)} style={s.primary}><Text style={s.primaryText}>{person?'Visit kitchen':session?.status==='live'?'Join cooking room':'View scheduled session'}</Text></Pressable></View></View>;}const recipe=item.recipe;const post=item.post;const title=post?.recipeTitle||recipe?.title||post?.text.split(/[.!?\n]/)[0]?.slice(0,85)||'Cooking clip';const image=post?.video?.cover||post?.photos?.[0]||recipe?.image;const match=findSimilar(item);const isActive=index===active;const near=Math.abs(index-active)<=1;return <View accessibilityLabel={`Discovery item ${index+1}: ${title}`} style={[s.slide,{height:availableHeight,width:stageWidth}]}>
         <View style={[s.stage,wide&&s.stageWide, {backgroundColor:palette[index%palette.length]}]}>
@@ -324,6 +343,13 @@ export function DiscoveryScreen({ format = 'mixed' }: { format?: 'mixed' | 'publ
   </View>;
 }
 const s=StyleSheet.create({
+  emptyCanvas: { flexGrow:1, justifyContent:'center', paddingTop:84, paddingBottom:32, paddingHorizontal:20, gap:24 },
+  emptyPanel: { width:'100%',maxWidth:920,alignSelf:'center',alignItems:'center',padding:24,gap:12,borderRadius:26,backgroundColor:'#233A2F',borderWidth:1,borderColor:'#405649' },
+  emptyCollection: { width:'100%',maxWidth:920,alignSelf:'center',gap:14 },
+  collectionTitle: { color:white,fontFamily:'Figtree_700Bold',fontSize:22,lineHeight:28 },
+  collectionCard: { flex:1,minWidth:0,padding:10,borderRadius:20,backgroundColor:'#263C31',gap:8,borderWidth:1,borderColor:'#43574B' },
+  collectionName: { color:white,fontFamily:'Figtree_700Bold',fontSize:18,lineHeight:23 },
+  collectionMeta: { color:'#C3CEC6',fontSize:13,lineHeight:18 },
   postButton: { backgroundColor: '#FFF4E1', borderRadius: 22, paddingHorizontal: 12, minHeight: 44, justifyContent: 'center' },
   spokenCaption: { alignSelf: 'center', backgroundColor: '#171713', color: white, padding: 7, fontSize: 15, textAlign: 'center' },
   screen:{flex:1,backgroundColor:'#181C19',overflow:'hidden'},slide:{alignItems:'center',justifyContent:'center'},stage:{width:'100%',height:'100%',overflow:'hidden'},stageWide:{maxWidth:560,shadowColor:'#000',shadowOpacity:.5,shadowRadius:48,shadowOffset:{width:0,height:0}},center:{flex:1,justifyContent:'center',alignItems:'center',gap:16,padding:28},dim:{color:'#C3CEC6',fontSize:15,textAlign:'center'},emptyTitle:{color:white,fontFamily:'Figtree_700Bold',fontSize:28,textAlign:'center'},

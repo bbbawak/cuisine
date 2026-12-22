@@ -6,6 +6,7 @@ import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, IconName } from '@/kit/Icon';
 import { usePress } from '@/kit/Motion';
+import { Glass } from '@/kit/Glass';
 import { useTheme } from '@/theme/ThemeProvider';
 import { AssistantDock } from '@/features/assistant/AssistantDock';
 import { onChloeModeOpenChange, openChloeMode } from '@/features/assistant/openAssistant';
@@ -105,12 +106,11 @@ export function TabBar(_props: BottomTabBarProps) {
   if (wide) return <>{!chloeOpen ? <Sidebar pathname={pathname} onOpen={go} onTalk={talk} /> : null}{assistants}</>;
 
   return (
-    <>{!chloeOpen ? (<View
+    <>{!chloeOpen ? (<Glass tone="strong" kind="frosted" radius={0}
       {...({ dataSet: { chrome: 'true' } } as object)}
       style={[
         styles.bar,
         {
-          backgroundColor: colors.surface,
           borderColor: colors.line,
           paddingBottom: Math.max(insets.bottom, 8),
         },
@@ -120,8 +120,8 @@ export function TabBar(_props: BottomTabBarProps) {
         <React.Fragment key={item.key}>
           {index === 2 ? (
             <Pressable accessibilityRole="button" accessibilityLabel="Ask Chloe" onPress={talk} style={[styles.mic, { width: width < 380 ? 48 : 64 }]}>
-              <Icon name="mic" size={20} color={colors.text} />
-              <Text numberOfLines={1} style={[styles.micLabel, { color: colors.textMuted }]}>Chloe</Text>
+              <View style={[styles.micInner, { backgroundColor: colors.accentFill }]}><Icon name="mic" size={20} color={colors.onAccent} /></View>
+              <Text numberOfLines={1} style={[styles.micLabel, { color: colors.accent }]}>Chloe</Text>
             </Pressable>
           ) : null}
           <TabItem
@@ -132,7 +132,7 @@ export function TabBar(_props: BottomTabBarProps) {
           />
         </React.Fragment>
       ))}
-    </View>) : null}{assistants}</>
+    </Glass>) : null}{assistants}</>
   );
 }
 
@@ -175,7 +175,7 @@ function Sidebar({ pathname, onOpen, onTalk }: { pathname: string; onOpen: (href
     );
   };
   return (
-    <View {...({ dataSet: { chrome: 'true' } } as object)} style={[styles.side, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+    <Glass tone="strong" kind="frosted" radius={0} {...({ dataSet: { chrome: 'true' } } as object)} style={[styles.side, { borderColor: colors.line }]}>
       <Pressable accessibilityRole="button" accessibilityLabel="Cuisine home" onPress={() => onOpen('/home')} style={styles.brand}>
         <Text style={[styles.sideWordmark, { color: colors.text }]}>cuisine<Text style={{ color: colors.terracotta }}>.</Text></Text>
       </Pressable>
@@ -187,16 +187,16 @@ function Sidebar({ pathname, onOpen, onTalk }: { pathname: string; onOpen: (href
           {SIDE_SECONDARY.map(link)}
         </View>
       </Animated.ScrollView>
-      <Pressable accessibilityRole="button" accessibilityLabel="Ask Chloe" onPress={onTalk} style={[styles.voiceAction, { backgroundColor: colors.cta }]}>
-        <Icon name="mic" size={19} color={colors.onCta} />
-        <Text style={{ color: colors.onCta, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Ask Chloe</Text>
+      <Pressable accessibilityRole="button" accessibilityLabel="Ask Chloe" onPress={onTalk} style={[styles.voiceAction, { backgroundColor: colors.accentFill }]}>
+        <Icon name="mic" size={19} color={colors.onAccent} />
+        <Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Ask Chloe</Text>
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Profile" onPress={() => router.push('/profile')} accessibilityState={{ selected: sidebarSelected(pathname, 'profile') }}
         style={[styles.sideLink, { backgroundColor: sidebarSelected(pathname, 'profile') ? colors.accentSoft : 'transparent' }]}>
         <View style={[styles.sideGlyph, { backgroundColor: colors.accentSoft }]}><Icon name="user" size={17} color={colors.accent} /></View>
         <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>Profile</Text>
       </Pressable>
-    </View>
+    </Glass>
   );
 }
 
@@ -236,7 +236,7 @@ function TabItem({
 
 const styles = StyleSheet.create({
   bar: {
-    borderTopWidth: 1,
+    borderTopWidth: 1, borderLeftWidth: 0, borderRightWidth: 0, borderBottomWidth: 0,
     flexDirection: 'row',
     paddingTop: 7,
     paddingHorizontal: 8,
@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
   sideGlyph: { width: 31, height: 31, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
   groupLabel: { fontFamily: 'Figtree_700Bold', fontSize: 12, paddingHorizontal: 9, marginVertical: 5 },
   sideTools: { borderTopWidth: 1, marginTop: 10, paddingTop: 10, gap: 3 },
-  side: { position: 'absolute', top: 0, bottom: 0, left: 0, width: 248, borderRightWidth: 1, paddingHorizontal: 14, paddingTop: 22, paddingBottom: 14, zIndex: 20 },
+  side: { position: 'absolute', top: 0, bottom: 0, left: 0, width: 248, borderRightWidth: 1, borderLeftWidth: 0, borderTopWidth: 0, borderBottomWidth: 0, paddingHorizontal: 14, paddingTop: 22, paddingBottom: 14, zIndex: 20 },
   voiceAction: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, borderRadius: 14, paddingHorizontal: 14, marginBottom: 10 },
 
 });

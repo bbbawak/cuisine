@@ -89,25 +89,26 @@ export function KitchenScreen() {
                 style={{ minHeight: 48, borderRadius: 999, paddingHorizontal: 16, color: colors.text, backgroundColor: colors.surface }} /> : null}
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
                 {([
-                  { id: 'all' as const, label: 'All ingredients' },
-                  { id: 'fridge' as const, label: 'Refrigerator' },
-                  { id: 'freezer' as const, label: 'Freezer' },
-                  { id: 'pantry' as const, label: 'Pantry' },
-                  { id: 'spices' as const, label: 'Spices' },
-                  { id: 'drinks' as const, label: 'Drinks' },
+                  { id: 'all' as const, label: 'All ingredients', icon: 'basket' as const },
+                  { id: 'fridge' as const, label: 'Refrigerator', icon: 'box' as const },
+                  { id: 'freezer' as const, label: 'Freezer', icon: 'box' as const },
+                  { id: 'pantry' as const, label: 'Pantry', icon: 'box' as const },
+                  { id: 'spices' as const, label: 'Spices', icon: 'leaf' as const },
+                  { id: 'drinks' as const, label: 'Drinks', icon: 'basket' as const },
                 ]).map((room) => {
                   const selected = location === room.id;
                   const count = itemsAt(room.id).length;
                   return <Pressable key={room.id} accessibilityRole="button" accessibilityState={{ selected }}
                     accessibilityLabel={`${room.label}, ${count} ${count === 1 ? 'item' : 'items'}`}
                     onPress={() => setLocation(selected ? 'all' : room.id)}
-                    style={{ flexBasis: wide ? '28%' : '46%', flexGrow: 1, minHeight: 84, borderRadius: 18, padding: 13, gap: 5, justifyContent: 'center', borderWidth: 1, borderColor: selected ? colors.accentFill : colors.line, backgroundColor: selected ? colors.accentFill : colors.surface }}>
+                    style={{ flexBasis: wide ? '28%' : '46%', flexGrow: 1, minHeight: 104, borderRadius: 20, padding: 14, gap: 5, justifyContent: 'center', borderWidth: 1, borderColor: selected ? colors.accentFill : colors.line, backgroundColor: selected ? colors.accentFill : colors.surface }}>
+                    <Icon name={room.icon} size={20} color={selected ? colors.onAccent : colors.accent} />
                     <Text style={{ color: selected ? colors.onAccent : colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>{room.label}</Text>
                     <Text style={{ color: selected ? colors.onAccent : colors.textMuted }}>{count} {count === 1 ? 'item' : 'items'}</Text>
                   </Pressable>;
                 })}
               </View>
-              {!shownItems.length ? <Text style={{ color: colors.textMuted }}>{needle ? 'No ingredients match this search.' : 'Nothing is stored here yet.'}</Text> : (
+              {!shownItems.length ? <View style={{ padding: 20, borderRadius: 20, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, gap: 8 }}><Icon name="basket" color={colors.accent} size={28} /><Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 19 }}>{needle ? 'No matching ingredients' : inventory.length ? 'This section is empty' : 'Stock your kitchen'}</Text><Text style={{ color: colors.textMuted, lineHeight: 21 }}>{needle ? 'Try another ingredient name.' : 'Add groceries using a receipt, photo or manual entry.'}</Text></View> : (
                 <View style={styles.grid}>
                   {shownItems.slice(0, limit).map((item) => (
                     <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={`Edit ${item.name}`}
