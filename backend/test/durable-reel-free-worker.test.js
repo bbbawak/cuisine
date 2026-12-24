@@ -24,6 +24,8 @@ describe('On-demand free reel processor',()=>{
   const auth={Authorization:'Bearer '+token};
   try{
    assert.equal((await fetch(base+'/healthz')).status,200);
+   assert.equal((await fetch(base+'/healthz',{headers:{'x-fixture-proxy-metadata':'a'.repeat(20000)}})).status,200);
+   assert.equal((await fetch(base+'/healthz',{headers:{'x-fixture-proxy-metadata':'a'.repeat(70000)}})).status,431);
    assert.equal((await post()).status,401);
    assert.equal((await post({Authorization:'Bearer '+('X'.repeat(43))})).status,401);
    assert.equal((await post(auth,'payload')).status,400);assert.equal(calls,0);

@@ -11,7 +11,9 @@ export function createReelProcessorServer({token,run=()=>runConfiguredDurableRee
   res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
   res.end(JSON.stringify(body));
  };
- const server=createServer(async(req,res)=>{
+ // Vercel's container proxy adds signed routing and deployment headers. Keep a
+ // finite limit above Node's 16 KiB default without logging incoming headers.
+ const server=createServer({maxHeaderSize:64*1024},async(req,res)=>{
   if(req.method==='GET'&&req.url==='/healthz')return send(res,200,{ok:true});
   if(req.url!=='/internal/reels/process'||req.method!=='POST')return send(res,404,{error:'Not found'});
   const supplied=Buffer.from(req.headers.authorization||'');
@@ -26,7 +28,7 @@ export function createReelProcessorServer({token,run=()=>runConfiguredDurableRee
   }catch{return send(res,503,{status:'unavailable'});}
   finally{active=false;}
  });
- server.headersTimeout=10000;server.requestTimeout=15000;server.keepAliveTimeout=5000;server.maxHeadersCount=32;server.maxConnections=12;
+ server.headersTimeout=10000;server.requestTimeout=15000;server.keepAliveTimeout=5000;server.maxHeadersCount=96;server.maxConnections=12;
  return server;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
