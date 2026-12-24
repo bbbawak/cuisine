@@ -21,12 +21,12 @@ test('typed/spoken-equivalent intents and card actions share exact current baske
  }
  assert.match((await say('Get me two limes and a bunch of cilantro before dinner')).message,/actual time/);
  await productsAndQuote();const q=session.view().quote;
- assert.equal(q.totalCents,500);assert.equal(session.view().state.review,null);
+ assert.equal(q.totalCents,500);assert.equal(q.deadlineStatus,'unknown');assert.equal(session.view().state.deadlinePending,true);assert.equal(session.view().state.review,null);
  await say('Add a case of water');assert.equal(session.view().quote,null);assert.equal(session.view().previous.quote.quoteId,q.quoteId);
  await productsAndQuote();
  await say('Actually, remove the cilantro and make it pickup');await say('Keep everything under $20');
  assert.equal(session.view().state.fulfillment,'pickup');assert.equal(session.view().state.budgetCents,2000);
- await productsAndQuote();assert.equal(session.view().quote.totalCents,1300);assert.equal(session.view().quote.budgetStatus,'met');
+ await productsAndQuote();assert.equal(session.view().quote.totalCents,1300);assert.equal(session.view().quote.budgetStatus,'met');assert.equal(session.view().quote.deadlineStatus,'unknown');
  assert.deepEqual(calls.map(q=>q.items.map(i=>i.id+':'+i.quantity)),[['lime:2','cil:1'],['lime:2','cil:1','water:1'],['lime:2','water:1']]);
  const stale=await act({type:'approve',quoteId:q.quoteId,revision:q.revision,consent:true});assert.equal(stale.status,'approval_blocked');
  assert.equal(await session.utterance('get me two limes','other'),null);
@@ -39,7 +39,7 @@ test('in-flight result is discarded on account switch',async()=>{
  assert.equal((await old).status,'stale');assert.equal(session.view().state.stores.length,0);assert.equal(session.view().actorId,'b');
 });
 test('ambiguity, irrelevant recipes, explicit quote approval and purchase do not trigger tool calls',()=>{
- assert.equal(commerceVoiceIntent('How do I cook rice?',null),null);
+ assert.equal(commerceVoiceIntent('How do I cook rice?',null),null);assert.equal(commerceVoiceIntent('Add two limes to my grocery list',null),null);assert.equal(commerceVoiceIntent('Find Italian restaurants',null),null);assert.equal(commerceVoiceIntent('30303',null),null);
  assert.equal(commerceVoiceIntent('I want to buy the order',null).kind,'clarify');
  assert.equal(commerceVoiceIntent('Approve the quote',null).kind,'clarify');
  assert.equal(commerceVoiceIntent('Add some water',{lines:[{name:'limes'}]}).kind,'clarify');

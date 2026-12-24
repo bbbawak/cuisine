@@ -1,3 +1,5 @@
+import {ChloeCommerceCard} from '@/features/commerce/ChloeCommerceCard';
+import {previewChloeCommerceIntent,runChloeCommerceTurn} from '@/lib/chloeCommerce';
 import { voiceCatalogMatches, hostingIntent, hostingRecipeMatches, kitchenProactiveSuggestion } from '../../../shared/chloe-voice-outcomes.js';
 import { blockedReason } from '@/lib/safety';
 import { dinnerDraftIntent, chooseDinnerDraft } from '../../../shared/chloe-dinner-draft.js';
@@ -369,6 +371,8 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     renderPantryDraft(draft);
   };
   const [busy, setBusy] = useState(false);
+  const [commerceCardOpen,setCommerceCardOpen]=useState(false);
+  useEffect(()=>setCommerceCardOpen(false),[accountId]);
   const [cameraChoices, setCameraChoices] = useState(false);
   const [scanFridgeOnly, setScanFridgeOnly] = useState(true);
   const [liveCookingCamera, setLiveCookingCamera] = useState(false);
@@ -1222,6 +1226,33 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     return true;
   };
 
+  // Commerce uses the same account-bound controller for keyboard and admitted
+  // audio transcripts. Claim the turn before any tool work to suppress generic
+  // model replies. The dynamic card exposes reviewed action and price evidence.
+  const handleSmartCommerce = async (message:string,spoken:boolean) => {
+    if (!previewChloeCommerceIntent(message,accountId)) return false;
+    const epoch=opening.current,turn=voiceTurn.current,revision=sessionRef.current.turnRevision;
+    if (spoken) {
+      ownedVoice.current={turn,text:''};
+      replyQueue.current?.blockForServerReply();
+    }
+    push('user',message);
+    setCommerceCardOpen(true);
+    setWelcome(null);
+    setBusy(true);setPhase('thinking');
+    try {
+      const outcome=await runChloeCommerceTurn(message,accountId);
+      if(epoch===opening.current&&turn===voiceTurn.current&&revision===sessionRef.current.turnRevision){
+        replyWithRecipeFacts(outcome?.message||'Sign in to review a private shopping basket. No order or price is confirmed.',spoken);
+      }
+    } catch {
+      if(epoch===opening.current&&turn===voiceTurn.current&&revision===sessionRef.current.turnRevision)replyWithRecipeFacts('I could not confirm the basket right now. No price or purchase is confirmed.',spoken);
+    } finally {
+      if(epoch===opening.current&&turn===voiceTurn.current&&revision===sessionRef.current.turnRevision){setBusy(false);if(!spoken)finishTyping();}
+    }
+    return true;
+  };
+
   const runShopUtterance = async (message: string, spoken: boolean) => {
     const blocked = commerceBlock(message);
     const edit = blocked ? null : shopUtterance(message);
@@ -1284,6 +1315,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     if (await handleLocalPreference(content, false)) return;
     if(pendingMealGroceryRequest(content,sessionRef.current)){push('user',content);replyWithRecipeFacts('The revised recipe still needs verification. I’ll keep the previous shopping list as a reference, but I won’t use it for the new portions yet.',false);return;}
     if (chloePantryStatement(content) && /^(?:(?:i|we) (?:used|bought|discarded|threw away)\s+(?:\d|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b)|add .+ to (?:my |the )?(?:pantry|my kitchen))/i.test(content) && await handleKitchenFollowUp(content)) return;
+    if (await handleSmartCommerce(content,false)) return;
     if (await runPhase4(content, false)) return;
     if (/^(?:let me |i(?:'ll| will) )?type instead[.!]?$/i.test(content)) {
       push('user', content);
@@ -2029,7 +2061,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         mealTask: sessionRef.current.mealTask,
         hasPendingConfirm: Boolean(dictatedDraftRef.current || pendingAskRef.current || pantryDraftRef.current),
         hasPendingGrocery: Boolean(dictatedDraftRef.current) || pendingAskRef.current?.name === 'update_shopping_list' || Boolean(savedListRef.current),
-      }) || Boolean(singleNamedTimerIntent(said) && !(playingRef.current && isLikelyTtsEcho(said,last?.text||''))) || Boolean(localPreferenceIntent(said, localPreferencePending.current) && !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || Boolean(diningIntent(said)) || Boolean(groceryOrderIntent(said)) || Boolean(priceTalk) || Boolean(inventoryThread.current.active && pantryProgressIntent(said) &&
+      }) || Boolean(singleNamedTimerIntent(said) && !(playingRef.current && isLikelyTtsEcho(said,last?.text||''))) || Boolean(localPreferenceIntent(said, localPreferencePending.current) && !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || Boolean(previewChloeCommerceIntent(said,accountId) && !(playingRef.current && isLikelyTtsEcho(said,last?.text||''))) || Boolean(diningIntent(said)) || Boolean(groceryOrderIntent(said)) || Boolean(priceTalk) || Boolean(inventoryThread.current.active && pantryProgressIntent(said) &&
         !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || (inventoryThread.current.awaitingItems && (isIngredientList(said)
         || /^(?:i|we) (?:still )?have /i.test(said)
         || (inventoryThread.current.checkIngredient && /^(?:\d|one\b|two\b|three\b|four\b|five\b)/i.test(said)))));
@@ -2132,6 +2164,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         sayKitchenResult(line, true);
         return;
       }
+      if (await handleSmartCommerce(said,true)) return;
       if (await runPhase4(said, true)) return;
       if (!(pendingAskRef.current||pantryDraftRef.current||weekDraftRef.current||messageDraftRef.current||dictatedDraftRef.current) && mealDecision(said,sessionRef.current.mealTask,false)?.natural && await handleMealDecision(said,true)) return;
       if (await runPhase3(said, true)) return;
@@ -4524,6 +4557,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       sessionRef.current.activeStep = request.getStep?.() ?? (recipeChanged ? null : sessionRef.current.activeStep);
     }
     setMessageDraft(null);
+    setCommerceCardOpen(false);
     reconnects.current = 0;
     returnRef.current = request.returnTo || { pathname };
     sessionRef.current = mergeChloeSession(sessionRef.current, { returnTo: returnRef.current });
@@ -4558,6 +4592,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     localPreferencePending.current = null;
     awaitingGroceries.current = false;
     setPantryDraft(null);
+    setCommerceCardOpen(false);
     setPriceDetails(null);
     setFridgeScan(null);
     setCameraChoices(false);
@@ -4752,6 +4787,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     localPreferencePending.current = null;
     inventoryThread.current = { removed: new Set(), confirmed: [], fridgeEmpty: false, awaitingItems: false, active: false, suggested: null as { id: string; servings?: number } | null, enteringItems: false, checkIngredient: '', recentlySuggested: [] as string[], saveStatement: '' };
     setInventoryActions(false);
+    setCommerceCardOpen(false);
     setMenuOpen(false);
     setActionsOpen(false);
     awaitingGroceries.current = false;
@@ -4878,7 +4914,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   const latestChloe = [...history].reverse().find((line) => line.role === 'chloe');
   const showWelcomePanel = Boolean(welcome && (welcome.cards?.length || !welcome.actions.every(action => ['Find me a meal', 'Tell me what you have', 'Scan my fridge', 'Pick dinner', 'Use My Kitchen', 'Start something else'].includes(action.label))));
   const pausedCook = Boolean(welcome?.actions.some((action) => action.label === 'Mark finished'));
-  const showingWork = Boolean(cookView || dinner.snapshot.ok || weekDraft || weekSaved || messageDraft || familyDraftKey || savedListId || dictatedDraft || pantryDraft || pendingAsk || (showWelcomePanel && !pausedCook) || priceDetails || couponDetails || mealPanel || photoRequest || cameraChoices || inventoryActions || interim || busy);
+  const showingWork = Boolean(commerceCardOpen || cookView || dinner.snapshot.ok || weekDraft || weekSaved || messageDraft || familyDraftKey || savedListId || dictatedDraft || pantryDraft || pendingAsk || (showWelcomePanel && !pausedCook) || priceDetails || couponDetails || mealPanel || photoRequest || cameraChoices || inventoryActions || interim || busy);
   const voiceLive = micLive || phase === 'speaking' || phase === 'thinking' || voiceEngine === 'connecting';
   const liveTalk = historyOpen || chatOpen || busy || Boolean(interim) || voiceLive;
   const canvasCalm = !liveTalk && !showingWork;
@@ -5114,6 +5150,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           </View>
         ) : null}
 
+      {commerceCardOpen ? <ChloeCommerceCard accountId={accountId}/> : null}
       {/* Action cards and quotes share the constrained transcript scroll area.
           Keep the composer and microphone outside this area at every viewport. */}
       {cameraChoices ? <View style={styles.welcomePanel}>

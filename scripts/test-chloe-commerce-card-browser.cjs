@@ -58,7 +58,7 @@ const config={mode:'development',devtool:false,entry,output:{path:temp,filename:
    await button('Review address and request quote (no purchase)').click();await page.getByText(/Current provider receipt:/).waitFor();
   };
   await say('Get me two limes and a bunch of cilantro before dinner');await select(['Fresh lime','Cilantro bunch']);assert.match(await page.getByText(/Current provider receipt:/).innerText(),/\$5\.00/);
-  await button('Approve exact quote review (no purchase)').click();await button('Quote review recorded (no purchase)').waitFor();
+  assert.equal(await button('Approve exact quote review (no purchase)').isDisabled(),true);await page.getByText(/Before-dinner deadline requested/).waitFor();
   await say('Add a case of water');await page.getByText(/Previous basket reference:/).waitFor();assert.equal(await page.getByText(/Current provider receipt:/).count(),0);
   await select(['Fresh lime','Cilantro bunch','Water case 24 pack']);assert.match(await page.getByText(/Current provider receipt:/).innerText(),/\$15\.00/);
   await say('Actually, remove the cilantro and make it pickup');await say('Keep everything under $20');
