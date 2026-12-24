@@ -1,3 +1,4 @@
+import { CommunityMessages } from '@/features/community/CommunityMessages';
 import { DurableReelComposer } from '@/features/community/DurableReelComposer';
 import { durableReels } from '@/lib/durableReels';
 import { DestinationHeading } from '@/kit/DestinationHeading';
@@ -103,6 +104,7 @@ export function FeedScreen() {
   const [savedPostIds, setSavedPostIds] = useState<string[]>([]);
   const params = useLocalSearchParams<{ compose?: string; intent?: string; post?: string; q?: string; format?: string; recipe?: string; lane?: string; chef?: string; people?: string; replyTo?:string }>();
   const [findingPeople, setFindingPeople] = useState(false);
+  const [messagesOpen, setMessagesOpen] = useState(false);
   const [joinCode, setJoinCode] = useState('');
   const [showPast, setShowPast] = useState(false);
   const composeEntry = React.useRef('');
@@ -623,10 +625,12 @@ export function FeedScreen() {
           </ScrollView>
         ) : null}
         {postLane && !writing ? <>
-          <View style={styles.discoveryLinks}>
+          <View style={[styles.discoveryLinks,{flexWrap:'wrap'}]}>
+            {data?.signedIn&&you?.id?<Pressable accessibilityRole="button" onPress={()=>setMessagesOpen(true)} style={styles.tool}><Icon name="chat" size={16} color={colors.accent}/><Text style={styles.discoveryText}>Messages</Text></Pressable>:null}
             <Pressable accessibilityRole="button" accessibilityLabel={findingPeople?'Close cook search':'Find cooks'} onPress={()=>setFindingPeople(value=>!value)} style={styles.tool}><Icon name="users" size={16} color={colors.accent}/><Text style={styles.discoveryText}>{findingPeople?'Close cook search':'Find cooks'}</Text></Pressable>
             <Pressable accessibilityRole="button" onPress={()=>router.push({pathname:'/explore',params:{mode:'all',source:'community'}})} style={styles.tool}><Text style={styles.discoveryText}>Community recipes</Text><Icon name="chev" size={14} color={colors.accent}/></Pressable>
           </View>
+          {messagesOpen&&data?.signedIn&&you?.id?<CommunityMessages key={you.id} personId={you.id} onClose={()=>setMessagesOpen(false)}/>:null}
           {findingPeople?<View style={styles.card}><PeopleFinder key={params.chef||'finder'} you={you} initialQuery={params.chef||''}/></View>:null}
         </> : null}
         </View>

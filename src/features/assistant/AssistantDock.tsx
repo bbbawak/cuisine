@@ -113,6 +113,7 @@ export function AssistantDock() {
   const [thread, setThread] = useState<Turn[]>([]);
   const [threadReady, setThreadReady] = useState(false);
   const next = useRef(1);
+  const pendingMessages = useRef(new Map<string,{name:string;body:string;recipientId:string}>());
   const latest = useRef(0);
   const focus = useRef<Focus | null>(null);
   const suggestedIds = useRef<string[]>([]);
@@ -464,17 +465,19 @@ export function AssistantDock() {
           }
           const messageIntent = intents.find((item) => item.action === 'message');
           if (messageIntent?.name) {
-            const draft = await requestJson<{ reply?: string; reason?: string; preview?: string; recipient?: { name: string } }>(
+            const draft = await requestJson<{ reply?: string; reason?: string; requestId?: string; preview?: string; recipient?: { id?:string; name: string } }>(
               `${getApiUrl()}/api/chloe/message`,
               { method: 'POST', body: JSON.stringify({ name: messageIntent.name, body: messageIntent.body || '', confirm: false }) },
               'Could not prepare that message.',
               15000,
             );
             bits.push(draft.reply || `I can try messaging ${messageIntent.name}, but need a confirmation.`);
-            if (draft.reason === 'confirm') {
+            if (draft.reason === 'confirm' && draft.requestId && draft.recipient?.id && typeof draft.preview==='string') {
+              pendingMessages.current.clear();
+              pendingMessages.current.set(draft.requestId,{name:messageIntent.name,body:draft.preview,recipientId:draft.recipient.id});
               actions.push({
                 label: `Send to ${draft.recipient?.name || messageIntent.name}`,
-                ask: `CONFIRM_MESSAGE:${messageIntent.name}|${draft.preview || messageIntent.body || ''}`,
+                ask: `CONFIRM_MESSAGE:${draft.requestId}`,
               });
               actions.push({ label: 'Cancel', ask: 'Never mind' });
             }
@@ -504,17 +507,17 @@ export function AssistantDock() {
         return;
       }
       if (/^CONFIRM_MESSAGE:/.test(asked)) {
-        const raw = asked.slice('CONFIRM_MESSAGE:'.length);
-        const pipe = raw.indexOf('|');
-        const name = (pipe >= 0 ? raw.slice(0, pipe) : raw).trim();
-        const body = (pipe >= 0 ? raw.slice(pipe + 1) : '').trim();
+        const requestId = asked.slice('CONFIRM_MESSAGE:'.length).trim();
+        const draft = pendingMessages.current.get(requestId);
+        if(!draft){reply(turn('chef','Please review a new message before sending.'));return;}
         try {
           const sent = await requestJson<{ reply?: string; sent?: boolean }>(
             `${getApiUrl()}/api/chloe/message`,
-            { method: 'POST', body: JSON.stringify({ name, body, confirm: true }) },
+            { method: 'POST', body: JSON.stringify({ name:draft.name, body:draft.body, confirm:true, requestId, expectedRecipientId:draft.recipientId }) },
             'Could not send that message.',
             15000,
           );
+          if(sent.sent) pendingMessages.current.delete(requestId);
           reply(turn('chef', sent.reply || (sent.sent ? 'Delivered.' : 'That message did not go through, nothing was sent.'), {
             answer: { asked, found: { total: 0, recipes: [] }, foods: [] },
           }));
