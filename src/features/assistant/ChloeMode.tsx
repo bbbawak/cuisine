@@ -4790,7 +4790,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       accessibilityViewIsModal
       style={[styles.root, { opacity: fade, backgroundColor: voiceStageDark ? '#172C25' : '#F8F5EE', paddingTop: insets.top + 10, paddingBottom: Math.max(insets.bottom, 12) }]}
     >
-      <LinearGradient pointerEvents="none" colors={voiceStageDark?['#132219','#1C3929','#101A14']:['#E8EDE3','#F8F5EE','#FBF9F5']} start={{x:0,y:0}} end={{x:1,y:1}} style={StyleSheet.absoluteFillObject}/>
+      <LinearGradient pointerEvents="none" colors={voiceStageDark?['#07110B','#153829','#050C08']:['#E8EDE3','#F8F5EE','#FBF9F5']} start={{x:0,y:0}} end={{x:1,y:1}} style={StyleSheet.absoluteFillObject}/>
       <View style={styles.shell}>
         <View style={styles.topRow}>
           <Text style={[styles.quietMark,{color:stageInk}]}>chloe.</Text>
@@ -4812,13 +4812,13 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
             </Text>) : null}
           </View>
         ) : null}
-        {!cookView ? <View style={{ alignItems: 'center', paddingVertical: 8 }}><IntelligenceSphere phase={phase} size={showingWork?72:voiceStageDark?156:112} /></View> : null}
+        {!cookView ? <View style={{ alignItems: 'center', paddingVertical: voiceStageDark?16:8 }}><IntelligenceSphere phase={phase} size={showingWork?72:voiceStageDark?Math.min(218,canvasHeight*0.28):112} /></View> : null}
         <View style={[styles.hero, canvasCalm && !cookView && styles.heroQuiet]}>
           {micLive && !cookView ? <View style={{alignItems:'center',paddingVertical:8}}><Waveform active={micLive && phase!=='speaking'} color={voiceStageDark?'#C8E2B9':'#245137'} height={36}/></View> : cookView || phase === 'speaking' || phase === 'thinking' || busy ? <Hairline expanded={phase === 'speaking' || phase === 'thinking' || busy} reduce={reduce} wave={wave} /> : null}
           {canvasCalm && !cookView ? (
             <View style={styles.calmActions}>
-              <Text accessibilityRole="header" style={[styles.calmTitle,{color:stageInk}]}>What are we cooking?</Text>
-              <Text style={[styles.calmSub,{color:stageMuted}]}>Ask a question, plan a meal or get help in the kitchen.</Text>
+              <Text accessibilityRole="header" style={[styles.calmTitle,{color:stageInk}]}>I’m here. Just talk.</Text>
+              <Text style={[styles.calmSub,{color:stageMuted}]}>Your kitchen companion, ready when you are.</Text>
               {!pausedCook && canvasHeight >= 650 ? <View style={styles.promptGrid}>
                 {['What should I cook?', 'Use my pantry', 'Make a grocery list', 'Plan my week'].map(prompt => <Pressable key={prompt} accessibilityRole="button" onPress={() => void answer(prompt)} style={({pressed})=>[styles.promptCard,voiceStageDark&&{backgroundColor:pressed?'rgba(221,232,217,.18)':'rgba(221,232,217,.09)',borderColor:'rgba(221,232,217,.28)'},!voiceStageDark&&pressed&&{backgroundColor:'#E5EDD8'}]}><Text style={[styles.promptText,{color:stageInk}]}>{prompt}</Text><Icon name="chev" color={stageMuted} size={16}/></Pressable>)}
               </View> : null}
@@ -5308,7 +5308,7 @@ const styles = StyleSheet.create({
   promptText: { color:'#234334',fontFamily:'Figtree_600SemiBold',fontSize:14,flex:1 },
   typePrompt: { backgroundColor:'#19392E',borderRadius:14,minHeight:46,alignItems:'center',justifyContent:'center',paddingHorizontal:20,flexDirection:'row',gap:8 },
   typePromptText: { color:'#F7F5F0',fontFamily:'Figtree_600SemiBold',fontSize:15 },
-  calmTitle: { color: '#132B26', fontFamily: 'Fraunces_600SemiBold', fontSize: 34, lineHeight: 42, letterSpacing: -0.4, textAlign: 'center' },
+  calmTitle: { color: '#132B26', fontFamily: 'Fraunces_600SemiBold', fontSize: 39, lineHeight: 44, letterSpacing: -0.7, textAlign: 'center' },
   stateLabel: { color: '#6E6A62', fontFamily: 'Figtree_500Medium', fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', marginTop: 18 },
   silk: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, height: 56, marginBottom: 18 },
   silkBar: { width: 3, borderRadius: 3, backgroundColor: '#91AA96' },

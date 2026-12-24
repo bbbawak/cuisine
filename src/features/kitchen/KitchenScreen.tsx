@@ -71,13 +71,15 @@ export function KitchenScreen() {
 
   return (
     <Page title="Digital Kitchen" bare wide>
-      <DestinationHeading tone="feature" kicker="My kitchen" title="Digital Kitchen"
-        detail={!data ? 'Fridge, freezer, pantry, spices and drinks.' : inventory.length ? `${inventory.length} ${inventory.length === 1 ? 'ingredient' : 'ingredients'} on hand` : 'Nothing stored yet. Add what you have and Chloe can cook from it.'}>
-        <HeroAction primary icon="plus" label="Add or scan groceries" disabled={!data} onPress={() => { setNotice(''); setAdding(true); }} />
-        <HeroAction icon="mic" label="Cook with what I have" onPress={() => {
-          if (!openChloeMode({ text: 'What can I cook with what I have?', listen: false })) router.push('/home/ingredients-discovery?pantry=1');
-        }} />
-      </DestinationHeading>
+      <View style={{gap:7}}>
+        <Text style={{fontFamily:'Figtree_600SemiBold',fontSize:13,color:colors.accent}}>MY KITCHEN</Text>
+        <Text accessibilityRole="header" style={{fontFamily:'Fraunces_600SemiBold',fontSize:36,lineHeight:42,color:colors.text}}>Digital Kitchen</Text>
+        <Text style={{color:colors.textMuted,fontFamily:'Figtree_500Medium',fontSize:14}}>{!data ? 'Fridge, freezer, pantry, spices and drinks.' : inventory.length ? `${inventory.length} ${inventory.length === 1 ? 'ingredient' : 'ingredients'} on hand` : 'Your kitchen is ready to stock.'}</Text>
+        <View style={{flexDirection:'row',gap:8}}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Add or scan groceries" disabled={!data} onPress={() => {setNotice('');setAdding(true);}} style={{flex:1,minHeight:54,borderRadius:14,backgroundColor:colors.accentFill,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8,opacity:data?1:0.5}}><Icon name="camera" size={20} color={colors.onAccent}/><Text style={{fontFamily:'Figtree_700Bold',color:colors.onAccent}}>Scan groceries</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Cook with what I have" onPress={() => {if(!openChloeMode({text:'What can I cook with what I have?',listen:false}))router.push('/home/ingredients-discovery?pantry=1');}} style={{minHeight:54,flex:1,borderRadius:14,backgroundColor:colors.accentSoft,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8}}><Icon name="mic" size={20} color={colors.accent}/><Text style={{fontFamily:'Figtree_700Bold',color:colors.accent}}>Cook with Chloe</Text></Pressable>
+        </View>
+      </View>
       {notice ? <Text accessibilityLiveRegion="polite" style={{ color: colors.text }}>{notice}</Text> : null}
       <Status loading={loading && !data} error={error && !data ? 'Couldn’t load My Kitchen.' : ''} onRetry={reload}>
         <View style={[styles.layout, wide && styles.desktop]}>
@@ -90,7 +92,7 @@ export function KitchenScreen() {
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
                 {([
                   { id: 'all' as const, label: 'All ingredients', icon: 'basket' as const },
-                  { id: 'fridge' as const, label: 'Refrigerator', icon: 'box' as const },
+                  { id: 'fridge' as const, label: 'Fridge', icon: 'box' as const },
                   { id: 'freezer' as const, label: 'Freezer', icon: 'box' as const },
                   { id: 'pantry' as const, label: 'Pantry', icon: 'box' as const },
                   { id: 'spices' as const, label: 'Spices', icon: 'leaf' as const },
@@ -102,11 +104,11 @@ export function KitchenScreen() {
                   return <Pressable key={room.id} accessibilityRole="button" accessibilityState={{ selected }}
                     accessibilityLabel={`${room.label}, ${count} ${count === 1 ? 'item' : 'items'}`}
                     onPress={() => setLocation(selected ? 'all' : room.id)}
-                    style={{flexBasis:wide?'28%':'46%',flexGrow:1,minHeight:122,borderRadius:12,padding:12,gap:7,borderWidth:1,borderColor:selected?colors.accent:colors.line,backgroundColor:colors.surface}}>
-                    <View style={{minHeight:45,flexDirection:'row',alignItems:'center',gap:4,backgroundColor:selected?colors.accentSoft:colors.surfaceSoft,borderRadius:8,padding:6}} accessibilityElementsHidden>
+                    style={{flexBasis:wide?'28%':'46%',flexGrow:1,minHeight:140,borderRadius:20,padding:14,gap:6,borderWidth:1,borderColor:selected?colors.accent:colors.line,backgroundColor:selected?colors.accentSoft:colors.surface}}>
+                    <View style={{minHeight:66,flexDirection:'row',alignItems:'center',gap:4,backgroundColor:selected?colors.accentSoft:colors.surfaceSoft,borderRadius:12,padding:8}} accessibilityElementsHidden>
                       {count ? roomItems.slice(0,3).map(item=><IngredientMark key={item.id} name={item.name}/>) : <Icon name={room.icon} size={27} color={colors.accent}/>}
                     </View>
-                    <Text style={{color:colors.text,fontFamily:'Figtree_700Bold',fontSize:16}}>{room.label}</Text>
+                    <Text style={{color:colors.text,fontFamily:'Fraunces_600SemiBold',fontSize:20}}>{room.label}</Text>
                     <Text style={{color:selected?colors.accent:colors.textMuted,fontFamily:'Figtree_500Medium',fontSize:13}}>{count} {count===1?'item':'items'}</Text>
                   </Pressable>;
                 })}

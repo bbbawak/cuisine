@@ -588,22 +588,25 @@ export function FeedScreen() {
         <View style={styles.main}>
         <View style={{ gap: 8 }}>
         <BrandBar />
-        <DestinationHeading icon="users" title="Community" kicker="Meet, share and cook" tone="feature">
-          <Pressable accessibilityRole="button" accessibilityLabel={writing ? 'Close composer' : 'Create post'} onPress={() => { playClick(); if (!postLane) { switchLane('foryou'); setWriting(true); } else setWriting((value) => !value); }} style={[styles.green, { backgroundColor: colors.washInk }]}>
-            <Icon name={writing ? 'close' : 'plus'} color={colors.wash} size={18} />
-            <Text style={[styles.greenText, { color: colors.wash }]}>{writing ? 'Close' : 'Create post'}</Text>
+        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,paddingTop:8}}>
+          <View style={{flex:1,minWidth:0,gap:3}}>
+            <Text style={{fontFamily:'Figtree_600SemiBold',fontSize:12,color:colors.accent}}>THE SHARED TABLE</Text>
+            <Text accessibilityRole="header" style={{fontFamily:'Fraunces_600SemiBold',fontSize:36,color:colors.text,lineHeight:42}}>Community</Text>
+          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel={writing ? 'Close composer' : 'Create post'} onPress={() => { playClick(); if (!postLane) { switchLane('foryou'); setWriting(true); } else setWriting((value) => !value); }} style={[styles.green,{backgroundColor:colors.accentFill,borderRadius:26,paddingHorizontal:14}]}>
+            <Icon name={writing?'close':'plus'} size={19} color={colors.onAccent}/><Text style={[styles.greenText,{color:colors.onAccent}]}>{writing?'Close':'Create post'}</Text>
           </Pressable>
-        </DestinationHeading>
+        </View>
         {!writing && lane !== 'live' ? <View style={{gap:4,paddingVertical:6,borderBottomWidth:1,borderBottomColor:colors.line}}>
           <Text style={{fontFamily:'Figtree_600SemiBold',fontSize:12,letterSpacing:1.0,color:colors.textMuted,textTransform:'uppercase'}}>Create & cook together</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {([
               { label: 'Creator Studio', icon: 'camera', onPress: () => router.push('/studio/create') },
               { label: 'Write a recipe', icon: 'book', onPress: () => router.push('/cookbook/create') },
               { label: 'Live rooms', icon: 'users', onPress: () => switchLane('live') },
               { label: 'Host a room', icon: 'plus', onPress: () => router.push('/studio/host') },
-            ] as const).map((action,index)=><Pressable key={action.label} accessibilityRole="button" onPress={action.onPress} style={{minHeight:44,flexDirection:'row',alignItems:'center',gap:7,paddingVertical:4,flexGrow:1,flexBasis:width<720?'45%':'21%',minWidth:0}}>
-              <Icon name={action.icon} size={18} color={colors.accent}/><Text style={{color:colors.text,fontFamily:'Figtree_600SemiBold',fontSize:width<720?13:14,lineHeight:18,flexShrink:1}}>{action.label}</Text>
+            ] as const).map((action,index)=><Pressable key={action.label} accessibilityRole="button" onPress={action.onPress} style={{minHeight:64,flexDirection:'column',justifyContent:'center',alignItems:'center',gap:5,padding:6,flex:1,minWidth:0,borderRadius:14,backgroundColor:colors.surfaceSoft}}>
+              <Icon name={action.icon} size={18} color={colors.accent}/><Text style={{color:colors.text,fontFamily:'Figtree_600SemiBold',fontSize:width<720?11:14,lineHeight:15,flexShrink:1,textAlign:'center'}}>{action.label}</Text>
             </Pressable>)}
           </View>
         </View> : null}
