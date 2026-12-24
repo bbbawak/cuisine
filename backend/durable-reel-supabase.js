@@ -11,16 +11,52 @@ const validLength=n=>Number.isSafeInteger(n)&&n>=16&&n<=max;
 const keyType=key=>typeof key==='string'&&(raw.test(key)||ready.test(key))?types[key.split('.').at(-1)]:null;
 const deadline=(signal,ms)=>signal?AbortSignal.any([signal,AbortSignal.timeout(ms)]):AbortSignal.timeout(ms);
 
+const jwtParts=token=>{
+  if(typeof token!=='string'||token.length>16000||!/^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token))return null;
+  try{return JSON.parse(Buffer.from(token.split('.')[1],'base64url').toString('utf8'));}catch{return null;}
+};
+const serviceId=new RegExp('^'+uuid+'$');
+const publicKey=key=>typeof key==='string'&&(/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)||jwtParts(key)?.role==='anon');
 export function durableReelStorageSettings(env=process.env){
   const target=databaseTarget(env.DATABASE_URL),project=projects[target];
   const bucket=env.CUISINE_DURABLE_REEL_BUCKET,secret=env.CUISINE_DURABLE_REEL_STORAGE_SECRET;
   if(env.CUISINE_DURABLE_REEL_STORAGE!=='1'||!project||
     (target==='production'&&env.CUISINE_STAGING==='1')||
     (target==='staging'&&env.CUISINE_STAGING!=='1')||
-    typeof bucket!=='string'||!new RegExp('^chloe-reels-'+target+'-[a-z0-9]{6,32}$').test(bucket)||
-    typeof secret!=='string'||! /^(?:sb_secret_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/.test(secret))return null;
-  return {origin:'https://'+project+'.supabase.co',bucket,secret};
+    typeof bucket!=='string'||!new RegExp('^chloe-reels-'+target+'-[a-z0-9]{6,32}$').test(bucket))return null;
+  const origin='https://'+project+'.supabase.co';
+  const apiKey=env.CUISINE_DURABLE_REEL_STORAGE_API_KEY,email=env.CUISINE_DURABLE_REEL_STORAGE_EMAIL,password=env.CUISINE_DURABLE_REEL_STORAGE_PASSWORD,userId=env.CUISINE_DURABLE_REEL_STORAGE_USER_ID;
+  if(publicKey(apiKey)&&typeof email==='string'&&email.length<=200&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&
+    typeof password==='string'&&password.length>=24&&password.length<=256&&serviceId.test(userId||'')&&!secret){
+    return {origin,bucket,scoped:{apiKey,email,password,userId}};
+  }
+  // The old privileged credential remains available only for isolated staging
+  // rehearsals. Production must use independently scoped authenticated actors.
+  if(target==='staging'&&!apiKey&&!email&&!password&&!userId&&typeof secret==='string'&&/^(?:sb_secret_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/.test(secret))return {origin,bucket,secret};
+  return null;
 }
+function scopedAuth({origin,scoped,fetcher}){
+  let cached=null,inflight=null;
+  return async signal=>{
+    const now=Math.floor(Date.now()/1000);
+    if(cached&&cached.exp>now+60)return {apikey:scoped.apiKey,Authorization:'Bearer '+cached.token};
+    if(!inflight)inflight=(async()=>{
+      let response;
+      try{
+        response=await fetcher(origin+'/auth/v1/token?grant_type=password',{method:'POST',redirect:'error',signal,headers:{apikey:scoped.apiKey,'Content-Type':'application/json','Accept-Encoding':'identity'},body:JSON.stringify({email:scoped.email,password:scoped.password})});
+        if(response.status!==200)throw fail();
+        const body=JSON.parse((await readBody(response,65536,signal)).toString('utf8'));
+        const claims=jwtParts(body.access_token),expiry=Number(claims?.exp),time=Math.floor(Date.now()/1000);
+        if(!claims||claims.sub!==scoped.userId||body.user?.id!==scoped.userId||claims.role!=='authenticated'||claims.iss!==origin+'/auth/v1'||
+          !Number.isSafeInteger(expiry)||expiry<=time+60||expiry>time+7200)throw fail();
+        cached={token:body.access_token,exp:expiry};return cached;
+      }catch{discard(response);throw fail();}
+    })().finally(()=>{inflight=null;});
+    const token=await bounded(signal,()=>inflight);
+    return {apikey:scoped.apiKey,Authorization:'Bearer '+token.token};
+  };
+}
+
 function bounded(signal,action){
   if(signal.aborted)return Promise.reject(fail());
   return new Promise((resolve,reject)=>{
@@ -44,12 +80,12 @@ function meta(res,type){
 
 export function createDurableSupabaseStorage({env=process.env,fetcher=fetch}={}){
   const settings=durableReelStorageSettings(env);if(!settings)return null;
-  const {origin,bucket,secret}=settings,base=origin+'/storage/v1';
-  const auth=secret.startsWith('sb_secret_')?{apikey:secret}:{apikey:secret,Authorization:'Bearer '+secret};
+  const {origin,bucket,secret,scoped}=settings,base=origin+'/storage/v1';
+  const auth=scoped?scopedAuth({origin,scoped,fetcher}):async()=>secret.startsWith('sb_secret_')?{apikey:secret}:{apikey:secret,Authorization:'Bearer '+secret};
   const object=key=>base+'/object/authenticated/'+bucket+'/'+key;
   async function call(url,signal,init={}){
     let pending;
-    try{return await bounded(signal,()=>{pending=Promise.resolve(fetcher(url,{...init,redirect:'error',signal,headers:{...auth,'Accept-Encoding':'identity',...init.headers}}));return pending;});}
+    try{const headers=await auth(signal);return await bounded(signal,()=>{pending=Promise.resolve(fetcher(url,{...init,redirect:'error',signal,headers:{...headers,'Accept-Encoding':'identity',...init.headers}}));return pending;});}
     catch{if(pending)void pending.then(discard,()=>{});throw fail();}
   }
   async function privateBucket(type,bytes,signal){
