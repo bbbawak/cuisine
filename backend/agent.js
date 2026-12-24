@@ -258,7 +258,7 @@ export function resolveChloeLocalReply(message, { previous = null, spoken = fals
     return { reply: beginnerCareLine(), recipes: [], cooks: [], actions: [], used: [], chefTurn: turn };
   }
   if (turn.kind === 'decide' && turn.mode === 'ideas') {
-    return { reply: mealIdeasLine(), recipes: [], cooks: [], actions: [], used: [], chefTurn: turn };
+    return { reply: mealIdeasLine(message), recipes: [], cooks: [], actions: [], used: [], chefTurn: turn };
   }
   if (turn.kind === 'chat' && (turn.mode === 'clarify' || !turn.mode)) {
     // Casual hello / banter — still conversation, zero tools.

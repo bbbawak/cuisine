@@ -44,6 +44,8 @@ jobs:
           fi
           ffmpeg -version
           ffprobe -version
+      - name: Community actual localhost compose and private-photo restart
+        run: node backend/test/community-composer-http.mjs
       - name: Full backend test suite (synthetic credentials only)
         run: npm test --prefix backend
       - name: Offline voice and provider readiness fixtures

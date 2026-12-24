@@ -1,3 +1,4 @@
+import { blockedReason } from '@/lib/safety';
 import { dinnerDraftIntent, chooseDinnerDraft } from '../../../shared/chloe-dinner-draft.js';
 import { createLocalVoiceStore, executeLocalPreference, localPreferenceIntent, proactiveEnabled } from '../../../shared/chloe-local-preferences.js';
 import { useLocalVoiceReminders } from '@/features/assistant/useLocalVoiceReminders';
@@ -106,7 +107,7 @@ import { completedVoiceCalls, runLiveTool, toolReplyEvents } from '../../../shar
 import { clarifyingQuestion, emptyChloeSession, mergeChloeSession, shouldOfferAllergyAsk } from '../../../shared/chloe-session.js';
 import { wantsStudioRecording } from '../../../shared/studio-facts';
 import { foodSafetyReply, resumeAfterDisconnect, returnFromAside, spokenGreetingContext, steakSaltMeasure, toolFailureReply, topicAside } from '../../../shared/chloe-production.js';
-import { GREETING, hungerBanterLine, categoryIdeasLine, chefLine, clarifyHearOrEatLine, isCasualHello, isEmergencyTalk, isFakeHearDish, isMicCheck, isSeriousTalk, isSocialConversation, mealIdeasLine, micCheckLine, naturalGreeting, seriousLine, splitMicCheckRequest } from '../../../shared/chef-voice.js';
+import { GREETING, hungerBanterLine, categoryIdeasLine, chefLine, clarifyHearOrEatLine, isCasualHello, isEmergencyTalk, isFakeHearDish, isMicCheck, isSeriousTalk, isSocialConversation, mealIdeasLine, spiceComfortCraving, spiceComfortCatalog, spiceComfortLine, micCheckLine, naturalGreeting, seriousLine, splitMicCheckRequest } from '../../../shared/chef-voice.js';
 import { advanceCookGuide, confirmedGuideUpdate, restoreCookGuide } from '../../../shared/cook-guide.js';
 const spokenInstructions = (instructions: string) => `Answer in English. Do not mention language. You cannot see the kitchen. ${instructions}`;
 import {
@@ -754,6 +755,20 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       const rice = result.ok && result.timers.some(timer => /rice/i.test(timer.label));
       sessionRef.current.lastTurn = { ...(sessionRef.current.lastTurn || {}), kind: sessionRef.current.lastTurn?.kind || 'timers', dinnerPlan: dinner.getPlan() };
       replyWithRecipeFacts(result?.ok ? `The ${timerRequest.cancel} timer is canceled.${rice ? ' The rice timer is still running.' : ''}` : (result?.error || `I couldn’t cancel the ${timerRequest.cancel} timer.`), spoken);
+      return true;
+    }
+    if (spiceComfortCraving(message)) {
+      push('user', message);
+      const turn = voiceTurn.current;
+      try {
+        const [found, life] = await Promise.all([searchPublishedCatalog({q:'spicy'}, 0, '', 12), kitchen.life()]);
+        if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+        const recipes = spiceComfortCatalog(found.recipes).filter(recipe => !blockedReason(recipe, life)).slice(0,3);
+        if (recipes.length) showPhaseCards(recipes);
+        replyWithRecipeFacts(spiceComfortLine(recipes), spoken);
+      } catch {
+        if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts(spiceComfortLine(), spoken);
+      }
       return true;
     }
     const dinnerRequest = dinnerDraftIntent(message);
@@ -1462,7 +1477,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           finish(withAllergyAskOnce(ideas, content), kept?.kind === 'week-plan' ? kept : { kind: 'decide', mode: 'ideas', original: content });
           return;
         }
-        finish(mealIdeasLine(), {
+        finish(mealIdeasLine(content), {
           kind: 'decide',
           mode: 'ideas',
           original: content,
@@ -1590,7 +1605,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
 
       // Broad “what can I eat?” → concrete ideas immediately (never bounce with “What sounds right?”).
       if ((turn.kind === 'decide' && turn.mode === 'ideas') || isUndecidedCookAsk(askText)) {
-        const line = mealIdeasLine();
+        const line = mealIdeasLine(askText);
         (sessionRef.current as { lastTurn?: unknown }).lastTurn = {
           ...turn,
           kind: 'decide',
@@ -1749,13 +1764,13 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
             replyText = `Got it, ${dishName}. Want the steps, a quicker version, or something else with that?`;
           }
         } else if (turn.kind === 'recipe') {
-          replyText = mealIdeasLine();
+          replyText = mealIdeasLine(askText);
         } else if (turn.kind === 'decide') {
-          replyText = mealIdeasLine();
+          replyText = mealIdeasLine(askText);
         } else {
           replyText = 'Tell me a dish, what’s in the fridge, or how much time you have, I’ll meet you there.';
         }
-        if (/look up|finds the card/i.test(replyText)) replyText = mealIdeasLine();
+        if (/look up|finds the card/i.test(replyText)) replyText = mealIdeasLine(askText);
       }
 
       if ((turn as { micAck?: boolean }).micAck && replyText) {
