@@ -4765,6 +4765,8 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           ) : micLive && phase !== 'speaking' ? <>
             <Text style={styles.stateLabel} accessibilityLiveRegion="polite">Listening</Text>
             {interim ? <Text style={styles.listenQuote}>{interim}</Text> : null}
+            {!historyOpen && !interim && latestChloe?.text && !cookView
+              ? <Text numberOfLines={4} style={styles.answerLine} accessibilityLabel={'Latest Chloe answer: ' + latestChloe.text}>{latestChloe.text}</Text> : null}
           </> : phase === 'thinking' || busy ? <>
             <Text style={styles.stateLabel} accessibilityLiveRegion="polite">Working</Text>
             {note ? <Text style={styles.calmHint}>{note}</Text> : null}
