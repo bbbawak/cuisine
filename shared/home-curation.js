@@ -1,11 +1,12 @@
 import { catalogFromWritten } from './search-access.js';
 import { isMealSide, searchCatalog } from './catalog-search.js';
 import { fitsTime } from './recipe-filters.js';
+import { canDisplayRecipePhoto } from './dish-photo-fit.js';
 
 // Page after selecting cookable, pictured recipes: text-only catalog rows can fill an
 // entire first page even when this meal has plenty of verified editorial photographs.
 export function writtenHomeMealCatalog(recipes, meal) {
-  const eligible = recipes.filter(recipe => recipe?.image && isHomeMealRecipe(recipe, meal));
+  const eligible = recipes.filter(recipe => recipe?.id && canDisplayRecipePhoto(recipe) && isHomeMealRecipe(recipe, meal));
   return catalogFromWritten(eligible, { meal, time: 45 }, 0, 48, searchCatalog).recipes;
 }
 
@@ -66,4 +67,40 @@ export function mergeHomePicks(live = [], written = [], liveIsWritten = false) {
   const source = !items.length ? 'empty' : liveIsWritten || !liveCount ? 'written' :
     items.length > liveCount ? 'mixed' : 'live';
   return { items, source };
+}
+
+export const homePhotoKey = card => `${card.id}:${card.image || ''}`;
+
+// Rank only genuinely displayable images. Locally hosted, credited photographs
+// are most reliable; generated editorial illustrations retain their existing label.
+function photoTier(card, failed) {
+  if (!canDisplayRecipePhoto(card) || failed.has(homePhotoKey(card))) return 5;
+  const local = /^\/photos\//i.test(card.image);
+  if (card.imageSource === 'photograph') return local ? 0 : 1;
+  if (card.imageSource === 'generated') return local ? 2 : 3;
+  return 4;
+}
+
+/** Select from both bounded meal pools, then fill only genuine gaps. Failed
+ * URLs never compete again for this shelf; same recipe with a different valid
+ * image may still be shown. Text-only recipes remain in the full catalog. */
+export function selectHomePhotoPicks(live = [], written = [], liveIsWritten = false, failed = new Set()) {
+  const candidates = [...live.map(card => ({card, source: liveIsWritten ? 'written' : 'live'})),
+    ...written.map(card => ({card, source: 'written'}))].filter(({card}) => card?.id);
+  const selected = [], ids = new Set(), origins = new Set();
+  const cuisine = card => (card.origin || card.cuisine || '').trim().toLowerCase();
+  for (let tier=0;tier<=5 && selected.length<3;tier++) {
+    const pool = candidates.filter(({card}) => photoTier(card, failed) === tier);
+    for (const diverse of [true,false]) {
+      for (const item of pool) {
+        if (selected.length===3) break;
+        const key=cuisine(item.card);
+        if (ids.has(item.card.id) || (diverse && (!key || origins.has(key)))) continue;
+        selected.push(item);ids.add(item.card.id);if(key)origins.add(key);
+      }
+    }
+  }
+  const source = !selected.length ? 'empty' : selected.every(item=>item.source==='written') ? 'written' :
+    selected.every(item=>item.source==='live') ? 'live' : 'mixed';
+  return {items:selected.map(item=>item.card),source};
 }
