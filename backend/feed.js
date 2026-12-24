@@ -274,7 +274,7 @@ export function createFeed({ file, follows: followRows } = {}) {
     report(id, viewer) {
       const post = posts.find((item) => item.id === id);
       const who = viewerOf(viewer);
-      if (!post || !who.id) throw problem(404, 'That post is not available.');
+      if (!who.id || !canSee(post, who, rows())) throw problem(404, 'That post is not available.');
       post.reports = post.reports || [];
       if (!post.reports.some((item) => item.personId === who.id)) post.reports.push({ personId: who.id, at: new Date().toISOString() });
       save();

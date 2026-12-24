@@ -78,3 +78,21 @@ test('restricted videos do not appear in guest public reels or single-post looku
   assert.equal(sees(feed,cooks.follower,video,'videos'),true);
   assert.throws(()=>feed.get(video.id,cooks.stranger),/not available/i);
 });
+
+test('inaccessible posts reject report, like and comment with the same not-available response',()=>{
+  const feed=fresh();
+  const privatePost=feed.create(cooks.creator,{text:'Private kitchen notes',audience:'private'});
+  const friendsPost=feed.create(cooks.creator,{text:'Friends-only cooking tips',audience:'friends'});
+  const missing='not-an-existing-post';
+  for(const id of [privatePost.id,friendsPost.id,missing]) {
+    for(const mutate of [()=>feed.report(id,cooks.stranger),()=>feed.like(id,cooks.stranger),()=>feed.comment(id,cooks.stranger,'Nice recipe')]) {
+      assert.throws(mutate,{status:404,message:'That post is not available.'});
+    }
+  }
+  const allowed=feed.create(cooks.creator,{text:'Followers-only ingredient tips',audience:'followers'});
+  assert.deepEqual(feed.report(allowed.id,cooks.follower),{ok:true});
+  assert.throws(()=>feed.get(allowed.id,cooks.follower),{status:404});
+  assert.equal(feed.get(allowed.id,cooks.friend).id,allowed.id);
+  feed.remove(friendsPost.id,cooks.creator);
+  assert.throws(()=>feed.report(friendsPost.id,cooks.friend),{status:404});
+});
