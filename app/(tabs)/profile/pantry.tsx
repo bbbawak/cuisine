@@ -182,20 +182,23 @@ export function PantryScreen() {
         </Pressable>
       ) : null}
 
-      <KitchenAdder items={items} onItems={setStock} onSaved={() => { kitchen.pantryLog().then(setChanges).catch(() => undefined); }} />
-
+      <View style={{ backgroundColor:colors.accentSoft,borderRadius:20,padding:14,gap:8 }}>
+      <Text accessibilityRole="header" style={{fontFamily:'Fraunces_600SemiBold',fontSize:23,color:colors.text}}>Stock your kitchen</Text>
+      <Text style={{color:colors.textMuted}}>Scan a receipt, add by hand or talk to Chloe.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        <Button label="Scan / receipt" variant="secondary" onPress={() => { setShopDrafts([]); setAdding(true); }} />
+        <Button label="Scan / receipt" onPress={() => { setShopDrafts([]); setAdding(true); }} />
         <Button
           label="Ask Chloe"
-          variant="secondary"
+          variant="secondary" fill={false} compact icon="mic"
           onPress={() => {
             if (!openChloeMode({ text: items.length ? 'What can I cook with my pantry?' : 'Help me stock my pantry', listen: true })) {
               router.push('/home/assistant?voice=1' as never);
             }
           }}
         />
-        {items.length ? <Button label="Shopping list" variant="secondary" onPress={() => router.push('/cookbook/shopping' as never)} /> : null}
+        {items.length ? <Button label="Shopping list" variant="secondary" fill={false} compact icon="cart" onPress={() => router.push('/cookbook/shopping' as never)} /> : null}
+      </View>
+      <KitchenAdder items={items} onItems={setStock} onSaved={() => { kitchen.pantryLog().then(setChanges).catch(() => undefined); }} />
       </View>
 
       {items.some((item) => dateIndex(item.expires) !== null) ? (
@@ -295,15 +298,15 @@ export function PantryScreen() {
       {notice ? <Text style={{ color: colors.success, fontFamily: 'Figtree_600SemiBold' }}>{notice}</Text> : null}
 
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: moreOpen }} onPress={() => setMoreOpen((open) => !open)} style={{ minHeight: 44, justifyContent: 'center' }}>
-        <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold' }}>{moreOpen ? 'Hide advanced' : 'Advanced: voice update, undo'}</Text>
+        <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold' }}>{moreOpen ? 'Hide advanced' : 'Advanced: type an update or undo'}</Text>
       </Pressable>
 
       {moreOpen ? (
         <View style={{ gap: 10 }}>
           <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', lineHeight: 20 }}>
-            “I bought 12 eggs” or “I used half the spinach” — nothing changes until you confirm.
+            Type “I bought 12 eggs” or “I used half the spinach.” Nothing changes until you confirm.
           </Text>
-          <TextInput accessibilityLabel="Update pantry by sentence" value={said} onChangeText={setSaid} placeholder="I bought 12 eggs" placeholderTextColor={colors.textMuted} style={field(colors)} />
+          <TextInput accessibilityLabel="Type a pantry update" value={said} onChangeText={setSaid} placeholder="I bought 12 eggs" placeholderTextColor={colors.textMuted} style={field(colors)} />
           <Suggestions value={said} kind="ingredient" fill="word" onPick={setSaid} />
           <Button label={reading ? 'Checking…' : 'Review'} disabled={!said.trim() || reading} onPress={() => reviewSentence()} />
           {proposal ? (

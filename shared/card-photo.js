@@ -37,7 +37,8 @@ export function localVariant(uri, cssWidth = 320) {
 export function cardPhoto(uri, cssWidth = 320) {
   const source = String(uri || '');
   if (!source) return source;
-  if (MANAGED_NAME.test(source)) {
+  // Signed or tokenized managed URLs are not interchangeable across widths.
+  if (MANAGED_NAME.test(source) && !source.includes('?')) {
     const width = managedWidth(cssWidth);
     return source.replace(MANAGED_NAME, (_, query = '') => `-w${width}.webp${query}`);
   }
@@ -60,4 +61,16 @@ export function cardPhoto(uri, cssWidth = 320) {
   url.hostname = 'upload.wikimedia.org';
   url.pathname = `/wikipedia/commons/thumb/${original[1]}/${original[2]}/${px}px-${decodeURIComponent(original[2])}`;
   return url.toString();
+}
+
+
+// Web uses same-origin assets. React Native needs an absolute address for server-relative paths.
+export function photoCandidates(uri, cssWidth = 320, { web = true, origin = '' } = {}) {
+  const original = String(uri || '').trim();
+  if (!original) return [];
+  const source = !web && origin && /^\/(?!\/)/.test(original)
+    ? `${origin.replace(/\/+$/, '')}${original}`
+    : original;
+  const candidates = [web && localVariant(source, cssWidth), web && localVariant(source, 160), cardPhoto(source, cssWidth), source];
+  return [...new Set(candidates.filter(Boolean))];
 }

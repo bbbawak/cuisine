@@ -46,6 +46,12 @@ export async function createVoiceTransport(options: VoiceOptions): Promise<Voice
       throw Error('Voice was stopped.');
     }
 
+    // Ask for permission before spending a network round trip on a session secret.
+    // A denied or cancelled microphone never requests a provider session.
+    const token = typeof options.token === 'function'
+      ? await awaitVoiceStartup(options.token(), options.signal, () => undefined, 16000)
+      : options.token;
+
     const connection = peer = new RTCPeerConnection({});
     connection.addEventListener('connectionstatechange', () => {
       if (closed) return;
@@ -82,7 +88,7 @@ export async function createVoiceTransport(options: VoiceOptions): Promise<Voice
     options.onEvent({ type: 'realtime.negotiating' });
     const response = await fetch('https://api.openai.com/v1/realtime/calls', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${options.token}`, 'Content-Type': 'application/sdp' },
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/sdp' },
       body: sdp,
       signal: options.signal,
     });

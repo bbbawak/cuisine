@@ -3,6 +3,12 @@ const createExpoWebpackConfigAsync = require('@expo/webpack-config');
 
 module.exports = async function (env, argv) {
   const config = await createExpoWebpackConfigAsync(env, argv);
+  // Keep the optional scanner binary out of the SPA rewrite and behind an immutable asset URL.
+  config.module.rules.unshift({
+    test: /zxing_reader\.wasm$/,
+    type: 'asset/resource',
+    generator: { filename: 'static/wasm/[contenthash][ext]' },
+  });
   // Expo 49's webpack environment plugin omits EXPO_PUBLIC_* variables. Add only
   // explicitly public client settings; never expose the server environment.
   const publicKeys = ['EXPO_PUBLIC_API_URL', 'EXPO_PUBLIC_SUPABASE_URL', 'EXPO_PUBLIC_SUPABASE_ANON_KEY'];

@@ -1,5 +1,11 @@
+import { mountConfiguredDurableReels } from './durable-reel-runtime.js';
+import { mountStagingReels } from './private-reel-staging-routes.js';
+import { privateMediaRead } from './private-media-storage.js';
+import { blockEphemeralMediaWrite, hostedMediaUnavailable } from './hosted-media-policy.js';
+import { databaseTarget, isStagingDatabase } from './database-target.js';
 import { weatherForecast } from './chloe-weather.js';
 import { groceryListHandlers } from './grocery-list-routes.js';
+import { sharedGroceryHandlers } from './shared-grocery-routes.js';
 import { krogerCallback, krogerRoutes } from './kroger-routes.js';
 import { canSendChloePhoto, isHotOilPhoto } from '../shared/chloe-photo-intent.js';
 import { createInstacartList, nearbyInstacartStores } from './grocery-checkout.js';
@@ -171,8 +177,11 @@ import {
   cookBoard,
   leaveSession,
 } from './studio.js';
+import { createDurableCommunityMessages, mutualCommunityContacts, combineMessageNotices } from './community-messages.js';
 import { likeVisibleRecipe, loadCreatorLibrary, readVisibleRecipe, removeOwnedRecipe, saveCreatorLibrary, saveOwnedRecipe, visibleRecipes } from './creator-library.js';
 import { loadAccounts, loginAccount, registerAccount, saveAccounts } from './accounts.js';
+import { createMealMeDiscovery } from './mealme-discovery.js';
+import { createMealMeCheckoutPreview } from './mealme-checkout-preview.js';
 import { ingredientRecord, USDA_FOOD_COUNT } from './foods.js';
 import { askedWords, hasIngredients, planMeals, planOccasion } from './planner.js';
 import { withTiming } from './timing.js';
@@ -254,6 +263,7 @@ async function loadPeopleNow() {
   studioStore.profiles = Array.isArray(fresh.store?.profiles) ? fresh.store.profiles : [];
   studioStore.follows = Array.isArray(fresh.store?.follows) ? fresh.store.follows : [];
   if (Array.isArray(fresh.store?.notices)) studioStore.notices = fresh.store.notices;
+  if (Array.isArray(fresh.store?.messages)) studioStore.messages = fresh.store.messages;
   return fresh;
 }
 async function peopleSources() {
@@ -268,6 +278,7 @@ async function peopleSources() {
       profiles: savedStudio ? mergeById(savedStudio.profiles, studioStore.profiles) : studioStore.profiles,
       follows: savedStudio && Array.isArray(savedStudio.follows) ? savedStudio.follows : (studioStore.follows || []),
       notices: savedStudio && Array.isArray(savedStudio.notices) ? savedStudio.notices : (studioStore.notices || []),
+      messages: savedStudio && Array.isArray(savedStudio.messages) ? savedStudio.messages : (studioStore.messages || []),
     },
   };
 }
@@ -460,8 +471,7 @@ if (database || process.env.VERCEL) {
       if(['/accounts/register','/accounts/login'].includes(req.path)){const bucket=crypto.createHash('sha256').update(req.socket.remoteAddress||'local').digest('hex');if(!await database.consumeLimit(`${req.path}:${bucket}`,req.path.endsWith('register')?10:30,900))return res.status(429).json({error:'Too many account attempts. Please wait before trying again.'});}
       if(/^\/(social|cookbook)(\/|$)/.test(req.path))return res.status(410).json({error:'This older endpoint has been replaced by Community and your personal Cookbook.'});
       const publicAccount=/^\/accounts\/(register|login)$/.test(req.path);
-      const stagingHost = !String(process.env.DATABASE_URL || '').includes('krmxdqohgonudtllgzfm');
-      const stagingProvision = req.method === 'POST' && req.path === '/accounts/provision' && process.env.CUISINE_STAGING === '1' && stagingHost && process.env.CUISINE_PROVISION_KEY && String(req.headers['x-cuisine-provision-key'] || '') === process.env.CUISINE_PROVISION_KEY;
+      const stagingProvision = req.method === 'POST' && req.path === '/accounts/provision' && isStagingDatabase() && process.env.CUISINE_PROVISION_KEY && String(req.headers['x-cuisine-provision-key'] || '') === process.env.CUISINE_PROVISION_KEY;
       // The cook planner reads the catalog and the pantry sent with the request. It uses no AI and stores nothing, so guests can use it.
       const publicPantryScan = req.method === 'POST' && req.path === '/pantry/read';
       if (publicPantryScan) {
@@ -517,10 +527,23 @@ if (database || process.env.VERCEL) {
     } catch {res.status(503).json({error:'Could not verify your session. Please try again.'});}
   });
 }
+mountStagingReels(app,{getDatabase:()=>database});
+let durableCreatorDirectoryFlight=null;
+async function resolveDurableCreator(id){
+  if(!database)return null;
+  if(!durableCreatorDirectoryFlight)durableCreatorDirectoryFlight=database.query('select payload from cuisine_documents where key=$1',['studio-sessions.json']).then(storedDocument).finally(()=>{durableCreatorDirectoryFlight=null;});
+  const doc=await durableCreatorDirectoryFlight;return Array.isArray(doc?.profiles)?doc.profiles.find(profile=>profile.id===id)||null:null;
+}
+mountConfiguredDurableReels(app,{resolveRecipe:async id=>{
+  // Keep the exact older authoritative resolver for historical publication checks;
+  // a new publication must always bind to the same revision the recipe detail shows.
+  const legacy=(database&&await database.recipe(id))||catalog.find(item=>item.id===id&&!item.ownerId&&item.source!=='community')||null;
+  if(!legacy)return null;
+  const current=await resolveRecipeDetails(id);
+  return current ? {...current,privacy:legacy.privacy??current.privacy,published:legacy.published??current.published,status:legacy.status??current.status,ownerId:legacy.ownerId??current.ownerId,source:legacy.source??current.source,legacyRevision:String(legacy.revision||'')} : null;
+},resolveCreator:resolveDurableCreator});
 app.get('/api/system/health', (req,res)=>{
-  const url = String(process.env.DATABASE_URL || '');
-  const databaseTarget = url.includes('ebvxalfksspuclrfstmh') ? 'staging' : url.includes('krmxdqohgonudtllgzfm') ? 'production' : url ? 'other' : 'local';
-  res.json({ok:durableHealthy(),catalogVersion:2,storage:database?.engine||'json',authenticatedWrites:Boolean(database),databaseTarget,staging:process.env.CUISINE_STAGING==='1'});
+  res.json({ok:durableHealthy(),catalogVersion:2,storage:database?.engine||'json',authenticatedWrites:Boolean(database),databaseTarget:databaseTarget(process.env.DATABASE_URL),staging:isStagingDatabase()});
 });
 app.get('/api/system/quality', (req, res) => {
   const report = auditRecipes(catalog, []);
@@ -738,16 +761,19 @@ function bundledRecipeCard(id) {
   return bundled ? withCurrentPhoto(present(bundled)) : null;
 }
 
+async function resolveRecipeDetails(id) {
+  const bundled = bundledRecipeCard(id);
+  if (bundled) return withRecipeRevision(bundled);
+  if(database){const recipe=await database.recipe(id);if(recipe)return withRecipeRevision((await regionalLabels([withCurrentPhoto(recipe)]))[0]);}
+  const community = publishedCatalog([], creatorStore.recipes).find((item) => item.id === id);
+  if (community) return withRecipeRevision(community);
+  const recipe = catalog.find((item) => item.id === id) || generatedRecipes.get(id);
+  return recipe ? withRecipeRevision((await regionalLabels([present(recipe)]))[0]) : null;
+}
 app.get('/api/recipes/:id', async (req, res) => {
-  const send = (recipe) => res.json({ recipe: withRecipeRevision(recipe) });
-  const bundled = bundledRecipeCard(req.params.id);
-  if (bundled) return send(bundled);
-  if(database){const recipe=await database.recipe(req.params.id);if(recipe)return send((await regionalLabels([withCurrentPhoto(recipe)]))[0]);}
-  const community = publishedCatalog([], creatorStore.recipes).find((item) => item.id === req.params.id);
-  if (community) return send(community);
-  const recipe = catalog.find((item) => item.id === req.params.id) || generatedRecipes.get(req.params.id);
-  if (!recipe) return res.status(404).json({ error: 'not found' });
-  send((await regionalLabels([present(recipe)]))[0]);
+  const recipe=await resolveRecipeDetails(req.params.id);
+  if(!recipe)return res.status(404).json({error:'not found'});
+  res.json({recipe});
 });
 
 app.post('/api/recipes/:id/report', async (req, res) => {
@@ -3555,12 +3581,20 @@ function chefDeps(req, life, pantry) {
 const accountGroceryLists = groceryListHandlers(() => database);
 app.get('/api/shopping/lists', accountGroceryLists.read);
 app.put('/api/shopping/lists/:id', accountGroceryLists.save);
+const sharedGroceryLists = sharedGroceryHandlers(() => database);
+app.get('/api/shopping/shared', sharedGroceryLists.read);
+app.post('/api/shopping/shared', sharedGroceryLists.create);
+app.post('/api/shopping/shared/join', sharedGroceryLists.join);
+app.put('/api/shopping/shared/:id', sharedGroceryLists.save);
+app.post('/api/shopping/shared/:id/close', sharedGroceryLists.close);
 
 // Per-person and global hourly caps keep paid provider lookups bounded.
 const lookupBucket = (req) => req.actor?.id || crypto.createHash('sha256').update(String(req.socket.remoteAddress || 'local')).digest('hex');
 app.get('/api/dining/search', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   try {
+    if (!database && (process.env.NODE_ENV === 'production' || process.env.VERCEL)) return res.status(503).json({ error: 'Live restaurant search is not available here. Open Maps to browse restaurants.' });
+    if (!process.env.GOOGLE_PLACES_API_KEY?.trim()) return res.status(503).json({ code: 'dining_provider_unconfigured', error: 'Google restaurant search is not connected on this server.' });
     if (database && (!await database.consumeLimit(`dining-search:${lookupBucket(req)}`, 15, 3600) || !await database.consumeLimit('dining-search:total', 200, 3600))) return res.status(429).json({ error: 'Please wait before searching again.' });
     res.json(await findRestaurants({ query: req.query.q, area: req.query.area, apiKey: process.env.GOOGLE_PLACES_API_KEY }));
   } catch (error) {
@@ -3571,6 +3605,7 @@ app.get('/api/dining/search', async (req, res) => {
 app.get('/api/shopping/retailers', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   try {
+    if (!database && (process.env.NODE_ENV === 'production' || process.env.VERCEL)) return res.status(503).json({ error: 'Live retailer search is not available here. You can still make a list and choose a retailer.' });
     if (database && (!await database.consumeLimit(`shopping-retailers:${lookupBucket(req)}`, 20, 3600) || !await database.consumeLimit('shopping-retailers:total', 300, 3600))) {
       return res.status(429).json({ error: 'Please wait before checking nearby stores again.' });
     }
@@ -4066,9 +4101,37 @@ app.post('/api/library/recipes/:id/like', (req, res) => {
 
 }
 
+const mealMeCheckoutPreview = createMealMeCheckoutPreview({ consumeLimit: (key, max, seconds) => database?.consumeLimit(key, max, seconds) });
+for (const kind of ['menu', 'quote']) {
+  app.post('/api/commerce/mealme/' + kind, async (req,res) => {
+    res.set('Cache-Control','no-store');
+    const result = await mealMeCheckoutPreview(kind, { actorId: req.actor?.id, body: req.body });
+    res.status(result.status).json(result.body);
+  });
+}
+const mealMeDiscovery = createMealMeDiscovery({
+  consumeLimit: async (...args) => {
+    if (!database) throw new Error('Durable rate limit unavailable');
+    return database.consumeLimit(...args);
+  },
+});
+// Local readiness only: this endpoint never contacts MealMe or consumes quota.
+app.get('/api/commerce/discovery/readiness', (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+  if (!req.actor?.id) return res.status(401).json({ status: 'sign_in_required' });
+  const key = process.env.MEALME_API_KEY?.trim();
+  const ready = Boolean(database && key && !/[\x00-\x20\x7f]/.test(key) &&
+    process.env.MEALME_DISCOVERY_ENABLED === '1' && process.env.MEALME_DISCOVERY_API === 'v2');
+  return res.json({ ready });
+});
+app.post('/api/commerce/discovery', async (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+  const result = await mealMeDiscovery({ actorId: req.actor?.id, body: req.body });
+  return res.status(result.status).json(result.body);
+});
+
 app.post('/api/accounts/provision', async (req, res) => {
-  const stagingHost = !String(process.env.DATABASE_URL || '').includes('krmxdqohgonudtllgzfm');
-  if (process.env.CUISINE_STAGING !== '1' || !stagingHost || !process.env.CUISINE_PROVISION_KEY) return res.status(404).json({ error: 'Not found.' });
+  if (!isStagingDatabase() || !database || !process.env.CUISINE_PROVISION_KEY) return res.status(404).json({ error: 'Not found.' });
   if (String(req.headers['x-cuisine-provision-key'] || '') !== process.env.CUISINE_PROVISION_KEY) return res.status(403).json({ error: 'Provisioning is not authorized.' });
   try {
     if (database) await loadPeople();
@@ -4352,7 +4415,9 @@ app.post('/api/studio/contacts', (req, res) => {
 app.get('/api/studio/inbox', async (req, res) => {
   try {
     await refreshCommunity();
-    res.json(inbox(studioStore, req.query));
+    const result = inbox(studioStore, req.query);
+    if (req.actor?.id && database) result.notices = combineMessageNotices(result.notices, await createDurableCommunityMessages(database).list(req.actor.id), req.actor.id);
+    res.set('Cache-Control', 'no-store').json(result);
   } catch (error) {
     res.status(error.status || 500).json({ error: error.message || 'Could not load your community updates.' });
   }
@@ -4365,7 +4430,7 @@ app.get('/api/chloe/circle', async (req, res) => {
     await refreshCommunity();
     const friends = listFriends(studioStore, req.actor.id);
     const following = (studioStore.follows || []).filter((row) => row.followerId === req.actor.id && row.status === 'accepted').length;
-    const inbox = listCommunityMessages(studioStore, req.actor.id).slice(0, 12);
+    const inbox = (database ? await createDurableCommunityMessages(database).list(req.actor.id) : listCommunityMessages(studioStore, req.actor.id)).slice(0, 12);
     res.set('Cache-Control', 'no-store').json({
       count: friends.length,
       following,
@@ -4416,8 +4481,8 @@ app.post('/api/chloe/message', async (req, res) => {
     const targetUsername = String(target.username || '').trim().toLowerCase();
     const profile = targetUsername && (studioStore.profiles || []).find((item) => String(item.username || '').toLowerCase() === targetUsername);
     const recipientId = target.id || profile?.id;
-    const requestId = typeof req.body?.requestId === 'string' && /^[a-f0-9-]{36}$/i.test(req.body.requestId) ? req.body.requestId : '';
-    if (confirm && (requestId || req.body?.expectedRecipientId) && req.body.expectedRecipientId !== recipientId) {
+    const requestId = typeof req.body?.requestId === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(req.body.requestId) ? req.body.requestId : '';
+    if (confirm && (!requestId || !recipientId || req.body?.expectedRecipientId !== recipientId)) {
       return res.status(409).json({ sent: false, error: 'The recipient changed. Review a new message before sending.' });
     }
     if (!confirm) {
@@ -4437,16 +4502,17 @@ app.post('/api/chloe/message', async (req, res) => {
         reply: `I can see ${target.name || name}, but I don’t have a deliverable inbox for them yet. Open their profile to connect — I won’t claim a send without delivery.`,
       });
     }
-    const row = sendCommunityMessage(studioStore, {
+    if (database && !await database.consumeLimit(`community-message:${req.actor.id}`, 30, 3600)) return res.status(429).json({error:'Please wait before sending another message.'});
+    const input = {
       fromId: req.actor.id,
       fromName: req.actor.name || 'Someone',
       toId: recipientId,
       toName: target.name || name,
       body: preview,
-      requestId,
-    });
-    persistStudio();
-    await flushDurableStore();
+      requestId: requestId || crypto.randomUUID(),
+    };
+    const row = database ? await createDurableCommunityMessages(database).send(input) : sendCommunityMessage(studioStore, input);
+    if (!database) { persistStudio(); await flushDurableStore(); }
     res.json({
       sent: true,
       messageId: row.id,
@@ -4457,6 +4523,35 @@ app.post('/api/chloe/message', async (req, res) => {
   } catch (error) {
     res.status(error.status || 500).json({ error: error.message || 'Could not send that message.' });
   }
+});
+
+// Direct messages are available only between accepted mutual follows. History
+// remains private to each participant and survives independent server instances.
+app.get('/api/community/messages', async (req,res) => {
+  if (!req.actor?.id) return res.status(401).json({error:'Sign in to read messages.'});
+  try {
+    await loadPeople();
+    const personId=req.actor.id;
+    const messages=database?await createDurableCommunityMessages(database).list(personId):listCommunityMessages(studioStore,personId);
+    return res.set('Cache-Control','no-store').json({personId,contacts:mutualCommunityContacts(studioStore,personId),messages});
+  } catch(error) { return res.status(error.status||503).json({error:'Your private inbox is unavailable. Please retry.'}); }
+});
+app.post('/api/community/messages', async (req,res) => {
+  if (!req.actor?.id) return res.status(401).json({error:'Sign in to send messages.'});
+  try {
+    await loadPeople();
+    const personId=req.actor.id;
+    const target=mutualCommunityContacts(studioStore,personId).find(item=>item.id===req.body?.toId);
+    if(!target)return res.status(403).json({error:'You can message cooks who follow you back.'});
+    const body=typeof req.body?.body==='string'?req.body.body.trim():'';
+    const requestId=req.body?.requestId;
+    if(!body||body.length>280||typeof requestId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(requestId))return res.status(400).json({error:'Write a message of 1–280 characters.'});
+    if(database&&!await database.consumeLimit(`community-message:${personId}`,30,3600))return res.status(429).json({error:'Please wait before sending another message.'});
+    const input={fromId:personId,fromName:req.actor.name||'Cook',toId:target.id,toName:target.name,body,requestId};
+    const message=database?await createDurableCommunityMessages(database).send(input):sendCommunityMessage(studioStore,input);
+    if(!database){persistStudio();await flushDurableStore();}
+    return res.set('Cache-Control','no-store').json({personId,message});
+  } catch(error) { return res.status(error.status||503).json({error:error.status?error.message:'Could not send your message. Please retry.'}); }
 });
 
 app.post('/api/studio/profile', (req, res) => {
@@ -4553,7 +4648,7 @@ app.post('/api/studio/sessions/:code/rate', (req, res) => {
   });
 });
 
-app.get('/api/services/status',async(req,res)=>{const live=await liveMedia.health();res.json({live,voice:{configured:Boolean(process.env.OPENAI_API_KEY),model:'gpt-realtime'},recipes:{model:RECIPE_MODEL,routine:LIGHT_MODEL},images:{everyday:'gpt-image-2.6-sunburst',quality:'xhigh',monthlyDollars:25,note:'A stored photograph is shown first. A missing picture uses the detailed image model only while the monthly amount is under $25. The dollar amount is counted from tokens the image service reports. A stored photograph is reused for the same dish. A generated picture is labeled as generated. No cook review of generated food pictures has been run.'},database:{status:database?'ready':'legacy',provider:database?.engine||'json',hosted:database?.engine==='postgresql'},api:{hosting:process.env.VERCEL?'serverless':'persistent',realtime:!process.env.VERCEL},uploads:{provider:'local',hosted:false}});});
+app.get('/api/services/status',async(req,res)=>{const live=await liveMedia.health();res.json({live,voice:{configured:Boolean(process.env.OPENAI_API_KEY),model:'gpt-realtime'},recipes:{model:RECIPE_MODEL,routine:LIGHT_MODEL},images:{everyday:'gpt-image-2.6-sunburst',quality:'xhigh',monthlyDollars:25,note:'A stored photograph is shown first. A missing picture uses the detailed image model only while the monthly amount is under $25. The dollar amount is counted from tokens the image service reports. A stored photograph is reused for the same dish. A generated picture is labeled as generated. No cook review of generated food pictures has been run.'},database:{status:database?'ready':'legacy',provider:database?.engine||'json',hosted:database?.engine==='postgresql'},api:{hosting:process.env.VERCEL?'serverless':'persistent',realtime:!process.env.VERCEL},uploads:{provider:app.locals.durableReelPosts?'private-supabase-reels':'local',hosted:Boolean(app.locals.durableReelPosts)}});});
 app.post('/api/studio/:code/media',async(req,res)=>{try{if(database&&!await database.consumeLimit(`live-token:${req.actor.id}`,30,60))return res.status(429).json({error:'Wait a moment before reconnecting.'});res.json(await liveMedia.grant(req.params.code,{...req.body,watchId:req.actor?.id||req.body?.watchId}));}catch(error){res.status(error.status||503).json({error:error.status?error.message:'Live video could not connect. Please try again.'});}});
 
 const follows = [
@@ -4597,7 +4692,7 @@ function feedSend(res, work) {
   }
 }
 
-mountDiscovery(app,{file:dataFile('recommendations.json'),database,feed,catalog,studioStore,listSessions,searchProfiles,withFollow});
+mountDiscovery(app,{file:dataFile('recommendations.json'),database,feed,catalog,studioStore,listSessions,searchProfiles,withFollow,durablePosts:app.locals.durableReelPosts});
 
 app.get('/api/feed', async (req, res) => {
   await refreshCommunity();
@@ -4608,18 +4703,27 @@ app.get('/api/feed', async (req, res) => {
   });
 });
 
+app.use((req, res, next) => {
+  if (!blockEphemeralMediaWrite({ serverless: Boolean(process.env.VERCEL), method: req.method, path: req.path, body: req.body })) return next();
+  res.set('Cache-Control', 'no-store');
+  return res.status(503).json({ error: hostedMediaUnavailable });
+});
+
 app.post('/api/feed', async (req, res) => {
   await refreshCommunity();
-  const indexedRecipe=database&&req.body.recipeId?await database.recipe(req.body.recipeId):null;
+  const wanted = String(req.body.recipeId || '').trim();
+  const indexedRecipe=database&&wanted?await database.recipe(wanted):null;
+  const canonicalRecipe=wanted?await resolveRecipeDetails(wanted):null;
   if(database&&req.body.video?.url&&!await database.ownsMedia(String(req.body.video.url).replace(/^\/media\//,'/api/media/'),req.actor.id))return res.status(403).json({error:'Post a video you uploaded yourself.'});
   if(req.body.video?.url&&videoProcessing.state(req.body.video.url)==='ready'&&req.body.rightsConfirmed!==true)return res.status(400).json({error:'Confirm permission to share this video and its audio.'});
   if(req.body.video?.url&&['uploaded','queued','processing','failed'].includes(videoProcessing.state(req.body.video.url)))return res.status(409).json({error:'Wait until your video finishes processing before posting.'});
   feedSend(res, () => {
     const author = feedAuthor(req.body.personId);
     // A post points at a real recipe record; the title shown is always the catalog's own.
-    const wanted = String(req.body.recipeId || '').trim();
-    const recipe = wanted ? indexedRecipe || catalog.find((item) => item.id === wanted) || generatedRecipes.get(wanted) : null;
-    if (recipe && (recipe.privacy === 'private' || recipe.published === false || recipe.status === 'draft')) {
+    const rawRecipe = wanted ? indexedRecipe || catalog.find((item) => item.id === wanted) || generatedRecipes.get(wanted) : null;
+    const recipe = canonicalRecipe;
+    const cannotShare = record => record && (record.privacy === 'private' || record.privacy === 'followers' || record.published === false || record.status === 'draft' || ((record.ownerId || record.source === 'community') && record.privacy !== 'public'));
+    if (cannotShare(rawRecipe) || cannotShare(recipe)) {
       throw Object.assign(new Error('Publish the recipe before linking it to a post.'), { status: 400 });
     }
     if (recipe && req.body.recipeRevision && String(req.body.recipeRevision) !== String(recipe.revision || '')) {
@@ -4662,8 +4766,9 @@ async function protectVideo(req,res,next){
   next();
 }
 
-app.use('/api/media/videos', protectVideo, (req, res, next) => (req.method === 'GET' || req.method === 'HEAD' ? videoFiles(req, res, next) : next()));
-app.use('/media/videos', protectVideo, (req, res, next) => (req.method === 'GET' || req.method === 'HEAD' ? videoFiles(req, res, next) : next()));
+const readPrivateVideo = privateMediaRead();
+app.use('/api/media/videos', protectVideo, readPrivateVideo, (req, res, next) => (req.method === 'GET' || req.method === 'HEAD' ? videoFiles(req, res, next) : next()));
+app.use('/media/videos', protectVideo, readPrivateVideo, (req, res, next) => (req.method === 'GET' || req.method === 'HEAD' ? videoFiles(req, res, next) : next()));
 
 function videoKind(buffer) {
   if (buffer.length > 12 && buffer.toString('ascii', 4, 8) === 'ftyp') {

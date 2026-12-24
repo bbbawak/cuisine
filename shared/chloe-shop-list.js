@@ -23,7 +23,7 @@ function sameFood(left, right) {
 export function shopUtterance(message) {
   if (phase4Ask(message)) return null;
   const text = clean(message);
-  if (!text) return null;
+  if (!text || /\b(?:captions?|voice ?over|subtitles?|video clips?|reels?|transitions?|soundtrack)\b/.test(text)) return null;
   if (/^(?:what s next|what is next)$/.test(text)) return { kind: 'next' };
   if (/^(?:am i missing anything|what s left|what is left|what do i still need)$/.test(text)) return { kind: 'missing' };
   if (/^how much have i spent$/.test(text)) return { kind: 'spent' };

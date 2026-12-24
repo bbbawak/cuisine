@@ -1,9 +1,15 @@
+import { voiceCatalogMatches, hostingIntent, hostingRecipeMatches, kitchenProactiveSuggestion } from '../../../shared/chloe-voice-outcomes.js';
+import { blockedReason } from '@/lib/safety';
+import { dinnerDraftIntent, chooseDinnerDraft } from '../../../shared/chloe-dinner-draft.js';
+import { createLocalVoiceStore, executeLocalPreference, localPreferenceIntent, proactiveEnabled } from '../../../shared/chloe-local-preferences.js';
+import { useLocalVoiceReminders } from '@/features/assistant/useLocalVoiceReminders';
 import { confirmForgetZipAsk, dinnerOnDate, lastTuesdayAsk, lastTuesdayDate } from '../../../shared/chloe-repairs';
 import { budgetZipReply } from '../../../shared/chloe-voice-pack';
 import { BasketGlance, KitchenGlance } from '@/features/assistant/ChloeBoard';
 import { currentCanvasLines } from '../../../shared/chloe-canvas';
 import { LiveCameraPreview } from '@/features/cook/LiveCameraPreview';
 import { Photo } from '@/kit/Photo';
+import { useWindowDimensions } from '@/kit/appWindow';
 import { Rise } from '@/kit/Motion';
 import { scheduleConfirmedLeftovers } from '@/lib/weekVoice';
 import { familyRecipeCapture } from '../../../shared/family-recipe-capture.js';
@@ -67,6 +73,7 @@ import { useDinnerPlan } from '@/features/assistant/useDinnerPlan';
 import { pickPhoto } from '@/lib/photo';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { usePathname, useRouter } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
@@ -88,6 +95,7 @@ import { onAssistantRequest, setChloeModeOpen, type AssistantRequest } from '@/f
 import { Icon } from '@/kit/Icon';
 import { useReduceMotion } from '@/kit/useReduceMotion';
 import { useTheme } from '@/theme/ThemeProvider';
+import type { ThemeColors } from '@/theme/tokens';
 import { requestJson } from '@/lib/http';
 import { kitchen, type CookOutcome, type CookSession, type PantryItem, type SavedGroceryList } from '@/lib/kitchen';
 import { getApiUrl } from '@/utils/api';
@@ -101,7 +109,7 @@ import { completedVoiceCalls, runLiveTool, toolReplyEvents } from '../../../shar
 import { clarifyingQuestion, emptyChloeSession, mergeChloeSession, shouldOfferAllergyAsk } from '../../../shared/chloe-session.js';
 import { wantsStudioRecording } from '../../../shared/studio-facts';
 import { foodSafetyReply, resumeAfterDisconnect, returnFromAside, spokenGreetingContext, steakSaltMeasure, toolFailureReply, topicAside } from '../../../shared/chloe-production.js';
-import { GREETING, hungerBanterLine, categoryIdeasLine, chefLine, clarifyHearOrEatLine, isCasualHello, isEmergencyTalk, isFakeHearDish, isMicCheck, isSeriousTalk, isSocialConversation, mealIdeasLine, micCheckLine, naturalGreeting, seriousLine, splitMicCheckRequest } from '../../../shared/chef-voice.js';
+import { GREETING, hungerBanterLine, categoryIdeasLine, chefLine, clarifyHearOrEatLine, isCasualHello, isEmergencyTalk, isFakeHearDish, isMicCheck, isSeriousTalk, isSocialConversation, mealIdeasLine, spiceComfortCraving, spiceComfortCatalog, spiceComfortLine, micCheckLine, naturalGreeting, seriousLine, splitMicCheckRequest } from '../../../shared/chef-voice.js';
 import { advanceCookGuide, confirmedGuideUpdate, restoreCookGuide } from '../../../shared/cook-guide.js';
 const spokenInstructions = (instructions: string) => `Answer in English. Do not mention language. You cannot see the kitchen. ${instructions}`;
 import {
@@ -119,6 +127,7 @@ import { needsTrustedStage1Lookup, pendingConfirmIntent, voiceTurnRoute } from '
 import { activeCookRecall, asksCurrentStep, cookHowReply, cutQuestion, deniedKitchenScene, dishNamedIn, embeddedStepCoach, inventedKitchenCaption, isBareStop, isSpeechStop, nearestStoreAsk } from '../../../shared/chloe-turn-repair.js';
 import { applyShopList, commerceBlock, shopUtterance } from '../../../shared/chloe-shop-list.js';
 import { IntelligenceSphere } from './IntelligenceSphere';
+import { Waveform } from '@/kit/Waveform';
 
 type VoicePhase = 'idle' | 'listening' | 'thinking' | 'speaking' | 'paused' | 'camera' | 'offline';
 type Line = { id: number; role: 'user' | 'chloe'; text: string; at?: string };
@@ -128,12 +137,8 @@ const HISTORY_LIMIT = 40;
 const VOICE_RECONNECTS = 8;
 const TRANSCRIPT_LIMIT = 120;
 const SESSION_KEY = 'cuisine.chloe.mode.session.v1';
-/** Same paper as the rest of Cuisine: ivory page, white cards, forest type. */
-const NIGHT = '#19392E';
-const LIME = '#CBE86B';
-const GOLD = '#A6843D';
-const IVORY = '#19392E';
-const MUTED = '#5C6A62';
+/** Voice uses the selected appearance, including result cards and typed conversation. */
+function voiceColors(colors: ThemeColors) { return { NIGHT: colors.text, IVORY: colors.text, MUTED: colors.textMuted, GOLD: colors.accent, OLIVE: colors.accent, LIME: colors.accentFill, SIGNAL: colors.accentFill, CARD: colors.surface, LINE: colors.line }; }
 const BLOCKED_MIC_REPLY = 'I got your text. Your microphone is blocked, but we can keep chatting here.';
 const WAVE_HEIGHTS = [0.28, 0.48, 0.72, 0.95, 0.62, 0.88, 0.4, 0.7, 0.52, 0.82, 0.35, 0.6];
 const ASK_LINE: Record<string, string> = {
@@ -158,8 +163,6 @@ const ASK_LINE: Record<string, string> = {
   'Time dinner': 'I’ll ask what time you want to eat.',
   'Scan my fridge': 'What’s in the fridge, from a photo.',
 };
-const SIGNAL = '#CBE86B';
-const CARD = '#FFFFFF';
 
 function openExternal(url: string) {
   if (Platform.OS === 'web' && typeof window !== 'undefined') {
@@ -176,14 +179,14 @@ function couponSourceLabel(url = '') {
   if (/flipp/i.test(url)) return 'Flyer search';
   return 'Source';
 }
-const LINE = '#E6E1D6';
-const OLIVE = '#3E5C3A';
 
 /**
  * Immersive full-screen Chloe Mode, storyboard voice experience.
  * Preserves return route; does not destroy conversation on Back.
  */
 function Hairline({ expanded, reduce, wave }: { expanded: boolean; reduce: boolean; wave: Animated.Value }) {
+  const { colors } = useTheme();
+  const styles = React.useMemo(()=>createVoiceStyles(colors),[colors]);
   const scale = reduce ? 1 : wave.interpolate({ inputRange: [0, 1], outputRange: expanded ? [1.2, 1.7] : [0.94, 1.06] });
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.hairWrap}>
@@ -193,15 +196,21 @@ function Hairline({ expanded, reduce, wave }: { expanded: boolean; reduce: boole
 }
 
 export function ChloeMode({ accountId }: { accountId?: string }) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
+  const { NIGHT, IVORY, MUTED, GOLD } = voiceColors(colors);
+  const styles = React.useMemo(()=>createVoiceStyles(colors),[colors]);
   const dinner = useDinnerPlan(accountId);
-  const threadKey = accountId ? `${THREAD_KEY}.${accountId}` : THREAD_KEY;
-  const sessionKey = accountId ? `${SESSION_KEY}.${accountId}` : SESSION_KEY;
+  const threadKey = accountId ? `${THREAD_KEY}.${accountId}` : THREAD_KEY + '.guest.v2';
+  const sessionKey = accountId ? `${SESSION_KEY}.${accountId}` : SESSION_KEY + '.guest.v2';
   const suggestionKey = sessionKey + '.welcomeSuggestions';
   useExpiryAlerts(accountId, suggestionKey);
+  useLocalVoiceReminders(accountId);
+  const localPreferencePending = useRef<any>(null);
+  const localPreferenceStore = React.useMemo(() => createLocalVoiceStore(AsyncStorage, accountId), [accountId]);
   const pathname = usePathname();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { height: canvasHeight } = useWindowDimensions();
   const reduce = useReduceMotion();
   const [open, setOpen] = useState(false);
   const idlePrompts = ['“What can I make with eggs and spinach?”', '“I need dinner for two.”', '“What’s the next step?”'];
@@ -559,10 +568,13 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   const saveWeekDraft = async (spoken = false) => {
     const weekDraft = weekDraftRef.current;
     if (!weekDraft || savingWeek.current) return { ok: false as const, error: weekDraft ? 'The plan is already saving.' : 'The week preview was not ready.' };
+    if (sessionRef.current.constraints?.driving) { replyWithRecipeFacts('I’ll wait until you say you are parked before saving this meal plan.', spoken); return {ok:false as const,error:'Wait until parked.'}; }
     const epoch = opening.current;
     savingWeek.current = true;
     try {
       const result = await saveVoiceWeek(weekDraft);
+      const readback = await readVoiceWeek();
+      if (!weekDraft.placements.every(p => readback.meals.some(meal => meal.recipe_id === p.recipe.id && meal.date === p.date && meal.meal === p.meal && Number(meal.servings) === p.cookFor))) throw Error('I couldn’t confirm all meals in the saved calendar. Open Plan Week to review the current record.');
       if (epoch !== opening.current) return { ok: false as const, error: 'Chloe closed before the plan saved.' };
       // Only show a shopping-list success after the write result confirms it.
       setWeekSaved(true);
@@ -639,10 +651,13 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   };
   const saveDictation = async (list: SavedGroceryList, spoken: boolean) => {
     if (savingDictation.current) return;
+    if (sessionRef.current.constraints?.driving) { replyWithRecipeFacts('I’ll keep this draft and wait until you say you are parked before saving.', spoken); return; }
     const epoch = opening.current;
     savingDictation.current = true;
     try {
       await kitchen.saveGroceryList(list);
+      const readback = (await kitchen.groceryLists()).find(item => item.id === list.id);
+      if (!readback || JSON.stringify(readback.items.map(item => [item.name, item.amount, item.done])) !== JSON.stringify(list.items.map(item => [item.name, item.amount, item.done]))) throw new Error('The saved list could not be read back.');
       if (epoch !== opening.current) return;
       savedListRef.current = list.id;
       setSavedListId(list.id);
@@ -682,6 +697,15 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     const weatherId = ++weatherTurnId.current;
     const epoch = opening.current;
     if (cookingMemoryIntent(message) === 'current-step') return false;
+    const travelStatus = drivingIntent(message);
+    if (travelStatus) sessionRef.current = mergeChloeSession(sessionRef.current, { constraints: { driving: travelStatus === 'driving' } });
+    if (travelStatus === 'driving' && /\b(?:grocery|shopping) list\b/i.test(message)) {
+      push('user', message);
+      replyWithRecipeFacts(dictatedDraftRef.current
+        ? 'Your existing grocery draft is still here. I will wait to change or save it until you say you are parked.'
+        : 'You are driving, so I will not open a visual review or claim a list is saved. Tell me when you are parked and we can prepare it.', spoken);
+      return true;
+    }
     const dining = diningIntent(message);
     if (dining && !sessionRef.current.constraints?.driving) {
       push('user', message);
@@ -732,6 +756,72 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       replyWithRecipeFacts(result?.ok ? `The ${timerRequest.cancel} timer is canceled.${rice ? ' The rice timer is still running.' : ''}` : (result?.error || `I couldn’t cancel the ${timerRequest.cancel} timer.`), spoken);
       return true;
     }
+    if (spiceComfortCraving(message)) {
+      push('user', message);
+      const turn = voiceTurn.current;
+      try {
+        const [found, life] = await Promise.all([searchPublishedCatalog({q:'spicy'}, 0, '', 12), kitchen.life()]);
+        if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+        const recipes = spiceComfortCatalog(found.recipes).filter(recipe => !blockedReason(recipe, life)).slice(0,3);
+        if (recipes.length) showPhaseCards(recipes);
+        replyWithRecipeFacts(spiceComfortLine(recipes), spoken);
+      } catch {
+        if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts(spiceComfortLine(), spoken);
+      }
+      return true;
+    }
+    const dinnerRequest = dinnerDraftIntent(message);
+    if (dinnerRequest) {
+      push('user', message);
+      const turn = voiceTurn.current;
+      if (sessionRef.current.constraints?.driving) { replyWithRecipeFacts('I’ll prepare that week when you are parked.', spoken); return true; }
+      if (weekDraftRef.current) { replyWithRecipeFacts('There is a week draft waiting for your review. Save or discard it first.', spoken); return true; }
+      try {
+        const [week, candidates] = await Promise.all([readVoiceWeek(), suggestVoiceWeek('any', 'dinner', accountId)]);
+        if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+        const selected = chooseDinnerDraft(dinnerRequest, week, candidates.recipes);
+        if (!selected.ok || !selected.recipes) { replyWithRecipeFacts(selected.error || 'Could not prepare the week.', spoken); return true; }
+        const result = await weekAction('draft_week_meals', { recipes: selected.recipes, save_recipes: 'no' });
+        if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+        if (!result.ok || !('meals' in result) || !result.meals || result.meals.length !== dinnerRequest.count) {
+          replyWithRecipeFacts(('error' in result && result.error) || 'The week preview could not be verified.', spoken); return true;
+        }
+        const titles = result.meals.map(meal => meal.title).join(', ');
+        replyWithRecipeFacts(`Your ${dinnerRequest.count} dinners for ${dinnerRequest.servings} are ready to review: ${titles}. Nothing has been saved. ${dinnerRequest.budget ? 'I have not verified store prices against your $' + dinnerRequest.budget + ' budget. ' : ''}Choose Apply plan or say “save week” if you want to apply the preview.`, spoken);
+      } catch {
+        if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts('I couldn’t verify the published recipes or dates for that plan. Nothing was saved.', spoken);
+      }
+      return true;
+    }
+    const host = hostingIntent(message, sessionRef.current.constraints?.hosting || null);
+    if (host) {
+      push('user', message);
+      sessionRef.current = mergeChloeSession(sessionRef.current, { constraints: { hosting: host.state } });
+      if (host.kind !== 'menu') { replyWithRecipeFacts(host.line, spoken); return true; }
+      if (sessionRef.current.constraints?.driving) {
+        replyWithRecipeFacts(`I’ll keep dinner for ${host.state.guests} and the ${host.state.minutes}-minute limit in mind. We can choose a recipe and review prices when you are parked.`, spoken); return true;
+      }
+      const turn = voiceTurn.current;
+      try {
+        const [found, life, remembered] = await Promise.all([
+          searchPublishedCatalog({meal:'dinner', time:host.state.minutes, diet:host.state.diet, avoid:(host.state.avoid || []).join(',')},0,'',24),
+          kitchen.life(), host.state.useSavedZip ? kitchen.groceryZip() : Promise.resolve(null),
+        ]);
+        if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+        if (remembered?.zip) host.state.zip = remembered.zip;
+        sessionRef.current = mergeChloeSession(sessionRef.current, { constraints: { hosting: host.state } });
+        const matches = hostingRecipeMatches(host.state,found.recipes || []).filter(recipe => !blockedReason(recipe,life)).slice(0,3);
+        if(matches.length) showPhaseCards(matches, host.state.guests || undefined);
+        const count = host.state.guests ? `Dinner for ${host.state.guests}` : 'Dinner';
+        const constraints = [host.state.diet, ...(host.state.avoid || []).map(a=>a==='milk'?'dairy excluded':a+' excluded')].filter(Boolean);
+        const budget = host.state.budget ? ` I have not verified local prices against $${host.state.budget}.` : '';
+        const next = host.state.zip ? ` I can compare ${host.state.stores?.join(' and ') || 'supported stores'} in ZIP ${host.state.zip} after you choose the dish.` : ' What ZIP code should I use when you’re ready to compare prices?';
+        replyWithRecipeFacts(matches.length ? `${count}: ${matches.map(r=>r.title).join(', ')} fit the ${host.state.minutes}-minute limit${constraints.length?' with '+constraints.join(', '):''}. Choose one to open its recipe for ${host.state.guests||'your'} servings.${budget}${next}${constraints.some(x=>x?.includes('peanuts'))?' Check labels and cross-contact for allergies.':''}` : `I couldn’t find a published dinner matching your group and time limits.${budget} Want me to widen the time or cuisine?`, spoken);
+      } catch {
+        if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts('I couldn’t reach the recipe catalog to plan that dinner. Your guest count and constraints are still here; say “try the dinner plan again”.',spoken);
+      }
+      return true;
+    }
     if (await startMealBasket(message, spoken)) return true;
     if (phase3Ask(message, sessionRef.current.lastTurn) || phase4Ask(message)) return false;
     const showcase = conciergeAsk(message);
@@ -750,29 +840,8 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         replyWithRecipeFacts(line, spoken);
         return true;
       }
-      if (showcase.action === 'remember') {
-        try {
-          if (showcase.dinnerTime) await AsyncStorage.setItem('cuisine.chloe.dinner-time', showcase.dinnerTime);
-          else await AsyncStorage.removeItem('cuisine.chloe.dinner-time');
-          if (showcase.pin) setPinnedIds((current) => [...new Set([...current, ...linesRef.current.map((line) => String(line.id))])]);
-          sessionRef.current = mergeChloeSession(sessionRef.current, { constraints: { dinnerTime: showcase.dinnerTime || '' } });
-          replyWithRecipeFacts(showcase.line, spoken);
-        } catch {
-          replyWithRecipeFacts('I couldn’t save that dinner time on this device.', spoken);
-        }
-        return true;
-      }
-      if (showcase.action === 'reminder') {
-        try {
-          const raw = await AsyncStorage.getItem('cuisine.chloe.reminders');
-          const saved = raw ? JSON.parse(raw) : [];
-          saved.push({ when: showcase.when, text: 'Check groceries for Saturday', at: Date.now() });
-          await AsyncStorage.setItem('cuisine.chloe.reminders', JSON.stringify(saved.slice(-20)));
-          if (showcase.quiet) await AsyncStorage.setItem(suggestionKey, 'quiet');
-          replyWithRecipeFacts(showcase.line, spoken);
-        } catch {
-          replyWithRecipeFacts('I couldn’t save that reminder on this device.', spoken);
-        }
+      if (showcase.action === 'remember' || showcase.action === 'reminder') {
+        replyWithRecipeFacts('Tell me exactly what to remember or remind you about, including the time and AM or PM. Nothing was saved.', spoken);
         return true;
       }
       if (showcase.action === 'camera') {
@@ -782,30 +851,26 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         return true;
       }
       if (showcase.action === 'catalog') {
-        const found = await searchPublishedCatalog({
+        const turn = voiceTurn.current;
+        const [found, life] = await Promise.all([searchPublishedCatalog({
           q: showcase.id === '10' ? 'Japanese' : showcase.query,
           country: showcase.country,
-          meal: showcase.meal,
+          meal: showcase.id === '12' ? 'dinner' : showcase.meal,
           diet: showcase.diet,
           avoid: showcase.avoid,
           time: showcase.minutes,
-        }, 0).catch(() => null);
-        if (showcase.id === '10') {
-          if (!found) {
-            replyWithRecipeFacts('I couldn’t reach the recipe catalog just now, so I won’t say Japanese lunches are missing.', spoken);
-            return true;
-          }
-          const rows = found.recipes || [];
-          const filtered = japaneseLunchRecipes(rows);
-          const recipes = filtered.length ? filtered : rows.filter((recipe) => recipe?.title && !isMealSide(recipe, 'lunch'));
-          const names = recipes.slice(0, 8).map((recipe) => recipe.title).filter(Boolean);
-          const more = recipes.length > names.length ? `, and ${recipes.length - names.length} more marked lunch` : '';
-          if (recipes.length) showPhaseCards(recipes.slice(0, 8));
-          replyWithRecipeFacts(names.length ? `Japanese lunches: ${names.join(', ')}${more}. Dishes marked only as dinner are not in this list.` : 'I couldn’t find a published Japanese lunch in the catalog.', spoken);
+        }, 0,'',24).catch(() => null), kitchen.life().catch(()=>null)]);
+        if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+        if (!found || !life) {
+          replyWithRecipeFacts(!found ? (showcase.id === '10' ? 'I couldn’t reach the recipe catalog just now, so I won’t say Japanese lunches are missing.' : 'I couldn’t reach the recipe catalog just now. That doesn’t mean no matching dishes exist; try the search again.') : 'I couldn’t verify your household preferences before showing recipes. Please retry.', spoken);
           return true;
         }
-        const recipes = found?.recipes || [];
-        replyWithRecipeFacts(catalogLine(showcase, recipes), spoken);
+        const recipes = voiceCatalogMatches(showcase, found.recipes || []).filter(recipe=>!blockedReason(recipe,life));
+        if(recipes.length) showPhaseCards(recipes.slice(0,3));
+        if(showcase.id === '10') {
+          const names=recipes.slice(0,3).map(recipe=>recipe.title);
+          replyWithRecipeFacts(names.length ? `Japanese lunches: ${names.join(', ')}. Choose a recipe to open it. Dishes marked only as dinner are not in this list.` : 'I couldn’t find a published Japanese lunch in the catalog.',spoken);
+        } else replyWithRecipeFacts(catalogLine(showcase, recipes),spoken);
         return true;
       }
       replyWithRecipeFacts(showcase.line, spoken);
@@ -858,7 +923,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         title: 'Groceries: ' + items.slice(0, 3).map(item => item.name).join(', ').slice(0, 150),
         savedAt: now.toISOString(), items };
       setDictatedDraft(list);
-      if (answering) replyWithRecipeFacts('I have ' + items.map(item => [item.amount, item.name].filter(Boolean).join(' ')).join(', ') + '. Save this list?', spoken);
+      if (answering || !/^(?:please )?save\b/i.test(message.trim())) replyWithRecipeFacts('I have ' + items.map(item => [item.amount, item.name].filter(Boolean).join(' ')).join(', ') + '. Save this list?', spoken);
       else await saveDictation(list, spoken);
       return true;
     }
@@ -1166,10 +1231,39 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     return true;
   };
 
+  const handleLocalPreference = async (message: string, spoken: boolean) => {
+    const intent = localPreferenceIntent(message, localPreferencePending.current);
+    if (!intent) { localPreferencePending.current = null; return false; }
+    localPreferencePending.current = null;
+    const epoch = opening.current, turn = voiceTurn.current;
+    if (spoken) {
+      ownedVoice.current = { turn, text: '' };
+      replyQueue.current?.blockForServerReply();
+    }
+    push('user', message);
+    try {
+      const result = await executeLocalPreference(intent, localPreferenceStore);
+      if (!result || epoch !== opening.current || turn !== voiceTurn.current) return true;
+      localPreferencePending.current = result.pending;
+      if (result.saved && (intent.kind === 'save-dinner' || intent.kind === 'forget-dinner')) {
+        sessionRef.current = mergeChloeSession(sessionRef.current, { constraints: { dinnerTime: intent.kind === 'save-dinner' && 'time' in intent ? intent.time : '' } });
+      }
+      replyWithRecipeFacts(result.line, spoken);
+    } catch {
+      if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts('I couldn’t verify that local save. Nothing is confirmed.', spoken);
+    }
+    return true;
+  };
+
   const answer = async (asked: string) => {
     const spoken = false;
     const content = asked.trim();
     if (!content) return;
+    const urgent = foodSafetyReply(content);
+    if (urgent && /\b(?:burning|fire|smoke|only|internal|thermometer)\b/i.test(content)) { push('user', content); replyWithRecipeFacts(urgent, false); return; }
+    if (/\b(?:captions?|voiceover|subtitles?)\b/i.test(content)) { push('user', content); replyWithRecipeFacts('That is a Studio video-editing request, not a grocery change. Open your clip in Studio for review. I haven’t edited or published any media.', false); return; }
+    if (await handleLocalPreference(content, false)) return;
+    if (chloePantryStatement(content) && /^(?:(?:i|we) (?:used|bought|discarded|threw away)\s+(?:\d|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b)|add .+ to (?:my |the )?(?:pantry|my kitchen))/i.test(content) && await handleKitchenFollowUp(content)) return;
     if (await runPhase4(content, false)) return;
     if (/^(?:let me |i(?:'ll| will) )?type instead[.!]?$/i.test(content)) {
       push('user', content);
@@ -1219,7 +1313,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     }
     if (await handleMealDecision(content, false)) return;
     if (isChloeBackchannel(content, [...linesRef.current].reverse().find(line => line.role === 'chloe')?.text || '', Boolean(
-      dictatedDraftRef.current || pendingAskRef.current || pantryDraftRef.current || weekDraftRef.current || inventoryThread.current.suggested || sessionRef.current.pendingMessage
+      localPreferencePending.current || dictatedDraftRef.current || pendingAskRef.current || pantryDraftRef.current || weekDraftRef.current || inventoryThread.current.suggested || sessionRef.current.pendingMessage
     ))) {
       // Typed acknowledgments belong in the conversation even when no reply is needed.
       push('user', content);
@@ -1410,7 +1504,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           finish(withAllergyAskOnce(ideas, content), kept?.kind === 'week-plan' ? kept : { kind: 'decide', mode: 'ideas', original: content });
           return;
         }
-        finish(mealIdeasLine(), {
+        finish(mealIdeasLine(content), {
           kind: 'decide',
           mode: 'ideas',
           original: content,
@@ -1538,7 +1632,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
 
       // Broad “what can I eat?” → concrete ideas immediately (never bounce with “What sounds right?”).
       if ((turn.kind === 'decide' && turn.mode === 'ideas') || isUndecidedCookAsk(askText)) {
-        const line = mealIdeasLine();
+        const line = mealIdeasLine(askText);
         (sessionRef.current as { lastTurn?: unknown }).lastTurn = {
           ...turn,
           kind: 'decide',
@@ -1683,9 +1777,13 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           // Clear retrieval intent only, never announce a catalog card hunt. A dish the catalog has by name shows its card.
           const dishName = String(turn.dish).replace(/\b(?:chef|chloe)\b$/i, '').trim();
           const fold = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-          const listed = await searchPublishedCatalog({ q: dishName }, 0, '', 8).then(result => result.recipes || []).catch(() => [] as Recipe[]);
+          const wanted = fold(dishName);
+          const listed = wanted ? await searchPublishedCatalog({ q: dishName }, 0, '', 8)
+            .then(result => result.recipes || []).catch(() => [] as Recipe[]) : [];
           if (turnOpening !== opening.current) return;
-          const match = listed.find(recipe => fold(recipe.title) === fold(dishName)) || writtenRecipeFor(dishName);
+          const bundled = wanted ? writtenRecipeFor(dishName) : undefined;
+          const match = wanted ? listed.find(recipe => fold(recipe.title) === wanted) ||
+            (bundled && fold(bundled.title) === wanted ? bundled : undefined) : undefined;
           if (match?.id) {
             replyText = `Here’s ${match.title}. Want the steps, or should I check what you’ll need?`;
             showMealActions(match.id, match.title, { image: match.image || '', minutes: Number(match.minutes) || undefined, detail: match.cuisine || '' });
@@ -1693,13 +1791,13 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
             replyText = `Got it, ${dishName}. Want the steps, a quicker version, or something else with that?`;
           }
         } else if (turn.kind === 'recipe') {
-          replyText = mealIdeasLine();
+          replyText = mealIdeasLine(askText);
         } else if (turn.kind === 'decide') {
-          replyText = mealIdeasLine();
+          replyText = mealIdeasLine(askText);
         } else {
           replyText = 'Tell me a dish, what’s in the fridge, or how much time you have, I’ll meet you there.';
         }
-        if (/look up|finds the card/i.test(replyText)) replyText = mealIdeasLine();
+        if (/look up|finds the card/i.test(replyText)) replyText = mealIdeasLine(askText);
       }
 
       if ((turn as { micAck?: boolean }).micAck && replyText) {
@@ -1870,7 +1968,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       }
       const last = [...linesRef.current].reverse().find((line) => line.role === 'chloe');
       if (isChloeBackchannel(said, last?.text || '', Boolean(
-        dictatedDraftRef.current || pendingAskRef.current || pantryDraftRef.current || weekDraftRef.current || inventoryThread.current.suggested || sessionRef.current.pendingMessage
+        localPreferencePending.current || dictatedDraftRef.current || pendingAskRef.current || pantryDraftRef.current || weekDraftRef.current || inventoryThread.current.suggested || sessionRef.current.pendingMessage
       ))) {
         const heard = roomSpeech.current;
         roomSpeech.current = { awaiting: false, earlierPlayback: false, responseStartedForSpeech: false, clientCut: false, providerCut: false };
@@ -1896,6 +1994,8 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         dealActive: Boolean(priceDetails || sessionRef.current.constraints?.pricingItem) || /verified|Advertised deal|weekly ad|ZIP \d{5}/i.test(last?.text || ''),
         rememberedStores: sessionRef.current.constraints?.pricingStores || [],
         rememberedItem: sessionRef.current.constraints?.pricingItem || '',
+        rememberedChannel: sessionRef.current.constraints?.pricingChannel || 'pickup',
+        awaitingItems: sessionRef.current.constraints?.awaitingPriceItems === true,
       }) || zipRememberIntent(said, { awaitingRemember: awaitingZipRemember }) || confirmForgetZipAsk(said);
       const directed = keepListening.current && (admitChloeAudio(said, {
         active: true,
@@ -1908,7 +2008,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         mealTask: sessionRef.current.mealTask,
         hasPendingConfirm: Boolean(dictatedDraftRef.current || pendingAskRef.current || pantryDraftRef.current),
         hasPendingGrocery: Boolean(dictatedDraftRef.current) || pendingAskRef.current?.name === 'update_shopping_list' || Boolean(savedListRef.current),
-      }) || Boolean(diningIntent(said)) || Boolean(groceryOrderIntent(said)) || Boolean(priceTalk) || Boolean(inventoryThread.current.active && pantryProgressIntent(said) &&
+      }) || Boolean(localPreferenceIntent(said, localPreferencePending.current) && !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || Boolean(diningIntent(said)) || Boolean(groceryOrderIntent(said)) || Boolean(priceTalk) || Boolean(inventoryThread.current.active && pantryProgressIntent(said) &&
         !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || (inventoryThread.current.awaitingItems && (isIngredientList(said)
         || /^(?:i|we) (?:still )?have /i.test(said)
         || (inventoryThread.current.checkIngredient && /^(?:\d|one\b|two\b|three\b|four\b|five\b)/i.test(said)))));
@@ -1944,6 +2044,11 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       logVoice('user-caption', said.slice(0, 140));
       setPhase('thinking');
       if (!playbackBlocked.current) setNote('');
+      const urgent = foodSafetyReply(said);
+      if (urgent && /\b(?:burning|fire|smoke|only|internal|thermometer)\b/i.test(said)) { push('user', said); replyWithRecipeFacts(urgent, true); return; }
+      if (/\b(?:captions?|voiceover|subtitles?)\b/i.test(said)) { push('user', said); replyWithRecipeFacts('That is a Studio video-editing request, not a grocery change. Open your clip in Studio for review. I haven’t edited or published any media.', true); return; }
+      if (await handleLocalPreference(said, true)) return;
+      if (chloePantryStatement(said) && /^(?:(?:i|we) (?:used|bought|discarded|threw away)\s+(?:\d|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b)|add .+ to (?:my |the )?(?:pantry|my kitchen))/i.test(said) && await handleKitchenFollowUp(said)) return;
       const openCook = entry.current.getCookView?.();
       const recall = activeCookRecall(said, openCook);
       if (recall) {
@@ -2371,7 +2476,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     captions.current.clear();
     realtimeCalls.current.clear();
     responseTurns.current.clear();
-    let startupStage = 'voice session';
+    let startupStage = 'microphone permission';
     const deadline = setTimeout(() => {
       if (realtimeAbort.current !== abort || realtime.current) return;
       logVoice('realtime-setup-timeout', startupStage);
@@ -2379,31 +2484,33 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       voiceUnavailable(startupStage === 'microphone permission'
         ? 'Microphone access timed out. Check browser permissions, then tap to retry or keep typing.'
         : 'Live voice connection timed out. Tap to retry or keep typing.');
-    }, 25000);
+    }, 70000);
     setVoiceEngine('connecting');
     setPhase('idle');
     voiceEngineRef.current = 'connecting';
     logVoice('realtime-connecting');
-    setNote('Connecting live voice…');
+    setNote('Allow microphone access. You can cancel or type instead.');
     try {
-      const cook = (sessionRef.current as { lastTurn?: { cook?: Record<string, unknown> } })?.lastTurn?.cook || null;
-      // Household preferences are optional for opening a voice session.
-      let contextTimeout: ReturnType<typeof setTimeout> | undefined;
-      const contextDeadline = new Promise<null>(resolve => {
-        contextTimeout = setTimeout(() => resolve(null), 750);
-      });
-      const life = await Promise.race([household, contextDeadline]).finally(() => clearTimeout(contextTimeout));
-      if (abort.signal.aborted) throw Error('Voice connection timed out.');
-      const { getStep } = entry.current;
-      const recipeRevision = entry.current.recipeRevision || sessionRef.current.activeRecipeRevision;
-      const recipeId = entry.current.recipeId || (recipeRevision ? sessionRef.current.activeRecipeId : undefined);
-      const servings = sessionRef.current.activeServings || entry.current.servings;
-      const step = getStep?.() ?? sessionRef.current.activeStep ?? undefined;
-      const session = await chefApi.liveVoice({ mode: 'chloe', recipeId, recipeRevision, servings, step, cook, context: liveContext(life) }, abort.signal);
-      if (abort.signal.aborted) throw Error('Voice connection timed out.');
       let resumedAfterDrop = false;
       const connection = await createVoiceTransport({
-        token: session.token,
+        token: async () => {
+          const cook = (sessionRef.current as { lastTurn?: { cook?: Record<string, unknown> } })?.lastTurn?.cook || null;
+          // Household preferences are optional for opening a voice session.
+          let contextTimeout: ReturnType<typeof setTimeout> | undefined;
+          const contextDeadline = new Promise<null>(resolve => {
+            contextTimeout = setTimeout(() => resolve(null), 750);
+          });
+          const life = await Promise.race([household, contextDeadline]).finally(() => clearTimeout(contextTimeout));
+          if (abort.signal.aborted) throw Object.assign(new Error('Voice setup was cancelled.'), { name: 'AbortError' });
+          const { getStep } = entry.current;
+          const recipeRevision = entry.current.recipeRevision || sessionRef.current.activeRecipeRevision;
+          const recipeId = entry.current.recipeId || (recipeRevision ? sessionRef.current.activeRecipeId : undefined);
+          const servings = sessionRef.current.activeServings || entry.current.servings;
+          const step = getStep?.() ?? sessionRef.current.activeStep ?? undefined;
+          const session = await chefApi.liveVoice({ mode: 'chloe', recipeId, recipeRevision, servings, step, cook, context: liveContext(life) }, abort.signal);
+          if (!session.token) throw Error('The voice service returned an incomplete session.');
+          return session.token;
+        },
         initiallyMuted: true,
         signal: abort.signal,
         onLevel: (level) => {
@@ -2457,6 +2564,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     } catch (error) {
       if (realtimeAbort.current !== abort) return false;
       realtimeAbort.current = null;
+      abort.abort();
       const err = error as { name?: string; message?: string; status?: number; detail?: string };
       if (err.name === 'AbortError') return false;
       if (err.name === 'TimeoutError') {
@@ -2467,7 +2575,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           : 'Live voice connection timed out. Tap to retry or keep typing.');
         return false;
       }
-      const detail = String(err.detail || '');
+      const detail = String(err.detail || err.message || '');
 
       const blocked = err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError'
         || err.name === 'SecurityError' || /permission denied|microphone access (?:was )?(?:denied|blocked)/i.test(err.message || '');
@@ -2488,7 +2596,10 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       logVoice('realtime-connect-failed', `${err.status || ''} ${reason}`);
       voiceUnavailable(blocked ? '' : reason === 'the voice account is out of credit'
           ? 'Live voice is out of API credit. You can keep typing here.'
-          : micReason ? 'No microphone found. You can still type.' : 'Voice couldn’t connect. You can still type.');
+          : micReason ? 'No microphone found. You can still type.'
+            : err.status === 429 ? 'Voice is busy right now. Try again shortly, or keep typing.'
+              : err.status === 409 ? 'This recipe changed. Reopen it, then try voice again.'
+                : 'Voice couldn’t connect. Tap the microphone to retry or keep typing.');
       return false;
     } finally {
       clearTimeout(deadline);
@@ -2606,9 +2717,17 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       }
       const saved = await kitchen.commitPantry(result.items, result.summary, draft.id);
       if (epoch !== opening.current) return;
+      const readback = await kitchen.pantry();
+      if (epoch !== opening.current) return;
+      const rows = (items: PantryItem[]) => items.map(item => [item.id,item.name,String(item.amount),String(item.unit || ''),item.location || 'pantry']);
+      if (JSON.stringify(rows(readback)) !== JSON.stringify(rows(result.items))) {
+        setPantryDraft(null);
+        sayKitchenResult('I couldn’t verify that update in My Kitchen. Please review the recorded quantities before trying again.');
+        return;
+      }
       setPantryDraft(null);
       if (saved) recordAction('Updated My Kitchen. ' + result.summary);
-      sayKitchenResult(saved ? 'My Kitchen is updated. ' + (result.notes[0] || result.summary) : 'That pantry update was already recorded.');
+      sayKitchenResult(saved ? 'My Kitchen is updated. ' + (draft.action.type === 'batch-add' ? result.notes.join(' ') || result.summary : result.notes[0] || result.summary) : 'That pantry update was already recorded.');
     } catch {
       if (epoch === opening.current) sayKitchenResult('I couldn’t confirm the pantry update. Your preview is still here.');
     } finally { pantrySaving.current = false; }
@@ -2931,7 +3050,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     }
     const epoch = opening.current;
     const turn = voiceTurn.current;
-    const sentence = chloePantryStatement(message);
+    const sentence = chloePantryStatement(message.split(/[.!?]\s+/)[0]);
     const useFirst = isUseFirstAsk(message);
     const day = message.trim().match(/^(?:add|save|plan) (?:it|that|that meal) (?:for|on) (monday|tuesday|wednesday|thursday|friday|saturday|sunday)[.!]?$/i)?.[1];
     const pickToPlan = day ? useFirstPick.current : null;
@@ -2960,6 +3079,10 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           : `${item.name} is the next item with a saved date. I couldn’t find a matching dinner within your current preferences.`;
         sayKitchenResult(reply || 'I couldn’t check your pantry dates.');
       } else {
+        if (!/^(?:i|we) bought\b/i.test(sentence) && /\band\s+(?:\d|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b)/i.test(sentence)) {
+          sayKitchenResult('I need to check one pantry quantity at a time, so I won’t combine those into an incorrect stock record. Tell me the first item and amount.');
+          return true;
+        }
         const stock = await kitchen.pantry();
         if (epoch !== opening.current || turn !== voiceTurn.current) return true;
         const action = parseStatement(sentence, stock);
@@ -3255,7 +3378,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   const lookupChloeRecipe = async (dish: string) => {
     const id = rememberedDishId(dish);
     const known = id ? await chefApi.recipe(id).catch(() => null) : null;
-    if (known && !requestedVersionMiss(dish, known)) return known;
+    if (known?.recipe?.id && !requestedVersionMiss(dish, known)) return known;
     const result = await resolvePublicRecipe(dish);
     if (result.status === 'needs_clarification') {
       const choices = (result.clarifications || []).map(choice => choice.label || choice.name).join(', ');
@@ -3264,7 +3387,9 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     if (result.status !== 'ready' || !result.recipe?.id) {
       throw new Error(result.error || `I couldn’t verify a complete recipe for ${dish}.`);
     }
-    return chefApi.recipe(result.recipe.id);
+    const resolved = await chefApi.recipe(result.recipe.id);
+    if (!resolved?.recipe?.id) throw new Error(`I couldn’t load the verified recipe for ${dish}. Try the recipe catalog again.`);
+    return resolved;
   };
 
   const captureSelectedDish = async (message: string, spoken: boolean) => {
@@ -3318,7 +3443,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       const howTo = /how (?:do|can) i (?:cook|make)/i.test(message);
       replyWithRecipeFacts(cookHowReply(recipe, { howTo, servings }), spoken);
     } catch (error) {
-      if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts(error instanceof Error ? error.message : 'I couldn’t load that recipe.', spoken);
+      if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts(error instanceof Error && /^(Which version|I couldn’t verify|I couldn’t load the verified recipe)/.test(error.message) ? error.message : `I couldn’t verify the recipe for ${name} just now. Try the catalog again.`, spoken);
     }
     return true;
   };
@@ -3647,15 +3772,20 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       dealActive: Boolean(priceDetails || sessionRef.current.constraints?.pricingItem) || /verified|Advertised deal|weekly ad|ZIP \d{5}/i.test(lastChloe?.text || ''),
       rememberedStores: sessionRef.current.constraints?.pricingStores || [],
       rememberedItem: sessionRef.current.constraints?.pricingItem || '',
+      rememberedChannel: sessionRef.current.constraints?.pricingChannel || 'pickup',
+      awaitingItems: sessionRef.current.constraints?.awaitingPriceItems === true,
     });
     if (price && !groceryOrderIntent(message)?.item) {
       const epoch = opening.current;
       const turn = voiceTurn.current;
       push('user', message);
       const namedItem = groceryPriceIngredient(message) || ('item' in price ? price.item : '');
-      const pricingItem = namedItem || (/\b(?:whole list|what i.m missing|missing ingredients)\b/i.test(message) ? '' : sessionRef.current.constraints?.pricingItem || '');
+      const whole = /\b(?:whole list|what i.m missing|missing ingredients)\b/i.test(message);
+      const pricingItem = whole ? '' : namedItem || sessionRef.current.constraints?.pricingItem || '';
       const pricingStores = price.stores?.length ? price.stores : (sessionRef.current.constraints?.pricingStores || []);
-      sessionRef.current = mergeChloeSession(sessionRef.current, { constraints: { pricingItem, pricingStores } });
+      const namedFoods = 'items' in price && Array.isArray(price.items) ? price.items : groceryPriceFoods(message);
+      const pricingItems = whole ? [] : (namedFoods.length ? namedFoods : namedItem && namedItem !== sessionRef.current.constraints?.pricingItem ? [namedItem] : sessionRef.current.constraints?.pricingItems || (pricingItem ? [pricingItem] : []));
+      sessionRef.current = mergeChloeSession(sessionRef.current, { constraints: { pricingItem, pricingItems, pricingStores, pricingChannel: price.channel } });
       if (price.kind === 'places') {
         const store = price.stores?.[0] || 'that store';
         replyWithRecipeFacts(`I’ll check ${store} locations serving ${price.zip}. ZIP-level distance is approximate, and this lookup doesn’t quote a price.`, spoken);
@@ -3682,9 +3812,14 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         ? (await kitchen.groceryLists().catch(() => [])).find(item => item.id === listId)
         : undefined;
       if (epoch !== opening.current || turn !== voiceTurn.current) return true;
-      const foods = groceryPriceFoods(message);
-      const items = foods.length ? foods : (pricingItem ? [pricingItem] : groceryPriceItems(preview, list));
+      const items = pricingItems.length ? pricingItems : groceryPriceItems(preview, list);
       setPriceDetails(null);
+      if (!items.length) {
+        sessionRef.current = mergeChloeSession(sessionRef.current, { constraints: { awaitingPriceItems:true, awaitingZipRemember:false } });
+        replyWithRecipeFacts(`ZIP ${price.zip} for ${price.channel === 'in-store' ? 'in-store shopping' : price.channel}. Which groceries should I compare? Name the items or make a grocery list first. I haven’t priced an empty basket.`, spoken);
+        return true;
+      }
+      sessionRef.current = mergeChloeSession(sessionRef.current, { constraints: { awaitingPriceItems:false } });
       const query = new URLSearchParams({
         zip: price.zip,
         channel: price.channel || 'pickup',
@@ -4242,7 +4377,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       checkKitchen,
       AsyncStorage.getItem(suggestionKey).catch(() => 'quiet'),
     ]);
-    if (epoch !== opening.current || welcomeVersion.current !== version || suggestions === 'quiet') return;
+    if (epoch !== opening.current || welcomeVersion.current !== version || !proactiveEnabled(suggestions)) return;
     const meal = sessionRef.current.mealTask;
     if (meal?.delegated) {
       showMealActions(meal.recipeId, meal.options?.[0]?.title || '');
@@ -4251,6 +4386,17 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     const tonight = week && pendingPlanMeals({ ...week, start: week.start || isoDay(startOf(week)) }, isoDay(new Date())).find(entry => (!entry.meal || entry.meal === 'dinner') && !entry.kind);
     const openingLine = chloeOpening({ active, guide, outcome, dinner: tonight, returning: linesRef.current.length > 0, stocked: inventory.status === 'stocked' });
     const send = (text: string) => () => { void answer(text); };
+    if (['hello','new'].includes(openingLine.kind) && inventory.saved) {
+      const [plan, outcomes, seen] = await Promise.all([readVoiceWeek().catch(()=>null), kitchen.cookOutcomes().catch(()=>[]), AsyncStorage.getItem(suggestionKey+'.lastKitchenHint').catch(()=>null)]);
+      const hint = kitchenProactiveSuggestion({ enabled:true, inventory:inventory.saved, meals:plan?.meals, outcomes });
+      if (epoch !== opening.current || welcomeVersion.current !== version || !proactiveEnabled(await AsyncStorage.getItem(suggestionKey).catch(()=>null))) return;
+      if (hint && hint.key !== seen) {
+        await AsyncStorage.setItem(suggestionKey+'.lastKitchenHint',hint.key).catch(()=>undefined);
+        if (epoch !== opening.current || welcomeVersion.current !== version || !proactiveEnabled(await AsyncStorage.getItem(suggestionKey).catch(()=>null))) return;
+        setWelcome({line:hint.line,actions:[{label:hint.label,run:send(hint.request)},{label:'Dismiss',run:()=>setWelcome(null)}]});
+        return;
+      }
+    }
     const actions: { label: string; run: () => void }[] = [];
     if (openingLine.kind === 'resume' || openingLine.kind === 'check') {
       actions.push({ label: 'Resume cooking', run: active
@@ -4342,6 +4488,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   };
 
   const closeMode = (destination?: string) => {
+    localPreferencePending.current = null;
     awaitingGroceries.current = false;
     setPantryDraft(null);
     setPriceDetails(null);
@@ -4374,7 +4521,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     if (request.immersive === false) return;
     if (request.immersive !== true && !request.listen) return;
     openModeRef.current(request);
-  }), []);
+  }, request => request.immersive !== false && (request.immersive === true || Boolean(request.listen))), []);
 
   const startRealtimeRef = useRef(startRealtime);
   startRealtimeRef.current = startRealtime;
@@ -4519,7 +4666,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   if (!open) return null;
 
   const micLive = realtimeOn && phase !== 'paused';
-  const voiceDown = note.startsWith('Voice couldn’t connect.') && voiceEngine === 'off' && !micBlocked;
+  const voiceDown = phase === 'offline' && voiceEngine === 'off' && !micBlocked;
   const statusLabel = voiceDown
     ? 'Tap the mic to connect'
     : voiceEngine === 'connecting'
@@ -4535,6 +4682,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   const cookView = entry.current.getCookView?.();
 
   const resetThread = () => {
+    localPreferencePending.current = null;
     inventoryThread.current = { removed: new Set(), confirmed: [], fridgeEmpty: false, awaitingItems: false, active: false, suggested: null as { id: string; servings?: number } | null, enteringItems: false, checkIngredient: '', recentlySuggested: [] as string[], saveStatement: '' };
     setInventoryActions(false);
     setMenuOpen(false);
@@ -4667,6 +4815,10 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   const voiceLive = micLive || phase === 'speaking' || phase === 'thinking' || voiceEngine === 'connecting';
   const liveTalk = historyOpen || chatOpen || busy || Boolean(interim) || voiceLive;
   const canvasCalm = !liveTalk && !showingWork;
+  const voiceStageDark = scheme === 'dark';
+  const idleSphere = !cookView && !historyOpen && !chatOpen && !micBlocked && !showingWork;
+  const stageInk=colors.text;
+  const stageMuted=colors.textMuted;
   const canvasLines = liveTalk ? currentCanvasLines(history, historyOpen) : [];
   const runAsk = (action: { label: string; request: string }) => {
     if (busy || confirmationBusy.current) return;
@@ -4699,17 +4851,18 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   return (
     <Animated.View
       accessibilityViewIsModal
-      style={[styles.root, { opacity: fade, backgroundColor: '#F4F1EA', paddingTop: insets.top + 10, paddingBottom: Math.max(insets.bottom, 12) }]}
+      style={[styles.root, { opacity: fade, backgroundColor: colors.background, paddingTop: insets.top + 10, paddingBottom: Math.max(insets.bottom, 12) }]}
     >
+      <LinearGradient pointerEvents="none" colors={voiceStageDark?['#101014','#231D31','#101015']:['#FAFAF8','#F1EEF7','#FAFAF8']} start={{x:0,y:0}} end={{x:1,y:1}} style={StyleSheet.absoluteFillObject}/>
       <View style={styles.shell}>
         <View style={styles.topRow}>
-          <Text style={styles.quietMark}>chloe.</Text>
+          <Text style={[styles.quietMark,{color:stageInk}]}>chloe.</Text>
           <View style={styles.iconRow}>
             <Pressable accessibilityRole="button" accessibilityLabel={historyOpen ? 'Show the current moment' : 'Conversation history'} onPress={() => setHistoryOpen((value) => !value)} style={styles.historyBtn}>
-              <Text style={styles.historyLabel}>{historyOpen ? 'Now' : 'History'}</Text>
+              <Text style={[styles.historyLabel,{color:stageMuted}]}>{historyOpen ? 'Now' : 'History'}</Text>
             </Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel="Close Chloe" onPress={() => closeMode()} style={styles.historyBtn}>
-              <Icon name="close" size={16} color="#929991" />
+              <Icon name="close" size={16} color={stageMuted} />
             </Pressable>
           </View>
         </View>
@@ -4722,20 +4875,29 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
             </Text>) : null}
           </View>
         ) : null}
-        {!cookView ? <View style={{ alignItems: 'center', paddingVertical: 8 }}><IntelligenceSphere phase={phase} size={showingWork ? 72 : 112} /></View> : null}
+        {!cookView ? <View style={{ alignItems: 'center', paddingVertical: idleSphere?16:8 }}><IntelligenceSphere phase={phase} size={idleSphere?Math.min(218,canvasHeight*0.28):showingWork||chatOpen||historyOpen?72:112} /></View> : null}
         <View style={[styles.hero, canvasCalm && !cookView && styles.heroQuiet]}>
-          {cookView || micLive || phase === 'speaking' || phase === 'thinking' || busy ? <Hairline expanded={micLive || phase === 'speaking' || phase === 'thinking' || busy} reduce={reduce} wave={wave} /> : null}
+          {micLive && !cookView ? <View style={{alignItems:'center',paddingVertical:8}}><Waveform active={micLive && phase!=='speaking'} color={colors.accent} height={36}/></View> : cookView || phase === 'speaking' || phase === 'thinking' || busy ? <Hairline expanded={phase === 'speaking' || phase === 'thinking' || busy} reduce={reduce} wave={wave} /> : null}
           {canvasCalm && !cookView ? (
-            <Text accessibilityRole="header" style={styles.calmTitle}>What are we cooking?</Text>
+            <View style={styles.calmActions}>
+              <Text accessibilityRole="header" style={[styles.calmTitle,{color:stageInk}]}>I’m here. Just talk.</Text>
+              <Text style={[styles.calmSub,{color:stageMuted}]}>Your kitchen companion, ready when you are.</Text>
+              {!pausedCook && canvasHeight >= 650 ? <View style={styles.promptGrid}>
+                {['What should I cook?', 'Use my pantry', 'Make a grocery list', 'Plan my week'].map(prompt => <Pressable key={prompt} accessibilityRole="button" onPress={() => void answer(prompt)} style={({pressed})=>[styles.promptCard,voiceStageDark&&{backgroundColor:pressed?colors.accentSoft:colors.surfaceSoft,borderColor:colors.line},!voiceStageDark&&pressed&&{backgroundColor:colors.accentSoft}]}><Text style={[styles.promptText,{color:stageInk}]}>{prompt}</Text><Icon name="chev" color={stageMuted} size={16}/></Pressable>)}
+              </View> : null}
+              <Pressable accessibilityRole="button" onPress={() => { setHistoryOpen(false); setChatOpen(true); setTimeout(() => composerRef.current?.focus(), 60); }} style={[styles.typePrompt,{backgroundColor:colors.accentFill,borderWidth:1,borderColor:colors.accentFill}]}><Icon name="chat" color={colors.onAccent} size={18}/><Text style={styles.typePromptText}>Type a message</Text></Pressable>
+            </View>
           ) : micLive && phase !== 'speaking' ? <>
-            <Text style={styles.stateLabel} accessibilityLiveRegion="polite">Listening</Text>
-            {interim ? <Text style={styles.listenQuote}>{interim}</Text> : null}
+            <Text style={[styles.stateLabel,{color:stageMuted}]} accessibilityLiveRegion="polite">Listening</Text>
+            {interim ? <Text style={[styles.listenQuote,{color:stageInk}]}>{interim}</Text> : null}
+            {!historyOpen && !interim && latestChloe?.text && !cookView
+              ? <Text numberOfLines={4} style={[styles.answerLine,{color:stageInk}]} accessibilityLabel={'Latest Chloe answer: ' + latestChloe.text}>{latestChloe.text}</Text> : null}
           </> : phase === 'thinking' || busy ? <>
             <Text style={styles.stateLabel} accessibilityLiveRegion="polite">Working</Text>
             {note ? <Text style={styles.calmHint}>{note}</Text> : null}
           </> : <>
-            {!historyOpen && latestChloe?.text && !cookView ? <Text style={styles.answerLine}>{latestChloe.text}</Text> : null}
-            <Text style={styles.stateLabel} accessibilityLiveRegion="polite">{statusLabel}</Text>
+            {!historyOpen && latestChloe?.text && !cookView ? <Text numberOfLines={4} style={styles.answerLine}>{latestChloe.text}</Text> : null}
+            <Text style={[styles.stateLabel,{color:stageMuted}]} accessibilityLiveRegion="polite">{statusLabel}</Text>
           </>}
         </View>
 
@@ -4767,7 +4929,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         )))}
         {busy ? <Text style={styles.status} accessibilityLiveRegion="polite">Thinking…</Text> : null}
         {interim && !(micLive && phase !== 'speaking') ? <Text style={styles.interim}>{interim}</Text> : null}
-        {note && phase !== 'thinking' && !busy && voiceEngine !== 'connecting' && !/^Voice couldn’t connect\./.test(note) ? <Text style={styles.note}>{note}</Text> : null}
+        {note && phase !== 'thinking' && !busy ? <Text accessibilityLiveRegion="polite" style={styles.note}>{note}</Text> : null}
         {dinner.snapshot.ok ? (
           <View style={styles.cameraPanel} accessibilityLabel="Dinner plan">
             <Text accessibilityRole="header" style={styles.cameraNote}>Dinner at {dinner.snapshot.target}</Text>
@@ -4884,8 +5046,9 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
             <Pressable accessibilityRole="button" accessibilityLabel="No, cancel" onPress={() => void answerPendingAsk(false)} style={styles.topBtn}><Text style={styles.note}>No</Text></Pressable>
           </View>
         ) : null}
-      </ScrollView>
 
+      {/* Action cards and quotes share the constrained transcript scroll area.
+          Keep the composer and microphone outside this area at every viewport. */}
       {cameraChoices ? <View style={styles.welcomePanel}>
         <View style={styles.permissionRow}>
           <Text accessibilityRole="header" style={styles.welcomeTitle}>What are we looking at?</Text>
@@ -5105,6 +5268,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         </ScrollView>
         )}
       </Animated.View> : null}
+      </ScrollView>
       {micBlocked && voiceEngine === 'off' ? (
         <View style={styles.permissionNotice} accessibilityLiveRegion="polite">
           <View style={styles.permissionRow}>
@@ -5139,31 +5303,31 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           onSubmitEditing={sendDraft}
         />
         <Pressable accessibilityRole="button" accessibilityLabel="Send" disabled={busy || !draft.trim()} onPress={sendDraft} style={[styles.send, (busy || !draft.trim()) && { opacity: 0.45 }]}>
-          <Icon name="arrowUp" size={18} color="#14300C" />
+          <Icon name="arrowUp" size={18} color={colors.onAccent} />
         </Pressable>
       </View> : null}
       <View style={styles.dock}>
         <View style={styles.dockItem}>
           <Pressable accessibilityRole="button" accessibilityLabel="Camera" accessibilityState={{ expanded: cameraChoices }} onPress={() => { setChatOpen(false); setHistoryOpen(false); setCameraChoices((value) => !value); }} style={styles.quietControl}>
-            <Icon name="camera" size={20} color="#202720" />
+            <Icon name="camera" size={20} color={stageInk} />
           </Pressable>
-          <Text style={styles.dockLabel}>Camera</Text>
+          <Text style={[styles.dockLabel,{color:stageMuted}]}>Camera</Text>
         </View>
         <View style={styles.dockItem}>
           <Pressable accessibilityRole="button" accessibilityLabel={voiceEngine === 'connecting' ? 'Cancel connection' : playbackBlocked.current ? 'Enable Chloe audio' : micLive ? 'Stop' : realtimeOn ? 'Unmute microphone' : micBlocked ? 'Retry microphone' : phase === 'offline' ? 'Reconnect voice' : 'Microphone'} onPress={onMicPress} style={[styles.quietControl, styles.primaryVoiceControl]}>
-            <Icon name="mic" size={18} color="#141414" />
+            <Icon name="mic" size={24} color={colors.onAccent} />
           </Pressable>
-          <Text style={styles.dockLabel}>{micLive ? 'Stop' : 'Mic'}</Text>
+          <Text style={[styles.dockLabel,{color:stageMuted}]}>{micLive ? 'Stop' : 'Mic'}</Text>
         </View>
         <View style={styles.dockItem}>
           <Pressable accessibilityRole="button" accessibilityLabel={chatOpen ? 'Hide keyboard' : 'Keyboard'} accessibilityState={{ expanded: chatOpen }} onPress={() => { setHistoryOpen(false); setCameraChoices(false); setChatOpen((value) => !value); if (!chatOpen) setTimeout(() => composerRef.current?.focus(), 60); }} style={[styles.quietControl, chatOpen && styles.quietControlOn]}>
-            <Icon name="chat" size={20} color="#202720" />
+            <Icon name="chat" size={20} color={stageInk} />
           </Pressable>
-          <Text style={styles.dockLabel}>Keyboard</Text>
+          <Text style={[styles.dockLabel,{color:stageMuted}]}>Keyboard</Text>
         </View>
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel="Meet Chloe" onPress={() => setMeetOpen(true)} style={styles.meetBtn}>
-        <Text style={styles.meetLink}>Meet Chloe</Text>
+        <Text style={[styles.meetLink,{color:stageMuted}]}>Meet Chloe</Text>
       </Pressable>
       </View>
       {meetOpen ? (
@@ -5175,11 +5339,13 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+function createVoiceStyles(colors: ThemeColors) {
+  const { NIGHT, IVORY, MUTED, GOLD, OLIVE, LIME, SIGNAL, CARD, LINE } = voiceColors(colors);
+  return StyleSheet.create({
   root: {
     ...StyleSheet.absoluteFillObject,
     zIndex: 5000,
-    backgroundColor: '#F4F1EA',
+    backgroundColor: colors.background,
     paddingHorizontal: 24,
     ...(Platform.OS === 'web' ? {
       position: 'fixed',
@@ -5194,38 +5360,45 @@ const styles = StyleSheet.create({
   wordmarkMark: { width: 28, height: 28, borderRadius: 8, backgroundColor: SIGNAL, alignItems: 'center', justifyContent: 'center' },
   wordmarkText: { color: IVORY, fontFamily: 'Figtree_700Bold', fontSize: 20, letterSpacing: -0.4 },
   iconRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  roundBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: CARD, borderWidth: 1, borderColor: LINE, shadowColor: '#203027', shadowOpacity: 0.05, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
-  roundBtnOn: { backgroundColor: '#E5EDD8', borderColor: '#19392E' },
-  quietMark: { color: '#141414', fontFamily: 'Fraunces_600SemiBold', fontSize: 18, letterSpacing: -0.3 },
+  roundBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: CARD, borderWidth: 1, borderColor: LINE, shadowColor: '#101014', shadowOpacity: 0.05, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
+  roundBtnOn: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
+  quietMark: { color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 25, letterSpacing: -0.3 },
   hairWrap: { height: 36, alignItems: 'center', justifyContent: 'center', marginBottom: 28 },
-  hair: { width: 56, height: 1, backgroundColor: '#8EA08A' },
+  hair: { width: 56, height: 1, backgroundColor: colors.accent },
   historyBtn: { minHeight: 36, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' },
-  historySearch: { minHeight: 44, borderRadius: 14, backgroundColor: '#FFFFFF', paddingHorizontal: 12, color: '#181C19', fontFamily: 'Figtree_400Regular', fontSize: 16 },
-  historyLabel: { color: '#929991', fontFamily: 'Figtree_500Medium', fontSize: 13 },
-  calmTitle: { color: '#141414', fontFamily: 'Fraunces_600SemiBold', fontSize: 28, lineHeight: 34, letterSpacing: -0.4, textAlign: 'center' },
-  stateLabel: { color: '#6E6A62', fontFamily: 'Figtree_500Medium', fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', marginTop: 18 },
+  historySearch: { minHeight: 44, borderRadius: 14, backgroundColor: colors.surface, paddingHorizontal: 12, color: colors.text, fontFamily: 'Figtree_400Regular', fontSize: 16 },
+  historyLabel: { color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 13 },
+  calmActions: { alignItems:'center',width:'100%',maxWidth:540,gap:12,paddingVertical:8 },
+  calmSub: { color:colors.textMuted,fontFamily:'Figtree_400Regular',fontSize:15,lineHeight:21,textAlign:'center' },
+  promptGrid: { flexDirection:'row',flexWrap:'wrap',gap:8,width:'100%' },
+  promptCard: { flexBasis:'46%',flexGrow:1,minHeight:46,borderRadius:14,paddingHorizontal:12,paddingVertical:9,borderWidth:1,borderColor:colors.line,backgroundColor:colors.surface,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:4 },
+  promptText: { color:colors.accent,fontFamily:'Figtree_600SemiBold',fontSize:14,flex:1 },
+  typePrompt: { backgroundColor:colors.accentFill,borderRadius:14,minHeight:46,alignItems:'center',justifyContent:'center',paddingHorizontal:20,flexDirection:'row',gap:8 },
+  typePromptText: { color:colors.onAccent,fontFamily:'Figtree_600SemiBold',fontSize:15 },
+  calmTitle: { color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 39, lineHeight: 44, letterSpacing: -0.7, textAlign: 'center' },
+  stateLabel: { color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', marginTop: 18 },
   silk: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, height: 56, marginBottom: 18 },
-  silkBar: { width: 3, borderRadius: 3, backgroundColor: '#91AA96' },
-  listenQuote: { color: '#141414', fontFamily: 'Fraunces_600SemiBold', fontSize: 22, lineHeight: 28, textAlign: 'center', marginTop: 16 },
-  answerLine: { color: '#181C19', fontFamily: 'Figtree_400Regular', fontSize: 17, lineHeight: 26, textAlign: 'center', marginBottom: 12 },
-  thinkPill: { marginTop: 16, backgroundColor: '#E7ECE4', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, maxWidth: 320 },
-  thinkPillText: { color: '#181C19', fontFamily: 'Figtree_500Medium', fontSize: 14, lineHeight: 20, textAlign: 'center' },
-  calmHint: { color: '#6E6A60', fontFamily: 'Fraunces_600SemiBold', fontSize: 18, marginTop: 12, textAlign: 'center' },
+  silkBar: { width: 3, borderRadius: 3, backgroundColor: colors.accent },
+  listenQuote: { color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 22, lineHeight: 28, textAlign: 'center', marginTop: 16 },
+  answerLine: { color: colors.text, fontFamily: 'Figtree_400Regular', fontSize: 17, lineHeight: 26, textAlign: 'center', marginBottom: 12 },
+  thinkPill: { marginTop: 16, backgroundColor: colors.surfaceSoft, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, maxWidth: 320 },
+  thinkPillText: { color: colors.text, fontFamily: 'Figtree_500Medium', fontSize: 14, lineHeight: 20, textAlign: 'center' },
+  calmHint: { color: colors.textMuted, fontFamily: 'Figtree_700Bold', fontSize: 18, marginTop: 12, textAlign: 'center' },
   meetBtn: { alignSelf: 'center', minHeight: 32, justifyContent: 'center', marginBottom: 4 },
-  meetLink: { color: '#6E6A62', fontFamily: 'Figtree_400Regular', fontSize: 11, letterSpacing: 0.4 },
+  meetLink: { color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 11, letterSpacing: 0.4 },
   dockItem: { alignItems: 'center', gap: 6 },
-  dockLabel: { color: '#6E6A62', fontFamily: 'Figtree_400Regular', fontSize: 10, letterSpacing: 0.6 },
-  meetLayer: { ...StyleSheet.absoluteFillObject, zIndex: 30, backgroundColor: '#1B3328' },
+  dockLabel: { color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 10, letterSpacing: 0.6 },
+  meetLayer: { ...StyleSheet.absoluteFillObject, zIndex: 30, backgroundColor: '#131217' },
   hero: { alignItems: 'center', justifyContent: 'flex-start', width: '100%', paddingTop: 12 },
-  thinkingMark: { width: 50, height: 50, borderRadius: 25, borderWidth: 6, borderColor: '#91AA96', backgroundColor: '#EFF4EF' },
-  primaryVoiceControl: { backgroundColor: 'transparent' },
-  heroQuiet: { flex: 1, justifyContent: 'center', paddingTop: 0 },
+  thinkingMark: { width: 50, height: 50, borderRadius: 25, borderWidth: 6, borderColor: colors.accent, backgroundColor: colors.surfaceSoft },
+  primaryVoiceControl: { backgroundColor: colors.accentFill, width: 66, height: 66, borderRadius: 33, borderWidth: 2, borderColor: colors.accent },
+  heroQuiet: { flexGrow: 1, flexShrink: 1, justifyContent: 'center', paddingTop: 0, paddingBottom: 12 },
   heroName: { color: NIGHT, fontFamily: 'Figtree_700Bold', fontSize: 22, letterSpacing: -0.4, textAlign: 'center' },
   heroRole: { color: MUTED, fontFamily: 'Figtree_500Medium', fontSize: 13, marginTop: 4, letterSpacing: 0.2, textAlign: 'center' },
   statusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 24, marginTop: 10 },
   statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: LINE },
   statusDotOn: { backgroundColor: OLIVE },
-  heroStatus: { color: '#929991', fontFamily: 'Figtree_500Medium', fontSize: 13, letterSpacing: 0.1, marginTop: 10 },
+  heroStatus: { color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 13, letterSpacing: 0.1, marginTop: 10 },
   askBlock: { width: '100%', maxWidth: 460, alignItems: 'center', marginTop: 28 },
   askStage: { width: '100%', height: 168, position: 'relative', overflow: 'hidden' },
   askLayer: { position: 'absolute', left: 0, right: 0, top: 0, height: 168, justifyContent: 'center' },
@@ -5237,10 +5410,10 @@ const styles = StyleSheet.create({
   transcriptQuiet: { flexGrow: 1, flex: 1 },
   dock: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 18, paddingTop: 12, paddingBottom: 8 },
   quietControl: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
-  quietControlOn: { backgroundColor: '#D5E0D4' },
+  quietControlOn: { backgroundColor: colors.accentSoft },
   actionPanel: { backgroundColor: CARD, borderColor: LINE, borderWidth: 1, borderRadius: 22, padding: 16, marginVertical: 12, zIndex: 3 },
   cameraChoiceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  cameraChoice: { flex: 1, minWidth: 126, padding: 16, gap: 8, borderRadius: 18, backgroundColor: '#EDF0E7', borderWidth: 1, borderColor: LINE },
+  cameraChoice: { flex: 1, minWidth: 126, padding: 16, gap: 8, borderRadius: 18, backgroundColor: colors.surfaceSoft, borderWidth: 1, borderColor: LINE },
   welcomePanel: { backgroundColor: 'transparent', borderWidth: 0, paddingVertical: 8, marginBottom: 8, gap: 12 },
   welcomeTitle: { color: IVORY, fontFamily: 'Figtree_700Bold', fontSize: 22, lineHeight: 28, letterSpacing: -0.3 },
   recommendationHeader: { gap: 12 },
@@ -5251,39 +5424,39 @@ const styles = StyleSheet.create({
   resumeAsk: { color: NIGHT, fontFamily: 'Figtree_600SemiBold', fontSize: 16, lineHeight: 22, letterSpacing: -0.2, textAlign: 'center' },
   resumeRule: { height: 1, backgroundColor: LINE },
   resumeRow: { flexDirection: 'row', gap: 10 },
-  resumeGo: { flex: 1, minHeight: 48, borderRadius: 14, backgroundColor: NIGHT, alignItems: 'center', justifyContent: 'center' },
-  resumeGoText: { color: '#FFFFFF', fontFamily: 'Figtree_700Bold', fontSize: 15, letterSpacing: 0.2 },
-  resumeQuiet: { flex: 1, minHeight: 48, borderRadius: 16, borderWidth: 1, borderColor: LINE, backgroundColor: '#F8F6F0', alignItems: 'center', justifyContent: 'center' },
+  resumeGo: { flex: 1, minHeight: 48, borderRadius: 14, backgroundColor: colors.accentFill, alignItems: 'center', justifyContent: 'center' },
+  resumeGoText: { color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 15, letterSpacing: 0.2 },
+  resumeQuiet: { flex: 1, minHeight: 48, borderRadius: 16, borderWidth: 1, borderColor: LINE, backgroundColor: colors.surfaceSoft, alignItems: 'center', justifyContent: 'center' },
   resumeQuietText: { color: NIGHT, fontFamily: 'Figtree_600SemiBold', fontSize: 15 },
   recommendationActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 14 },
-  recipePrimary: { minHeight: 44, paddingHorizontal: 16, borderRadius: 12, backgroundColor: '#FFF1D8', justifyContent: 'center' },
+  recipePrimary: { minHeight: 44, paddingHorizontal: 16, borderRadius: 12, backgroundColor: colors.accentSoft, justifyContent: 'center' },
   recommendationCopy: { gap: 3 },
-  primaryWelcomeTile: { backgroundColor: '#FFF1D8' },
+  primaryWelcomeTile: { backgroundColor: colors.accentSoft },
   welcomeTile: { gap: 6, justifyContent: 'space-between' },
-  welcomePressed: { backgroundColor: '#E4E6DE' },
+  welcomePressed: { backgroundColor: colors.accentSoft },
   actionRail: { gap: 12 },
-  actionTile: { width: 148, minHeight: 72, borderRadius: 18, padding: 16, justifyContent: 'center', backgroundColor: '#EDF0E7', borderWidth: 1, borderColor: LINE },
-  liveMic: { borderRadius: 24, backgroundColor: '#EDF0E7' },
+  actionTile: { width: 148, minHeight: 72, borderRadius: 18, padding: 16, justifyContent: 'center', backgroundColor: colors.surfaceSoft, borderWidth: 1, borderColor: LINE },
+  liveMic: { borderRadius: 24, backgroundColor: colors.surfaceSoft },
   micRing: { position: 'absolute', width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: GOLD },
   menuButton: { minWidth: 64, minHeight: 44, alignItems: 'flex-end', justifyContent: 'center' },
   menu: { alignSelf: 'flex-end', backgroundColor: CARD, borderRadius: 16, paddingHorizontal: 16, borderWidth: 1, borderColor: LINE },
   menuItem: { minHeight: 44, justifyContent: 'center' },
   cookCard: { backgroundColor: 'transparent', gap: 10, paddingTop: 28, paddingHorizontal: 8 },
-  cookProgressLabel: { color: '#6E6A62', fontFamily: 'Figtree_400Regular', fontSize: 11, letterSpacing: 1.2, textTransform: 'uppercase' },
+  cookProgressLabel: { color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 11, letterSpacing: 1.2, textTransform: 'uppercase' },
   cookProgress: { height: 3, borderRadius: 3, backgroundColor: LINE, overflow: 'hidden' },
   cookProgressFill: { height: '100%', backgroundColor: GOLD },
   savedListCard: { backgroundColor: CARD, borderColor: LINE, borderWidth: 1, gap: 8, padding: 18, borderRadius: 22 },
-  cookTitle: { color: '#141414', fontFamily: 'Fraunces_600SemiBold', fontSize: 32, lineHeight: 38, letterSpacing: -0.4 },
+  cookTitle: { color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 32, lineHeight: 38, letterSpacing: -0.4 },
   cookInstructions: { maxHeight: 144 },
   cookInstructionText: { fontFamily: 'Figtree_600SemiBold', fontSize: 20, lineHeight: 28, color: IVORY },
   cookNext: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', marginVertical: 8 },
-  cookNextText: { color: '#141414', fontFamily: 'Figtree_500Medium', fontSize: 13, letterSpacing: 0.4 },
+  cookNextText: { color: colors.text, fontFamily: 'Figtree_500Medium', fontSize: 13, letterSpacing: 0.4 },
   cookTimers: { maxHeight: 46 },
-  timer: { color: '#141414', fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 28, letterSpacing: 0.4 },
+  timer: { color: colors.text, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 28, letterSpacing: 0.4 },
   voiceBar: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, marginTop: 12, paddingHorizontal: 16, borderRadius: 18, backgroundColor: CARD, borderWidth: 1, borderColor: LINE },
   wave: { flexDirection: 'row', gap: 5, alignItems: 'center', height: 36 },
   waveSmall: { height: 18, gap: 3 },
-  waveBar: { width: 3, borderRadius: 3, backgroundColor: '#64836D' },
+  waveBar: { width: 3, borderRadius: 3, backgroundColor: colors.accent },
   inventoryActions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16 },
   marketPanel: { padding: 14, marginBottom: 8, borderWidth: 1, borderColor: LINE, borderRadius: 22, backgroundColor: CARD },
   marketTitle: { color: IVORY, fontFamily: 'Figtree_700Bold', fontSize: 18, flexShrink: 1 },
@@ -5291,14 +5464,14 @@ const styles = StyleSheet.create({
   cardRail: { gap: 10 },
   glassCard: { gap: 6, paddingVertical: 8, backgroundColor: 'transparent' },
   glassPhoto: { width: '100%', aspectRatio: 4 / 3, maxHeight: 300, borderRadius: 22, overflow: 'hidden' },
-  photoPending: { backgroundColor: '#E7ECE4', alignItems: 'center', justifyContent: 'center', gap: 8, maxHeight: 160 },
-  photoPendingText: { color: '#5E6B63', fontFamily: 'Figtree_600SemiBold', fontSize: 13 },
-  marketQuote: { padding: 12, marginTop: 8, gap: 5, borderRadius: 14, backgroundColor: '#EFF2ED' },
-  marketProduct: { color: '#202720', fontFamily: 'Figtree_500Medium', fontSize: 16, flexShrink: 1 },
-  marketPrice: { color: '#202720', fontFamily: 'Figtree_500Medium', fontSize: 22 },
-  marketMeta: { color: '#3D4A40', fontFamily: 'Figtree_500Medium', fontSize: 14, lineHeight: 20 },
-  couponAd: { width: '100%', height: 180, borderRadius: 12, backgroundColor: '#F6F1EA' },
-  permissionNotice: { paddingHorizontal: 16, paddingVertical: 8, backgroundColor: '#EDF0E7', borderRadius: 16, marginBottom: 12, borderWidth: 1, borderColor: LINE },
+  photoPending: { backgroundColor: colors.surfaceSoft, alignItems: 'center', justifyContent: 'center', gap: 8, maxHeight: 160 },
+  photoPendingText: { color: colors.textMuted, fontFamily: 'Figtree_600SemiBold', fontSize: 13 },
+  marketQuote: { padding: 12, marginTop: 8, gap: 5, borderRadius: 14, backgroundColor: colors.surfaceSoft },
+  marketProduct: { color: colors.text, fontFamily: 'Figtree_500Medium', fontSize: 16, flexShrink: 1 },
+  marketPrice: { color: colors.text, fontFamily: 'Figtree_500Medium', fontSize: 22 },
+  marketMeta: { color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 14, lineHeight: 20 },
+  couponAd: { width: '100%', height: 180, borderRadius: 12, backgroundColor: colors.surfaceSoft },
+  permissionNotice: { paddingHorizontal: 16, paddingVertical: 8, backgroundColor: colors.surfaceSoft, borderRadius: 16, marginBottom: 12, borderWidth: 1, borderColor: LINE },
   permissionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', columnGap: 12 },
   helpButton: { minHeight: 44, justifyContent: 'center' },
   composerIcon: { width: 44, height: 48, alignItems: 'center', justifyContent: 'center' },
@@ -5334,7 +5507,7 @@ const styles = StyleSheet.create({
   },
   cameraNote: { color: MUTED, fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18 },
   captureBtn: { minHeight: 44, paddingHorizontal: 16, borderRadius: 14, backgroundColor: LIME, justifyContent: 'center' },
-  captureText: { color: '#10160F', fontFamily: 'Figtree_700Bold', fontSize: 14 },
+  captureText: { color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 14 },
   secondaryBtn: {
     minHeight: 44,
     paddingHorizontal: 14,
@@ -5355,5 +5528,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     backgroundColor: 'transparent',
   },
-  send: { width: 44, height: 44, borderRadius: 14, backgroundColor: GOLD, alignItems: 'center', justifyContent: 'center' },
+  send: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.accentFill, alignItems: 'center', justifyContent: 'center' },
 });
+}

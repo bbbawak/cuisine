@@ -24,14 +24,14 @@ export function useExpiryAlerts(accountId: string | undefined, suggestionKey: st
           AsyncStorage.getItem('cuisine.chefUseKitchen'),
           AsyncStorage.getItem(suggestionKey),
         ]);
-        if (suggestions === 'quiet' || preference === 'off' || !mounted || String(AppState.currentState) === 'background') return;
+        if (suggestions !== 'enabled' || preference === 'off' || !mounted || String(AppState.currentState) === 'background') return;
         const pantry = await kitchen.pantry();
         if (!mounted) return;
         const previous = JSON.parse(raw || '[]');
         const seen = new Set<string>(Array.isArray(previous) ? previous : []);
         const due = pantryExpiries(pantry).filter((item) => item.days >= 0 && !seen.has(expiryAlertKey(item)));
         if (!due.length) return;
-        if (await AsyncStorage.getItem(suggestionKey) === 'quiet' || !mounted) return;
+        if (await AsyncStorage.getItem(suggestionKey) !== 'enabled' || !mounted) return;
         for (const item of due) seen.add(expiryAlertKey(item));
         await AsyncStorage.setItem(key, JSON.stringify([...seen].slice(-400)));
         if (!mounted) return;

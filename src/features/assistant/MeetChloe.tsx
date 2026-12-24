@@ -95,16 +95,16 @@ export function MeetChloe({ onClose, onTry }: Props) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#1B3328', paddingTop: 28, paddingHorizontal: 28, paddingBottom: 20 },
+  root: { flex: 1, backgroundColor: '#17151F', paddingTop: 28, paddingHorizontal: 28, paddingBottom: 20 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  close: { color: '#C9D2C4', fontFamily: 'Figtree_400Regular', fontSize: 12, padding: 8 },
+  close: { color: '#D4CADF', fontFamily: 'Figtree_400Regular', fontSize: 12, padding: 8 },
   body: { flex: 1, justifyContent: 'center', gap: 28 },
-  kicker: { color: '#C9D2C4', fontFamily: 'Figtree_400Regular', fontSize: 11, letterSpacing: 1.6, textTransform: 'uppercase' },
-  headline: { color: '#F4F1EA', fontFamily: 'Fraunces_600SemiBold', fontSize: 40, lineHeight: 46, letterSpacing: -0.6, maxWidth: 520 },
+  kicker: { color: '#D4CADF', fontFamily: 'Figtree_400Regular', fontSize: 11, letterSpacing: 1.6, textTransform: 'uppercase' },
+  headline: { color: '#F4F1EA', fontFamily: 'Figtree_700Bold', fontSize: 40, lineHeight: 46, letterSpacing: -0.6, maxWidth: 520 },
   caption: { gap: 12, minHeight: 88 },
-  you: { color: '#F4F1EA', fontFamily: 'Fraunces_600SemiBold', fontSize: 18, lineHeight: 26 },
-  chloeLine: { color: '#C9D2C4', fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 24 },
-  play: { color: '#8EA08A', fontFamily: 'Figtree_400Regular', fontSize: 12, letterSpacing: 0.4 },
+  you: { color: '#F4F1EA', fontFamily: 'Figtree_700Bold', fontSize: 18, lineHeight: 26 },
+  chloeLine: { color: '#D4CADF', fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 24 },
+  play: { color: '#CBB9F5', fontFamily: 'Figtree_400Regular', fontSize: 12, letterSpacing: 0.4 },
   bar: { height: 1, backgroundColor: 'rgba(244,241,234,0.18)', marginBottom: 12 },
   barFill: { height: 1, backgroundColor: '#F4F1EA' },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

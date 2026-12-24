@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
   body: { padding: 20, paddingTop: 36, alignItems: 'center' },
   column: { width: '100%', maxWidth: 560, gap: 18 },
   mark: { width: 72, height: 72, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: 'Fraunces_600SemiBold', fontSize: 34, lineHeight: 40, letterSpacing: -0.6 },
+  title: { fontFamily: 'Figtree_700Bold', fontSize: 34, lineHeight: 40, letterSpacing: -0.6 },
   sub: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 },
   label: { fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 0, textTransform: 'none' },
   promise: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },

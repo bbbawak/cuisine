@@ -1,0 +1,70 @@
+// Staged migration/adapter only. No API or server startup currently initializes it.
+export const privateVideoLedgerSchema = `
+create schema if not exists cuisine_runtime;
+revoke all on schema cuisine_runtime from public;
+create table if not exists cuisine_runtime.private_video_upload_owner (
+  owner_id text primary key
+);
+create table if not exists cuisine_runtime.private_video_upload (
+  id text primary key check (id ~ '^[a-f0-9]{32}$'),
+  owner_id text not null references cuisine_runtime.private_video_upload_owner(owner_id),
+  object_key text unique not null,
+  content_type text not null check (content_type in ('video/mp4','video/quicktime','video/webm')),
+  bytes integer not null check (bytes between 16 and 6291456),
+  created_at bigint not null,
+  expires_at bigint not null check (expires_at > created_at),
+  status text not null default 'pending' check (status in ('pending','queued','canceled')),
+  object_version text,
+  queued_at bigint,
+  check ((status = 'queued') = (object_version is not null and queued_at is not null))
+);
+create index if not exists private_video_upload_by_owner
+  on cuisine_runtime.private_video_upload(owner_id, created_at);
+create index if not exists private_video_upload_queue
+  on cuisine_runtime.private_video_upload(queued_at) where status = 'queued';
+revoke all on cuisine_runtime.private_video_upload, cuisine_runtime.private_video_upload_owner from public;
+`;
+
+const uploads = 'cuisine_runtime.private_video_upload';
+const owners = 'cuisine_runtime.private_video_upload_owner';
+const HOUR = 3600000;
+
+export function createPrivateVideoLedger(db, { now = Date.now } = {}) {
+  return {
+    async reserve({ id, ownerId, key, type, bytes, expiresAt }) {
+      const at = now();
+      return db.transaction(async (tx) => {
+        await tx.query(`insert into ${owners}(owner_id) values ($1) on conflict do nothing`, [ownerId]);
+        await tx.query(`select owner_id from ${owners} where owner_id=$1 for update`, [ownerId]);
+        const { rows: [counts] } = await tx.query(`select
+          count(*) filter (where created_at > $2)::integer as hourly,
+          count(*) filter (where status='queued' or (status='pending' and expires_at > $3))::integer as active
+          from ${uploads} where owner_id=$1`, [ownerId, at - HOUR, at]);
+        if (Number(counts.hourly) >= 12 || Number(counts.active) >= 4) return false;
+        const result = await tx.query(`insert into ${uploads}
+          (id,owner_id,object_key,content_type,bytes,created_at,expires_at) values ($1,$2,$3,$4,$5,$6,$7)
+          on conflict do nothing returning id`, [id, ownerId, key, type, bytes, at, expiresAt]);
+        return result.rows.length === 1;
+      });
+    },
+    async cancel({ id, ownerId }) {
+      await db.query(`update ${uploads} set status='canceled' where id=$1 and owner_id=$2 and status='pending'`, [id, ownerId]);
+    },
+    async findOwned({ id, ownerId }) {
+      const { rows: [r] } = await db.query(`select * from ${uploads} where id=$1 and owner_id=$2`, [id, ownerId]);
+      return r ? { id: r.id, ownerId: r.owner_id, key: r.object_key, type: r.content_type,
+        bytes: r.bytes, expiresAt: Number(r.expires_at), status: r.status } : null;
+    },
+    async enqueueVerified({ id, ownerId, key, bytes, type, version, now: at }) {
+      return db.transaction(async (tx) => {
+        const guard = `where id=$1 and owner_id=$2 and object_key=$3 and bytes=$4 and content_type=$5`;
+        const fields = [id, ownerId, key, bytes, type, version];
+        const changed = await tx.query(`update ${uploads} set status='queued', object_version=$6, queued_at=$7
+          ${guard} and status='pending' and expires_at>$7 returning id`, [...fields, at]);
+        if (changed.rows.length === 1) return true;
+        const found = await tx.query(`select id from ${uploads} ${guard} and status='queued' and object_version=$6`, fields);
+        return found.rows.length === 1;
+      });
+    },
+  };
+}

@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import {createDurableReelMetadataPolicy} from '../durable-reel-metadata.js';
+import express from 'express';
+import {mountDiscovery} from '../discovery-routes.js';
+import {readFile} from 'node:fs/promises';
+import {PGlite} from '@electric-sql/pglite';
+import {createDurableReelPublication,createDurableReelPlayback} from '../durable-reel-publication.js';
+import {createDurableSupabaseStorage} from '../durable-reel-supabase.js';
+const clip='10400000-0000-4000-8000-000000000001',listing='20400000-0000-4000-8000-000000000002',lease='30400000-0000-4000-8000-000000000003',owner={id:'synthetic-owner',name:'Fixture Cook',username:'fixture-cook'};
+const key='rendition/'+clip+'/'+lease+'.mp4',version='"fixture-v1"',data=Buffer.alloc(96,7);
+const env={DATABASE_URL:'postgresql://worker:fixture@db.ebvxalfksspuclrfstmh.supabase.co/postgres',CUISINE_STAGING:'1',CUISINE_DURABLE_REEL_STORAGE:'1',CUISINE_DURABLE_REEL_BUCKET:'chloe-reels-staging-fixture1',CUISINE_DURABLE_REEL_STORAGE_SECRET:'sb_secret_fixture'};
+function fixture(){
+ const flags={afterResponse:null,changed:false};
+ const storage=createDurableSupabaseStorage({env,fetcher:async(input,init)=>{
+   assert.equal(new URL(input).origin,'https://ebvxalfksspuclrfstmh.supabase.co');
+   if(input.endsWith('/bucket/'+env.CUISINE_DURABLE_REEL_BUCKET))return Response.json({id:env.CUISINE_DURABLE_REEL_BUCKET,public:false,file_size_limit:6291456,allowed_mime_types:['video/mp4']});
+   assert.ok(input.endsWith('/'+key));
+   const range=init.headers.Range;const body=range?data.subarray(0,16):data;
+   const res=new Response(init.method==='HEAD'?null:body,{status:range?206:200,headers:{etag:flags.changed?'"changed"':version,'content-length':String(body.length),'content-type':'video/mp4',...(range?{'content-range':'bytes 0-15/96'}:{})}});
+   if(init.method==='GET'&&flags.afterResponse)await flags.afterResponse();
+   return res;
+ }});
+ return {storage,flags};
+}
+describe('Durable publication and private range delivery',function(){
+ this.timeout(30000);
+ let db,server;
+ afterEach(async()=>{if(server){await new Promise(resolve=>server.close(resolve));server=null;}if(db){await db.close();db=null;}});
+ it('rejects unconfirmed rights, requires approval, permits a verified range, withdraws public visibility',async()=>{
+   db=new PGlite();await db.exec(await readFile(new URL('../../supabase/migrations/20261222035900_durable_reel_media.sql',import.meta.url),'utf8'));
+   await db.exec(await readFile(new URL('../../supabase/migrations/20261222055400_durable_reel_metadata.sql',import.meta.url),'utf8'));
+   await db.query("insert into cuisine_reel_media.upload(id,owner_id,source_key,source_type,source_bytes,expires_at,source_version,state,rendition_key,rendition_version) values($1,$2,$3,'video/mp4',96,now()+interval '10 minutes','source','ready',$4,$5)",[clip,owner.id,'raw/'+clip+'.mp4',key,version]);
+   const {storage,flags}=fixture();
+   let recipe={id:'fixture-recipe',title:'Verified rice',revision:'v1',source:'community',privacy:'public',meals:['dinner'],cuisine:'Ghanaian',minutes:30};
+   const publication=createDurableReelPublication({db,storage,newId:()=>listing,metadataPolicy:createDurableReelMetadataPolicy({resolveRecipe:async id=>id===recipe.id?recipe:null})});
+   const input={uploadId:clip,rightsConfirmed:true,publicVisibilityConfirmed:true,metadata:{text:'Dinner from my kitchen',recipeId:'fixture-recipe',recipeRevision:'v1'}};
+   await assert.rejects(publication.requestPublication(owner,{...input,rightsConfirmed:false}),{status:400});
+   await assert.rejects(publication.requestPublication({id:'other',name:'Other',username:'other'},input),{status:404});
+   assert.deepEqual(await publication.requestPublication(owner,input),{id:listing,status:'pending'});
+   assert.deepEqual(await publication.requestPublication(owner,input),{id:listing,status:'pending'});
+   assert.deepEqual(await publication.listVisible(),[]);
+   assert.ok(await publication.resolveOwnedPlayback(owner,clip));assert.equal(await publication.resolveOwnedPlayback({id:'other'},clip),null);
+   const app=express();
+   app.use((req,_res,next)=>{if(req.get('authorization')==='Bearer fixture-reporter')req.actor={id:'fixture-reporter'};next();});
+   mountDiscovery(app,{feed:{list:()=>[]},catalog:[recipe],studioStore:{follows:[],profiles:[]},listSessions:()=>[],searchProfiles:()=>[],withFollow:x=>x,durablePosts:viewerId=>publication.listVisible({viewerId,limit:100})});
+   const playback=createDurableReelPlayback({publication,storage});app.get('/api/reels/:id/playback',playback);
+   server=app.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));
+   const host='http://127.0.0.1:'+server.address().port;
+   const url=host+'/api/reels/'+listing+'/playback';const discover=async headers=>(await (await fetch(host+'/api/discovery/feed?format=public-reels',{headers})).json()).items;
+   assert.equal((await fetch(url)).status,404);assert.deepEqual(await discover(),[]);
+   // Independent moderator fixture: the owner-facing API cannot approve.
+   await db.query("update cuisine_reel_media.publication set moderation='approved' where id=$1",[listing]);
+   const list=await publication.listVisible();assert.equal(list.length,1);assert.ok(!JSON.stringify(list).includes(key));assert.equal(list[0].recipeTitle,'Verified rice');assert.equal(list[0].text,'Dinner from my kitchen');assert.equal(list[0].authorName,'Fixture Cook');const ranked=await discover();assert.equal(ranked[0].post.id,listing);assert.equal(ranked[0].post.durable,true);
+   assert.equal((await publication.report({id:'fixture-reporter'},listing)).status,'reported');
+   assert.deepEqual(await publication.listVisible({viewerId:'fixture-reporter'}),[]);
+   assert.equal(await publication.getVisible(listing,'fixture-reporter'),null);assert.deepEqual(await discover({authorization:'Bearer fixture-reporter'}),[]);
+   assert.equal(await publication.resolvePlayback(listing,'fixture-reporter'),null);
+   assert.equal((await publication.listVisible({viewerId:'different-viewer'})).length,1);
+   assert.equal((await publication.ownerPublicationStatus(owner,listing)).status,'approved');
+   recipe={...recipe,privacy:'private'};assert.deepEqual(await publication.listVisible(),[]);assert.equal((await fetch(url)).status,404);recipe={...recipe,privacy:'public'};
+   const response=await fetch(url,{headers:{Range:'bytes=0-15'}});
+   assert.equal(response.status,206);assert.equal(response.headers.get('content-range'),'bytes 0-15/96');
+   assert.deepEqual(Buffer.from(await response.arrayBuffer()),data.subarray(0,16));
+   assert.equal((await fetch(url,{method:'HEAD'})).status,200);
+   flags.changed=true;assert.equal((await fetch(url)).status,503);flags.changed=false;
+   await assert.rejects(publication.withdraw({id:'other'},listing),{status:404});
+   flags.afterResponse=()=>publication.withdraw(owner,listing);
+   assert.equal((await fetch(url,{headers:{Range:'bytes=0-15'}})).status,404);
+   assert.equal((await fetch(url)).status,404);assert.deepEqual(await publication.listVisible(),[]);assert.deepEqual(await discover(),[]);
+   await assert.rejects(publication.requestPublication(owner,input),{status:409});
+ });
+});

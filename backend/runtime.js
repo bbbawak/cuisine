@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDatabase } from './database.js';
+import { isStagingDatabase } from './database-target.js';
 import { configureDurableStore } from './durable-store.js';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const enabled=process.env.CUISINE_DATABASE==='1'||(process.env.CUISINE_DATABASE!=='0'&&!['test','e2e'].includes(process.env.NODE_ENV));
@@ -22,6 +23,9 @@ export function releaseDatabase(){
 export function ensureDatabase(){
   if(database)return Promise.resolve(database);
   if(!enabled)return Promise.resolve(null);
+  if (process.env.CUISINE_STAGING === '1' && !isStagingDatabase()) {
+    return Promise.reject(new Error('The staging database target is not configured.'));
+  }
   if(!opening)opening=openDatabase(openOptions()).then(async(opened)=>{configureDurableStore(opened,await opened.documents());database=opened;return database;}).catch((error)=>{opening=null;throw error;});
   return opening;
 }

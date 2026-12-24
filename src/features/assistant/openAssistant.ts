@@ -25,7 +25,8 @@ export type AssistantRequest = {
   returnTo?: { pathname?: string; scrollY?: number; q?: string };
 };
 type Listener = (request: AssistantRequest) => void;
-const listeners = new Set<Listener>();
+type RequestFilter = (request: AssistantRequest) => boolean;
+const listeners = new Map<Listener, RequestFilter>();
 type OpenWatcher = (open: boolean) => void;
 const openWatchers = new Set<OpenWatcher>();
 let chloeModeOpen = false;
@@ -43,16 +44,17 @@ export function onChloeModeOpenChange(watch: OpenWatcher) {
   return () => { openWatchers.delete(watch); };
 }
 
-export function onAssistantRequest(listener: Listener) {
-  listeners.add(listener);
+export function onAssistantRequest(listener: Listener, accepts: RequestFilter = () => true) {
+  listeners.set(listener, accepts);
   return () => { listeners.delete(listener); };
 }
 
 // Returns false when no panel is mounted, so the caller can fall back to a screen.
 export function openAssistant(request: AssistantRequest = {}) {
-  if (!listeners.size) return false;
   const target = { immersive: true, ...request };
-  listeners.forEach((listener) => listener(target));
+  const recipients = [...listeners.entries()].filter(([, accepts]) => accepts(target));
+  if (!recipients.length) return false;
+  recipients.forEach(([listener]) => listener(target));
   return true;
 }
 

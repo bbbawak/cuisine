@@ -119,7 +119,7 @@ export function conciergeAsk(message) {
     return reply('speak', 'I’ll read the food lines I can see, leave out household supplies like dish soap, and leave a size blank when it isn’t legible. Nothing goes into My Kitchen until you review it.', { id: '15' });
   }
   if (/\badd six eggs and two plantains\b/.test(text)) {
-    return reply('speak', 'I’ve drafted six eggs for the fridge and two plantains for the pantry. Scan the yogurt when you’re ready and tell me how many tubs. Nothing is saved until you confirm.', { id: '16' });
+    return reply('speak', 'I can help record six eggs and two plantains. Tell me one pantry item and amount at a time, then confirm the review. I have not created or saved a pantry draft yet.', { id: '16' });
   }
   if (/\bi used three eggs\b/.test(text)) {
     return reply('speak', 'Tell me the saved egg count, or open My Kitchen, and I’ll subtract three. I won’t guess the old count, and I won’t change it until that update is confirmed. A use-soon meal waits on a label you already marked.', { id: '17' });
@@ -169,7 +169,7 @@ export function conciergeAsk(message) {
   }
 
   if (/\bplan five dinners\b/.test(text) && /\b\$?\s*65\b/.test(text) || /\bfive dinners for two\b/.test(text) && /\b65\b/.test(text)) {
-    return reply('speak', 'I’ll plan five dinners for two, with something quicker on Tuesday. I won’t say the week fits $65 until the missing ingredients have store prices, and I won’t claim peppers are reused unless the recipes share them.', { id: '29' });
+    return reply('speak', 'I can prepare five dinners for two in Plan Week, with a shorter Tuesday option. No plan has been created here. I won’t say the week fits $65 until the missing ingredients have store prices.', { id: '29' });
   }
   if (/\bleftover roasted vegetables\b/.test(text)) {
     return reply('catalog', '', {
@@ -180,10 +180,10 @@ export function conciergeAsk(message) {
     });
   }
   if (/\bdriving\b/.test(text) && /\b(?:grocery|shopping) list\b/.test(text)) {
-    return reply('speak', 'I’ve kept a mushroom-free pasta draft for tonight. I won’t add ingredients or save the list while you’re driving. Review it when you’re parked.', { id: '31' });
+    return reply('speak', 'I won’t create or save a grocery list while you’re driving. We can prepare a mushroom-free pasta list when you’re parked.', { id: '31' });
   }
   if (/\beight guests plus me\b/.test(text) && /\bdraft an invite\b/.test(text)) {
-    return reply('speak', 'I’ll plan for nine, with a vegetarian main, for Saturday at 6. Draft invitation, not sent: Dinner Saturday at 6 for nine. A vegetarian main is included. Reply if you’re coming.', { id: '32' });
+    return reply('speak', 'That is nine people total. Tell me the day, time, and whether you need a vegetarian main before drafting the invitation. Nothing has been sent.', { id: '32' });
   }
   if (/\bbackyard cookout\b/.test(text) && /\brain\b/.test(text)) {
     return reply('speak', 'I’d move the cookout indoors. Share the event ZIP and time if you want the forecast. I won’t name a menu as if I already checked the weather.', { id: '33' });

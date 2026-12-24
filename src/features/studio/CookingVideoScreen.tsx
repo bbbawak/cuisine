@@ -741,11 +741,11 @@ export function CookingVideoScreen() {
   const stepLine = recipe?.steps?.[clips.length]?.slice(0, 72) || 'Preparing ingredients';
   const vague = (recipe?.ingredients || []).filter((item) => /^(oil|stock|pepper|rice)$/i.test(item.name) && !item.note);
   return <Page wide bare title="Cuisine Studio">
-    <DestinationHeading icon="camera" title="Studio" />
+    <DestinationHeading tone="feature" icon="camera" title="Creator Studio" detail={stage === 'start' ? 'Record or import footage, link your recipe and review before sharing.' : stage === 'record' ? 'Capture your cooking steps.' : 'Review footage and recipe details before publishing.'} />
     {stage === 'start' ? <View style={{ gap: 16, maxWidth: 720 }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         {([
-          { title: 'Record', icon: 'camera', detail: 'Film with the recipe in view', run: () => setStage('record') },
+          { title: 'Record', icon: 'camera', detail: Platform.OS === 'web' ? 'Film with the recipe in view' : 'Video recording is available in the web studio', run: () => setStage('record') },
           { title: 'Import', icon: 'play', detail: 'Edit your clips and photos', run: () => pickFiles('image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm', 'review') },
         ] as const).map(action => (
           <Pressable key={action.title} accessibilityRole="button" onPress={action.run}
@@ -757,6 +757,9 @@ export function CookingVideoScreen() {
           </Pressable>
         ))}
       </View>
+      <Pressable accessibilityRole="button" onPress={() => router.push('/cookbook/create')} style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, borderRadius: 16, backgroundColor: colors.surface }}>
+        <Icon name="book" size={18} color={colors.accent} /><Text style={{ ...ink, flex: 1 }}>Write a new recipe</Text><Icon name="chev" size={16} color={colors.accent} />
+      </Pressable>
       <Pressable accessibilityRole="button" onPress={() => setTool('Recipe')}
         style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, borderRadius: 16, backgroundColor: colors.surface }}>
         <Icon name="bookmark" size={18} color={colors.accent} />
@@ -800,7 +803,7 @@ export function CookingVideoScreen() {
     </> : null}
     {/* Later steps appear once there is footage and the cook taps Finish. */}
     {stage === 'review' && clips.length ? <>
-    {chosen?(chosen.kind==='photo'?<Image source={{uri:chosen.url}} style={{width:'100%',maxWidth:480,height:400,borderRadius:22}} resizeMode="contain" accessibilityLabel="Still photo preview"/>:<Video source={{uri:chosen.url}} style={{width:'100%',maxWidth:480,height:400,borderRadius:22,backgroundColor:'#101b17'}} resizeMode={ResizeMode.CONTAIN} useNativeControls/>):null}
+    {chosen?(chosen.kind==='photo'?<Image source={{uri:chosen.url}} style={{width:'100%',maxWidth:480,height:400,borderRadius:22}} resizeMode="contain" accessibilityLabel="Still photo preview"/>:<Video source={{uri:chosen.url}} style={{width:'100%',maxWidth:480,height:400,borderRadius:22,backgroundColor:'#111113'}} resizeMode={ResizeMode.CONTAIN} useNativeControls/>):null}
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       <Pressable accessibilityRole="button" accessibilityState={{ selected: !advanced }} onPress={() => { setAdvanced(false); setTool('Clips'); }} style={button}><Text style={ink}>Quick Create</Text></Pressable>
       <Pressable accessibilityRole="button" accessibilityState={{ selected: advanced }} onPress={() => setAdvanced(true)} style={button}><Text style={ink}>Advanced Editor</Text></Pressable>
@@ -862,7 +865,7 @@ export function CookingVideoScreen() {
     </View> : null}
     {advanced ? <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{['Clips','Labels','Voice','Sound','Style','Recipe','Publish'].map(item=><Pressable key={item} accessibilityRole="button" accessibilityState={{selected:tool===item}} onPress={()=>setTool(item)} style={[button,tool===item?{backgroundColor:colors.accentSoft,borderColor:colors.accent}:null]}><Text style={ink}>{item}</Text></Pressable>)}</View> : null}
     {advanced && tool==='Clips'?<>
-    <View style={{ gap: 2, marginTop: 18 }}><Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 26 }}>Arrange</Text><Text style={muted}>Put the clips in cooking order and trim the start and end.</Text></View>
+    <View style={{ gap: 2, marginTop: 18 }}><Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 26 }}>Arrange</Text><Text style={muted}>Put the clips in cooking order and trim the start and end.</Text></View>
     <View style={{ gap: 10, padding: 14, borderRadius: 22, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text accessibilityRole="header" style={{ ...ink, fontSize: 16 }}>Edit clip</Text>
@@ -916,7 +919,7 @@ export function CookingVideoScreen() {
 
     </View> : <Text style={muted}>Upload clips or record the first shot.</Text>}
     </>:null}{tool==='Recipe'?<>
-    <View style={{ gap: 2, marginTop: 18 }}><Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 26 }}>Recipe</Text><Text style={muted}>Optional. The first draft uses its written title, amounts and steps.</Text></View>
+    <View style={{ gap: 2, marginTop: 18 }}><Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 26 }}>Recipe</Text><Text style={muted}>Optional. The first draft uses its written title, amounts and steps.</Text></View>
     <Text style={ink}>Recipe</Text>
     {recipe ? <View style={{ gap: 8 }}>
       <Text style={ink}>{recipe.title}</Text>
@@ -938,7 +941,7 @@ export function CookingVideoScreen() {
       <Text style={muted}>A video can be published without a recipe. Attaching one uses the written ingredients and steps.</Text>
     </>}
     </>:null}{tool==='Style'||tool==='Labels'?<>
-    <View style={{ gap: 2, marginTop: 18 }}><Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 26 }}>Style</Text><Text style={muted}>Cooking labels come from a linked recipe or from words you type.</Text></View>
+    <View style={{ gap: 2, marginTop: 18 }}><Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 26 }}>Style</Text><Text style={muted}>Cooking labels come from a linked recipe or from words you type.</Text></View>
     {tool==='Style'?<>
     <Text style={ink}>Style</Text>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{STUDIO_TEMPLATES.map((item) => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: template === item }} onPress={() => { setTemplate(item); setExported(''); }} style={[button, template === item ? { backgroundColor: colors.accentSoft, borderColor: colors.accent } : null]}><Text style={ink}>{item}</Text></Pressable>)}</View>
@@ -951,14 +954,14 @@ export function CookingVideoScreen() {
     {tool==='Labels'?<Pressable accessibilityRole="button" onPress={()=>{if(labels.length>=8){setStatus('Use up to eight cooking labels.');return;}setLabels(current=>[...current,{kind:'step',text:'',start:0,end:Math.max(.4,Math.min(3,clips.reduce((sum,clip)=>sum+clip.end-clip.start,0))),source:'creator',confirmed:false}]);}} style={button}><Text style={ink}>Add my own cooking label</Text></Pressable>:null}
     {labels.map((label,index)=><View key={index} style={{gap:8,padding:12,borderWidth:1,borderColor:colors.line,borderRadius:16}}><Text style={muted}>{label.start.toFixed(1)}–{label.end.toFixed(1)}s · {label.source==='speech'?'From your speech':label.source==='creator'?'Your own label':'From recipe · check placement'}</Text><TextInput accessibilityLabel={`Cooking label ${index+1}`} value={label.text} onChangeText={text=>setLabels(current=>current.map((item,i)=>i===index?{...item,text,confirmed:false}:item))} style={{...button,color:colors.text}}/><View style={{flexDirection:'row',gap:8}}>{(['start','end'] as const).map(field=><TextInput key={field} accessibilityLabel={`Cooking label ${index+1} ${field} seconds`} defaultValue={String(label[field])} keyboardType="decimal-pad" onEndEditing={event=>{const value=Number(event.nativeEvent.text);if(!Number.isFinite(value)||value<0||value>180||(field==='start'?value>label.end-.4:value<label.start+.4)){setStatus('Use a label range of at least 0.4 seconds within your video.');return;}setLabels(current=>current.map((item,i)=>i===index?{...item,[field]:value,confirmed:false}:item));}} style={{...button,color:colors.text,minWidth:90}}/>)}</View><Pressable accessibilityRole="checkbox" accessibilityState={{checked:label.confirmed===true}} aria-checked={label.confirmed===true} onPress={()=>setLabels(current=>current.map((item,i)=>i===index?{...item,confirmed:!item.confirmed}:item))} style={button}><Text style={ink}>{label.confirmed?'✓ Confirmed':'Confirm wording and timing'}</Text></Pressable><Pressable accessibilityRole="button" onPress={()=>setLabels(current=>current.filter((_,i)=>i!==index))} style={button}><Text style={ink}>Remove label</Text></Pressable></View>)}
     </>:null}{tool==='Voice'||tool==='Sound'||tool==='Style'?<>
-    <View style={{ gap: 2, marginTop: 18 }}><Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 26 }}>Sound</Text></View>
+    <View style={{ gap: 2, marginTop: 18 }}><Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 26 }}>Sound</Text></View>
     <Text style={ink}>Caption you write</Text>
     <TextInput value={caption} onChangeText={setCaption} placeholder="A line you want on the video" placeholderTextColor={colors.textMuted} accessibilityLabel="On-screen caption" style={{ minHeight: 48, borderWidth: 1, borderColor: colors.line, borderRadius: 12, paddingHorizontal: 12, color: colors.text }} />
     <Text style={muted}>This line is the text you type. Captions from speech are in Studio tools below.</Text>
     <StudioCraft craft={craft} setCraft={setCraft} uploadClips={uploadClips} applyClips={applyClips} script={recipe ? [recipe.title, ...(recipe.steps || []).slice(0, 4)].join('. ') : caption} signedIn={signedIn} panel={tool} onStatus={setStatus} />
     </>:null}{tool==='Publish'?<>
-    <View style={{ gap: 2, marginTop: 18 }}><Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 26 }}>Publish</Text></View>
-    {preview ? <Video source={{ uri: videoSource(preview) }} style={{ width: 220, height: 390, borderRadius: 18, backgroundColor: '#101b17' }} resizeMode={ResizeMode.COVER} useNativeControls /> : null}
+    <View style={{ gap: 2, marginTop: 18 }}><Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 26 }}>Publish</Text></View>
+    {preview ? <Video source={{ uri: videoSource(preview) }} style={{ width: 220, height: 390, borderRadius: 18, backgroundColor: '#111113' }} resizeMode={ResizeMode.COVER} useNativeControls /> : null}
     {!advanced && !shareOptions ? <Pressable accessibilityRole="button" onPress={() => setShareOptions(true)} style={button}><Text style={ink}>Show publishing options</Text></Pressable> : null}
     {advanced || shareOptions ? <>
     {recipe?<Text style={muted}>Meal, cuisine and cooking time come from {recipe.title}.</Text>:<View style={{gap:8}}><Text style={ink}>Help cooks find this video</Text><View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{['breakfast','lunch','dinner'].map(meal=><Pressable key={meal} accessibilityRole="checkbox" accessibilityState={{checked:mealTags.includes(meal)}} aria-checked={mealTags.includes(meal)} onPress={()=>setMealTags(current=>current.includes(meal)?current.filter(item=>item!==meal):[...current,meal])} style={button}><Text style={ink}>{meal}</Text></Pressable>)}</View><TextInput accessibilityLabel="Video cuisine" value={cuisineTag} onChangeText={setCuisineTag} placeholder="Cuisine or tradition" style={{...button,color:colors.text}}/><TextInput accessibilityLabel="Dish total cooking minutes" value={cookingMinutes} onChangeText={setCookingMinutes} placeholder="Dish total minutes · leave unknown times blank" keyboardType="numeric" style={{...button,color:colors.text}}/></View>}

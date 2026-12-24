@@ -273,6 +273,38 @@ describe('cook sessions over HTTP', function () {
     assert.equal(inbox.body.messages[0].body, 'Dinner is at five.');
   });
 
+  it('allows private direct conversations only between mutual followers and isolates account history', async () => {
+    const alice=await signUp('directalice'), ben=await signUp('directben'), stranger=await signUp('directstranger');
+    const aliceInbox=await call('GET','/api/community/messages',alice);
+    const benInbox=await call('GET','/api/community/messages',ben);
+    assert.equal(aliceInbox.status,200);
+    assert.equal(benInbox.status,200);
+    const aliceId=aliceInbox.body.personId, benId=benInbox.body.personId;
+    const draft={toId:benId,body:'Let’s cook!',requestId:'ea2de073-c414-4f55-8da2-87bdfd1f9801'};
+    assert.equal((await call('GET','/api/community/messages')).status,401);
+    assert.equal((await call('POST','/api/community/messages',alice,draft)).status,403);
+    const aFind=await call('GET','/api/studio/people?q=Cook%20directalice',ben);
+    const bFind=await call('GET','/api/studio/people?q=Cook%20directben',alice);
+    const aName=aFind.body.people.find(x=>x.name==='Cook directalice').username;
+    const bName=bFind.body.people.find(x=>x.name==='Cook directben').username;
+    assert.equal((await call('POST','/api/studio/follow',alice,{hostUsername:bName,on:true})).body.status,'accepted');
+    assert.equal((await call('POST','/api/community/messages',alice,draft)).status,403);
+    assert.equal((await call('POST','/api/studio/follow',ben,{hostUsername:aName,on:true})).body.status,'accepted');
+    assert.deepEqual((await call('GET','/api/community/messages',alice)).body.contacts.map(x=>x.id),[benId]);
+    assert.equal((await call('POST','/api/community/messages',alice,{...draft,personId:benId})).status,403);
+    const first=await call('POST','/api/community/messages',alice,draft);
+    assert.equal(first.status,200,JSON.stringify(first.body));
+    assert.equal((await call('POST','/api/community/messages',alice,draft)).body.message.id,first.body.message.id);
+    assert.equal((await call('GET','/api/community/messages',ben)).body.messages[0].body,draft.body);
+    assert.equal((await call('GET','/api/community/messages?personId='+benId,stranger)).body.messages.length,0);
+    const reply=await call('POST','/api/community/messages',ben,{toId:aliceId,body:'Absolutely.',requestId:'2d2de073-c414-4f55-8da2-87bdfd1f9801'});
+    assert.equal(reply.status,200,JSON.stringify(reply.body));
+    assert.equal((await call('GET','/api/community/messages',alice)).body.messages.length,2);
+    assert.ok((await call('GET','/api/studio/inbox',ben)).body.notices.some(x=>x.kind==='message'&&x.text.includes(draft.body)));
+    await call('POST','/api/studio/follow',ben,{hostUsername:aName,on:false});
+    assert.equal((await call('POST','/api/community/messages',alice,{...draft,requestId:'7e2de073-c414-4f55-8da2-87bdfd1f9801'})).status,403);
+  });
+
   it('requires an account', async () => {
     assert.equal((await call('GET', '/api/cook-sessions')).status, 401);
     assert.equal((await call('PUT', '/api/cook-sessions/jollof', null, { session: { recipeId: 'jollof' }, baseVersion: 0 })).status, 401);

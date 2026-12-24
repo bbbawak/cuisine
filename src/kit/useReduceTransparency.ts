@@ -12,21 +12,22 @@ export function useReduceTransparency() {
   ));
   useEffect(() => {
     let stop: () => void = () => undefined;
+    let mounted = true;
     if (Platform.OS === 'web' && typeof window !== 'undefined' && window.matchMedia) {
       const media = window.matchMedia('(prefers-reduced-transparency: reduce)');
       const apply = () => setReduce(media.matches);
       apply();
-      media.addEventListener?.('change', apply);
-      stop = () => media.removeEventListener?.('change', apply);
+      if (media.addEventListener) { media.addEventListener('change', apply); stop = () => media.removeEventListener('change', apply); }
+      else { media.addListener?.(apply); stop = () => media.removeListener?.(apply); }
     } else {
       const api = AccessibilityInfo as { isReduceTransparencyEnabled?: () => Promise<boolean>; addEventListener?: (event: string, handler: (value: boolean) => void) => { remove: () => void } };
       if (api.isReduceTransparencyEnabled) {
-        api.isReduceTransparencyEnabled().then(setReduce).catch(() => undefined);
+        api.isReduceTransparencyEnabled().then(value => { if (mounted) setReduce(value); }).catch(() => undefined);
         const sub = api.addEventListener?.('reduceTransparencyChanged', setReduce);
         stop = () => sub?.remove();
       }
     }
-    return stop;
+    return () => { mounted = false; stop(); };
   }, []);
   return reduce;
 }

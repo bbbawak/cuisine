@@ -33,6 +33,7 @@ export async function createVoiceTransport(options: VoiceOptions): Promise<Voice
   options.signal.addEventListener('abort', close, { once: true });
 
   try {
+    if (options.signal.aborted) throw Object.assign(new Error('Voice setup was cancelled.'), { name: 'AbortError' });
     if (!navigator.mediaDevices?.getUserMedia) throw Error('Open Cuisine on HTTPS or localhost to use the microphone.');
     options.onEvent({ type: 'microphone.requesting' });
     const capture = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
@@ -41,12 +42,20 @@ export async function createVoiceTransport(options: VoiceOptions): Promise<Voice
         if (name !== 'OverconstrainedError' && name !== 'ConstraintError') throw error;
         return navigator.mediaDevices.getUserMedia({ audio: true });
       });
-    stream = await awaitVoiceStartup(capture, options.signal, (late: MediaStream) => late.getTracks().forEach(track => track.stop()), 8000);
+    stream = await awaitVoiceStartup(capture, options.signal, (late: MediaStream) => late.getTracks().forEach(track => track.stop()), 30000);
     if (options.signal.aborted) {
       stream.getTracks().forEach(track => track.stop());
       throw Object.assign(new Error('Voice setup was cancelled.'), { name: 'AbortError' });
     }
+    // Keep the input disabled while waiting for the remote connection.
+    if (options.initiallyMuted) stream.getAudioTracks().forEach(track => { track.enabled = false; });
     options.onEvent({ type: 'microphone.ready' });
+
+    // Ask for permission before spending a network round trip on a session secret.
+    // A denied or cancelled microphone never requests a provider session.
+    const token = typeof options.token === 'function'
+      ? await awaitVoiceStartup(options.token(), options.signal, () => undefined, 16000)
+      : options.token;
 
     if (typeof AudioContext !== 'undefined') {
       try {
@@ -68,6 +77,9 @@ export async function createVoiceTransport(options: VoiceOptions): Promise<Voice
 
     audio = document.createElement('audio');
     audio.autoplay = true;
+    audio.setAttribute('playsinline', '');
+    audio.hidden = true;
+    document.body.appendChild(audio);
     const peer = pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
     peer.ontrack = event => {
       if (audio && !closed) {
@@ -105,17 +117,18 @@ export async function createVoiceTransport(options: VoiceOptions): Promise<Voice
     await awaitVoiceStartup(peer.setLocalDescription(offer), options.signal, () => undefined, 4000);
     const sdp = await localOfferSdp(peer, options.signal, 2000);
     options.onEvent({ type: 'realtime.negotiating' });
-    const response = await fetch('https://api.openai.com/v1/realtime/calls', {
+    const response = await awaitVoiceStartup(fetch('https://api.openai.com/v1/realtime/calls', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${options.token}`, 'Content-Type': 'application/sdp' },
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/sdp' },
       body: sdp,
       signal: options.signal,
-    });
+    }), options.signal, () => undefined, 15000);
     if (!response.ok) {
       const detail = await response.text().catch(() => '');
       throw Object.assign(Error('The live voice connection could not be established.'), { status: response.status, detail });
     }
-    await peer.setRemoteDescription({ type: 'answer', sdp: await response.text() });
+    const answer = await awaitVoiceStartup(response.text(), options.signal, () => undefined, 4000);
+    await awaitVoiceStartup(peer.setRemoteDescription({ type: 'answer', sdp: answer }), options.signal, () => undefined, 4000);
 
     await new Promise<void>((resolve, reject) => {
       const finish = (error?: Error) => {

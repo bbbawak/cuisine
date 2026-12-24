@@ -5,16 +5,37 @@ import { foodKey, parseQuantity } from './pantry-match.js';
 
 const ALIASES = { pcs: 'piece', pc: 'piece', pieces: 'piece', grams: 'g', gram: 'g', kilograms: 'kg', kilogram: 'kg', cups: 'cup', tablespoon: 'tbsp', tablespoons: 'tbsp', teaspoon: 'tsp', teaspoons: 'tsp', milliliters: 'ml', millilitres: 'ml', liters: 'l', litres: 'l', cloves: 'clove', cans: 'can', ounces: 'oz', pounds: 'lb' };
 const UNITS = { '': ['count', 1], piece: ['count', 1], g: ['mass', 1], kg: ['mass', 1000], oz: ['mass', 28.349523125], lb: ['mass', 453.59237], ml: ['volume', 1], l: ['volume', 1000], tsp: ['volume', 4.92892159375], tbsp: ['volume', 14.78676478125], cup: ['volume', 236.5882365], clove: ['clove', 1], can: ['can', 1] };
-const unitOf = (value) => { const key = String(value || '').trim().toLowerCase(); return ALIASES[key] ?? key; };
+const unitOf = (value) => { const key = String(value || '').trim().toLowerCase(); return Object.prototype.hasOwnProperty.call(ALIASES, key) ? ALIASES[key] : key; };
 const tidy = (value) => String(Number(Number(value).toPrecision(6)));
+
+// Parse a quantity once for editing, recipe gaps and retailer package math.
+// Longest household fractions win over the integer alternative.
+export function readQuantityPrefix(text) {
+  const written = String(text || '').trim();
+  const match = written.match(/^(\d+\s+\d+\/\d+|\d+\s*[¼½¾⅓⅔⅛⅜⅝⅞]|\d+\/\d+|\d+(?:[.,]\d+)?|[¼½¾⅓⅔⅛⅜⅝⅞])(?:\s+|(?=[A-Za-z])|$)(.*)$/);
+  if (!match) return { amount: null, quantity: '', remainder: '', text: written };
+  const amount = parseQuantity(match[1].replace(',', '.'));
+  return { amount: Number.isFinite(amount) ? amount : null, quantity: match[1], remainder: match[2], text: written };
+}
 
 // "1 1/2 tbsp" -> { amount: 1.5, unit: 'tbsp' }. Anything else is kept as written text.
 export function readAmount(text) {
-  const written = String(text || '').trim();
-  const match = written.match(/^(\d+\s+\d+\/\d+|\d+\s*[¼½¾⅓⅔⅛⅜⅝⅞]|\d+\/\d+|\d+(?:\.\d+)?|[¼½¾⅓⅔⅛⅜⅝⅞])(?:\s+|(?=[A-Za-z])|$)(.*)$/);
-  if (!match) return { amount: null, unit: '', text: written };
-  const amount = parseQuantity(match[1]);
-  return Number.isFinite(amount) ? { amount, unit: unitOf(match[2]), text: written } : { amount: null, unit: '', text: written };
+  const parsed = readQuantityPrefix(text);
+  return { amount: parsed.amount, unit: parsed.amount === null ? '' : unitOf(parsed.remainder), text: parsed.text };
+}
+
+// The edit boundary accepts positive finite amounts, including all fractions
+// emitted by recipe display. Ambiguous or malformed numbers must not be saved.
+export function groceryQuantityError(value) {
+  const written = String(value || '').trim();
+  if (!written) return 'Enter an amount, such as 2 piece or 500 g.';
+  if (written.length > 80) return 'Keep the amount within 80 characters.';
+  if (/^-|\s-\d/.test(written)) return 'An amount cannot be negative.';
+  const parsed = readQuantityPrefix(written);
+  if (parsed.amount === null || (parsed.remainder && !/^\p{L}/u.test(parsed.remainder))) {
+    return 'Enter a valid amount, such as 1/2 cup or 500 g.';
+  }
+  return parsed.amount > 0 ? '' : 'An amount must be more than zero. Remove the item instead if you do not need it.';
 }
 
 function combine(row, addition) {

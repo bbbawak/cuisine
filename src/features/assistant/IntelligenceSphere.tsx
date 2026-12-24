@@ -1,29 +1,52 @@
-import React,{useEffect,useRef} from 'react';
-import {Animated,Easing,StyleSheet,View} from 'react-native';
-import {LinearGradient} from 'expo-linear-gradient';
-import {Icon} from '@/kit/Icon';
-import {useReduceMotion} from '@/kit/useReduceMotion';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Icon } from '@/kit/Icon';
+import { useReduceMotion } from '@/kit/useReduceMotion';
 
-export function IntelligenceSphere({phase,size=80}:{phase:string;size?:number}){
-  const reduce=useReduceMotion(); const pulse=useRef(new Animated.Value(0)).current;
-  const active=['listening','thinking','speaking'].includes(phase);
-  useEffect(()=>{
-    pulse.setValue(0);
-    if(reduce||!active)return;
-    const duration=phase==='speaking'?650:phase==='thinking'?950:1400;
-    const loop=Animated.loop(Animated.sequence([
-      Animated.timing(pulse,{toValue:1,duration,easing:Easing.inOut(Easing.sin),useNativeDriver:true}),
-      Animated.timing(pulse,{toValue:0,duration,easing:Easing.inOut(Easing.sin),useNativeDriver:true})
-    ]));loop.start();return()=>loop.stop();
-  },[phase,reduce,active,pulse]);
-  const scale=pulse.interpolate({inputRange:[0,1],outputRange:[0.93,1.1]});
-  return <View accessible={false} style={{width:size,height:size,alignItems:'center',justifyContent:'center'}}>
-    <Animated.View style={[StyleSheet.absoluteFillObject,{borderRadius:size/2,borderWidth:1,borderColor:'#D8F5BA',opacity:active?pulse.interpolate({inputRange:[0,1],outputRange:[0.15,0.55]}):0.15,transform:[{scale}]}]}/>
-    <Animated.View style={{width:size*.76,height:size*.76,borderRadius:size,overflow:'hidden',transform:[{scale:active&&!reduce?scale:1}]}}>
-      <LinearGradient colors={phase==='thinking'?['#C8A77B','#526A68','#172224']:['#F4F2EC','#A4C3A8','#385C53','#101415']} start={{x:0.1,y:0}} end={{x:0.9,y:1}} style={{flex:1,alignItems:'center',justifyContent:'center'}}>
-        <View style={{position:'absolute',width:size*.49,height:size*.49,borderRadius:size,backgroundColor:'rgba(244,242,236,0.10)',top:2,left:4}}/>
-        <Icon name={phase==='thinking'?'sparkle':'mic'} color="#102224" size={size*.29} strokeWidth={1.5}/>
-      </LinearGradient>
-    </Animated.View>
+const palettes: Record<string, [string, string, string, string]> = {
+  idle: ['#FFF9FF','#D9CAFF','#9576E4','#47356D'],
+  listening: ['#FFFFFF','#DCD0FF','#9B80EE','#4F387C'],
+  thinking: ['#FFF3E5','#E6CFF7','#AA7ED9','#563D76'],
+  speaking: ['#F8F6FF','#C7D0FF','#8F8DE8','#453976'],
+  connecting: ['#F6F4FF','#DDD4EF','#A394CC','#544569'],
+};
+
+export function IntelligenceSphere({ phase, size = 80 }: { phase: string; size?: number }) {
+  const reduce = useReduceMotion();
+  const pulse = useRef(new Animated.Value(0)).current;
+  const active = ['listening', 'thinking', 'speaking', 'connecting'].includes(phase);
+  const duration = phase === 'speaking' ? 840 : phase === 'thinking' ? 1450 : active ? 1900 : 4200;
+  useEffect(() => {
+    pulse.stopAnimation();
+    if (reduce) { pulse.setValue(0); return undefined; }
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(pulse, { toValue: 1, duration, easing: Easing.inOut(Easing.sin), useNativeDriver: true, isInteraction: false }),
+      Animated.timing(pulse, { toValue: 0, duration, easing: Easing.inOut(Easing.sin), useNativeDriver: true, isInteraction: false }),
+    ]), { resetBeforeIteration: false });
+    loop.start();
+    return () => loop.stop();
+  }, [duration, reduce, pulse]);
+  const scale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, active ? 1.065 : 1.025] });
+  const haloScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.96, active ? 1.12 : 1.03] });
+  const haloOpacity = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.26, active ? 0.56 : 0.38] });
+  const turn = pulse.interpolate({ inputRange: [0, 1], outputRange: ['-18deg', '22deg'] });
+  const inverse = pulse.interpolate({ inputRange: [0, 1], outputRange: ['24deg', '-12deg'] });
+  const palette = palettes[phase] || palettes.idle;
+  return <View accessible={false} pointerEvents="none" style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+    <Animated.View style={[StyleSheet.absoluteFillObject, { borderRadius: size / 2, borderWidth: 1, borderColor: '#D3C4FF', opacity: reduce ? 0.32 : haloOpacity, transform: [{ scale: reduce ? 1 : haloScale }] }]} />
+    <View style={{ width: size * 0.92, height: size * 0.92, borderRadius: size, backgroundColor: 'rgba(169,145,232,0.14)', alignItems: 'center', justifyContent: 'center' }}>
+      <Animated.View style={{ width: size * 0.80, height: size * 0.80, borderRadius: size, backgroundColor: '#7561BD', transform: [{ scale: reduce ? 1 : scale }] }}>
+        <LinearGradient colors={palette} start={{ x: 0.14, y: 0.02 }} end={{ x: 0.95, y: 1 }} style={{ flex: 1, borderRadius: size, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+          <LinearGradient colors={['rgba(255,255,255,0.46)', 'rgba(255,255,255,0.02)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFillObject, { borderRadius: size }]} />
+          <Animated.View style={{ position: 'absolute', width: size * 0.84, height: size * 0.44, borderRadius: size, borderWidth: 1, borderColor: 'rgba(250,244,255,0.55)', transform: [{ rotate: reduce ? '-18deg' : turn }] }} />
+          <Animated.View style={{ position: 'absolute', width: size * 0.48, height: size * 0.82, borderRadius: size, borderWidth: 1, borderColor: 'rgba(240,231,255,0.34)', transform: [{ rotate: reduce ? '24deg' : inverse }] }} />
+          <View style={{ position: 'absolute', width: size * 0.58, height: size * 0.58, borderRadius: size, borderWidth: 1, borderColor: 'rgba(241,230,255,0.26)' }} />
+          <View style={{ width: size * 0.40, height: size * 0.40, borderRadius: size, backgroundColor: 'rgba(240,231,255,0.80)', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name={phase === 'thinking' ? 'sparkle' : phase === 'speaking' ? 'sound' : 'mic'} color="#352356" size={size * 0.23} strokeWidth={1.7} />
+          </View>
+        </LinearGradient>
+      </Animated.View>
+    </View>
   </View>;
 }

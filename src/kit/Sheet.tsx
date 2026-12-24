@@ -1,32 +1,37 @@
 import React from 'react';
+import { Glass } from '@/kit/Glass';
 import { useWindowDimensions } from '@/kit/appWindow';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, IconName } from '@/kit/Icon';
 import { useTheme } from '@/theme/ThemeProvider';
+import { useReduceMotion } from '@/kit/useReduceMotion';
+import { useReduceTransparency } from '@/kit/useReduceTransparency';
 
 export function Sheet({ visible, onClose, title, children, placement='bottom', footer, scrollKey, tone }: {placement?:'bottom'|'side'; visible: boolean; onClose: () => void; title: string; children: React.ReactNode; footer?: React.ReactNode; scrollKey?: number; tone?: 'warm' }) {
   // A chat keeps its message box in `footer`, below the scrolling messages, and `scrollKey` brings the newest message into view.
   const scroller = React.useRef<ScrollView>(null);
-  React.useEffect(() => { if (scrollKey !== undefined) { const timer = setTimeout(() => scroller.current?.scrollToEnd({ animated: true }), 60); return () => clearTimeout(timer); } return undefined; }, [scrollKey]);
-  const { colors } = useTheme();
+  const reduceMotion = useReduceMotion();
+  const reduceTransparency = useReduceTransparency();
+  React.useEffect(() => { if (scrollKey !== undefined) { const timer = setTimeout(() => scroller.current?.scrollToEnd({ animated: !reduceMotion }), 60); return () => clearTimeout(timer); } return undefined; }, [scrollKey, reduceMotion]);
+  const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const useSideSheet = placement === 'side' && width >= 640;
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable accessible={false} onPress={onClose} style={styles.scrim} />
-      <View accessibilityViewIsModal style={[styles.sheet,  { backgroundColor: colors.surface, paddingBottom: Math.max(12, insets.bottom), borderColor: colors.line }, useSideSheet ? { left: undefined, right: 20, top: 80, bottom: 24, width: Math.min(360, width - 40), maxHeight: undefined, borderRadius: 24 } : { left: Math.max(0, (width - 640) / 2), right: undefined }]}>
+    <Modal visible={visible} transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={onClose}>
+      <Pressable accessible={false} onPress={onClose} style={[styles.scrim, reduceTransparency && { backgroundColor: colors.midnight }]} />
+      <Glass accessibilityViewIsModal kind="frosted" tone="strong" radius={32} blur={30} style={[styles.sheet,  { paddingBottom: Math.max(12, insets.bottom), borderColor: colors.line }, useSideSheet ? { left: undefined, right: 20, top: 80, bottom: 24, width: Math.min(360, width - 40), maxHeight: undefined, borderRadius: 24 } : { left: Math.max(0, (width - 640) / 2), right: undefined }]}>
         {useSideSheet ? null : <View style={[styles.grab, { backgroundColor: colors.line }]} />}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Text accessibilityRole="header" style={[styles.title, { color: tone === 'warm' ? '#2D211A' : colors.text }]}>{title}</Text>
+          <Text accessibilityRole="header" style={[styles.title, { color: tone === 'warm' && scheme === 'light' ? '#2D211A' : colors.text }]}>{title}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={[styles.close, { backgroundColor: colors.surfaceSoft }]}>
             <Icon name="close" size={20} color={colors.text} />
           </Pressable>
         </View>
         <ScrollView keyboardShouldPersistTaps="handled" ref={scroller} style={{ flexShrink: 1 }} contentContainerStyle={{ gap: 4, paddingBottom: 8 }}>{children}</ScrollView>
         {footer ? <View style={{ gap: 8 }}>{footer}</View> : null}
-      </View>
+      </Glass>
     </Modal>
   );
 }
@@ -49,6 +54,6 @@ const styles = StyleSheet.create({
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '78%', overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 20, paddingTop: 10, gap: 12, alignSelf: 'center', width: '100%', maxWidth: 640 },
   grab: { width: 40, height: 4, borderRadius: 2, alignSelf: 'center' },
   close: { minHeight: 44, minWidth: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  title: { flex: 1, fontFamily: 'Figtree_700Bold', fontSize: 21 },
+  title: { flex: 1, fontFamily: 'Fraunces_600SemiBold', fontSize: 25, lineHeight:32 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52, paddingHorizontal: 10, borderRadius: 14 },
 });

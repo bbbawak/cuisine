@@ -11,6 +11,7 @@ import { occasionMenus } from '../../../shared/occasion-menus.js';
 import { Choice, DishPhoto, Page } from '@/features/menu/ui';
 import { Icon } from '@/kit/Icon';
 import type { Recipe } from '@/lib/chefApi';
+import { canDisplayRecipePhoto } from '../../../shared/dish-photo-fit';
 import { cardTime } from '@/lib/time';
 import { Button } from '@/kit/Button';
 import { VerificationNote } from '@/kit/VerifiedCreator';
@@ -40,7 +41,10 @@ const coverChoice: Record<string, string> = {
   Passover: 'hol-matzo-ball-soup',
   Nowruz: 'hol-kuku-sabzi',
 };
-const covers = (title: string) => byId.get(coverChoice[title] || menus[title]?.[0]?.[1]?.[0] || '');
+const covers = (title: string) => {
+  const ids = [coverChoice[title], ...(menus[title] || []).flatMap(([, entries]) => entries)].filter(Boolean);
+  return ids.map(id => byId.get(id)).find((recipe): recipe is Recipe => Boolean(recipe && canDisplayRecipePhoto(recipe)));
+};
 const tableSpread = ['hol-roast-turkey', 'hol-baked-macaroni', 'hol-pumpkin-pie', 'hol-glazed-ham', 'hol-gingerbread-cookies', 'hol-hoppin-john'];
 const linenOf = (background: string) => (background === '#171816' ? '#2A2D26' : '#E7DCCB');
 const savedKey = 'cuisine.occasion.saved.';
@@ -57,7 +61,7 @@ function Spread({ ids }: { ids: string[] }) {
       style={({ pressed }) => ({ width: columns === 1 ? '100%' : undefined, flexBasis: columns === 3 ? '32%' : columns === 2 ? '48.5%' : undefined, flexGrow: columns === 1 ? 1 : 0, gap: 8, opacity: pressed ? 0.92 : 1 })}>
       <DishPhoto recipe={recipe} style={{ width: '100%', aspectRatio: 1, borderRadius: 18 }} />
       <View style={{ paddingHorizontal: 4, paddingBottom: 6, gap: 2 }}>
-        <Text style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 18 }}>{recipe.title}</Text>
+        <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>{recipe.title}</Text>
         <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13 }}>{recipe.cuisine} · {cardTime(recipe)}</Text>
       </View>
     </Pressable>)}
@@ -117,10 +121,10 @@ function OccasionCards({ titles }: { titles: string[] }) {
         onPress={() => router.push({ pathname: '/home/occasions', params: { collection: slug(title) } })}
         style={({ pressed }) => ({ width: columns === 4 ? '23%' : columns === 3 ? '31%' : '47%', flexGrow: 1, minWidth: 0, gap: 4, opacity: pressed ? 0.92 : 1 })}>
         <View style={{ width: '100%', aspectRatio: 1, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.surfaceSoft }}>
-          {cover ? <DishPhoto decorative recipe={cover} style={{ width: '100%', height: '100%' }} /> : null}
+          {cover ? <DishPhoto decorative recipe={cover} style={{ width: '100%', height: '100%' }} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 12, backgroundColor: colors.accentSoft }}><Icon name="cal" color={colors.accent} size={30} /><Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16, textAlign: 'center', marginTop: 8 }}>{title}</Text></View>}
         </View>
         <Text numberOfLines={1} style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 17, lineHeight: 22, marginTop: 10 }}>{title}</Text>
-        <Text numberOfLines={1} style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 20 }}>{count ? summary(title) : 'Recipes are still being written'}</Text>
+        <Text numberOfLines={2} style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 20 }}>{count ? summary(title) : 'Recipes are still being written'}</Text>
       </Pressable>;
     })}
   </View>;

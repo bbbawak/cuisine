@@ -64,7 +64,8 @@ export default function SettingsScreen() {
     <Page title="Settings" bare>
       <DestinationHeading icon="gear" title="Settings" />
       <MenuGroup title="Appearance">
-        <View style={{ padding: 14 }}>
+        <View style={{ padding: 14, gap: 10 }}>
+          <Text style={{color:colors.textMuted,lineHeight:20}}>Dark uses charcoal and glass. Light uses neutral porcelain. System follows your device. Your selection is saved here.</Text>
           <SegmentedControl<ThemeChoice>
             label="Theme"
             value={choice}

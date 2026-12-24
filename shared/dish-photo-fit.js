@@ -36,3 +36,11 @@ export function suppressUnmatchedRecipePhoto(recipe, image) {
     imageLabel: '', imageCredit: '',
   };
 }
+
+// Shared by the renderer and home curation: never promote imagery the renderer will withhold.
+export function canDisplayRecipePhoto(recipe) {
+  const image = String(recipe?.image || '').trim();
+  if (!image || recipePhotoWithheld(recipe.id, image)) return false;
+  return recipe.imageSource === 'generated' || /^\/photos\//i.test(image)
+    || !recipe.imageLevel || recipe.imageLevel <= 2;
+}

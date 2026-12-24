@@ -16,6 +16,7 @@ const groups = [
     { icon: 'utensils', title: 'Dining out', body: 'Find restaurants near you', href: '/home/dining' },
   ] },
   { title: 'Discover', items: [
+    { icon: 'explore', title: 'Discover food by place', body: 'Featured dishes by destination', href: '/home/discover?places=1' },
     { icon: 'explore', title: 'Countries & cuisines', body: 'Browse the world of food', href: '/home/atlas' },
     { icon: 'star', title: 'Occasions', body: 'Holiday and celebration menus', href: '/home/occasions' },
     { icon: 'play', title: 'Clips', body: 'Short cooking videos', href: '/home/discover' },

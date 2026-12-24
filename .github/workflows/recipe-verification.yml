@@ -7,15 +7,22 @@ on:
 jobs:
   acceptance:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: backend/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+      - run: npm ci
       - run: npm ci --prefix backend
+      - name: Frontend types and focused homepage checks
+        run: npm run typecheck && node --test scripts/test-focused-home.mjs scripts/test-market-ui.mjs shared/home-curation.test.mjs
+      - name: Discover routes and native pantry photo fixtures
+        run: node --test shared/discover-places.test.mjs scripts/test-native-pantry-photo.mjs
       - name: Recipe contracts and source-grounded discovery
         working-directory: backend
         run: >-
@@ -28,3 +35,21 @@ jobs:
           ./node_modules/.bin/mocha --require ./test/test-env.js
           'test/chloe*.test.js' 'test/*voice*.test.js' test/agent.test.js
           'test/grocery*.test.js' 'test/kroger*.test.js' test/live-tools.test.js
+
+      - name: Verify FFmpeg is available for media acceptance tests
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
+          ffprobe -version
+      - name: Community actual localhost compose and private-photo restart
+        run: node backend/test/community-composer-http.mjs
+      - name: Full backend test suite (synthetic credentials only)
+        run: npm test --prefix backend
+      - name: Offline voice and provider readiness fixtures
+        run: node --test scripts/voice-transport-startup.test.cjs scripts/preview-readiness.test.mjs scripts/test-mealme-ui.cjs
+      - name: Production web build
+        if: ${{ !cancelled() }}
+        run: npm run build:web

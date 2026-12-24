@@ -3,6 +3,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/kit/Button';
 import { useTheme } from '@/theme/ThemeProvider';
+import { useReduceMotion } from '@/kit/useReduceMotion';
 import { radius, space } from '@/theme/tokens';
 import { type } from '@/theme/typography';
 
@@ -88,8 +89,9 @@ export function Sheet({
   children: React.ReactNode;
 }) {
   const { colors } = useTheme();
+  const reduce = useReduceMotion();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType={reduce ? 'none' : 'slide'} onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close sheet" />
       <View style={[styles.sheet, { backgroundColor: colors.surface }]}>
         <Text style={[type.section, { color: colors.text }]}>{title}</Text>
@@ -119,8 +121,9 @@ export function ConfirmDialog({
   onCancel: () => void;
 }) {
   const { colors } = useTheme();
+  const reduce = useReduceMotion();
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
+    <Modal visible={visible} transparent animationType={reduce ? 'none' : 'fade'} onRequestClose={onCancel}>
       <View style={styles.dialogWrap}>
         <View style={[styles.dialog, { backgroundColor: colors.surface }]}>
           <Text style={[type.section, { color: colors.text }]}>{title}</Text>
@@ -159,7 +162,7 @@ export function EmptyState({
     <View style={styles.center}>
       <Ionicons name={icon} size={36} color={colors.textMuted} />
       <Text style={[type.body, { color: colors.text, textAlign: 'center' }]}>{message}</Text>
-      <Button label={onAction ? actionLabel : 'Not available yet'} disabled={!onAction} onPress={onAction} />
+      {onAction ? <Button label={actionLabel} onPress={onAction} /> : null}
     </View>
   );
 }
@@ -176,7 +179,7 @@ export function ErrorState({
     <View style={styles.center}>
       <Ionicons name="alert-circle-outline" size={36} color={colors.error} />
       <Text style={[type.body, { color: colors.text, textAlign: 'center' }]}>{message}</Text>
-      <Button label="Retry" variant="secondary" disabled={!onRetry} onPress={onRetry} />
+      {onRetry ? <Button label="Retry" variant="secondary" onPress={onRetry} /> : null}
     </View>
   );
 }
@@ -222,5 +225,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  center: { alignItems: 'center', gap: 12, padding: space.screen },
+  center: { alignItems: 'center', gap: 12, padding: space.screen, maxWidth: 540, alignSelf: 'center', width: '100%' },
 });

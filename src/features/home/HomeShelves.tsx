@@ -7,6 +7,7 @@ import { Icon } from '@/kit/Icon';
 import { Rise } from '@/kit/Motion';
 import { useReduceMotion } from '@/kit/useReduceMotion';
 import { HomeCard, HomeCelebration, HomeClip, HomeFeed, HomeSeason, HomeShelf, HomeWorld, cardLine, cardRecipe, dishPath } from '@/lib/homeFeed';
+import { canDisplayRecipePhoto } from '../../../shared/dish-photo-fit';
 import { openAssistant } from '@/features/assistant/openAssistant';
 import { kitchen } from '@/lib/kitchen';
 import { cardTime } from '@/lib/time';
@@ -36,7 +37,7 @@ export function Heading({ kicker, title, note, count, unit = 'dishes', href, mor
   return <View style={styles.head}>
     <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
       {kicker ? <Text style={[styles.kicker, { color: colors.accent }]}>{kicker}</Text> : null}
-      <Text accessibilityRole="header" style={[styles.title, { color: colors.text, fontFamily: 'Fraunces_600SemiBold' }, width < 600 ? { fontSize: 26, lineHeight: 32 } : null]}>{title}</Text>
+      <Text accessibilityRole="header" style={[styles.title, { color: colors.text, fontFamily: 'Fraunces_600SemiBold' }, width < 600 ? { fontSize: 27, lineHeight: 34 } : null]}>{title}</Text>
       {note ? <Text style={[styles.note, { color: colors.textMuted }]}>{note}</Text> : null}
     </View>
     {href ? <Pressable accessibilityRole="link" accessibilityLabel={[`${title}.`, count ? `${count} ${unit}.` : '', note, `${more}.`].filter(Boolean).join(' ')} onPress={() => openFeedHref(router, href)} hitSlop={8} style={styles.more}>
@@ -91,22 +92,26 @@ export function HomeWays({ feed }: { feed: HomeFeed | null }) {
 }
 
 // A dish card says what it is, where it is from, how long it takes, and why a cook would open it.
-export function DishCard({ card, width = 232 }: { card: HomeCard; width?: number }) {
+export function DishCard({ card, width = 232, imageHeight, photoUnavailable, onPhotoFailed }: { card: HomeCard; width?: number; imageHeight?: number; photoUnavailable?: boolean; onPhotoFailed?: () => void }) {
   const router = useRouter();
   const { colors } = useTheme();
   const reduce = useReduceMotion();
   const [hot, setHot] = useState(false);
-  const [imageReady, setImageReady] = useState(false);
+  const [loadedPhotoKey, setLoadedPhotoKey] = useState('');
   const [focused, setFocused] = useState(false);
   const recipe = cardRecipe(card);
+  const [failedKey, setFailedKey] = useState('');
+  const photoKey = `${card.id}:${card.image}`;
+  const pictured = !photoUnavailable && canDisplayRecipePhoto(recipe) && failedKey !== photoKey;
+  const imageReady = loadedPhotoKey === photoKey;
   const ease = reduce || Platform.OS !== 'web' ? null : ({ transitionProperty: 'transform', transitionDuration: '220ms' } as object);
-  return <Pressable accessibilityRole="link" accessibilityLabel={`${card.title}. ${cardLine(card)}. ${card.hook}${card.imageSource === 'generated' ? '. AI image' : ''}`} onPress={() => router.push(dishPath(card) as never)} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} style={[{ width, gap: 8 }, ease, { transform: [{ translateY: hot && !reduce ? -3 : 0 }] }]}>
-    <View style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: colors.surfaceSoft, borderWidth: focused ? 2 : 0, borderColor: colors.accent }}>
-      <DishPhoto recipe={recipe} style={{ width: '100%', height: Math.round(width * 0.92) }} onImageLoaded={() => setImageReady(true)} onImageFailed={() => setImageReady(false)} />
-    </View>
+  return <Pressable accessibilityRole="link" accessibilityLabel={`${card.title}. ${cardLine(card)}. ${card.hook}${card.imageSource === 'generated' && pictured && imageReady ? '. AI image' : ''}`} onPress={() => router.push(dishPath(card) as never)} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} style={[{ width, gap: 8 }, ease, { transform: [{ translateY: hot && !reduce ? -3 : 0 }] }]}>
+    {pictured ? <View style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: colors.surfaceSoft, borderWidth: focused ? 2 : 0, borderColor: colors.accent }}>
+      <DishPhoto key={photoKey} recipe={recipe} style={{ width: '100%', height: imageHeight ?? Math.round(width * 0.92) }} onImageLoaded={() => setLoadedPhotoKey(photoKey)} onImageFailed={() => { setFailedKey(photoKey); onPhotoFailed?.(); }} />
+    </View> : <View style={{ minHeight: 52, borderRadius: 14, padding: 12, backgroundColor: colors.surfaceSoft, justifyContent: 'center' }}><Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold' }}>View recipe</Text></View>}
     <Text numberOfLines={2} style={[styles.dish, { color: colors.text }]}>{card.title}</Text>
     {cardLine(card) ? <Text numberOfLines={1} style={[styles.line, { color: colors.textMuted }]}>{cardLine(card)}</Text> : null}
-    {card.imageSource === 'generated' && imageReady ? <Text style={[styles.hook, { color: colors.textMuted }]}>AI image</Text> : null}
+    {card.imageSource === 'generated' && pictured && imageReady ? <Text style={[styles.hook, { color: colors.textMuted }]}>AI image</Text> : null}
   </Pressable>;
 }
 
@@ -120,12 +125,12 @@ function SeeAll({ shelf, height }: { shelf: Pick<HomeShelf, 'href' | 'total' | '
   </Pressable>;
 }
 
-export function Shelf({ shelf, compact = false, hideHeading = false, more: linkLabel }: { shelf: HomeShelf; compact?: boolean; hideHeading?: boolean; more?: string }) {
+export function Shelf({ shelf, compact = false, hideHeading = false, more: linkLabel, preview = false }: { shelf: HomeShelf; compact?: boolean; hideHeading?: boolean; more?: string; preview?: boolean }) {
   const { width } = useWindowDimensions();
   const card = width >= 900 ? 248 : width >= 600 ? 232 : 208;
-  const more = !compact && shelf.total > shelf.items.length;
+  const more = !compact && !preview && shelf.total > shelf.items.length;
   return <View style={{ gap: 14 }}>
-    {!hideHeading ? <Heading kicker={shelf.kicker} title={shelf.title} note={shelf.note} count={compact ? undefined : shelf.total} unit={shelf.unit} href={shelf.href} more={linkLabel} /> : null}
+    {!hideHeading ? <Heading kicker={shelf.kicker} title={shelf.title} note={shelf.note} count={compact || preview ? undefined : shelf.total} unit={shelf.unit} href={shelf.href} more={linkLabel} /> : null}
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 16, paddingRight: 8 }}>
       {shelf.items.map((item, index) => <Rise key={item.id} index={Math.min(index, 5)}><DishCard card={item} width={card} /></Rise>)}
       {more ? <SeeAll shelf={shelf} height={Math.round(card * 0.78)} /> : null}

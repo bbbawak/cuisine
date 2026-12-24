@@ -1,12 +1,15 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import { useReduceTransparency } from '@/kit/useReduceTransparency';
 import { ResultPager, useResultPage } from '@/kit/ResultPager';
 import { useWindowDimensions } from '@/kit/appWindow';
 import { usePathname, useRouter } from 'expo-router';
+import { getApiUrl } from '@/utils/api';
 import React, { useCallback, useEffect, useState, useRef } from 'react';
 import { Animated, Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button } from '@/kit/Button';
 import { Icon, IconName } from '@/kit/Icon';
 import { useReduceMotion } from '@/kit/useReduceMotion';
-import { Rise, usePress } from '@/kit/Motion';
+import { Rise, usePress, usePageArrival } from '@/kit/Motion';
 import { Recipe } from '@/lib/chefApi';
 import { Suggestions, SuggestKind } from '@/features/menu/complete';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,8 +21,8 @@ import { cardTime } from '@/lib/time';
 import { mealExperience } from '../../../shared/recipe-quality';
 import { recipeSourceLine } from '../../../shared/recipe-provenance';
 import { usePhotoUri } from '@/kit/Photo';
-import { recipePhotoWithheld } from '../../../shared/dish-photo-fit';
-import { cardPhoto, localVariant } from '../../../shared/card-photo';
+import { canDisplayRecipePhoto } from '../../../shared/dish-photo-fit';
+import { photoCandidates } from '../../../shared/card-photo';
 
 export function useLoad<T>(load: () => Promise<T>) {
   const [data, setData] = useState<T | null>(null);
@@ -58,9 +61,11 @@ export function Page({
   wide?: boolean;
   bare?: boolean;
 }) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
+  const reduceTransparency = useReduceTransparency();
   const router = useRouter();
   const path = usePathname();
+  const arrival = usePageArrival(path);
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const pageInset = width < 360 ? 12 : width < 720 ? 16 : width < 1024 ? 24 : 32;
@@ -133,8 +138,10 @@ export function Page({
     </Pressable>
   );
   return (
-    <ScrollView ref={pageScroll} {...(Platform.OS === 'web' ? { dataSet: { cuisinePage: 'true' } } : {})} style={{ flex: 1, backgroundColor: colors.background, ...(Platform.OS === 'web' ? { overflowY: 'scroll' as const } : null) }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator contentContainerStyle={[styles.page, { paddingTop: (width >= 1024 ? 28 : 14) + insets.top, paddingBottom: 96, width: '100%', maxWidth: '100%', paddingHorizontal: pageInset, boxSizing: 'border-box' } as object]}>
-      <View style={[styles.column, wide ? styles.columnWide : null]}>
+    <View style={{flex:1,backgroundColor:colors.background}}>
+    {!reduceTransparency?<LinearGradient pointerEvents="none" colors={scheme==='dark'?['#1C1B22',colors.background,colors.background]:['#F0EDF4',colors.background,'#FAFAF8']} locations={[0,0.58,1]} start={{x:0,y:0}} end={{x:1,y:0.9}} style={StyleSheet.absoluteFillObject}/>:null}
+    <ScrollView ref={pageScroll} {...(Platform.OS === 'web' ? { dataSet: { cuisinePage: 'true' } } : {})} style={{ flex: 1, backgroundColor: 'transparent', ...(Platform.OS === 'web' ? { overflowY: 'scroll' as const } : null) }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator contentContainerStyle={[styles.page, { paddingTop: (width >= 1024 ? 28 : 6) + insets.top, paddingBottom: 96, width: '100%', maxWidth: '100%', paddingHorizontal: pageInset, boxSizing: 'border-box' } as object]}>
+      <Animated.View style={[styles.column, width < 600 && { gap: path==='/home' ? 12 : 18 }, wide ? styles.columnWide : null,arrival]}>
         <BrandBar />
         {showBack && bare ? backButton : null}
         {bare ? null : <Rise>
@@ -146,8 +153,9 @@ export function Page({
           </View>
         </Rise>}
         {children}
-      </View>
+      </Animated.View>
     </ScrollView>
+    </View>
   );
 }
 
@@ -181,7 +189,8 @@ export function Status({
   }
   if (error) {
     return (
-      <View accessibilityLiveRegion="polite" style={[styles.notice, { backgroundColor: colors.errorSoft }]}>
+      <View accessibilityLiveRegion="polite" accessibilityRole="alert" style={[styles.notice, { backgroundColor: colors.errorSoft }]}>
+        <Text style={{ fontFamily: 'Figtree_700Bold', fontSize: 17, color: colors.error }}>Couldn’t load</Text>
         <Text style={[styles.body, { color: colors.error }]}>{error}</Text>
         {onRetry ? <Button label="Try again" onPress={onRetry} /> : null}
       </View>
@@ -282,24 +291,26 @@ export function RecipeCard({ recipe, href, wide, span, note, onOpen, detail, sav
 const warmed = new Set<string>();
 
 export function warmPhoto(uri?: string, cssWidth = 320) {
-  if (!uri || warmed.has(uri)) return;
-  warmed.add(uri);
+  const web = Platform.OS === 'web';
+  const [source] = photoCandidates(uri, cssWidth, { web, origin: web ? '' : getApiUrl() });
+  if (!source || warmed.has(source)) return;
+  warmed.add(source);
   if (Platform.OS === 'web' && typeof document !== 'undefined') {
     const link = document.createElement('link');
     link.rel = 'preload';
     link.as = 'image';
     // Preload the card-sized WebP, never the 1–2 MB original PNG/JPEG.
-    link.href = localVariant(uri, cssWidth) || cardPhoto(uri, cssWidth) || uri;
+    link.href = source;
     document.head.appendChild(link);
     return;
   }
-  Image.prefetch(localVariant(uri, cssWidth) || uri).catch(() => undefined);
+  Image.prefetch(source).catch(() => undefined);
 }
 
 const PLATES = [
-  { back: '#F1E9D9', ink: '#6F8064' },
-  { back: '#EEE9DB', ink: '#65795E' },
-  { back: '#F3EBDD', ink: '#6A7D65' },
+  { back: '#F1E9D9', ink: '#766B8B' },
+  { back: '#EEE9DB', ink: '#6B6179' },
+  { back: '#F3EBDD', ink: '#736881' },
 ];
 
 // Recipes without a photo get a warm plate with the dish's initial instead of an empty box.
@@ -383,9 +394,7 @@ export function FadeImage({ uri, label, style, onError, onLoad, decorative, prio
 export function DishPhoto({ recipe, style, small, decorative, priority, slot, onImageFailed, onImageLoaded }: { recipe: Recipe; style: object; small?: boolean; decorative?: boolean; priority?: boolean; slot?: number; onImageFailed?: () => void; onImageLoaded?: () => void }) {
   const [failedImage, setFailedImage] = useState('');
   const generated = recipe.imageSource === 'generated';
-  // Local Cuisine photos and AI plates always show. Level ≥ 3 remote “similar dish” URLs stay hidden.
-  const localPhoto = /^\/photos\//i.test(String(recipe.image || ''));
-  if (recipe.image && !recipePhotoWithheld(recipe.id, recipe.image) && failedImage !== recipe.image && (generated || localPhoto || !recipe.imageLevel || recipe.imageLevel <= 2)) {
+  if (canDisplayRecipePhoto(recipe) && failedImage !== recipe.image) {
     return (
       <FadeImage
         priority={priority}
@@ -591,7 +600,7 @@ export function MenuGroup({ title, children }: { title?: string; children: React
   return (
     <View style={{ gap: 8 }}>
       {title ? <Text accessibilityRole="header" style={[styles.groupTitle, { color: colors.text }]}>{title}</Text> : null}
-      <View style={[styles.group, { backgroundColor: colors.surface }]}>
+      <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.line }]}>
         {rows.map((row, index) => (
           <View key={index} style={index ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line } : null}>{row}</View>
         ))}
@@ -649,12 +658,12 @@ export function MenuRow({ title, body, onPress }: { title: string; body?: string
 
 const styles = StyleSheet.create({
   page: { width: '100%', paddingBottom: 40, alignItems: 'center' },
-  column: { width: '100%', maxWidth: 780, gap: 24 },
+  column: { width: '100%', maxWidth: 860, gap: 28 },
   columnWide: { maxWidth: 1180 },
   round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   pageHeading: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   pageHeadingText: { flex: 1, minWidth: 0, gap: 6 },
-  title: { fontFamily: 'Fraunces_600SemiBold', fontSize: 32, lineHeight: 39, letterSpacing: -0.6 },
+  title: { fontFamily: 'Figtree_700Bold', fontSize: 32, lineHeight: 39, letterSpacing: -0.6 },
   body: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 },
   notice: { borderRadius: 18, padding: 16, gap: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 },
@@ -665,7 +674,7 @@ const styles = StyleSheet.create({
   tip: { position: 'absolute', top: 40, right: 0, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, width: 88 },
   cardInner: {
     flex: 1,
-    borderRadius: 22,
+    borderRadius: 26,
     borderWidth: 0,
     overflow: 'visible',
     paddingBottom: 14,
@@ -678,10 +687,10 @@ const styles = StyleSheet.create({
   photoEmpty: { alignItems: 'center', justifyContent: 'center' },
   plate: { width: 64, height: 64, borderRadius: 32, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   railHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 },
-  railTitle: { flexShrink: 1, minWidth: 0, fontFamily: 'Figtree_700Bold', fontSize: 21, lineHeight: 26, letterSpacing: -0.3 },
+  railTitle: { flexShrink: 1, minWidth: 0, fontFamily: 'Fraunces_600SemiBold', fontSize: 23, lineHeight: 28, letterSpacing: -0.3 },
   railPhoto: { width: 168, aspectRatio: 1, borderRadius: 18, backgroundColor: '#E7EBE7' },
   railName: { fontFamily: 'Figtree_700Bold', fontSize: 15, marginTop: 10 },
-  groupTitle: { fontFamily: 'Fraunces_600SemiBold', fontSize: 22, letterSpacing: -0.3, marginLeft: 2, marginBottom: 4 },
+  groupTitle: { fontFamily: 'Figtree_700Bold', fontSize: 22, letterSpacing: -0.3, marginLeft: 2, marginBottom: 4 },
   group: { borderRadius: 20, borderWidth: 1, overflow: 'hidden' },
   groupRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, paddingVertical: 12, minHeight: 60 },
   groupIcon: { width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },

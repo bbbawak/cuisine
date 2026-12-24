@@ -15,9 +15,9 @@ export function Card({ children }: { children: React.ReactNode }) {
         styles.card,
         {
           backgroundColor: colors.surface,
-          borderWidth: 0,
-          borderColor: 'transparent',
-          shadowOpacity: 0,
+          borderWidth: 1,
+          borderColor: colors.line,
+          shadowOpacity: 0.075, shadowRadius: 18,
         },
       ]}
     >
@@ -82,7 +82,7 @@ export function RecipeCard({
       style={[
         styles.grid,
         {
-          transform: [{ translateY: lift ? -2 : 0 }],
+          transform: [{ translateY: lift ? -4 : 0 }],
         },
       ]}
     >
@@ -91,7 +91,7 @@ export function RecipeCard({
           {imageUrl && !imageFailed ? (
             <Image
               source={{ uri: imageUrl }}
-              style={[StyleSheet.absoluteFill, { transform: [{ scale: lift ? 1.04 : 1 }] }]}
+              style={[StyleSheet.absoluteFill, { transform: [{ scale: lift ? 1.035 : 1 }] }]}
               resizeMode="cover"
               onError={() => setFailedUrl(imageUrl)}
               accessibilityLabel={`Image for ${title}`}
