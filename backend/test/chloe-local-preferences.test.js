@@ -43,3 +43,19 @@ describe('Voice blueprint local actions, consent and readback',()=>{
     await assert.rejects(executeLocalPreference(localPreferenceIntent('Remember my dinner time is 7 PM'),store,now),/Could not confirm/);
   });
 });
+
+describe('Reviewed durable preference registry',()=>{
+ it('never saves temporary statements, only a specific reviewed amount or rule',async()=>{
+ const storage=memory(),a=createLocalVoiceStore(storage,'a'),b=createLocalVoiceStore(storage,'b');
+ assert.equal(localPreferenceIntent('I am vegetarian'),null);assert.equal(localPreferenceIntent('No peanuts tonight'),null);
+ const proposal=await executeLocalPreference(localPreferenceIntent('Remember I am vegetarian'),a,now);assert.match(proposal.line,/usual diet: vegetarian/);assert.deepEqual((await a.read()).memory,{});
+ assert.equal((await executeLocalPreference(localPreferenceIntent('Yes',proposal.pending),a,now)).saved,true);
+ assert.equal((await a.read()).memory.diet.value,'vegetarian');assert.deepEqual((await b.read()).memory,{});
+ const allergy=await executeLocalPreference(localPreferenceIntent("Remember I'm allergic to peanuts"),a,now);assert.match(allergy.line,/ingredients to avoid: peanuts/);await executeLocalPreference(localPreferenceIntent('yes',allergy.pending),a,now);
+ assert.match((await executeLocalPreference(localPreferenceIntent('Show my saved preferences'),a,now)).line,/vegetarian.*peanuts/);
+ const revision=await executeLocalPreference(localPreferenceIntent('Change my saved diet to pescatarian'),a,now);await executeLocalPreference(localPreferenceIntent('no',revision.pending),a,now);assert.equal((await a.read()).memory.diet.value,'vegetarian');
+ await executeLocalPreference(localPreferenceIntent('Forget my saved diet'),a,now);assert.equal((await a.read()).memory.diet,undefined);
+ await executeLocalPreference(localPreferenceIntent('Disable memory'),a,now);assert.equal((await a.read()).memoryEnabled,false);assert.equal((await executeLocalPreference(localPreferenceIntent('Remember my usual diet is vegan'),a,now)).saved,false);
+ await executeLocalPreference(localPreferenceIntent('Clear all my saved preferences'),a,now);assert.deepEqual((await a.read()).memory,{});assert.equal((await a.read()).memoryEnabled,false);
+ });
+});
