@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict';
 import {createDurableReelWake} from '../durable-reel-wake.js';
 import {createReelProcessorServer} from '../durable-reel-processor-server.js';
-const token='T'.repeat(43),url='https://chloe-worker-fixture.onrender.com/internal/reels/process';
-const env={CUISINE_REEL_PROCESSOR_TOKEN:token,CUISINE_REEL_PROCESSOR_URL:url};
+const token='T'.repeat(43),url='https://chloe-reel-processor-fixture.vercel.app/internal/reels/process';
+const bypass='B'.repeat(43),env={CUISINE_REEL_PROCESSOR_TOKEN:token,CUISINE_REEL_PROCESSOR_URL:url,CUISINE_REEL_PROCESSOR_VERCEL_BYPASS:bypass};
 describe('On-demand free reel processor',()=>{
  it('rejects untrusted destinations and weak tokens and coalesces wake calls without leaking data',async()=>{
-  for(const u of ['https://evil.example/internal/reels/process',url+'?x=1',url.replace('https:','http:'),'https://user@chloe-worker-fixture.onrender.com/internal/reels/process'])assert.equal(createDurableReelWake({env:{...env,CUISINE_REEL_PROCESSOR_URL:u}}),null);
+  for(const u of ['https://evil.example/internal/reels/process',url+'?x=1',url.replace('https:','http:'),'https://user@chloe-reel-processor-fixture.vercel.app/internal/reels/process'])assert.equal(createDurableReelWake({env:{...env,CUISINE_REEL_PROCESSOR_URL:u}}),null);
   assert.equal(createDurableReelWake({env:{...env,CUISINE_REEL_PROCESSOR_TOKEN:'short'}}),null);
+  assert.equal(createDurableReelWake({env:{...env,CUISINE_REEL_PROCESSOR_VERCEL_BYPASS:''}}),null);
   let requests=0,clock=1000,task,release;
   const wake=createDurableReelWake({env,now:()=>clock,keepAlive:p=>{task=p;},fetcher:async(u,i)=>{
-   requests++;assert.equal(u,url);assert.equal(i.redirect,'error');assert.equal(i.method,'POST');assert.equal(i.headers.Authorization,'Bearer '+token);assert.equal(i.body,undefined);
+   requests++;assert.equal(u,url);assert.equal(i.redirect,'error');assert.equal(i.method,'POST');assert.equal(i.headers.Authorization,'Bearer '+token);assert.equal(i.headers['x-vercel-protection-bypass'],bypass);assert.equal(i.body,undefined);
    return await new Promise(r=>{release=()=>r(new Response('{}'));});
   }});
   await wake();await wake();assert.equal(requests,1);release();await task;await wake();assert.equal(requests,1);

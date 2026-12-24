@@ -3,7 +3,7 @@ import {timingSafeEqual} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {runConfiguredDurableReelOnce} from './durable-reel-runtime.js';
 
-export function createReelProcessorServer({token,run=()=>runConfiguredDurableReelOnce({explicit:true})}={}){
+export function createReelProcessorServer({token,run=()=>runConfiguredDurableReelOnce({explicit:true,isolatedContainer:true})}={}){
  if(!/^[A-Za-z0-9_-]{43,128}$/.test(token||''))throw Error('Configure a strong dedicated processor token.');
  const expected=Buffer.from('Bearer '+token);
  let active=false;
@@ -31,7 +31,7 @@ export function createReelProcessorServer({token,run=()=>runConfiguredDurableRee
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const port=Number(process.env.PORT||10000);
- if(!Number.isInteger(port)||port<1||port>65535||process.env.VERCEL)throw Error('Invalid dedicated worker host.');
+ if(!Number.isInteger(port)||port<1||port>65535||(process.env.VERCEL&&(process.env.CUISINE_REEL_PROCESSOR_CONTAINER!=='1'||process.env.DATABASE_URL||process.env.CUISINE_DURABLE_REEL_APP_DATABASE_URL)))throw Error('Invalid dedicated worker host.');
  const server=createReelProcessorServer({token:process.env.CUISINE_REEL_PROCESSOR_TOKEN});
  server.listen(port,'0.0.0.0',()=>console.log('Reel processor listening.'));
  process.on('SIGTERM',()=>server.close());

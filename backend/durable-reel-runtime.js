@@ -77,8 +77,11 @@ export function mountConfiguredDurableReels(app,{env=process.env,open=openDurabl
  return mounted;
 }
 
-export async function runConfiguredDurableReelOnce({env=process.env,explicit=false,open=openDurableReelDatabase}={}){
- if(!explicit||env.VERCEL)return {status:'disabled'};
+export async function runConfiguredDurableReelOnce({env=process.env,explicit=false,isolatedContainer=false,open=openDurableReelDatabase}={}){
+ if(!explicit)return {status:'disabled'};
+ // Only the dedicated, separately deployed container entry point can run on Vercel.
+ // The main app has its own DB/API credentials and cannot process native media.
+ if(env.VERCEL&&(!isolatedContainer||env.CUISINE_REEL_PROCESSOR_CONTAINER!=='1'||env.DATABASE_URL||env.CUISINE_DURABLE_REEL_APP_DATABASE_URL||env.CUISINE_DURABLE_REEL_STORAGE_SECRET||env.OPENAI_API_KEY||env.MEALME_API_KEY||env.SUPABASE_SERVICE_ROLE_KEY))return {status:'disabled'};
  const config=durableReelDatabaseConfig(env,'worker');
  if(!config||!path.isAbsolute(env.CUISINE_VIDEO_FFMPEG||'')||!path.isAbsolute(env.CUISINE_VIDEO_FFPROBE||''))return {status:'disabled'};
  const storage=createDurableSupabaseStorage({env:{...env,DATABASE_URL:config.connection}});
