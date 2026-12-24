@@ -74,7 +74,7 @@ export function HomeScreen() {
           {(['breakfast', 'lunch', 'dinner'] as const).map((part) => (
             <Tap key={part} accessibilityState={{ selected: meal === part }} onPress={() => setMeal(part)}
               style={{flex:1,minHeight:42,justifyContent:'center',alignItems:'center',borderRadius:10,backgroundColor:meal===part?colors.accentFill:'transparent'}}>
-              <Text style={{fontFamily:'Figtree_700Bold',color:meal===part?colors.onAccent:colors.textMuted,fontSize:14}}>
+              <Text style={{fontFamily:'Figtree_700Bold',color:meal===part?colors.onAccent:colors.textMuted,fontSize:14,textAlign:'center',minWidth:0,width:'100%'}}>
                 {part[0].toUpperCase() + part.slice(1)}
               </Text>
             </Tap>

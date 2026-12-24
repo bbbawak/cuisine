@@ -189,14 +189,14 @@ export function PantryScreen() {
         <Button label="Scan / receipt" onPress={() => { setShopDrafts([]); setAdding(true); }} />
         <Button
           label="Ask Chloe"
-          variant="secondary"
+          variant="secondary" fill={false} compact icon="mic"
           onPress={() => {
             if (!openChloeMode({ text: items.length ? 'What can I cook with my pantry?' : 'Help me stock my pantry', listen: true })) {
               router.push('/home/assistant?voice=1' as never);
             }
           }}
         />
-        {items.length ? <Button label="Shopping list" variant="secondary" onPress={() => router.push('/cookbook/shopping' as never)} /> : null}
+        {items.length ? <Button label="Shopping list" variant="secondary" fill={false} compact icon="cart" onPress={() => router.push('/cookbook/shopping' as never)} /> : null}
       </View>
       <KitchenAdder items={items} onItems={setStock} onSaved={() => { kitchen.pantryLog().then(setChanges).catch(() => undefined); }} />
       </View>
