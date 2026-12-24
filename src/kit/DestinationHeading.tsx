@@ -20,7 +20,7 @@ export function DestinationHeading({ title, detail, children, icon, kicker, tone
   return (
     <View style={[styles.panel, feature
       ? [styles.featurePanel, { backgroundColor: colors.wash }]
-      : { backgroundColor: colors.background, borderColor: colors.line }, compact && { padding: 16, gap: 12 }]}>
+      : { backgroundColor: colors.background, borderColor: colors.line }, compact && (feature ? { paddingVertical: 16, paddingHorizontal: 16, gap: 12 } : { gap: 10 })]}>
       <View style={styles.top}>
         {icon ? <View style={[styles.medallion, { backgroundColor: feature ? 'rgba(255,255,255,0.08)' : colors.accentSoft }]} accessible={false}>
           <Icon name={icon} size={23} color={feature ? colors.lime : colors.accent} />
@@ -60,8 +60,8 @@ export function HeroAction({ label, icon, onPress, primary = false, disabled = f
 }
 
 const styles = StyleSheet.create({
-  panel: { borderRadius: 20, borderBottomWidth: 1, padding: 16, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 14 },
-  featurePanel: { borderWidth: 0, borderBottomWidth: 0, borderRadius: 26, padding: 26, gap: 18 },
+  panel: { borderRadius: 0, borderBottomWidth: 1, paddingVertical: 10, paddingHorizontal: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 14 },
+  featurePanel: { borderWidth: 0, borderBottomWidth: 0, borderRadius: 26, paddingVertical: 26, paddingHorizontal: 26, gap: 18 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 14, flexGrow: 1, flexShrink: 1, flexBasis: 220 },
   medallion: { width: 46, height: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   copy: { flexGrow: 1, flexShrink: 1, flexBasis: 160, gap: 6 },

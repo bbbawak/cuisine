@@ -17,6 +17,8 @@ import { Suggestions } from '@/features/menu/complete';
 import { DishPhoto, Page, Status, useLoad } from '@/features/menu/ui';
 import { formatMinutes } from '@/lib/time';
 import { useTheme } from '@/theme/ThemeProvider';
+import { DestinationHeading } from '@/kit/DestinationHeading';
+import { Rise } from '@/kit/Motion';
 
 export default function HostStudioScreen() {
   const { colors } = useTheme();
@@ -142,7 +144,8 @@ export default function HostStudioScreen() {
       : 'Public. Anyone can watch and join.';
 
   return (
-    <Page title="Host a cooking room" subtitle="Pick a recipe, then choose who can join.">
+    <Page title="Host a cooking room" bare>
+      <Rise><DestinationHeading tone="feature" icon="users" kicker="Cook Together" title="Host a cooking room" detail="Pick a recipe, then choose who can join." /></Rise>
       <ServiceReadiness/>
       <DeviceCheck/>
       <Status loading={loading} error={error ? "Couldn't load recipes." : ''} onRetry={reload}>

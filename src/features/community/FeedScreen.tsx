@@ -19,6 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GroupsBoard, PeopleFinder } from '@/features/community/GroupsBoard';
 import { RecipeLookup } from '@/features/search/RecipeLookup';
 import { BrandBar } from '@/kit/BrandBar';
+import { useWindowDimensions } from '@/kit/appWindow';
 import { Status, useLoad } from '@/features/menu/ui';
 import { Rise, Tap } from '@/kit/Motion';
 import { VerifiedMark } from '@/kit/VerifiedCreator';
@@ -69,6 +70,7 @@ function ago(iso: string) {
 }
 
 export function FeedScreen() {
+  const { width } = useWindowDimensions();
   const styles = useStyles();
   const router = useRouter();
   const [searching, setSearching] = useState(false);
@@ -596,8 +598,8 @@ export function FeedScreen() {
               { label: 'Write a recipe', icon: 'book', onPress: () => router.push('/cookbook/create') },
               { label: 'Live rooms', icon: 'users', onPress: () => switchLane('live') },
               { label: 'Host a room', icon: 'plus', onPress: () => router.push('/studio/host') },
-            ] as const).map((action,index)=><Pressable key={action.label} accessibilityRole="button" onPress={action.onPress} style={{ minHeight: 48, flexDirection:'row', alignItems:'center',gap:8, paddingHorizontal:14,borderRadius:14,backgroundColor:index===0?colors.lime:'rgba(255,255,255,0.1)' }}>
-              <Icon name={action.icon} size={18} color={index===0?colors.wash:colors.washInk}/><Text style={{ color:index===0?colors.wash:colors.washInk,fontFamily:'Figtree_600SemiBold',fontSize:15 }}>{action.label}</Text>
+            ] as const).map((action,index)=><Pressable key={action.label} accessibilityRole="button" onPress={action.onPress} style={{ minHeight: 48, flexDirection:'row', alignItems:'center',gap:6, paddingHorizontal:10,paddingVertical:6,borderRadius:14,backgroundColor:index===0?colors.lime:'rgba(255,255,255,0.1)',flexGrow:1,flexBasis:width<720?'45%':'21%',minWidth:0 }}>
+              <Icon name={action.icon} size={18} color={index===0?colors.wash:colors.washInk}/><Text style={{ color:index===0?colors.wash:colors.washInk,fontFamily:'Figtree_600SemiBold',fontSize:width<720?13:14,lineHeight:18,flexShrink:1 }}>{action.label}</Text>
             </Pressable>)}
           </View>
         </View> : null}
@@ -865,7 +867,7 @@ export function FeedScreen() {
               </View>
               </Rise>
               );
-            }) : <View style={styles.emptyFeed}>
+            }) : loading ? null : <View style={styles.emptyFeed}>
               <View style={styles.emptyArt}><Icon name={needle?'search':lane==='following'?'users':'chat'} size={32} color={colors.accent}/></View>
               <Text style={styles.emptyTitle}>{needle?'No matching conversations':lane==='following'?'A little quiet in your circle':filter!=='all'?'Start a new conversation':'Good food brings people together.'}</Text>
               <Text style={styles.emptyBody}>{needle?'No posts use those words. Recipe matches stay in the search above.':lane==='following'?'Find cooks you connect with. Their meals, questions, and kitchen moments will appear here.':'Share a meal, swap a tip, or ask the question you have been saving for another cook.'}</Text>
