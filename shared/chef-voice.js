@@ -142,8 +142,27 @@ export function spokenCookHelp(dish) {
   return `We’ll make ${titled} in the chat. Are you starting from scratch, or is something already done?`;
 }
 
+/** Generic spicy-comfort craving, not a named dish, technique or mild preference. */
+export function spiceComfortCraving(message) {
+  const text = String(message || '').trim();
+  return /\b(?:spicy|spicier)\b/i.test(text) && /\b(?:comforting|comfort food|cozy|comfort)\b/i.test(text)
+    && /\b(?:want|crav(?:e|ing)|in the mood|something|recommend|suggest)\b/i.test(text)
+    && !/\b(?:not|no|without|less)\s+spic(?:y|iness)\b|\b(?:mild|allergic|allergy|how to|how do)\b/i.test(text);
+}
+export function spiceComfortCatalog(recipes = []) {
+  const tags = recipe => (Array.isArray(recipe?.tags) ? recipe.tags : []).map(tag => String(tag).toLowerCase().trim());
+  return recipes.filter(recipe => recipe?.id && recipe?.title && recipe?.ingredients?.length && recipe?.steps?.length
+    && tags(recipe).includes('spicy')).sort((a,b) => Number(tags(b).some(t=>['comforting','comfort food','cozy'].includes(t))) - Number(tags(a).some(t=>['comforting','comfort food','cozy'].includes(t))));
+}
+export function spiceComfortLine(recipes = []) {
+  if (!recipes.length) return 'You want something spicy and comforting. I couldn’t verify a matching published recipe just now. Would you prefer a spicy curry, soup, or stew?';
+  const names = recipes.slice(0,3).map(recipe => recipe.title).join(', ');
+  return `For a spicy, comforting meal, I found these published recipes tagged spicy: ${names}. Which sounds comforting to you?`;
+}
+
 /** Concrete picks for “what do you think I can eat?”, recommend one. */
-export function mealIdeasLine() {
+export function mealIdeasLine(message = '') {
+  if (spiceComfortCraving(message)) return spiceComfortLine();
   return 'I’d go with egg fried rice if you want something quick. If you want something cozy, try red lentil soup, or make black bean quesadillas if you’re craving something crispy.';
 }
 
