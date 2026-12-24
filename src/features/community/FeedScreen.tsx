@@ -590,26 +590,15 @@ export function FeedScreen() {
         <BrandBar />
         <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,paddingTop:8}}>
           <View style={{flex:1,minWidth:0,gap:3}}>
-            <Text style={{fontFamily:'Figtree_600SemiBold',fontSize:12,color:colors.accent}}>THE SHARED TABLE</Text>
-            <Text accessibilityRole="header" style={{fontFamily:'Fraunces_600SemiBold',fontSize:36,color:colors.text,lineHeight:42}}>Community</Text>
+            <Text style={{fontFamily:'Figtree_600SemiBold',fontSize:12,color:colors.accent}}>COOK WITH PEOPLE</Text>
+            <Text accessibilityRole="header" style={{fontFamily:'Figtree_700Bold',fontSize:30,color:colors.text,lineHeight:35,letterSpacing:-1}}>Community</Text>
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel={writing ? 'Close composer' : 'Create post'} onPress={() => { playClick(); if (!postLane) { switchLane('foryou'); setWriting(true); } else setWriting((value) => !value); }} style={[styles.green,{backgroundColor:colors.accentFill,borderRadius:26,paddingHorizontal:14}]}>
             <Icon name={writing?'close':'plus'} size={19} color={colors.onAccent}/><Text style={[styles.greenText,{color:colors.onAccent}]}>{writing?'Close':'Create post'}</Text>
           </Pressable>
         </View>
-        {!writing && lane !== 'live' ? <View style={{gap:4,paddingVertical:6,borderBottomWidth:1,borderBottomColor:colors.line}}>
-          <Text style={{fontFamily:'Figtree_600SemiBold',fontSize:12,letterSpacing:1.0,color:colors.textMuted,textTransform:'uppercase'}}>Create & cook together</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-            {([
-              { label: 'Creator Studio', icon: 'camera', onPress: () => router.push('/studio/create') },
-              { label: 'Write a recipe', icon: 'book', onPress: () => router.push('/cookbook/create') },
-              { label: 'Live rooms', icon: 'users', onPress: () => switchLane('live') },
-              { label: 'Host a room', icon: 'plus', onPress: () => router.push('/studio/host') },
-            ] as const).map((action,index)=><Pressable key={action.label} accessibilityRole="button" onPress={action.onPress} style={{minHeight:64,flexDirection:'column',justifyContent:'center',alignItems:'center',gap:5,padding:6,flex:1,minWidth:0,borderRadius:14,backgroundColor:colors.surfaceSoft}}>
-              <Icon name={action.icon} size={18} color={colors.accent}/><Text style={{color:colors.text,fontFamily:'Figtree_600SemiBold',fontSize:width<720?11:14,lineHeight:15,flexShrink:1,textAlign:'center'}}>{action.label}</Text>
-            </Pressable>)}
-          </View>
-        </View> : null}
+        {!writing && lane !== 'live'?<View style={{gap:10,padding:14,borderRadius:20,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.line}}><View style={{flexDirection:'row',alignItems:'center',gap:9}}><View style={{width:38,height:38,borderRadius:14,backgroundColor:colors.accentSoft,alignItems:'center',justifyContent:'center'}}><Icon name="user" color={colors.accent}/></View><Pressable accessibilityRole="button" accessibilityLabel="Share what you cooked" style={{flex:1,paddingVertical:10}} onPress={()=>{switchLane('foryou');setWriting(true)}}><Text style={{color:colors.textMuted,fontSize:15}}>What’s cooking in your kitchen?</Text></Pressable></View><View style={{flexDirection:'row',gap:8,flexWrap:'wrap'}}>{([{label:'Reel',icon:'play',onPress:()=>router.push('/studio/create')},{label:'Recipe',icon:'book',onPress:()=>router.push('/cookbook/create')},{label:'Live',icon:'users',onPress:()=>switchLane('live')},{label:'Host',icon:'plus',onPress:()=>router.push('/studio/host')}] as const).map(action=><Pressable key={action.label} accessibilityRole="button" onPress={action.onPress} style={{flex:1,minHeight:38,borderRadius:12,backgroundColor:colors.surfaceSoft,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:5}}><Icon name={action.icon} size={16} color={colors.accent}/><Text style={{fontFamily:'Figtree_600SemiBold',fontSize:12,color:colors.text}}>{action.label}</Text></Pressable>)}</View></View>:null}
+
 
         <View style={{borderBottomWidth:1,borderBottomColor:colors.line}}><ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.tabs, { borderBottomColor: colors.line }]}>
           {LANES.map((item) => (
@@ -814,17 +803,7 @@ export function FeedScreen() {
               return (
               <Rise key={post.id} index={index}>
               <View style={styles.postCard}>
-                <PostPhotos photos={post.photos} author={post.authorName}/>
-                {post.video ? (
-                  <Pressable accessibilityRole="button" accessibilityLabel="Watch this video full screen" onPress={() => router.push(`/shorts?start=${post.id}`)} style={[styles.photo, { overflow: 'hidden', backgroundColor: '#181C19', aspectRatio: 4 / 5, height: undefined }]}>
-                    <Video source={{ uri: videoSource(post.video.url) }} style={StyleSheet.absoluteFill} resizeMode={ResizeMode.COVER} isMuted shouldPlay={false} />
-                    <View style={styles.playBadge}><Text style={{ color: '#FFFFFF', fontSize: 22 }}>▶</Text></View>
-                  </Pressable>
-                ) : null}
-                {dish ? (
-                  <Image source={{ uri: dish.uri }} accessibilityLabel={dish.label || "Linked recipe image"} resizeMode="cover" style={[styles.photo, { height: 280 }]} />
-                ) : null}
-                <View style={[styles.author,{paddingHorizontal:20,paddingTop: post.photos.length || post.video || dish ? 4 : 18}]}>
+                <View style={[styles.author,{paddingHorizontal:20,paddingTop: 14,paddingBottom:12}]}>
                   <View style={styles.avatar}><Text style={styles.avatarText}>{(post.authorName || 'C').slice(0, 1).toUpperCase()}</Text></View>
                   <Pressable accessibilityRole="button" accessibilityLabel={`${post.authorName} profile`} onPress={() => post.username && router.push(`/studio/chef/${post.username}`)} style={{ flex: 1 }}>
                     <Text style={styles.authorName}>{post.authorName}</Text>
@@ -836,6 +815,16 @@ export function FeedScreen() {
                   ) : null}
                   <Pressable accessibilityRole="button" accessibilityLabel={moreId===post.id?'Close more actions':'More actions'} accessibilityState={{expanded:moreId===post.id}} onPress={()=>setMoreId(moreId===post.id?'':post.id)} style={styles.iconAction}><Icon name="more" color={colors.textMuted}/></Pressable>
                 </View>
+                <PostPhotos photos={post.photos} author={post.authorName}/>
+                {post.video ? (
+                  <Pressable accessibilityRole="button" accessibilityLabel="Watch this video full screen" onPress={() => router.push(`/shorts?start=${post.id}`)} style={[styles.photo, { overflow: 'hidden', backgroundColor: '#141516', aspectRatio: 4 / 5, height: undefined }]}>
+                    <Video source={{ uri: videoSource(post.video.url) }} style={StyleSheet.absoluteFill} resizeMode={ResizeMode.COVER} isMuted shouldPlay={false} />
+                    <View style={styles.playBadge}><Text style={{ color: '#FFFFFF', fontSize: 22 }}>▶</Text></View>
+                  </Pressable>
+                ) : null}
+                {dish ? (
+                  <Image source={{ uri: dish.uri }} accessibilityLabel={dish.label || "Linked recipe image"} resizeMode="cover" style={[styles.photo, { height: 280 }]} />
+                ) : null}
                 {post.sourcePost?<Pressable accessibilityRole="button" onPress={()=>router.push(post.sourcePost?.video?`/shorts?start=${post.sourcePost.id}`:`/challenges/feed?post=${post.sourcePost?.id}`)} style={{paddingHorizontal:20,paddingVertical:8}}><Text style={styles.action}>In response to {post.sourcePost.authorName} · View original</Text></Pressable>:null}
                 {post.kind && post.kind !== 'meal' ? <Text style={[styles.meta, { paddingHorizontal:20, color: colors.accent, fontFamily: 'Figtree_700Bold', textTransform: 'none', letterSpacing: 0 }]}>{POST_KINDS.find((item) => item.id === post.kind)?.label.replace(/^A /, '')}</Text> : null}
                 {post.text ? <Text style={[styles.body,{paddingHorizontal:20,paddingBottom:4,fontSize:16,lineHeight:25}]}>{post.text}</Text> : null}
