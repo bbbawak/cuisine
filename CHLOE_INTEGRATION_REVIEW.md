@@ -26,3 +26,15 @@ The only source overlap is `src/features/assistant/ChloeMode.tsx`: three-way mer
 ## Pull and test
 
 Use an isolated checkout of this branch (`review/chloe-integrated-review`). Follow existing setup and environment example documentation. Never commit credentials; avoid real checkout or public posting. Run `npm ci`, project typecheck, focused tests, and the separately documented acceptance harness as resources permit. Review full CI on the draft PR before release.
+
+
+## Update: current review source
+
+The shared integration branch also preserves evaluator changes already merged into b3d198f0d01056b2545a995e402a62877f30e2bf, including independent browser state scorer PR43 ea990e426ea617e01986946b500b8d995482cfda, fixed recipe evidence, and task notes.
+
+- PR46 `92012e7865f81d61cfba15e2ff07478d5aebfaaa`: realtime provider failure classification and safe diagnostic display. The actual hosted voice connection returned 503 after device acquisition; this patch helps identify the cause. It is not proof that live voice is fixed.
+- PR47 `f3ebddb7365fa5dc208aa43887f0f908b4927d75`: web startup fix removing stale prehydration imitation and forced service-worker reloads.
+- PR48 `34346a1bc1b2d69f143aca450650cb3851c63fb1`: account-bound commerce session adapter, quote card and market integration. Individual typecheck, 8 component tests and controlled browser card fixture passed. Actual conversational routing and live provider ordering remain unverified.
+- Earlier integrated e7710f5 combined TypeScript, 33 frontend, and 429 backend tests passed. This updated tree has its own checks and independent evaluation; consult draft PR #45 for current results.
+
+No production deployment has been made from this review branch.

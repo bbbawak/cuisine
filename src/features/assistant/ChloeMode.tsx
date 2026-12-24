@@ -1854,6 +1854,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     setRealtimeOn(false);
     setVoiceEngine('off');
     voiceEngineRef.current = 'off';
+    logVoice('voice-off');
     respondingRef.current = false;
     playingRef.current = false;
     wave.setValue(0.2);
@@ -2601,12 +2602,13 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         return false;
       }
       const detail = String(err.detail || err.message || '');
+      const providerReason = String((err as {body?:{reason?:string}}).body?.reason || '');
 
       const blocked = err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError'
         || err.name === 'SecurityError' || /permission denied|microphone access (?:was )?(?:denied|blocked)/i.test(err.message || '');
       if (blocked) updateMicBlocked(true);
       const missingMic = err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError';
-      const credit = /credit_balance|insufficient_quota/.test(detail);
+      const credit = providerReason === 'voice_credit_unavailable' || /credit_balance|insufficient_quota|out of API credit/i.test(detail);
       if (recovering && !blocked && !missingMic && !credit && (!err.status || err.status >= 500)) {
         logVoice('realtime-reconnect-failed', String(err.status || err.name || 'network'));
         recoverLiveVoice();
@@ -2615,7 +2617,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       const micReason = blocked
         ? 'microphone access was denied. Allow it in browser or device settings'
         : err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError' ? 'no microphone was found' : '';
-      const reason = /credit_balance|insufficient_quota/.test(detail)
+      const reason = credit
         ? 'the voice account is out of credit'
         : (micReason || 'the live voice connection could not be established');
       logVoice('realtime-connect-failed', `${err.status || ''} ${reason}`);
@@ -2624,7 +2626,8 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           : micReason ? 'No microphone found. You can still type.'
             : err.status === 429 ? 'Voice is busy right now. Try again shortly, or keep typing.'
               : err.status === 409 ? 'This recipe changed. Reopen it, then try voice again.'
-                : 'Voice couldn’t connect. Tap the microphone to retry or keep typing.');
+                : ['voice_authorization_failed','voice_request_rejected','voice_model_unavailable'].includes(providerReason) ? 'Live voice configuration needs attention. You can keep typing here.'
+                  : 'Voice couldn’t connect. Tap the microphone to retry or keep typing.');
       return false;
     } finally {
       clearTimeout(deadline);

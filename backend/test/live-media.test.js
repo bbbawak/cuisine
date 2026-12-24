@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createLiveMedia} from '../live-media.js';
 import {createStudio,createSession,startSession,joinSession,requestStage,reviewStage,leaveStage,blockPerson,endSession} from '../studio.js';
 import {mediaGrant} from '../studio.js';
-import {voiceSessionConfig,createVoiceSecret,COOK_VOICE_SECONDS} from '../voice-realtime.js';
+import {voiceSessionConfig,createVoiceSecret,COOK_VOICE_SECONDS,voiceProviderFailure} from '../voice-realtime.js';
 const setup=()=>{const store=createStudio();const session=createSession(store,{hostId:'host',hostName:'Host',title:'Live test',recipeId:'miso',adult:true,conduct:true,visibility:'public',goLive:true});return {store,session};};
 describe('Live media authority',()=>{
  it('starts Chloe with semantic turn detection and the restored context', () => {
@@ -34,4 +34,22 @@ describe('GPT Realtime voice configuration',()=>{
  it('uses the requested GA model with current recipe context and short spoken responses',()=>{const config=voiceSessionConfig({title:'Miso Soup',ingredients:[{name:'Miso'}],steps:['Warm stock.','Stir miso off the heat.']},1,{mode:'chloe',cook:{dish:'Butternut squash soup',equipment:'stovetop',step:'simmer',confirmedStep:'the squash softened'}});assert.equal(config.model,'gpt-realtime');assert.ok(config.instructions.includes('Stir miso off the heat.'));assert.ok(config.instructions.includes('"currentStep":1'));assert.ok(config.instructions.includes('Equipment: stovetop'));assert.ok(config.instructions.includes('Confirmed progress: the squash softened'));assert.ok(config.instructions.includes('Last instruction given: simmer'));assert.equal(config.audio.input.transcription.model,'gpt-4o-mini-transcribe');assert.equal(config.audio.input.turn_detection.interrupt_response,false);assert.equal(config.audio.input.turn_detection.create_response,false);assert.deepEqual(config.output_modalities,['audio']);});
  it('returns only an ephemeral token and hashes the account identifier upstream',async()=>{let request;const result=await createVoiceSecret({apiKey:'server-only-test',accountId:'private-id',fetcher:async(url,options)=>{request=options;return {ok:true,json:async()=>({value:'ek_test',expires_at:123})};}});assert.equal(result.token,'ek_test');assert.equal(result.model,'gpt-realtime');assert.ok(!Object.values(result).includes('server-only-test'));assert.notEqual(request.headers['OpenAI-Safety-Identifier'],'private-id');assert.equal(JSON.parse(request.body).expires_after.seconds,COOK_VOICE_SECONDS);});
  it('does not expose provider errors or credentials',async()=>{await assert.rejects(()=>createVoiceSecret({apiKey:'server-only-test',fetcher:async()=>({ok:false,status:401,json:async()=>({error:{message:'sensitive provider details'}})})}),error=>error.status===503&&!error.message.includes('sensitive'));});
+ it('classifies provider failures safely and never includes provider text or tokens', async()=>{
+    for (const [status,code,reason] of [[400,'invalid_request_error','voice_request_rejected'],[401,'invalid_api_key','voice_authorization_failed'],[404,'model_not_found','voice_model_unavailable'],[429,'insufficient_quota','voice_credit_unavailable'],[429,'rate_limit_exceeded','voice_rate_limited'],[503,'server_error','voice_provider_unavailable']]) {
+      const raw = {error:{code,message:'SECRET-DO-NOT-EXPOSE',param:'SECRET-PARAM'}};
+      assert.equal(voiceProviderFailure(status,raw),reason);
+      await assert.rejects(()=>createVoiceSecret({apiKey:'secret-fixture',fetcher:async()=>({ok:false,status,json:async()=>raw})}),err=>{
+        assert.equal(err.voiceReason,reason);
+        assert.equal(err.providerStatus,status);
+        assert.equal(err.status,reason==='voice_rate_limited'?429:503);
+        assert(!JSON.stringify(err).includes('SECRET-DO-NOT-EXPOSE'));
+        assert(!JSON.stringify(err).includes('SECRET-PARAM'));
+        return true;
+      });
+    }
+ });
+ it('classifies network and invalid response without claiming microphone failed',async()=>{
+   await assert.rejects(()=>createVoiceSecret({apiKey:'fixture',fetcher:async()=>{throw Error('secret-network-details');}}),err=>err.voiceReason==='voice_provider_unavailable' && err.providerStatus===0 && !err.message.includes('secret-network-details'));
+   await assert.rejects(()=>createVoiceSecret({apiKey:'fixture',fetcher:async()=>({ok:true,status:200,json:async()=>({})})}),err=>err.voiceReason==='voice_provider_unavailable');
+ });
 });

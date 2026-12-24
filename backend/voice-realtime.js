@@ -58,30 +58,53 @@ export function voiceSessionConfig(recipe, step = 0, { name = '', focus = null, 
   };
 }
 
+// Never forward provider messages, payloads, account identifiers or tokens into
+// browser errors or logs. Only classify from known codes and HTTP status.
+export function voiceProviderFailure(status, payload = {}) {
+  const code = String(payload?.error?.code || '');
+  if (code === 'insufficient_quota' || code === 'credit_balance_too_low' || code === 'billing_hard_limit_reached') return 'voice_credit_unavailable';
+  if (status === 401 || status === 403) return 'voice_authorization_failed';
+  if (code === 'model_not_found' || code === 'unsupported_model') return 'voice_model_unavailable';
+  if (status === 429) return 'voice_rate_limited';
+  if (status === 400 || status === 422) return 'voice_request_rejected';
+  return 'voice_provider_unavailable';
+}
+
+const VOICE_FAILURE_MESSAGES = Object.freeze({
+  voice_credit_unavailable: 'Live voice is out of API credit. You can keep typing here.',
+  voice_authorization_failed: 'Live voice configuration needs attention. You can keep typing here.',
+  voice_model_unavailable: 'The voice model is unavailable. You can keep typing here.',
+  voice_rate_limited: 'Voice is busy right now. Try again shortly, or keep typing.',
+  voice_request_rejected: 'Live voice configuration needs attention. You can keep typing here.',
+  voice_provider_unavailable: 'Live voice is temporarily unavailable. Tap to retry or keep typing.',
+});
+
 export async function createVoiceSecret({ apiKey, accountId, recipe, step, mode = '', name = '', cook = null, context = null, fetcher = fetch }) {
-  const response = await fetcher('https://api.openai.com/v1/realtime/client_secrets', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-      'OpenAI-Safety-Identifier': createHash('sha256').update(String(accountId || 'guest')).digest('hex'),
-    },
-    body: JSON.stringify({
-      expires_after: { anchor: 'created_at', seconds: COOK_VOICE_SECONDS },
-      session: voiceSessionConfig(recipe, step, { mode, name, cook, context }),
-    }),
-    signal: AbortSignal.timeout(15000),
-  });
+  let response;
+  try {
+    response = await fetcher('https://api.openai.com/v1/realtime/client_secrets', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+        'OpenAI-Safety-Identifier': createHash('sha256').update(String(accountId || 'guest')).digest('hex'),
+      },
+      body: JSON.stringify({
+        expires_after: { anchor: 'created_at', seconds: COOK_VOICE_SECONDS },
+        session: voiceSessionConfig(recipe, step, { mode, name, cook, context }),
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch {
+    throw Object.assign(new Error(VOICE_FAILURE_MESSAGES.voice_provider_unavailable), { status: 503, voiceReason: 'voice_provider_unavailable', providerStatus: 0 });
+  }
   const body = await response.json().catch(() => ({}));
   if (!response.ok || typeof body.value !== 'string') {
-    throw Object.assign(
-      new Error(
-        response.status === 429
-          ? 'Live voice is busy or its usage limit has been reached. Try again shortly.'
-          : 'Live voice could not connect. Please try again.',
-      ),
-      { status: response.status === 429 ? 429 : 503 },
-    );
+    const providerStatus = Number(response.status) || 0;
+    const voiceReason = voiceProviderFailure(providerStatus, body);
+    throw Object.assign(new Error(VOICE_FAILURE_MESSAGES[voiceReason]), {
+      status: voiceReason === 'voice_rate_limited' ? 429 : 503, voiceReason, providerStatus,
+    });
   }
   return { token: body.value, model: 'gpt-realtime', expiresAt: body.expires_at };
 }
