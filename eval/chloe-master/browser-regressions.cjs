@@ -69,6 +69,8 @@ const result={artifact:process.env.CHLOE_TESTED_ARTIFACT||'UNDECLARED (do not ce
 
  const {baseline:specs,journeys}=require('./regressions.json');
  const flags=process.argv.slice(4);const sweep=flags.includes('--sweep');const select=flags.find(x=>x.startsWith('--ids='))?.slice(6).split(',');const cap=Number(flags.find(x=>x.startsWith('--limit='))?.slice(8)||0);
+ const receiptPath=path.join(out,'browser-receipt.json');
+ const checkpoint=()=>{fs.writeFileSync(receiptPath+'.tmp',JSON.stringify(result,null,2));fs.renameSync(receiptPath+'.tmp',receiptPath);};
  const capture=async(id,verify)=>{
    const spec=specs.find(x=>x.id===id), start=result.requests.length;
    const c=await setup({profile:'synthetic-'+id.toLowerCase()});
@@ -87,12 +89,21 @@ const result={artifact:process.env.CHLOE_TESTED_ARTIFACT||'UNDECLARED (do not ce
  };
  const sweepCases=async()=>{
    const catalog=flags.includes('--master')?(await import('./scenarios.mjs')).development.map(m=>({...m,turns:[...m.history.filter(t=>t.role==='user').map(t=>t.content),m.utterance],expectedReference:m.expected,requiresTrigger:m.requires==='physical-or-authorized-audio',master:true})):[...specs,...journeys.map(j=>({...j,turns:j.turns.map(t=>t.question),expectedReference:j.turns.map(t=>t.expectedOutcome),requiresTrigger:false}))];
-   let picked=select?catalog.filter(x=>select.includes(x.id)):catalog;if(cap>0)picked=picked.slice(0,cap);
+   result.sweep={master:flags.includes('--master'),receiptVersion:1};
+   if(flags.includes('--resume')&&fs.existsSync(receiptPath)){
+    const saved=JSON.parse(fs.readFileSync(receiptPath,'utf8'));
+    if(saved.artifact!==result.artifact||saved.bundleSha256!==result.bundleSha256||saved.sweep?.master!==result.sweep.master)throw Error('Resume artifact/suite mismatch; use a different receipt directory.');
+    result.cases=saved.cases||[];result.requests=saved.requests||[];result.pageErrors=saved.pageErrors||[];
+   }
+   let picked=select?catalog.filter(x=>select.includes(x.id)):catalog;
+   if(flags.includes('--resume'))picked=picked.filter(x=>!result.cases.some(c=>c.id===x.id&&c.status==='partial'&&(c.turns||[]).some(t=>t.actualReply)));
+   if(cap>0)picked=picked.slice(0,cap);
    let consecutiveFailures=0;
    for(const spec of picked){
+    result.cases=result.cases.filter(c=>c.id!==spec.id);
     const qList=spec.turns||[];
-    if(!qList.length||spec.requiresTrigger){result.cases.push({id:spec.id,status:'blocked',reason:spec.master?'actual audio required, cannot substitute typed input':'requires proactive event trigger, not typed sweep',expected:spec.expectedReference});continue;}
-    if(consecutiveFailures>=3){result.cases.push({id:spec.id,status:'blocked',reason:'browser setup crashed in three consecutive cases; not executed'});continue;}
+    if(!qList.length||spec.requiresTrigger){result.cases.push({id:spec.id,status:'blocked',reason:spec.master?'actual audio required, cannot substitute typed input':'requires proactive event trigger, not typed sweep',expected:spec.expectedReference});checkpoint();continue;}
+    if(consecutiveFailures>=3){result.cases.push({id:spec.id,status:'blocked',reason:'browser setup crashed in three consecutive cases; not executed'});checkpoint();continue;}
     const beforeRequests=result.requests.length;let c=null,before=null,after=null,turns=[];
     try{
       c=await setup({profile:'synthetic-'+spec.id.toLowerCase(),scenario:spec.master?spec:null});
@@ -107,7 +118,7 @@ const result={artifact:process.env.CHLOE_TESTED_ARTIFACT||'UNDECLARED (do not ce
       consecutiveFailures=0;
     }catch(e){consecutiveFailures++;result.cases.push({id:spec.id,status:'blocked',reason:String(e.message).slice(0,800),turns,before,after,requests:result.requests.slice(beforeRequests)});}
     finally{await c?.ctx.close().catch(()=>{});}
-    console.log('OBSERVED',spec.id,result.cases.at(-1).status,turns.length);
+    checkpoint();console.log('OBSERVED',spec.id,result.cases.at(-1).status,turns.length);
    }
  };
  try {
