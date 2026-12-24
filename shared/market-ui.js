@@ -1,6 +1,29 @@
 import { groceryQuantityError, readAmount } from './grocery-merge.js';
 import { splitGroceryQuantity } from './grocery-package-cost.js';
 
+// A comma within an explicit leading decimal measurement is not an item
+// separator (1,5 lb rice). All other commas and newlines still separate items.
+function splitMarketQuery(value) {
+  return value.split(/\n+/).flatMap(line => {
+    const out = [];
+    let start = 0;
+    for (let index = 0; index < line.length; index++) {
+      if (line[index] !== ",") continue;
+      const left = line.slice(start, index).trim();
+      const right = line.slice(index + 1);
+      // Only the first numeric token may contain a decimal comma, and it
+      // must precede a recognized unit + food in the candidate item.
+      if (/^\d+$/.test(left) && /^\d+\s*[a-z]+\s+/i.test(right)) {
+        const next = right.split(",")[0];
+        if (splitGroceryQuantity(left + "," + next).amount) continue;
+      }
+      out.push(line.slice(start, index)); start = index + 1;
+    }
+    out.push(line.slice(start));
+    return out;
+  });
+}
+
 // Preserve measured needs when asking the existing price-comparison API.
 // Never assume an unmeasured item is one package.
 export function marketSearchItems(query, rows = []) {
@@ -9,7 +32,7 @@ export function marketSearchItems(query, rows = []) {
     if (invalid) return { items: [], error: 'Review the quantity for ' + String(invalid.name || 'this item') + ' before comparing prices.' };
   }
   const source = String(query || '').trim()
-    ? String(query).split(/[,\n]+/)
+    ? splitMarketQuery(String(query))
     : rows.filter(row => row && !row.done).map(row => {
       const amount = String(row.amount || '').trim();
       const name = String(row.name || '').trim();
