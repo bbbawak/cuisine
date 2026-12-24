@@ -5250,7 +5250,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         </View>
         <View style={styles.dockItem}>
           <Pressable accessibilityRole="button" accessibilityLabel={voiceEngine === 'connecting' ? 'Cancel connection' : playbackBlocked.current ? 'Enable Chloe audio' : micLive ? 'Stop' : realtimeOn ? 'Unmute microphone' : micBlocked ? 'Retry microphone' : phase === 'offline' ? 'Reconnect voice' : 'Microphone'} onPress={onMicPress} style={[styles.quietControl, styles.primaryVoiceControl]}>
-            <Icon name="mic" size={18} color="#141414" />
+            <Icon name="mic" size={18} color={stageInk} />
           </Pressable>
           <Text style={[styles.dockLabel,{color:stageMuted}]}>{micLive ? 'Stop' : 'Mic'}</Text>
         </View>
