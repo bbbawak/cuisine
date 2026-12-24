@@ -52,4 +52,18 @@ describe('GPT Realtime voice configuration',()=>{
    await assert.rejects(()=>createVoiceSecret({apiKey:'fixture',fetcher:async()=>{throw Error('secret-network-details');}}),err=>err.voiceReason==='voice_provider_unavailable' && err.providerStatus===0 && !err.message.includes('secret-network-details'));
    await assert.rejects(()=>createVoiceSecret({apiKey:'fixture',fetcher:async()=>({ok:true,status:200,json:async()=>({})})}),err=>err.voiceReason==='voice_provider_unavailable');
  });
+ it('keeps Studio private voice responsive without changing immersive turn admission',async()=>{
+   const immersive=voiceSessionConfig(null,0,{mode:'chloe'});
+   const studio=voiceSessionConfig(null,0,{mode:'chloe',roomCoach:true});
+   assert.equal(immersive.audio.input.turn_detection.create_response,false);
+   assert.equal(immersive.audio.input.turn_detection.interrupt_response,false);
+   assert.equal(studio.audio.input.turn_detection.create_response,true);
+   assert.equal(studio.audio.input.turn_detection.interrupt_response,true);
+   assert.equal(studio.audio.input.turn_detection.type,'semantic_vad');
+   assert.equal(studio.audio.input.transcription.model,'gpt-4o-mini-transcribe');
+   let request;
+   await createVoiceSecret({apiKey:'synthetic',roomCoach:true,mode:'chloe',fetcher:async(_,options)=>{request=JSON.parse(options.body);return {ok:true,json:async()=>({value:'fixture',expires_at:123})};}});
+   assert.equal(request.session.audio.input.turn_detection.create_response,true);
+   assert.equal(request.session.audio.input.turn_detection.interrupt_response,true);
+ });
 });
