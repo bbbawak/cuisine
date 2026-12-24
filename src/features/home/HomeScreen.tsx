@@ -39,7 +39,7 @@ import { Recipe } from '@/lib/chefApi';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Rise, Tap } from '@/kit/Motion';
 import { canDisplayRecipePhoto } from '../../../shared/dish-photo-fit';
-import { homeMealAt, chooseHomePicks, isHomeMealRecipe, mergeHomePicks } from '../../../shared/home-curation';
+import { homeMealAt, isHomeMealRecipe, selectHomePhotoPicks, homePhotoKey } from '../../../shared/home-curation';
 
 // Hand-picked plates for the "Inspired for you" grid: each id is a catalog recipe with its own photo.
 
@@ -159,7 +159,7 @@ function MealShelf({ meal, title, note }: { meal: HomeMeal; title: string; note:
       if (ingredient) cues.set(recipe.id, ingredient);
     }
     const ranked = rankMealDishes(recipes, { preferred: kitchensFor(tastes?.cuisines || []), readyIds: [...ready], day: homeDay() });
-    const items = chooseHomePicks(mealCards(ranked, meal, 16)).map((card) => {
+    const items = mealCards(ranked, meal, 48).map((card) => {
       const ingredient = cues.get(card.id);
       return ingredient ? { ...card, hook: `Uses your ${ingredient.toLowerCase()}` } : card;
     });
@@ -168,12 +168,15 @@ function MealShelf({ meal, title, note }: { meal: HomeMeal; title: string; note:
   const { data, loading, error, reload } = useLoad(load);
   const [failedPhotos, setFailedPhotos] = useState<Set<string>>(() => new Set());
   const [loadedPhoto, setLoadedPhoto] = useState('');
-  const photoKey = (card: HomeCard) => `${card.id}:${card.image}`;
-  const localPicks = useMemo(() => chooseHomePicks(mealCards(rankMealDishes(
+  const photoKey = homePhotoKey;
+  const markFailed = (card: HomeCard) => setFailedPhotos(current => {
+    const key=photoKey(card); return current.has(key) ? current : new Set([...current,key]);
+  });
+  const localPicks = useMemo(() => mealCards(rankMealDishes(
     writtenHomeMeals(meal),
     { day: homeDay() },
-  ), meal, 16)), [meal]);
-  const { items, source } = mergeHomePicks(data?.items || [], localPicks, data?.bundled);
+  ), meal, 48), [meal]);
+  const { items, source } = selectHomePhotoPicks(data?.items || [], localPicks, data?.bundled, failedPhotos);
   const shelfNote = source === 'written' ? 'From Chloe’s recipe collection' : source === 'mixed'
     ? 'Live suggestions and Chloe’s recipe collection' : note;
   if (items.length) {
@@ -194,7 +197,7 @@ function MealShelf({ meal, title, note }: { meal: HomeMeal; title: string; note:
         {pictured ? <View style={{ borderRadius: 22, overflow: 'hidden', backgroundColor: colors.surfaceSoft, flex: wide ? 1.3 : undefined }}>
           <DishPhoto key={leadKey} recipe={cardRecipe(lead)} priority slot={640} style={{ width: '100%', height: wide ? 230 : 200 }}
             onImageLoaded={() => setLoadedPhoto(leadKey)}
-            onImageFailed={() => setFailedPhotos((current) => new Set([...current, leadKey]))} />
+            onImageFailed={() => markFailed(lead)} />
         </View> : null}
         <View style={{ gap: 8, paddingHorizontal: 8, paddingVertical: 10, flex: wide && pictured ? 1 : undefined, justifyContent: 'center' }}>
           <Text style={[styles.dinnerKicker, { color: colors.accent }]}>TODAY’S PICK</Text>
@@ -205,7 +208,7 @@ function MealShelf({ meal, title, note }: { meal: HomeMeal; title: string; note:
         </View>
       </Pressable></Rise>
       {more.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-        {more.map((card) => <DishCard key={card.id} card={card} width={cardWidth} imageHeight={wide ? Math.min(215, Math.round(cardWidth * 0.52)) : Math.round(cardWidth * 0.78)} />)}
+        {more.map((card) => <DishCard key={card.id} card={card} width={cardWidth} photoUnavailable={failedPhotos.has(photoKey(card))} onPhotoFailed={() => markFailed(card)} imageHeight={wide ? Math.min(215, Math.round(cardWidth * 0.52)) : Math.round(cardWidth * 0.78)} />)}
       </View> : null}
     </View>;
   }

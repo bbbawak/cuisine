@@ -92,7 +92,7 @@ export function HomeWays({ feed }: { feed: HomeFeed | null }) {
 }
 
 // A dish card says what it is, where it is from, how long it takes, and why a cook would open it.
-export function DishCard({ card, width = 232, imageHeight }: { card: HomeCard; width?: number; imageHeight?: number }) {
+export function DishCard({ card, width = 232, imageHeight, photoUnavailable, onPhotoFailed }: { card: HomeCard; width?: number; imageHeight?: number; photoUnavailable?: boolean; onPhotoFailed?: () => void }) {
   const router = useRouter();
   const { colors } = useTheme();
   const reduce = useReduceMotion();
@@ -102,12 +102,12 @@ export function DishCard({ card, width = 232, imageHeight }: { card: HomeCard; w
   const recipe = cardRecipe(card);
   const [failedKey, setFailedKey] = useState('');
   const photoKey = `${card.id}:${card.image}`;
-  const pictured = canDisplayRecipePhoto(recipe) && failedKey !== photoKey;
+  const pictured = !photoUnavailable && canDisplayRecipePhoto(recipe) && failedKey !== photoKey;
   const imageReady = loadedPhotoKey === photoKey;
   const ease = reduce || Platform.OS !== 'web' ? null : ({ transitionProperty: 'transform', transitionDuration: '220ms' } as object);
   return <Pressable accessibilityRole="link" accessibilityLabel={`${card.title}. ${cardLine(card)}. ${card.hook}${card.imageSource === 'generated' && pictured && imageReady ? '. AI image' : ''}`} onPress={() => router.push(dishPath(card) as never)} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} style={[{ width, gap: 8 }, ease, { transform: [{ translateY: hot && !reduce ? -3 : 0 }] }]}>
     {pictured ? <View style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: colors.surfaceSoft, borderWidth: focused ? 2 : 0, borderColor: colors.accent }}>
-      <DishPhoto key={photoKey} recipe={recipe} style={{ width: '100%', height: imageHeight ?? Math.round(width * 0.92) }} onImageLoaded={() => setLoadedPhotoKey(photoKey)} onImageFailed={() => setFailedKey(photoKey)} />
+      <DishPhoto key={photoKey} recipe={recipe} style={{ width: '100%', height: imageHeight ?? Math.round(width * 0.92) }} onImageLoaded={() => setLoadedPhotoKey(photoKey)} onImageFailed={() => { setFailedKey(photoKey); onPhotoFailed?.(); }} />
     </View> : <View style={{ minHeight: 52, borderRadius: 14, padding: 12, backgroundColor: colors.surfaceSoft, justifyContent: 'center' }}><Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold' }}>View recipe</Text></View>}
     <Text numberOfLines={2} style={[styles.dish, { color: colors.text }]}>{card.title}</Text>
     {cardLine(card) ? <Text numberOfLines={1} style={[styles.line, { color: colors.textMuted }]}>{cardLine(card)}</Text> : null}

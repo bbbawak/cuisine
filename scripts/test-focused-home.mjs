@@ -45,10 +45,11 @@ test('voice launcher only reports handled immersive or dock requests', async () 
 test('Home keeps bounded featured meals and immediately offers bundled recipes when needed', () => {
   const home = readFileSync(new URL('../src/features/home/HomeScreen.tsx', import.meta.url), 'utf8');
   const rendered = home.split('function BreakfastCountries')[0];
-  assert.match(rendered, /chooseHomePicks\(mealCards/);
+  assert.match(rendered, /mealCards\(ranked, meal, 48\)/);
   assert.match(rendered, /writtenHomeMeals\(meal\)/);
   assert.match(rendered, /searchPublishedCatalog\(\{ meal, time: 45 \}, 0, '', 48\)/);
-  assert.match(rendered, /mergeHomePicks\(data\?\.items \|\| \[\], localPicks, data\?\.bundled\)/);
+  assert.match(rendered, /selectHomePhotoPicks\(data\?\.items \|\| \[\], localPicks, data\?\.bundled, failedPhotos\)/);
+  assert.match(rendered, /onPhotoFailed=\{\(\) => markFailed\(card\)\}/);
   assert.match(rendered, /Live suggestions and Chloe’s recipe collection/);
   assert.doesNotMatch(rendered, /for \(let page = 0; ; page/);
   assert.doesNotMatch(rendered, /hol-roast-chicken/);
