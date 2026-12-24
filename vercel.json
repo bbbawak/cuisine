@@ -5,7 +5,7 @@
   "functions": {
     "api/server.mjs": {
       "maxDuration": 300,
-      "includeFiles": "backend/data/recipe-source-leads.json.gz"
+      "includeFiles": "backend/{data/recipe-source-leads.json.gz,supabase-ca.pem}"
     }
   },
   "headers": [

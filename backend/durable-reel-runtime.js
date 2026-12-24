@@ -1,5 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createDurableReelWake} from './durable-reel-wake.js';
 import {databaseTarget} from './database-target.js';
 import {createDurableSupabaseStorage} from './durable-reel-supabase.js';
 import {createDurableReelMetadataPolicy} from './durable-reel-metadata.js';
@@ -12,14 +14,15 @@ export function durableReelDatabaseConfig(env=process.env,kind='app'){
  const role=roles[kind];if(!role||env.CUISINE_DURABLE_REELS_ENABLED!=='1')return null;
  const dsn=env[kind==='app'?'CUISINE_DURABLE_REEL_APP_DATABASE_URL':'CUISINE_DURABLE_REEL_WORKER_DATABASE_URL'];
  const target=databaseTarget(dsn);
+ const caPath=env.CUISINE_DURABLE_REEL_TLS_CA_PATH||fileURLToPath(new URL('./supabase-ca.pem',import.meta.url));
  if(!['production','staging'].includes(target)||(target==='staging')!==(env.CUISINE_STAGING==='1')||
-   (kind==='app'&&databaseTarget(env.DATABASE_URL)!==target)||!path.isAbsolute(env.CUISINE_DURABLE_REEL_TLS_CA_PATH||''))return null;
+   (kind==='app'&&databaseTarget(env.DATABASE_URL)!==target)||!path.isAbsolute(caPath))return null;
  try{
    const u=new URL(dsn),project=target==='staging'?'ebvxalfksspuclrfstmh':'krmxdqohgonudtllgzfm';
    const username=decodeURIComponent(u.username);
    if(!['postgres:','postgresql:'].includes(u.protocol)||!u.password||u.pathname!=='/postgres'||(u.port&&u.port!=='5432')||
      u.search||u.hash||((u.hostname==='db.'+project+'.supabase.co')?username!==role:username!==role+'.'+project))return null;
-   return {connection:dsn,target,role,caPath:env.CUISINE_DURABLE_REEL_TLS_CA_PATH};
+   return {connection:dsn,target,role,caPath};
  }catch{return null;}
 }
 export async function openDurableReelDatabase(config){
@@ -66,13 +69,19 @@ export function mountConfiguredDurableReels(app,{env=process.env,open=openDurabl
  let connection;
  const getDatabase=async()=>{if(!connection)connection=open(config).catch(()=>{connection=null;return null;});return (await connection)?.db??null;};
  const metadataPolicy=createDurableReelMetadataPolicy({resolveRecipe,resolveCreator});
- const mounted=mountDurableReelRoutes(app,{enabled:true,getDatabase,storage,metadataPolicy});
+ const wakeWorker=createDurableReelWake({env});
+ // Production uploads are not useful without an authenticated processor wake path.
+ if(config.target==='production'&&!wakeWorker)return false;
+ const mounted=mountDurableReelRoutes(app,{enabled:true,getDatabase,storage,metadataPolicy,wakeWorker});
  if(mounted&&app.locals)app.locals.durableReelPosts=async viewerId=>{const db=await getDatabase();if(!db)throw Error('Durable reel store unavailable');return createDurableReelPublication({db,storage,metadataPolicy}).listVisible({viewerId,limit:100});};
  return mounted;
 }
 
-export async function runConfiguredDurableReelOnce({env=process.env,explicit=false,open=openDurableReelDatabase}={}){
- if(!explicit||env.VERCEL)return {status:'disabled'};
+export async function runConfiguredDurableReelOnce({env=process.env,explicit=false,isolatedContainer=false,open=openDurableReelDatabase}={}){
+ if(!explicit)return {status:'disabled'};
+ // Only the dedicated, separately deployed container entry point can run on Vercel.
+ // The main app has its own DB/API credentials and cannot process native media.
+ if(env.VERCEL&&(!isolatedContainer||env.CUISINE_REEL_PROCESSOR_CONTAINER!=='1'||env.DATABASE_URL||env.CUISINE_DURABLE_REEL_APP_DATABASE_URL||env.CUISINE_DURABLE_REEL_STORAGE_SECRET||env.OPENAI_API_KEY||env.MEALME_API_KEY||env.SUPABASE_SERVICE_ROLE_KEY))return {status:'disabled'};
  const config=durableReelDatabaseConfig(env,'worker');
  if(!config||!path.isAbsolute(env.CUISINE_VIDEO_FFMPEG||'')||!path.isAbsolute(env.CUISINE_VIDEO_FFPROBE||''))return {status:'disabled'};
  const storage=createDurableSupabaseStorage({env:{...env,DATABASE_URL:config.connection}});
