@@ -52,7 +52,7 @@ export function HomeHero({ cards }: { cards: HomeCard[] }) {
   const preview = shown.slice(0, wide ? 3 : 0);
 
   return (
-    <View style={[styles.hero, { height: frame, backgroundColor: '#0F1C16' }]}>
+    <View style={[styles.hero, { height: frame, backgroundColor: '#111113' }]}>
       <View style={[StyleSheet.absoluteFill, styles.photos]}>
         {cards.length ? <Slot cards={shown} offset={0} tick={tick} reduce={reduce} first /> : null}
       </View>

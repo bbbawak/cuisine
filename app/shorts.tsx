@@ -285,7 +285,7 @@ export default function ShortsScreen() {
             const near = Math.abs(place - index) <= 1;
             const followLabel = post.youFollow ? 'Following' : post.youPending ? 'Requested' : 'Follow';
             return (
-              <View key={post.id} style={{ width, height, backgroundColor: '#101813', alignItems:'center' }}><View style={{width:'100%',maxWidth:560,height:'100%',overflow:'hidden',backgroundColor:'#000'}}>
+              <View key={post.id} style={{ width, height, backgroundColor: '#111113', alignItems:'center' }}><View style={{width:'100%',maxWidth:560,height:'100%',overflow:'hidden',backgroundColor:'#000'}}>
                 <Pressable accessibilityRole="button" accessibilityLabel={paused && active ? 'Play video' : 'Pause video'} onPress={() => {if(reduced&&!manualPlay){setManualPlay(true);setPaused(false);}else setPaused(value=>!value);}} style={StyleSheet.absoluteFill}>
                   {near && post.video ? (
                     <Video
@@ -322,8 +322,8 @@ export default function ShortsScreen() {
                   {post.text ? <Text style={styles.caption} numberOfLines={4}>{post.text}</Text> : null}
                   {post.recipeId ? (
                     <Pressable accessibilityRole="button" accessibilityLabel={`Cook ${post.recipeTitle}`} onPress={() => openRecipe(post)} style={styles.cook}>
-                      <Icon name="hat" size={18} color="#1B7A32" />
-                      <Text style={{ color: '#1B7A32', fontFamily: 'Figtree_700Bold' }}>Cook this · {post.recipeTitle}</Text>
+                      <Icon name="hat" size={18} color="#594478" />
+                      <Text style={{ color: '#594478', fontFamily: 'Figtree_700Bold' }}>Cook this · {post.recipeTitle}</Text>
                     </Pressable>
                   ) : null}
                 </View>
@@ -343,7 +343,7 @@ export default function ShortsScreen() {
 
       <View style={[styles.top, { paddingTop: insets.top + 12 }]} pointerEvents="box-none">
         <Pressable accessibilityRole="button" accessibilityLabel="Close videos" onPress={close} style={styles.topBtn}><Text style={{ color: INK, fontSize: 18, fontFamily: 'Figtree_700Bold' }}>✕</Text></Pressable>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon name="leaf" color="#C6D9B9" size={18} /><Text style={styles.topTitle}>cuisine.</Text></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon name="leaf" color="#D3C4FF" size={18} /><Text style={styles.topTitle}>cuisine.</Text></View>
         {posts?.length ? (
           <Pressable accessibilityRole="button" accessibilityLabel={muted ? 'Turn sound on' : 'Mute'} onPress={() => setMuted(!muted)} style={styles.topBtn}>
             <Icon name={muted?'muted':'sound'} color={INK} size={21}/>
@@ -351,7 +351,7 @@ export default function ShortsScreen() {
         ) : <View style={{ width: 44 }} />}
       </View>
 
-      <View style={{position:'absolute',top:insets.top+64,left:0,right:0,alignItems:'center'}}><View style={{flexDirection:'row',gap:8}}>{([{id:'foryou',label:'For you'},{id:'following',label:'Following'},{id:'world',label:'World'}] as const).map(tab=><Pressable key={tab.id} accessibilityRole="tab" {...(Platform.OS==='web'?{'aria-selected':mode===tab.id}:{})} style={{padding:10,borderRadius:20,backgroundColor:mode===tab.id?'#F5F3E9':'rgba(0,0,0,.55)'}} onPress={()=>{setIndex(0);seed.current=String(Date.now());if(mode===tab.id)load();else setMode(tab.id);scroller.current?.scrollTo({y:0,animated:false});}}><Text style={{color:mode===tab.id?'#2C3326':INK,fontFamily:'Figtree_600SemiBold'}}>{tab.label}</Text></Pressable>)}</View></View>
+      <View style={{position:'absolute',top:insets.top+64,left:0,right:0,alignItems:'center'}}><View style={{flexDirection:'row',gap:8}}>{([{id:'foryou',label:'For you'},{id:'following',label:'Following'},{id:'world',label:'World'}] as const).map(tab=><Pressable key={tab.id} accessibilityRole="tab" {...(Platform.OS==='web'?{'aria-selected':mode===tab.id}:{})} style={{padding:10,borderRadius:20,backgroundColor:mode===tab.id?'#EEE7FF':'rgba(0,0,0,.55)'}} onPress={()=>{setIndex(0);seed.current=String(Date.now());if(mode===tab.id)load();else setMode(tab.id);scroller.current?.scrollTo({y:0,animated:false});}}><Text style={{color:mode===tab.id?'#21182F':INK,fontFamily:'Figtree_600SemiBold'}}>{tab.label}</Text></Pressable>)}</View></View>
       {loadingMore?<View pointerEvents="none" style={{position:'absolute',bottom:12,alignSelf:'center'}}><Text style={{color:INK}}>Loading more reels…</Text></View>:null}
       {note ? (
         <View accessibilityLiveRegion="polite" pointerEvents="none" style={[styles.toast, { top: insets.top + 120 }]}>
@@ -372,8 +372,8 @@ export default function ShortsScreen() {
             {recipe.waitNote && (recipe.waitMinutes || 0) >= 120 ? <Text style={{ color: '#A85A3A', fontFamily: 'Figtree_600SemiBold' }}>Plan ahead: {recipe.waitNote}</Text> : null}
             <Text style={{ color: '#2A1E2C', fontFamily: 'Figtree_500Medium' }}>{recipe.ingredients.length} ingredients · {recipe.steps.length} steps</Text>
             <Button label="Open the recipe" onPress={() => { const id = recipe.id; setRecipe(null); router.push(`/home/recipe/${id}`); }} />
-            <Text style={{color:'#546258',lineHeight:22}}>{pantryReview ? `${pantryReview.label}. ${pantryReview.missing.map((line) => line.text).join(' ') || pantryReview.unknown.map((line) => line.text).join(' ')}` : 'Checking your pantry.'}{pantryReview?.assumed.length ? ` Assumed at home: ${pantryReview.assumed.join(', ')}.` : ''}</Text>
-            {recipe.ingredients.slice(0,8).map((ingredient,i)=><Text key={i} style={{color:'#25352C'}}>{[ingredient.amount,ingredient.unit,ingredient.name].filter(Boolean).join(' ')}</Text>)}
+            <Text style={{color:'#56525D',lineHeight:22}}>{pantryReview ? `${pantryReview.label}. ${pantryReview.missing.map((line) => line.text).join(' ') || pantryReview.unknown.map((line) => line.text).join(' ')}` : 'Checking your pantry.'}{pantryReview?.assumed.length ? ` Assumed at home: ${pantryReview.assumed.join(', ')}.` : ''}</Text>
+            {recipe.ingredients.slice(0,8).map((ingredient,i)=><Text key={i} style={{color:'#312C39'}}>{[ingredient.amount,ingredient.unit,ingredient.name].filter(Boolean).join(' ')}</Text>)}
             {recipe.ingredients.length>8?<Text>Open the recipe for every ingredient.</Text>:null}
             <Button label={pantryReview?.missing.length ? 'Add missing to grocery list' : 'Grocery list'} variant="secondary" onPress={() => { if (!pantryReview) return; void addPantryGroceries(recipe.id, pantryReview).then(setNote).catch(() => setNote('Could not update the grocery list.')); }}/>
             <Button label="Make my version" variant="secondary" onPress={()=>{setRecipe(null);router.push(`/cookbook/create?source=${encodeURIComponent(recipe.id)}`);}}/>
@@ -385,12 +385,12 @@ export default function ShortsScreen() {
         ) : null}
       </Sheet>
 
-      <Sheet visible={moreOpen&&Boolean(current)} onClose={()=>setMoreOpen(false)} title="Your recommendations"><Text style={{color:'#546258',lineHeight:22}}>{trackedItem?.reason||'A cooking video shared with you'}. Ranking considers cooking interests, watch completion, saves, freshness, and varied kitchens. A skip is a weak signal.</Text><Button label="Show more like this" onPress={()=>perform('more',async()=>{if(trackedItem)await discoveryEvent(trackedItem,'more');setMoreOpen(false);setNote('Your next refresh will include more related inspiration.');})}/><Button label="Not interested" variant="secondary" onPress={()=>perform('hide',async()=>{if(!trackedItem)return;await discoveryEvent(trackedItem,'hide');setPosts(previous=>(previous||[]).filter(p=>p.id!==current?.id));setIndex(0);scroller.current?.scrollTo({y:0,animated:false});setMoreOpen(false);})}/>{!current?.durable?<Button label="Reply with a video" variant="secondary" onPress={()=>{if(!current)return;setMoreOpen(false);router.push(`/challenges/feed?compose=video&replyTo=${encodeURIComponent(current.id)}${current.recipeId?'&recipe='+encodeURIComponent(current.recipeId):''}`);}}/>:null}<Button label="Report this video" variant="secondary" onPress={()=>perform('report',async()=>{if(!current||needAccount('report'))return;if(current.durable)await durableReels.report(current.id);else await feedCall(`/feed/${current.id}/report`,{method:'POST',body:JSON.stringify({personId:you?.id})});setPosts(previous=>(previous||[]).filter(p=>p.id!==current.id));setIndex(0);scroller.current?.scrollTo({y:0,animated:false});setMoreOpen(false);setNote('Reported and hidden from your feed.');})}/><Button label="Preferences & reset recommendations" variant="secondary" onPress={()=>{setMoreOpen(false);router.push('/home?preferences=1');}}/></Sheet>
+      <Sheet visible={moreOpen&&Boolean(current)} onClose={()=>setMoreOpen(false)} title="Your recommendations"><Text style={{color:'#56525D',lineHeight:22}}>{trackedItem?.reason||'A cooking video shared with you'}. Ranking considers cooking interests, watch completion, saves, freshness, and varied kitchens. A skip is a weak signal.</Text><Button label="Show more like this" onPress={()=>perform('more',async()=>{if(trackedItem)await discoveryEvent(trackedItem,'more');setMoreOpen(false);setNote('Your next refresh will include more related inspiration.');})}/><Button label="Not interested" variant="secondary" onPress={()=>perform('hide',async()=>{if(!trackedItem)return;await discoveryEvent(trackedItem,'hide');setPosts(previous=>(previous||[]).filter(p=>p.id!==current?.id));setIndex(0);scroller.current?.scrollTo({y:0,animated:false});setMoreOpen(false);})}/>{!current?.durable?<Button label="Reply with a video" variant="secondary" onPress={()=>{if(!current)return;setMoreOpen(false);router.push(`/challenges/feed?compose=video&replyTo=${encodeURIComponent(current.id)}${current.recipeId?'&recipe='+encodeURIComponent(current.recipeId):''}`);}}/>:null}<Button label="Report this video" variant="secondary" onPress={()=>perform('report',async()=>{if(!current||needAccount('report'))return;if(current.durable)await durableReels.report(current.id);else await feedCall(`/feed/${current.id}/report`,{method:'POST',body:JSON.stringify({personId:you?.id})});setPosts(previous=>(previous||[]).filter(p=>p.id!==current.id));setIndex(0);scroller.current?.scrollTo({y:0,animated:false});setMoreOpen(false);setNote('Reported and hidden from your feed.');})}/><Button label="Preferences & reset recommendations" variant="secondary" onPress={()=>{setMoreOpen(false);router.push('/home?preferences=1');}}/></Sheet>
       <Sheet visible={commenting && Boolean(current)} onClose={() => setCommenting(false)} title={`${current?.comments.length || 0} comments`}>
         {current ? (
           <View style={{ gap: 12 }}>
             {current.comments.length ? threadComments(current.comments).map((item) => (
-              <View key={item.id} style={{marginLeft:item.parentId?16:0,gap:4}}><Text style={{ color: '#2A1E2C', lineHeight: 21 }}><Text style={{ fontFamily: 'Figtree_700Bold' }}>{item.authorName} </Text>{item.text}</Text><Pressable accessibilityRole="button" accessibilityLabel={`Reply to ${item.authorName}`} onPress={()=>setReplyTarget({id:item.parentId||item.id,name:item.authorName})}><Text style={{color:'#1B7A32',fontFamily:'Figtree_600SemiBold'}}>Reply</Text></Pressable></View>
+              <View key={item.id} style={{marginLeft:item.parentId?16:0,gap:4}}><Text style={{ color: '#2A1E2C', lineHeight: 21 }}><Text style={{ fontFamily: 'Figtree_700Bold' }}>{item.authorName} </Text>{item.text}</Text><Pressable accessibilityRole="button" accessibilityLabel={`Reply to ${item.authorName}`} onPress={()=>setReplyTarget({id:item.parentId||item.id,name:item.authorName})}><Text style={{color:'#594478',fontFamily:'Figtree_600SemiBold'}}>Reply</Text></Pressable></View>
             )) : <Text style={{ color: '#68716A' }}>No comments yet. Say what you think of the dish.</Text>}
             {replyTarget?<Pressable accessibilityRole="button" accessibilityLabel="Cancel reply" onPress={()=>setReplyTarget(null)}><Text>Replying to {replyTarget.name} · Cancel</Text></Pressable>:null}
             <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -426,5 +426,5 @@ const styles = StyleSheet.create({
   railLabel: { color: INK, fontFamily: 'Figtree_700Bold', fontSize: 12 },
   toast: { position: 'absolute', alignSelf: 'center', backgroundColor: '#FAF8F3', borderRadius: 14, paddingHorizontal: 16, paddingVertical: 10, maxWidth: 360 },
   input: { flex: 1, height: 44, borderRadius: 14, paddingHorizontal: 14, backgroundColor: '#EDF2EA', color: '#2A1E2C', fontFamily: 'Figtree_500Medium' },
-  send: { height: 44, paddingHorizontal: 16, borderRadius: 14, backgroundColor: '#1B7A32', alignItems: 'center', justifyContent: 'center' },
+  send: { height: 44, paddingHorizontal: 16, borderRadius: 14, backgroundColor: '#594478', alignItems: 'center', justifyContent: 'center' },
 });

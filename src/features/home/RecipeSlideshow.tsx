@@ -48,15 +48,15 @@ export function RecipeSlideshow({ recipes, wide, preferred = [] }: { recipes: Re
         onTouchStart={(event) => { touchX.current = event.nativeEvent.pageX; dragged.current = false; }}
         onTouchEnd={(event) => { const delta = event.nativeEvent.pageX - touchX.current; if (Math.abs(delta) > 48) { dragged.current = true; move(delta > 0 ? -1 : 1); } }}
         onPress={() => { if (!dragged.current) open(); }}
-        style={{ height: wide ? 460 : 300, borderTopLeftRadius: 160, borderTopRightRadius: 160, borderBottomLeftRadius: 22, borderBottomRightRadius: 22, overflow: 'hidden', backgroundColor: '#1C3328' }}
+        style={{ height: wide ? 460 : 300, borderTopLeftRadius: 160, borderTopRightRadius: 160, borderBottomLeftRadius: 22, borderBottomRightRadius: 22, overflow: 'hidden', backgroundColor: '#24222B' }}
       >
         <DishPhoto recipe={recipe} style={{ width: '100%', height: '100%' }} />
         <LinearGradient colors={['transparent', 'rgba(5,16,10,0.82)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 150, zIndex: 2 }} pointerEvents="none" />
         <View style={{ position: 'absolute', left: 18, right: 18, bottom: 16, gap: 6, zIndex: 3 }}>
-          <Text style={{ color: '#D3E594', fontFamily: 'Figtree_700Bold', fontSize: 13, letterSpacing: 0 }}>{[recipe.cuisine, cardTime(recipe)].filter(Boolean).join(' · ')}</Text>
+          <Text style={{ color: '#DED2FF', fontFamily: 'Figtree_700Bold', fontSize: 13, letterSpacing: 0 }}>{[recipe.cuisine, cardTime(recipe)].filter(Boolean).join(' · ')}</Text>
           <Text numberOfLines={2} style={{ color: '#FFFFFF', fontFamily: 'Figtree_700Bold', fontSize: 24, lineHeight: 28 }}>{recipe.title}</Text>
-          <View pointerEvents="none" style={{ alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: '#B8D64A', justifyContent: 'center' }}>
-            <Text style={{ color: '#17211A', fontFamily: 'Figtree_700Bold', fontSize: 14 }}>View recipe</Text>
+          <View pointerEvents="none" style={{ alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: '#DED2FF', justifyContent: 'center' }}>
+            <Text style={{ color: '#21182F', fontFamily: 'Figtree_700Bold', fontSize: 14 }}>View recipe</Text>
           </View>
         </View>
       </Pressable>
@@ -68,7 +68,7 @@ export function RecipeSlideshow({ recipes, wide, preferred = [] }: { recipes: Re
             ...(!reduce ? [{ label: playing ? 'Pause slideshow' : 'Play slideshow', text: playing ? 'Ⅱ' : '▶', run: () => { setLocked(playing); setPlaying((value) => !value); } }] : []),
             { label: 'Next recipe', text: '→', run: () => move(1) },
           ].map((control) => (
-            <Pressable key={control.label} accessibilityRole="button" accessibilityLabel={control.label} onPress={control.run} style={{ minHeight: 44, minWidth: 44, borderRadius: 22, borderWidth: 1, borderColor: '#C9D0C4', backgroundColor: 'rgba(16,37,27,0.45)', alignItems: 'center', justifyContent: 'center' }}>
+            <Pressable key={control.label} accessibilityRole="button" accessibilityLabel={control.label} onPress={control.run} style={{ minHeight: 44, minWidth: 44, borderRadius: 22, borderWidth: 1, borderColor: '#C9D0C4', backgroundColor: 'rgba(20,19,25,0.65)', alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ color: '#F7F6F2', fontSize: 18 }}>{control.text}</Text>
             </Pressable>
           ))}
@@ -76,8 +76,8 @@ export function RecipeSlideshow({ recipes, wide, preferred = [] }: { recipes: Re
       </View>
       <ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {categories.map((item) => (
-          <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: category === item }} onFocus={pause} onBlur={release} onPress={() => { chosenCategory.current = true; setCategory(item); setIndex(0); }} style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderColor: category === item ? '#17211A' : '#C9D0C4', backgroundColor: category === item ? colors.lime : 'rgba(16,37,27,0.45)', justifyContent: 'center' }}>
-            <Text style={{ color: category === item ? '#17211A' : '#F7F6F2', fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>{item}</Text>
+          <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: category === item }} onFocus={pause} onBlur={release} onPress={() => { chosenCategory.current = true; setCategory(item); setIndex(0); }} style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderColor: category === item ? '#21182F' : '#C9D0C4', backgroundColor: category === item ? colors.lime : 'rgba(20,19,25,0.65)', justifyContent: 'center' }}>
+            <Text style={{ color: category === item ? '#21182F' : '#F7F6F2', fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>{item}</Text>
           </Pressable>
         ))}
       </ScrollView>

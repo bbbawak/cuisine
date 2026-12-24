@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { PantryItem, ShopItem } from '@/lib/kitchen';
+import { useTheme } from '@/theme/ThemeProvider';
+import type { ThemeColors } from '@/theme/tokens';
 
 const SPICE = /pepper|salt|cumin|cinnamon|spice|herb|basil|thyme|oregano|paprika|turmeric|ginger|garlic|curry|nutmeg|clove|bay|seasoning/i;
 const DRINK = /juice|soda|water|milk|tea|coffee|wine|beer|drink|cola|smoothie/i;
@@ -24,6 +26,7 @@ function money(value: number) {
 }
 
 export function KitchenGlance({ items }: { items: PantryItem[] }) {
+  const {colors}=useTheme();const styles=React.useMemo(()=>boardStyles(colors),[colors]);
   const [place, setPlace] = useState<(typeof PLACES)[number]['id'] | ''>('');
   const shown = place ? items.filter((item) => atPlace(item, place)) : [];
   return (
@@ -54,6 +57,7 @@ export function KitchenGlance({ items }: { items: PantryItem[] }) {
 }
 
 export function BasketGlance({ title, items }: { title: string; items: ShopItem[] }) {
+  const {colors}=useTheme();const styles=React.useMemo(()=>boardStyles(colors),[colors]);
   const priced = items.filter((item) => typeof item.price === 'number');
   const subtotal = priced.reduce((sum, item) => sum + Number(item.price), 0);
   return (
@@ -75,12 +79,13 @@ export function BasketGlance({ title, items }: { title: string; items: ShopItem[
   );
 }
 
-const styles = StyleSheet.create({
+function boardStyles(colors:ThemeColors){return StyleSheet.create({
   block: { gap: 8, paddingVertical: 8 },
-  kicker: { color: '#234736', fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 0.3 },
-  name: { color: '#181C19', fontFamily: 'Figtree_600SemiBold', fontSize: 16 },
-  meta: { color: '#5C675F', fontFamily: 'Figtree_400Regular', fontSize: 14, marginTop: 2 },
-  note: { color: '#5C675F', fontFamily: 'Figtree_400Regular', fontSize: 14, lineHeight: 20 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFFFFF', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12 },
+  kicker: { color: colors.accent, fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 0.3 },
+  name: { color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 16 },
+  meta: { color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 14, marginTop: 2 },
+  note: { color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 14, lineHeight: 20 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12 },
   item: { paddingHorizontal: 8, gap: 2 },
 });
+}

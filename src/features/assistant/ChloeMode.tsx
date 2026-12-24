@@ -94,6 +94,7 @@ import { onAssistantRequest, setChloeModeOpen, type AssistantRequest } from '@/f
 import { Icon } from '@/kit/Icon';
 import { useReduceMotion } from '@/kit/useReduceMotion';
 import { useTheme } from '@/theme/ThemeProvider';
+import type { ThemeColors } from '@/theme/tokens';
 import { requestJson } from '@/lib/http';
 import { kitchen, type CookOutcome, type CookSession, type PantryItem, type SavedGroceryList } from '@/lib/kitchen';
 import { getApiUrl } from '@/utils/api';
@@ -135,12 +136,8 @@ const HISTORY_LIMIT = 40;
 const VOICE_RECONNECTS = 8;
 const TRANSCRIPT_LIMIT = 120;
 const SESSION_KEY = 'cuisine.chloe.mode.session.v1';
-/** Same paper as the rest of Cuisine: ivory page, white cards, forest type. */
-const NIGHT = '#19392E';
-const LIME = '#CBE86B';
-const GOLD = '#A6843D';
-const IVORY = '#19392E';
-const MUTED = '#5C6A62';
+/** Voice uses the selected appearance, including result cards and typed conversation. */
+function voiceColors(colors: ThemeColors) { return { NIGHT: colors.text, IVORY: colors.text, MUTED: colors.textMuted, GOLD: colors.accent, OLIVE: colors.accent, LIME: colors.accentFill, SIGNAL: colors.accentFill, CARD: colors.surface, LINE: colors.line }; }
 const BLOCKED_MIC_REPLY = 'I got your text. Your microphone is blocked, but we can keep chatting here.';
 const WAVE_HEIGHTS = [0.28, 0.48, 0.72, 0.95, 0.62, 0.88, 0.4, 0.7, 0.52, 0.82, 0.35, 0.6];
 const ASK_LINE: Record<string, string> = {
@@ -165,8 +162,6 @@ const ASK_LINE: Record<string, string> = {
   'Time dinner': 'I’ll ask what time you want to eat.',
   'Scan my fridge': 'What’s in the fridge, from a photo.',
 };
-const SIGNAL = '#CBE86B';
-const CARD = '#FFFFFF';
 
 function openExternal(url: string) {
   if (Platform.OS === 'web' && typeof window !== 'undefined') {
@@ -183,14 +178,14 @@ function couponSourceLabel(url = '') {
   if (/flipp/i.test(url)) return 'Flyer search';
   return 'Source';
 }
-const LINE = '#E6E1D6';
-const OLIVE = '#3E5C3A';
 
 /**
  * Immersive full-screen Chloe Mode, storyboard voice experience.
  * Preserves return route; does not destroy conversation on Back.
  */
 function Hairline({ expanded, reduce, wave }: { expanded: boolean; reduce: boolean; wave: Animated.Value }) {
+  const { colors } = useTheme();
+  const styles = React.useMemo(()=>createVoiceStyles(colors),[colors]);
   const scale = reduce ? 1 : wave.interpolate({ inputRange: [0, 1], outputRange: expanded ? [1.2, 1.7] : [0.94, 1.06] });
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.hairWrap}>
@@ -200,7 +195,9 @@ function Hairline({ expanded, reduce, wave }: { expanded: boolean; reduce: boole
 }
 
 export function ChloeMode({ accountId }: { accountId?: string }) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
+  const { NIGHT, IVORY, MUTED, GOLD } = voiceColors(colors);
+  const styles = React.useMemo(()=>createVoiceStyles(colors),[colors]);
   const dinner = useDinnerPlan(accountId);
   const threadKey = accountId ? `${THREAD_KEY}.${accountId}` : THREAD_KEY + '.guest.v2';
   const sessionKey = accountId ? `${SESSION_KEY}.${accountId}` : SESSION_KEY + '.guest.v2';
@@ -4753,9 +4750,10 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   const voiceLive = micLive || phase === 'speaking' || phase === 'thinking' || voiceEngine === 'connecting';
   const liveTalk = historyOpen || chatOpen || busy || Boolean(interim) || voiceLive;
   const canvasCalm = !liveTalk && !showingWork;
-  const voiceStageDark = !cookView && !historyOpen && !chatOpen && !micBlocked && !showingWork;
-  const stageInk=voiceStageDark?'#F8F5EE':'#202720';
-  const stageMuted=voiceStageDark?'#DDE8D9':'#555E54';
+  const voiceStageDark = scheme === 'dark';
+  const idleSphere = !cookView && !historyOpen && !chatOpen && !micBlocked && !showingWork;
+  const stageInk=colors.text;
+  const stageMuted=colors.textMuted;
   const canvasLines = liveTalk ? currentCanvasLines(history, historyOpen) : [];
   const runAsk = (action: { label: string; request: string }) => {
     if (busy || confirmationBusy.current) return;
@@ -4788,9 +4786,9 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   return (
     <Animated.View
       accessibilityViewIsModal
-      style={[styles.root, { opacity: fade, backgroundColor: voiceStageDark ? '#172C25' : '#F8F5EE', paddingTop: insets.top + 10, paddingBottom: Math.max(insets.bottom, 12) }]}
+      style={[styles.root, { opacity: fade, backgroundColor: colors.background, paddingTop: insets.top + 10, paddingBottom: Math.max(insets.bottom, 12) }]}
     >
-      <LinearGradient pointerEvents="none" colors={voiceStageDark?['#07110B','#153829','#050C08']:['#E8EDE3','#F8F5EE','#FBF9F5']} start={{x:0,y:0}} end={{x:1,y:1}} style={StyleSheet.absoluteFillObject}/>
+      <LinearGradient pointerEvents="none" colors={voiceStageDark?['#101014','#231D31','#101015']:['#FAFAF8','#F1EEF7','#FAFAF8']} start={{x:0,y:0}} end={{x:1,y:1}} style={StyleSheet.absoluteFillObject}/>
       <View style={styles.shell}>
         <View style={styles.topRow}>
           <Text style={[styles.quietMark,{color:stageInk}]}>chloe.</Text>
@@ -4812,17 +4810,17 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
             </Text>) : null}
           </View>
         ) : null}
-        {!cookView ? <View style={{ alignItems: 'center', paddingVertical: voiceStageDark?16:8 }}><IntelligenceSphere phase={phase} size={showingWork?72:voiceStageDark?Math.min(218,canvasHeight*0.28):112} /></View> : null}
+        {!cookView ? <View style={{ alignItems: 'center', paddingVertical: idleSphere?16:8 }}><IntelligenceSphere phase={phase} size={idleSphere?Math.min(218,canvasHeight*0.28):showingWork||chatOpen||historyOpen?72:112} /></View> : null}
         <View style={[styles.hero, canvasCalm && !cookView && styles.heroQuiet]}>
-          {micLive && !cookView ? <View style={{alignItems:'center',paddingVertical:8}}><Waveform active={micLive && phase!=='speaking'} color={voiceStageDark?'#C8E2B9':'#245137'} height={36}/></View> : cookView || phase === 'speaking' || phase === 'thinking' || busy ? <Hairline expanded={phase === 'speaking' || phase === 'thinking' || busy} reduce={reduce} wave={wave} /> : null}
+          {micLive && !cookView ? <View style={{alignItems:'center',paddingVertical:8}}><Waveform active={micLive && phase!=='speaking'} color={colors.accent} height={36}/></View> : cookView || phase === 'speaking' || phase === 'thinking' || busy ? <Hairline expanded={phase === 'speaking' || phase === 'thinking' || busy} reduce={reduce} wave={wave} /> : null}
           {canvasCalm && !cookView ? (
             <View style={styles.calmActions}>
               <Text accessibilityRole="header" style={[styles.calmTitle,{color:stageInk}]}>I’m here. Just talk.</Text>
               <Text style={[styles.calmSub,{color:stageMuted}]}>Your kitchen companion, ready when you are.</Text>
               {!pausedCook && canvasHeight >= 650 ? <View style={styles.promptGrid}>
-                {['What should I cook?', 'Use my pantry', 'Make a grocery list', 'Plan my week'].map(prompt => <Pressable key={prompt} accessibilityRole="button" onPress={() => void answer(prompt)} style={({pressed})=>[styles.promptCard,voiceStageDark&&{backgroundColor:pressed?'rgba(221,232,217,.18)':'rgba(221,232,217,.09)',borderColor:'rgba(221,232,217,.28)'},!voiceStageDark&&pressed&&{backgroundColor:'#E5EDD8'}]}><Text style={[styles.promptText,{color:stageInk}]}>{prompt}</Text><Icon name="chev" color={stageMuted} size={16}/></Pressable>)}
+                {['What should I cook?', 'Use my pantry', 'Make a grocery list', 'Plan my week'].map(prompt => <Pressable key={prompt} accessibilityRole="button" onPress={() => void answer(prompt)} style={({pressed})=>[styles.promptCard,voiceStageDark&&{backgroundColor:pressed?colors.accentSoft:colors.surfaceSoft,borderColor:colors.line},!voiceStageDark&&pressed&&{backgroundColor:colors.accentSoft}]}><Text style={[styles.promptText,{color:stageInk}]}>{prompt}</Text><Icon name="chev" color={stageMuted} size={16}/></Pressable>)}
               </View> : null}
-              <Pressable accessibilityRole="button" onPress={() => { setHistoryOpen(false); setChatOpen(true); setTimeout(() => composerRef.current?.focus(), 60); }} style={[styles.typePrompt,voiceStageDark&&{backgroundColor:'rgba(221,232,217,.14)',borderWidth:1,borderColor:'rgba(221,232,217,.35)'}]}><Icon name="chat" color="#F7F5F0" size={18}/><Text style={styles.typePromptText}>Type a message</Text></Pressable>
+              <Pressable accessibilityRole="button" onPress={() => { setHistoryOpen(false); setChatOpen(true); setTimeout(() => composerRef.current?.focus(), 60); }} style={[styles.typePrompt,{backgroundColor:colors.accentFill,borderWidth:1,borderColor:colors.accentFill}]}><Icon name="chat" color={colors.onAccent} size={18}/><Text style={styles.typePromptText}>Type a message</Text></Pressable>
             </View>
           ) : micLive && phase !== 'speaking' ? <>
             <Text style={[styles.stateLabel,{color:stageMuted}]} accessibilityLiveRegion="polite">Listening</Text>
@@ -5238,7 +5236,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           onSubmitEditing={sendDraft}
         />
         <Pressable accessibilityRole="button" accessibilityLabel="Send" disabled={busy || !draft.trim()} onPress={sendDraft} style={[styles.send, (busy || !draft.trim()) && { opacity: 0.45 }]}>
-          <Icon name="arrowUp" size={18} color="#14300C" />
+          <Icon name="arrowUp" size={18} color={colors.onAccent} />
         </Pressable>
       </View> : null}
       <View style={styles.dock}>
@@ -5250,7 +5248,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         </View>
         <View style={styles.dockItem}>
           <Pressable accessibilityRole="button" accessibilityLabel={voiceEngine === 'connecting' ? 'Cancel connection' : playbackBlocked.current ? 'Enable Chloe audio' : micLive ? 'Stop' : realtimeOn ? 'Unmute microphone' : micBlocked ? 'Retry microphone' : phase === 'offline' ? 'Reconnect voice' : 'Microphone'} onPress={onMicPress} style={[styles.quietControl, styles.primaryVoiceControl]}>
-            <Icon name="mic" size={18} color={stageInk} />
+            <Icon name="mic" size={24} color={colors.onAccent} />
           </Pressable>
           <Text style={[styles.dockLabel,{color:stageMuted}]}>{micLive ? 'Stop' : 'Mic'}</Text>
         </View>
@@ -5274,11 +5272,13 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+function createVoiceStyles(colors: ThemeColors) {
+  const { NIGHT, IVORY, MUTED, GOLD, OLIVE, LIME, SIGNAL, CARD, LINE } = voiceColors(colors);
+  return StyleSheet.create({
   root: {
     ...StyleSheet.absoluteFillObject,
     zIndex: 5000,
-    backgroundColor: '#F4F1EA',
+    backgroundColor: colors.background,
     paddingHorizontal: 24,
     ...(Platform.OS === 'web' ? {
       position: 'fixed',
@@ -5293,45 +5293,45 @@ const styles = StyleSheet.create({
   wordmarkMark: { width: 28, height: 28, borderRadius: 8, backgroundColor: SIGNAL, alignItems: 'center', justifyContent: 'center' },
   wordmarkText: { color: IVORY, fontFamily: 'Figtree_700Bold', fontSize: 20, letterSpacing: -0.4 },
   iconRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  roundBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: CARD, borderWidth: 1, borderColor: LINE, shadowColor: '#203027', shadowOpacity: 0.05, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
-  roundBtnOn: { backgroundColor: '#E5EDD8', borderColor: '#19392E' },
-  quietMark: { color: '#132B26', fontFamily: 'Fraunces_600SemiBold', fontSize: 25, letterSpacing: -0.3 },
+  roundBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: CARD, borderWidth: 1, borderColor: LINE, shadowColor: '#101014', shadowOpacity: 0.05, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
+  roundBtnOn: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
+  quietMark: { color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 25, letterSpacing: -0.3 },
   hairWrap: { height: 36, alignItems: 'center', justifyContent: 'center', marginBottom: 28 },
-  hair: { width: 56, height: 1, backgroundColor: '#8EA08A' },
+  hair: { width: 56, height: 1, backgroundColor: colors.accent },
   historyBtn: { minHeight: 36, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' },
-  historySearch: { minHeight: 44, borderRadius: 14, backgroundColor: '#FFFFFF', paddingHorizontal: 12, color: '#181C19', fontFamily: 'Figtree_400Regular', fontSize: 16 },
-  historyLabel: { color: '#929991', fontFamily: 'Figtree_500Medium', fontSize: 13 },
+  historySearch: { minHeight: 44, borderRadius: 14, backgroundColor: colors.surface, paddingHorizontal: 12, color: colors.text, fontFamily: 'Figtree_400Regular', fontSize: 16 },
+  historyLabel: { color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 13 },
   calmActions: { alignItems:'center',width:'100%',maxWidth:540,gap:12,paddingVertical:8 },
-  calmSub: { color:'#555E54',fontFamily:'Figtree_400Regular',fontSize:15,lineHeight:21,textAlign:'center' },
+  calmSub: { color:colors.textMuted,fontFamily:'Figtree_400Regular',fontSize:15,lineHeight:21,textAlign:'center' },
   promptGrid: { flexDirection:'row',flexWrap:'wrap',gap:8,width:'100%' },
-  promptCard: { flexBasis:'46%',flexGrow:1,minHeight:46,borderRadius:14,paddingHorizontal:12,paddingVertical:9,borderWidth:1,borderColor:'#D5DCD0',backgroundColor:'rgba(255,255,255,.84)',flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:4 },
-  promptText: { color:'#234334',fontFamily:'Figtree_600SemiBold',fontSize:14,flex:1 },
-  typePrompt: { backgroundColor:'#19392E',borderRadius:14,minHeight:46,alignItems:'center',justifyContent:'center',paddingHorizontal:20,flexDirection:'row',gap:8 },
-  typePromptText: { color:'#F7F5F0',fontFamily:'Figtree_600SemiBold',fontSize:15 },
-  calmTitle: { color: '#132B26', fontFamily: 'Fraunces_600SemiBold', fontSize: 39, lineHeight: 44, letterSpacing: -0.7, textAlign: 'center' },
-  stateLabel: { color: '#6E6A62', fontFamily: 'Figtree_500Medium', fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', marginTop: 18 },
+  promptCard: { flexBasis:'46%',flexGrow:1,minHeight:46,borderRadius:14,paddingHorizontal:12,paddingVertical:9,borderWidth:1,borderColor:colors.line,backgroundColor:colors.surface,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:4 },
+  promptText: { color:colors.accent,fontFamily:'Figtree_600SemiBold',fontSize:14,flex:1 },
+  typePrompt: { backgroundColor:colors.accentFill,borderRadius:14,minHeight:46,alignItems:'center',justifyContent:'center',paddingHorizontal:20,flexDirection:'row',gap:8 },
+  typePromptText: { color:colors.onAccent,fontFamily:'Figtree_600SemiBold',fontSize:15 },
+  calmTitle: { color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 39, lineHeight: 44, letterSpacing: -0.7, textAlign: 'center' },
+  stateLabel: { color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', marginTop: 18 },
   silk: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, height: 56, marginBottom: 18 },
-  silkBar: { width: 3, borderRadius: 3, backgroundColor: '#91AA96' },
-  listenQuote: { color: '#141414', fontFamily: 'Figtree_700Bold', fontSize: 22, lineHeight: 28, textAlign: 'center', marginTop: 16 },
-  answerLine: { color: '#181C19', fontFamily: 'Figtree_400Regular', fontSize: 17, lineHeight: 26, textAlign: 'center', marginBottom: 12 },
-  thinkPill: { marginTop: 16, backgroundColor: '#E7ECE4', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, maxWidth: 320 },
-  thinkPillText: { color: '#181C19', fontFamily: 'Figtree_500Medium', fontSize: 14, lineHeight: 20, textAlign: 'center' },
-  calmHint: { color: '#6E6A60', fontFamily: 'Figtree_700Bold', fontSize: 18, marginTop: 12, textAlign: 'center' },
+  silkBar: { width: 3, borderRadius: 3, backgroundColor: colors.accent },
+  listenQuote: { color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 22, lineHeight: 28, textAlign: 'center', marginTop: 16 },
+  answerLine: { color: colors.text, fontFamily: 'Figtree_400Regular', fontSize: 17, lineHeight: 26, textAlign: 'center', marginBottom: 12 },
+  thinkPill: { marginTop: 16, backgroundColor: colors.surfaceSoft, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, maxWidth: 320 },
+  thinkPillText: { color: colors.text, fontFamily: 'Figtree_500Medium', fontSize: 14, lineHeight: 20, textAlign: 'center' },
+  calmHint: { color: colors.textMuted, fontFamily: 'Figtree_700Bold', fontSize: 18, marginTop: 12, textAlign: 'center' },
   meetBtn: { alignSelf: 'center', minHeight: 32, justifyContent: 'center', marginBottom: 4 },
-  meetLink: { color: '#6E6A62', fontFamily: 'Figtree_400Regular', fontSize: 11, letterSpacing: 0.4 },
+  meetLink: { color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 11, letterSpacing: 0.4 },
   dockItem: { alignItems: 'center', gap: 6 },
-  dockLabel: { color: '#6E6A62', fontFamily: 'Figtree_400Regular', fontSize: 10, letterSpacing: 0.6 },
-  meetLayer: { ...StyleSheet.absoluteFillObject, zIndex: 30, backgroundColor: '#1B3328' },
+  dockLabel: { color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 10, letterSpacing: 0.6 },
+  meetLayer: { ...StyleSheet.absoluteFillObject, zIndex: 30, backgroundColor: '#131217' },
   hero: { alignItems: 'center', justifyContent: 'flex-start', width: '100%', paddingTop: 12 },
-  thinkingMark: { width: 50, height: 50, borderRadius: 25, borderWidth: 6, borderColor: '#91AA96', backgroundColor: '#EFF4EF' },
-  primaryVoiceControl: { backgroundColor: 'transparent' },
+  thinkingMark: { width: 50, height: 50, borderRadius: 25, borderWidth: 6, borderColor: colors.accent, backgroundColor: colors.surfaceSoft },
+  primaryVoiceControl: { backgroundColor: colors.accentFill, width: 66, height: 66, borderRadius: 33, borderWidth: 2, borderColor: colors.accent },
   heroQuiet: { flexGrow: 1, flexShrink: 1, justifyContent: 'center', paddingTop: 0, paddingBottom: 12 },
   heroName: { color: NIGHT, fontFamily: 'Figtree_700Bold', fontSize: 22, letterSpacing: -0.4, textAlign: 'center' },
   heroRole: { color: MUTED, fontFamily: 'Figtree_500Medium', fontSize: 13, marginTop: 4, letterSpacing: 0.2, textAlign: 'center' },
   statusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 24, marginTop: 10 },
   statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: LINE },
   statusDotOn: { backgroundColor: OLIVE },
-  heroStatus: { color: '#929991', fontFamily: 'Figtree_500Medium', fontSize: 13, letterSpacing: 0.1, marginTop: 10 },
+  heroStatus: { color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 13, letterSpacing: 0.1, marginTop: 10 },
   askBlock: { width: '100%', maxWidth: 460, alignItems: 'center', marginTop: 28 },
   askStage: { width: '100%', height: 168, position: 'relative', overflow: 'hidden' },
   askLayer: { position: 'absolute', left: 0, right: 0, top: 0, height: 168, justifyContent: 'center' },
@@ -5343,10 +5343,10 @@ const styles = StyleSheet.create({
   transcriptQuiet: { flexGrow: 1, flex: 1 },
   dock: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 18, paddingTop: 12, paddingBottom: 8 },
   quietControl: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
-  quietControlOn: { backgroundColor: '#D5E0D4' },
+  quietControlOn: { backgroundColor: colors.accentSoft },
   actionPanel: { backgroundColor: CARD, borderColor: LINE, borderWidth: 1, borderRadius: 22, padding: 16, marginVertical: 12, zIndex: 3 },
   cameraChoiceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  cameraChoice: { flex: 1, minWidth: 126, padding: 16, gap: 8, borderRadius: 18, backgroundColor: '#EDF0E7', borderWidth: 1, borderColor: LINE },
+  cameraChoice: { flex: 1, minWidth: 126, padding: 16, gap: 8, borderRadius: 18, backgroundColor: colors.surfaceSoft, borderWidth: 1, borderColor: LINE },
   welcomePanel: { backgroundColor: 'transparent', borderWidth: 0, paddingVertical: 8, marginBottom: 8, gap: 12 },
   welcomeTitle: { color: IVORY, fontFamily: 'Figtree_700Bold', fontSize: 22, lineHeight: 28, letterSpacing: -0.3 },
   recommendationHeader: { gap: 12 },
@@ -5357,39 +5357,39 @@ const styles = StyleSheet.create({
   resumeAsk: { color: NIGHT, fontFamily: 'Figtree_600SemiBold', fontSize: 16, lineHeight: 22, letterSpacing: -0.2, textAlign: 'center' },
   resumeRule: { height: 1, backgroundColor: LINE },
   resumeRow: { flexDirection: 'row', gap: 10 },
-  resumeGo: { flex: 1, minHeight: 48, borderRadius: 14, backgroundColor: NIGHT, alignItems: 'center', justifyContent: 'center' },
-  resumeGoText: { color: '#FFFFFF', fontFamily: 'Figtree_700Bold', fontSize: 15, letterSpacing: 0.2 },
-  resumeQuiet: { flex: 1, minHeight: 48, borderRadius: 16, borderWidth: 1, borderColor: LINE, backgroundColor: '#F8F6F0', alignItems: 'center', justifyContent: 'center' },
+  resumeGo: { flex: 1, minHeight: 48, borderRadius: 14, backgroundColor: colors.accentFill, alignItems: 'center', justifyContent: 'center' },
+  resumeGoText: { color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 15, letterSpacing: 0.2 },
+  resumeQuiet: { flex: 1, minHeight: 48, borderRadius: 16, borderWidth: 1, borderColor: LINE, backgroundColor: colors.surfaceSoft, alignItems: 'center', justifyContent: 'center' },
   resumeQuietText: { color: NIGHT, fontFamily: 'Figtree_600SemiBold', fontSize: 15 },
   recommendationActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 14 },
-  recipePrimary: { minHeight: 44, paddingHorizontal: 16, borderRadius: 12, backgroundColor: '#FFF1D8', justifyContent: 'center' },
+  recipePrimary: { minHeight: 44, paddingHorizontal: 16, borderRadius: 12, backgroundColor: colors.accentSoft, justifyContent: 'center' },
   recommendationCopy: { gap: 3 },
-  primaryWelcomeTile: { backgroundColor: '#FFF1D8' },
+  primaryWelcomeTile: { backgroundColor: colors.accentSoft },
   welcomeTile: { gap: 6, justifyContent: 'space-between' },
-  welcomePressed: { backgroundColor: '#E4E6DE' },
+  welcomePressed: { backgroundColor: colors.accentSoft },
   actionRail: { gap: 12 },
-  actionTile: { width: 148, minHeight: 72, borderRadius: 18, padding: 16, justifyContent: 'center', backgroundColor: '#EDF0E7', borderWidth: 1, borderColor: LINE },
-  liveMic: { borderRadius: 24, backgroundColor: '#EDF0E7' },
+  actionTile: { width: 148, minHeight: 72, borderRadius: 18, padding: 16, justifyContent: 'center', backgroundColor: colors.surfaceSoft, borderWidth: 1, borderColor: LINE },
+  liveMic: { borderRadius: 24, backgroundColor: colors.surfaceSoft },
   micRing: { position: 'absolute', width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: GOLD },
   menuButton: { minWidth: 64, minHeight: 44, alignItems: 'flex-end', justifyContent: 'center' },
   menu: { alignSelf: 'flex-end', backgroundColor: CARD, borderRadius: 16, paddingHorizontal: 16, borderWidth: 1, borderColor: LINE },
   menuItem: { minHeight: 44, justifyContent: 'center' },
   cookCard: { backgroundColor: 'transparent', gap: 10, paddingTop: 28, paddingHorizontal: 8 },
-  cookProgressLabel: { color: '#6E6A62', fontFamily: 'Figtree_400Regular', fontSize: 11, letterSpacing: 1.2, textTransform: 'uppercase' },
+  cookProgressLabel: { color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 11, letterSpacing: 1.2, textTransform: 'uppercase' },
   cookProgress: { height: 3, borderRadius: 3, backgroundColor: LINE, overflow: 'hidden' },
   cookProgressFill: { height: '100%', backgroundColor: GOLD },
   savedListCard: { backgroundColor: CARD, borderColor: LINE, borderWidth: 1, gap: 8, padding: 18, borderRadius: 22 },
-  cookTitle: { color: '#141414', fontFamily: 'Figtree_700Bold', fontSize: 32, lineHeight: 38, letterSpacing: -0.4 },
+  cookTitle: { color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 32, lineHeight: 38, letterSpacing: -0.4 },
   cookInstructions: { maxHeight: 144 },
   cookInstructionText: { fontFamily: 'Figtree_600SemiBold', fontSize: 20, lineHeight: 28, color: IVORY },
   cookNext: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', marginVertical: 8 },
-  cookNextText: { color: '#141414', fontFamily: 'Figtree_500Medium', fontSize: 13, letterSpacing: 0.4 },
+  cookNextText: { color: colors.text, fontFamily: 'Figtree_500Medium', fontSize: 13, letterSpacing: 0.4 },
   cookTimers: { maxHeight: 46 },
-  timer: { color: '#141414', fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 28, letterSpacing: 0.4 },
+  timer: { color: colors.text, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 28, letterSpacing: 0.4 },
   voiceBar: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, marginTop: 12, paddingHorizontal: 16, borderRadius: 18, backgroundColor: CARD, borderWidth: 1, borderColor: LINE },
   wave: { flexDirection: 'row', gap: 5, alignItems: 'center', height: 36 },
   waveSmall: { height: 18, gap: 3 },
-  waveBar: { width: 3, borderRadius: 3, backgroundColor: '#64836D' },
+  waveBar: { width: 3, borderRadius: 3, backgroundColor: colors.accent },
   inventoryActions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16 },
   marketPanel: { padding: 14, marginBottom: 8, borderWidth: 1, borderColor: LINE, borderRadius: 22, backgroundColor: CARD },
   marketTitle: { color: IVORY, fontFamily: 'Figtree_700Bold', fontSize: 18, flexShrink: 1 },
@@ -5397,14 +5397,14 @@ const styles = StyleSheet.create({
   cardRail: { gap: 10 },
   glassCard: { gap: 6, paddingVertical: 8, backgroundColor: 'transparent' },
   glassPhoto: { width: '100%', aspectRatio: 4 / 3, maxHeight: 300, borderRadius: 22, overflow: 'hidden' },
-  photoPending: { backgroundColor: '#E7ECE4', alignItems: 'center', justifyContent: 'center', gap: 8, maxHeight: 160 },
-  photoPendingText: { color: '#5E6B63', fontFamily: 'Figtree_600SemiBold', fontSize: 13 },
-  marketQuote: { padding: 12, marginTop: 8, gap: 5, borderRadius: 14, backgroundColor: '#EFF2ED' },
-  marketProduct: { color: '#202720', fontFamily: 'Figtree_500Medium', fontSize: 16, flexShrink: 1 },
-  marketPrice: { color: '#202720', fontFamily: 'Figtree_500Medium', fontSize: 22 },
-  marketMeta: { color: '#3D4A40', fontFamily: 'Figtree_500Medium', fontSize: 14, lineHeight: 20 },
-  couponAd: { width: '100%', height: 180, borderRadius: 12, backgroundColor: '#F6F1EA' },
-  permissionNotice: { paddingHorizontal: 16, paddingVertical: 8, backgroundColor: '#EDF0E7', borderRadius: 16, marginBottom: 12, borderWidth: 1, borderColor: LINE },
+  photoPending: { backgroundColor: colors.surfaceSoft, alignItems: 'center', justifyContent: 'center', gap: 8, maxHeight: 160 },
+  photoPendingText: { color: colors.textMuted, fontFamily: 'Figtree_600SemiBold', fontSize: 13 },
+  marketQuote: { padding: 12, marginTop: 8, gap: 5, borderRadius: 14, backgroundColor: colors.surfaceSoft },
+  marketProduct: { color: colors.text, fontFamily: 'Figtree_500Medium', fontSize: 16, flexShrink: 1 },
+  marketPrice: { color: colors.text, fontFamily: 'Figtree_500Medium', fontSize: 22 },
+  marketMeta: { color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 14, lineHeight: 20 },
+  couponAd: { width: '100%', height: 180, borderRadius: 12, backgroundColor: colors.surfaceSoft },
+  permissionNotice: { paddingHorizontal: 16, paddingVertical: 8, backgroundColor: colors.surfaceSoft, borderRadius: 16, marginBottom: 12, borderWidth: 1, borderColor: LINE },
   permissionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', columnGap: 12 },
   helpButton: { minHeight: 44, justifyContent: 'center' },
   composerIcon: { width: 44, height: 48, alignItems: 'center', justifyContent: 'center' },
@@ -5440,7 +5440,7 @@ const styles = StyleSheet.create({
   },
   cameraNote: { color: MUTED, fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18 },
   captureBtn: { minHeight: 44, paddingHorizontal: 16, borderRadius: 14, backgroundColor: LIME, justifyContent: 'center' },
-  captureText: { color: '#10160F', fontFamily: 'Figtree_700Bold', fontSize: 14 },
+  captureText: { color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 14 },
   secondaryBtn: {
     minHeight: 44,
     paddingHorizontal: 14,
@@ -5461,5 +5461,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     backgroundColor: 'transparent',
   },
-  send: { width: 44, height: 44, borderRadius: 14, backgroundColor: GOLD, alignItems: 'center', justifyContent: 'center' },
+  send: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.accentFill, alignItems: 'center', justifyContent: 'center' },
 });
+}
