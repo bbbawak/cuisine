@@ -12,7 +12,7 @@ export function Wordmark({ color, leaf, size = 22 }: { color: string; leaf?: str
   void leaf;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel="Cuisine home" onPress={() => router.push('/home')} style={{ minHeight: 44, justifyContent: 'center' }}>
-      <Text style={{ color, fontFamily: 'Fraunces_600SemiBold', fontSize: size + 5, letterSpacing: -1.0 }}>cuisine<Text style={{ color: colors.accent }}>.</Text></Text>
+      <Text style={{ color, fontFamily: 'Fraunces_600SemiBold', fontSize: size + 8, letterSpacing: -1.0 }}>cuisine<Text style={{ color: colors.accent }}>.</Text></Text>
     </Pressable>
   );
 }
@@ -24,12 +24,12 @@ export function BrandBar() {
   if (width >= 1024) return null;
   const round = { width: 44, height: 44, alignItems: 'center' as const, justifyContent: 'center' as const };
   return (
-    <Glass kind="frosted" tone="strong" radius={24} blur={24} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',paddingHorizontal:12,paddingVertical:2 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',paddingHorizontal:0,paddingVertical:0,borderBottomWidth:1,borderBottomColor:colors.line }}>
       <Wordmark color={colors.text} leaf={colors.lime} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
         <Pressable accessibilityRole="button" accessibilityLabel="Saved recipes" onPress={() => router.push('/cookbook')} style={round}><Icon name="bookmark" color={colors.text} /></Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="Your profile and settings" onPress={() => router.push('/profile')} style={round}><View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 1.8, borderColor: colors.text, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}><Icon name="user" size={16} color={colors.text} /></View></Pressable>
       </View>
-    </Glass>
+    </View>
   );
 }

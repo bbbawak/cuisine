@@ -106,7 +106,7 @@ export function TabBar(_props: BottomTabBarProps) {
   if (wide) return <>{!chloeOpen ? <Sidebar pathname={pathname} onOpen={go} onTalk={talk} /> : null}{assistants}</>;
 
   return (
-    <>{!chloeOpen ? (<Glass tone="strong" kind="frosted" radius={26} blur={28}
+    <>{!chloeOpen ? (<Glass tone="strong" kind="frosted" radius={20} blur={28}
       {...({ dataSet: { chrome: 'true' } } as object)}
       style={[
         styles.bar,
@@ -165,21 +165,21 @@ function Sidebar({ pathname, onOpen, onTalk }: { pathname: string; onOpen: (href
         accessibilityState={{ selected: on }} accessibilityLabel={item.access} onPress={() => onOpen(item.href)}
         style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
           styles.sideLink,
-          { backgroundColor: on ? colors.accentSoft : hovered || pressed ? colors.surfaceSoft : 'transparent' },
+          { backgroundColor: on ? colors.accentSoft : hovered || pressed ? colors.surfaceSoft : 'transparent', borderLeftWidth:2, borderLeftColor:on?colors.accent:'transparent' },
         ]}>
-        <View style={[styles.sideGlyph, { backgroundColor: on ? colors.accentFill : 'transparent' }]}>
-          <Icon name={item.icon} size={17} color={on ? colors.onAccent : colors.textMuted} />
+        <View style={[styles.sideGlyph, { backgroundColor: 'transparent' }]}>
+          <Icon name={item.icon} size={17} color={on ? colors.accent : colors.textMuted} />
         </View>
         <Text style={{ color: on ? colors.accent : colors.text, fontFamily: on ? 'Figtree_700Bold' : 'Figtree_600SemiBold', fontSize: 14 }}>{item.label}</Text>
       </Pressable>
     );
   };
   return (
-    <Glass tone="strong" kind="frosted" radius={30} blur={28} {...({ dataSet: { chrome: 'true' } } as object)} style={[styles.side, { borderColor: colors.line }]}>
+    <Glass tone="strong" kind="frosted" radius={18} blur={28} {...({ dataSet: { chrome: 'true' } } as object)} style={[styles.side, { borderColor: colors.line }]}>
       <Pressable accessibilityRole="button" accessibilityLabel="Cuisine home" onPress={() => onOpen('/home')} style={styles.brand}>
         <Text style={[styles.sideWordmark, { color: colors.text }]}>cuisine<Text style={{ color: colors.terracotta }}>.</Text></Text>
       </Pressable>
-      <Animated.ScrollView accessibilityLabel="Cuisine navigation" style={{ flex: 1 }} contentContainerStyle={styles.sideContent} showsVerticalScrollIndicator={false}>
+      <Animated.ScrollView accessibilityLabel="Cuisine navigation" style={{ flex: 1, minHeight:0, flexShrink:1 }} contentContainerStyle={styles.sideContent} showsVerticalScrollIndicator={false}>
         <Text style={[styles.groupLabel, { color: colors.textMuted }]}>Discover and cook</Text>
         {SIDE_PRIMARY.map(link)}
         <View style={[styles.sideTools, { borderColor: colors.line }]}>
@@ -224,7 +224,7 @@ function TabItem({
       onPressOut={press.onPressOut}
       style={styles.tab}
     >
-      <Animated.View style={[styles.iconWrap, press.style, { backgroundColor: on ? colors.accentSoft : 'transparent' }]}>
+      <Animated.View style={[styles.iconWrap, press.style, { backgroundColor: 'transparent' }]}>
         <Icon name={item.icon} color={on ? colors.accent : colors.textMuted} strokeWidth={on ? 2.2 : 1.8} />
       </Animated.View>
       <Text style={[styles.label, { color: on ? colors.accent : colors.textMuted, fontSize: narrow ? 11 : 12 }]} numberOfLines={1}>
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
   },
   tab: {
     flex: 1,
-    minHeight: 56,
+    minHeight: 52,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,
@@ -253,15 +253,15 @@ const styles = StyleSheet.create({
   micInner: { width: 46, height: 42, borderRadius: 22, borderWidth:1, borderColor:'rgba(255,255,255,0.55)', alignItems: 'center', justifyContent: 'center' },
   iconWrap: { minWidth: 44, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   label: { fontFamily: 'Figtree_600SemiBold', fontSize: 11 },
-  brand: { alignItems: 'flex-start', justifyContent: 'center', paddingHorizontal: 10, minHeight: 54, marginBottom: 16 },
+  brand: { alignItems: 'flex-start', justifyContent: 'center', paddingHorizontal: 10, minHeight: 54, marginBottom: 12 },
   sideWordmark: { fontFamily: 'Fraunces_600SemiBold', fontSize: 37, letterSpacing: -1.4 },
-  sideContent: { gap: 4, paddingBottom: 12 },
-  sideLink: { minHeight: 44, borderRadius: 12, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 9 },
-  sideGlyph: { width: 31, height: 31, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  sideContent: { gap: 0, paddingBottom: 16 },
+  sideLink: { minHeight: 44, borderRadius: 6, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 9 },
+  sideGlyph: { width: 26, height: 26, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
   groupLabel: { fontFamily: 'Figtree_700Bold', fontSize: 12, paddingHorizontal: 9, marginVertical: 5 },
   sideTools: { borderTopWidth: 1, marginTop: 10, paddingTop: 10, gap: 3 },
   side: { position: 'absolute', top: 12, bottom: 12, left: 12, width: 224, borderWidth: 1, paddingHorizontal: 12, paddingTop: 18, paddingBottom: 12, zIndex: 20 },
-  voiceAction: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, borderRadius: 14, paddingHorizontal: 14, marginBottom: 10 },
+  voiceAction: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, flexShrink:0, borderRadius: 12, paddingHorizontal: 14, marginBottom: 8 },
 
 });
 

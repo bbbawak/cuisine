@@ -594,27 +594,27 @@ export function FeedScreen() {
             <Text style={[styles.greenText, { color: colors.wash }]}>{writing ? 'Close' : 'Create post'}</Text>
           </Pressable>
         </DestinationHeading>
-        {!writing && lane !== 'live' ? <LinearGradient colors={[colors.wash,colors.washEnd]} start={{x:0,y:0}} end={{x:1,y:1}} style={{ borderRadius: 30, padding: 20, gap: 12, borderWidth:1,borderColor:'rgba(220,249,232,.22)' }}>
-          <Text accessibilityRole="header" style={{ fontFamily: 'Fraunces_600SemiBold', fontSize: 27, lineHeight: 34, color: colors.washInk }}>Create & cook together</Text>
+        {!writing && lane !== 'live' ? <View style={{gap:4,paddingVertical:6,borderBottomWidth:1,borderBottomColor:colors.line}}>
+          <Text style={{fontFamily:'Figtree_600SemiBold',fontSize:12,letterSpacing:1.0,color:colors.textMuted,textTransform:'uppercase'}}>Create & cook together</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
             {([
               { label: 'Creator Studio', icon: 'camera', onPress: () => router.push('/studio/create') },
               { label: 'Write a recipe', icon: 'book', onPress: () => router.push('/cookbook/create') },
               { label: 'Live rooms', icon: 'users', onPress: () => switchLane('live') },
               { label: 'Host a room', icon: 'plus', onPress: () => router.push('/studio/host') },
-            ] as const).map((action,index)=><Pressable key={action.label} accessibilityRole="button" onPress={action.onPress} style={{ minHeight: 48, flexDirection:'row', alignItems:'center',gap:6, paddingHorizontal:10,paddingVertical:6,borderRadius:14,backgroundColor:index===0?colors.lime:'rgba(255,255,255,0.1)',flexGrow:1,flexBasis:width<720?'45%':'21%',minWidth:0 }}>
-              <Icon name={action.icon} size={18} color={index===0?colors.wash:colors.washInk}/><Text style={{ color:index===0?colors.wash:colors.washInk,fontFamily:'Figtree_600SemiBold',fontSize:width<720?13:14,lineHeight:18,flexShrink:1 }}>{action.label}</Text>
+            ] as const).map((action,index)=><Pressable key={action.label} accessibilityRole="button" onPress={action.onPress} style={{minHeight:44,flexDirection:'row',alignItems:'center',gap:7,paddingVertical:4,flexGrow:1,flexBasis:width<720?'45%':'21%',minWidth:0}}>
+              <Icon name={action.icon} size={18} color={colors.accent}/><Text style={{color:colors.text,fontFamily:'Figtree_600SemiBold',fontSize:width<720?13:14,lineHeight:18,flexShrink:1}}>{action.label}</Text>
             </Pressable>)}
           </View>
-        </LinearGradient> : null}
+        </View> : null}
 
-        <Glass kind="frosted" tone="strong" radius={25} style={{padding:4}}><ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.tabs, { borderBottomColor: colors.line }]}>
+        <View style={{borderBottomWidth:1,borderBottomColor:colors.line}}><ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.tabs, { borderBottomColor: colors.line }]}>
           {LANES.map((item) => (
-            <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: lane === item.id }} accessibilityLabel={lane === item.id ? `${item.label}, selected` : item.label} onPress={() => { playClick(); switchLane(item.id); }} style={({ pressed }) => [styles.tab, { backgroundColor: lane === item.id ? colors.accentFill : pressed ? colors.accentSoft : colors.surface, borderColor: 'transparent' }]}>
-              <Text style={[styles.laneText, { color: lane === item.id ? colors.onAccent : colors.text }]}>{item.label}</Text>
+            <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: lane === item.id }} accessibilityLabel={lane === item.id ? `${item.label}, selected` : item.label} onPress={() => { playClick(); switchLane(item.id); }} style={({ pressed }) => [styles.tab,{borderBottomWidth:lane===item.id?3:0,borderBottomColor:colors.accent,backgroundColor:pressed?colors.surfaceSoft:'transparent'}]}>
+              <Text style={[styles.laneText,{color:lane===item.id?colors.accent:colors.textMuted}]}>{item.label}</Text>
             </Pressable>
           ))}
-        </ScrollView></Glass>
+        </ScrollView></View>
         {lane !== 'groups' && !writing ? <View style={styles.tools}><Pressable accessibilityRole="button" accessibilityLabel={searching?'Close community search':'Search community'} onPress={()=>{setSearching(value=>!value);setFinder('');}} style={styles.tool}><Icon name="search" color={colors.textMuted} size={18}/><Text style={styles.meta}>Search {lane==='live'?'rooms':lane==='videos'?'reels':'community'}</Text></Pressable>{postLane?<Pressable accessibilityRole="button" accessibilityLabel="Filter posts" accessibilityState={{expanded:showFilters}} onPress={()=>setShowFilters(value=>!value)} style={styles.tool}><Icon name="filter" size={18} color={colors.textMuted}/><Text style={styles.meta}>{filter==='all'?'Filter':filter==='posts'?'Posts only':filter}</Text></Pressable>:null}</View>:null}
         {lane !== 'groups' && !writing && searching ? <View style={{ gap: 10 }}><TextInput value={finder} onChangeText={setFinder} placeholder={lane === 'live' ? 'Search rooms by dish or host' : lane === 'videos' ? 'Search cooking videos' : 'Search posts, @usernames, and recipes'} placeholderTextColor={colors.textMuted} accessibilityLabel={lane === 'live' ? 'Search rooms' : lane === 'videos' ? 'Search cooking videos' : 'Search community posts'} autoCapitalize="none" style={styles.input} />{finder.trim().length >= 2 && lane !== 'live' && lane !== 'videos' && filter !== 'posts' ? <PeopleFinder you={you} initialQuery={finder} embedded /> : null}{finder.trim().length >= 2 && lane !== 'videos' && filter !== 'posts' ? <RecipeLookup query={finder} onQuery={setFinder} label="Recipes in Cuisine" /> : null}</View> : null}
         {postLane && !writing && showFilters ? (
@@ -944,17 +944,17 @@ function makeStyles(c: ThemeColors) {
   return StyleSheet.create({
   tools:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},tool:{flexDirection:'row',alignItems:'center',gap:7,minHeight:44,paddingHorizontal:3},
   discoveryLinks:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},discoveryText:{color:c.accent,fontFamily:'Figtree_600SemiBold',fontSize:12},
-  postCard:{backgroundColor:c.surface,borderRadius:22,borderWidth:0,overflow:'hidden',gap:10,marginBottom:4,shadowOpacity:0,elevation:0},authorName:{color:c.text,fontFamily:'Figtree_700Bold',fontSize:14,lineHeight:20},iconAction:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center'},recipeLink:{flexDirection:'row',alignItems:'center',marginHorizontal:16,paddingHorizontal:10,borderRadius:14,backgroundColor:c.surfaceSoft},recipeOpen:{flex:1,minWidth:0,minHeight:58,flexDirection:'row',alignItems:'center',gap:10},recipeIcon:{width:40,height:40,borderRadius:12,backgroundColor:c.accentSoft,alignItems:'center',justifyContent:'center'},socialActions:{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:12,paddingBottom:10},socialButton:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,minHeight:44,minWidth:44},socialCount:{color:c.text,fontFamily:'Figtree_600SemiBold',fontSize:12},expanded:{gap:10,backgroundColor:c.surfaceSoft,padding:20,borderTopWidth:1,borderTopColor:c.line},
+  postCard:{backgroundColor:c.surface,borderRadius:13,borderWidth:0,overflow:'hidden',gap:10,marginBottom:4,shadowOpacity:0,elevation:0},authorName:{color:c.text,fontFamily:'Figtree_700Bold',fontSize:14,lineHeight:20},iconAction:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center'},recipeLink:{flexDirection:'row',alignItems:'center',marginHorizontal:16,paddingHorizontal:10,borderRadius:14,backgroundColor:c.surfaceSoft},recipeOpen:{flex:1,minWidth:0,minHeight:58,flexDirection:'row',alignItems:'center',gap:10},recipeIcon:{width:40,height:40,borderRadius:12,backgroundColor:c.accentSoft,alignItems:'center',justifyContent:'center'},socialActions:{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:12,paddingBottom:10},socialButton:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,minHeight:44,minWidth:44},socialCount:{color:c.text,fontFamily:'Figtree_600SemiBold',fontSize:12},expanded:{gap:10,backgroundColor:c.surfaceSoft,padding:20,borderTopWidth:1,borderTopColor:c.line},
   emptyFeed:{alignItems:'center',paddingHorizontal:28,paddingVertical:42,gap:16,borderWidth:0,borderRadius:24,backgroundColor:c.accentSoft},emptyArt:{width:76,height:76,borderRadius:28,backgroundColor:c.surface,alignItems:'center',justifyContent:'center',marginBottom:4},emptyTitle:{color:c.text,fontFamily:'Figtree_700Bold',fontSize:28,lineHeight:34,textAlign:'center',maxWidth:360},emptyBody:{color:c.textMuted,fontFamily:'Figtree_400Regular',fontSize:14,lineHeight:23,textAlign:'center',maxWidth:340},
   videoTile: { width: '31.5%', aspectRatio: 9 / 16, borderRadius: 16, overflow: 'hidden', backgroundColor: c.wash, justifyContent: 'flex-end' },
   videoShade: { padding: 8, backgroundColor: 'rgba(0,0,0,0.35)', gap: 2 },
   playBadge: { position: 'absolute', top: '42%', alignSelf: 'center', width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
   screen: { flex: 1, backgroundColor: c.background },
-  page: { padding: 20, paddingTop: 28, paddingBottom: 120, gap: 12, width: '100%', maxWidth: 760, alignSelf: 'center' },
+  page: { padding: 16, paddingTop: 20, paddingBottom: 120, gap: 14, width: '100%', maxWidth: 760, alignSelf: 'center' },
   pageWide: { maxWidth: 820 },
   main: { flex: 1, gap: 12, minWidth: 0 },
   tabs: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: 4 },
-  tab: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 13, paddingVertical: 10, borderWidth: 1, borderRadius: 999 },
+  tab: { minHeight:44,justifyContent:'center',paddingHorizontal:9,paddingVertical:9 },
   filterRow: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 8, minHeight: 44, justifyContent: 'center' },
   stories: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   story: { alignItems: 'center', gap: 4, width: 72 },
@@ -967,7 +967,7 @@ function makeStyles(c: ThemeColors) {
   laneOn: { backgroundColor: c.accentFill, borderColor: c.accentFill },
   laneText: { color: c.text, fontFamily: 'Figtree_700Bold', fontSize: 14 },
   laneTextOn: { color: '#FFFFFF' },
-  card: { backgroundColor: c.surface, borderRadius: 24, borderWidth: 1, borderColor: c.line, padding: 20, gap: 16, shadowColor: '#252820', shadowOpacity: 0.035, shadowRadius: 16, shadowOffset: { width: 0, height: 5 } },
+  card: { backgroundColor:c.surface,borderRadius:14,borderWidth:1,borderColor:c.line,padding:18,gap:14, shadowColor: '#252820', shadowOpacity: 0.035, shadowRadius: 16, shadowOffset: { width: 0, height: 5 } },
   author: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   avatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: c.accent, fontFamily: 'Figtree_700Bold', fontSize: 18 },
@@ -979,7 +979,7 @@ function makeStyles(c: ThemeColors) {
   label: { color: c.text, fontFamily: 'Figtree_700Bold', fontSize: 15 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   thumb: { width: 72, height: 72, borderRadius: 12 },
-  photo: { width: '100%', aspectRatio: 4 / 3, backgroundColor:c.surfaceSoft },
+  photo: { width:'100%',aspectRatio:4/3,backgroundColor:c.surfaceSoft },
   shorts: { minHeight: 520, justifyContent: 'center', borderRadius: 24 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, alignItems: 'center' },
   action: { minHeight: 44, paddingVertical: 12, color: c.accent, fontFamily: 'Figtree_700Bold', fontSize: 15 },
