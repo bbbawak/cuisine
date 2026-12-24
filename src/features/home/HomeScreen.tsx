@@ -74,7 +74,6 @@ export function HomeScreen() {
             <Pressable accessibilityRole="button" accessibilityLabel="Under 30 min" onPress={()=>router.push({ pathname: '/explore', params: { meal, time: '30', mode: 'all' } })} style={{minHeight:44,flexDirection:'row',alignItems:'center',gap:6}}><Icon name="clock" size={15} color={colors.accent}/><Text style={{fontFamily:'Figtree_600SemiBold',color:colors.accent}}>Under 30 min</Text></Pressable>
           </View>
         </View>
-        <HomeShortcuts />
       </View></Rise>
       <Rise index={1}><View style={{ gap: 14 }}>
         <View accessibilityLabel="Choose a meal" style={{flexDirection:'row',gap:20,flexWrap:'wrap',borderBottomWidth:1,borderBottomColor:colors.line}}>
@@ -89,6 +88,7 @@ export function HomeScreen() {
         </View>
         <MealShelf key={meal} meal={meal} title={meal === 'breakfast' ? 'Breakfast today' : meal === 'lunch' ? 'Lunch ideas' : 'Dinner tonight'} note="Three ideas. Something for the time you have." />
       </View></Rise>
+      <Rise index={2}><HomeShortcuts /></Rise>
       <CookingBoard tools={false} hideEmpty quiet />
       <Rise index={2}><View style={{ borderTopWidth:1,borderTopColor:colors.line,paddingVertical:22,gap:8 }}>
         <Text accessibilityRole="header" style={[styles.dinnerName, { color: colors.text }]}>Explore the world by dish</Text>
@@ -199,7 +199,7 @@ function MealShelf({ meal, title, note }: { meal: HomeMeal; title: string; note:
         </>:null}
         <View style={{padding:wide?26:17,gap:5,flexDirection:wide?'row':'column',alignItems:wide?'flex-end':'flex-start'}}>
           <View style={{flex:wide?1:undefined,minWidth:0,gap:4}}>
-            <Text style={[styles.dinnerKicker,{color:pictured?'#F9D7A0':colors.accent}]}>TODAY’S PICK</Text>
+            <Text style={[styles.dinnerKicker,{color:pictured?'#E2F0D7':colors.accent}]}>TODAY’S PICK</Text>
             <Text style={{fontFamily:'Fraunces_600SemiBold',fontSize:wide?38:29,lineHeight:wide?45:35,letterSpacing:-0.8,color:pictured?'#FFF9F1':colors.text}}>{lead.title}</Text>
             <Text style={{fontFamily:'Figtree_500Medium',fontSize:15,color:pictured?'#FFF9F1':colors.textMuted}}>{cardLine(lead)}</Text>
           </View>

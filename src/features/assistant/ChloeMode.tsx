@@ -125,6 +125,7 @@ import { needsTrustedStage1Lookup, pendingConfirmIntent, voiceTurnRoute } from '
 import { activeCookRecall, asksCurrentStep, cookHowReply, cutQuestion, deniedKitchenScene, dishNamedIn, embeddedStepCoach, inventedKitchenCaption, isBareStop, isSpeechStop, nearestStoreAsk } from '../../../shared/chloe-turn-repair.js';
 import { applyShopList, commerceBlock, shopUtterance } from '../../../shared/chloe-shop-list.js';
 import { IntelligenceSphere } from './IntelligenceSphere';
+import { Waveform } from '@/kit/Waveform';
 
 type VoicePhase = 'idle' | 'listening' | 'thinking' | 'speaking' | 'paused' | 'camera' | 'offline';
 type Line = { id: number; role: 'user' | 'chloe'; text: string; at?: string };
@@ -4752,6 +4753,9 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   const voiceLive = micLive || phase === 'speaking' || phase === 'thinking' || voiceEngine === 'connecting';
   const liveTalk = historyOpen || chatOpen || busy || Boolean(interim) || voiceLive;
   const canvasCalm = !liveTalk && !showingWork;
+  const voiceStageDark = !cookView && !historyOpen && !chatOpen && !micBlocked && !showingWork;
+  const stageInk=voiceStageDark?'#F8F5EE':'#202720';
+  const stageMuted=voiceStageDark?'#DDE8D9':'#555E54';
   const canvasLines = liveTalk ? currentCanvasLines(history, historyOpen) : [];
   const runAsk = (action: { label: string; request: string }) => {
     if (busy || confirmationBusy.current) return;
@@ -4784,18 +4788,18 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   return (
     <Animated.View
       accessibilityViewIsModal
-      style={[styles.root, { opacity: fade, backgroundColor: '#EEF5EF', paddingTop: insets.top + 10, paddingBottom: Math.max(insets.bottom, 12) }]}
+      style={[styles.root, { opacity: fade, backgroundColor: voiceStageDark ? '#172C25' : '#F8F5EE', paddingTop: insets.top + 10, paddingBottom: Math.max(insets.bottom, 12) }]}
     >
-      <LinearGradient pointerEvents="none" colors={['#CEE8DC','#F2F7F2','#F6F3EC']} start={{x:0,y:0}} end={{x:1,y:1}} style={StyleSheet.absoluteFillObject}/>
+      <LinearGradient pointerEvents="none" colors={voiceStageDark?['#132219','#1C3929','#101A14']:['#E8EDE3','#F8F5EE','#FBF9F5']} start={{x:0,y:0}} end={{x:1,y:1}} style={StyleSheet.absoluteFillObject}/>
       <View style={styles.shell}>
         <View style={styles.topRow}>
-          <Text style={styles.quietMark}>chloe.</Text>
+          <Text style={[styles.quietMark,{color:stageInk}]}>chloe.</Text>
           <View style={styles.iconRow}>
             <Pressable accessibilityRole="button" accessibilityLabel={historyOpen ? 'Show the current moment' : 'Conversation history'} onPress={() => setHistoryOpen((value) => !value)} style={styles.historyBtn}>
-              <Text style={styles.historyLabel}>{historyOpen ? 'Now' : 'History'}</Text>
+              <Text style={[styles.historyLabel,{color:stageMuted}]}>{historyOpen ? 'Now' : 'History'}</Text>
             </Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel="Close Chloe" onPress={() => closeMode()} style={styles.historyBtn}>
-              <Icon name="close" size={16} color="#929991" />
+              <Icon name="close" size={16} color={stageMuted} />
             </Pressable>
           </View>
         </View>
@@ -4808,29 +4812,29 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
             </Text>) : null}
           </View>
         ) : null}
-        {!cookView ? <View style={{ alignItems: 'center', paddingVertical: 8 }}><IntelligenceSphere phase={phase} size={showingWork ? 72 : 112} /></View> : null}
+        {!cookView ? <View style={{ alignItems: 'center', paddingVertical: 8 }}><IntelligenceSphere phase={phase} size={showingWork?72:voiceStageDark?156:112} /></View> : null}
         <View style={[styles.hero, canvasCalm && !cookView && styles.heroQuiet]}>
-          {cookView || micLive || phase === 'speaking' || phase === 'thinking' || busy ? <Hairline expanded={micLive || phase === 'speaking' || phase === 'thinking' || busy} reduce={reduce} wave={wave} /> : null}
+          {micLive && !cookView ? <View style={{alignItems:'center',paddingVertical:8}}><Waveform active={micLive && phase!=='speaking'} color={voiceStageDark?'#C8E2B9':'#245137'} height={36}/></View> : cookView || phase === 'speaking' || phase === 'thinking' || busy ? <Hairline expanded={phase === 'speaking' || phase === 'thinking' || busy} reduce={reduce} wave={wave} /> : null}
           {canvasCalm && !cookView ? (
             <View style={styles.calmActions}>
-              <Text accessibilityRole="header" style={styles.calmTitle}>What are we cooking?</Text>
-              <Text style={styles.calmSub}>Ask a question, plan a meal or get help in the kitchen.</Text>
+              <Text accessibilityRole="header" style={[styles.calmTitle,{color:stageInk}]}>What are we cooking?</Text>
+              <Text style={[styles.calmSub,{color:stageMuted}]}>Ask a question, plan a meal or get help in the kitchen.</Text>
               {!pausedCook && canvasHeight >= 650 ? <View style={styles.promptGrid}>
-                {['What should I cook?', 'Use my pantry', 'Make a grocery list', 'Plan my week'].map(prompt => <Pressable key={prompt} accessibilityRole="button" onPress={() => void answer(prompt)} style={({ pressed }) => [styles.promptCard, pressed && { backgroundColor: '#E5EDD8' }]}><Text style={styles.promptText}>{prompt}</Text><Icon name="chev" color="#42634F" size={16}/></Pressable>)}
+                {['What should I cook?', 'Use my pantry', 'Make a grocery list', 'Plan my week'].map(prompt => <Pressable key={prompt} accessibilityRole="button" onPress={() => void answer(prompt)} style={({pressed})=>[styles.promptCard,voiceStageDark&&{backgroundColor:pressed?'rgba(221,232,217,.18)':'rgba(221,232,217,.09)',borderColor:'rgba(221,232,217,.28)'},!voiceStageDark&&pressed&&{backgroundColor:'#E5EDD8'}]}><Text style={[styles.promptText,{color:stageInk}]}>{prompt}</Text><Icon name="chev" color={stageMuted} size={16}/></Pressable>)}
               </View> : null}
-              <Pressable accessibilityRole="button" onPress={() => { setHistoryOpen(false); setChatOpen(true); setTimeout(() => composerRef.current?.focus(), 60); }} style={styles.typePrompt}><Icon name="chat" color="#F7F5F0" size={18}/><Text style={styles.typePromptText}>Type a message</Text></Pressable>
+              <Pressable accessibilityRole="button" onPress={() => { setHistoryOpen(false); setChatOpen(true); setTimeout(() => composerRef.current?.focus(), 60); }} style={[styles.typePrompt,voiceStageDark&&{backgroundColor:'rgba(221,232,217,.14)',borderWidth:1,borderColor:'rgba(221,232,217,.35)'}]}><Icon name="chat" color="#F7F5F0" size={18}/><Text style={styles.typePromptText}>Type a message</Text></Pressable>
             </View>
           ) : micLive && phase !== 'speaking' ? <>
-            <Text style={styles.stateLabel} accessibilityLiveRegion="polite">Listening</Text>
-            {interim ? <Text style={styles.listenQuote}>{interim}</Text> : null}
+            <Text style={[styles.stateLabel,{color:stageMuted}]} accessibilityLiveRegion="polite">Listening</Text>
+            {interim ? <Text style={[styles.listenQuote,{color:stageInk}]}>{interim}</Text> : null}
             {!historyOpen && !interim && latestChloe?.text && !cookView
-              ? <Text numberOfLines={4} style={styles.answerLine} accessibilityLabel={'Latest Chloe answer: ' + latestChloe.text}>{latestChloe.text}</Text> : null}
+              ? <Text numberOfLines={4} style={[styles.answerLine,{color:stageInk}]} accessibilityLabel={'Latest Chloe answer: ' + latestChloe.text}>{latestChloe.text}</Text> : null}
           </> : phase === 'thinking' || busy ? <>
             <Text style={styles.stateLabel} accessibilityLiveRegion="polite">Working</Text>
             {note ? <Text style={styles.calmHint}>{note}</Text> : null}
           </> : <>
             {!historyOpen && latestChloe?.text && !cookView ? <Text style={styles.answerLine}>{latestChloe.text}</Text> : null}
-            <Text style={styles.stateLabel} accessibilityLiveRegion="polite">{statusLabel}</Text>
+            <Text style={[styles.stateLabel,{color:stageMuted}]} accessibilityLiveRegion="polite">{statusLabel}</Text>
           </>}
         </View>
 
@@ -5240,25 +5244,25 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       <View style={styles.dock}>
         <View style={styles.dockItem}>
           <Pressable accessibilityRole="button" accessibilityLabel="Camera" accessibilityState={{ expanded: cameraChoices }} onPress={() => { setChatOpen(false); setHistoryOpen(false); setCameraChoices((value) => !value); }} style={styles.quietControl}>
-            <Icon name="camera" size={20} color="#202720" />
+            <Icon name="camera" size={20} color={stageInk} />
           </Pressable>
-          <Text style={styles.dockLabel}>Camera</Text>
+          <Text style={[styles.dockLabel,{color:stageMuted}]}>Camera</Text>
         </View>
         <View style={styles.dockItem}>
           <Pressable accessibilityRole="button" accessibilityLabel={voiceEngine === 'connecting' ? 'Cancel connection' : playbackBlocked.current ? 'Enable Chloe audio' : micLive ? 'Stop' : realtimeOn ? 'Unmute microphone' : micBlocked ? 'Retry microphone' : phase === 'offline' ? 'Reconnect voice' : 'Microphone'} onPress={onMicPress} style={[styles.quietControl, styles.primaryVoiceControl]}>
             <Icon name="mic" size={18} color="#141414" />
           </Pressable>
-          <Text style={styles.dockLabel}>{micLive ? 'Stop' : 'Mic'}</Text>
+          <Text style={[styles.dockLabel,{color:stageMuted}]}>{micLive ? 'Stop' : 'Mic'}</Text>
         </View>
         <View style={styles.dockItem}>
           <Pressable accessibilityRole="button" accessibilityLabel={chatOpen ? 'Hide keyboard' : 'Keyboard'} accessibilityState={{ expanded: chatOpen }} onPress={() => { setHistoryOpen(false); setCameraChoices(false); setChatOpen((value) => !value); if (!chatOpen) setTimeout(() => composerRef.current?.focus(), 60); }} style={[styles.quietControl, chatOpen && styles.quietControlOn]}>
-            <Icon name="chat" size={20} color="#202720" />
+            <Icon name="chat" size={20} color={stageInk} />
           </Pressable>
-          <Text style={styles.dockLabel}>Keyboard</Text>
+          <Text style={[styles.dockLabel,{color:stageMuted}]}>Keyboard</Text>
         </View>
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel="Meet Chloe" onPress={() => setMeetOpen(true)} style={styles.meetBtn}>
-        <Text style={styles.meetLink}>Meet Chloe</Text>
+        <Text style={[styles.meetLink,{color:stageMuted}]}>Meet Chloe</Text>
       </Pressable>
       </View>
       {meetOpen ? (
