@@ -2,6 +2,7 @@ import { requestJson } from '@/lib/http';
 import { getApiUrl } from '@/utils/api';
 
 let current: HTMLAudioElement | null = null;
+let playbackGeneration = -1;
 let generation = 0;
 let unlocked = false;
 let shared: HTMLAudioElement | null = null;
@@ -74,23 +75,35 @@ function pickEnglishVoice() {
     || null;
 }
 
-function browserEnglish(text: string, rate: number) {
+function browserEnglish(text: string, rate: number, token: number) {
   return new Promise<void>((resolve) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
       resolve();
       return;
     }
+    if (token !== generation) { resolve(); return; }
     const synth = window.speechSynthesis;
     try { synth.cancel(); } catch { /* ignore */ }
     try { synth.resume(); } catch { /* ignore */ }
     let settled = false;
+    let started = false;
+    let voicesTimer: ReturnType<typeof setTimeout> | undefined;
+    let capTimer: ReturnType<typeof setTimeout> | undefined;
     const finish = () => {
       if (settled) return;
       settled = true;
+      clearTimeout(voicesTimer);
+      clearTimeout(capTimer);
+      try { synth.removeEventListener('voiceschanged', onVoices); } catch { /* ignore */ }
       resolve();
     };
 
     const start = () => {
+      if (settled || started) return;
+      if (token !== generation) { finish(); return; }
+      started = true;
+      clearTimeout(voicesTimer);
+      try { synth.removeEventListener('voiceschanged', onVoices); } catch { /* ignore */ }
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = 'en-US';
       utterance.rate = Math.min(1.05, Math.max(0.9, rate));
@@ -100,28 +113,22 @@ function browserEnglish(text: string, rate: number) {
       utterance.onerror = finish;
       // Some browsers never fire onend, which leaves Chloe stuck on “Speaking”.
       const cap = Math.min(22000, Math.max(1400, text.split(/\s+/).filter(Boolean).length * 460 + 700));
-      setTimeout(finish, cap);
+      capTimer = setTimeout(finish, cap);
       try {
         synth.speak(utterance);
-        setTimeout(() => { try { synth.resume(); } catch { /* ignore */ } }, 40);
+        setTimeout(() => { if (token === generation) { try { synth.resume(); } catch { /* ignore */ } } }, 40);
       } catch {
         finish();
       }
     };
 
+    const onVoices = () => start();
     if (synth.getVoices?.()?.length) {
       start();
       return;
     }
-    const onVoices = () => {
-      try { synth.removeEventListener('voiceschanged', onVoices); } catch { /* ignore */ }
-      start();
-    };
     try { synth.addEventListener('voiceschanged', onVoices); } catch { /* ignore */ }
-    setTimeout(() => {
-      try { synth.removeEventListener('voiceschanged', onVoices); } catch { /* ignore */ }
-      start();
-    }, 300);
+    voicesTimer = setTimeout(start, 300);
   });
 }
 
@@ -134,20 +141,21 @@ function playBase64(audioBase64: string, rate: number, token: number) {
     const audio = shared || new Audio();
     shared = audio;
     current = audio;
+    playbackGeneration = token;
     const src = `data:audio/mpeg;base64,${audioBase64}`;
     audio.src = src;
     audio.playbackRate = Math.min(1.05, Math.max(0.92, rate));
 
     const done = () => {
       clearInterval(watch);
-      if (current === audio) current = null;
+      if (current === audio && playbackGeneration === token) current = null;
       resolve();
     };
     const fail = () => {
       // An error from a clip that was replaced (the unlock clip, an interrupted reply) is not this clip's error.
-      if (audio.src !== src) return;
+      if (audio.src !== src || playbackGeneration !== token) { clearInterval(watch); resolve(); return; }
       clearInterval(watch);
-      if (current === audio) current = null;
+      if (current === audio && playbackGeneration === token) current = null;
       reject(new Error('play-failed'));
     };
 
@@ -157,8 +165,10 @@ function playBase64(audioBase64: string, rate: number, token: number) {
     const watch = setInterval(() => {
       if (token !== generation) {
         clearInterval(watch);
-        try { audio.pause(); } catch { /* gone */ }
-        if (current === audio) current = null;
+        if (playbackGeneration === token) {
+          try { audio.pause(); } catch { /* gone */ }
+          if (current === audio) current = null;
+        }
         resolve();
       }
     }, 120);
@@ -236,11 +246,11 @@ export function speakEnglish(text: string, rate = 1) {
   const spoken = String(text || '').trim().slice(0, 2500);
   if (!spoken) return Promise.resolve();
   stopEnglishVoice();
+  const token = generation;
   if (Date.now() < skipRemoteUntil) {
     fallbackReason = fallbackReason || 'timeout';
-    return browserEnglish(spoken, rate);
+    return browserEnglish(spoken, rate, token);
   }
-  const token = generation;
   if (!unlocked) unlockEnglishVoice();
   const chunks = voiceChunks(spoken);
   const clips = chunks.map((chunk, index) => (index === 0 ? fetchClip(chunk) : null));
@@ -248,12 +258,13 @@ export function speakEnglish(text: string, rate = 1) {
     for (let index = 0; index < chunks.length; index += 1) {
       if (token !== generation) return;
       const clip = await (clips[index] || fetchClip(chunks[index]));
+      if (token !== generation) return;
       // Fetch the next part while this one plays.
       if (index + 1 < chunks.length && !clips[index + 1]) clips[index + 1] = fetchClip(chunks[index + 1]);
       if (token !== generation) return;
       if (!clip.audio) {
         fallbackReason = clip.reason;
-        await browserEnglish(chunks.slice(index).join(' '), rate);
+        await browserEnglish(chunks.slice(index).join(' '), rate, token);
         return;
       }
       try {
@@ -262,7 +273,7 @@ export function speakEnglish(text: string, rate = 1) {
       } catch {
         if (token !== generation) return;
         fallbackReason = 'blocked';
-        await browserEnglish(chunks.slice(index).join(' '), rate);
+        await browserEnglish(chunks.slice(index).join(' '), rate, token);
         return;
       }
     }

@@ -1,4 +1,5 @@
 import {createCommerceSession} from '../../shared/chloe-commerce-session';
+import {commerceVoiceIntent} from '../../shared/chloe-commerce-intent';
 import {createCommerceProvider} from '../../shared/chloe-commerce';
 import {requestJson} from '@/lib/http';
 import {getApiUrl} from '@/utils/api';
@@ -26,4 +27,11 @@ export async function ensureChloeCommerce(expectedActor:string){
 export async function runChloeCommerceTurn(text:string,accountId?:string){
  if(!accountId||!(await ensureChloeCommerce(accountId)))return null;
  return chloeCommerce.utterance(text,accountId);
+}
+
+// Synchronous preflight: admit only an intentional commerce utterance, without
+// creating account state or sending a provider request. Rechecked at dispatch.
+export function previewChloeCommerceIntent(text:string,accountId?:string){
+ const view=chloeCommerce.view();
+ return commerceVoiceIntent(text,view.actorId===accountId?view.state:null);
 }

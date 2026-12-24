@@ -38,3 +38,17 @@ The shared integration branch also preserves evaluator changes already merged in
 - Earlier integrated e7710f5 combined TypeScript, 33 frontend, and 429 backend tests passed. This updated tree has its own checks and independent evaluation; consult draft PR #45 for current results.
 
 No production deployment has been made from this review branch.
+## Update: integrated review after external fallback work
+
+Base e96f7e92af0c8166978d53c76d9911dbf8a7b069 retains the external contributor's fallback enhancements. This snapshot applies the following four immutable deltas, all on the review branch only:
+
+- PR51 `5f1a18f0953c88dbda9c51b8217ec3269e29f1d0`: generation-scoped browser fallback recognition and speech command lifecycle.
+- Corrected PR47 `3fbc2bb2e5ac56a7587800e8ca575e35632cffe4` relative to original startup PR47: generation cooking contract retained on durable ready POST/GET/restart read-back.
+- PR49 `689bc888bdc77c80edc2a7066ef70930b5d789b8` relative to PR46: private Studio coach permission-first startup and room-scoped response.
+- PR50 `6bb70264673a26fa8673b6c6220a9df40db2eb25` relative to PR48: shared account-bound quote-only commerce on keyboard and admitted voice transcripts, exact basket revision and shipping checks.
+
+The only textual conflict was in the typed Chloe turn router. Its resolution preserves the generation-scoped guard and inserts commerce routing inside it. Late commerce replies/phase completion also respect the current turn generation; the admitted Realtime route remains unchanged. The merged backend file contains precisely the durable-ready serialization and room-coach adapter changes.
+
+Combined local acceptance (exact app source; this documentation appended after tests): TypeScript passed, 41 Node tests and 442 backend Mocha tests passed, production-mode web export `main.47c36e7b.js` passed with existing optional Expo warnings and 1431 optimized photo copies. Actual packaged synthetic browser fallback scenarios passed 6/6, zero page errors; actual packaged typed/simulated-admitted-voice commerce workflow passed 4 turns and verified three exact quote basket snapshots, account isolation, zero page errors. Real audio capture/playback, upstream live provider credentials, a real checkout, and physical devices remain unverified by these tests.
+
+No public deployment or actual order has been made from this review branch.
