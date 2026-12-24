@@ -542,7 +542,19 @@ export function parseStatement(text, stock = [], recipes = []) {
     return { type: 'cook', title: recipe.title, recipeId: recipe.id, servings, lines: cookUsage(recipe, servings, stock), summary: `Cook ${recipe.title} for ${servings}. Review these amounts before anything is removed.`, confirm: true };
   }
   if (/^(?:bought|added|got)\b/.test(lower)) {
-    const food = parseFoodAmount(lower.replace(/^(?:bought|added|got)\s+/, ''));
+    const body = lower.replace(/^(?:bought|added|got)\s+/, '');
+    // An explicitly measured shopping update is one reviewed transaction. Do not
+    // silently interpret an unknown second quantity as part of the first food.
+    const chunks = body.split(/,\s*|\s+and\s+/i).map(x => x.replace(/^and\s+/i, '').trim()).filter(Boolean);
+    if (chunks.length > 1) {
+      const foods = chunks.map(parseFoodAmount);
+      if (foods.some(row => !row || !(row.quantity > 0) || !isEdible(row.name))) {
+        return { type:'unknown', summary:'Please give a measured amount for every food in that pantry update. Nothing was added.', confirm:false };
+      }
+      const entries = foods.map(food => ({...food, location:batchesOf(stock, food.name)[0]?.location || groceryStore(food.name)}));
+      return {type:'batch-add', entries, confirm:true, summary:'Add '+entries.map(food=>amountPhrase(food.quantity, food.unit, food.name)+' to the '+food.location).join('; ')+'.'};
+    }
+    const food = parseFoodAmount(body);
     if (!food) return { type: 'unknown', summary: 'Say what you bought and how much.', confirm: false };
     const rows = batchesOf(stock, food.name);
     const where = rows[0]?.location || 'pantry';
@@ -574,6 +586,12 @@ function fractionAction(type, nameText, stock) {
 export function applyStatement(stock, action) {
   if (!action || action.blocked || action.type === 'query' || action.type === 'unknown' || action.type === 'clarify') {
     return { items: stock || [], summary: action?.summary || '', notes: [] };
+  }
+  if (action.type === 'batch-add') {
+    const rows = action.entries || [];
+    if (!rows.length) return {items:stock || [], summary:'No measured items were added.', notes:[]};
+    const result = mergeDrafts(stock, rows.map(food=>({name:food.name, quantity:food.quantity, unit:food.unit, location:food.location, source:'speech'})));
+    return {items:result.items, summary:action.summary, notes:result.notes};
   }
   if (action.type === 'add') {
     const result = mergeDrafts(stock, [{ name: action.name, quantity: action.quantity, unit: action.unit, location: action.location || 'pantry', source: 'speech' }]);

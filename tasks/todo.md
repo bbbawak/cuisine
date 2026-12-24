@@ -66,3 +66,13 @@ Expected behavior: one branch that contains all working local code plus ChatGPT'
 - [x] Route conversational searches to Chloe and retain meal, time, diet and exclusion filters in Explore.
 - [ ] Full TypeScript and production browser verification after CI builds the branch; validate authenticated voice, shopping and pantry independently.
 - Review: three regression cases passed via Node test runner; all three edited TSX files transpiled without syntax errors. Full typecheck/build still pending.
+
+
+## Chloe blueprint positive outcome repair (Dec 24)
+- [x] Replace false-positive concierge catalog results with verified ingredient, meal, dietary and country checks.
+- [x] Route explicit multiple measured pantry additions to one review and readback.
+- [x] Draft hosting invites and retain exact guest/constraint context; no unsent action claimed.
+- [x] Present opt-in proactive kitchen suggestions from actual saved records; no invented calendar data.
+- [x] Run isolated browser positive and failure scenarios; record verified 13 scoped UI journeys, 316 focused tests, TypeScript and build. No provider orders or public posts.
+- [ ] Independent full semantic/tool execution of all 115 PDF examples; previous admission and focused checks are not full certification. Physical camera/microphone and live retailer fulfillment remain unverified.
+- [x] Fix mobile composer scrolling: three recommendation cards had pushed Send outside the viewport. Follow-up actions now use the normal on-screen control.

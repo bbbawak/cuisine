@@ -110,6 +110,9 @@ export function steakSaltMeasure(message) {
 
 export function foodSafetyReply(message) {
   const text = foldText(message);
+  // USFA cooking fire guidance: https://www.usfa.fema.gov/prevention/home-fires/prevent-fires/cooking/
+  if (/\b(?:something is burning|(?:my|the) (?:pan|stove|oven|kitchen|oil|food) (?:is |has caught )?(?:on fire|burning|smoking)|(?:there is|i see|i smell) (?:a fire|smoke))\b/.test(text)) return 'Stop cooking and switch off the heat if you can do so safely. For a small pan grease fire, slide a lid over it if safe; do not move the pan or use water. If there is spreading fire or you cannot safely control it, get outside and call emergency services.';
+  if (/\b(?:chicken|turkey|poultry)\b/.test(text) && /\b(?:only|inside|internal|thermometer)\b/.test(text) && /\b(?:1[0-5]\d|16[0-4])\s*(?:f|fahrenheit)\b/.test(text)) return 'Do not serve it yet. Lower the heat if the outside is browning too quickly and keep cooking until the thickest part reaches 165°F (74°C).';
   const asks = /\b(?:is it safe|is this safe|looks? done|is this done|can i eat this|is it cooked)\b/.test(text);
   const appearance = /\b(?:look|looks|photo|picture|color|colour|pink|smell)\b/.test(text);
   if (/\b(?:chicken|turkey|poultry)\b/.test(text) && /\b(?:raw inside|raw in the middle|undercooked|pink inside)\b/.test(text)) return 'Keep cooking. If the outside is browning too fast, lower the heat. Check the thickest part with a food thermometer, away from bone, and cook to 165°F (74°C).';
