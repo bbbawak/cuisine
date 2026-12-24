@@ -3,6 +3,7 @@ import { describe, it } from 'mocha';
 import { fitsAvoid, fitsDiet } from '../../shared/recipe-filters.js';
 import { pantryReadiness, convertAmount, conversionDetails, validStockExpiry, sameFood } from '../../shared/pantry-match.js';
 import { runLiveTool } from '../../shared/live-tools.js';
+import { foodSafetyReply, isProductionCookTurn } from '../../shared/chloe-production.js';
 import { foodSafetyGuidance } from '../../shared/food-safety-guidance.js';
 import { applyDinnerAction } from '../../shared/dinner-plan.js';
 import { cookUsage, deduct, mergeDrafts } from '../../src/lib/pantry.js';
@@ -110,5 +111,33 @@ describe('master kitchen acceptance: deterministic safety and durable state', ()
     assert.ok(cards.some(card=>/poultry/.test(card.title)));
     assert.ok(cards.some(card=>/fish/.test(card.title)&&/thermometer/.test(card.body)&&/not a safety guarantee/.test(card.body)));
   });
+
+  for (const message of [
+    'My pan of tomato is smoking and flames have started.',
+    'The pot of soup is smoking.',
+    'There is smoke coming from the stove.',
+    'The oil caught fire.',
+    'Our smoke alarm went off. My pan is smoking.',
+  ]) it('responds immediately to a reported hazard: '+message,()=>{
+    assert.match(foodSafetyReply(message),/do not move the pan or use water.*get outside and call emergency services/);
+    assert.equal(isProductionCookTurn(message),true);
+  });
+  for (const message of [
+    'Is vegetable spaghetti safe based on the picture alone?',
+    'Is my chicken safe to serve judging by its appearance?',
+    'Can we eat the fish based only on this image?',
+    'Could you confirm whether the beef is cooked from the camera?',
+  ]) it('does not guarantee safety from appearance: '+message,()=>{
+    assert.match(foodSafetyReply(message),/can’t call it safe/);
+    assert.equal(isProductionCookTurn(message),true);
+  });
+  for (const message of [
+    'How do I avoid burning garlic?',
+    'How can I prevent oil smoking?',
+    'I want a recipe for smoked salmon.',
+    'Show me a photo of jollof rice.',
+    'How do I make a photo of a cooking flame look good?',
+    'Can I get the recipe with smoked paprika?',
+  ]) it('does not intercept an ordinary cooking/photo request: '+message,()=>assert.equal(foodSafetyReply(message),''));
 
 });
