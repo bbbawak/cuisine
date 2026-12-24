@@ -1,3 +1,4 @@
+import { groceryQuantityError, readAmount } from '../../shared/grocery-merge.js';
 import assert from 'node:assert/strict';
 import { packageSurplus, purchaseCost, splitGroceryQuantity, summarizeGroceryBaskets } from '../../shared/grocery-package-cost.js';
 import { krogerProductQuote } from '../kroger-checkout.js';
@@ -59,5 +60,26 @@ describe('measured punch groceries', () => {
     assert.deepEqual(purchaseCost('1 piece', '1 ct', 0.99), {packages: 1, total: 0.99, unitCost: 0.99, unit: 'each'});
     assert.deepEqual(purchaseCost('500 ml', '12 ct / 12 fl oz', 5.49), {packages: 1, total: 5.49, unitCost: 1.29, unit: 'L'});
     assert.equal(purchaseCost('1 piece', '3 lb', 4.99), null);
+  });
+});
+
+describe('grocery quantities agree across editing and price comparison', () => {
+  it('accepts every supported household fraction and locale decimal', () => {
+    for (const text of ['1/2 lb','0 1/2 cup','⅜ cup','1½ lb','1 1/2 tbsp','2⅔ cups','1,5 lb','500g','1 bunch']) assert.equal(groceryQuantityError(text), '', text);
+    assert.equal(readAmount('1,5 lb').amount, 1.5);
+  });
+  it('rejects malformed, zero or negative quantities without silently using numerators', () => {
+    for (const text of ['1/0 lb','1 2/0 cup','1/2/3 lb','1 / 0 lb','0 cup','-1 cup','1 -2 cup','0/2 cup','foo','1.2.3 cup']) assert.ok(groceryQuantityError(text), text);
+    assert.equal(purchaseCost('1/0 lb','8 oz',2),null);
+    assert.equal(purchaseCost('1 constructor','8 oz',2),null);
+  });
+  it('searches the food and buys enough actual packages for fractional quantities', ()=>{
+    assert.deepEqual(splitGroceryQuantity('1½ lb Mozzarella'),{name:'Mozzarella',amount:'1½ lb'});
+    assert.deepEqual(splitGroceryQuantity('⅜ cup milk'),{name:'milk',amount:'⅜ cup'});
+    assert.deepEqual(splitGroceryQuantity('500g rice'),{name:'rice',amount:'500 g'});
+    assert.deepEqual(splitGroceryQuantity('7 Up soda'),{name:'7 Up soda',amount:''});
+    assert.equal(purchaseCost('1 1/2 lb','8 oz',3).total,9);
+    assert.equal(purchaseCost('⅜ cup','2 fl oz',2).packages,2);
+    assert.equal(purchaseCost('1,5 lb','16 oz',4).total,8);
   });
 });

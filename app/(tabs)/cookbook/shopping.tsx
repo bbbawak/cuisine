@@ -1,5 +1,5 @@
 import { DestinationHeading } from '@/kit/DestinationHeading';
-import { activeShoppingItem } from '@/lib/shopping';
+import { activeShoppingItem, shoppingQuantityError } from '@/lib/shopping';
 import { useFocusEffect } from '@react-navigation/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
@@ -68,6 +68,8 @@ export default function ShoppingScreen() {
   async function add() {
     const title = name.trim();
     if (!title || adding) return;
+    const problem = amount.trim() ? shoppingQuantityError(amount) : '';
+    if (problem) { setMessage(problem); return; }
     if (activeShoppingItem(currentItems, title)) { setMessage('Already on your list. Use Edit to review its quantity.'); return; }
     setAdding(true);
     try {

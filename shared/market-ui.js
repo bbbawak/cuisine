@@ -1,8 +1,13 @@
+import { groceryQuantityError, readAmount } from './grocery-merge.js';
 import { splitGroceryQuantity } from './grocery-package-cost.js';
 
 // Preserve measured needs when asking the existing price-comparison API.
 // Never assume an unmeasured item is one package.
 export function marketSearchItems(query, rows = []) {
+  if (!String(query || '').trim()) {
+    const invalid = rows.find(row => row && !row.done && String(row.amount || '').trim() && groceryQuantityError(row.amount));
+    if (invalid) return { items: [], error: 'Review the quantity for ' + String(invalid.name || 'this item') + ' before comparing prices.' };
+  }
   const source = String(query || '').trim()
     ? String(query).split(/[,\n]+/)
     : rows.filter(row => row && !row.done).map(row => {
@@ -10,7 +15,8 @@ export function marketSearchItems(query, rows = []) {
       const name = String(row.name || '').trim();
       if (!name) return '';
       // A bare number is an explicit count, not a weight.
-      return amount ? `${/^\d+(?:\.\d+)?$/.test(amount) ? amount + ' ct' : amount} ${name}` : name;
+      const parsed = readAmount(amount);
+      return amount ? `${parsed.amount !== null && !parsed.unit ? amount + ' ct' : amount} ${name}` : name;
     });
   const seen = new Set();
   const ingredientNames = new Set();
