@@ -1,3 +1,4 @@
+import { voiceCatalogMatches, hostingIntent, hostingRecipeMatches, kitchenProactiveSuggestion } from '../../../shared/chloe-voice-outcomes.js';
 import { blockedReason } from '@/lib/safety';
 import { dinnerDraftIntent, chooseDinnerDraft } from '../../../shared/chloe-dinner-draft.js';
 import { createLocalVoiceStore, executeLocalPreference, localPreferenceIntent, proactiveEnabled } from '../../../shared/chloe-local-preferences.js';
@@ -792,6 +793,35 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       }
       return true;
     }
+    const host = hostingIntent(message, sessionRef.current.constraints?.hosting || null);
+    if (host) {
+      push('user', message);
+      sessionRef.current = mergeChloeSession(sessionRef.current, { constraints: { hosting: host.state } });
+      if (host.kind !== 'menu') { replyWithRecipeFacts(host.line, spoken); return true; }
+      if (sessionRef.current.constraints?.driving) {
+        replyWithRecipeFacts(`I’ll keep dinner for ${host.state.guests} and the ${host.state.minutes}-minute limit in mind. We can choose a recipe and review prices when you are parked.`, spoken); return true;
+      }
+      const turn = voiceTurn.current;
+      try {
+        const [found, life, remembered] = await Promise.all([
+          searchPublishedCatalog({meal:'dinner', time:host.state.minutes, diet:host.state.diet, avoid:(host.state.avoid || []).join(',')},0,'',24),
+          kitchen.life(), host.state.useSavedZip ? kitchen.groceryZip() : Promise.resolve(null),
+        ]);
+        if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+        if (remembered?.zip) host.state.zip = remembered.zip;
+        sessionRef.current = mergeChloeSession(sessionRef.current, { constraints: { hosting: host.state } });
+        const matches = hostingRecipeMatches(host.state,found.recipes || []).filter(recipe => !blockedReason(recipe,life)).slice(0,3);
+        if(matches.length) showPhaseCards(matches, host.state.guests || undefined);
+        const count = host.state.guests ? `Dinner for ${host.state.guests}` : 'Dinner';
+        const constraints = [host.state.diet, ...(host.state.avoid || []).map(a=>a==='milk'?'dairy excluded':a+' excluded')].filter(Boolean);
+        const budget = host.state.budget ? ` I have not verified local prices against $${host.state.budget}.` : '';
+        const next = host.state.zip ? ` I can compare ${host.state.stores?.join(' and ') || 'supported stores'} in ZIP ${host.state.zip} after you choose the dish.` : ' What ZIP code should I use when you’re ready to compare prices?';
+        replyWithRecipeFacts(matches.length ? `${count}: ${matches.map(r=>r.title).join(', ')} fit the ${host.state.minutes}-minute limit${constraints.length?' with '+constraints.join(', '):''}. Choose one to open its recipe for ${host.state.guests||'your'} servings.${budget}${next}${constraints.some(x=>x?.includes('peanuts'))?' Check labels and cross-contact for allergies.':''}` : `I couldn’t find a published dinner matching your group and time limits.${budget} Want me to widen the time or cuisine?`, spoken);
+      } catch {
+        if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts('I couldn’t reach the recipe catalog to plan that dinner. Your guest count and constraints are still here; say “try the dinner plan again”.',spoken);
+      }
+      return true;
+    }
     if (await startMealBasket(message, spoken)) return true;
     if (phase3Ask(message, sessionRef.current.lastTurn) || phase4Ask(message)) return false;
     const showcase = conciergeAsk(message);
@@ -821,30 +851,26 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         return true;
       }
       if (showcase.action === 'catalog') {
-        const found = await searchPublishedCatalog({
+        const turn = voiceTurn.current;
+        const [found, life] = await Promise.all([searchPublishedCatalog({
           q: showcase.id === '10' ? 'Japanese' : showcase.query,
           country: showcase.country,
-          meal: showcase.meal,
+          meal: showcase.id === '12' ? 'dinner' : showcase.meal,
           diet: showcase.diet,
           avoid: showcase.avoid,
           time: showcase.minutes,
-        }, 0).catch(() => null);
-        if (showcase.id === '10') {
-          if (!found) {
-            replyWithRecipeFacts('I couldn’t reach the recipe catalog just now, so I won’t say Japanese lunches are missing.', spoken);
-            return true;
-          }
-          const rows = found.recipes || [];
-          const filtered = japaneseLunchRecipes(rows);
-          const recipes = filtered.length ? filtered : rows.filter((recipe) => recipe?.title && !isMealSide(recipe, 'lunch'));
-          const names = recipes.slice(0, 8).map((recipe) => recipe.title).filter(Boolean);
-          const more = recipes.length > names.length ? `, and ${recipes.length - names.length} more marked lunch` : '';
-          if (recipes.length) showPhaseCards(recipes.slice(0, 8));
-          replyWithRecipeFacts(names.length ? `Japanese lunches: ${names.join(', ')}${more}. Dishes marked only as dinner are not in this list.` : 'I couldn’t find a published Japanese lunch in the catalog.', spoken);
+        }, 0,'',24).catch(() => null), kitchen.life().catch(()=>null)]);
+        if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+        if (!found || !life) {
+          replyWithRecipeFacts(!found ? (showcase.id === '10' ? 'I couldn’t reach the recipe catalog just now, so I won’t say Japanese lunches are missing.' : 'I couldn’t reach the recipe catalog just now. That doesn’t mean no matching dishes exist; try the search again.') : 'I couldn’t verify your household preferences before showing recipes. Please retry.', spoken);
           return true;
         }
-        const recipes = found?.recipes || [];
-        replyWithRecipeFacts(catalogLine(showcase, recipes), spoken);
+        const recipes = voiceCatalogMatches(showcase, found.recipes || []).filter(recipe=>!blockedReason(recipe,life));
+        if(recipes.length) showPhaseCards(recipes.slice(0,3));
+        if(showcase.id === '10') {
+          const names=recipes.slice(0,3).map(recipe=>recipe.title);
+          replyWithRecipeFacts(names.length ? `Japanese lunches: ${names.join(', ')}. Choose a recipe to open it. Dishes marked only as dinner are not in this list.` : 'I couldn’t find a published Japanese lunch in the catalog.',spoken);
+        } else replyWithRecipeFacts(catalogLine(showcase, recipes),spoken);
         return true;
       }
       replyWithRecipeFacts(showcase.line, spoken);
@@ -1233,6 +1259,9 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     const spoken = false;
     const content = asked.trim();
     if (!content) return;
+    const urgent = foodSafetyReply(content);
+    if (urgent && /\b(?:burning|fire|smoke|only|internal|thermometer)\b/i.test(content)) { push('user', content); replyWithRecipeFacts(urgent, false); return; }
+    if (/\b(?:captions?|voiceover|subtitles?)\b/i.test(content)) { push('user', content); replyWithRecipeFacts('That is a Studio video-editing request, not a grocery change. Open your clip in Studio for review. I haven’t edited or published any media.', false); return; }
     if (await handleLocalPreference(content, false)) return;
     if (chloePantryStatement(content) && /^(?:(?:i|we) (?:used|bought|discarded|threw away)\s+(?:\d|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b)|add .+ to (?:my |the )?(?:pantry|my kitchen))/i.test(content) && await handleKitchenFollowUp(content)) return;
     if (await runPhase4(content, false)) return;
@@ -1965,6 +1994,8 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         dealActive: Boolean(priceDetails || sessionRef.current.constraints?.pricingItem) || /verified|Advertised deal|weekly ad|ZIP \d{5}/i.test(last?.text || ''),
         rememberedStores: sessionRef.current.constraints?.pricingStores || [],
         rememberedItem: sessionRef.current.constraints?.pricingItem || '',
+        rememberedChannel: sessionRef.current.constraints?.pricingChannel || 'pickup',
+        awaitingItems: sessionRef.current.constraints?.awaitingPriceItems === true,
       }) || zipRememberIntent(said, { awaitingRemember: awaitingZipRemember }) || confirmForgetZipAsk(said);
       const directed = keepListening.current && (admitChloeAudio(said, {
         active: true,
@@ -2013,6 +2044,9 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       logVoice('user-caption', said.slice(0, 140));
       setPhase('thinking');
       if (!playbackBlocked.current) setNote('');
+      const urgent = foodSafetyReply(said);
+      if (urgent && /\b(?:burning|fire|smoke|only|internal|thermometer)\b/i.test(said)) { push('user', said); replyWithRecipeFacts(urgent, true); return; }
+      if (/\b(?:captions?|voiceover|subtitles?)\b/i.test(said)) { push('user', said); replyWithRecipeFacts('That is a Studio video-editing request, not a grocery change. Open your clip in Studio for review. I haven’t edited or published any media.', true); return; }
       if (await handleLocalPreference(said, true)) return;
       if (chloePantryStatement(said) && /^(?:(?:i|we) (?:used|bought|discarded|threw away)\s+(?:\d|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b)|add .+ to (?:my |the )?(?:pantry|my kitchen))/i.test(said) && await handleKitchenFollowUp(said)) return;
       const openCook = entry.current.getCookView?.();
@@ -2683,9 +2717,17 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       }
       const saved = await kitchen.commitPantry(result.items, result.summary, draft.id);
       if (epoch !== opening.current) return;
+      const readback = await kitchen.pantry();
+      if (epoch !== opening.current) return;
+      const rows = (items: PantryItem[]) => items.map(item => [item.id,item.name,String(item.amount),String(item.unit || ''),item.location || 'pantry']);
+      if (JSON.stringify(rows(readback)) !== JSON.stringify(rows(result.items))) {
+        setPantryDraft(null);
+        sayKitchenResult('I couldn’t verify that update in My Kitchen. Please review the recorded quantities before trying again.');
+        return;
+      }
       setPantryDraft(null);
       if (saved) recordAction('Updated My Kitchen. ' + result.summary);
-      sayKitchenResult(saved ? 'My Kitchen is updated. ' + (result.notes[0] || result.summary) : 'That pantry update was already recorded.');
+      sayKitchenResult(saved ? 'My Kitchen is updated. ' + (draft.action.type === 'batch-add' ? result.notes.join(' ') || result.summary : result.notes[0] || result.summary) : 'That pantry update was already recorded.');
     } catch {
       if (epoch === opening.current) sayKitchenResult('I couldn’t confirm the pantry update. Your preview is still here.');
     } finally { pantrySaving.current = false; }
@@ -3037,7 +3079,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           : `${item.name} is the next item with a saved date. I couldn’t find a matching dinner within your current preferences.`;
         sayKitchenResult(reply || 'I couldn’t check your pantry dates.');
       } else {
-        if (/\band\s+(?:\d|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b)/i.test(sentence)) {
+        if (!/^(?:i|we) bought\b/i.test(sentence) && /\band\s+(?:\d|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b)/i.test(sentence)) {
           sayKitchenResult('I need to check one pantry quantity at a time, so I won’t combine those into an incorrect stock record. Tell me the first item and amount.');
           return true;
         }
@@ -3336,7 +3378,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   const lookupChloeRecipe = async (dish: string) => {
     const id = rememberedDishId(dish);
     const known = id ? await chefApi.recipe(id).catch(() => null) : null;
-    if (known && !requestedVersionMiss(dish, known)) return known;
+    if (known?.recipe?.id && !requestedVersionMiss(dish, known)) return known;
     const result = await resolvePublicRecipe(dish);
     if (result.status === 'needs_clarification') {
       const choices = (result.clarifications || []).map(choice => choice.label || choice.name).join(', ');
@@ -3345,7 +3387,9 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     if (result.status !== 'ready' || !result.recipe?.id) {
       throw new Error(result.error || `I couldn’t verify a complete recipe for ${dish}.`);
     }
-    return chefApi.recipe(result.recipe.id);
+    const resolved = await chefApi.recipe(result.recipe.id);
+    if (!resolved?.recipe?.id) throw new Error(`I couldn’t load the verified recipe for ${dish}. Try the recipe catalog again.`);
+    return resolved;
   };
 
   const captureSelectedDish = async (message: string, spoken: boolean) => {
@@ -3399,7 +3443,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       const howTo = /how (?:do|can) i (?:cook|make)/i.test(message);
       replyWithRecipeFacts(cookHowReply(recipe, { howTo, servings }), spoken);
     } catch (error) {
-      if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts(error instanceof Error ? error.message : 'I couldn’t load that recipe.', spoken);
+      if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts(error instanceof Error && /^(Which version|I couldn’t verify|I couldn’t load the verified recipe)/.test(error.message) ? error.message : `I couldn’t verify the recipe for ${name} just now. Try the catalog again.`, spoken);
     }
     return true;
   };
@@ -3728,15 +3772,20 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       dealActive: Boolean(priceDetails || sessionRef.current.constraints?.pricingItem) || /verified|Advertised deal|weekly ad|ZIP \d{5}/i.test(lastChloe?.text || ''),
       rememberedStores: sessionRef.current.constraints?.pricingStores || [],
       rememberedItem: sessionRef.current.constraints?.pricingItem || '',
+      rememberedChannel: sessionRef.current.constraints?.pricingChannel || 'pickup',
+      awaitingItems: sessionRef.current.constraints?.awaitingPriceItems === true,
     });
     if (price && !groceryOrderIntent(message)?.item) {
       const epoch = opening.current;
       const turn = voiceTurn.current;
       push('user', message);
       const namedItem = groceryPriceIngredient(message) || ('item' in price ? price.item : '');
-      const pricingItem = namedItem || (/\b(?:whole list|what i.m missing|missing ingredients)\b/i.test(message) ? '' : sessionRef.current.constraints?.pricingItem || '');
+      const whole = /\b(?:whole list|what i.m missing|missing ingredients)\b/i.test(message);
+      const pricingItem = whole ? '' : namedItem || sessionRef.current.constraints?.pricingItem || '';
       const pricingStores = price.stores?.length ? price.stores : (sessionRef.current.constraints?.pricingStores || []);
-      sessionRef.current = mergeChloeSession(sessionRef.current, { constraints: { pricingItem, pricingStores } });
+      const namedFoods = 'items' in price && Array.isArray(price.items) ? price.items : groceryPriceFoods(message);
+      const pricingItems = whole ? [] : (namedFoods.length ? namedFoods : namedItem && namedItem !== sessionRef.current.constraints?.pricingItem ? [namedItem] : sessionRef.current.constraints?.pricingItems || (pricingItem ? [pricingItem] : []));
+      sessionRef.current = mergeChloeSession(sessionRef.current, { constraints: { pricingItem, pricingItems, pricingStores, pricingChannel: price.channel } });
       if (price.kind === 'places') {
         const store = price.stores?.[0] || 'that store';
         replyWithRecipeFacts(`I’ll check ${store} locations serving ${price.zip}. ZIP-level distance is approximate, and this lookup doesn’t quote a price.`, spoken);
@@ -3763,9 +3812,14 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         ? (await kitchen.groceryLists().catch(() => [])).find(item => item.id === listId)
         : undefined;
       if (epoch !== opening.current || turn !== voiceTurn.current) return true;
-      const foods = groceryPriceFoods(message);
-      const items = foods.length ? foods : (pricingItem ? [pricingItem] : groceryPriceItems(preview, list));
+      const items = pricingItems.length ? pricingItems : groceryPriceItems(preview, list);
       setPriceDetails(null);
+      if (!items.length) {
+        sessionRef.current = mergeChloeSession(sessionRef.current, { constraints: { awaitingPriceItems:true, awaitingZipRemember:false } });
+        replyWithRecipeFacts(`ZIP ${price.zip} for ${price.channel === 'in-store' ? 'in-store shopping' : price.channel}. Which groceries should I compare? Name the items or make a grocery list first. I haven’t priced an empty basket.`, spoken);
+        return true;
+      }
+      sessionRef.current = mergeChloeSession(sessionRef.current, { constraints: { awaitingPriceItems:false } });
       const query = new URLSearchParams({
         zip: price.zip,
         channel: price.channel || 'pickup',
@@ -4332,6 +4386,17 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     const tonight = week && pendingPlanMeals({ ...week, start: week.start || isoDay(startOf(week)) }, isoDay(new Date())).find(entry => (!entry.meal || entry.meal === 'dinner') && !entry.kind);
     const openingLine = chloeOpening({ active, guide, outcome, dinner: tonight, returning: linesRef.current.length > 0, stocked: inventory.status === 'stocked' });
     const send = (text: string) => () => { void answer(text); };
+    if (['hello','new'].includes(openingLine.kind) && inventory.saved) {
+      const [plan, outcomes, seen] = await Promise.all([readVoiceWeek().catch(()=>null), kitchen.cookOutcomes().catch(()=>[]), AsyncStorage.getItem(suggestionKey+'.lastKitchenHint').catch(()=>null)]);
+      const hint = kitchenProactiveSuggestion({ enabled:true, inventory:inventory.saved, meals:plan?.meals, outcomes });
+      if (epoch !== opening.current || welcomeVersion.current !== version || !proactiveEnabled(await AsyncStorage.getItem(suggestionKey).catch(()=>null))) return;
+      if (hint && hint.key !== seen) {
+        await AsyncStorage.setItem(suggestionKey+'.lastKitchenHint',hint.key).catch(()=>undefined);
+        if (epoch !== opening.current || welcomeVersion.current !== version || !proactiveEnabled(await AsyncStorage.getItem(suggestionKey).catch(()=>null))) return;
+        setWelcome({line:hint.line,actions:[{label:hint.label,run:send(hint.request)},{label:'Dismiss',run:()=>setWelcome(null)}]});
+        return;
+      }
+    }
     const actions: { label: string; run: () => void }[] = [];
     if (openingLine.kind === 'resume' || openingLine.kind === 'check') {
       actions.push({ label: 'Resume cooking', run: active
@@ -4831,7 +4896,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
             <Text style={styles.stateLabel} accessibilityLiveRegion="polite">Working</Text>
             {note ? <Text style={styles.calmHint}>{note}</Text> : null}
           </> : <>
-            {!historyOpen && latestChloe?.text && !cookView ? <Text style={styles.answerLine}>{latestChloe.text}</Text> : null}
+            {!historyOpen && latestChloe?.text && !cookView ? <Text numberOfLines={4} style={styles.answerLine}>{latestChloe.text}</Text> : null}
             <Text style={[styles.stateLabel,{color:stageMuted}]} accessibilityLiveRegion="polite">{statusLabel}</Text>
           </>}
         </View>
@@ -4981,8 +5046,9 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
             <Pressable accessibilityRole="button" accessibilityLabel="No, cancel" onPress={() => void answerPendingAsk(false)} style={styles.topBtn}><Text style={styles.note}>No</Text></Pressable>
           </View>
         ) : null}
-      </ScrollView>
 
+      {/* Action cards and quotes share the constrained transcript scroll area.
+          Keep the composer and microphone outside this area at every viewport. */}
       {cameraChoices ? <View style={styles.welcomePanel}>
         <View style={styles.permissionRow}>
           <Text accessibilityRole="header" style={styles.welcomeTitle}>What are we looking at?</Text>
@@ -5202,6 +5268,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         </ScrollView>
         )}
       </Animated.View> : null}
+      </ScrollView>
       {micBlocked && voiceEngine === 'off' ? (
         <View style={styles.permissionNotice} accessibilityLiveRegion="polite">
           <View style={styles.permissionRow}>

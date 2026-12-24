@@ -74,13 +74,20 @@ export function groceryPriceFoods(message) {
   return food.split(/\s*,\s*|\s+and\s+/i).map((item) => item.trim()).filter((item) => item && !/^(?:kroger|publix|walmart|aldi|target|costco)$/i.test(item)).slice(0, 6);
 }
 
-export function groceryPriceIntent(message, { awaitingZip = false, preferredZip = '', sessionZip = '', dealActive = false, rememberedStores = [], rememberedItem = '' } = {}) {
+export function groceryPriceIntent(message, { awaitingZip = false, preferredZip = '', sessionZip = '', dealActive = false, rememberedStores = [], rememberedItem = '', rememberedChannel = 'pickup', awaitingItems = false } = {}) {
   const text = fold(message);
   if (!text) return null;
   const spokenZip = text.match(/\b(\d{5})\b/)?.[1] || '';
   const shape = dealShape(text);
-  if (/^(?:(?:my )?zip(?: code)?(?: is)? )?\d{5}$/.test(text)) {
+  if (/^(?:(?:my )?zip(?: code)?(?: is)? )?\d{5}(?: (?:for )?(?:pickup|delivery|in store|in person))?$/.test(text)) {
+    if (!/\b(?:pickup|delivery|in store|in person)\b/.test(text) && ['pickup','delivery','in-store'].includes(rememberedChannel)) shape.channel = rememberedChannel;
+    if (/\bin person\b/.test(text)) shape.channel = 'in-store';
     return awaitingZip ? { kind: 'zip', zip: spokenZip, stores: rememberedStores, ...(rememberedItem ? { item: rememberedItem } : {}), zipSource: 'spoken', ...shape, clearZip: false } : null;
+  }
+  if (awaitingItems && !spokenZip && validZip(sessionZip || preferredZip) && /^[\p{L}\d][\p{L}\d,' -]{1,80}$/u.test(text)
+    && !/\b(?:yes|no|cancel|stop|wait|change|how|what|where|when|why|who|please|can|could|would|should|compare|check|find|order|buy|send|tell|email|phone|address|street|zip|i|we|my|our)\b/i.test(text)) {
+    const foods = String(message).trim().replace(/[.!?]+$/,'').split(/\s*,\s*|\s+and\s+/i).map(item=>item.trim()).filter(Boolean).slice(0,6);
+    if (foods.length && foods.every(item=>/\p{L}/u.test(item))) return {kind:'compare',zip:sessionZip || preferredZip, stores:rememberedStores, item:foods.join(' and '),items:foods,zipSource:sessionZip?'session':'saved',...shape,channel:['pickup','delivery','in-store'].includes(rememberedChannel)?rememberedChannel:'pickup',clearZip:false};
   }
   if (awaitingZip && !spokenZip && /\d{1,6}\s+\p{L}/u.test(text) && /\b(?:st|street|ave|avenue|rd|road|dr|drive|blvd|lane|ln|way)\b/.test(text)) {
     return { kind: 'need-zip', zip: '', stores: [], zipSource: '', addressHeld: true, ...shape, clearZip: false };
@@ -125,6 +132,7 @@ export function groceryPriceIntent(message, { awaitingZip = false, preferredZip 
   const zip = spokenZip || session || saved;
   const channelFollow = /\b(?:in[- ]store|at the register|if i walk in|walk in|for pickup|for delivery)\b/.test(text) && !groceryPriceIngredient(message);
   const carry = retry || channelFollow;
+  if (carry && !/\b(?:pickup|delivery|in store|in person|walk in|at the register)\b/.test(text) && ['pickup','delivery','in-store'].includes(rememberedChannel)) shape.channel = rememberedChannel;
   const askedStores = stores.length
     ? stores
     : (carry ? (rememberedStores.length ? rememberedStores : (retry ? ['Kroger', 'Publix', 'Walmart', 'Target'] : [])) : []);

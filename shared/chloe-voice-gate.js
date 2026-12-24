@@ -495,6 +495,7 @@ export function groceryFollowUp(text, currentServings) {
 /** Recognize pantry updates in a conversation without treating pantry facts as writes. */
 export function chloePantryStatement(message) {
   const text = String(message || '').trim().replace(/^(?:hey[ ,]+)?chloe[ ,]+/i, '');
+  if (phase4Ask(text)?.task === 'groceries') return ''; // visual deictic request; do not parse 'these groceries' as a stock amount
   const add = text.match(/^(?:please )?add (.+?) to (?:my |the )?(?:pantry|my kitchen)[.!]?$/i);
   if (add) return `I bought ${add[1]}`;
   if (/^(?:i|we) (?:bought|used|discarded|threw away|actually have|only have)\b/i.test(text)) return text;
