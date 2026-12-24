@@ -1,3 +1,5 @@
+import { cuisinePlace } from './world.js';
+
 // Device-local, account-scoped preferences and explicitly requested reminders.
 // Do not migrate legacy global keys: they have no ownership evidence.
 const WORD_HOURS = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
@@ -50,9 +52,46 @@ function reminderDraft(raw, pending = null) {
 }
 const YES = /^(?:yes(?: please)?|yeah|sure|confirm(?: it)?|save it|remember it|go ahead|that works)$/i;
 const NO = /^(?:no(?: thanks)?|cancel(?: it)?|don't(?: save it)?|do not save|never mind)$/i;
+// Only explicit, typed fields can become durable preference memory. No addresses, raw transcript, contact info, or incidental inference.
+const MEMORY_KEYS = ['diet','avoid','household','budget','cuisine'];
+const DIETS = ['vegetarian','vegan','pescatarian','halal','kosher','gluten-free','dairy-free','high-protein','low-carb'];
+const AVOID = ['peanuts','tree nuts','milk','eggs','soy','wheat','fish','shellfish','sesame'];
+function memoryValue(key, candidate) {
+  const value=String(candidate||'').toLowerCase().trim().replace(/\s+/g,' ');
+  if(key==='diet'){const label=value.replace(/ /g,'-');return DIETS.includes(label)?label:null;}
+  if(key==='avoid'){const values=value.split(/,| and /).map(x=>({peanut:'peanuts',nut:'tree nuts',nuts:'tree nuts',dairy:'milk',egg:'eggs'}[x.trim()]||x.trim()));return values.length&&values.every(x=>AVOID.includes(x))?[...new Set(values)].join(', '):null;}
+  if(key==='household'){const count=Number(value);return Number.isInteger(count)&&count>=1&&count<=24?String(count):null;}
+  if(key==='budget'){const amount=Number(value.replace(/^\$/,''));return Number.isFinite(amount)&&amount>0&&amount<=10000&&Number.isInteger(amount*100)?amount.toFixed(2):null;}
+  if(key==='cuisine')return cuisinePlace(value)?.name.toLowerCase() || null;
+  return null;
+}
+function memoryLabel(key,value){return key==='budget'?`usual grocery budget: $${value}`:key==='household'?`usual household: ${value} people`:key==='avoid'?`ingredients to avoid: ${value}`:key==='diet'?`usual diet: ${value}`:`preferred cuisine: ${value}`;}
+export function readPreferenceMemoryIntent(raw, pending=null){
+  if(/^show (?:me )?(?:what you remember about me|my (?:saved )?(?:preferences|memory))$|^what do you remember about me$/i.test(raw))return {kind:'review-memory'};
+  if(/^(?:turn off|disable) (?:preference )?memory$/i.test(raw))return {kind:'disable-memory'};
+  if(/^(?:turn on|enable) (?:preference )?memory$/i.test(raw))return {kind:'enable-memory'};
+  if(/^(?:clear|delete|forget) all (?:my )?(?:saved )?(?:preferences|preference memory)$/i.test(raw))return {kind:'clear-memory'};
+  const forget=raw.match(/^(?:forget|clear|delete|remove) my (?:saved |usual )?(diet|ingredients to avoid|household(?: size)?|(?:grocery )?budget|(?:preferred )?cuisine)$/i);
+  if(forget){const key=forget[1].toLowerCase().replace('ingredients to avoid','avoid').replace('household size','household').replace('grocery budget','budget').replace('preferred cuisine','cuisine');return {kind:'forget-memory',key};}
+  if(pending?.kind==='memory-confirm'&&YES.test(raw))return {kind:'save-memory',key:pending.key,value:pending.value};
+  if(pending?.kind==='memory-confirm'&&NO.test(raw))return {kind:'decline'};
+  const patterns=[
+    ['diet',/^(?:please )?(?:remember|update|change) (?:that )?my (?:usual |saved )?diet (?:is|to) (.+)$/i],
+    ['diet',/^(?:please )?remember (?:that )?i(?:'m| am) (.+)$/i],
+    ['avoid',/^(?:please )?(?:remember|update|change) (?:that )?(?:my (?:saved )?ingredients to avoid (?:are|to)|i (?:always )?avoid|i(?:'m| am) allergic to) (.+)$/i],
+    ['household',/^(?:please )?(?:remember|update|change) (?:that )?my (?:usual |saved )?household(?: size)? (?:is|to) (\d{1,2})(?: people)?$/i],
+    ['budget',/^(?:please )?(?:remember|update|change) (?:that )?my (?:usual |saved )?grocery budget (?:is|to) (\$?\d+(?:\.\d{1,2})?)$/i],
+    ['cuisine',/^(?:please )?(?:remember|update|change) (?:that )?my (?:preferred |saved )?cuisine (?:is|to) (.+)$/i],
+  ];
+  for(const [key,re] of patterns){const match=raw.match(re);if(!match)continue;if(key==='diet'&&/^allergic to /i.test(match[1]))continue;const value=memoryValue(key,match[1]);return value?{kind:'propose-memory',key,value}:{kind:'invalid-memory',key};}
+  return null;
+}
+
 export function localPreferenceIntent(message, pending = null) {
   const raw = trim(message);
   if (!raw) return null;
+  const memory = readPreferenceMemoryIntent(raw,pending);
+  if(memory)return memory;
   if (/^(?:what(?:'s| is) my (?:usual )?dinner time|what time do (?:i|we) usually eat(?: dinner)?)$/i.test(raw)) return {kind:'read-dinner'};
   if (/^(?:forget|clear|remove) my (?:usual )?dinner time$/i.test(raw)) return {kind:'forget-dinner'};
   if (/^(?:show|list|read)(?: me)? (?:my|the) reminders$|^what reminders do i have$/i.test(raw)) return {kind:'list-reminders'};
@@ -74,12 +113,13 @@ export function localPreferenceIntent(message, pending = null) {
   return null;
 }
 function normalize(raw) {
-  if (raw == null) return {dinnerTime:'',reminders:[]};
+  if (raw == null) return {dinnerTime:'',reminders:[],memoryEnabled:true,memory:{}};
   const value = JSON.parse(raw);
   if (!value || !Array.isArray(value.reminders) || typeof value.dinnerTime !== 'string') throw new Error('Local preferences could not be read.');
   if (value.dinnerTime && !parseClock(value.dinnerTime)) throw new Error('Local dinner time could not be read.');
   if (value.reminders.some(row => !row || typeof row.id !== 'string' || typeof row.task !== 'string' || !Number.isFinite(row.at))) throw new Error('Local reminders could not be read.');
-  return value;
+  const memory=Object.fromEntries(Object.entries(value.memory||{}).filter(([key,row])=>MEMORY_KEYS.includes(key)&&row&&memoryValue(key,row.value)===row.value&&Number.isFinite(row.confirmedAt)));
+  return {...value,memoryEnabled:value.memoryEnabled!==false,memory};
 }
 const queues = new Map();
 export function createLocalVoiceStore(storage, accountId) {
@@ -99,6 +139,10 @@ export function createLocalVoiceStore(storage, accountId) {
     return operation;
   };
   return {read,
+    memoryEnabled:(enabled)=>edit(data=>({next:{...data,memoryEnabled:enabled===true},value:enabled===true})),
+    remember:(key,value,at)=>edit(data=>{if(!data.memoryEnabled)throw new Error('Preference memory is disabled.');const safe=memoryValue(key,value);if(!safe||!Number.isFinite(at))throw new Error('Invalid preference.');return {next:{...data,memory:{...data.memory,[key]:{value:safe,confirmedAt:at}}},value:safe};}),
+    forget:(key)=>edit(data=>{if(!MEMORY_KEYS.includes(key))throw new Error('Unknown preference.');const memory={...data.memory};delete memory[key];return {next:{...data,memory},value:key};}),
+    clearMemory:()=>edit(data=>({next:{...data,memory:{},dinnerTime:''},value:true})),
     dinner: (time) => edit(data => ({next:{...data,dinnerTime:time},value:time})),
     add: (row) => edit(data => {
       const exists = data.reminders.find(item => active(item) && item.task.toLowerCase() === row.task.toLowerCase() && item.at === row.at);
@@ -126,10 +170,19 @@ export async function executeLocalPreference(intent, store, now = new Date()) {
   if (!intent) return null;
   switch (intent.kind) {
     case 'decline': return say('Okay. I won’t save that.');
-    case 'no-budget-memory': return say('I won’t make your grocery budget a standing preference. It may still appear in this conversation history.');
+    case 'review-memory': {const data=await store.read();const rows=Object.entries(data.memory).map(([key,row])=>memoryLabel(key,row.value));if(data.dinnerTime)rows.push(`usual dinner time: ${data.dinnerTime}`);return say(`Preference memory is ${data.memoryEnabled?'enabled':'disabled'} on this device. ${rows.length?rows.join('; ')+'.':'No preferences are saved.'} You can update, forget or clear these preferences.`);}
+    case 'disable-memory': await store.memoryEnabled(false);return say('Preference memory is disabled on this device. I will not use or save those preferences until you enable it. Your existing saved entries can still be reviewed or deleted.',null,true);
+    case 'enable-memory': await store.memoryEnabled(true);return say('Preference memory is enabled on this device. I will only save preferences you explicitly review and confirm.',null,true);
+    case 'clear-memory': await store.clearMemory();return say('Your saved preference memory has been cleared on this device.',null,true);
+    case 'forget-memory': await store.forget(intent.key);return say(`I removed your saved ${intent.key==='avoid'?'ingredient exclusions':intent.key} preference on this device.`,null,true);
+    case 'invalid-memory': return say('I couldn’t identify a supported preference value. Nothing was saved.');
+    case 'propose-memory': {const data=await store.read();if(!data.memoryEnabled)return say('Preference memory is disabled. I haven’t saved anything. Enable memory if you want to save it.');return say(`Remember this on this device: ${memoryLabel(intent.key,intent.value)}? Say yes to save it, or no.`,{kind:'memory-confirm',key:intent.key,value:intent.value});}
+    case 'save-memory': {const data=await store.read();if(!data.memoryEnabled)return say('Preference memory is disabled. Nothing was saved.');await store.remember(intent.key,intent.value,now.getTime());return say(`Saved ${memoryLabel(intent.key,intent.value)} on this device. You can review, correct or forget it.`,null,true);}
+
+    case 'no-budget-memory': await store.forget('budget');return say('I won’t keep your grocery budget as a standing preference. It may still appear in this conversation history.');
     case 'ask-dinner-time': return say('What dinner time should I use? Please include AM or PM.',{kind:'dinner-time'});
-    case 'propose-dinner': return say(`Should I remember ${intent.time} as your usual dinner time on this device?`,{kind:'dinner-confirm',time:intent.time});
-    case 'save-dinner': await store.dinner(intent.time);return say(`Saved ${intent.time} as your usual dinner time on this device. You can ask me to forget it.`,null,true);
+    case 'propose-dinner': {if(!(await store.read()).memoryEnabled)return say('Preference memory is disabled. Nothing was saved.');return say(`Should I remember ${intent.time} as your usual dinner time on this device?`,{kind:'dinner-confirm',time:intent.time});}
+    case 'save-dinner': if(!(await store.read()).memoryEnabled)return say('Preference memory is disabled. Nothing was saved.');await store.dinner(intent.time);return say(`Saved ${intent.time} as your usual dinner time on this device. You can ask me to forget it.`,null,true);
     case 'forget-dinner': await store.dinner('');return say('I cleared your saved dinner time on this device.',null,true);
     case 'read-dinner': { const data=await store.read();return say(data.dinnerTime?`Your saved dinner time is ${data.dinnerTime} on this device.`:'I don’t have a usual dinner time saved.'); }
     case 'reminder': {
