@@ -8,7 +8,7 @@ import { transcriptionPrompt } from '../shared/chloe-transcription.js';
 /** One cook, not one minute. The realtime client secret allows up to 7200 seconds. */
 export const COOK_VOICE_SECONDS = 60 * 60;
 
-export function voiceSessionConfig(recipe, step = 0, { name = '', focus = null, mode = '', cook = null, context = null } = {}) {
+export function voiceSessionConfig(recipe, step = 0, { name = '', focus = null, mode = '', cook = null, context = null, roomCoach = false } = {}) {
   const chloe = mode === 'chloe';
   const dishHint = chloe ? transcriptionPrompt({ cuisine: context?.cuisine }) : '';
   const history = Array.isArray(context?.history) ? context.history.slice(-40)
@@ -31,8 +31,10 @@ export function voiceSessionConfig(recipe, step = 0, { name = '', focus = null, 
           // The provider must not cancel playback on speech_started: the words
           // are not known yet. The client cuts in after it admits the transcript.
           eagerness: 'low',
-          create_response: false,
-          interrupt_response: false,
+          // Immersive Chloe admits transcripts locally; isolated private
+          // Studio coach relies on provider turn handling.
+          create_response: roomCoach === true,
+          interrupt_response: roomCoach === true,
         } : {
           type: 'server_vad',
           threshold: 0.5,
@@ -79,7 +81,7 @@ const VOICE_FAILURE_MESSAGES = Object.freeze({
   voice_provider_unavailable: 'Live voice is temporarily unavailable. Tap to retry or keep typing.',
 });
 
-export async function createVoiceSecret({ apiKey, accountId, recipe, step, mode = '', name = '', cook = null, context = null, fetcher = fetch }) {
+export async function createVoiceSecret({ apiKey, accountId, recipe, step, mode = '', name = '', cook = null, context = null, roomCoach = false, fetcher = fetch }) {
   let response;
   try {
     response = await fetcher('https://api.openai.com/v1/realtime/client_secrets', {
@@ -91,7 +93,7 @@ export async function createVoiceSecret({ apiKey, accountId, recipe, step, mode 
       },
       body: JSON.stringify({
         expires_after: { anchor: 'created_at', seconds: COOK_VOICE_SECONDS },
-        session: voiceSessionConfig(recipe, step, { mode, name, cook, context }),
+        session: voiceSessionConfig(recipe, step, { mode, name, cook, context, roomCoach }),
       }),
       signal: AbortSignal.timeout(15000),
     });
