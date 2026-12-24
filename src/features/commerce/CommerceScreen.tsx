@@ -137,7 +137,7 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
   };
 
   const panel = { backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, borderRadius: 22, padding: 18, gap: 14, minWidth:0 } as const;
-  const field = { backgroundColor: c.surfaceSoft, borderRadius: 14, padding: 14, color: c.text, minHeight: 48, fontSize: 16, flexGrow:1 } as const;
+  const field = { fontFamily: 'Figtree_400Regular', backgroundColor: c.surfaceSoft, borderRadius: 14, padding: 14, color: c.text, minHeight: 48, fontSize: 16, flexGrow:1 } as const;
   const action = (label: string, run: () => void, primary = false, disabled = false) => <Tap disabled={disabled} onPress={run} style={{ minHeight: 46, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 14, opacity: disabled ? 0.5 : 1, backgroundColor: primary ? c.accentFill : c.surfaceSoft }}><Text style={{ color: primary ? c.onAccent : c.text, fontFamily: 'Figtree_600SemiBold', textAlign: 'center' }}>{label}</Text></Tap>;
   const heading = (title: string) => <Text accessibilityRole="header" style={{ color: c.text, fontFamily: 'Figtree_700Bold', fontSize: 24 }}>{title}</Text>;
   const label = (value:string) => <Text style={{color:c.textMuted,fontFamily:'Figtree_500Medium',fontSize:13}}>{value}</Text>;
@@ -154,8 +154,14 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
       <View style={{flexDirection:'row',alignItems:'center',gap:12}}><Icon name={grocery?'cart':'utensils'} size={24} color={c.lime}/><Text accessibilityRole="header" style={{ color:c.washInk, fontFamily:'Figtree_700Bold', fontSize:desktop?38:30,lineHeight:desktop?44:36 }}>{grocery?'Market':'Dining out'}</Text></View>
       <Text style={{color:c.washMuted,fontSize:15,lineHeight:22}}>{grocery?'Compare groceries, review store availability and plan your basket.':'Find a restaurant by cuisine or name and check its details before you go.'}</Text>
       <View style={{flexDirection:desktop?'row':'column',gap:10}}>
-        <TextInput accessibilityLabel={grocery?'Search ingredients and quantities':'Search cuisine or restaurant'} placeholder={grocery?'2 lb chicken, 1 lb rice…':'Italian, jollof, pizza…'} placeholderTextColor={c.textMuted} value={query} maxLength={1000} onChangeText={setQuery} onSubmitEditing={()=>void search()} style={{...field,backgroundColor:c.surface,minWidth:0,flex:2}}/>
-        <TextInput accessibilityLabel={grocery?'US ZIP code':'City or ZIP'} placeholder={grocery?'US ZIP code':'City or ZIP'} placeholderTextColor={c.textMuted} value={area} onChangeText={setArea} keyboardType={grocery?'number-pad':'default'} maxLength={grocery?5:80} onSubmitEditing={()=>void search()} style={{...field,backgroundColor:c.surface,minWidth:0,flex:1}}/>
+        <View style={{gap:4,flex:desktop?2:undefined,minWidth:0}}>
+        <Text style={{color:c.washMuted,fontFamily:'Figtree_600SemiBold',fontSize:13}}>{grocery?'Ingredients and quantities':'Cuisine or restaurant'}</Text>
+        <TextInput accessibilityLabel={grocery?'Search ingredients and quantities':'Search cuisine or restaurant'} placeholder={grocery?'2 lb chicken, 1 lb rice…':'Italian, jollof, pizza…'} placeholderTextColor={c.textMuted} value={query} maxLength={1000} onChangeText={setQuery} onSubmitEditing={()=>void search()} style={{...field,backgroundColor:c.surface,minWidth:0}}/>
+        </View>
+        <View style={{gap:4,flex:desktop?1:undefined,minWidth:0}}>
+        <Text style={{color:c.washMuted,fontFamily:'Figtree_600SemiBold',fontSize:13}}>{grocery?'US ZIP code':'City or ZIP'}</Text>
+        <TextInput accessibilityLabel={grocery?'US ZIP code':'City or ZIP'} placeholder={grocery?'US ZIP code':'City or ZIP'} placeholderTextColor={c.textMuted} value={area} onChangeText={setArea} keyboardType={grocery?'number-pad':'default'} maxLength={grocery?5:80} onSubmitEditing={()=>void search()} style={{...field,backgroundColor:c.surface,minWidth:0}}/>
+        </View>
       </View>
       {grocery?<View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{modes.map(mode=><Pressable key={mode.key} accessibilityRole="button" accessibilityState={{selected:channel===mode.key}} onPress={()=>setChannel(mode.key)} style={{minHeight:44,justifyContent:'center',paddingHorizontal:14,borderRadius:100,backgroundColor:channel===mode.key?c.lime:'rgba(255,255,255,0.12)'}}><Text style={{color:channel===mode.key?c.wash:c.washInk,fontFamily:'Figtree_600SemiBold'}}>{mode.label}</Text></Pressable>)}</View>:<View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{cuisines.map(cuisine=><Pressable key={cuisine} accessibilityRole="button" onPress={()=>{setQuery(cuisine);if(area.trim())void search(cuisine)}} style={{minHeight:44,paddingHorizontal:14,justifyContent:'center',borderRadius:100,backgroundColor:'rgba(255,255,255,0.12)'}}><Text style={{color:c.washInk,fontFamily:'Figtree_600SemiBold'}}>{cuisine}</Text></Pressable>)}</View>}
       {!grocery ? <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>

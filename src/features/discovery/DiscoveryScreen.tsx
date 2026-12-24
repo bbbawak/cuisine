@@ -200,7 +200,8 @@ export function DiscoveryScreen({ format = 'mixed' }: { format?: 'mixed' | 'publ
     {wide?<View pointerEvents="none" style={[StyleSheet.absoluteFill,{backgroundColor:'#182820'}]}/>:null}
     {loading?<View style={s.center}><ActivityIndicator color={white}/><Text style={s.dim}>Finding something delicious…</Text></View>:!items.length?<ScrollView contentContainerStyle={s.emptyCanvas} showsVerticalScrollIndicator={false}>
       <View style={s.emptyPanel}>
-        <Icon name="hat" size={32} color="#D8F5BA"/>
+        <View style={s.emptyMedallion}><Icon name="play" size={24} color="#D8F5BA"/></View>
+        <Text style={s.emptyKicker}>COOKING REELS</Text>
         <Text accessibilityRole="header" style={s.emptyTitle}>{error?'Let’s try that again':mode==='following'?'Find cooks to follow':mode==='live'?'Cook together':'Your next meal starts here'}</Text>
         <Text style={s.dim}>{error||(mode==='following'?'Follow cooks to see their public recipes and videos here.':mode==='live'?'No live or upcoming sessions right now. You can host one in Community.':'No creator clips are available right now. Explore the recipe collection in the meantime.')}</Text>
         <Pressable accessibilityRole="button" onPress={error?load:()=>router.push(mode==='live'?'/studio/host':mode==='following'?'/challenges/feed?lane=following&people=1':'/home/discover?places=1')} style={s.primary}><Text style={s.primaryText}>{error?'Try again':mode==='live'?'Host a cooking session':mode==='following'?'Find cooks':'Browse recipes'}</Text></Pressable>
@@ -343,8 +344,10 @@ export function DiscoveryScreen({ format = 'mixed' }: { format?: 'mixed' | 'publ
   </View>;
 }
 const s=StyleSheet.create({
-  emptyCanvas: { flexGrow:1, justifyContent:'center', paddingTop:84, paddingBottom:32, paddingHorizontal:20, gap:24 },
-  emptyPanel: { width:'100%',maxWidth:920,alignSelf:'center',alignItems:'center',padding:24,gap:12,borderRadius:26,backgroundColor:'#233A2F',borderWidth:1,borderColor:'#405649' },
+  emptyCanvas: { flexGrow:1, justifyContent:'flex-start', paddingTop:76, paddingBottom:32, paddingHorizontal:16, gap:20 },
+  emptyPanel: { width:'100%',maxWidth:920,alignSelf:'center',alignItems:'center',padding:20,gap:9,borderRadius:24,backgroundColor:'#233A2F',borderWidth:1,borderColor:'#405649' },
+  emptyMedallion: { width:44,height:44,borderRadius:22,backgroundColor:'#354E3F',alignItems:'center',justifyContent:'center' },
+  emptyKicker: { color:'#D8F5BA',fontFamily:'Figtree_600SemiBold',fontSize:10,letterSpacing:1.6 },
   emptyCollection: { width:'100%',maxWidth:920,alignSelf:'center',gap:14 },
   collectionTitle: { color:white,fontFamily:'Figtree_700Bold',fontSize:22,lineHeight:28 },
   collectionCard: { flex:1,minWidth:0,padding:10,borderRadius:20,backgroundColor:'#263C31',gap:8,borderWidth:1,borderColor:'#43574B' },

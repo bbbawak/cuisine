@@ -1,3 +1,5 @@
+import { readAmount, readQuantityPrefix } from './grocery-merge.js';
+
 const GRAMS = { g: 1, gram: 1, grams: 1, kg: 1000, oz: 28.349523125, ounce: 28.349523125, ounces: 28.349523125, lb: 453.59237, lbs: 453.59237, pound: 453.59237, pounds: 453.59237 };
 const US_TEASPOON_ML = 4.92892159375;
 const VOLUME = {
@@ -7,19 +9,23 @@ const VOLUME = {
 };
 
 function measurement(text) {
-  const parts = String(text || '').trim().toLowerCase().match(/^(\d+(?:\.\d+)?)\s*([a-z]+(?:\s+[a-z]+)?)$/);
-  if (!parts || Number(parts[1]) <= 0) return null;
-  const [, count, unit] = parts;
-  if (/^(?:pieces?|pcs?|each|ct|counts?)$/.test(unit)) return { family: 'count', amount: Number(count) };
-  if (GRAMS[unit]) return { family: 'mass', amount: Number(count) * GRAMS[unit] };
-  if (VOLUME[unit]) return { family: 'volume', amount: Number(count) * VOLUME[unit] };
+  const parsed = readAmount(text);
+  const count = parsed.amount;
+  const unit = parsed.unit;
+  if (count === null || count <= 0) return null;
+  if (/^(?:pieces?|pcs?|each|ct|counts?)$/.test(unit)) return { family: 'count', amount: count };
+  if (Object.prototype.hasOwnProperty.call(GRAMS, unit)) return { family: 'mass', amount: count * GRAMS[unit] };
+  if (Object.prototype.hasOwnProperty.call(VOLUME, unit)) return { family: 'volume', amount: count * VOLUME[unit] };
   return null;
 }
 
 export function splitGroceryQuantity(line) {
-  const value = String(line || '').trim();
-  const parts = value.match(/^(\d+(?:\.\d+)?\s+(?:fl\s+oz|[a-z]+))\s+(.+)$/i);
-  return parts && measurement(parts[1]) ? { name: parts[2], amount: parts[1] } : { name: value, amount: '' };
+  const parsed = readQuantityPrefix(line);
+  const parts = parsed.remainder.match(/^(fl\s+oz|[a-z]+)\s+(.+)$/i);
+  const amount = parts ? parsed.quantity + ' ' + parts[1] : '';
+  return parsed.amount !== null && parts && measurement(amount)
+    ? { name: parts[2], amount }
+    : { name: parsed.text, amount: '' };
 }
 
 function packageMeasurement(size, family) {

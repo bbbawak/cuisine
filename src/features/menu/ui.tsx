@@ -135,7 +135,7 @@ export function Page({
   );
   return (
     <ScrollView ref={pageScroll} {...(Platform.OS === 'web' ? { dataSet: { cuisinePage: 'true' } } : {})} style={{ flex: 1, backgroundColor: colors.background, ...(Platform.OS === 'web' ? { overflowY: 'scroll' as const } : null) }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator contentContainerStyle={[styles.page, { paddingTop: (width >= 1024 ? 28 : 14) + insets.top, paddingBottom: 96, width: '100%', maxWidth: '100%', paddingHorizontal: pageInset, boxSizing: 'border-box' } as object]}>
-      <View style={[styles.column, wide ? styles.columnWide : null]}>
+      <View style={[styles.column, width < 600 && { gap: 16 }, wide ? styles.columnWide : null]}>
         <BrandBar />
         {showBack && bare ? backButton : null}
         {bare ? null : <Rise>
@@ -182,7 +182,8 @@ export function Status({
   }
   if (error) {
     return (
-      <View accessibilityLiveRegion="polite" style={[styles.notice, { backgroundColor: colors.errorSoft }]}>
+      <View accessibilityLiveRegion="polite" accessibilityRole="alert" style={[styles.notice, { backgroundColor: colors.errorSoft }]}>
+        <Text style={{ fontFamily: 'Figtree_700Bold', fontSize: 17, color: colors.error }}>Couldn’t load</Text>
         <Text style={[styles.body, { color: colors.error }]}>{error}</Text>
         {onRetry ? <Button label="Try again" onPress={onRetry} /> : null}
       </View>

@@ -58,3 +58,15 @@ test('Maps uses a store query for Market and retains cuisine for Dining', () => 
   assert.equal(new URL(marketMapsUrl('restaurant','','')).searchParams.get('query'),'restaurants near me');
   assert.equal(new URL(marketMapsUrl('restaurant','Cafe','Atlanta','ChIJ_test')).searchParams.get('query_place_id'),'ChIJ_test');
 });
+
+test('fractional list quantities keep their measurements and invalid saved rows require correction', () => {
+  assert.deepEqual(marketSearchItems('', [{ name:'rice', amount:'⅜ cup' }, { name:'lime', amount:'½' }]), {items:['⅜ cup rice','½ ct lime'], error:''});
+  assert.match(marketSearchItems('', [{ name:'rice', amount:'1/0 lb' }]).error,/Review the quantity for rice/);
+  assert.match(marketSearchItems('1/2 lb chicken, 1 lb Chicken').error,/Combine quantities/);
+});
+
+test('decimal commas in measured typed queries are not item separators', () => {
+  assert.deepEqual(marketSearchItems('1,5 lb chicken, 2,5 fl oz vanilla\n500 g rice'), {items:['1,5 lb chicken','2,5 fl oz vanilla','500 g rice'],error:''});
+  assert.deepEqual(marketSearchItems('rice,5 lb chicken').items,['rice','5 lb chicken']);
+  assert.match(marketSearchItems('1,5 lb chicken, 1 lb Chicken').error,/Combine quantities/);
+});
