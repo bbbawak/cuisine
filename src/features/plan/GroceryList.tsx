@@ -1,4 +1,5 @@
 import {useRouter} from 'expo-router';
+import {readAmount} from '../../../shared/grocery-merge';
 import {recipeHref} from '../../../shared/recipe-links';
 import { editShoppingQuantity } from '@/lib/shopping';
 import React, { useState } from 'react';
@@ -66,12 +67,14 @@ export function GroceryList({ items, currency, onChange, onRemove }: { items: Sh
                 </Pressable>
                 {(() => {
                   // The same food in the same unit from two places: say where each part comes from and the total to buy.
-                  const unitOf = (row: ShopItem) => String(row.amount).replace(/^[\d.,\/\s¼½¾⅓⅔⅛]+/, '').trim().toLowerCase();
-                  const numberOf = (row: ShopItem) => Number(String(row.amount).match(/^\d+(?:[.,]\d+)?/)?.[0]?.replace(',', '.'));
+                  const unitOf = (row: ShopItem) => readAmount(row.amount).unit;
                   const same = items.filter((row) => !row.done && row.name.trim().toLowerCase() === item.name.trim().toLowerCase() && unitOf(row) === unitOf(item));
-                  if (item.done || same.length < 2 || same[0].id !== item.id) return same.length >= 2 && !item.done ? <Text style={[styles.meta, { color: colors.textMuted, paddingLeft: 34 }]}>{item.source === 'plan' ? 'For your meal plan' : 'Added from a recipe'}</Text> : null;
-                  const total = same.reduce((sum, row) => sum + (numberOf(row) || 0), 0);
-                  return <Text style={[styles.meta, { color: colors.text, paddingLeft: 34 }]}>{`${item.source === 'plan' ? 'For your meal plan' : 'Added from a recipe'} · ${same.length} rows for ${item.name.toLowerCase()} · buy ${total} ${unitOf(item)} in total`}</Text>;
+                  if (item.done || same.length < 2 || same[0].id !== item.id) return same.length >= 2 && !item.done ? <Text style={[styles.meta, { color: colors.textMuted, paddingLeft: 34 }]}>{item.source === 'plan' ? 'For your meal plan' : 'On your list'}</Text> : null;
+                  const amounts = same.map(row => readAmount(row.amount).amount);
+                  const total = amounts.every((amount): amount is number => amount !== null && amount > 0)
+                    ? Number(amounts.reduce((sum, amount) => sum + amount, 0).toPrecision(8))
+                    : null;
+                  return <Text style={[styles.meta, { color: colors.text, paddingLeft: 34 }]}>{`${item.source === 'plan' ? 'For your meal plan' : 'On your list'} · ${same.length} rows for ${item.name.toLowerCase()}${total === null ? ' · review quantities' : ' · buy ' + [total, unitOf(item)].filter(Boolean).join(' ') + ' in total'}`}</Text>;
                 })()}
                 {item.recipeRefs?.map(reference=><Pressable key={reference.id} accessibilityRole="button" accessibilityLabel={`Open source recipe ${reference.title||''}`} onPress={()=>router.push(recipeHref(reference.id) as never)} style={{minHeight:44,justifyContent:'center',paddingLeft:34}}><Text style={{color:colors.accent,fontFamily:'Figtree_600SemiBold',fontSize:13}}>{reference.title||'View source recipe'} →</Text></Pressable>)}
                 <IngredientLink name={item.name} products />

@@ -1,5 +1,5 @@
 import type { ShopItem } from '@/lib/kitchen';
-// A grocery amount is a positive quantity, optionally with a unit ("2 piece", "500 g", "1½ cups").
-export function shoppingQuantityError(amount:string){const text=amount.trim();if(!text)return 'Enter an amount, such as 2 piece or 500 g.';if(/^-|\s-\d/.test(text))return 'An amount cannot be negative.';const number=text.match(/^(\d+(?:[.,]\d+)?|\d+\/\d+|[¼½¾⅓⅔⅛])/);if(!number)return 'Start with a number, such as 2 piece or 500 g.';const value=/\//.test(number[1])?Number(number[1].split('/')[0])/Number(number[1].split('/')[1]):Number(number[1].replace(',','.'))||({'¼':.25,'½':.5,'¾':.75,'⅓':1/3,'⅔':2/3,'⅛':.125} as Record<string,number>)[number[1]]||0;return value>0?'':'An amount must be more than zero. Remove the item instead if you do not need it.';}
+import { groceryQuantityError } from '../../shared/grocery-merge';
+export const shoppingQuantityError = groceryQuantityError;
 export function editShoppingQuantity(items:ShopItem[],id:string,amount:string){const problem=shoppingQuantityError(amount);if(problem)throw new Error(problem);return items.map(item=>item.id===id?{...item,amount:amount.trim().slice(0,80)}:item);}
 export function activeShoppingItem(items:ShopItem[],name:string){const key=(value:string)=>value.trim().replace(/\s+/g,' ').toLowerCase();return items.find(item=>!item.done&&key(item.name)===key(name));}
