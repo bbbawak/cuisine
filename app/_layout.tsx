@@ -14,9 +14,11 @@ import { Figtree_400Regular } from '@expo-google-fonts/figtree/400Regular';
 import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium';
 import { Figtree_600SemiBold } from '@expo-google-fonts/figtree/600SemiBold';
 import { Figtree_700Bold } from '@expo-google-fonts/figtree/700Bold';
+import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
 import { BotanicalBackdrop } from '@/features/community/Botanical';
 import { ToastProvider } from '@/kit/Feedback';
 import { useAuth, AuthProvider } from '@/lib/supabase';
+import { onStudioVoiceAccountChange, studioVoiceAccount } from '@/lib/studio';
 import { startSync } from '@/lib/sync';
 import { AppStage } from '@/kit/AppStage';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
@@ -60,7 +62,21 @@ function RootStack() {
   }, []);
   const { scheme, colors } = useTheme();
   const { ready, session } = useAuth();
-  const accountId = session?.user.id;
+  const [backendAccountId, setBackendAccountId] = React.useState<string | undefined>(undefined);
+  const [voiceIdentityReady, setVoiceIdentityReady] = React.useState(false);
+  useEffect(() => {
+    let active = true, revision = 0;
+    const stop = onStudioVoiceAccountChange(id => {
+      revision += 1;
+      setBackendAccountId(id);
+      setVoiceIdentityReady(true);
+    });
+    studioVoiceAccount().then(id => {
+      if (active && revision === 0) { setBackendAccountId(id); setVoiceIdentityReady(true); }
+    }).catch(() => { if (active && revision === 0) setVoiceIdentityReady(true); });
+    return () => { active = false; stop(); };
+  }, []);
+  const accountId = session?.user.id || backendAccountId;
   const nav = { ...clearNav, colors: { ...clearNav.colors, background: colors.background, card: colors.background } };
   const surround = scheme === 'dark' ? '#070C0A' : '#F4F1EA';
   return (
@@ -73,12 +89,12 @@ function RootStack() {
           screenOptions={{
             headerShown: false,
             animation: reduceMotion || Platform.OS === 'web' ? 'none' : 'fade',
-            animationDuration: reduceMotion ? 0 : 220,
+            animationDuration: reduceMotion ? 0 : 280,
             contentStyle: { backgroundColor: colors.background },
           }}
         />
         <PreviewAccessibility />
-        {ready ? <ChloeMode key={accountId || 'device'} accountId={accountId} /> : null}
+        {ready && voiceIdentityReady ? <ChloeMode key={accountId || 'guest'} accountId={accountId} /> : null}
       </AppStage>
     </View>
     </NavTheme>
@@ -91,6 +107,7 @@ export default function RootLayout() {
     Figtree_500Medium,
     Figtree_600SemiBold,
     Figtree_700Bold,
+    Fraunces_600SemiBold,
   });
 
   const web = Platform.OS === 'web';

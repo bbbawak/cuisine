@@ -1,5 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Glass } from '@/kit/Glass';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useWindowDimensions } from '@/kit/appWindow';
 import { Icon, IconName } from '@/kit/Icon';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -18,21 +20,20 @@ export function DestinationHeading({ title, detail, children, icon, kicker, tone
   const compact = useWindowDimensions().width < 600;
 
   return (
-    <View style={[styles.panel, feature
-      ? [styles.featurePanel, { backgroundColor: colors.wash }]
-      : { backgroundColor: colors.background, borderColor: colors.line }, compact && (feature ? { paddingVertical: 16, paddingHorizontal: 16, gap: 12 } : { gap: 10 })]}>
+    <Glass kind="frosted" tone={feature?'darkStrong':'strong'} blur={24} radius={28} style={[styles.panel,feature?styles.featurePanel:{borderColor:colors.line},compact&&{paddingVertical:18,paddingHorizontal:16,gap:12}]}>
+      {feature?<LinearGradient pointerEvents="none" colors={[colors.wash,colors.washEnd,colors.wash]} start={{x:0,y:0}} end={{x:1,y:1}} style={StyleSheet.absoluteFillObject}/>:null}
       <View style={styles.top}>
         {icon ? <View style={[styles.medallion, { backgroundColor: feature ? 'rgba(255,255,255,0.08)' : colors.accentSoft }]} accessible={false}>
           <Icon name={icon} size={23} color={feature ? colors.lime : colors.accent} />
         </View> : null}
         <View style={styles.copy}>
           {kicker ? <Text style={[styles.kicker, { color: feature ? colors.lime : colors.accent }]}>{kicker}</Text> : null}
-          <Text accessibilityRole="header" style={[styles.title, compact && { fontSize: 28, lineHeight: 34 }, { color: feature ? colors.washInk : colors.text }]}>{title}</Text>
+          <Text accessibilityRole="header" style={[styles.title, compact && { fontSize: 30, lineHeight: 37 }, { color: feature ? colors.washInk : colors.text }]}>{title}</Text>
           {detail ? <Text style={[styles.detail, { color: feature ? colors.washMuted : colors.textMuted }]}>{detail}</Text> : null}
         </View>
       </View>
       {children ? <View style={[styles.actions, feature && styles.featureActions]}>{children}</View> : null}
-    </View>
+    </Glass>
   );
 }
 
@@ -60,13 +61,13 @@ export function HeroAction({ label, icon, onPress, primary = false, disabled = f
 }
 
 const styles = StyleSheet.create({
-  panel: { borderRadius: 0, borderBottomWidth: 1, paddingVertical: 10, paddingHorizontal: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 14 },
-  featurePanel: { borderWidth: 0, borderBottomWidth: 0, borderRadius: 26, paddingVertical: 26, paddingHorizontal: 26, gap: 18 },
+  panel: { borderRadius: 28, borderWidth: 1, paddingVertical: 22, paddingHorizontal: 22, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 14 },
+  featurePanel: { borderWidth: 1, borderRadius: 28, paddingVertical: 26, paddingHorizontal: 26, gap: 18 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 14, flexGrow: 1, flexShrink: 1, flexBasis: 220 },
   medallion: { width: 46, height: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   copy: { flexGrow: 1, flexShrink: 1, flexBasis: 160, gap: 6 },
   kicker: { fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase' },
-  title: { fontFamily: 'Figtree_700Bold', fontSize: 36, lineHeight: 42, letterSpacing: -1.1 },
+  title: { fontFamily: 'Fraunces_600SemiBold', fontSize: 38, lineHeight: 45, letterSpacing: -0.8 },
   detail: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 },
   actions: { flexShrink: 1, alignItems: 'flex-start' },
   featureActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center', flexBasis: '100%', flexShrink: 0 },

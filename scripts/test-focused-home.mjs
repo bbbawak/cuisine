@@ -48,7 +48,8 @@ test('Home keeps bounded featured meals and immediately offers bundled recipes w
   assert.match(rendered, /chooseHomePicks\(mealCards/);
   assert.match(rendered, /writtenHomeMeals\(meal\)/);
   assert.match(rendered, /searchPublishedCatalog\(\{ meal, time: 45 \}, 0, '', 48\)/);
-  assert.match(rendered, /data\.items : localPicks/);
+  assert.match(rendered, /mergeHomePicks\(data\?\.items \|\| \[\], localPicks, data\?\.bundled\)/);
+  assert.match(rendered, /Live suggestions and Chloe’s recipe collection/);
   assert.doesNotMatch(rendered, /for \(let page = 0; ; page/);
   assert.doesNotMatch(rendered, /hol-roast-chicken/);
   for (const path of ['/home/atlas', '/home/discover', '/home/ingredients-discovery']) assert.ok(rendered.includes(path));

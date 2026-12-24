@@ -2,8 +2,8 @@ import { TextStyle } from 'react-native';
 
 // One family across headings, controls, and cooking instructions.
 export const fontFamily = {
-  display: 'Figtree_700Bold',
-  displayBold: 'Figtree_700Bold',
+  display: 'Fraunces_600SemiBold',
+  displayBold: 'Fraunces_600SemiBold',
   body: 'Figtree_400Regular',
   bodyMedium: 'Figtree_500Medium',
   bodySemi: 'Figtree_600SemiBold',

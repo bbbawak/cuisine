@@ -29,9 +29,9 @@ export function usePress() {
 
 export function Rise({ index = 0, children }: { index?: number; children: React.ReactNode }) {
   const reduce = useReduceMotion();
-  const shift = useRef(new Animated.Value(reduce ? 0 : 5)).current;
+  const shift = useRef(new Animated.Value(reduce ? 0 : 10)).current;
   // Do not hide content on navigation; a subtle rise keeps the page legible immediately.
-  const fade = useRef(new Animated.Value(reduce ? 1 : 0.96)).current;
+  const fade = useRef(new Animated.Value(reduce ? 1 : 0.88)).current;
 
   useEffect(() => {
     if (reduce) {
@@ -39,7 +39,7 @@ export function Rise({ index = 0, children }: { index?: number; children: React.
       fade.setValue(1);
       return undefined;
     }
-    const delay = Math.min(Math.max(0, index), 4) * 25;
+    const delay = Math.min(Math.max(0, index), 4) * 30;
     const motion = Animated.parallel([
       Animated.timing(shift, {
         toValue: 0,
@@ -93,4 +93,23 @@ export function Tap({ style, children, onPress, onPressIn, onPressOut, ...rest }
       <Animated.View style={[press.style, { width: '100%' }]}>{children}</Animated.View>
     </Pressable>
   );
+}
+
+
+export function usePageArrival(path: string) {
+  const reduce = useReduceMotion();
+  const position = useRef(new Animated.Value(0)).current;
+  const opacity = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    position.stopAnimation(); opacity.stopAnimation();
+    if (reduce) { position.setValue(0); opacity.setValue(1); return; }
+    position.setValue(8); opacity.setValue(0.94);
+    const arrival = Animated.parallel([
+      Animated.timing(position,{toValue:0,duration:260,easing:Easing.out(Easing.cubic),useNativeDriver:true,isInteraction:false}),
+      Animated.timing(opacity,{toValue:1,duration:220,easing:Easing.out(Easing.cubic),useNativeDriver:true,isInteraction:false}),
+    ]);
+    arrival.start();
+    return () => arrival.stop();
+  },[path,reduce,position,opacity]);
+  return {opacity,transform:[{translateY:position}]};
 }

@@ -37,7 +37,7 @@ export function Heading({ kicker, title, note, count, unit = 'dishes', href, mor
   return <View style={styles.head}>
     <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
       {kicker ? <Text style={[styles.kicker, { color: colors.accent }]}>{kicker}</Text> : null}
-      <Text accessibilityRole="header" style={[styles.title, { color: colors.text, fontFamily: 'Figtree_700Bold' }, width < 600 ? { fontSize: 26, lineHeight: 32 } : null]}>{title}</Text>
+      <Text accessibilityRole="header" style={[styles.title, { color: colors.text, fontFamily: 'Fraunces_600SemiBold' }, width < 600 ? { fontSize: 27, lineHeight: 34 } : null]}>{title}</Text>
       {note ? <Text style={[styles.note, { color: colors.textMuted }]}>{note}</Text> : null}
     </View>
     {href ? <Pressable accessibilityRole="link" accessibilityLabel={[`${title}.`, count ? `${count} ${unit}.` : '', note, `${more}.`].filter(Boolean).join(' ')} onPress={() => openFeedHref(router, href)} hitSlop={8} style={styles.more}>

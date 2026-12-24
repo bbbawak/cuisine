@@ -106,7 +106,7 @@ export function TabBar(_props: BottomTabBarProps) {
   if (wide) return <>{!chloeOpen ? <Sidebar pathname={pathname} onOpen={go} onTalk={talk} /> : null}{assistants}</>;
 
   return (
-    <>{!chloeOpen ? (<Glass tone="strong" kind="frosted" radius={0}
+    <>{!chloeOpen ? (<Glass tone="strong" kind="frosted" radius={26} blur={28}
       {...({ dataSet: { chrome: 'true' } } as object)}
       style={[
         styles.bar,
@@ -175,7 +175,7 @@ function Sidebar({ pathname, onOpen, onTalk }: { pathname: string; onOpen: (href
     );
   };
   return (
-    <Glass tone="strong" kind="frosted" radius={0} {...({ dataSet: { chrome: 'true' } } as object)} style={[styles.side, { borderColor: colors.line }]}>
+    <Glass tone="strong" kind="frosted" radius={30} blur={28} {...({ dataSet: { chrome: 'true' } } as object)} style={[styles.side, { borderColor: colors.line }]}>
       <Pressable accessibilityRole="button" accessibilityLabel="Cuisine home" onPress={() => onOpen('/home')} style={styles.brand}>
         <Text style={[styles.sideWordmark, { color: colors.text }]}>cuisine<Text style={{ color: colors.terracotta }}>.</Text></Text>
       </Pressable>
@@ -236,7 +236,7 @@ function TabItem({
 
 const styles = StyleSheet.create({
   bar: {
-    borderTopWidth: 1, borderLeftWidth: 0, borderRightWidth: 0, borderBottomWidth: 0,
+    borderWidth: 1, marginHorizontal: 9, marginBottom: 5, marginTop: 4,
     flexDirection: 'row',
     paddingTop: 7,
     paddingHorizontal: 8,
@@ -250,17 +250,17 @@ const styles = StyleSheet.create({
   },
   mic: { width: 64, alignItems: 'center', justifyContent: 'center', minHeight: 56 },
   micLabel: { fontFamily: 'Figtree_600SemiBold', fontSize: 10 },
-  micInner: { width: 46, height: 42, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  micInner: { width: 46, height: 42, borderRadius: 22, borderWidth:1, borderColor:'rgba(255,255,255,0.55)', alignItems: 'center', justifyContent: 'center' },
   iconWrap: { minWidth: 44, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   label: { fontFamily: 'Figtree_600SemiBold', fontSize: 11 },
   brand: { alignItems: 'flex-start', justifyContent: 'center', paddingHorizontal: 10, minHeight: 54, marginBottom: 16 },
-  sideWordmark: { fontFamily: 'Figtree_700Bold', fontSize: 31, letterSpacing: -1.1 },
+  sideWordmark: { fontFamily: 'Fraunces_600SemiBold', fontSize: 37, letterSpacing: -1.4 },
   sideContent: { gap: 4, paddingBottom: 12 },
   sideLink: { minHeight: 44, borderRadius: 12, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 9 },
   sideGlyph: { width: 31, height: 31, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
   groupLabel: { fontFamily: 'Figtree_700Bold', fontSize: 12, paddingHorizontal: 9, marginVertical: 5 },
   sideTools: { borderTopWidth: 1, marginTop: 10, paddingTop: 10, gap: 3 },
-  side: { position: 'absolute', top: 0, bottom: 0, left: 0, width: 248, borderRightWidth: 1, borderLeftWidth: 0, borderTopWidth: 0, borderBottomWidth: 0, paddingHorizontal: 14, paddingTop: 22, paddingBottom: 14, zIndex: 20 },
+  side: { position: 'absolute', top: 12, bottom: 12, left: 12, width: 224, borderWidth: 1, paddingHorizontal: 12, paddingTop: 18, paddingBottom: 12, zIndex: 20 },
   voiceAction: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, borderRadius: 14, paddingHorizontal: 14, marginBottom: 10 },
 
 });

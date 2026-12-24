@@ -5,6 +5,19 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApiUrl } from '@/utils/api';
 
 const YOU = 'chefbuddy.studioYou';
+const voiceAccountListeners = new Set<(accountId?: string) => void>();
+export function onStudioVoiceAccountChange(listener: (accountId?: string) => void) {
+  voiceAccountListeners.add(listener);
+  return () => { voiceAccountListeners.delete(listener); };
+}
+export async function studioVoiceAccount(): Promise<string | undefined> {
+  const token = await getSessionToken(`${getApiUrl()}/api/accounts/login`);
+  if (!token) return undefined;
+  const saved = await AsyncStorage.getItem(YOU);
+  if (!saved) return undefined;
+  const account = JSON.parse(saved) as StudioYou;
+  return account?.username && account?.id ? account.id : undefined;
+}
 
 export type StudioYou = { id: string; name: string; username?: string };
 
@@ -90,6 +103,7 @@ export async function saveStudioYou(name: string): Promise<StudioYou> {
 export async function saveStudioAccount(account: { id: string; name: string; username: string }): Promise<StudioYou> {
   const next = { id: account.id, name: account.name.trim().slice(0, 40), username: account.username };
   await AsyncStorage.setItem(YOU, JSON.stringify(next));
+  voiceAccountListeners.forEach(listener => listener(next.id));
   return next;
 }
 
@@ -98,6 +112,7 @@ export async function signOutStudio(): Promise<void> {
   const token = await getSessionToken(url);
   if (token) await fetch(url, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: '{}' }).catch(() => undefined);
   await clearSessionToken();
+  voiceAccountListeners.forEach(listener => listener(undefined));
   await clearLocalAccount();
 }
 

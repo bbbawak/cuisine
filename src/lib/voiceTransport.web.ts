@@ -42,7 +42,7 @@ export async function createVoiceTransport(options: VoiceOptions): Promise<Voice
         if (name !== 'OverconstrainedError' && name !== 'ConstraintError') throw error;
         return navigator.mediaDevices.getUserMedia({ audio: true });
       });
-    stream = await awaitVoiceStartup(capture, options.signal, (late: MediaStream) => late.getTracks().forEach(track => track.stop()), 8000);
+    stream = await awaitVoiceStartup(capture, options.signal, (late: MediaStream) => late.getTracks().forEach(track => track.stop()), 30000);
     if (options.signal.aborted) {
       stream.getTracks().forEach(track => track.stop());
       throw Object.assign(new Error('Voice setup was cancelled.'), { name: 'AbortError' });
@@ -117,17 +117,18 @@ export async function createVoiceTransport(options: VoiceOptions): Promise<Voice
     await awaitVoiceStartup(peer.setLocalDescription(offer), options.signal, () => undefined, 4000);
     const sdp = await localOfferSdp(peer, options.signal, 2000);
     options.onEvent({ type: 'realtime.negotiating' });
-    const response = await fetch('https://api.openai.com/v1/realtime/calls', {
+    const response = await awaitVoiceStartup(fetch('https://api.openai.com/v1/realtime/calls', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/sdp' },
       body: sdp,
       signal: options.signal,
-    });
+    }), options.signal, () => undefined, 15000);
     if (!response.ok) {
       const detail = await response.text().catch(() => '');
       throw Object.assign(Error('The live voice connection could not be established.'), { status: response.status, detail });
     }
-    await peer.setRemoteDescription({ type: 'answer', sdp: await response.text() });
+    const answer = await awaitVoiceStartup(response.text(), options.signal, () => undefined, 4000);
+    await awaitVoiceStartup(peer.setRemoteDescription({ type: 'answer', sdp: answer }), options.signal, () => undefined, 4000);
 
     await new Promise<void>((resolve, reject) => {
       const finish = (error?: Error) => {

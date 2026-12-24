@@ -20,7 +20,7 @@ jobs:
       - run: npm ci
       - run: npm ci --prefix backend
       - name: Frontend types and focused homepage checks
-        run: npm run typecheck && node --test scripts/test-focused-home.mjs scripts/test-market-ui.mjs
+        run: npm run typecheck && node --test scripts/test-focused-home.mjs scripts/test-market-ui.mjs shared/home-curation.test.mjs
       - name: Discover routes and native pantry photo fixtures
         run: node --test shared/discover-places.test.mjs scripts/test-native-pantry-photo.mjs
       - name: Recipe contracts and source-grounded discovery
@@ -44,6 +44,8 @@ jobs:
           fi
           ffmpeg -version
           ffprobe -version
+      - name: Community actual localhost compose and private-photo restart
+        run: node backend/test/community-composer-http.mjs
       - name: Full backend test suite (synthetic credentials only)
         run: npm test --prefix backend
       - name: Offline voice and provider readiness fixtures
