@@ -65,10 +65,10 @@ export function HomeScreen() {
 
   return (
     <Page title="Home" bare wide>
-      <Rise><View style={[styles.editorial, { marginBottom: 0, gap: 10 }]}>
+      <Rise><View style={[styles.editorial, { marginBottom: 0, gap: 8,paddingTop:0 }]}>
         <ChloePanel wide={width >= 1024} />
-        <Glass tone="strong" kind="frosted" radius={24} blur={22} style={{padding:10, gap:10,overflow:'visible'}}>
-          <Text style={{fontFamily:'Figtree_600SemiBold',fontSize:12,letterSpacing:1.1,color:colors.accent,paddingHorizontal:4,textTransform:'uppercase'}}>Search your way</Text>
+        <Glass tone="strong" kind="frosted" radius={24} blur={22} style={{padding:8, gap:6,overflow:'visible'}}>
+          {width>=1024?<Text style={{fontFamily:'Figtree_600SemiBold',fontSize:12,letterSpacing:1.1,color:colors.accent,paddingHorizontal:4,textTransform:'uppercase'}}>Search your way</Text>:null}
           <HomeSearch />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           <Chip label="Use my pantry" onPress={() => router.push('/home/ingredients-discovery?pantry=1')} />
@@ -695,14 +695,14 @@ function ChloePanel({ wide }: { wide: boolean }) {
   const { colors } = useTheme();
   const talk = () => { if (!openChloeMode()) router.push('/home/assistant'); };
   return (
-    <LinearGradient colors={[colors.wash, colors.washEnd, colors.wash]} start={{x:0,y:0}} end={{x:1,y:0.9}} style={[chloeStyles.panel, wide && chloeStyles.panelWide, { padding: wide ? 26 : 17, borderWidth:1,borderColor:'rgba(225,255,231,0.24)' }]}>
+    <LinearGradient colors={[colors.wash, colors.washEnd, colors.wash]} start={{x:0,y:0}} end={{x:1,y:0.9}} style={[chloeStyles.panel, wide && chloeStyles.panelWide, { padding: wide ? 26 : 13, borderWidth:1,borderColor:'rgba(225,255,231,0.24)' }]}>
       <View style={chloeStyles.top}>
         <View style={chloeStyles.copy}>
           <Text style={[chloeStyles.kicker,{color:colors.lime}]}>Cook with Chloe</Text>
-          <Text accessibilityRole="header" style={[chloeStyles.title, { color: colors.washInk, fontSize: wide ? 40 : 30, lineHeight: wide ? 46 : 34 }]}>What are we cooking?</Text>
-          <Text style={[chloeStyles.lead, { color: colors.washMuted }]}>Meal ideas, shopping lists and cooking help.</Text>
+          <Text accessibilityRole="header" style={[chloeStyles.title, { color: colors.washInk, fontSize: wide ? 40 : 28, lineHeight: wide ? 46 : 32 }]}>What are we cooking?</Text>
+          <Text style={[chloeStyles.lead, { color: colors.washMuted }]} >{wide?'Meal ideas, shopping lists and cooking help.':'Plan, shop and cook together.'}</Text>
         </View>
-        <IntelligenceSphere phase="idle" size={wide ? 112 : 76} />
+        <IntelligenceSphere phase="idle" size={wide ? 112 : 60} />
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel="Talk to Chloe" onPress={talk}
         style={({ pressed }) => [chloeStyles.talk, wide && { alignSelf: 'center', minWidth: 210, paddingHorizontal: 24 }, { backgroundColor: colors.lime, opacity: pressed ? 0.85 : 1 }]}>
@@ -736,7 +736,7 @@ function HomeShortcuts() {
 }
 
 const chloeStyles = StyleSheet.create({
-  panel: { borderRadius: 30, gap: 12, overflow: 'hidden' },
+  panel: { borderRadius: 30, gap: 9, overflow: 'hidden' },
   panelWide: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 24 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12, flexGrow: 1, flexShrink: 1 },
   copy: { flex: 1, minWidth: 0, gap: 3 },
@@ -746,8 +746,8 @@ const chloeStyles = StyleSheet.create({
   talk: { minHeight: 48, borderRadius: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   talkText: { fontFamily: 'Figtree_700Bold', fontSize: 16 },
   grid: { flexDirection: 'row', gap: 6 },
-  shortcut: { flex: 1, minWidth: 0, minHeight: 60, borderWidth: 1, borderRadius: 21, paddingHorizontal: 10, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  shortcutCompact: { flexDirection: 'column', justifyContent: 'center', paddingHorizontal: 3, paddingVertical: 7, gap: 4 },
-  shortcutBadge: { width: 34, height: 34, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  shortcut: { flex: 1, minWidth: 0, minHeight: 54, borderWidth: 1, borderRadius: 21, paddingHorizontal: 10, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  shortcutCompact: { flexDirection: 'column', justifyContent: 'center', paddingHorizontal: 3, paddingVertical: 5, gap: 3 },
+  shortcutBadge: { width: 30, height: 30, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   shortcutText: { flexShrink: 1, fontFamily: 'Figtree_600SemiBold', fontSize: 15, lineHeight: 20 },
 });
