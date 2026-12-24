@@ -96,7 +96,7 @@ const result={artifact:process.env.CHLOE_TESTED_ARTIFACT||'UNDECLARED (do not ce
     result.cases=saved.cases||[];result.requests=saved.requests||[];result.pageErrors=saved.pageErrors||[];
    }
    let picked=select?catalog.filter(x=>select.includes(x.id)):catalog;
-   if(flags.includes('--resume'))picked=picked.filter(x=>!result.cases.some(c=>c.id===x.id&&c.status==='partial'&&(c.turns||[]).some(t=>t.actualReply)));
+   if(flags.includes('--resume'))picked=picked.filter(x=>!result.cases.some(c=>c.id===x.id&&((c.status==='partial'&&(c.turns||[]).length===(x.turns||[]).length&&(c.turns||[]).every(t=>t.actualReply&&!t.error))||(c.status==='blocked'&&(x.requiresTrigger||!(x.turns||[]).length)))));
    if(cap>0)picked=picked.slice(0,cap);
    let consecutiveFailures=0;
    for(const spec of picked){
@@ -149,4 +149,4 @@ const result={artifact:process.env.CHLOE_TESTED_ARTIFACT||'UNDECLARED (do not ce
  } finally{await browser.close();server.closeAllConnections();server.close();fs.writeFileSync(path.join(out,'browser-receipt.json'),JSON.stringify(result,null,2));}
  for(const c of result.cases)console.log(c.id,c.status,c.checks.map(x=>x.name+':'+x.passed).join('; '));
  if(result.cases.some(c=>c.status==='fail')||result.pageErrors.length)process.exitCode=1;
-})().catch(e=>{console.error(e.stack);server.closeAllConnections();server.close();process.exitCode=1});
+})().catch(e=>{console.error(e.stack);try{fs.writeFileSync(path.join(out,'browser-startup-error.json'),JSON.stringify({artifact:result.artifact,bundleSha256:result.bundleSha256,status:'blocked',setupError:String(e.stack||e)},null,2));}catch{}server.closeAllConnections();server.close();process.exitCode=1});
