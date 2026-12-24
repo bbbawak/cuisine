@@ -1,4 +1,6 @@
 import { CommunityMessages } from '@/features/community/CommunityMessages';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Glass } from '@/kit/Glass';
 import { DurableReelComposer } from '@/features/community/DurableReelComposer';
 import { durableReels } from '@/lib/durableReels';
 import { DestinationHeading } from '@/kit/DestinationHeading';
@@ -586,14 +588,14 @@ export function FeedScreen() {
         <View style={styles.main}>
         <View style={{ gap: 8 }}>
         <BrandBar />
-        <DestinationHeading icon="users" title="Community">
+        <DestinationHeading icon="users" title="Community" kicker="Meet, share and cook" tone="feature">
           <Pressable accessibilityRole="button" accessibilityLabel={writing ? 'Close composer' : 'Create post'} onPress={() => { playClick(); if (!postLane) { switchLane('foryou'); setWriting(true); } else setWriting((value) => !value); }} style={[styles.green, { backgroundColor: colors.washInk }]}>
             <Icon name={writing ? 'close' : 'plus'} color={colors.wash} size={18} />
             <Text style={[styles.greenText, { color: colors.wash }]}>{writing ? 'Close' : 'Create post'}</Text>
           </Pressable>
         </DestinationHeading>
-        {!writing && lane !== 'live' ? <View style={{ backgroundColor: colors.wash, borderRadius: 24, padding: 20, gap: 12 }}>
-          <Text accessibilityRole="header" style={{ fontFamily: 'Figtree_700Bold', fontSize: 25, lineHeight: 31, color: colors.washInk }}>Create & cook together</Text>
+        {!writing && lane !== 'live' ? <LinearGradient colors={[colors.wash,colors.washEnd]} start={{x:0,y:0}} end={{x:1,y:1}} style={{ borderRadius: 30, padding: 20, gap: 12, borderWidth:1,borderColor:'rgba(220,249,232,.22)' }}>
+          <Text accessibilityRole="header" style={{ fontFamily: 'Fraunces_600SemiBold', fontSize: 27, lineHeight: 34, color: colors.washInk }}>Create & cook together</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
             {([
               { label: 'Creator Studio', icon: 'camera', onPress: () => router.push('/studio/create') },
@@ -604,15 +606,15 @@ export function FeedScreen() {
               <Icon name={action.icon} size={18} color={index===0?colors.wash:colors.washInk}/><Text style={{ color:index===0?colors.wash:colors.washInk,fontFamily:'Figtree_600SemiBold',fontSize:width<720?13:14,lineHeight:18,flexShrink:1 }}>{action.label}</Text>
             </Pressable>)}
           </View>
-        </View> : null}
+        </LinearGradient> : null}
 
-        <ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.tabs, { borderBottomColor: colors.line }]}>
+        <Glass kind="frosted" tone="strong" radius={25} style={{padding:4}}><ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.tabs, { borderBottomColor: colors.line }]}>
           {LANES.map((item) => (
             <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: lane === item.id }} accessibilityLabel={lane === item.id ? `${item.label}, selected` : item.label} onPress={() => { playClick(); switchLane(item.id); }} style={({ pressed }) => [styles.tab, { backgroundColor: lane === item.id ? colors.accentFill : pressed ? colors.accentSoft : colors.surface, borderColor: 'transparent' }]}>
               <Text style={[styles.laneText, { color: lane === item.id ? colors.onAccent : colors.text }]}>{item.label}</Text>
             </Pressable>
           ))}
-        </ScrollView>
+        </ScrollView></Glass>
         {lane !== 'groups' && !writing ? <View style={styles.tools}><Pressable accessibilityRole="button" accessibilityLabel={searching?'Close community search':'Search community'} onPress={()=>{setSearching(value=>!value);setFinder('');}} style={styles.tool}><Icon name="search" color={colors.textMuted} size={18}/><Text style={styles.meta}>Search {lane==='live'?'rooms':lane==='videos'?'reels':'community'}</Text></Pressable>{postLane?<Pressable accessibilityRole="button" accessibilityLabel="Filter posts" accessibilityState={{expanded:showFilters}} onPress={()=>setShowFilters(value=>!value)} style={styles.tool}><Icon name="filter" size={18} color={colors.textMuted}/><Text style={styles.meta}>{filter==='all'?'Filter':filter==='posts'?'Posts only':filter}</Text></Pressable>:null}</View>:null}
         {lane !== 'groups' && !writing && searching ? <View style={{ gap: 10 }}><TextInput value={finder} onChangeText={setFinder} placeholder={lane === 'live' ? 'Search rooms by dish or host' : lane === 'videos' ? 'Search cooking videos' : 'Search posts, @usernames, and recipes'} placeholderTextColor={colors.textMuted} accessibilityLabel={lane === 'live' ? 'Search rooms' : lane === 'videos' ? 'Search cooking videos' : 'Search community posts'} autoCapitalize="none" style={styles.input} />{finder.trim().length >= 2 && lane !== 'live' && lane !== 'videos' && filter !== 'posts' ? <PeopleFinder you={you} initialQuery={finder} embedded /> : null}{finder.trim().length >= 2 && lane !== 'videos' && filter !== 'posts' ? <RecipeLookup query={finder} onQuery={setFinder} label="Recipes in Cuisine" /> : null}</View> : null}
         {postLane && !writing && showFilters ? (

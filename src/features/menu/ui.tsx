@@ -1,3 +1,5 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import { useReduceTransparency } from '@/kit/useReduceTransparency';
 import { ResultPager, useResultPage } from '@/kit/ResultPager';
 import { useWindowDimensions } from '@/kit/appWindow';
 import { usePathname, useRouter } from 'expo-router';
@@ -7,7 +9,7 @@ import { Animated, Image, Platform, Pressable, ScrollView, StyleSheet, Text, Tex
 import { Button } from '@/kit/Button';
 import { Icon, IconName } from '@/kit/Icon';
 import { useReduceMotion } from '@/kit/useReduceMotion';
-import { Rise, usePress } from '@/kit/Motion';
+import { Rise, usePress, usePageArrival } from '@/kit/Motion';
 import { Recipe } from '@/lib/chefApi';
 import { Suggestions, SuggestKind } from '@/features/menu/complete';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -59,9 +61,11 @@ export function Page({
   wide?: boolean;
   bare?: boolean;
 }) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
+  const reduceTransparency = useReduceTransparency();
   const router = useRouter();
   const path = usePathname();
+  const arrival = usePageArrival(path);
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const pageInset = width < 360 ? 12 : width < 720 ? 16 : width < 1024 ? 24 : 32;
@@ -134,8 +138,10 @@ export function Page({
     </Pressable>
   );
   return (
-    <ScrollView ref={pageScroll} {...(Platform.OS === 'web' ? { dataSet: { cuisinePage: 'true' } } : {})} style={{ flex: 1, backgroundColor: colors.background, ...(Platform.OS === 'web' ? { overflowY: 'scroll' as const } : null) }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator contentContainerStyle={[styles.page, { paddingTop: (width >= 1024 ? 28 : 14) + insets.top, paddingBottom: 96, width: '100%', maxWidth: '100%', paddingHorizontal: pageInset, boxSizing: 'border-box' } as object]}>
-      <View style={[styles.column, width < 600 && { gap: 16 }, wide ? styles.columnWide : null]}>
+    <View style={{flex:1,backgroundColor:colors.background}}>
+    {!reduceTransparency?<LinearGradient pointerEvents="none" colors={scheme==='dark'?['#15392E','#0D1D1A','#0D1D1A']:['#DEEFE5','#F1F6F1','#F7F5EE']} locations={[0,0.58,1]} start={{x:0,y:0}} end={{x:1,y:0.9}} style={StyleSheet.absoluteFillObject}/>:null}
+    <ScrollView ref={pageScroll} {...(Platform.OS === 'web' ? { dataSet: { cuisinePage: 'true' } } : {})} style={{ flex: 1, backgroundColor: 'transparent', ...(Platform.OS === 'web' ? { overflowY: 'scroll' as const } : null) }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator contentContainerStyle={[styles.page, { paddingTop: (width >= 1024 ? 28 : 14) + insets.top, paddingBottom: 96, width: '100%', maxWidth: '100%', paddingHorizontal: pageInset, boxSizing: 'border-box' } as object]}>
+      <Animated.View style={[styles.column, width < 600 && { gap: 20 }, wide ? styles.columnWide : null,arrival]}>
         <BrandBar />
         {showBack && bare ? backButton : null}
         {bare ? null : <Rise>
@@ -147,8 +153,9 @@ export function Page({
           </View>
         </Rise>}
         {children}
-      </View>
+      </Animated.View>
     </ScrollView>
+    </View>
   );
 }
 
@@ -651,7 +658,7 @@ export function MenuRow({ title, body, onPress }: { title: string; body?: string
 
 const styles = StyleSheet.create({
   page: { width: '100%', paddingBottom: 40, alignItems: 'center' },
-  column: { width: '100%', maxWidth: 780, gap: 24 },
+  column: { width: '100%', maxWidth: 860, gap: 28 },
   columnWide: { maxWidth: 1180 },
   round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   pageHeading: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -667,7 +674,7 @@ const styles = StyleSheet.create({
   tip: { position: 'absolute', top: 40, right: 0, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, width: 88 },
   cardInner: {
     flex: 1,
-    borderRadius: 22,
+    borderRadius: 26,
     borderWidth: 0,
     overflow: 'visible',
     paddingBottom: 14,
@@ -680,7 +687,7 @@ const styles = StyleSheet.create({
   photoEmpty: { alignItems: 'center', justifyContent: 'center' },
   plate: { width: 64, height: 64, borderRadius: 32, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   railHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 },
-  railTitle: { flexShrink: 1, minWidth: 0, fontFamily: 'Figtree_700Bold', fontSize: 21, lineHeight: 26, letterSpacing: -0.3 },
+  railTitle: { flexShrink: 1, minWidth: 0, fontFamily: 'Fraunces_600SemiBold', fontSize: 23, lineHeight: 28, letterSpacing: -0.3 },
   railPhoto: { width: 168, aspectRatio: 1, borderRadius: 18, backgroundColor: '#E7EBE7' },
   railName: { fontFamily: 'Figtree_700Bold', fontSize: 15, marginTop: 10 },
   groupTitle: { fontFamily: 'Figtree_700Bold', fontSize: 22, letterSpacing: -0.3, marginLeft: 2, marginBottom: 4 },

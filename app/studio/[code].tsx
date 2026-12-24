@@ -3,6 +3,8 @@ import { useWindowDimensions } from '@/kit/appWindow';
 import React, { useEffect, useState } from 'react';
 import * as Linking from 'expo-linking';
 import { Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
+import { Rise } from '@/kit/Motion';
+import { Glass } from '@/kit/Glass';
 import { Button } from '@/kit/Button';
 import { DeviceCheck } from '@/features/studio/DeviceCheck';
 import { LiveVoiceCoach } from '@/features/voice/LiveVoiceCoach';
@@ -314,10 +316,15 @@ export default function StudioScreen() {
 
   const stage = (
     <View style={{ flexGrow: wide ? 1.4 : 0, flexShrink: 0, gap: 12, width: '100%', minWidth: wide ? 280 : 0 }}>
-      <Text style={{ color: session?.status === 'live' ? colors.orange : colors.textMuted, fontFamily: 'Figtree_700Bold' }}>
-        {session?.status === 'live' ? `LIVE · ${roomAccess(session?.visibility)} · ${watching} watching` : `${session?.status === 'scheduled' ? 'UPCOMING' : 'ENDED'} · ${roomAccess(session?.visibility)}`}
-      </Text>
-      <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 32, lineHeight: 38 }}>{session?.title}</Text>
+      <Rise key={`${session?.status}:${watching}`}>
+        <Glass tone="strong" kind="frosted" radius={22} style={{alignSelf:'flex-start',paddingHorizontal:13,paddingVertical:9,flexDirection:'row',gap:8,alignItems:'center'}}>
+          <View accessible={false} style={{width:9,height:9,borderRadius:6,backgroundColor:session?.status==='live'?colors.success:colors.textMuted}}/>
+          <Text accessibilityLiveRegion="polite" style={{ color: session?.status === 'live' ? colors.success : colors.textMuted, fontFamily: 'Figtree_700Bold' }}>
+            {session?.status === 'live' ? `LIVE · ${roomAccess(session?.visibility)} · ${watching} watching` : `${session?.status === 'scheduled' ? 'UPCOMING' : 'ENDED'} · ${roomAccess(session?.visibility)}`}
+          </Text>
+        </Glass>
+      </Rise>
+      <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 34, lineHeight: 42 }}>{session?.title}</Text>
       <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', lineHeight: 20 }}>
         {[session?.hostName, session?.cuisine, session?.language].filter((part) => part && String(part).trim()).join(' · ')}
       </Text>
@@ -459,7 +466,7 @@ export default function StudioScreen() {
             {joined ? (myStep === hostStep ? 'You are on the same step as the host.' : myStep < hostStep ? `The host is ${hostStep - myStep} ${hostStep - myStep === 1 ? 'step' : 'steps'} ahead.` : `You are ${myStep - hostStep} ${myStep - hostStep === 1 ? 'step' : 'steps'} ahead of the host.`) : 'Join to keep your own step.'}
           </Text>
           <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Host step</Text>
-          <Text style={{ color: colors.text, lineHeight: 22, fontSize: 18 }}>{steps[hostStep]}</Text>
+          <Rise key={hostStep}><View style={{backgroundColor:colors.surface,borderColor:colors.line,borderWidth:1,borderRadius:24,padding:18}}><Text accessibilityLiveRegion="polite" style={{ color: colors.text, lineHeight: 26, fontSize: 18 }}>{steps[hostStep]}</Text></View></Rise>
           {joined && !host ? (
             <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
               <Button label="Follow at my own pace" variant={me?.followHost ? 'secondary' : 'primary'} onPress={() => you && act(() => studioApi.followHost(String(code), you, false))} />

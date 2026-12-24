@@ -25,6 +25,7 @@ import { requestJson } from '@/lib/http';
 import { getApiUrl } from '@/utils/api';
 import { pantryReadiness, type PantryReview } from '../../../shared/pantry-match';
 import { Icon, type IconName } from '@/kit/Icon';
+import { Glass } from '@/kit/Glass';
 import { LinearGradient } from 'expo-linear-gradient';
 import { IntelligenceSphere } from '@/features/assistant/IntelligenceSphere';
 import { openAssistant, openChloeMode } from '@/features/assistant/openAssistant';
@@ -66,16 +67,18 @@ export function HomeScreen() {
     <Page title="Home" bare wide>
       <Rise><View style={[styles.editorial, { marginBottom: 0, gap: 10 }]}>
         <ChloePanel wide={width >= 1024} />
-        <Text accessibilityRole="header" style={[styles.heroTitle, { color: colors.text }]}>What are we cooking?</Text>
-        <HomeSearch />
+        <Glass tone="strong" kind="frosted" radius={24} blur={22} style={{padding:10, gap:10,overflow:'visible'}}>
+          <Text style={{fontFamily:'Figtree_600SemiBold',fontSize:12,letterSpacing:1.1,color:colors.accent,paddingHorizontal:4,textTransform:'uppercase'}}>Search your way</Text>
+          <HomeSearch />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           <Chip label="Use my pantry" onPress={() => router.push('/home/ingredients-discovery?pantry=1')} />
           <Chip label="Under 30 min" onPress={() => router.push({ pathname: '/explore', params: { meal, time: '30', mode: 'all' } })} />
         </View>
+        </Glass>
         <HomeShortcuts />
       </View></Rise>
       <Rise index={1}><View style={{ gap: 14 }}>
-        <View accessibilityLabel="Choose a meal" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <Glass accessibilityLabel="Choose a meal" tone="strong" kind="frosted" radius={24} style={{ flexDirection:'row', flexWrap:'wrap', gap:6,padding:5,alignSelf:'flex-start' }}>
           {(['breakfast', 'lunch', 'dinner'] as const).map((part) => (
             <Tap key={part} accessibilityState={{ selected: meal === part }} onPress={() => setMeal(part)}
               style={{ minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 999,
@@ -85,11 +88,11 @@ export function HomeScreen() {
               </Text>
             </Tap>
           ))}
-        </View>
+        </Glass>
         <MealShelf key={meal} meal={meal} title={meal === 'breakfast' ? 'Breakfast today' : meal === 'lunch' ? 'Lunch ideas' : 'Dinner tonight'} note="Three ideas. Something for the time you have." />
       </View></Rise>
       <CookingBoard tools={false} hideEmpty quiet />
-      <Rise index={2}><View style={{ borderRadius: 22, padding: 20, backgroundColor: colors.surfaceSoft, gap: 6 }}>
+      <Rise index={2}><View style={{ borderRadius: 28, padding: 22, backgroundColor: colors.surfaceSoft, borderColor:colors.line,borderWidth:1,gap: 8 }}>
         <Text accessibilityRole="header" style={[styles.dinnerName, { color: colors.text }]}>Explore the world by dish</Text>
         <Text style={[styles.dinnerMeta, { color: colors.textMuted }]}>Find recipes by country, cuisine, or occasion. Start anywhere.</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 5 }}>
@@ -185,9 +188,9 @@ function MealShelf({ meal, title, note }: { meal: HomeMeal; title: string; note:
       {error ? <Pressable accessibilityRole="button" onPress={reload}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Retry live suggestions</Text></Pressable> : null}
       <Rise key={lead.id}><Pressable accessibilityRole="link" accessibilityLabel={`Open recipe: ${lead.title}`}
         onPress={() => router.push(dishPath(lead) as never)}
-        style={({ pressed }) => ({ borderWidth: 1, borderColor: colors.line, borderRadius: 24, padding: 12,
+        style={({ pressed }) => ({ borderWidth: 1, borderColor: colors.line, borderRadius: 28, padding: 9,
           gap: 16, flexDirection: wide && pictured ? 'row' : 'column', backgroundColor: colors.surface, opacity: pressed ? 0.91 : 1 })}>
-        {pictured ? <View style={{ borderRadius: 16, overflow: 'hidden', backgroundColor: colors.surfaceSoft, flex: wide ? 1.3 : undefined }}>
+        {pictured ? <View style={{ borderRadius: 22, overflow: 'hidden', backgroundColor: colors.surfaceSoft, flex: wide ? 1.3 : undefined }}>
           <DishPhoto key={leadKey} recipe={cardRecipe(lead)} priority slot={640} style={{ width: '100%', height: wide ? 230 : 200 }}
             onImageLoaded={() => setLoadedPhoto(leadKey)}
             onImageFailed={() => setFailedPhotos((current) => new Set([...current, leadKey]))} />
@@ -692,13 +695,14 @@ function ChloePanel({ wide }: { wide: boolean }) {
   const { colors } = useTheme();
   const talk = () => { if (!openChloeMode()) router.push('/home/assistant'); };
   return (
-    <LinearGradient colors={[colors.wash, colors.washEnd, colors.wash]} start={{x:0,y:0}} end={{x:1,y:0.9}} style={[chloeStyles.panel, wide && chloeStyles.panelWide, { padding: wide ? 24 : 14 }]}>
+    <LinearGradient colors={[colors.wash, colors.washEnd, colors.wash]} start={{x:0,y:0}} end={{x:1,y:0.9}} style={[chloeStyles.panel, wide && chloeStyles.panelWide, { padding: wide ? 26 : 17, borderWidth:1,borderColor:'rgba(225,255,231,0.24)' }]}>
       <View style={chloeStyles.top}>
-        <IntelligenceSphere phase="idle" size={wide ? 88 : 58} />
         <View style={chloeStyles.copy}>
-          <Text accessibilityRole="header" style={[chloeStyles.title, { color: colors.washInk, fontSize: wide ? 34 : 24, lineHeight: wide ? 40 : 29 }]}>Cook with Chloe</Text>
+          <Text style={[chloeStyles.kicker,{color:colors.lime}]}>Cook with Chloe</Text>
+          <Text accessibilityRole="header" style={[chloeStyles.title, { color: colors.washInk, fontSize: wide ? 40 : 30, lineHeight: wide ? 46 : 34 }]}>What are we cooking?</Text>
           <Text style={[chloeStyles.lead, { color: colors.washMuted }]}>Meal ideas, shopping lists and cooking help.</Text>
         </View>
+        <IntelligenceSphere phase="idle" size={wide ? 112 : 76} />
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel="Talk to Chloe" onPress={talk}
         style={({ pressed }) => [chloeStyles.talk, wide && { alignSelf: 'center', minWidth: 210, paddingHorizontal: 24 }, { backgroundColor: colors.lime, opacity: pressed ? 0.85 : 1 }]}>
@@ -732,18 +736,18 @@ function HomeShortcuts() {
 }
 
 const chloeStyles = StyleSheet.create({
-  panel: { borderRadius: 24, gap: 12, overflow: 'hidden' },
+  panel: { borderRadius: 30, gap: 12, overflow: 'hidden' },
   panelWide: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 24 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12, flexGrow: 1, flexShrink: 1 },
   copy: { flex: 1, minWidth: 0, gap: 3 },
   kicker: { fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase' },
-  title: { fontFamily: 'Figtree_700Bold', letterSpacing: -0.5 },
+  title: { fontFamily: 'Fraunces_600SemiBold', letterSpacing: -0.8 },
   lead: { fontFamily: 'Figtree_400Regular', fontSize: 14, lineHeight: 19 },
-  talk: { minHeight: 48, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  talk: { minHeight: 48, borderRadius: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   talkText: { fontFamily: 'Figtree_700Bold', fontSize: 16 },
   grid: { flexDirection: 'row', gap: 6 },
-  shortcut: { flex: 1, minWidth: 0, minHeight: 52, borderWidth: 1, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  shortcut: { flex: 1, minWidth: 0, minHeight: 60, borderWidth: 1, borderRadius: 21, paddingHorizontal: 10, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 8 },
   shortcutCompact: { flexDirection: 'column', justifyContent: 'center', paddingHorizontal: 3, paddingVertical: 7, gap: 4 },
-  shortcutBadge: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  shortcutBadge: { width: 34, height: 34, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   shortcutText: { flexShrink: 1, fontFamily: 'Figtree_600SemiBold', fontSize: 15, lineHeight: 20 },
 });

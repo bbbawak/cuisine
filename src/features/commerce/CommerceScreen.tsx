@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { useWindowDimensions } from '@/kit/appWindow';
@@ -150,8 +151,8 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
   const desktop = width >= 1200;
 
   return <Page title={grocery ? 'Market' : 'Dining'} bare wide>
-    <Rise><View style={{ backgroundColor: c.wash, padding: desktop ? 28 : 18, borderRadius: 26, gap: 16 }}>
-      <View style={{flexDirection:'row',alignItems:'center',gap:12}}><Icon name={grocery?'cart':'utensils'} size={24} color={c.lime}/><Text accessibilityRole="header" style={{ color:c.washInk, fontFamily:'Figtree_700Bold', fontSize:desktop?38:30,lineHeight:desktop?44:36 }}>{grocery?'Market':'Dining out'}</Text></View>
+    <Rise><LinearGradient colors={[c.wash,c.washEnd,c.wash]} start={{x:0,y:0}} end={{x:1,y:1}} style={{ padding: desktop ? 28 : 18, borderRadius: 30, gap: 16,borderWidth:1,borderColor:'rgba(214,246,224,.25)' }}>
+      <View style={{flexDirection:'row',alignItems:'center',gap:12}}><Icon name={grocery?'cart':'utensils'} size={24} color={c.lime}/><Text accessibilityRole="header" style={{ color:c.washInk, fontFamily:'Fraunces_600SemiBold', fontSize:desktop?40:31,lineHeight:desktop?48:38 }}>{grocery?'Market':'Dining out'}</Text></View>
       <Text style={{color:c.washMuted,fontSize:15,lineHeight:22}}>{grocery?'Compare groceries, review store availability and plan your basket.':'Find a restaurant by cuisine or name and check its details before you go.'}</Text>
       <View style={{flexDirection:desktop?'row':'column',gap:10}}>
         <View style={{gap:4,flex:desktop?2:undefined,minWidth:0}}>
@@ -169,7 +170,7 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
         <Text style={{color:c.washMuted,fontSize:13,alignSelf:'center'}}>Applies when searching MealMe by ZIP</Text>
       </View> : null}
       <Tap accessibilityState={{busy,disabled:busy}} disabled={busy} onPress={()=>void search()} style={{minHeight:50,alignSelf:desktop?'flex-end':'stretch',minWidth:desktop?240:undefined,paddingHorizontal:20,justifyContent:'center',backgroundColor:c.lime,borderRadius:15,opacity:busy ? 0.65 : 1}}><Text style={{color:c.wash,textAlign:'center',fontFamily:'Figtree_700Bold'}}>{busy?'Searching…':grocery?'Compare nearby prices':'Find restaurants'}</Text></Tap>
-    </View></Rise>
+    </LinearGradient></Rise>
     <View style={{flexDirection:'row',flexWrap:'wrap',gap:10}}>
       {action(grocery?'Dining out':'Market',()=>router.replace(grocery?'/home/dining':'/home/market'))}
       {grocery?action('My grocery lists',()=>router.push('/cookbook/shopping')):null}

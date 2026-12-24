@@ -68,6 +68,7 @@ import { useDinnerPlan } from '@/features/assistant/useDinnerPlan';
 import { pickPhoto } from '@/lib/photo';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { usePathname, useRouter } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
@@ -4711,8 +4712,9 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   return (
     <Animated.View
       accessibilityViewIsModal
-      style={[styles.root, { opacity: fade, backgroundColor: '#F4F1EA', paddingTop: insets.top + 10, paddingBottom: Math.max(insets.bottom, 12) }]}
+      style={[styles.root, { opacity: fade, backgroundColor: '#EEF5EF', paddingTop: insets.top + 10, paddingBottom: Math.max(insets.bottom, 12) }]}
     >
+      <LinearGradient pointerEvents="none" colors={['#CEE8DC','#F2F7F2','#F6F3EC']} start={{x:0,y:0}} end={{x:1,y:1}} style={StyleSheet.absoluteFillObject}/>
       <View style={styles.shell}>
         <View style={styles.topRow}>
           <Text style={styles.quietMark}>chloe.</Text>
@@ -5215,7 +5217,7 @@ const styles = StyleSheet.create({
   iconRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   roundBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: CARD, borderWidth: 1, borderColor: LINE, shadowColor: '#203027', shadowOpacity: 0.05, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
   roundBtnOn: { backgroundColor: '#E5EDD8', borderColor: '#19392E' },
-  quietMark: { color: '#141414', fontFamily: 'Figtree_700Bold', fontSize: 18, letterSpacing: -0.3 },
+  quietMark: { color: '#132B26', fontFamily: 'Fraunces_600SemiBold', fontSize: 25, letterSpacing: -0.3 },
   hairWrap: { height: 36, alignItems: 'center', justifyContent: 'center', marginBottom: 28 },
   hair: { width: 56, height: 1, backgroundColor: '#8EA08A' },
   historyBtn: { minHeight: 36, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' },
@@ -5224,11 +5226,11 @@ const styles = StyleSheet.create({
   calmActions: { alignItems:'center',width:'100%',maxWidth:540,gap:12,paddingVertical:8 },
   calmSub: { color:'#555E54',fontFamily:'Figtree_400Regular',fontSize:15,lineHeight:21,textAlign:'center' },
   promptGrid: { flexDirection:'row',flexWrap:'wrap',gap:8,width:'100%' },
-  promptCard: { flexBasis:'46%',flexGrow:1,minHeight:46,borderRadius:14,paddingHorizontal:12,paddingVertical:9,borderWidth:1,borderColor:'#D5DCD0',backgroundColor:'#FBFAF5',flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:4 },
+  promptCard: { flexBasis:'46%',flexGrow:1,minHeight:46,borderRadius:14,paddingHorizontal:12,paddingVertical:9,borderWidth:1,borderColor:'#D5DCD0',backgroundColor:'rgba(255,255,255,.84)',flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:4 },
   promptText: { color:'#234334',fontFamily:'Figtree_600SemiBold',fontSize:14,flex:1 },
   typePrompt: { backgroundColor:'#19392E',borderRadius:14,minHeight:46,alignItems:'center',justifyContent:'center',paddingHorizontal:20,flexDirection:'row',gap:8 },
   typePromptText: { color:'#F7F5F0',fontFamily:'Figtree_600SemiBold',fontSize:15 },
-  calmTitle: { color: '#141414', fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.4, textAlign: 'center' },
+  calmTitle: { color: '#132B26', fontFamily: 'Fraunces_600SemiBold', fontSize: 34, lineHeight: 42, letterSpacing: -0.4, textAlign: 'center' },
   stateLabel: { color: '#6E6A62', fontFamily: 'Figtree_500Medium', fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', marginTop: 18 },
   silk: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, height: 56, marginBottom: 18 },
   silkBar: { width: 3, borderRadius: 3, backgroundColor: '#91AA96' },

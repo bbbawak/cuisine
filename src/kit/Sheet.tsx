@@ -1,4 +1,5 @@
 import React from 'react';
+import { Glass } from '@/kit/Glass';
 import { useWindowDimensions } from '@/kit/appWindow';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,7 +21,7 @@ export function Sheet({ visible, onClose, title, children, placement='bottom', f
   return (
     <Modal visible={visible} transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={onClose}>
       <Pressable accessible={false} onPress={onClose} style={[styles.scrim, reduceTransparency && { backgroundColor: colors.midnight }]} />
-      <View accessibilityViewIsModal style={[styles.sheet,  { backgroundColor: colors.surface, paddingBottom: Math.max(12, insets.bottom), borderColor: colors.line }, useSideSheet ? { left: undefined, right: 20, top: 80, bottom: 24, width: Math.min(360, width - 40), maxHeight: undefined, borderRadius: 24 } : { left: Math.max(0, (width - 640) / 2), right: undefined }]}>
+      <Glass accessibilityViewIsModal kind="frosted" tone="strong" radius={32} blur={30} style={[styles.sheet,  { paddingBottom: Math.max(12, insets.bottom), borderColor: colors.line }, useSideSheet ? { left: undefined, right: 20, top: 80, bottom: 24, width: Math.min(360, width - 40), maxHeight: undefined, borderRadius: 24 } : { left: Math.max(0, (width - 640) / 2), right: undefined }]}>
         {useSideSheet ? null : <View style={[styles.grab, { backgroundColor: colors.line }]} />}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Text accessibilityRole="header" style={[styles.title, { color: tone === 'warm' && scheme === 'light' ? '#2D211A' : colors.text }]}>{title}</Text>
@@ -30,7 +31,7 @@ export function Sheet({ visible, onClose, title, children, placement='bottom', f
         </View>
         <ScrollView keyboardShouldPersistTaps="handled" ref={scroller} style={{ flexShrink: 1 }} contentContainerStyle={{ gap: 4, paddingBottom: 8 }}>{children}</ScrollView>
         {footer ? <View style={{ gap: 8 }}>{footer}</View> : null}
-      </View>
+      </Glass>
     </Modal>
   );
 }
@@ -53,6 +54,6 @@ const styles = StyleSheet.create({
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '78%', overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 20, paddingTop: 10, gap: 12, alignSelf: 'center', width: '100%', maxWidth: 640 },
   grab: { width: 40, height: 4, borderRadius: 2, alignSelf: 'center' },
   close: { minHeight: 44, minWidth: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  title: { flex: 1, fontFamily: 'Figtree_700Bold', fontSize: 21 },
+  title: { flex: 1, fontFamily: 'Fraunces_600SemiBold', fontSize: 25, lineHeight:32 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52, paddingHorizontal: 10, borderRadius: 14 },
 });

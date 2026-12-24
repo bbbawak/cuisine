@@ -1,20 +1,20 @@
-// Cuisine — Atelier
+// Chloe — Lumen: luminous glass, generous editorial typography and food-first contrast.
 // Discover: editorial light (Direction A). Cook Mode: solid craft (Direction B surfaces via wash).
 // Photography carries richness. Type carries personality. Color stays restrained.
-// Avoid purple AI gradients, cream+terracotta templates, and decorative glass everywhere.
+// Frosted chrome and light-catching panels: keep recipe and safety content legible and solid.
 
 export const lightColors = {
-  background: '#F7F5F0',
+  background: '#F1F6F1',
   surface: '#FFFFFF',
-  surfaceSoft: '#F0EEE7',
-  text: '#192827',
-  textMuted: '#5C6A62',
-  line: '#DDDCD2',
-  accent: '#214A37',
-  accentFill: '#204735',
+  surfaceSoft: '#E8F0EA',
+  text: '#132B26',
+  textMuted: '#50665F',
+  line: '#D2E3DA',
+  accent: '#135D4A',
+  accentFill: '#135848',
   onAccent: '#FFFFFF',
-  accentSoft: '#E7EEE4',
-  lime: '#D8F5BA',
+  accentSoft: '#D6EDE3',
+  lime: '#D8F8B9',
   olive: '#3E5C3A',
   success: '#1F6B45',
   successSoft: '#E3EFE6',
@@ -26,16 +26,16 @@ export const lightColors = {
   error: '#8E2F2A',
   errorSoft: '#F8E6E4',
   skeleton: '#E4E6DE',
-  wash: '#132D24',
-  washEnd: '#28513B',
+  wash: '#0D2923',
+  washEnd: '#216B58',
   washInk: '#F8F9F6',
   washMuted: '#C9D0C4',
   focus: '#192827',
   disabled: '#E4E6DE',
   cta: '#923D2D',
   onCta: '#FFFFFF',
-  glass: 'rgba(250, 250, 247, 0.55)',
-  glassStrong: 'rgba(255, 255, 255, 0.93)',
+  glass: 'rgba(255, 255, 255, 0.54)',
+  glassStrong: 'rgba(255, 255, 255, 0.82)',
   glassDark: 'rgba(15, 28, 22, 0.42)',
   glassDarkStrong: 'rgba(15, 28, 22, 0.82)',
   clearLight: 'rgba(250, 250, 247, 0.22)',
@@ -52,12 +52,12 @@ export const lightColors = {
 } as const;
 
 export const darkColors = {
-  background: '#101B17',
-  surface: '#1B2924',
-  surfaceSoft: '#263831',
+  background: '#0D1D1A',
+  surface: '#172F2A',
+  surfaceSoft: '#244139',
   text: '#F8F7F1',
   textMuted: '#BCCBC2',
-  line: '#3B5046',
+  line: '#3A5951',
   accent: '#E2E9DF',
   accentFill: '#D8F5BA',
   onAccent: '#192224',
@@ -83,7 +83,7 @@ export const darkColors = {
   cta: '#E07A62',
   onCta: '#192224',
   glass: 'rgba(23, 28, 25, 0.55)',
-  glassStrong: 'rgba(27, 41, 36, 0.95)',
+  glassStrong: 'rgba(20, 43, 36, 0.84)',
   glassDark: 'rgba(10, 13, 11, 0.42)',
   glassDarkStrong: 'rgba(10, 13, 11, 0.82)',
   clearLight: 'rgba(243, 245, 241, 0.18)',
@@ -123,21 +123,21 @@ export const elevation = {
 } as const;
 
 export const radius = {
-  card: 22,
+  card: 26,
   input: 14,
   button: 14,
   chip: 999,
-  sheet: 28,
+  sheet: 32,
   tab: 14,
   glass: 24,
   hero: 28,
 } as const;
 
 export const motion = {
-  micro: 160,
+  micro: 190,
   tab: 220,
   sheet: 260,
-  card: 180,
+  card: 260,
   step: 220,
   hero: 1100,
 } as const;
