@@ -23,7 +23,7 @@ export function IntelligenceSphere({ phase, size = 80 }: { phase: string; size?:
     const loop = Animated.loop(Animated.sequence([
       Animated.timing(pulse, { toValue: 1, duration, easing: Easing.inOut(Easing.sin), useNativeDriver: true, isInteraction: false }),
       Animated.timing(pulse, { toValue: 0, duration, easing: Easing.inOut(Easing.sin), useNativeDriver: true, isInteraction: false }),
-    ]), { resetBeforeIteration: false });
+    ]));
     loop.start();
     return () => loop.stop();
   }, [duration, reduce, pulse]);

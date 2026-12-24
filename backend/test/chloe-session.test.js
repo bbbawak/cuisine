@@ -1,3 +1,4 @@
+import { beginChloeTurn,chloeTurnMatches,singleNamedTimerIntent,pendingMealGroceryRequest } from '../../shared/chloe-session.js';
 import assert from 'node:assert/strict';
 import {
   clarifyingQuestion,
@@ -49,3 +50,9 @@ describe('Chloe task refresh', () => {
     assert.equal(emptyChloeSession({ pendingGrocery: { ...pendingGrocery, recipeRevision: '' } }).pendingGrocery, null);
   });
 });
+
+describe('Unified turn revision',()=>{it('keeps the same scoped context and invalidates stale completions after an admitted turn',()=>{let x=emptyChloeSession({mealTask:{dish:'spaghetti',requestedServings:6}});x=beginChloeTurn(x,'text');const old=x.turnRevision;assert(chloeTurnMatches(x,old));x=beginChloeTurn(x,'voice');assert(!chloeTurnMatches(x,old));assert.equal(x.lastInputMode,'voice');x=emptyChloeSession(JSON.parse(JSON.stringify(x)));assert.equal(x.mealTask.requestedServings,6);assert.equal(x.turnRevision,old+1);});});
+
+describe('Natural named timer actions',()=>{it('routes set, read, and cancel to exact independent timer names and bounded durations',()=>{assert.deepEqual(singleNamedTimerIntent('Set a rice timer for ten minutes.'),{kind:'start',label:'rice',seconds:600});assert.deepEqual(singleNamedTimerIntent('How much time is left on the rice timer?'),{kind:'read',label:'rice',seconds:0});assert.deepEqual(singleNamedTimerIntent('Cancel the pasta timer.'),{kind:'cancel',label:'pasta',seconds:0});assert.equal(singleNamedTimerIntent('Set a rice timer for zero minutes.'),null);});});
+
+describe('Stale recipe-linked basket guard',()=>{it('blocks contextual grocery updates during an unresolved revision, not independent groceries',()=>{const state=emptyChloeSession({mealTask:{natural:true,status:'reading',dish:'spaghetti'}});assert(pendingMealGroceryRequest('Make a grocery list for that',state));assert(!pendingMealGroceryRequest('Make a grocery list with two limes',state));assert(!pendingMealGroceryRequest('Make a grocery list for that',mergeChloeSession(state,{mealTask:{...state.mealTask,status:'ready'}})));});});

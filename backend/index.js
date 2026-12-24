@@ -3945,7 +3945,7 @@ app.post('/api/voice/realtime',async(req,res)=>{
    const servings = Number(req.body.servings);
    if (Number.isInteger(servings) && servings >= 1 && servings <= 24) recipe = recipeForServings(recipe, servings);
  }
- const cook=req.body?.cook&&typeof req.body.cook==='object'?req.body.cook:null;res.setHeader('Cache-Control','no-store');res.json(await createVoiceSecret({apiKey:process.env.OPENAI_API_KEY,accountId:req.actor?.id||`guest:${req.socket.remoteAddress||'local'}`,recipe,step:req.body.step,mode:req.body.mode==='chloe'?'chloe':'',name:String(req.actor?.name||'').slice(0,60),cook,context:req.body.mode==='chloe'?req.body.context:null}));}catch(error){
+ const cook=req.body?.cook&&typeof req.body.cook==='object'?req.body.cook:null;res.setHeader('Cache-Control','no-store');res.json(await createVoiceSecret({apiKey:process.env.OPENAI_API_KEY,accountId:req.actor?.id||`guest:${req.socket.remoteAddress||'local'}`,recipe,step:req.body.step,mode:req.body.mode==='chloe'?'chloe':'',name:String(req.actor?.name||'').slice(0,60),cook,context:req.body.mode==='chloe'?req.body.context:null,roomCoach:Boolean(req.body.roomCode)}));}catch(error){
  if(error.voiceReason) console.warn('[voice-session]', { reason: error.voiceReason, providerStatus: Number(error.providerStatus)||0 });
  res.status(error.status||503).json({error:error.status?error.message:'Live voice is temporarily unavailable.', ...(error.voiceReason?{reason:error.voiceReason}:{})});
  }

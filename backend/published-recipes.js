@@ -40,7 +40,7 @@ export function choosePublishedDish(found, name) {
   const exact = found.find((recipe) => foldTitle(recipe.title) === wanted);
   const relevant = found.filter((recipe) => foldTitle(recipe.title).includes(wanted));
   return exact || relevant.find((recipe) => typeof recipe.image === 'string' && recipe.image.trim()) ||
-    relevant[0] || found[0] || null;
+    relevant[0] || found.find((recipe) => typeof recipe.image === 'string' && recipe.image.trim()) || found[0] || null;
 }
 
 export async function publishedDish(name) {

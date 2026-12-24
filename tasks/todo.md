@@ -53,6 +53,13 @@ Expected behavior: one branch that contains all working local code plus ChatGPT'
 - Phone Playwright suite (local, 247 tests): 210 passed, 37 failed. Baseline eab59a88 on the same 12 files: 34 of those 37 already failed (stale copy such as "What are we cooking today?", "Plan your week", "Shopping list", plus catalog-growth result shifts). 3 new: Community "Host a room" duplicated by the new banner (banner now hidden on the Live tab) and search.spec tomato check (API now pages correctly; test pages through). All 3 pass after the fix.
 - Pending: the 34 pre-existing phone failures need their own pass (outdated expectations vs. real regressions not yet separated).
 
+## Chloe photo cards — December 21, 2026
+- [x] Dish card photo was a 120px strip; now 4:3 (max 300px) on both card layouts. Missing photo shows a "No verified photo yet" tile instead of nothing.
+- [x] Reply no longer announces whether the card has a photo; keeps "I won’t start cooking until you ask."
+- [x] `publishedDish` prefers a pictured match when no exact title (Italian food → Caprese Salad, not Agnolotti).
+- [x] Model-unavailable fallback now looks up a named dish and shows its card (Chicken Shoyu Ramen).
+- [x] Idle hairline under the sphere hidden; sphere shrinks when a card is showing.
+- Evidence: Chloe tests 118/118; backend `npm test` 1656 passing; local Chrome screenshots of ramen, jollof, Italian, caprese.
 ## Chloe typography repair
 - [ ] Replace mixed serif/sans display faces with one readable UI family.
 - [ ] Keep the type hierarchy and allow app startup if fonts cannot load.
@@ -76,3 +83,11 @@ Expected behavior: one branch that contains all working local code plus ChatGPT'
 - [x] Run isolated browser positive and failure scenarios; record verified 13 scoped UI journeys, 316 focused tests, TypeScript and build. No provider orders or public posts.
 - [ ] Independent full semantic/tool execution of all 115 PDF examples; previous admission and focused checks are not full certification. Physical camera/microphone and live retailer fulfillment remain unverified.
 - [x] Fix mobile composer scrolling: three recommendation cards had pushed Send outside the viewport. Follow-up actions now use the normal on-screen control.
+
+## Live design flash and microphone — December 24, 2026
+- [x] Old-design flash: the pre-load shell in index.html showed the retired light/green Home on every load. Fixed upstream in f3ebddb7 (`scripts/web-shell.cjs`, wordmark + saved appearance); my parallel fix was dropped in its favour. Rechecked: first frame is the dark wordmark.
+- [x] Microphone: live `/api/voice/realtime` returns 503. Local diagnosis: OpenAI returns `invalid_api_key` for the backend/.env key; Vercel's OPENAI_API_KEY is 59 days old (same account). Needs a valid, funded key in Vercel (owner action).
+- [x] Mic fallback: when live voice fails for a server reason, Chloe listens through the browser's speech recognition, answers like a typed turn, speaks the reply (ElevenLabs, device voice fallback), and listens again. Mic button stops it; closing Chloe stops it. Status shows Listening.
+- [x] IntelligenceSphere loop crashed on every repeat on web (`resetBeforeIteration: false` + sequence). Removed.
+- Evidence: tsc clean; test:design 5/5; simulated-recognition browser run: realtime 503 → browser fallback → Caprese card → /api/voice/tts → listening again, 0 page errors. chloe-actions.spec 3 failures are the pre-existing stale-selector failures (same as Dec 20 baseline).
+- Not verified: a physical microphone with real speech on the live site (needs a device); live voice itself (needs a valid key).

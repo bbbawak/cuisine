@@ -33,7 +33,9 @@ export function useDinnerPlan(accountId?: string) {
       const at = Date.now();
       const next = applyDinnerAction(current.current, name, args, at);
       if (next.plan && next.plan !== current.current) {
-        await AsyncStorage.setItem(key, JSON.stringify(next.plan));
+        const payload=JSON.stringify(next.plan);
+        await AsyncStorage.setItem(key,payload);
+        if(await AsyncStorage.getItem(key)!==payload) throw new Error('The dinner plan save could not be confirmed.');
         current.current = next.plan;
         if (mounted.current) setPlan(next.plan);
       }
@@ -58,7 +60,9 @@ export function useDinnerPlan(accountId?: string) {
         const finished = saved.timers.filter((timer) => !timer.alerted && timer.endsAt <= at);
         if (!finished.length) return;
         const next = { ...saved, timers: saved.timers.map((timer) => finished.includes(timer) ? { ...timer, alerted: true } : timer) };
-        await AsyncStorage.setItem(key, JSON.stringify(next));
+        const payload=JSON.stringify(next);
+        await AsyncStorage.setItem(key,payload);
+        if(await AsyncStorage.getItem(key)!==payload)throw new Error('The timer completion could not be confirmed.');
         current.current = next;
         if (!mounted.current) return;
         setPlan(next);

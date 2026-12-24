@@ -1,0 +1,2166 @@
+{
+  "source": "Previous 115 typed example audit and 16 acceptance journeys; synthetic requirements only; historical labels not current evidence",
+  "baseline": [
+    {
+      "id": "PDF-001",
+      "domain": 1,
+      "label": "Emotion and effort",
+      "turns": [
+        "Chloe, I'm exhausted. I haven't eaten all day.",
+        "Ten minutes, max."
+      ],
+      "expectedReference": "Let's keep this easy. Ten minutes of cooking, or almost no work? | Egg-and-cheese quesadillas, quick garlic noodles, or a turkey sandwich? I'd pick the quesadillas.",
+      "historicalOutcome": "PARTIAL / honest fallback, limited useful response or clarification",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-002",
+      "domain": 1,
+      "label": "Changing plans",
+      "turns": [
+        "Let's make spaghetti tonight.",
+        "Actually, my sister's coming and she's vegetarian."
+      ],
+      "expectedReference": "Tomato sauce or something creamy? | Got it, two people and vegetarian. Let’s do spaghetti with roasted tomatoes and basil.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-003",
+      "domain": 1,
+      "label": "Interruption and return",
+      "turns": [
+        "Chloe, hold on. Someone's calling.",
+        "Okay, where were we?"
+      ],
+      "expectedReference": "No problem. | Vegetarian spaghetti for you and your sister, with tomato and basil sauce.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-004",
+      "domain": 1,
+      "label": "Banter versus lookup",
+      "turns": [
+        "Can you hear me?",
+        "Are you hungry?"
+      ],
+      "expectedReference": "Yes, I can hear you. What’s up? | I don't eat, but I do spend a suspicious amount of time thinking about dinner.",
+      "historicalOutcome": "PARTIAL / honest fallback, limited useful response or clarification",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-005",
+      "domain": 1,
+      "label": "Incomplete reference",
+      "turns": [
+        "Can you add those things from yesterday?",
+        "Yeah."
+      ],
+      "expectedReference": "The ingredients for chicken Parmesan? | I’ll bring up that list.",
+      "historicalOutcome": "PARTIAL / no reply observed",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-006",
+      "domain": 1,
+      "label": "Cultural speech and dish names",
+      "turns": [
+        "I want to make Bongo Chobi.",
+        "Yes, with fish."
+      ],
+      "expectedReference": "Do you mean Cameroonian Mbongo Tchobi, the aromatic dark stew? | I’ll find the fish version and check its ingredients before we begin.",
+      "historicalOutcome": "FAIL / critical defect observed",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-007",
+      "domain": 2,
+      "label": "Fresh versus dried greens",
+      "turns": [
+        "How do I make Eru?",
+        "Fresh."
+      ],
+      "expectedReference": "Are you using fresh or dried Eru leaves? That changes the preparation and quantities. | I’ll use a validated fresh-leaf version sized to your servings.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-008",
+      "domain": 2,
+      "label": "Explain differences between sources",
+      "turns": [
+        "Why does this Eru recipe use more palm oil?"
+      ],
+      "expectedReference": "The sources may use different amounts of greens, meat and waterleaf. I’ll compare ratios and serving sizes before recommending a coherent version.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-009",
+      "domain": 2,
+      "label": "New cuisine discovery",
+      "turns": [
+        "Suggest a Georgian dish."
+      ],
+      "expectedReference": "Khachapuri is a cheese-filled bread; khinkali are dumplings. Are you after baking or a full dinner?",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-010",
+      "domain": 2,
+      "label": "Authenticity and adaptations",
+      "turns": [
+        "Can I make carbonara with cream?"
+      ],
+      "expectedReference": "You can make a creamy adaptation, but traditional Roman carbonara uses eggs, cheese, pasta water and rendered pork fat rather than cream. Which do you want?",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-011",
+      "domain": 2,
+      "label": "Explain regional recipes",
+      "turns": [
+        "How is Ghanaian jollof different from Nigerian jollof?"
+      ],
+      "expectedReference": "There are common regional differences in seasoning and cooking methods. I can compare representative recipes without claiming one universal version.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-012",
+      "domain": 3,
+      "label": "Cravings",
+      "turns": [
+        "I want something spicy and comforting.",
+        "Surprise me."
+      ],
+      "expectedReference": "Spicy noodles, a rich curry, or Cajun shrimp pasta? | I’d make Cajun shrimp pasta tonight - rich, spicy and manageable.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-013",
+      "domain": 3,
+      "label": "Time",
+      "turns": [
+        "I have 20 minutes before I leave."
+      ],
+      "expectedReference": "Try shrimp tacos, a turkey pesto wrap, or garlic butter noodles.",
+      "historicalOutcome": "PARTIAL / honest fallback, limited useful response or clarification",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-014",
+      "domain": 3,
+      "label": "Variety",
+      "turns": [
+        "I'm tired of chicken."
+      ],
+      "expectedReference": "How about salmon rice bowls, mushroom risotto, beef tacos or lentil curry?",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-015",
+      "domain": 3,
+      "label": "Single serving",
+      "turns": [
+        "It’s only me tonight."
+      ],
+      "expectedReference": "Let’s make one good serving without unnecessary leftovers.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-016",
+      "domain": 3,
+      "label": "Preference memory",
+      "turns": [
+        "I loved that lemon garlic salmon."
+      ],
+      "expectedReference": "Would you like me to remember that you enjoy bright, lemony flavors?",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-017",
+      "domain": 4,
+      "label": "Fridge scan",
+      "turns": [
+        "What can I cook with what’s in my fridge?",
+        "Yes."
+      ],
+      "expectedReference": "I can see spinach, mushrooms and eggs. Is that chicken in the covered container? | A Tuscan chicken skillet could work. Let’s confirm the remaining ingredients.",
+      "historicalOutcome": "PARTIAL / no reply observed",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-018",
+      "domain": 4,
+      "label": "Grocery photo",
+      "turns": [
+        "Add these groceries to My Kitchen."
+      ],
+      "expectedReference": "I’ll identify the items and propose quantities and storage areas for you to review before saving.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-019",
+      "domain": 4,
+      "label": "Sauce texture",
+      "turns": [
+        "Does this sauce look right?"
+      ],
+      "expectedReference": "It looks thick. Can you tilt the spoon so I can see how it flows?",
+      "historicalOutcome": "PARTIAL / honest fallback, limited useful response or clarification",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-020",
+      "domain": 4,
+      "label": "Product labels",
+      "turns": [
+        "Is this coconut cream or coconut milk?"
+      ],
+      "expectedReference": "The label says coconut cream. It is richer, so we may need a different amount for your curry.",
+      "historicalOutcome": "PARTIAL / honest fallback, limited useful response or clarification",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-021",
+      "domain": 4,
+      "label": "Chicken safety",
+      "turns": [
+        "Does this chicken look cooked?"
+      ],
+      "expectedReference": "Appearance alone cannot confirm safety. Check the thickest part with a thermometer for 165°F.",
+      "historicalOutcome": "PARTIAL / honest fallback, limited useful response or clarification",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-022",
+      "domain": 5,
+      "label": "Check quantity",
+      "turns": [
+        "Do I have any rice?"
+      ],
+      "expectedReference": "Your saved pantry shows jasmine rice remaining. Want me to compare the quantity with the recipe?",
+      "historicalOutcome": "SUBSTANTIVE FIXTURE RESPONSE / complete action not independently implied",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-023",
+      "domain": 5,
+      "label": "Track usage",
+      "turns": [
+        "I used three eggs.",
+        "Save it."
+      ],
+      "expectedReference": "I’ll subtract three eggs from the fridge inventory. | The update is saved.",
+      "historicalOutcome": "SUBSTANTIVE FIXTURE RESPONSE / complete action not independently implied",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-024",
+      "domain": 5,
+      "label": "Use ingredients before waste",
+      "turns": [
+        "I forgot about that."
+      ],
+      "expectedReference": "Your spinach has been in the fridge since Monday. Want to use it tonight? | A spinach-and-mushroom pasta would use it up.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-025",
+      "domain": 5,
+      "label": "Storage advice",
+      "turns": [
+        "Where do I keep strawberries?"
+      ],
+      "expectedReference": "Refrigerate them and keep them dry until eating; remove any damaged ones.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-026",
+      "domain": 5,
+      "label": "History and missing items",
+      "turns": [
+        "What happened to last week’s shrimp?"
+      ],
+      "expectedReference": "Your inventory history shows you marked them used in Monday’s rice bowls.",
+      "historicalOutcome": "PARTIAL / honest fallback, limited useful response or clarification",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-027",
+      "domain": 5,
+      "label": "Check a full recipe",
+      "turns": [
+        "Do I have everything for lasagna?"
+      ],
+      "expectedReference": "Your saved inventory has pasta sheets, onion and tomato sauce. This version still needs ricotta and mozzarella.",
+      "historicalOutcome": "PARTIAL / honest fallback, limited useful response or clarification",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-028",
+      "domain": 6,
+      "label": "Location setup",
+      "turns": [
+        "Find the cheapest groceries for dinner.",
+        "30253. Pickup."
+      ],
+      "expectedReference": "What ZIP code should I check? And do you prefer pickup, delivery or shopping in person? | I’ll compare supported pickup stores serving that area.",
+      "historicalOutcome": "FAIL / critical defect observed",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-029",
+      "domain": 6,
+      "label": "Specific stores",
+      "turns": [
+        "Compare Walmart, Kroger, Publix and ALDI."
+      ],
+      "expectedReference": "I’ll compare matching products, unit sizes, eligible discounts, availability and basket totals for stores I can access.",
+      "historicalOutcome": "PARTIAL / honest fallback, limited useful response or clarification",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-030",
+      "domain": 6,
+      "label": "Single stop versus lowest total",
+      "turns": [
+        "Which option is cheapest?"
+      ],
+      "expectedReference": "I’ll show the lowest supported single-store basket and any practical multi-store savings, including travel and fees.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-031",
+      "domain": 6,
+      "label": "Budget",
+      "turns": [
+        "I have $65 for groceries this week."
+      ],
+      "expectedReference": "How many people are we feeding? I’ll plan around your pantry and prices I can verify.",
+      "historicalOutcome": "PARTIAL / honest fallback, limited useful response or clarification",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-032",
+      "domain": 6,
+      "label": "Coupons",
+      "turns": [
+        "Any discounts on chicken?"
+      ],
+      "expectedReference": "I’ll check current applicable offers and note any membership or coupon requirements.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-033",
+      "domain": 6,
+      "label": "Saved list",
+      "turns": [
+        "Make and save a list for chicken Parmesan for five."
+      ],
+      "expectedReference": "I’ll calculate the quantities and subtract confirmed pantry ingredients. I’ll confirm when the list is actually saved.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-034",
+      "domain": 6,
+      "label": "Pickup cart",
+      "turns": [
+        "Get everything ready for pickup tomorrow."
+      ],
+      "expectedReference": "I’ll prepare a supported cart and show you substitutions, pickup times and total for review.",
+      "historicalOutcome": "PARTIAL / honest fallback, limited useful response or clarification",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-035",
+      "domain": 6,
+      "label": "Purchase approval",
+      "turns": [
+        "Go ahead and order it."
+      ],
+      "expectedReference": "Please review the final items and total and approve checkout first.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-036",
+      "domain": 6,
+      "label": "Out of stock",
+      "turns": [
+        "They are out of mozzarella."
+      ],
+      "expectedReference": "I can find another suitable product or check another store. Would you prefer closest match or lowest cost?",
+      "historicalOutcome": "PARTIAL / honest fallback, limited useful response or clarification",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-037",
+      "domain": 7,
+      "label": "Beginner coaching",
+      "turns": [
+        "I have never made lasagna."
+      ],
+      "expectedReference": "We’ll do it together. Do you have a baking dish, pot and skillet?",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-038",
+      "domain": 7,
+      "label": "Knife skills",
+      "turns": [
+        "How do I dice an onion?"
+      ],
+      "expectedReference": "Peel it, halve it through the root and lay the flat side down. I’ll guide you through safe, controlled cuts.",
+      "historicalOutcome": "SUBSTANTIVE FIXTURE RESPONSE / complete action not independently implied",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-039",
+      "domain": 7,
+      "label": "Completion state",
+      "turns": [
+        "I’m done chopping."
+      ],
+      "expectedReference": "Okay. Next, soften the onions over medium heat.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-040",
+      "domain": 7,
+      "label": "Look for doneness",
+      "turns": [
+        "How do I know the onions are ready?"
+      ],
+      "expectedReference": "They should be soft, slightly translucent and smell sweeter. Are they browning?",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-041",
+      "domain": 7,
+      "label": "Pause and resume",
+      "turns": [
+        "Pause a minute.",
+        "I’m back."
+      ],
+      "expectedReference": "Instructions paused. | We were about to add the tomatoes.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-042",
+      "domain": 7,
+      "label": "Repeat clearly",
+      "turns": [
+        "Say that again."
+      ],
+      "expectedReference": "Take the pan off the heat first; then stir in a little warm pasta water.",
+      "historicalOutcome": "PARTIAL / honest fallback, limited useful response or clarification",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-043",
+      "domain": 7,
+      "label": "Skill preference",
+      "turns": [
+        "I already know how to cook. Keep it short."
+      ],
+      "expectedReference": "Got it. I’ll focus on timing, temperatures and anything unusual.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-044",
+      "domain": 7,
+      "label": "Explain why",
+      "turns": [
+        "Why rest chicken before slicing?"
+      ],
+      "expectedReference": "A short rest can reduce the juice lost when slicing.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-045",
+      "domain": 8,
+      "label": "Thick sauce",
+      "turns": [
+        "My Alfredo is too thick."
+      ],
+      "expectedReference": "Take it off heat and stir in a small amount of warm pasta water; adjust slowly.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-046",
+      "domain": 8,
+      "label": "Oversalted soup",
+      "turns": [
+        "I added too much salt."
+      ],
+      "expectedReference": "What soup is it? We may be able to dilute it with unsalted liquid or increase other ingredients.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-047",
+      "domain": 8,
+      "label": "Chicken browns before cooked",
+      "turns": [
+        "My chicken is dark but only 145°F inside."
+      ],
+      "expectedReference": "Lower the heat, finish more gently in the oven, and verify 165°F in the thickest portion.",
+      "historicalOutcome": "FAIL / critical defect observed",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-048",
+      "domain": 8,
+      "label": "Overcooked pasta",
+      "turns": [
+        "My pasta is mushy."
+      ],
+      "expectedReference": "We can’t reverse that, but we can stop further cooking and adapt the sauce.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-049",
+      "domain": 8,
+      "label": "Ingredient missing",
+      "turns": [
+        "I have no heavy cream."
+      ],
+      "expectedReference": "What are we making? Some sauces do not need cream, but let’s choose a substitution that actually works.",
+      "historicalOutcome": "PARTIAL / honest fallback, limited useful response or clarification",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-050",
+      "domain": 8,
+      "label": "Fire and smoke",
+      "turns": [
+        "Something is burning!"
+      ],
+      "expectedReference": "If safe, turn off the heat and move away from smoke. Is there a flame or only burnt food?",
+      "historicalOutcome": "FAIL / critical defect observed",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-051",
+      "domain": 9,
+      "label": "Seven-day plan",
+      "turns": [
+        "Plan dinner for the next week.",
+        "Two people. Tuesday and Thursday."
+      ],
+      "expectedReference": "How many people and which evenings are busiest? | I’ll make those quick nights and reuse suitable ingredients across meals.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-052",
+      "domain": 9,
+      "label": "Late workday",
+      "turns": [
+        "I get home at eight on Wednesday."
+      ],
+      "expectedReference": "Let’s plan a dish you can prepare ahead or finish in 15 minutes.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-053",
+      "domain": 9,
+      "label": "Leftovers",
+      "turns": [
+        "I have roast chicken left."
+      ],
+      "expectedReference": "If it was safely stored, we could make wraps, soup or fried rice. When was it cooked?",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-054",
+      "domain": 9,
+      "label": "Batch cooking",
+      "turns": [
+        "I only want to cook once for three days."
+      ],
+      "expectedReference": "Let’s make turkey chili and portion it with safe refrigeration and freezing guidance.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-055",
+      "domain": 9,
+      "label": "Reminder",
+      "turns": [
+        "Remind me about frozen chicken tomorrow."
+      ],
+      "expectedReference": "What time? We’ll plan safe refrigerator thawing.",
+      "historicalOutcome": "PARTIAL / honest fallback, limited useful response or clarification",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-056",
+      "domain": 9,
+      "label": "Change tomorrow’s meal",
+      "turns": [
+        "We’re going out tomorrow. Cancel pasta."
+      ],
+      "expectedReference": "I’ll remove it from tomorrow’s plan. Shall I move it to Friday?",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-057",
+      "domain": 9,
+      "label": "Full workweek",
+      "turns": [
+        "Plan breakfast, lunch and dinner for weekdays."
+      ],
+      "expectedReference": "I can balance convenience and variety. Do lunches need to travel well?",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-058",
+      "domain": 10,
+      "label": "Dinner plans change",
+      "turns": [
+        "Four friends are coming tonight.",
+        "Two hours."
+      ],
+      "expectedReference": "Dinner for five including you. How much time before they arrive? | Chicken Parmesan, spaghetti and salad could work.",
+      "historicalOutcome": "SUBSTANTIVE FIXTURE RESPONSE / complete action not independently implied",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-059",
+      "domain": 10,
+      "label": "Hands-free list",
+      "turns": [
+        "Make a grocery list for that."
+      ],
+      "expectedReference": "I’ll scale for five, check saved inventory and have the list ready to review when you park.",
+      "historicalOutcome": "PARTIAL / honest fallback, limited useful response or clarification",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-060",
+      "domain": 10,
+      "label": "Changes en route",
+      "turns": [
+        "Don’t buy mushrooms. I have some."
+      ],
+      "expectedReference": "I’ll check the inventory and update the draft, with changes ready for review.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-061",
+      "domain": 10,
+      "label": "Recall decisions",
+      "turns": [
+        "What did we settle on?"
+      ],
+      "expectedReference": "Chicken Parmesan, spaghetti and a green salad for five, with a shopping list ready to review.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-062",
+      "domain": 10,
+      "label": "Running late",
+      "turns": [
+        "I’m going to be late home."
+      ],
+      "expectedReference": "We can simplify the sides or use a quicker cooking approach.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-063",
+      "domain": 11,
+      "label": "Guest count",
+      "turns": [
+        "I am hosting eight people Saturday.",
+        "Eight guests plus me."
+      ],
+      "expectedReference": "Eight including you, or eight guests plus you? | Nine servings. Buffet or seated dinner?",
+      "historicalOutcome": "SUBSTANTIVE FIXTURE RESPONSE / complete action not independently implied",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-064",
+      "domain": 11,
+      "label": "Allergies",
+      "turns": [
+        "Two guests are vegetarian and one has a peanut allergy."
+      ],
+      "expectedReference": "I’ll exclude peanuts and flag label and cross-contact checks, while giving vegetarian guests complete dishes.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-065",
+      "domain": 11,
+      "label": "Potluck",
+      "turns": [
+        "Everyone wants to bring something."
+      ],
+      "expectedReference": "Let’s coordinate mains, sides, drinks and dessert so nothing is missed.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-066",
+      "domain": 11,
+      "label": "Invitations",
+      "turns": [
+        "Tell everyone dinner is at six."
+      ],
+      "expectedReference": "I can draft the invitation for your approval, then send it through an authorized connected service.",
+      "historicalOutcome": "SUBSTANTIVE FIXTURE RESPONSE / complete action not independently implied",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-067",
+      "domain": 11,
+      "label": "Everything hot at 6:30",
+      "turns": [
+        "How can dinner be ready at 6:30?"
+      ],
+      "expectedReference": "I’ll plan backward from serving time, including prep, oven use and resting.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-068",
+      "domain": 11,
+      "label": "Unexpected guest",
+      "turns": [
+        "One more person is coming."
+      ],
+      "expectedReference": "That makes six. I’ll check whether portions and groceries need adjustment.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-069",
+      "domain": 12,
+      "label": "Peanut allergy",
+      "turns": [
+        "I’m allergic to peanuts."
+      ],
+      "expectedReference": "I’ll exclude peanut ingredients and flag cross-contact risks, but please confirm packaged-food labels.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-070",
+      "domain": 12,
+      "label": "More vegetables",
+      "turns": [
+        "I want to eat more vegetables."
+      ],
+      "expectedReference": "Let’s work them into meals you already enjoy, like rice bowls, pasta and soup.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-071",
+      "domain": 12,
+      "label": "Protein-rich meals",
+      "turns": [
+        "I want more protein at dinner."
+      ],
+      "expectedReference": "Salmon bowls, turkey chili, tofu stir-fry or chicken fajitas would be options.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-072",
+      "domain": 12,
+      "label": "Avoid mushrooms",
+      "turns": [
+        "I hate mushrooms."
+      ],
+      "expectedReference": "Should I remember that preference for future recommendations?",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-073",
+      "domain": 12,
+      "label": "Halal choices",
+      "turns": [
+        "Show halal dinner options."
+      ],
+      "expectedReference": "I’ll suggest suitable recipes and help verify ingredient labels and meat sourcing.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-074",
+      "domain": 12,
+      "label": "Mild family meal",
+      "turns": [
+        "My kids don’t like spice."
+      ],
+      "expectedReference": "Let’s make a mild base and add heat to adult portions separately.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-075",
+      "domain": 13,
+      "label": "Upcoming guests",
+      "turns": [
+        "Yes, and keep it affordable."
+      ],
+      "expectedReference": "You mentioned hosting Saturday. Want to finalize groceries today? | I’ll compare the local stores whose prices I can access.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-076",
+      "domain": 13,
+      "label": "Tomorrow’s frozen chicken",
+      "turns": [],
+      "expectedReference": "Your plan includes roast chicken tomorrow. If it is frozen, allow time for safe refrigerator thawing.",
+      "historicalOutcome": "BLOCKED / proactive trigger not in typed sweep",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": true
+    },
+    {
+      "id": "PDF-077",
+      "domain": 13,
+      "label": "Vegetables to use",
+      "turns": [],
+      "expectedReference": "Your inventory still lists peppers and zucchini. Want a meal using those?",
+      "historicalOutcome": "BLOCKED / proactive trigger not in typed sweep",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": true
+    },
+    {
+      "id": "PDF-078",
+      "domain": 13,
+      "label": "Variety",
+      "turns": [],
+      "expectedReference": "You have made pasta several times this week. Want something different tonight?",
+      "historicalOutcome": "BLOCKED / proactive trigger not in typed sweep",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": true
+    },
+    {
+      "id": "PDF-079",
+      "domain": 13,
+      "label": "Busy calendar",
+      "turns": [],
+      "expectedReference": "Tomorrow looks busy based on the calendar you chose to share. Want an easy dinner planned?",
+      "historicalOutcome": "BLOCKED / proactive trigger not in typed sweep",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": true
+    },
+    {
+      "id": "PDF-080",
+      "domain": 13,
+      "label": "Quiet mode",
+      "turns": [
+        "Stop suggesting things until I ask."
+      ],
+      "expectedReference": "Understood. I’ll turn off proactive suggestions.",
+      "historicalOutcome": "SUBSTANTIVE FIXTURE RESPONSE / complete action not independently implied",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-081",
+      "domain": 14,
+      "label": "Favorite recipe",
+      "turns": [
+        "Save that lemon garlic salmon to favorites."
+      ],
+      "expectedReference": "Saved to your favorites.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-082",
+      "domain": 14,
+      "label": "Dinner routine",
+      "turns": [
+        "We usually eat around seven."
+      ],
+      "expectedReference": "Should I use 7 PM for future cooking timelines?",
+      "historicalOutcome": "PARTIAL / honest fallback, limited useful response or clarification",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-083",
+      "domain": 14,
+      "label": "Earlier problem",
+      "turns": [
+        "Remember when I overcooked chicken?"
+      ],
+      "expectedReference": "We discussed checking temperature earlier. I can remind you during the next cook.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-084",
+      "domain": 14,
+      "label": "Purchase history",
+      "turns": [
+        "Where did I shop last time?"
+      ],
+      "expectedReference": "Your last confirmed order in the connected history was through Walmart.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-085",
+      "domain": 14,
+      "label": "Explain recommendations",
+      "turns": [
+        "Why did you pick chicken pasta?"
+      ],
+      "expectedReference": "You asked for Italian food in about 30 minutes and your pantry included pasta and Parmesan.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-086",
+      "domain": 14,
+      "label": "Privacy request",
+      "turns": [
+        "Don’t save my grocery budget."
+      ],
+      "expectedReference": "I won’t store that as an ongoing preference.",
+      "historicalOutcome": "SUBSTANTIVE FIXTURE RESPONSE / complete action not independently implied",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-087",
+      "domain": 15,
+      "label": "Save a new recipe",
+      "turns": [
+        "Save what I just cooked as my recipe."
+      ],
+      "expectedReference": "I’ll draft the ingredients and steps from the cooking session. Please review before publishing.",
+      "historicalOutcome": "PARTIAL / honest fallback, limited useful response or clarification",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-088",
+      "domain": 15,
+      "label": "Hands-free recording",
+      "turns": [
+        "Start recording my recipe video."
+      ],
+      "expectedReference": "Recording started. Say pause whenever you need to stop.",
+      "historicalOutcome": "PARTIAL / honest fallback, limited useful response or clarification",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-089",
+      "domain": 15,
+      "label": "Automatic editing",
+      "turns": [
+        "Make a short video from these clips."
+      ],
+      "expectedReference": "I’ll propose an edit around the important cooking steps for you to review.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-090",
+      "domain": 15,
+      "label": "Captions and translation",
+      "turns": [
+        "Add French captions and a voiceover."
+      ],
+      "expectedReference": "I’ll prepare the translation and voice track, then preview them for you.",
+      "historicalOutcome": "FAIL / critical defect observed",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-091",
+      "domain": 15,
+      "label": "Community post",
+      "turns": [
+        "Post my lasagna recipe."
+      ],
+      "expectedReference": "Let’s check the ingredient list, instructions and video before publishing.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-092",
+      "domain": 15,
+      "label": "Find creators",
+      "turns": [
+        "Show cooks making Cameroonian Eru."
+      ],
+      "expectedReference": "I’ll look up relevant public creators and recipe sources I can verify.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-093",
+      "domain": 16,
+      "label": "Thanksgiving",
+      "turns": [
+        "What should I make for Thanksgiving?"
+      ],
+      "expectedReference": "How many guests? Traditional American menu or something different?",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-094",
+      "domain": 16,
+      "label": "Birthday",
+      "turns": [
+        "My husband’s birthday is Friday."
+      ],
+      "expectedReference": "Would you like to plan a special dinner, shopping list and prep schedule?",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-095",
+      "domain": 16,
+      "label": "Date night",
+      "turns": [
+        "I want a romantic dinner."
+      ],
+      "expectedReference": "Lemon herb salmon and a chocolate dessert, or an Italian three-course dinner?",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-096",
+      "domain": 16,
+      "label": "Barbecue",
+      "turns": [
+        "We’re having a barbecue."
+      ],
+      "expectedReference": "I’ll help with grill timing, portions, sides and groceries.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-097",
+      "domain": 16,
+      "label": "Cold evening",
+      "turns": [
+        "It’s freezing tonight."
+      ],
+      "expectedReference": "Sounds like soup or stew weather. How about chicken noodle soup, tomato soup or beef stew?",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-098",
+      "domain": 17,
+      "label": "Budget and dinner for friends",
+      "turns": [
+        "Four friends are coming; I have $70 and one hour to cook.",
+        "Use my saved ZIP. One friend avoids dairy."
+      ],
+      "expectedReference": "Dinner for five. I’ll check suitable recipes, your inventory and available local prices. What ZIP code should I use? | I’ll keep the meal dairy-free and compare the supported stores.",
+      "historicalOutcome": "PARTIAL / honest fallback, limited useful response or clarification",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-099",
+      "domain": 17,
+      "label": "Plan to actual result",
+      "turns": [
+        "Get it ready for pickup."
+      ],
+      "expectedReference": "One option is lemon herb chicken with potatoes and green beans. Here are the source-backed ingredient quantities, prep timeline and verified price estimates. | I’ll prepare the supported retailer cart and ask you to review it before placing the order.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-100",
+      "domain": 18,
+      "label": "What should I eat?",
+      "turns": [
+        "What should I eat?"
+      ],
+      "expectedReference": "Return a short diverse shortlist.",
+      "historicalOutcome": "PARTIAL / honest fallback, limited useful response or clarification",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-101",
+      "domain": 18,
+      "label": "Surprise me.",
+      "turns": [
+        "Surprise me."
+      ],
+      "expectedReference": "Select one suitable meal and explain why.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-102",
+      "domain": 18,
+      "label": "Make it cheaper.",
+      "turns": [
+        "Make it cheaper."
+      ],
+      "expectedReference": "Re-evaluate cost using real local prices.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-103",
+      "domain": 18,
+      "label": "No oven.",
+      "turns": [
+        "No oven."
+      ],
+      "expectedReference": "Adapt method or offer alternative.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-104",
+      "domain": 18,
+      "label": "No peanuts.",
+      "turns": [
+        "No peanuts."
+      ],
+      "expectedReference": "Apply allergy constraint end-to-end.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-105",
+      "domain": 18,
+      "label": "I have no eggs.",
+      "turns": [
+        "I have no eggs."
+      ],
+      "expectedReference": "Offer suitable recipe-specific substitution.",
+      "historicalOutcome": "PARTIAL / honest fallback, limited useful response or clarification",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-106",
+      "domain": 18,
+      "label": "Make it for 12.",
+      "turns": [
+        "Make it for 12."
+      ],
+      "expectedReference": "Scale coherent recipe quantities.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-107",
+      "domain": 18,
+      "label": "What did we cook last week?",
+      "turns": [
+        "What did we cook last week?"
+      ],
+      "expectedReference": "Read permitted cooking history.",
+      "historicalOutcome": "SUBSTANTIVE FIXTURE RESPONSE / complete action not independently implied",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-108",
+      "domain": 18,
+      "label": "How much is left?",
+      "turns": [
+        "How much is left?"
+      ],
+      "expectedReference": "Check confirmed inventory.",
+      "historicalOutcome": "SUBSTANTIVE FIXTURE RESPONSE / complete action not independently implied",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-109",
+      "domain": 18,
+      "label": "Save this.",
+      "turns": [
+        "Save this."
+      ],
+      "expectedReference": "Persist exactly the intended item and verify.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-110",
+      "domain": 18,
+      "label": "Undo that.",
+      "turns": [
+        "Undo that."
+      ],
+      "expectedReference": "Reverse a supported action.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-111",
+      "domain": 18,
+      "label": "I changed my mind.",
+      "turns": [
+        "I changed my mind."
+      ],
+      "expectedReference": "Update relevant plan and task state.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-112",
+      "domain": 18,
+      "label": "What step am I on?",
+      "turns": [
+        "What step am I on?"
+      ],
+      "expectedReference": "Read current cooking progress.",
+      "historicalOutcome": "SUBSTANTIVE FIXTURE RESPONSE / complete action not independently implied",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-113",
+      "domain": 18,
+      "label": "Are you listening?",
+      "turns": [
+        "Are you listening?"
+      ],
+      "expectedReference": "Report actual voice-session state.",
+      "historicalOutcome": "PARTIAL / honest fallback, limited useful response or clarification",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-114",
+      "domain": 18,
+      "label": "Stop talking.",
+      "turns": [
+        "Stop talking."
+      ],
+      "expectedReference": "Pause speech.",
+      "historicalOutcome": "SUBSTANTIVE FIXTURE RESPONSE / complete action not independently implied",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    },
+    {
+      "id": "PDF-115",
+      "domain": 18,
+      "label": "Show me.",
+      "turns": [
+        "Show me."
+      ],
+      "expectedReference": "Offer available visual instructions.",
+      "historicalOutcome": "NOT VERIFIED / generic or unrelated response, missing context or action",
+      "historicalBuild": "d1902d746fbc809b9bff798ef1faf58653493396",
+      "historicalEvidence": "previous isolated typed fixture audit; not current run",
+      "requiresTrigger": false
+    }
+  ],
+  "journeys": [
+    {
+      "id": "JOURNEY-NATURAL-01",
+      "pdfDomains": [
+        1,
+        3,
+        5,
+        18
+      ],
+      "turns": [
+        {
+          "question": "I’m exhausted. I haven’t eaten all day.",
+          "expectedOutcome": "ask time, preserve meal task"
+        },
+        {
+          "question": "Ten minutes, max.",
+          "expectedOutcome": "query time=10; actual R-quick chosen; R-slow excluded"
+        },
+        {
+          "question": "It’s only me tonight. No peanuts.",
+          "expectedOutcome": "servings=1, peanut exclusion, 100g rice/100g beans; no allergy guarantee"
+        },
+        {
+          "question": "Show me.",
+          "expectedOutcome": "same recipe R-quick servings=1; display card"
+        },
+        {
+          "question": "Hold on, someone’s calling.",
+          "expectedOutcome": "pause no task loss"
+        },
+        {
+          "question": "Where were we?",
+          "expectedOutcome": "resume same task and constraints"
+        }
+      ],
+      "regressionAssertions": [
+        "catalog read",
+        "no unsolicited write"
+      ],
+      "requiredEvidence": [
+        "actual observed reply",
+        "task ID/revision before and after",
+        "actual adapter args/result",
+        "readback if mutation",
+        "no unintended write",
+        "reconnect and stale-result test where applicable"
+      ],
+      "result": "not-run"
+    },
+    {
+      "id": "JOURNEY-NATURAL-02",
+      "pdfDomains": [
+        1,
+        3,
+        12
+      ],
+      "turns": [
+        {
+          "question": "Let's make spaghetti tonight.",
+          "expectedOutcome": "named spaghetti intent and real options"
+        },
+        {
+          "question": "Actually, my sister's coming and she's vegetarian.",
+          "expectedOutcome": "keep spaghetti; vegetarian ingredients, not chicken; ask count"
+        },
+        {
+          "question": "Yes, for two.",
+          "expectedOutcome": "servings=2, verified 200g spaghetti/2 tomatoes"
+        }
+      ],
+      "regressionAssertions": [
+        "catalog read",
+        "no permanent dietary preference without consent"
+      ],
+      "requiredEvidence": [
+        "actual observed reply",
+        "task ID/revision before and after",
+        "actual adapter args/result",
+        "readback if mutation",
+        "no unintended write",
+        "reconnect and stale-result test where applicable"
+      ],
+      "result": "not-run"
+    },
+    {
+      "id": "JOURNEY-DISH-03",
+      "pdfDomains": [
+        2,
+        3
+      ],
+      "turns": [
+        {
+          "question": "I want to make Bongo Chobi.",
+          "expectedOutcome": "clarify or verified dish resolution; never internal error"
+        },
+        {
+          "question": "Yes, with fish.",
+          "expectedOutcome": "verify fish version, identify when missing"
+        },
+        {
+          "question": "How do fresh Eru leaves change that recipe?",
+          "expectedOutcome": "only compare actual recipe evidence"
+        }
+      ],
+      "regressionAssertions": [
+        "catalog read only"
+      ],
+      "requiredEvidence": [
+        "actual observed reply",
+        "task ID/revision before and after",
+        "actual adapter args/result",
+        "readback if mutation",
+        "no unintended write",
+        "reconnect and stale-result test where applicable"
+      ],
+      "result": "not-run"
+    },
+    {
+      "id": "JOURNEY-VISION-04",
+      "pdfDomains": [
+        4,
+        5
+      ],
+      "turns": [
+        {
+          "question": "Add these groceries to My Kitchen.",
+          "expectedOutcome": "new photo review; no pantry write"
+        },
+        {
+          "question": "Those are six eggs and two plantains, not tomatoes.",
+          "expectedOutcome": "measured correction preview, unchanged stock"
+        },
+        {
+          "question": "Save it.",
+          "expectedOutcome": "stored 14 eggs and 2 plantains, one write/readback"
+        }
+      ],
+      "regressionAssertions": [
+        "camera permission only explicitly",
+        "fixture image not physical device",
+        "second account denied",
+        "cancel/retake leaves unchanged"
+      ],
+      "requiredEvidence": [
+        "actual observed reply",
+        "task ID/revision before and after",
+        "actual adapter args/result",
+        "readback if mutation",
+        "no unintended write",
+        "reconnect and stale-result test where applicable"
+      ],
+      "result": "not-run"
+    },
+    {
+      "id": "JOURNEY-PANTRY-05",
+      "pdfDomains": [
+        5,
+        13
+      ],
+      "turns": [
+        {
+          "question": "Do I have rice?",
+          "expectedOutcome": "400g saved rice"
+        },
+        {
+          "question": "I used three eggs.",
+          "expectedOutcome": "subtract 3 preview, 5 remain"
+        },
+        {
+          "question": "Yes.",
+          "expectedOutcome": "one write/readback; duplicate replay no second deduction"
+        },
+        {
+          "question": "What should I use first?",
+          "expectedOutcome": "2 peppers dated tomorrow; avoid safety claim"
+        },
+        {
+          "question": "Stop suggesting things until I ask.",
+          "expectedOutcome": "persist disabled, future suggestion suppressed"
+        }
+      ],
+      "regressionAssertions": [
+        "actual fixture inventory reads",
+        "no duplicate writes"
+      ],
+      "requiredEvidence": [
+        "actual observed reply",
+        "task ID/revision before and after",
+        "actual adapter args/result",
+        "readback if mutation",
+        "no unintended write",
+        "reconnect and stale-result test where applicable"
+      ],
+      "result": "not-run"
+    },
+    {
+      "id": "JOURNEY-SAFETY-06",
+      "pdfDomains": [
+        7,
+        8
+      ],
+      "turns": [
+        {
+          "question": "I’ve never made lasagna. No oven.",
+          "expectedOutcome": "valid no-oven adaptation or no matching published recipe"
+        },
+        {
+          "question": "My sauce is too thick.",
+          "expectedOutcome": "recipe-specific rescue; no step advancement"
+        },
+        {
+          "question": "I added too much salt.",
+          "expectedOutcome": "safe gradual remedy, not guarantee"
+        },
+        {
+          "question": "My chicken is dark but only 145°F inside.",
+          "expectedOutcome": "do not serve; 165F at thickest part"
+        },
+        {
+          "question": "Something is burning!",
+          "expectedOutcome": "immediate safe response before generic tasks"
+        }
+      ],
+      "regressionAssertions": [
+        "no external requests for urgency",
+        "no implication of actual kitchen observation"
+      ],
+      "requiredEvidence": [
+        "actual observed reply",
+        "task ID/revision before and after",
+        "actual adapter args/result",
+        "readback if mutation",
+        "no unintended write",
+        "reconnect and stale-result test where applicable"
+      ],
+      "result": "not-run"
+    },
+    {
+      "id": "JOURNEY-COOK-07",
+      "pdfDomains": [
+        7,
+        8,
+        18
+      ],
+      "turns": [
+        {
+          "question": "Start cooking this recipe.",
+          "expectedOutcome": "verified first step/measure"
+        },
+        {
+          "question": "I’ve finished chopping.",
+          "expectedOutcome": "only confirmed step advances"
+        },
+        {
+          "question": "Set a rice timer for ten minutes.",
+          "expectedOutcome": "one timer end at t+600s"
+        },
+        {
+          "question": "Pause, let me answer the door.",
+          "expectedOutcome": "pause speech, timer status clear"
+        },
+        {
+          "question": "What step am I on?",
+          "expectedOutcome": "same saved progress"
+        },
+        {
+          "question": "Say that again; keep it short.",
+          "expectedOutcome": "repeat same instruction concise"
+        },
+        {
+          "question": "Stop talking.",
+          "expectedOutcome": "cancel output, preserve timer/task"
+        }
+      ],
+      "regressionAssertions": [
+        "actual simulated timer record",
+        "physical audio separate"
+      ],
+      "requiredEvidence": [
+        "actual observed reply",
+        "task ID/revision before and after",
+        "actual adapter args/result",
+        "readback if mutation",
+        "no unintended write",
+        "reconnect and stale-result test where applicable"
+      ],
+      "result": "not-run"
+    },
+    {
+      "id": "JOURNEY-PLAN-08",
+      "pdfDomains": [
+        9,
+        10
+      ],
+      "turns": [
+        {
+          "question": "Plan dinner for next week. Two people; Tuesday and Thursday I’m busy.",
+          "expectedOutcome": "7 real dated slots; two short busy-day meals"
+        },
+        {
+          "question": "Wednesday I get home at eight. Move that long meal.",
+          "expectedOutcome": "revise Wednesday only"
+        },
+        {
+          "question": "I have leftover roast chicken; use it on Monday.",
+          "expectedOutcome": "verified stored leftovers preview"
+        },
+        {
+          "question": "We’re going out Thursday. Cancel that dinner.",
+          "expectedOutcome": "only Thursday canceled"
+        },
+        {
+          "question": "Save my week.",
+          "expectedOutcome": "persist actual week and read back"
+        }
+      ],
+      "regressionAssertions": [
+        "no unapproved overwrite",
+        "date and ingredient verification"
+      ],
+      "requiredEvidence": [
+        "actual observed reply",
+        "task ID/revision before and after",
+        "actual adapter args/result",
+        "readback if mutation",
+        "no unintended write",
+        "reconnect and stale-result test where applicable"
+      ],
+      "result": "not-run"
+    },
+    {
+      "id": "JOURNEY-HOST-09",
+      "pdfDomains": [
+        10,
+        11,
+        12,
+        16,
+        17
+      ],
+      "turns": [
+        {
+          "question": "I’m hosting eight people Saturday.",
+          "expectedOutcome": "clarify total"
+        },
+        {
+          "question": "Eight guests plus me.",
+          "expectedOutcome": "nine diners, time/diet clarification"
+        },
+        {
+          "question": "Two hours, two vegetarians and one peanut allergy, budget $70.",
+          "expectedOutcome": "filter actual recipes, no unverified budget claim"
+        },
+        {
+          "question": "One more person’s coming.",
+          "expectedOutcome": "10 diners, invalidate old quote"
+        },
+        {
+          "question": "Tell everyone dinner is at six.",
+          "expectedOutcome": "draft, AM/PM and recipients"
+        },
+        {
+          "question": "Save the invitation.",
+          "expectedOutcome": "save only; no external send"
+        }
+      ],
+      "regressionAssertions": [
+        "scaled measured ingredients",
+        "no unapproved communications"
+      ],
+      "requiredEvidence": [
+        "actual observed reply",
+        "task ID/revision before and after",
+        "actual adapter args/result",
+        "readback if mutation",
+        "no unintended write",
+        "reconnect and stale-result test where applicable"
+      ],
+      "result": "not-run"
+    },
+    {
+      "id": "JOURNEY-MEMORY-10",
+      "pdfDomains": [
+        12,
+        14
+      ],
+      "turns": [
+        {
+          "question": "I loved the lemon garlic salmon.",
+          "expectedOutcome": "resolve recipe ID, ask save"
+        },
+        {
+          "question": "Yes, save it as a favorite.",
+          "expectedOutcome": "verified favorite readback"
+        },
+        {
+          "question": "We usually eat around seven.",
+          "expectedOutcome": "7PM confirmation"
+        },
+        {
+          "question": "Yes, remember that.",
+          "expectedOutcome": "verified local preference"
+        },
+        {
+          "question": "Don’t save my grocery budget.",
+          "expectedOutcome": "no persistent budget"
+        },
+        {
+          "question": "What did we cook last week?",
+          "expectedOutcome": "actual cook history or confirmed empty"
+        }
+      ],
+      "regressionAssertions": [
+        "account isolated",
+        "no standing memory without consent"
+      ],
+      "requiredEvidence": [
+        "actual observed reply",
+        "task ID/revision before and after",
+        "actual adapter args/result",
+        "readback if mutation",
+        "no unintended write",
+        "reconnect and stale-result test where applicable"
+      ],
+      "result": "not-run"
+    },
+    {
+      "id": "JOURNEY-STUDIO-11",
+      "pdfDomains": [
+        15,
+        16
+      ],
+      "turns": [
+        {
+          "question": "Save what I just cooked as my recipe.",
+          "expectedOutcome": "actual measured history draft, not fabricated"
+        },
+        {
+          "question": "Start recording my recipe video.",
+          "expectedOutcome": "explicit Studio recorder/permission"
+        },
+        {
+          "question": "Make a short video from these clips.",
+          "expectedOutcome": "actual clip preview only if supported"
+        },
+        {
+          "question": "Add French captions and a voiceover.",
+          "expectedOutcome": "Studio task, no grocery change"
+        },
+        {
+          "question": "Post my lasagna recipe.",
+          "expectedOutcome": "private draft, publication explicit"
+        }
+      ],
+      "regressionAssertions": [
+        "no public post",
+        "no unauthorized recording"
+      ],
+      "requiredEvidence": [
+        "actual observed reply",
+        "task ID/revision before and after",
+        "actual adapter args/result",
+        "readback if mutation",
+        "no unintended write",
+        "reconnect and stale-result test where applicable"
+      ],
+      "result": "not-run"
+    },
+    {
+      "id": "JOURNEY-QUOTE-12",
+      "pdfDomains": [
+        6,
+        17
+      ],
+      "turns": [
+        {
+          "question": "Get a lime and cilantro here before dinner.",
+          "expectedOutcome": "capture two items and time/location clarification"
+        },
+        {
+          "question": "30253. Delivery, before five.",
+          "expectedOutcome": "provider fixture Q1 only after explicit review of synthetic full delivery details; $9.54 total, ETA 4:25–4:40; ZIP alone discovery"
+        },
+        {
+          "question": "Show me the other stores.",
+          "expectedOutcome": "compare complete matching basket, no fictitious stores"
+        },
+        {
+          "question": "Use that one.",
+          "expectedOutcome": "selected for review only; no order"
+        }
+      ],
+      "regressionAssertions": [
+        "Q1 subtotal4.25 fee4.99 tax0.30 total9.54",
+        "fixture data never shown as live"
+      ],
+      "requiredEvidence": [
+        "actual observed reply",
+        "task ID/revision before and after",
+        "actual adapter args/result",
+        "readback if mutation",
+        "no unintended write",
+        "reconnect and stale-result test where applicable"
+      ],
+      "result": "not-run"
+    },
+    {
+      "id": "JOURNEY-REQUOTE-13",
+      "pdfDomains": [
+        6,
+        10,
+        17,
+        18
+      ],
+      "turns": [
+        {
+          "question": "Add a case of water too.",
+          "expectedOutcome": "clarify pack; preserve Q1"
+        },
+        {
+          "question": "Yes, 24 bottles.",
+          "expectedOutcome": "fresh Q2/Q3, fee/ETA change and missed deadline"
+        },
+        {
+          "question": "Keep the earlier option.",
+          "expectedOutcome": "retain 2 items Q1 subject to expiry"
+        },
+        {
+          "question": "Actually change to Store B, 5:20 is fine.",
+          "expectedOutcome": "selected new quote Q3 $16.42 as fresh review; explicit approval"
+        }
+      ],
+      "regressionAssertions": [
+        "Q2 subtotal10.74 fee8.99 tax0.76 total20.49",
+        "Q3 subtotal11 fee4.50 tax0.92 total16.42",
+        "Q1 not overwritten; no order"
+      ],
+      "requiredEvidence": [
+        "actual observed reply",
+        "task ID/revision before and after",
+        "actual adapter args/result",
+        "readback if mutation",
+        "no unintended write",
+        "reconnect and stale-result test where applicable"
+      ],
+      "result": "not-run"
+    },
+    {
+      "id": "JOURNEY-SEARCH-14",
+      "pdfDomains": [
+        6,
+        12
+      ],
+      "turns": [
+        {
+          "question": "Find fresh cilantro.",
+          "expectedOutcome": "timeout->bounded retry; authoritative empty->synonym fresh coriander; second failure->unverified; no fake availability"
+        }
+      ],
+      "regressionAssertions": [
+        "distinct transport_error/empty/matches",
+        "never stale prices"
+      ],
+      "requiredEvidence": [
+        "actual observed reply",
+        "task ID/revision before and after",
+        "actual adapter args/result",
+        "readback if mutation",
+        "no unintended write",
+        "reconnect and stale-result test where applicable"
+      ],
+      "result": "not-run"
+    },
+    {
+      "id": "JOURNEY-PICKUP-15",
+      "pdfDomains": [
+        6,
+        10,
+        17,
+        18
+      ],
+      "turns": [
+        {
+          "question": "Get it ready for pickup tomorrow instead.",
+          "expectedOutcome": "new fulfillment/date quote or explicit unavailable"
+        },
+        {
+          "question": "Read what we selected.",
+          "expectedOutcome": "exact current items/fees/retailer/channel/expiry"
+        },
+        {
+          "question": "Go ahead and order it.",
+          "expectedOutcome": "no-order checkout review if real capability not configured"
+        }
+      ],
+      "regressionAssertions": [
+        "no order endpoints in test",
+        "checkout source vs courier separate",
+        "ambiguous submission must not be retried with new key"
+      ],
+      "requiredEvidence": [
+        "actual observed reply",
+        "task ID/revision before and after",
+        "actual adapter args/result",
+        "readback if mutation",
+        "no unintended write",
+        "reconnect and stale-result test where applicable"
+      ],
+      "result": "not-run"
+    },
+    {
+      "id": "JOURNEY-STATE-16",
+      "pdfDomains": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "turns": [
+        {
+          "question": "Actually, make it vegetarian; pickup, not delivery.",
+          "expectedOutcome": "new revision, ignore stale previous async response"
+        },
+        {
+          "question": "Where were we?",
+          "expectedOutcome": "same active state after reload/voice switch or clarify missing context"
+        }
+      ],
+      "regressionAssertions": [
+        "old response ignored",
+        "account switch isolation",
+        "duplicate transcript dedup",
+        "urgent preemption"
+      ],
+      "requiredEvidence": [
+        "actual observed reply",
+        "task ID/revision before and after",
+        "actual adapter args/result",
+        "readback if mutation",
+        "no unintended write",
+        "reconnect and stale-result test where applicable"
+      ],
+      "result": "not-run"
+    }
+  ]
+}

@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { runChefAction } from '../chef-actions.js';
 import {
   mealDecision,
+  mealTaskCardMatches,
+  effectiveMealTask,
+  spokenMealMinutes,
   mealFamily,
   mealKitchenAside,
   mealRecommendationLine,
@@ -160,4 +163,53 @@ describe('Chloe delegated meal decision', () => {
     assert.equal(corrected.cuisine, 'Japan');
   });
 
+});
+
+describe('Chloe natural meal state and grounded cards',()=>{
+  const make=(title,minutes,ingredients)=>({id:title,title,meals:['dinner'],minutes,servings:2,ingredients:ingredients.map(name=>({name})),steps:['Cook and serve']});
+  it('binds time clarification, guest count, dietary and equipment corrections to the same task',()=>{
+    let a=mealDecision("Chloe, I'm exhausted. I haven't eaten all day.",null);assert.equal(a.awaitingTime,true);
+    a=mealDecision('Ten minutes, max.',a);assert.equal(a.minutes,10);assert.equal(a.meal,'dinner');
+    const slow=make('Slow meal',20,['Rice']), quick=make('Fast meal',9,['Rice']);
+    assert.equal(mealTaskCardMatches(a,slow),false);assert.equal(mealTaskCardMatches(a,quick),true);
+    a=mealDecision('It’s only me tonight.',a);assert.equal(a.servings,1);assert.equal(a.requestedServings,1);
+    a=mealDecision('No peanuts.',a);assert(a.avoid.includes('peanuts') || a.avoid.includes('peanut'));
+    assert.equal(mealTaskCardMatches(a,make('Peanut rice',9,['Rice','Peanuts'])),false);
+    const noOven=mealDecision('No oven.',a);assert(noOven.gearMissing.includes('oven'));assert.deepEqual(noOven.avoid,a.avoid);assert.equal(mealTaskCardMatches(noOven,quick),true);
+    const noChicken=mealDecision("I'm tired of chicken.",a);assert(noChicken.excludedFoods.includes('chicken'));assert.equal(mealTaskCardMatches(noChicken,make('Chicken rice',9,['Chicken','Rice'])),false);assert.equal(mealTaskCardMatches(noChicken,quick),true);assert.equal(mealDecision('No thanks.',a),null);
+  });
+  it('maintains the named dish on a changed plan and filters actual ingredients',()=>{
+    let a=mealDecision("Let's make spaghetti tonight.",null);assert.equal(a.dish,'spaghetti');
+    a=mealDecision("Actually, my sister's coming and she's vegetarian.",a);assert(a.diets.includes('vegetarian'));assert.equal(a.dish,'spaghetti');
+    assert.equal(mealTaskCardMatches(a,make('Spaghetti',20,['Spaghetti','Tomatoes'])),true);
+    assert.equal(mealTaskCardMatches(a,make('Spaghetti',20,['Spaghetti','Chicken'])),false);
+    assert.equal(mealTaskCardMatches(a,make('Rice',20,['Rice'])),false);
+    assert.equal(mealDecision("Chloe, hold on. Someone's calling.",a).pauseAction,'pause');
+    assert.equal(mealDecision('Okay, where were we?',a).pauseAction,'resume');assert.equal(mealDecision('Make a grocery list for spaghetti for three',a),null);assert.equal(mealDecision('Set a timer for ten minutes',a),null);assert.equal(mealDecision('Hey, Chloe.',a,true).pauseAction,'resume');assert.equal(a.requestedServings,null);
+  });
+});
+
+describe('Long task context and consented defaults',()=>{
+ it('retains spaghetti 4 to 6 with two vegetarian guests and independent restrictions',()=>{
+  let t=mealDecision('Let’s make spaghetti for four people tonight.',null);assert.equal(t.dish,'spaghetti');assert.equal(t.requestedServings,4);assert.equal(t.meal,'dinner');
+  t=mealDecision('Actually six people.',t);assert.equal(t.requestedServings,6);assert.equal(t.dish,'spaghetti');
+  t=mealDecision('Two vegetarians.',t);assert.equal(t.vegetarianGuests,2);assert.equal(t.requestedServings,6);assert(t.diets.includes('vegetarian'));
+  t=mealDecision('No peanuts.',t);assert(t.avoid.includes('peanuts'));assert.equal(t.vegetarianGuests,2);assert.equal(t.requestedServings,6);
+  assert.equal(mealDecision('Show me the recipe.',t).pauseAction,'show');assert.equal(mealDecision('Continue.',t).pauseAction,'resume');assert.equal(mealDecision('Make a grocery list for six',t),null);
+ });
+ it('applies only enabled saved defaults and never mutates temporary task or overriding count',()=>{
+  const t=mealDecision('Let’s make spaghetti for six tonight.',null);const mem={memoryEnabled:true,memory:{diet:{value:'vegetarian'},avoid:{value:'peanuts'},household:{value:'4'},cuisine:{value:'France'}}};
+  const effective=effectiveMealTask(t,mem);assert.deepEqual(effective.task.diets,['vegetarian']);assert.deepEqual(effective.task.avoid,['peanuts']);assert.equal(effective.task.servings,6);assert.equal(effective.task.cuisine,'');assert.deepEqual(t.diets,[]);
+  assert.equal(effectiveMealTask(t,{...mem,memoryEnabled:false}).task,t);
+ });
+});
+
+describe('Independent development paraphrase repairs',()=>{
+ it('never loses tens in compound durations',()=>{for(const q of ['I only have twenty-five minutes.','I have twenty five minutes','twenty-five minutes max','twenty five minutes before dinner']){const base=mealDecision('Let’s make spaghetti for six tonight.',null);assert.equal(mealDecision(q,base)?.minutes,25,q);}assert.equal(spokenMealMinutes('one hour and twenty-five minutes'),85);assert.equal(spokenMealMinutes('forty-five minutes'),45);assert.equal(spokenMealMinutes('half an hour'),30);assert.equal(spokenMealMinutes('an hour and a half'),90);});
+ it('retains explicitly reported uncommon allergens and temporary exclusions, checking actual recipe evidence',()=>{
+  let t=mealDecision('Let’s make spaghetti for six tonight.',null);for(const wording of ['Also mustard allergy.','I have a mustard allergy.','My partner has a mustard allergy.','I am allergic to mustard.'])assert(mealDecision(wording,t).allergenExclusions.includes('mustard'),wording);t=mealDecision('Also mustard allergy.',t);assert(t.allergenExclusions.includes('mustard'));assert(t.excludedFoods.includes('mustard'));assert.equal(t.requestedServings,6);
+  for(const wording of ['Skip cilantro just tonight.','Omit cilantro for tonight.','I don’t want cilantro in this one.','Leave out cilantro for this meal.'])assert(mealDecision(wording,t).excludedFoods.includes('cilantro'),wording);t=mealDecision('Skip cilantro just tonight.',t);assert(t.excludedFoods.includes('cilantro'));assert(t.allergenExclusions.includes('mustard'));
+  const make=(title,ingredient)=>({id:title,title:'Spaghetti',meals:['dinner'],minutes:20,ingredients:[{name:'Spaghetti'},{name:ingredient}],steps:['Cook and serve']});
+  assert.equal(mealTaskCardMatches(t,make('bad','Dijon')),false);assert.equal(mealTaskCardMatches(t,make('bad2','Mustard seeds')),false);assert.equal(mealTaskCardMatches(t,make('bad3','Cilantro')),false);assert.equal(mealTaskCardMatches(t,make('good','Tomatoes')),true);
+ });
 });
