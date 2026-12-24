@@ -5,11 +5,11 @@ import { Icon } from '@/kit/Icon';
 import { useReduceMotion } from '@/kit/useReduceMotion';
 
 const palettes: Record<string, [string, string, string, string]> = {
-  idle: ['#F8FFE7', '#BCE8BA', '#4C8C76', '#12392E'],
-  listening: ['#F3FFE5', '#A9F1BC', '#4B9E83', '#153A2D'],
-  thinking: ['#FFF0C2', '#E3C48B', '#78947B', '#233E32'],
-  speaking: ['#F1FDEB', '#B2EAE2', '#469891', '#163B39'],
-  connecting: ['#F2F5E8', '#B6D5BF', '#5D8A79', '#223D32'],
+  idle: ['#FFF9FF','#D9CAFF','#9576E4','#47356D'],
+  listening: ['#FFFFFF','#DCD0FF','#9B80EE','#4F387C'],
+  thinking: ['#FFF3E5','#E6CFF7','#AA7ED9','#563D76'],
+  speaking: ['#F8F6FF','#C7D0FF','#8F8DE8','#453976'],
+  connecting: ['#F6F4FF','#DDD4EF','#A394CC','#544569'],
 };
 
 export function IntelligenceSphere({ phase, size = 80 }: { phase: string; size?: number }) {
@@ -34,16 +34,16 @@ export function IntelligenceSphere({ phase, size = 80 }: { phase: string; size?:
   const inverse = pulse.interpolate({ inputRange: [0, 1], outputRange: ['24deg', '-12deg'] });
   const palette = palettes[phase] || palettes.idle;
   return <View accessible={false} pointerEvents="none" style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-    <Animated.View style={[StyleSheet.absoluteFillObject, { borderRadius: size / 2, borderWidth: 1, borderColor: '#A8E3B6', opacity: reduce ? 0.32 : haloOpacity, transform: [{ scale: reduce ? 1 : haloScale }] }]} />
-    <View style={{ width: size * 0.92, height: size * 0.92, borderRadius: size, backgroundColor: 'rgba(149,205,171,0.12)', alignItems: 'center', justifyContent: 'center' }}>
-      <Animated.View style={{ width: size * 0.80, height: size * 0.80, borderRadius: size, backgroundColor: '#2D735C', transform: [{ scale: reduce ? 1 : scale }] }}>
+    <Animated.View style={[StyleSheet.absoluteFillObject, { borderRadius: size / 2, borderWidth: 1, borderColor: '#D3C4FF', opacity: reduce ? 0.32 : haloOpacity, transform: [{ scale: reduce ? 1 : haloScale }] }]} />
+    <View style={{ width: size * 0.92, height: size * 0.92, borderRadius: size, backgroundColor: 'rgba(169,145,232,0.14)', alignItems: 'center', justifyContent: 'center' }}>
+      <Animated.View style={{ width: size * 0.80, height: size * 0.80, borderRadius: size, backgroundColor: '#7561BD', transform: [{ scale: reduce ? 1 : scale }] }}>
         <LinearGradient colors={palette} start={{ x: 0.14, y: 0.02 }} end={{ x: 0.95, y: 1 }} style={{ flex: 1, borderRadius: size, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
           <LinearGradient colors={['rgba(255,255,255,0.46)', 'rgba(255,255,255,0.02)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFillObject, { borderRadius: size }]} />
-          <Animated.View style={{ position: 'absolute', width: size * 0.84, height: size * 0.44, borderRadius: size, borderWidth: 1, borderColor: 'rgba(249,255,235,0.58)', transform: [{ rotate: reduce ? '-18deg' : turn }] }} />
-          <Animated.View style={{ position: 'absolute', width: size * 0.48, height: size * 0.82, borderRadius: size, borderWidth: 1, borderColor: 'rgba(235,255,239,0.38)', transform: [{ rotate: reduce ? '24deg' : inverse }] }} />
-          <View style={{ position: 'absolute', width: size * 0.58, height: size * 0.58, borderRadius: size, borderWidth: 1, borderColor: 'rgba(241,255,239,0.25)' }} />
-          <View style={{ width: size * 0.40, height: size * 0.40, borderRadius: size, backgroundColor: 'rgba(231,253,222,0.88)', alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name={phase === 'thinking' ? 'sparkle' : phase === 'speaking' ? 'sound' : 'mic'} color="#13382B" size={size * 0.23} strokeWidth={1.7} />
+          <Animated.View style={{ position: 'absolute', width: size * 0.84, height: size * 0.44, borderRadius: size, borderWidth: 1, borderColor: 'rgba(250,244,255,0.55)', transform: [{ rotate: reduce ? '-18deg' : turn }] }} />
+          <Animated.View style={{ position: 'absolute', width: size * 0.48, height: size * 0.82, borderRadius: size, borderWidth: 1, borderColor: 'rgba(240,231,255,0.34)', transform: [{ rotate: reduce ? '24deg' : inverse }] }} />
+          <View style={{ position: 'absolute', width: size * 0.58, height: size * 0.58, borderRadius: size, borderWidth: 1, borderColor: 'rgba(241,230,255,0.26)' }} />
+          <View style={{ width: size * 0.40, height: size * 0.40, borderRadius: size, backgroundColor: 'rgba(240,231,255,0.80)', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name={phase === 'thinking' ? 'sparkle' : phase === 'speaking' ? 'sound' : 'mic'} color="#352356" size={size * 0.23} strokeWidth={1.7} />
           </View>
         </LinearGradient>
       </Animated.View>

@@ -23,7 +23,7 @@ const manifestPath = path.join(build, 'manifest.json');
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 Object.assign(manifest, {
   id: '/', scope: '/', start_url: '/home', display: 'standalone', orientation: 'any',
-  name: 'Cuisine', short_name: 'Cuisine', background_color: '#FAFAF8', theme_color: '#234736',
+  name: 'Cuisine', short_name: 'Cuisine', background_color: '#111113', theme_color: '#111113',
   prefer_related_applications: false,
   icons: [192, 512].map(size => ({ src: `/cuisine-icon-${size}.png`, sizes: `${size}x${size}`, type: 'image/png', purpose: 'any' })),
 });

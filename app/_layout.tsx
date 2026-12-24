@@ -48,7 +48,7 @@ function Gate({ children }: { children: React.ReactNode }) {
 
 const clearNav = {
   ...DefaultTheme,
-  colors: { ...DefaultTheme.colors, background: '#FAFAF7', card: '#FAFAF7' },
+  colors: { ...DefaultTheme.colors, background: '#111113', card: '#1D1D22' },
 };
 
 function RootStack() {
@@ -77,8 +77,8 @@ function RootStack() {
     return () => { active = false; stop(); };
   }, []);
   const accountId = session?.user.id || backendAccountId;
-  const nav = { ...clearNav, colors: { ...clearNav.colors, background: colors.background, card: colors.background } };
-  const surround = scheme === 'dark' ? '#070C0A' : '#F4F1EA';
+  const nav = { ...clearNav, dark: scheme === 'dark', colors: { ...clearNav.colors, background: colors.background, card: colors.surface, text: colors.text, border: colors.line, primary: colors.accent, notification: colors.error } };
+  const surround = scheme === 'dark' ? '#09090C' : '#F2F0F3';
   return (
     <NavTheme value={nav}>
     <View style={{ flex: 1, backgroundColor: surround }}>

@@ -17,7 +17,10 @@
     <meta name="twitter:title" content="ChefBuddy — Find a meal. Cook with confidence." />
     <meta name="twitter:description" content="Discover recipes, see what you need and cook step by step." />
     <meta name="twitter:image" content="https://chefbuddy-gamma.vercel.app/social-preview.png" />
-    <meta name="theme-color" content="#244A3B" />
+    <meta name="theme-color" content="#111113" />
+    <script>
+      (function(){try{var c=localStorage.getItem("chefbuddy.theme"),light=c==="light"||(c==="system"&&!matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.style.backgroundColor=light?"#FAFAF8":"#111113";document.documentElement.style.colorScheme=light?"light":"dark";document.querySelector('meta[name="theme-color"]').setAttribute("content",light?"#FAFAF8":"#111113");}catch{document.documentElement.style.backgroundColor="#111113";}})();
+    </script>
     <style>
       /**
        * Extend the react-native-web reset:
@@ -60,7 +63,7 @@
         -ms-overflow-style: scrollbar;
       }
       [role="button"]:focus-visible, [role="link"]:focus-visible, input:focus-visible, textarea:focus-visible {
-        outline: 3px solid #C87552;
+        outline: 3px solid #A28ACD;
         outline-offset: 3px;
       }
       @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -88,7 +91,7 @@
         [role="button"]:has(img):hover,
         [role="link"]:has(img):hover {
           transform: translateY(-6px);
-          box-shadow: 0 18px 40px rgba(32, 48, 39, 0.14);
+          box-shadow: 0 18px 40px rgba(15, 13, 21, 0.18);
           filter: none;
         }
         [role="button"] img,
@@ -120,7 +123,7 @@
           transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
         }
         input:focus, textarea:focus {
-          box-shadow: 0 0 0 4px rgba(200, 117, 82, 0.18);
+          box-shadow: 0 0 0 4px rgba(162, 138, 205, 0.22);
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -144,7 +147,7 @@
       Feel free to customize this however you'd like.
     -->
     <noscript>
-      <main style="max-width:44rem;margin:4rem auto;padding:1.5rem;font:1.125rem/1.6 system-ui;color:#203027;background:#faf8f3">
+      <main style="max-width:44rem;margin:4rem auto;padding:1.5rem;font:1.125rem/1.6 system-ui;color:#F6F4F1;background:#1D1D22">
         <h1>ChefBuddy</h1>
         <p>Find something you want to cook, see what you need, and cook with confidence.</p>
         <p>Explore recipes, plan your meals, keep a shopping list and follow cooking instructions step by step.</p>

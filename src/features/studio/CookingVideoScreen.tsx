@@ -803,7 +803,7 @@ export function CookingVideoScreen() {
     </> : null}
     {/* Later steps appear once there is footage and the cook taps Finish. */}
     {stage === 'review' && clips.length ? <>
-    {chosen?(chosen.kind==='photo'?<Image source={{uri:chosen.url}} style={{width:'100%',maxWidth:480,height:400,borderRadius:22}} resizeMode="contain" accessibilityLabel="Still photo preview"/>:<Video source={{uri:chosen.url}} style={{width:'100%',maxWidth:480,height:400,borderRadius:22,backgroundColor:'#101b17'}} resizeMode={ResizeMode.CONTAIN} useNativeControls/>):null}
+    {chosen?(chosen.kind==='photo'?<Image source={{uri:chosen.url}} style={{width:'100%',maxWidth:480,height:400,borderRadius:22}} resizeMode="contain" accessibilityLabel="Still photo preview"/>:<Video source={{uri:chosen.url}} style={{width:'100%',maxWidth:480,height:400,borderRadius:22,backgroundColor:'#111113'}} resizeMode={ResizeMode.CONTAIN} useNativeControls/>):null}
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       <Pressable accessibilityRole="button" accessibilityState={{ selected: !advanced }} onPress={() => { setAdvanced(false); setTool('Clips'); }} style={button}><Text style={ink}>Quick Create</Text></Pressable>
       <Pressable accessibilityRole="button" accessibilityState={{ selected: advanced }} onPress={() => setAdvanced(true)} style={button}><Text style={ink}>Advanced Editor</Text></Pressable>
@@ -961,7 +961,7 @@ export function CookingVideoScreen() {
     <StudioCraft craft={craft} setCraft={setCraft} uploadClips={uploadClips} applyClips={applyClips} script={recipe ? [recipe.title, ...(recipe.steps || []).slice(0, 4)].join('. ') : caption} signedIn={signedIn} panel={tool} onStatus={setStatus} />
     </>:null}{tool==='Publish'?<>
     <View style={{ gap: 2, marginTop: 18 }}><Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 26 }}>Publish</Text></View>
-    {preview ? <Video source={{ uri: videoSource(preview) }} style={{ width: 220, height: 390, borderRadius: 18, backgroundColor: '#101b17' }} resizeMode={ResizeMode.COVER} useNativeControls /> : null}
+    {preview ? <Video source={{ uri: videoSource(preview) }} style={{ width: 220, height: 390, borderRadius: 18, backgroundColor: '#111113' }} resizeMode={ResizeMode.COVER} useNativeControls /> : null}
     {!advanced && !shareOptions ? <Pressable accessibilityRole="button" onPress={() => setShareOptions(true)} style={button}><Text style={ink}>Show publishing options</Text></Pressable> : null}
     {advanced || shareOptions ? <>
     {recipe?<Text style={muted}>Meal, cuisine and cooking time come from {recipe.title}.</Text>:<View style={{gap:8}}><Text style={ink}>Help cooks find this video</Text><View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{['breakfast','lunch','dinner'].map(meal=><Pressable key={meal} accessibilityRole="checkbox" accessibilityState={{checked:mealTags.includes(meal)}} aria-checked={mealTags.includes(meal)} onPress={()=>setMealTags(current=>current.includes(meal)?current.filter(item=>item!==meal):[...current,meal])} style={button}><Text style={ink}>{meal}</Text></Pressable>)}</View><TextInput accessibilityLabel="Video cuisine" value={cuisineTag} onChangeText={setCuisineTag} placeholder="Cuisine or tradition" style={{...button,color:colors.text}}/><TextInput accessibilityLabel="Dish total cooking minutes" value={cookingMinutes} onChangeText={setCookingMinutes} placeholder="Dish total minutes · leave unknown times blank" keyboardType="numeric" style={{...button,color:colors.text}}/></View>}

@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, IconName } from '@/kit/Icon';
 import { usePress } from '@/kit/Motion';
 import { Glass } from '@/kit/Glass';
+import { AppearanceControl } from '@/kit/AppearanceControl';
 import { useTheme } from '@/theme/ThemeProvider';
 import { AssistantDock } from '@/features/assistant/AssistantDock';
 import { onChloeModeOpenChange, openChloeMode } from '@/features/assistant/openAssistant';
@@ -186,6 +187,7 @@ function Sidebar({ pathname, onOpen, onTalk }: { pathname: string; onOpen: (href
           {SIDE_SECONDARY.map(link)}
         </View>
       </Animated.ScrollView>
+      <AppearanceControl label />
       <Pressable accessibilityRole="button" accessibilityLabel="Ask Chloe" onPress={onTalk} style={[styles.voiceAction, { backgroundColor: colors.accentFill }]}>
         <Icon name="mic" size={19} color={colors.onAccent} />
         <Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Ask Chloe</Text>
@@ -260,7 +262,7 @@ const styles = StyleSheet.create({
   groupLabel: { fontFamily: 'Figtree_700Bold', fontSize: 12, paddingHorizontal: 9, marginVertical: 5 },
   sideTools: { borderTopWidth: 1, marginTop: 10, paddingTop: 10, gap: 3 },
   side: { position: 'absolute', top: 12, bottom: 12, left: 12, width: 224, borderWidth: 1, paddingHorizontal: 12, paddingTop: 18, paddingBottom: 12, zIndex: 20 },
-  voiceAction: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, flexShrink:0, borderRadius: 12, paddingHorizontal: 14, marginBottom: 8 },
+  voiceAction: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, flexShrink:0, borderRadius: 12, marginTop:8, paddingHorizontal: 14, marginBottom: 8 },
 
 });
 

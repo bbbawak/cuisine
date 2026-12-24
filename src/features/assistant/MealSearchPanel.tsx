@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import {useTheme} from '@/theme/ThemeProvider';
+import type {ThemeColors} from '@/theme/tokens';
+import { useEffect, useState, useMemo } from 'react';
 import { AccessibilityInfo, Animated, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 const MATCHING = new Set(['Finding store', 'Checking products']);
@@ -49,6 +51,7 @@ function sourceUrl(row: Row) {
 }
 
 function Pulse({ active }: { active: boolean }) {
+  const {colors}=useTheme();const styles=useMemo(()=>mealStyles(colors),[colors]);
   const opacity = useState(() => new Animated.Value(1))[0];
   const [reduce, setReduce] = useState(false);
   useEffect(() => {
@@ -80,6 +83,7 @@ export function MealSearchPanel({
   onRetry: (retailer: string) => void;
   onToggle: (key: 'sourcesOpen' | 'itemsOpen') => void;
 }) {
+  const {colors}=useTheme();const styles=useMemo(()=>mealStyles(colors),[colors]);
   const card = panel.card;
   const title = card?.title || panel.title;
   const servings = card?.servings || panel.servings;
@@ -176,34 +180,35 @@ export function MealSearchPanel({
   );
 }
 
-const styles = StyleSheet.create({
+function mealStyles(colors:ThemeColors){return StyleSheet.create({
   panel: {
     marginTop: 8,
     paddingHorizontal: 18,
     paddingVertical: 20,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: '#E4DDD2',
-    backgroundColor: '#F7F4EE',
+    borderColor: colors.line,
+    backgroundColor: colors.surface,
     gap: 8,
   },
-  title: { color: '#24231F', fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
-  context: { color: '#5C584F', fontFamily: 'Figtree_500Medium', fontSize: 15, lineHeight: 20 },
-  quiet: { color: '#6E6A60', fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18 },
+  title: { color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
+  context: { color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 15, lineHeight: 20 },
+  quiet: { color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18 },
   sr: { position: 'absolute', width: 1, height: 1, overflow: 'hidden' },
   rows: { marginTop: 10, gap: 16 },
   row: { gap: 2 },
   line: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   nameHit: { flex: 1 },
-  store: { flex: 1, color: '#3E463F', fontFamily: 'Figtree_500Medium', fontSize: 16 },
-  status: { color: '#6E6A60', fontFamily: 'Figtree_400Regular', fontSize: 15, textAlign: 'right' },
-  price: { color: '#24231F', fontFamily: 'Figtree_600SemiBold', fontSize: 22, fontVariant: ['tabular-nums'] },
-  priceLead: { color: '#1F4D38' },
-  note: { color: '#5C584F', fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18, textAlign: 'right' },
-  gap: { color: '#24231F', fontFamily: 'Figtree_500Medium', fontSize: 15, marginTop: 6 },
+  store: { flex: 1, color: colors.text, fontFamily: 'Figtree_500Medium', fontSize: 16 },
+  status: { color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, textAlign: 'right' },
+  price: { color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 22, fontVariant: ['tabular-nums'] },
+  priceLead: { color: colors.accent },
+  note: { color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18, textAlign: 'right' },
+  gap: { color: colors.text, fontFamily: 'Figtree_500Medium', fontSize: 15, marginTop: 6 },
   textHit: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
-  textAction: { color: '#1F4D38', fontFamily: 'Figtree_500Medium', fontSize: 15 },
+  textAction: { color: colors.accent, fontFamily: 'Figtree_500Medium', fontSize: 15 },
   actions: { flexDirection: 'row', gap: 22 },
   detail: { paddingVertical: 2 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#1F4D38', marginBottom: 2 },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.accent, marginBottom: 2 },
 });
+}
