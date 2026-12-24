@@ -17,7 +17,7 @@ const ITEMS: { key: string; label: string; href: string; icon: IconName }[] = [
   { key: 'home', label: 'Home', href: '/home', icon: 'home' },
   { key: 'discover', label: 'Discover', href: '/home/discover', icon: 'explore' },
   { key: 'kitchen', label: 'Kitchen', href: '/kitchen', icon: 'basket' },
-  { key: 'more', label: 'More', href: '/menu', icon: 'user' },
+  { key: 'community', label: 'Community', href: '/challenges/feed', icon: 'users' },
 ];
 
 // Which tab a screen belongs to. Cooking mode, recipes and Discover keep the tab they were opened from
@@ -55,7 +55,8 @@ function section(pathname: string) {
 
 function selected(pathname: string, key: string) {
   const active = section(pathname);
-  if (key === 'discover') return active === 'discover' || active === 'community';
+  if (key === 'discover') return active === 'discover';
+  if (key === 'community') return active === 'community';
   if (key === 'kitchen') return active === 'kitchen';
   if (key === 'more') return active === 'more' || active === 'plan' || active === 'create';
   return active === key;
@@ -106,7 +107,7 @@ export function TabBar(_props: BottomTabBarProps) {
   if (wide) return <>{!chloeOpen ? <Sidebar pathname={pathname} onOpen={go} onTalk={talk} /> : null}{assistants}</>;
 
   return (
-    <>{!chloeOpen ? (<Glass tone="strong" kind="frosted" radius={26} blur={28}
+    <>{!chloeOpen ? (<Glass tone="strong" kind="frosted" radius={0} blur={22}
       {...({ dataSet: { chrome: 'true' } } as object)}
       style={[
         styles.bar,
@@ -118,7 +119,7 @@ export function TabBar(_props: BottomTabBarProps) {
     >
       {ITEMS.map((item, index) => (
         <React.Fragment key={item.key}>
-          {index === 2 ? (
+          {index === -1 ? (
             <Pressable accessibilityRole="button" accessibilityLabel="Ask Chloe" onPress={talk} style={[styles.mic, { width: width < 380 ? 48 : 64 }]}>
               <View style={[styles.micInner, { backgroundColor: colors.accentFill }]}><Icon name="mic" size={24} color={colors.onAccent} /></View>
               <Text numberOfLines={1} style={[styles.micLabel, { color: colors.accent }]}>Chloe</Text>
@@ -132,6 +133,7 @@ export function TabBar(_props: BottomTabBarProps) {
           />
         </React.Fragment>
       ))}
+      <Pressable accessibilityRole="button" accessibilityLabel="Ask Chloe" onPress={talk} style={styles.tab}><View style={[styles.micInner,{backgroundColor:colors.accentFill}]}><Icon name="sparkle" size={20} color={colors.onAccent}/></View><Text style={[styles.micLabel,{color:colors.accent}]}>Chloe</Text></Pressable>
     </Glass>) : null}{assistants}</>
   );
 }
@@ -155,50 +157,9 @@ const SIDE_SECONDARY: { key: string; label: string; access: string; href: string
   { key: 'menu', label: 'All destinations', access: 'All destinations', href: '/menu', icon: 'more' },
 ];
 
-function Sidebar({ pathname, onOpen, onTalk }: { pathname: string; onOpen: (href: string) => void; onTalk: () => void }) {
-  const { colors } = useTheme();
-  const router = useRouter();
-  const link = (item: (typeof SIDE_PRIMARY)[number]) => {
-    const on = sidebarSelected(pathname, item.key);
-    return (
-      <Pressable key={item.key} accessibilityRole="button" aria-current={on ? 'page' : undefined}
-        accessibilityState={{ selected: on }} accessibilityLabel={item.access} onPress={() => onOpen(item.href)}
-        style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
-          styles.sideLink,
-          { backgroundColor: on ? colors.accentSoft : hovered || pressed ? colors.surfaceSoft : 'transparent', borderLeftWidth:2, borderLeftColor:on?colors.accent:'transparent' },
-        ]}>
-        <View style={[styles.sideGlyph, { backgroundColor: 'transparent' }]}>
-          <Icon name={item.icon} size={17} color={on ? colors.accent : colors.textMuted} />
-        </View>
-        <Text style={{ color: on ? colors.accent : colors.text, fontFamily: on ? 'Figtree_700Bold' : 'Figtree_600SemiBold', fontSize: 14 }}>{item.label}</Text>
-      </Pressable>
-    );
-  };
-  return (
-    <Glass tone="strong" kind="frosted" radius={18} blur={28} {...({ dataSet: { chrome: 'true' } } as object)} style={[styles.side, { borderColor: colors.line }]}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Cuisine home" onPress={() => onOpen('/home')} style={styles.brand}>
-        <Text style={[styles.sideWordmark, { color: colors.text }]}>cuisine<Text style={{ color: colors.terracotta }}>.</Text></Text>
-      </Pressable>
-      <Animated.ScrollView accessibilityLabel="Cuisine navigation" style={{ flex: 1, minHeight:0, flexShrink:1 }} contentContainerStyle={styles.sideContent} showsVerticalScrollIndicator={false}>
-        <Text style={[styles.groupLabel, { color: colors.textMuted }]}>Discover and cook</Text>
-        {SIDE_PRIMARY.map(link)}
-        <View style={[styles.sideTools, { borderColor: colors.line }]}>
-          <Text style={[styles.groupLabel, { color: colors.textMuted }]}>Your space</Text>
-          {SIDE_SECONDARY.map(link)}
-        </View>
-      </Animated.ScrollView>
-      <AppearanceControl label />
-      <Pressable accessibilityRole="button" accessibilityLabel="Ask Chloe" onPress={onTalk} style={[styles.voiceAction, { backgroundColor: colors.accentFill }]}>
-        <Icon name="mic" size={19} color={colors.onAccent} />
-        <Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Ask Chloe</Text>
-      </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel="Profile" onPress={() => router.push('/profile')} accessibilityState={{ selected: sidebarSelected(pathname, 'profile') }}
-        style={[styles.sideLink, { backgroundColor: sidebarSelected(pathname, 'profile') ? colors.accentSoft : 'transparent' }]}>
-        <View style={[styles.sideGlyph, { backgroundColor: colors.accentSoft }]}><Icon name="user" size={17} color={colors.accent} /></View>
-        <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>Profile</Text>
-      </Pressable>
-    </Glass>
-  );
+function Sidebar({pathname,onOpen,onTalk}:{pathname:string;onOpen:(href:string)=>void;onTalk:()=>void}) {
+ const {colors}=useTheme();const router=useRouter();const links=[SIDE_PRIMARY[0],SIDE_PRIMARY[1],SIDE_PRIMARY[3],SIDE_PRIMARY[2],SIDE_PRIMARY[4]];
+ return <Glass tone="strong" kind="frosted" radius={0} blur={24} style={{position:'absolute',top:0,left:0,right:0,height:72,zIndex:20,paddingHorizontal:26,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12,borderBottomWidth:1,borderColor:colors.line}}><Pressable accessibilityRole="button" accessibilityLabel="Cuisine home" onPress={()=>onOpen('/home')} style={{minHeight:44,flexDirection:'row',alignItems:'center',gap:8}}><View style={{width:30,height:30,borderRadius:11,backgroundColor:colors.accentFill,justifyContent:'center',alignItems:'center'}}><Icon name="utensils" size={17} color={colors.onAccent}/></View><Text style={{fontFamily:'Figtree_700Bold',fontSize:24,letterSpacing:-1.1,color:colors.text}}>cuisine.</Text></Pressable><View style={{flexDirection:'row',alignItems:'center',gap:8}}>{links.map(item=>{const on=sidebarSelected(pathname,item.key);return <Pressable key={item.key} accessibilityRole="button" accessibilityLabel={item.access} accessibilityState={{selected:on}} onPress={()=>onOpen(item.href)} style={{minHeight:46,paddingHorizontal:12,flexDirection:'row',alignItems:'center',gap:7,borderBottomWidth:2,borderBottomColor:on?colors.accent:'transparent'}}><Icon name={item.icon} size={19} color={on?colors.accent:colors.textMuted}/><Text style={{fontFamily:on?'Figtree_700Bold':'Figtree_500Medium',fontSize:14,color:on?colors.text:colors.textMuted}}>{item.label}</Text></Pressable>})}</View><View style={{flexDirection:'row',alignItems:'center',gap:6}}><AppearanceControl/><Pressable accessibilityRole="button" accessibilityLabel="All destinations" onPress={()=>onOpen('/menu')} style={{minHeight:44,minWidth:44,alignItems:'center',justifyContent:'center'}}><Icon name="list" size={22} color={colors.text}/></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Profile" onPress={()=>router.push('/profile')} style={{minHeight:44,minWidth:44,alignItems:'center',justifyContent:'center'}}><Icon name="user" size={21} color={colors.text}/></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Ask Chloe" onPress={onTalk} style={{minHeight:44,paddingHorizontal:15,borderRadius:14,flexDirection:'row',gap:7,alignItems:'center',backgroundColor:colors.accentFill}}><Icon name="sparkle" size={18} color={colors.onAccent}/><Text style={{fontFamily:'Figtree_700Bold',fontSize:13,color:colors.onAccent}}>Chloe</Text></Pressable></View></Glass>;
 }
 
 function TabItem({
@@ -228,7 +189,7 @@ function TabItem({
       <Animated.View style={[styles.iconWrap, press.style, { backgroundColor: on ? colors.accentSoft : 'transparent' }]}>
         <Icon name={item.icon} color={on ? colors.accent : colors.textMuted} strokeWidth={on ? 2.2 : 1.8} />
       </Animated.View>
-      <Text style={[styles.label, { color: on ? colors.accent : colors.textMuted, fontSize: narrow ? 11 : 12 }]} numberOfLines={1}>
+      <Text style={[styles.label, { color: on ? colors.accent : colors.textMuted, fontSize: narrow ? 10 : 11 }]} numberOfLines={1}>
         {item.label}
       </Text>
     </Pressable>
@@ -237,22 +198,22 @@ function TabItem({
 
 const styles = StyleSheet.create({
   bar: {
-    borderWidth: 1, marginHorizontal: 12, marginBottom: 7, marginTop: 4,
+    borderTopWidth: 1, marginHorizontal: 0, marginBottom: 0, marginTop: 0,
     flexDirection: 'row',
-    paddingTop: 7,
-    paddingHorizontal: 8,
+    paddingTop: 5,
+    paddingHorizontal: 6, width:'100%', alignSelf:'stretch',
   },
   tab: {
-    flex: 1,
-    minHeight: 52,
+    flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0,
+    minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,
   },
   mic: { width: 64, alignItems: 'center', justifyContent: 'center', minHeight: 56 },
   micLabel: { fontFamily: 'Figtree_600SemiBold', fontSize: 10 },
-  micInner: { width: 52, height: 52, borderRadius: 26, borderWidth:1, borderColor:'rgba(255,255,255,0.55)', alignItems: 'center', justifyContent: 'center' },
-  iconWrap: { minWidth: 44, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  micInner: { width: 30, height: 30, borderRadius: 12, borderWidth:1, borderColor:'rgba(255,255,255,0.55)', alignItems: 'center', justifyContent: 'center' },
+  iconWrap: { minWidth: 40, height: 29, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   label: { fontFamily: 'Figtree_600SemiBold', fontSize: 11 },
   brand: { alignItems: 'flex-start', justifyContent: 'center', paddingHorizontal: 10, minHeight: 54, marginBottom: 12 },
   sideWordmark: { fontFamily: 'Fraunces_600SemiBold', fontSize: 37, letterSpacing: -1.4 },
@@ -273,7 +234,7 @@ export function WithNavigation({ children }: { children: React.ReactNode }) {
   const wide = width >= 1024;
   return (
     <View style={{ flex: 1 }}>
-      <View style={{ flex: 1, marginLeft: wide ? 248 : 0 }}>{children}</View>
+      <View style={{ flex: 1, marginTop: wide ? 72 : 0 }}>{children}</View>
       <TabBar {...({} as BottomTabBarProps)} />
     </View>
   );

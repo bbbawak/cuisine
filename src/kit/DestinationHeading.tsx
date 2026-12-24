@@ -28,7 +28,7 @@ export function DestinationHeading({ title, detail, children, icon, kicker, tone
         </View> : null}
         <View style={styles.copy}>
           {kicker ? <Text style={[styles.kicker, { color: feature ? colors.lime : colors.accent }]}>{kicker}</Text> : null}
-          <Text accessibilityRole="header" style={[styles.title, compact && { fontSize: 30, lineHeight: 37 }, { color: feature ? colors.washInk : colors.text }]}>{title}</Text>
+          <Text accessibilityRole="header" style={[styles.title, compact && { fontSize: 27, lineHeight: 33 }, { color: feature ? colors.washInk : colors.text }]}>{title}</Text>
           {detail ? <Text style={[styles.detail, { color: feature ? colors.washMuted : colors.textMuted }]}>{detail}</Text> : null}
         </View>
       </View>
@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
   medallion: { width: 34, height: 38, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   copy: { flexGrow: 1, flexShrink: 1, flexBasis: 160, gap: 6 },
   kicker: { fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase' },
-  title: { fontFamily: 'Fraunces_600SemiBold', fontSize: 42, lineHeight: 49, letterSpacing: -1.3 },
+  title: { fontFamily: 'Figtree_700Bold', fontSize: 34, lineHeight: 40, letterSpacing: -1.1 },
   detail: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 },
   actions: { flexShrink: 1, alignItems: 'flex-start' },
   featureActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center', flexShrink: 1 },

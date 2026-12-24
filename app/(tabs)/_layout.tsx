@@ -13,9 +13,9 @@ export default function TabsLayout() {
       tabBar={(props) => <TabBar {...props} />}
       sceneContainerStyle={{
         backgroundColor: 'transparent',
-        marginTop: 0,
+        marginTop: wide ? 72 : 0,
         // Room for the wide-screen sidebar, so it never covers a page.
-        marginLeft: wide ? 248 : 0,
+        marginLeft: 0,
         // The bottom tab bar already reserves its own height.
         marginBottom: 0,
       }}

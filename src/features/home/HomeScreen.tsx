@@ -63,44 +63,10 @@ export function HomeScreen() {
   const [meal, setMeal] = useState<HomeMeal>(() => homeMealAt(new Date().getHours()));
   const { width } = useWindowDimensions();
 
-  return (
-    <Page title="Home" bare wide>
-      <Rise><View style={{gap:8,zIndex:2}}>
-        <ChloePanel wide={width >= 1024} />
-        <HomeSearch />
-      </View></Rise>
-      <Rise index={1}><View style={{gap:8}}>
-        <View accessibilityLabel="Choose a meal" style={{flexDirection:'row',gap:4,backgroundColor:colors.surfaceSoft,borderRadius:13,padding:4}}>
-          {(['breakfast', 'lunch', 'dinner'] as const).map((part) => (
-            <Tap key={part} accessibilityState={{ selected: meal === part }} onPress={() => setMeal(part)}
-              style={{flex:1,minHeight:42,justifyContent:'center',alignItems:'center',borderRadius:10,backgroundColor:meal===part?colors.accentFill:'transparent'}}>
-              <Text style={{fontFamily:'Figtree_700Bold',color:meal===part?colors.onAccent:colors.textMuted,fontSize:14,textAlign:'center',minWidth:0,width:'100%'}}>
-                {part[0].toUpperCase() + part.slice(1)}
-              </Text>
-            </Tap>
-          ))}
-        </View>
-        <MealShelf key={meal} meal={meal} title={meal === 'breakfast' ? 'Breakfast today' : meal === 'lunch' ? 'Lunch ideas' : 'Dinner tonight'} note="Three ideas. Something for the time you have." />
-      </View></Rise>
-      <Rise index={2}><View style={{backgroundColor:colors.surface,borderRadius:22,padding:14,gap:12,borderWidth:1,borderColor:colors.line}}>
-        <Text accessibilityRole="header" style={{fontFamily:'Fraunces_600SemiBold',fontSize:24,color:colors.text}}>Start with your kitchen</Text>
-        <View style={{flexDirection:'row',gap:8}}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Use my pantry" onPress={()=>router.push('/home/ingredients-discovery?pantry=1')} style={{flex:1,minHeight:66,backgroundColor:colors.accentSoft,borderRadius:14,padding:10,gap:7,justifyContent:'center'}}><Icon name="basket" size={22} color={colors.accent}/><Text style={{fontFamily:'Figtree_600SemiBold',color:colors.accent}}>Use my pantry</Text></Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="Under 30 min" onPress={()=>router.push({ pathname: '/explore', params: { meal, time: '30', mode: 'all' } })} style={{flex:1,minHeight:66,backgroundColor:colors.surfaceSoft,borderRadius:14,padding:10,gap:7,justifyContent:'center'}}><Icon name="clock" size={22} color={colors.accent}/><Text style={{fontFamily:'Figtree_600SemiBold',color:colors.accent}}>Under 30 min</Text></Pressable>
-        </View>
-        <HomeShortcuts />
-      </View></Rise>
-      <CookingBoard tools={false} hideEmpty quiet />
-      <Rise index={2}><View style={{ borderTopWidth:1,borderTopColor:colors.line,paddingVertical:22,gap:8 }}>
-        <Text accessibilityRole="header" style={[styles.dinnerName, { color: colors.text }]}>Explore the world by dish</Text>
-        <Text style={[styles.dinnerMeta, { color: colors.textMuted }]}>Find recipes by country, cuisine, or occasion. Start anywhere.</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 5 }}>
-          <Chip label="Browse all cuisines" primary onPress={() => router.push('/home/atlas')} />
-          <Chip label="Watch cooking reels" onPress={() => router.push('/home/discover')} />
-        </View>
-      </View></Rise>
-    </Page>
-  );
+  const large=width>=1024;
+  const tools=[{label:'Plan your week',detail:'Meals & prep',icon:'cal',href:'/home/meal-plan'},{label:'Groceries',detail:'Shopping lists',icon:'cart',href:'/cookbook/shopping'},{label:'Pantry',detail:'Use what you have',icon:'basket',href:'/kitchen'},{label:'Dining out',detail:'Explore nearby',icon:'utensils',href:'/home/dining'}] as const;
+  return <Page title="Home" bare wide><Rise><View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'flex-end',gap:12}}><View style={{gap:3,flex:1,minWidth:0}}><Text style={{fontFamily:'Figtree_600SemiBold',color:colors.textMuted,fontSize:12,letterSpacing:1.4,textTransform:'uppercase'}}>{new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}</Text><Text accessibilityRole="header" style={{fontFamily:'Figtree_700Bold',fontSize:large?38:28,lineHeight:large?43:33,letterSpacing:-1.2,color:colors.text}}>Your daily kitchen.</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Saved recipes" onPress={()=>router.push('/cookbook?section=saved')} style={{width:44,height:44,borderRadius:16,backgroundColor:colors.surfaceSoft,justifyContent:'center',alignItems:'center'}}><Icon name="bookmark" size={20} color={colors.text}/></Pressable></View></Rise><View style={{flexDirection:large?'row':'column',gap:large?24:16,alignItems:'flex-start'}}><View style={{flex:large?1:undefined,width:large?'66%':'100%',minWidth:0,gap:16}}><Rise index={1}><View style={{gap:12,zIndex:2,borderRadius:22,padding:14,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.line}}><ChloePanel wide={large}/><HomeSearch/></View></Rise><Rise index={2}><View style={{gap:12}}><View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:6}}><Text style={{fontFamily:'Figtree_700Bold',fontSize:large?24:20,color:colors.text,letterSpacing:-0.5}}>Your next meal</Text><Pressable accessibilityRole="link" onPress={()=>router.push('/explore')}><Text style={{fontFamily:'Figtree_600SemiBold',fontSize:13,color:colors.accent}}>Explore all →</Text></Pressable></View><View accessibilityLabel="Choose a meal" style={{flexDirection:'row',gap:8}}>{(['breakfast','lunch','dinner'] as const).map(part=><Pressable key={part} accessibilityRole="button" accessibilityState={{selected:meal===part}} onPress={()=>setMeal(part)} style={{minHeight:36,paddingHorizontal:16,borderRadius:22,justifyContent:'center',backgroundColor:meal===part?colors.accentFill:colors.surfaceSoft}}><Text style={{fontFamily:'Figtree_600SemiBold',fontSize:13,color:meal===part?colors.onAccent:colors.textMuted}}>{part[0].toUpperCase()+part.slice(1)}</Text></Pressable>)}</View><MealShelf key={meal} meal={meal} title={meal==='breakfast'?'Breakfast today':meal==='lunch'?'Lunch ideas':'Dinner tonight'} note="Three ideas. Something for the time you have."/></View></Rise><Discover wide={large}/></View><View style={{width:large?'32%':'100%',gap:16,minWidth:0}}><Rise index={1}><View style={{padding:16,borderRadius:22,backgroundColor:colors.surface,gap:12}}><Text style={{fontFamily:'Figtree_700Bold',fontSize:21,letterSpacing:-0.5,color:colors.text}}>Make it happen</Text><View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{tools.map(t=><Pressable key={t.href} accessibilityRole="link" accessibilityLabel={t.label} onPress={()=>router.push(t.href as never)} style={{flexBasis:'46%',flexGrow:1,minHeight:80,padding:12,borderRadius:16,backgroundColor:colors.surfaceSoft,gap:5}}><Icon name={t.icon} size={22} color={colors.accent}/><Text style={{fontFamily:'Figtree_700Bold',fontSize:15,color:colors.text}}>{t.label}</Text><Text style={{fontSize:12,color:colors.textMuted}}>{t.detail}</Text></Pressable>)}</View></View></Rise><Rise index={2}><View style={{gap:10}}><Text style={{fontFamily:'Figtree_700Bold',fontSize:21,color:colors.text}}>Cook smarter</Text><Chip label="Use my pantry" primary onPress={()=>router.push('/home/ingredients-discovery?pantry=1')}/><Chip label="Under 30 min" onPress={()=>router.push({pathname:'/explore',params:{meal,time:'30',mode:'all'}})}/><HomeShortcuts/></View></Rise><CookingBoard tools={false} hideEmpty quiet/><Chip label="Browse all cuisines" primary onPress={()=>router.push('/home/atlas')}/><Chip label="Watch cooking reels" onPress={()=>router.push('/home/discover')}/></View></View></Page>;
+
 }
 
 function mealCard(recipe: Recipe): HomeCard {
@@ -133,6 +99,13 @@ function mealCards(recipes: Recipe[], meal: string, limit = 12) {
     if (items.length >= limit) break;
   }
   return items;
+}
+
+// Keep the card-level photo failure contract consistent for both Home card layouts.
+// DishPhoto reports decode/network failures; the shelf marks the card unavailable
+// so curation can choose another verified photograph or show a safe empty state.
+function HomeMealPhoto({ onPhotoFailed, ...props }: Omit<React.ComponentProps<typeof DishPhoto>, 'onImageFailed'> & { onPhotoFailed: () => void }) {
+  return <DishPhoto {...props} onImageFailed={onPhotoFailed} />;
 }
 
 function MealShelf({ meal, title, note }: { meal: HomeMeal; title: string; note: string }) {
@@ -179,39 +152,9 @@ function MealShelf({ meal, title, note }: { meal: HomeMeal; title: string; note:
   const shelfNote = source === 'written' ? 'From Chloe’s recipe collection' : source === 'mixed'
     ? 'Live suggestions and Chloe’s recipe collection' : note;
   if (items.length) {
-    const lead = items.find((card) => canDisplayRecipePhoto(card) && !failedPhotos.has(photoKey(card))) || items[0];
-    const more = items.filter((card) => card.id !== lead.id);
-    const pictured = canDisplayRecipePhoto(lead) && !failedPhotos.has(photoKey(lead));
-    const wide = width >= 1024;
-    const leadKey = photoKey(lead);
-    const contentWidth = Math.min(width >= 1024 ? width - 312 : width - (width < 360 ? 24 : width < 720 ? 32 : 48), 1180);
-    const cardWidth = Math.max(122, Math.floor((contentWidth - 12) / 2));
-    return <View style={{ gap: 14 }}>
-      {error ? <Pressable accessibilityRole="button" onPress={reload}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Retry live suggestions</Text></Pressable> : null}
-      <Rise key={lead.id}><Pressable accessibilityRole="link" accessibilityLabel={`Open recipe: ${lead.title}`}
-        onPress={() => router.push(dishPath(lead) as never)}
-        style={({pressed})=>({borderRadius:22,overflow:'hidden',minHeight:pictured?(wide?415:324):145,justifyContent:'flex-end',backgroundColor:pictured?colors.wash:colors.surface,borderWidth:pictured?0:1,borderColor:colors.line,opacity:pressed?0.92:1})}>
-        {pictured?<>
-          <DishPhoto key={leadKey} recipe={cardRecipe(lead)} priority slot={wide?960:640} style={StyleSheet.absoluteFillObject}
-            onImageLoaded={()=>setLoadedPhoto(leadKey)} onImageFailed={()=>markFailed(lead)} />
-          <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,0.02)','rgba(0,0,0,0.22)','rgba(0,0,0,0.88)']} locations={[0,0.34,1]} style={StyleSheet.absoluteFillObject}/>
-          {loadedPhoto===leadKey&&lead.imageSource==='generated'?<Glass kind="clear" tone="darkStrong" radius={10} style={{position:'absolute',top:13,right:13,paddingVertical:5,paddingHorizontal:8}}><Text style={{fontFamily:'Figtree_600SemiBold',color:'#FFF9F1',fontSize:12}}>AI image</Text></Glass>:null}
-        </>:null}
-        <View style={{padding:wide?26:17,gap:5,flexDirection:wide?'row':'column',alignItems:wide?'flex-end':'flex-start'}}>
-          <View style={{flex:wide?1:undefined,minWidth:0,gap:4}}>
-            <Text style={[styles.dinnerKicker,{color:pictured?'#E2F0D7':colors.accent}]}>{title.toUpperCase()} · TODAY’S PICK</Text>
-            <Text style={{fontFamily:'Fraunces_600SemiBold',fontSize:wide?46:33,lineHeight:wide?51:37,letterSpacing:-0.8,color:pictured?'#FFF9F1':colors.text}}>{lead.title}</Text>
-            <Text style={{fontFamily:'Figtree_500Medium',fontSize:15,color:pictured?'#FFF9F1':colors.textMuted}}>{cardLine(lead)}</Text>
-          </View>
-          <View style={{flexDirection:'row',gap:8,alignItems:'center',paddingVertical:9,paddingHorizontal:wide?16:0,borderRadius:10,backgroundColor:wide&&pictured?'rgba(255,255,255,0.14)':'transparent'}}><Text style={{fontFamily:'Figtree_700Bold',fontSize:14,color:pictured?'#FFF9F1':colors.accent}}>View recipe →</Text></View>
-        </View>
-      </Pressable></Rise>
-      <Heading title={title} note={shelfNote} href={href} more="More recipes" />
-      {more.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-        {more.map((card) => <DishCard key={card.id} card={card} width={cardWidth} photoUnavailable={failedPhotos.has(photoKey(card))} onPhotoFailed={() => markFailed(card)} imageHeight={wide ? Math.min(215, Math.round(cardWidth * 0.52)) : Math.round(cardWidth * 0.78)} />)}
-      </View> : null}
-    </View>;
+    const cards=items.slice(0,3);const wide=width>=1024;const render=(card:HomeCard,index:number)=>{const pictured=canDisplayRecipePhoto(card)&&!failedPhotos.has(photoKey(card));return <Pressable key={card.id} accessibilityRole="link" accessibilityLabel={`Open recipe: ${card.title}`} onPress={()=>router.push(dishPath(card) as never)} style={{flex:1,minWidth:0,gap:8}}><View style={{height:wide?195:148,borderRadius:18,overflow:'hidden',backgroundColor:colors.surfaceSoft}}>{pictured?<><HomeMealPhoto recipe={cardRecipe(card)} priority slot={640} style={StyleSheet.absoluteFillObject} onPhotoFailed={() => markFailed(card)}/>{card.imageSource==='generated'?<Text style={{position:'absolute',bottom:7,left:7,color:'#FFF',fontSize:10,backgroundColor:'rgba(0,0,0,.75)',padding:4}}>AI image</Text>:null}</>:<View style={{flex:1,alignItems:'center',justifyContent:'center'}}><Icon name="utensils" size={28} color={colors.textMuted}/></View>}<View style={{position:'absolute',top:9,right:9,borderRadius:12,backgroundColor:'rgba(0,0,0,.57)',paddingHorizontal:8,paddingVertical:5}}><Text style={{fontFamily:'Figtree_600SemiBold',fontSize:11,color:'#FFF'}}>{index===0?'Today':`${card.minutes||'—'} min`}</Text></View></View><Text numberOfLines={2} style={{fontFamily:'Figtree_700Bold',fontSize:17,letterSpacing:-.4,lineHeight:22,color:colors.text}}>{card.title}</Text><Text numberOfLines={1} style={{fontFamily:'Figtree_500Medium',fontSize:12,color:colors.textMuted}}>{cardLine(card)}</Text></Pressable>};return <View style={{gap:12}}>{error?<Pressable accessibilityRole="button" onPress={reload}><Text style={{color:colors.accent}}>Retry live suggestions</Text></Pressable>:null}<Text style={{fontSize:12,color:colors.textMuted}}>{shelfNote}</Text><View style={{flexDirection:'row',gap:12}}>{cards.slice(0,wide?3:2).map(render)}</View>{!wide&&cards[2]?<Pressable accessibilityRole="link" accessibilityLabel={`Open recipe: ${cards[2].title}`} onPress={()=>router.push(dishPath(cards[2]) as never)} style={{flexDirection:'row',alignItems:'center',gap:12,backgroundColor:colors.surface,padding:8,borderRadius:16}}>{canDisplayRecipePhoto(cards[2])&&!failedPhotos.has(photoKey(cards[2]))?<HomeMealPhoto recipe={cardRecipe(cards[2])} priority slot={320} style={{height:64,width:82,borderRadius:12}} onPhotoFailed={() => markFailed(cards[2])}/>:null}<View style={{flex:1,minWidth:0,gap:3}}><Text style={{fontFamily:'Figtree_700Bold',color:colors.text,fontSize:15}}>{cards[2].title}</Text><Text style={{color:colors.textMuted,fontSize:12}}>{cardLine(cards[2])}</Text></View><Icon name="chev" color={colors.accent}/></Pressable>:null}<Pressable accessibilityRole="link" onPress={()=>router.push(href as never)} style={{minHeight:42,alignItems:'center',justifyContent:'center',borderRadius:12,borderWidth:1,borderColor:colors.line}}><Text style={{fontFamily:'Figtree_600SemiBold',color:colors.accent}}>More {title.toLowerCase()} →</Text></Pressable></View>;
   }
+
   if (loading) return <RailSkeleton />;
   return <View style={{ gap: 6 }}>
     <Heading title={title} note={note} href={href} />
@@ -507,7 +450,7 @@ function HomeSearch() {
   return <View style={{ gap: 8, zIndex: 2 }}>
     <View style={[styles.search, { backgroundColor: colors.surface, borderColor: open ? colors.accent : colors.line }, reduce ? null : ({ transitionProperty: 'border-color', transitionDuration: '180ms' } as object)]}>
       <Icon name="search" size={18} color={colors.textMuted} />
-      <TextInput value={query} onChangeText={(value) => { setQuery(value); setOpen(true); setActive(-1); setNote(''); }} onFocus={() => { if (blurTimer.current) clearTimeout(blurTimer.current); setOpen(true); }} onBlur={() => { blurTimer.current = setTimeout(() => setOpen(false), 250); }} onSubmitEditing={submit} onKeyPress={(event) => { const key = event.nativeEvent.key; if (!show) return; if (key === 'ArrowDown' || key === 'ArrowUp') { event.preventDefault(); setActive((old) => suggestKeys(key, old, dish.rows.length)); } else if (key === 'Escape') setOpen(false); }} accessibilityLabel="Search recipes, ingredients, cuisines or countries" {...(Platform.OS === 'web' ? { role: 'searchbox' } : { accessibilityRole: 'search' as const })}       placeholder="What would you like to cook?" placeholderTextColor={colors.textMuted} returnKeyType="search" autoCorrect={false} maxLength={120} style={[styles.searchText, { color: colors.text, minWidth: 0, outlineStyle: 'none' } as object]} />
+      <TextInput value={query} onChangeText={(value) => { setQuery(value); setOpen(true); setActive(-1); setNote(''); }} onFocus={() => { if (blurTimer.current) clearTimeout(blurTimer.current); setOpen(true); }} onBlur={() => { blurTimer.current = setTimeout(() => setOpen(false), 250); }} onSubmitEditing={submit} onKeyPress={(event) => { const key = event.nativeEvent.key; if (!show) return; if (key === 'ArrowDown' || key === 'ArrowUp') { event.preventDefault(); setActive((old) => suggestKeys(key, old, dish.rows.length)); } else if (key === 'Escape') setOpen(false); }} accessibilityLabel="Search recipes, ingredients, cuisines or countries" {...(Platform.OS === 'web' ? { role: 'searchbox' } : { accessibilityRole: 'search' as const })}       placeholder="Ask about a meal or ingredient…" placeholderTextColor={colors.textMuted} returnKeyType="search" autoCorrect={false} maxLength={120} style={[styles.searchText, { color: colors.text, minWidth: 0, outlineStyle: 'none' } as object]} />
       <Pressable accessibilityRole="button" accessibilityLabel="Search recipes" onPress={submit}
         style={({ pressed }) => [styles.mic, { backgroundColor: colors.accentFill, opacity: pressed ? 0.86 : 1 }]}>
         <Icon name="search" size={19} color={colors.onAccent} />
@@ -694,27 +637,7 @@ const CHLOE_SHORTCUTS: { label: string; href: string; icon: IconName }[] = [
 ];
 
 // Chloe's front door on Home: a compact dark panel with the live sphere and a voice button.
-function ChloePanel({ wide }: { wide: boolean }) {
-  const router = useRouter();
-  const { colors } = useTheme();
-  const talk = () => { if (!openChloeMode()) router.push('/home/assistant'); };
-  return (
-    <View style={[chloeStyles.panel,chloeStyles.panelWide,{paddingVertical:wide?14:9,paddingHorizontal:0}]}>
-      <View style={chloeStyles.top}>
-        <View style={chloeStyles.copy}>
-          <Text style={[chloeStyles.kicker,{color:colors.accent}]}>{new Date().getHours()<12?'Good morning':new Date().getHours()<18?'Good afternoon':'Good evening'}</Text>
-          <Text accessibilityRole="header" style={[chloeStyles.title, { color: colors.text, fontSize: wide ? 48 : 31, lineHeight: wide ? 52 : 34 }]}>What are we cooking?</Text>
-          {wide?<Text style={[chloeStyles.lead, { color: colors.textMuted }]}>Meal ideas, shopping lists and cooking help.</Text>:null}
-        </View>
-      </View>
-      <Pressable accessibilityRole="button" accessibilityLabel="Talk to Chloe" onPress={talk}
-        style={({pressed})=>[chloeStyles.talk,{flexDirection:wide?'row':'column',alignSelf:'center',gap:wide?8:2,paddingHorizontal:wide?14:0,opacity:pressed?0.78:1}]}>
-        <View style={{width:wide?58:48,height:wide?58:48,borderRadius:wide?29:24,alignItems:'center',justifyContent:'center',backgroundColor:colors.wash}}><IntelligenceSphere phase="idle" size={wide?50:40}/></View>
-        <Text style={{fontFamily:'Figtree_700Bold',color:colors.accent,fontSize:wide?15:12,lineHeight:16,textAlign:'center'}}>{wide?'Talk to Chloe':'Talk to Chloe'}</Text>
-      </Pressable>
-    </View>
-  );
-}
+function ChloePanel({wide}:{wide:boolean}){const router=useRouter();const {colors}=useTheme();const talk=()=>{if(!openChloeMode())router.push('/home/assistant')};return <View style={{flexDirection:'row',alignItems:'center',gap:12}}><View style={{width:54,height:54,borderRadius:20,alignItems:'center',justifyContent:'center',backgroundColor:colors.wash}}><IntelligenceSphere phase="idle" size={48}/></View><View style={{flex:1,minWidth:0,gap:3}}><Text style={{color:colors.accent,fontFamily:'Figtree_600SemiBold',fontSize:11,letterSpacing:1,textTransform:'uppercase'}}>CHLOE AI · COOKING COMPANION</Text><Text accessibilityRole="header" style={{fontFamily:'Figtree_700Bold',fontSize:wide?24:18,lineHeight:wide?29:22,letterSpacing:-.5,color:colors.text}}>What are we cooking?</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Talk to Chloe" onPress={talk} style={{width:44,height:44,borderRadius:15,alignItems:'center',justifyContent:'center',backgroundColor:colors.accentFill}}><Icon name="mic" size={22} color={colors.onAccent}/></Pressable></View>}
 
 // Put navigation outside the hero. It stays one tap away without hiding the meal picks below the fold.
 function HomeShortcuts() {
@@ -722,17 +645,18 @@ function HomeShortcuts() {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const compact = width < 620;
-  return <View style={chloeStyles.grid}>
+  const sidebar = width >= 1024;
+  return <View style={[chloeStyles.grid,sidebar&&{flexWrap:'wrap'}]}>
     {CHLOE_SHORTCUTS.map(item => (
       <Pressable key={item.label} accessibilityRole="link" accessibilityLabel={item.label}
         onPress={() => router.push(item.href as never)}
-        style={({ pressed }) => [chloeStyles.shortcut, compact && chloeStyles.shortcutCompact, {
+        style={({ pressed }) => [chloeStyles.shortcut, compact && chloeStyles.shortcutCompact, sidebar&&{flexBasis:'46%',minHeight:46,flexGrow:1}, {
           backgroundColor: pressed ? colors.surfaceSoft : 'transparent', borderColor: colors.line,
         }]}>
         <View style={[chloeStyles.shortcutBadge, { backgroundColor: 'transparent' }]}>
           <Icon name={item.icon} size={compact ? 18 : 21} color={colors.accent} />
         </View>
-        <Text numberOfLines={2} style={[chloeStyles.shortcutText, compact && { textAlign: 'center', fontSize: 12, lineHeight: 15 }, { color: colors.text }]}>{item.label}</Text>
+        <Text numberOfLines={1} style={[chloeStyles.shortcutText, compact && { textAlign: 'center', fontSize: 11, lineHeight: 15 }, { color: colors.text }]}>{item.label}</Text>
       </Pressable>
     ))}
   </View>;
@@ -744,7 +668,7 @@ const chloeStyles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: 12, flexGrow: 1, flexShrink: 1 },
   copy: { flex: 1, minWidth: 0, gap: 3 },
   kicker: { fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase' },
-  title: { fontFamily: 'Fraunces_600SemiBold', letterSpacing: -0.8 },
+  title: { fontFamily: 'Figtree_700Bold', letterSpacing: -0.8 },
   lead: { fontFamily: 'Figtree_400Regular', fontSize: 14, lineHeight: 19 },
   talk: { minHeight: 48, borderRadius: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   talkText: { fontFamily: 'Figtree_700Bold', fontSize: 16 },

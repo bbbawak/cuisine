@@ -139,7 +139,7 @@ export function Page({
   );
   return (
     <View style={{flex:1,backgroundColor:colors.background}}>
-    {!reduceTransparency?<LinearGradient pointerEvents="none" colors={scheme==='dark'?['#1C1B22',colors.background,colors.background]:['#F0EDF4',colors.background,'#FAFAF8']} locations={[0,0.58,1]} start={{x:0,y:0}} end={{x:1,y:0.9}} style={StyleSheet.absoluteFillObject}/>:null}
+    {!reduceTransparency?<LinearGradient pointerEvents="none" colors={scheme==='dark'?['#18191A',colors.background,colors.background]:['#F6F1EB',colors.background,'#FAFAF8']} locations={[0,0.58,1]} start={{x:0,y:0}} end={{x:1,y:0.9}} style={StyleSheet.absoluteFillObject}/>:null}
     <ScrollView ref={pageScroll} {...(Platform.OS === 'web' ? { dataSet: { cuisinePage: 'true' } } : {})} style={{ flex: 1, backgroundColor: 'transparent', ...(Platform.OS === 'web' ? { overflowY: 'scroll' as const } : null) }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator contentContainerStyle={[styles.page, { paddingTop: (width >= 1024 ? 28 : 6) + insets.top, paddingBottom: 96, width: '100%', maxWidth: '100%', paddingHorizontal: pageInset, boxSizing: 'border-box' } as object]}>
       <Animated.View style={[styles.column, width < 600 && { gap: path==='/home' ? 12 : 18 }, wide ? styles.columnWide : null,arrival]}>
         <BrandBar />
@@ -687,7 +687,7 @@ const styles = StyleSheet.create({
   photoEmpty: { alignItems: 'center', justifyContent: 'center' },
   plate: { width: 64, height: 64, borderRadius: 32, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   railHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 },
-  railTitle: { flexShrink: 1, minWidth: 0, fontFamily: 'Fraunces_600SemiBold', fontSize: 23, lineHeight: 28, letterSpacing: -0.3 },
+  railTitle: { flexShrink: 1, minWidth: 0, fontFamily: 'Figtree_700Bold', fontSize: 23, lineHeight: 28, letterSpacing: -0.3 },
   railPhoto: { width: 168, aspectRatio: 1, borderRadius: 18, backgroundColor: '#E7EBE7' },
   railName: { fontFamily: 'Figtree_700Bold', fontSize: 15, marginTop: 10 },
   groupTitle: { fontFamily: 'Figtree_700Bold', fontSize: 22, letterSpacing: -0.3, marginLeft: 2, marginBottom: 4 },
