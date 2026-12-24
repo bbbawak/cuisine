@@ -95,6 +95,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { onAssistantRequest, setChloeModeOpen, type AssistantRequest } from '@/features/assistant/openAssistant';
 import { Icon } from '@/kit/Icon';
+import { speakEnglish, stopEnglishVoice } from '@/lib/englishVoice';
 import { useReduceMotion } from '@/kit/useReduceMotion';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/tokens';
@@ -1866,6 +1867,73 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     connection?.send({ type: 'input_audio_buffer.clear' });
   };
 
+  // When live voice cannot start for a server reason (key, credit, network), the microphone still works through the
+  // browser's own speech recognition: hear one turn, answer it like a typed turn, speak the reply, then listen again.
+  const browserListener = useRef<{ stop: () => void } | null>(null);
+  const browserVoiceOn = useRef(false);
+  const browserRecognition = () => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return null;
+    const scope = window as unknown as { SpeechRecognition?: new () => any; webkitSpeechRecognition?: new () => any };
+    return scope.SpeechRecognition || scope.webkitSpeechRecognition || null;
+  };
+  const stopBrowserVoice = () => {
+    browserVoiceOn.current = false;
+    browserListener.current?.stop();
+    browserListener.current = null;
+    stopEnglishVoice();
+    setInterim('');
+  };
+  const listenWithBrowser = () => {
+    const Recognition = browserRecognition();
+    if (!Recognition || !browserVoiceOn.current) return false;
+    const recognition = new Recognition();
+    recognition.lang = 'en-US';
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    let heard = '';
+    recognition.onresult = (event: any) => {
+      const parts = Array.from(event.results as ArrayLike<any>).map((result: any) => String(result[0]?.transcript || ''));
+      heard = parts.join(' ').trim();
+      setInterim(heard);
+    };
+    recognition.onerror = (event: any) => {
+      if (event?.error === 'not-allowed' || event?.error === 'service-not-allowed') {
+        updateMicBlocked(true);
+        stopBrowserVoice();
+        setPhase('offline');
+        setNote('');
+      }
+    };
+    recognition.onend = async () => {
+      browserListener.current = null;
+      setInterim('');
+      if (!browserVoiceOn.current) return;
+      if (!heard) { setPhase('offline'); setNote('I didn’t catch that. Tap the microphone to talk again, or type.'); browserVoiceOn.current = false; return; }
+      const before = linesRef.current.length;
+      setPhase('thinking');
+      await answer(heard);
+      const reply = linesRef.current.slice(before).reverse().find(line => line.role === 'chloe')?.text || '';
+      if (!browserVoiceOn.current) return;
+      if (reply) { setPhase('speaking'); await speakEnglish(reply).catch(() => undefined); }
+      if (!browserVoiceOn.current) return;
+      setPhase('listening');
+      listenWithBrowser();
+    };
+    browserListener.current = { stop: () => { try { recognition.abort(); } catch {} } };
+    try { recognition.start(); } catch { browserListener.current = null; return false; }
+    setPhase('listening');
+    return true;
+  };
+  const startBrowserVoice = () => {
+    if (!browserRecognition()) return false;
+    browserVoiceOn.current = true;
+    setNote('Live voice is unavailable, so I’m listening through your browser. Speak now.');
+    return listenWithBrowser();
+  };
+
+  useEffect(() => { if (!open) stopBrowserVoice(); }, [open]);
+  useEffect(() => () => stopBrowserVoice(), []);
+
   const voiceUnavailable = (reason: string) => {
     stopRealtime();
     keepListening.current = false;
@@ -2621,6 +2689,11 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         ? 'the voice account is out of credit'
         : (micReason || 'the live voice connection could not be established');
       logVoice('realtime-connect-failed', `${err.status || ''} ${reason}`);
+      if (!blocked && !missingMic && err.status !== 409) {
+        stopRealtime();
+        keepListening.current = false;
+        if (startBrowserVoice()) return false;
+      }
       voiceUnavailable(blocked ? '' : reason === 'the voice account is out of credit'
           ? 'Live voice is out of API credit. You can keep typing here.'
           : micReason ? 'No microphone found. You can still type.'
@@ -4735,7 +4808,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
 
   if (!open) return null;
 
-  const micLive = realtimeOn && phase !== 'paused';
+  const micLive = (realtimeOn && phase !== 'paused') || (browserVoiceOn.current && phase === 'listening');
   const voiceDown = phase === 'offline' && voiceEngine === 'off' && !micBlocked;
   const statusLabel = voiceDown
     ? 'Tap the mic to connect'
@@ -4811,6 +4884,12 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   };
 
   const onMicPress = () => {
+    if (browserVoiceOn.current) {
+      stopBrowserVoice();
+      setPhase('offline');
+      setNote('');
+      return;
+    }
     const connection = realtime.current;
     if (playbackBlocked.current && connection?.resumeAudio) {
       void connection.resumeAudio().then(() => {

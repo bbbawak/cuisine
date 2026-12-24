@@ -83,3 +83,11 @@ Expected behavior: one branch that contains all working local code plus ChatGPT'
 - [x] Run isolated browser positive and failure scenarios; record verified 13 scoped UI journeys, 316 focused tests, TypeScript and build. No provider orders or public posts.
 - [ ] Independent full semantic/tool execution of all 115 PDF examples; previous admission and focused checks are not full certification. Physical camera/microphone and live retailer fulfillment remain unverified.
 - [x] Fix mobile composer scrolling: three recommendation cards had pushed Send outside the viewport. Follow-up actions now use the normal on-screen control.
+
+## Live design flash and microphone — December 24, 2026
+- [x] Old-design flash: the pre-load shell in index.html showed the retired light/green Home on every load. Fixed upstream in f3ebddb7 (`scripts/web-shell.cjs`, wordmark + saved appearance); my parallel fix was dropped in its favour. Rechecked: first frame is the dark wordmark.
+- [x] Microphone: live `/api/voice/realtime` returns 503. Local diagnosis: OpenAI returns `invalid_api_key` for the backend/.env key; Vercel's OPENAI_API_KEY is 59 days old (same account). Needs a valid, funded key in Vercel (owner action).
+- [x] Mic fallback: when live voice fails for a server reason, Chloe listens through the browser's speech recognition, answers like a typed turn, speaks the reply (ElevenLabs, device voice fallback), and listens again. Mic button stops it; closing Chloe stops it. Status shows Listening.
+- [x] IntelligenceSphere loop crashed on every repeat on web (`resetBeforeIteration: false` + sequence). Removed.
+- Evidence: tsc clean; test:design 5/5; simulated-recognition browser run: realtime 503 → browser fallback → Caprese card → /api/voice/tts → listening again, 0 page errors. chloe-actions.spec 3 failures are the pre-existing stale-selector failures (same as Dec 20 baseline).
+- Not verified: a physical microphone with real speech on the live site (needs a device); live voice itself (needs a valid key).
