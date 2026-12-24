@@ -36,6 +36,7 @@ import {
   mealTaskOptions,
   selectMealOption,
   mealTaskAllowsPreview,
+  mealTaskCardMatches,
   welcomeKitchenLine,
 } from '../../../shared/chloe-meal-task.js';
 import { resolvePublicRecipe } from '@/lib/resolveRecipe';
@@ -1291,6 +1292,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     }
     welcomeVersion.current += 1;
     setWelcome(null);
+    if (!pendingAskRef.current && mealDecision(content, sessionRef.current.mealTask, false)?.natural && await handleMealDecision(content, false)) return;
     if (await handleLeftovers(content, false) || await handleAdaptation(content, false) || await captureFamilyRecipe(content, false) || await handleSuggestionPreference(content, false) || await productionTurn(content, false) || offerCameraCheck(content, false)) return;
     if (repeatActiveStep(content, false)) return;
     const typedConfirm = pendingAskRef.current ? pendingConfirmIntent(content) : '';
@@ -2112,6 +2114,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       if (await runPhase3(said, true)) return;
       const prior = sessionRef.current.lastTurn;
       const plan = voiceTurnRoute(said, { previous: prior });
+      if (!pendingAskRef.current && mealDecision(said, sessionRef.current.mealTask, false)?.natural && await handleMealDecision(said, true)) return;
       if (plan.route === 'local') {
         speakLocalTurn(said, plan.kind);
         return;
@@ -3448,9 +3451,9 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     return true;
   };
 
-  const showMealActions = (recipeId: string, title: string, recipe?: { image?: string; minutes?: number; detail?: string; reply?: string }) => {
+  const showMealActions = (recipeId: string, title: string, recipe?: { image?: string; minutes?: number; detail?: string; reply?: string; servings?: number }) => {
     setWelcome({ line: title, recipe, actions: [
-      ...(recipeId ? [{ label: 'View recipe', run: () => closeMode(`/home/recipe/${encodeURIComponent(recipeId)}`) }] : []),
+      ...(recipeId ? [{ label: 'View recipe', run: () => closeMode(`/home/recipe/${encodeURIComponent(recipeId)}${recipe?.servings ? `?servings=${recipe.servings}` : ""}`) }] : []),
       { label: 'Pick something else', run: () => { void answer('Pick something else'); } },
     ] });
   };
@@ -3462,6 +3465,15 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     const decision = mealDecision(message, current, greeting);
     if (!decision) return false;
     push('user', message);
+    if (decision.pauseAction) {
+      replyWithRecipeFacts(decision.pauseAction === 'pause' ? 'Of course. I’ll keep this meal and its restrictions here.' : (current?.recommendation || (current?.awaitingTime ? 'We were keeping dinner easy. How many minutes do you have?' : 'We still have your meal preferences. Tell me what you want to change.')), spoken);
+      return true;
+    }
+    if (decision.awaitingTime) {
+      sessionRef.current = mergeChloeSession(sessionRef.current, { mealTask: decision });
+      replyWithRecipeFacts('Let’s make this easy. How much time do you have: ten minutes, or almost no cooking?', spoken);
+      return true;
+    }
 
     const epoch = opening.current;
     const turn = voiceTurn.current;
@@ -3483,33 +3495,38 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     const inventory = await readConversationInventory();
     if (!stillCurrent()) return true;
     const kitchenOk = inventory.status === 'stocked' || inventory.status === 'unlogged';
-    const result = await makeLiveHandlers({ groceryInventory: inventory.rows, ask: () => undefined }).read('recommend_recipes', {
-      request: [
-        'Recommend', task.cuisine, task.lateLunch ? 'late lunch' : task.meal, 'recipes',
-        task.minutes ? `under ${task.minutes} minutes` : '',
-        ...task.diets, ...task.gearMissing.map(gear => `without ${gear}`),
-      ].filter(Boolean).join(' '),
-      equipment_only: task.equipment || undefined,
-      strict_cuisine: task.cuisine || undefined,
-      exclude_ids: task.rejected.map((item: { id: string }) => item.id).join(',') || undefined,
-      exclude_families: [...new Set(task.rejected.map((item: { title: string }) => mealFamily(item.title)).filter(Boolean))].join(',') || undefined,
-    });
-    if (!stillCurrent()) return true;
-    if (spoken && !playbackBlocked.current) setNote('');
-    const [option] = mealTaskOptions(result.result?.options);
-    if (!option) {
-      const label = [task.cuisine === 'Japan' ? 'Japanese' : task.cuisine, task.lateLunch ? 'late lunch' : task.meal || 'meal'].filter(Boolean).join(' ');
-      replyWithRecipeFacts(`I couldn’t find a different published ${label} recipe right now.`, spoken);
-      return true;
+    let recipe: Recipe | undefined;
+    let option: {id:string;title:string;minutes?:number;why?:string} | undefined;
+    let writtenCatalog = false;
+    if (task.natural) {
+      const result = await searchPublishedCatalog({q:task.dish || '', meal:task.meal,cuisine:task.cuisine || '',time:task.minutes || 0,diet:task.diets.join(','),avoid:(task.avoid || []).join(',')},0,'',48).catch(()=>null);
+      if (!stillCurrent()) return true;
+      if (spoken && !playbackBlocked.current) setNote('');
+      if (!result) { replyWithRecipeFacts('I couldn’t reach the recipe catalog. Your meal restrictions are still here; we can try again without changing them.', spoken); return true; }
+      const life = await kitchen.life().catch(()=>null);
+      if (!stillCurrent()) return true;
+      recipe = (result.recipes || []).find(row=>mealTaskCardMatches(task,row) && (!life || !blockedReason(row,life)));
+      if (!recipe) { replyWithRecipeFacts(`I couldn’t find a published ${task.dish || task.meal || 'meal'} matching all your restrictions. I can try another dish, but I haven’t relaxed your rules.`, spoken); return true; }
+      option={id:recipe.id,title:recipe.title,minutes:recipe.minutes};
+      writtenCatalog=Boolean(result.writtenCatalog);
+    } else {
+      const result = await makeLiveHandlers({groceryInventory:inventory.rows,ask:()=>undefined}).read('recommend_recipes', {
+        request:['Recommend',task.cuisine,task.lateLunch?'late lunch':task.meal,'recipes',task.minutes?`under ${task.minutes} minutes`:'',...task.diets,...task.gearMissing.map((gear:string)=>`without ${gear}`)].filter(Boolean).join(' '),
+        equipment_only:task.equipment || undefined,strict_cuisine:task.cuisine || undefined,
+        exclude_ids:task.rejected.map((item:{id:string})=>item.id).join(',') || undefined,
+        exclude_families:[...new Set(task.rejected.map((item:{title:string})=>mealFamily(item.title)).filter(Boolean))].join(',') || undefined,
+      });
+      if (!stillCurrent()) return true;
+      if (spoken && !playbackBlocked.current) setNote('');
+      [option]=mealTaskOptions(result.result?.options);
+      if (!option) { const label=[task.cuisine === 'Japan'?'Japanese':task.cuisine,task.lateLunch?'late lunch':task.meal || 'meal'].filter(Boolean).join(' '); replyWithRecipeFacts(`I couldn’t find a different published ${label} recipe right now.`,spoken); return true; }
+      const found=await chefApi.recipe(option.id).catch(()=>null);
+      if (!stillCurrent()) return true;
+      recipe=found?.recipe;
+      if (!recipe?.ingredients.length || recipe.quality?.status === 'blocked') {replyWithRecipeFacts(`I found ${option.title}, but I couldn’t verify its recipe card just now.`,spoken);return true;}
     }
-    const found = await chefApi.recipe(option.id).catch(() => null);
-    if (!stillCurrent()) return true;
-    const recipe = found?.recipe;
-    if (!recipe?.ingredients.length || recipe.quality?.status === 'blocked') {
-      replyWithRecipeFacts(`I found ${option.title}, but I couldn’t verify its recipe card just now.`, spoken);
-      return true;
-    }
-    const readiness = pantryReadiness(recipe, inventory.rows, { servings: recipe.servings, assumeStaples: false });
+    const servings=task.servings || recipe.servings;
+    const readiness=pantryReadiness(recipe,inventory.rows,{servings,assumeStaples:false});
     const priorKitchen = Boolean(task.kitchenChecked);
     const kitchenAside = mealKitchenAside(inventory.status, readiness);
     const recommendation = mealRecommendationLine({
@@ -3520,24 +3537,29 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       resume: Boolean(decision.resume),
       kitchenKnown: priorKitchen,
     });
+    const requested = task.natural ? task.requestedServings : task.servings;
+    const askGuests = task.natural && !requested && /\b(?:coming|guest|friend|sister|brother)\b/i.test(message);
+    const restrictions = task.natural ? [...task.diets, ...task.gearMissing.map((gear:string)=>`without ${gear}`), ...(task.avoid || []).map((food:string)=>`no ${food}`)] : [];
+    const restrictionLine = restrictions.length ? ` I’m keeping ${restrictions.join(', ')}.` : '';
+    const allergyLine = task.natural && (task.avoid || []).includes('peanuts') ? ' Check packaged ingredients and cross-contact if this is an allergy.' : '';
+    const reply = recommendation.replace(/^dinner\.\s+/i, '') + restrictionLine + allergyLine + (requested ? ` I’ll plan for ${requested} ${requested === 1 ? 'person' : 'people'}.` : '') + (askGuests ? ' How many people are eating?' : '') + (writtenCatalog ? ' This is from the bundled written catalog because the live catalog is unavailable.' : '');
     sessionRef.current = mergeChloeSession(sessionRef.current, {
       activeRecipeId: recipe.id,
       activeRecipeRevision: recipe.revision || '',
-      activeServings: recipe.servings,
+      activeServings: servings,
       activeStep: null,
       mealTask: {
         ...task,
         recipeId: recipe.id,
         revision: recipe.revision || '',
-        servings: recipe.servings,
+        servings,
         options: [option],
-        recommendation,
+        recommendation: reply,
         kitchenChecked: priorKitchen || kitchenOk,
       },
     });
-    const reply = recommendation.replace(/^dinner\.\s+/i, '');
     replyWithRecipeFacts(reply, spoken);
-    showMealActions(recipe.id, recipe.title, { image: recipe.image, minutes: option.minutes, detail: kitchenAside.trim(), reply });
+    showMealActions(recipe.id, recipe.title, { image: recipe.image, minutes: option.minutes, detail: kitchenAside.trim(), reply, servings });
     return true;
   };
 
