@@ -34,7 +34,7 @@ const result={artifact:process.env.CHLOE_TESTED_ARTIFACT||'UNDECLARED (do not ce
    },{origin,profile,enabled});
    await ctx.route('**/*',async route=>{const req=route.request(),u=new URL(req.url());if(u.origin!==origin)return route.abort();if(!u.pathname.startsWith('/api/'))return route.continue();
      const json=(body,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)});
-     result.requests.push({method:req.method(),path:u.pathname,query:[...u.searchParams]});
+     result.requests.push({method:req.method(),path:u.pathname,query:[...u.searchParams],body:req.method()==='GET'?null:(req.postData()||'').slice(0,3000)});
      if(u.pathname==='/api/catalog/search'){
        if(failSearch)return json({error:'synthetic source timeout'},503);
        const q=u.searchParams.get('q')||'';let rows=/japanese/i.test(q)?[goodLunch,badLunch,wrongCountry]:/bean/i.test(q)?[goodBean,badBean,slowBean,goodLunch]:recipes;
@@ -62,7 +62,8 @@ const result={artifact:process.env.CHLOE_TESTED_ARTIFACT||'UNDECLARED (do not ce
  };
  const run=async(name,fn)=>{try{const detail=await fn();result.cases.push({name,status:'pass',...detail});console.log('PASS',name)}catch(e){result.cases.push({name,status:'fail',error:String(e.message).slice(0,800)});console.log('FAIL',name,e.message);}};
 
- const specs=require('./regressions.json').baseline;
+ const {baseline:specs,journeys}=require('./regressions.json');
+ const flags=process.argv.slice(4);const sweep=flags.includes('--sweep');const select=flags.find(x=>x.startsWith('--ids='))?.slice(6).split(',');const cap=Number(flags.find(x=>x.startsWith('--limit='))?.slice(8)||0);
  const capture=async(id,verify)=>{
    const spec=specs.find(x=>x.id===id), start=result.requests.length;
    const c=await setup({profile:'synthetic-'+id.toLowerCase()});
@@ -79,7 +80,33 @@ const result={artifact:process.env.CHLOE_TESTED_ARTIFACT||'UNDECLARED (do not ce
       turns,before,after,checks,requests:result.requests.slice(start)});
    }finally{await c.ctx.close();}
  };
+ const sweepCases=async()=>{
+   const catalog=[...specs,...journeys.map(j=>({...j,turns:j.turns.map(t=>t.question),expectedReference:j.turns.map(t=>t.expectedOutcome),requiresTrigger:false}))];
+   let picked=select?catalog.filter(x=>select.includes(x.id)):catalog;if(cap>0)picked=picked.slice(0,cap);
+   let consecutiveFailures=0;
+   for(const spec of picked){
+    const qList=spec.turns||[];
+    if(!qList.length){result.cases.push({id:spec.id,status:'blocked',reason:'requires proactive event trigger, not typed sweep',expected:spec.expectedReference});continue;}
+    if(consecutiveFailures>=3){result.cases.push({id:spec.id,status:'blocked',reason:'browser setup crashed in three consecutive cases; not executed'});continue;}
+    const beforeRequests=result.requests.length;let c=null,before=null,after=null,turns=[];
+    try{
+      c=await setup({profile:'synthetic-'+spec.id.toLowerCase()});
+      before={session:await c.get(c.sessionKey),pantry:await c.get('chefbuddy.pantry'),lists:c.lists()};
+      for(const q of qList){let reply=null,error=null;const t=Date.now();try{reply=await c.ask(q,null)}catch(e){error=String(e.message).slice(0,800);}
+       turns.push({question:q,actualReply:reply,error,elapsedMs:Date.now()-t});}
+      after={session:await c.get(c.sessionKey),pantry:await c.get('chefbuddy.pantry'),lists:c.lists()};
+      const requests=result.requests.slice(beforeRequests);
+      // Never assert success merely from receiving text. Preserve raw actual responses, state and all fixture requests for independent semantic adjudication.
+      const unexpectedWrite=requests.filter(r=>r.method!=='GET'&&!r.path.startsWith('/api/shopping/lists/')&&r.path!=='/api/agent');
+      result.cases.push({id:spec.id,status:'partial',expected:spec.expectedReference,turns,before,after,requests,unexpectedWriteAttempt:unexpectedWrite,reason:'Actual fixture typed responses captured; semantic/action review not automatic. No live provider or actual audio. Missing replies and attempted unsupported external actions remain visible.'});
+      consecutiveFailures=0;
+    }catch(e){consecutiveFailures++;result.cases.push({id:spec.id,status:'blocked',reason:String(e.message).slice(0,800),turns,before,after,requests:result.requests.slice(beforeRequests)});}
+    finally{await c?.ctx.close().catch(()=>{});}
+    console.log('OBSERVED',spec.id,result.cases.at(-1).status,turns.length);
+   }
+ };
  try {
+  if(sweep){await sweepCases();return;}
   const allText=turns=>turns.map(t=>t.reply||'').join(' | ');
   await capture('PDF-006',async({turns,check})=>{
     const reply=allText(turns); check('response not internal exception',!/(Cannot read properties|undefined.*quality|TypeError)/i.test(reply)&&turns.every(t=>t.reply),reply);

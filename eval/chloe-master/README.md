@@ -58,3 +58,20 @@ Accepted modes are fixture-browser, fixture-controller, fixture-camera, live-pro
 `pass` means the exact named scope passed, not broad production readiness. `fail` indicates executed behavior contradicting the expectation. `partial` indicates a limited outcome or missing semantic proof. `blocked` means not executed with an appropriate evidence mode. All 545 cases are represented in the machine JSON, including blocked rows. Arithmetic, state reducer, grocery-list and barge decision gate metrics use only executed deterministic probes. Intent accuracy, conversation retention, actual interruption latency, live prices, real-time audio latency, true cart checkout and privacy are separate release gates. `--require-release` deliberately fails closed because this runner alone cannot certify launch. Record actual audio distributions per device/provider and never infer them from module duration.
 
 Reports contain the exact git head plus product baseline, case inputs, expected behavior, actual outputs, tool calls, state observations, evidence mode, execution duration and failure reasons. Keep receipts out of the public application and redact any personal or secret information. The source registry and historical synthetic requirement index are safe test fixtures, not production data.
+
+## Expanded component driver runs
+
+The independently staged product modules may be probed before combined application integration. Use their own actual checkout and preserve the exact source files:
+
+```sh
+node eval/chloe-master/commerce-driver.mjs /path/to/commerce-checkout /tmp/commerce-fixture.json
+node eval/chloe-master/kitchen-driver.mjs /path/to/kitchen-checkout /tmp/kitchen-fixture.json
+node eval/chloe-master/voice-component-driver.mjs /path/to/voice-checkout /tmp/text-parser.json
+node eval/chloe-master/combine-evidence.mjs /tmp/chloe-master/report.json /tmp/commerce-fixture.json /tmp/kitchen-fixture.json /tmp/text-parser.json /tmp/chloe-expanded
+```
+
+The commerce driver uses the actual independently implemented controller, explicit structured actions, and recording fake discovery/menu/quote providers. Never treat fixture prices as live evidence. The kitchen driver runs actual catalog, measured pantry, safety, guided-cook guards, authorization dispatcher and plan boundaries. The voice component driver sends the actual independent development utterances to the product's natural-language parser/route functions; it does not send microphone audio or execute the full application. It retains keyboard-fallback route diagnostics as blocked until the actual typed browser path is tested. A time, allergy or safety helper mismatch is a component failure that needs investigation, not automatically a claim that the entire application failed.
+
+Combine by scenario ID, not raw test count. Source HEAD and file hashes are retained; dirty-working-tree source hashes are explicit and must be compared to GitHub before product certification. Different source revisions are not a verified integrated release. Preserve old failure receipts and subsequent separately executed retest receipts. Independent holdout is unchanged and not tuned using these development cases.
+
+The browser harness also supports a full typed evidence sweep of the previous 115 cases and 16 journeys, one isolated profile at a time, using `--sweep`. Select explicit IDs with `--ids=PDF-001,PDF-002,JOURNEY-NATURAL-01` or limit a bounded batch with `--limit=10`. It captures actual browser responses, before/after session/pantry/list state and attempted requests. A response alone is not a pass: sweep cases remain partial until independent semantic/action adjudication against the reference and actual state. Proactive cases requiring explicit events are blocked, not failed. Three setup crashes stop further attempts to avoid exhausting shared resources.
