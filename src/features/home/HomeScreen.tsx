@@ -39,7 +39,7 @@ import { Recipe } from '@/lib/chefApi';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Rise, Tap } from '@/kit/Motion';
 import { canDisplayRecipePhoto } from '../../../shared/dish-photo-fit';
-import { homeMealAt, chooseHomePicks } from '../../../shared/home-curation';
+import { homeMealAt, chooseHomePicks, isHomeMealRecipe, mergeHomePicks } from '../../../shared/home-curation';
 
 // Hand-picked plates for the "Inspired for you" grid: each id is a catalog recipe with its own photo.
 
@@ -150,7 +150,7 @@ function MealShelf({ meal, title, note }: { meal: HomeMeal; title: string; note:
     const inventory = conversationInventory(stock, new Set(), [], false);
     const ready = new Set<string>();
     const cues = new Map<string, string>();
-    const recipes = (result.recipes || []).filter((recipe) => recipe.ingredients?.length && recipe.steps?.length && recipe.quality?.status !== 'blocked' && !isMealSide(recipe, meal));
+    const recipes = (result.recipes || []).filter((recipe) => isHomeMealRecipe(recipe, meal));
     for (const recipe of recipes) {
       if (!inventory.length) continue;
       const review = pantryReadiness(recipe, inventory);
@@ -173,8 +173,9 @@ function MealShelf({ meal, title, note }: { meal: HomeMeal; title: string; note:
     writtenHomeMeals(meal),
     { day: homeDay() },
   ), meal, 16)), [meal]);
-  const items = data?.items.length ? data.items : localPicks;
-  const bundled = data?.items.length ? data.bundled : items.length > 0;
+  const { items, source } = mergeHomePicks(data?.items || [], localPicks, data?.bundled);
+  const shelfNote = source === 'written' ? 'From Chloe’s recipe collection' : source === 'mixed'
+    ? 'Live suggestions and Chloe’s recipe collection' : note;
   if (items.length) {
     const lead = items.find((card) => canDisplayRecipePhoto(card) && !failedPhotos.has(photoKey(card))) || items[0];
     const more = items.filter((card) => card.id !== lead.id);
@@ -184,7 +185,7 @@ function MealShelf({ meal, title, note }: { meal: HomeMeal; title: string; note:
     const contentWidth = Math.min(width >= 1024 ? width - 312 : width - (width < 360 ? 24 : width < 720 ? 32 : 48), 1180);
     const cardWidth = Math.max(122, Math.floor((contentWidth - 12) / 2));
     return <View style={{ gap: 14 }}>
-      <Heading title={title} note={bundled ? 'From Chloe’s recipe collection' : note} href={href} more="More recipes" />
+      <Heading title={title} note={shelfNote} href={href} more="More recipes" />
       {error ? <Pressable accessibilityRole="button" onPress={reload}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Retry live suggestions</Text></Pressable> : null}
       <Rise key={lead.id}><Pressable accessibilityRole="link" accessibilityLabel={`Open recipe: ${lead.title}`}
         onPress={() => router.push(dishPath(lead) as never)}
