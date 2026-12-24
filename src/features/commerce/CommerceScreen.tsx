@@ -11,6 +11,7 @@ import { GroceryCheckout } from '@/features/plan/GroceryCheckout';
 import { kitchen, type ShopItem } from '@/lib/kitchen';
 import { requestJson } from '@/lib/http';
 import { getApiUrl } from '@/utils/api';
+import { AccountCommerceCard } from './ChloeCommerceCard';
 import { MealMeDiscoveryPanel, MealMeStoreResults } from './MealMeDiscoveryPanel';
 import { searchDining, type DiningSearch } from './mealMeSearch';
 import { shoppingQuantityError } from '@/lib/shopping';
@@ -177,6 +178,7 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
       {action('Open Maps',()=>maps(marketMapsUrl(kind, query, area)))}
     </View>
     {!grocery && (params.mode === 'reserve' || params.mode === 'order') ? <Text style={{ color: c.textMuted }}>{params.mode === 'reserve' ? 'Open a restaurant’s listing to check availability and reserve a table.' : 'Review menus, delivery and pickup options with the restaurant.'} Chloe does not submit it for you.</Text> : null}
+    <AccountCommerceCard />
     {grocery ? <MealMeDiscoveryPanel key={kind} kind={kind} area={area} query={query} preferredFulfillment={channel !== 'in-store' ? channel : undefined} /> : null}
     {busy?<View style={{flexDirection:'row',alignItems:'center',gap:9}}><ActivityIndicator color={c.accent}/><Text accessibilityLiveRegion="polite" style={{color:c.textMuted}}>Checking available providers…</Text></View>:null}
     {errors.map((error,index)=><Text key={index} accessibilityLiveRegion="polite" style={{color:c.error}}>{error}</Text>)}

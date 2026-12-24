@@ -139,6 +139,7 @@ export async function commerceTurn(state, action, {actorId,provider,now=Date.now
   invalidate(s);line.selection={...item,quantity:action.quantity,optionIds:action.optionIds||[]};
   return done('selected','Product and package count selected; final price and inventory need a fresh quote.');
  }
+ case 'clearAddress':{invalidate(s);s.review=null;return done('review_address','Recipient or address changed. Review the updated details and obtain a fresh quote.');}
  case 'reviewAddress':{
   // Caller should supply this only following explicit UI review, not inference.
   const r=action.recipient,a=action.address;
