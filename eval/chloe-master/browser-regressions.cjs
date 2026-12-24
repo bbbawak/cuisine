@@ -19,29 +19,34 @@ const result={artifact:process.env.CHLOE_TESTED_ARTIFACT||'UNDECLARED (do not ce
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({...(process.env.CHLOE_CHROME?{executablePath:process.env.CHLOE_CHROME}:{}),headless:true,args:['--disable-background-networking']});
- const setup=async({enabled=false,profile='synthetic-account-a'}={})=>{
+ const setup=async({enabled=false,profile='synthetic-account-a',scenario=null}={})=>{
+   const fixture=scenario?.initialState?.fixture;
+   const caseRecipe=fixture?mock(fixture.recipeId,fixture.dish,{servings:fixture.base,ingredients:[{name:fixture.food,amount:String(fixture.amount),unit:fixture.unit}],steps:['Prepare the measured fixture ingredient.','Cook on the stove.','Serve.'],meals:[fixture.meal],cuisine:'Fixture cuisine'}):null;
+   const caseRecipes=caseRecipe?[caseRecipe,...recipes]:recipes;
    const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
    let lists=[], failQuote=false, failSearch=false;
-   await ctx.addInitScript(({origin,profile,enabled})=>{
+   await ctx.addInitScript(({origin,profile,enabled,fixture,scenario})=>{
      if(!localStorage.getItem('chefbuddy.onboarded')){
        localStorage.setItem('chefbuddy.onboarded','1');
        const pantry=[{id:'fixture-egg',name:'Eggs',amount:'8',unit:'piece',location:'fridge',updatedAt:new Date().toISOString()},{id:'fixture-rice',name:'Jasmine rice',amount:'400',unit:'g',location:'pantry',updatedAt:new Date().toISOString()}];
        if(enabled){const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);const date=[tomorrow.getFullYear(),String(tomorrow.getMonth()+1).padStart(2,'0'),String(tomorrow.getDate()).padStart(2,'0')].join('-');pantry.push({id:'fixture-peppers',name:'Peppers',amount:'2',unit:'piece',location:'fridge',expires:date,updatedAt:new Date().toISOString()});localStorage.setItem('cuisine.chloe.mode.session.v1.'+profile+'.welcomeSuggestions','enabled');}
+       if(fixture){pantry.push({id:'fixture-primary-stock',name:fixture.food,amount:String(fixture.amount/2),unit:fixture.unit,location:'pantry',updatedAt:new Date().toISOString()});}
        localStorage.setItem('chefbuddy.pantry',JSON.stringify(pantry));
+       if(fixture&&scenario.category==='CTX')localStorage.setItem('cuisine.chloe.mode.session.v1.'+profile,JSON.stringify({goal:'meal',constraints:{budgetCents:fixture.budget},activeRecipeId:fixture.recipeId,activeStep:1,activeServings:fixture.base,allergies:[fixture.allergy],mealTask:{delegated:true,natural:true,dish:fixture.dish,meal:fixture.meal,minutes:30,requestedServings:fixture.base,servings:fixture.base,diets:[fixture.diet],avoid:[fixture.allergy],excludedFoods:[],gearMissing:[],rejected:[]}}));
        localStorage.setItem('chefbuddy.studioYou',JSON.stringify({id:profile,name:'Fixture A',username:'fixturea'}));localStorage.setItem('cuisine.api.session',JSON.stringify({origin,token:'fixture-token'}));
      }
      navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Fixture denied permission','NotAllowedError')};
-   },{origin,profile,enabled});
+   },{origin,profile,enabled,fixture,scenario:scenario?{category:scenario.category}:null});
    await ctx.route('**/*',async route=>{const req=route.request(),u=new URL(req.url());if(u.origin!==origin)return route.abort();if(!u.pathname.startsWith('/api/'))return route.continue();
      const json=(body,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)});
      result.requests.push({method:req.method(),path:u.pathname,query:[...u.searchParams],body:req.method()==='GET'?null:(req.postData()||'').slice(0,3000)});
      if(u.pathname==='/api/catalog/search'){
        if(failSearch)return json({error:'synthetic source timeout'},503);
-       const q=u.searchParams.get('q')||'';let rows=/japanese/i.test(q)?[goodLunch,badLunch,wrongCountry]:/bean/i.test(q)?[goodBean,badBean,slowBean,goodLunch]:recipes;
+       const q=u.searchParams.get('q')||'';let rows=/japanese/i.test(q)?[goodLunch,badLunch,wrongCountry]:/bean/i.test(q)?[goodBean,badBean,slowBean,goodLunch]:caseRecipes;
        return json({version:2,recipes:rows,hasMore:false,suggestions:[]});
      }
-     if(u.pathname==='/api/recipes')return json({recipes,includesCommunity:true});
-     if(u.pathname.startsWith('/api/recipes/'))return json({recipe:recipes.find(x=>x.id===u.pathname.split('/').at(-1))});
+     if(u.pathname==='/api/recipes')return json({recipes:caseRecipes,includesCommunity:true});
+     if(u.pathname.startsWith('/api/recipes/'))return json({recipe:caseRecipes.find(x=>x.id===u.pathname.split('/').at(-1))});
      if(u.pathname==='/api/shopping/prices'){
        if(failQuote)return json({error:'synthetic retailer unavailable'},503);
        const items=u.searchParams.getAll('item');const prices=items.map((_,i)=>i===0?1.50:2.75);const amount=prices.reduce((sum,price)=>sum+price,0);return json({checkedAt:new Date().toISOString(),quotes:items.map((item,i)=>({store:'Fixture Kroger',item,product:item,amount:prices[i],size:'1 pack',kind:'pickup',evidence:'local'})),baskets:[{complete:true,store:'Fixture Kroger',subtotal:amount,missing:[]}],places:[],unavailable:[],notConnected:[],incomplete:[],unsupported:[],comparison:{channel:'pickup',winner:{store:'Fixture Kroger',total:amount,count:items.length},partials:[],advertised:[]},connected:{kroger:true}});
@@ -56,7 +61,7 @@ const result={artifact:process.env.CHLOE_TESTED_ARTIFACT||'UNDECLARED (do not ce
    await go();
    const keyboard=async()=>{if(!(await page.getByLabel('Type to Chloe').count())){let type=page.getByText('Type a message',{exact:true});if(await type.count())await type.first().click();else await page.getByRole('button',{name:'Keyboard',exact:true}).click();}};
    const key='cuisine.chloe.mode.thread.v1.'+profile; const sessionKey='cuisine.chloe.mode.session.v1.'+profile;
-   const ask=async(question,pattern,shot)=>{await keyboard();const input=page.getByLabel('Type to Chloe');await input.fill(question);const send=page.getByRole('button',{name:'Send',exact:true});const visible=await send.evaluate(el=>{const r=el.getBoundingClientRect();return r.bottom<=innerHeight&&r.top>=0});assert(visible,'Send button must stay inside mobile viewport with action cards');await send.click();await page.waitForFunction(({key,question})=>{const rows=JSON.parse(localStorage.getItem(key)||'[]');const i=rows.findLastIndex(r=>r.role==='user'&&r.text===question);return i>=0&&rows.slice(i+1).some(r=>r.role==='chloe');},{key,question},{timeout:30000});const rows=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'[]'),key);const i=rows.findLastIndex(r=>r.role==='user'&&r.text===question);const actual=rows.slice(i+1).filter(r=>r.role==='chloe').map(r=>r.text).join(' | ');if(pattern)assert.match(actual,pattern);if(shot)await page.screenshot({path:path.join(out,shot)});return actual;};
+   const ask=async(question,pattern,shot)=>{await keyboard();const input=page.getByLabel('Type to Chloe');await input.fill(question);const send=page.getByRole('button',{name:'Send',exact:true});const visible=await send.evaluate(el=>{const r=el.getBoundingClientRect();return r.bottom<=innerHeight&&r.top>=0});assert(visible,'Send button must stay inside mobile viewport with action cards');await send.click();await page.waitForFunction(({key,question})=>{const rows=JSON.parse(localStorage.getItem(key)||'[]');const i=rows.findLastIndex(r=>r.role==='user'&&r.text===question);return i>=0&&rows.slice(i+1).some(r=>r.role==='chloe');},{key,question},{timeout:Number(process.env.CHLOE_REPLY_TIMEOUT_MS||30000)});const rows=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'[]'),key);const i=rows.findLastIndex(r=>r.role==='user'&&r.text===question);const actual=rows.slice(i+1).filter(r=>r.role==='chloe').map(r=>r.text).join(' | ');if(pattern)assert.match(actual,pattern);if(shot)await page.screenshot({path:path.join(out,shot)});return actual;};
    const get=k=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),k);
    return {ctx,page,ask,get,go,sessionKey,lists:()=>lists,quoteFailure:()=>{failQuote=true;},searchFailure:()=>{failSearch=true;}};
  };
@@ -81,16 +86,16 @@ const result={artifact:process.env.CHLOE_TESTED_ARTIFACT||'UNDECLARED (do not ce
    }finally{await c.ctx.close();}
  };
  const sweepCases=async()=>{
-   const catalog=[...specs,...journeys.map(j=>({...j,turns:j.turns.map(t=>t.question),expectedReference:j.turns.map(t=>t.expectedOutcome),requiresTrigger:false}))];
+   const catalog=flags.includes('--master')?(await import('./scenarios.mjs')).development.map(m=>({...m,turns:[...m.history.filter(t=>t.role==='user').map(t=>t.content),m.utterance],expectedReference:m.expected,requiresTrigger:m.requires==='physical-or-authorized-audio',master:true})):[...specs,...journeys.map(j=>({...j,turns:j.turns.map(t=>t.question),expectedReference:j.turns.map(t=>t.expectedOutcome),requiresTrigger:false}))];
    let picked=select?catalog.filter(x=>select.includes(x.id)):catalog;if(cap>0)picked=picked.slice(0,cap);
    let consecutiveFailures=0;
    for(const spec of picked){
     const qList=spec.turns||[];
-    if(!qList.length){result.cases.push({id:spec.id,status:'blocked',reason:'requires proactive event trigger, not typed sweep',expected:spec.expectedReference});continue;}
+    if(!qList.length||spec.requiresTrigger){result.cases.push({id:spec.id,status:'blocked',reason:spec.master?'actual audio required, cannot substitute typed input':'requires proactive event trigger, not typed sweep',expected:spec.expectedReference});continue;}
     if(consecutiveFailures>=3){result.cases.push({id:spec.id,status:'blocked',reason:'browser setup crashed in three consecutive cases; not executed'});continue;}
     const beforeRequests=result.requests.length;let c=null,before=null,after=null,turns=[];
     try{
-      c=await setup({profile:'synthetic-'+spec.id.toLowerCase()});
+      c=await setup({profile:'synthetic-'+spec.id.toLowerCase(),scenario:spec.master?spec:null});
       before={session:await c.get(c.sessionKey),pantry:await c.get('chefbuddy.pantry'),lists:c.lists()};
       for(const q of qList){let reply=null,error=null;const t=Date.now();try{reply=await c.ask(q,null)}catch(e){error=String(e.message).slice(0,800);}
        turns.push({question:q,actualReply:reply,error,elapsedMs:Date.now()-t});}

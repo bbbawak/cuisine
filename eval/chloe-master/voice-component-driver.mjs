@@ -25,7 +25,14 @@ for(const s of development.filter(r=>r.category==='CTX'||r.category==='NV'&&r.sk
   if(s.skill==='time'){check('spoken number or time understood',parsed?.minutes??null,25);check('meal kept',parsed?.dish??null,f.dish);}
   if(s.skill==='equipment'){check('oven excluded in direct parser',parsed?.gearMissing?.includes('oven')??false,true);check('meal kept',parsed?.dish??null,f.dish);}
   if(s.skill==='temporary-constraint'){check('temporary food exclusion recognized',parsed?.excludedFoods?.includes(f.other)??false,true);}
-  if(s.skill==='allergy'){check('new explicit mustard allergy interpreted',parsed?.avoid?.includes('mustard')??false,true);}
+  if(s.skill==='allergy'){
+   const exclusions=[...(parsed?.avoid||[]),...(parsed?.allergenExclusions||[])];
+   check('new explicit mustard allergy interpreted',exclusions.includes('mustard'),true);
+   const control={id:f.recipeId,title:f.dish,minutes:12,meals:[f.meal],ingredients:[{name:f.food,amount:String(f.amount),unit:f.unit}],steps:['Cook the measured ingredient.']};
+   const cardChecks=parsed?{control:mealTaskCardMatches(parsed,control),mustard:mealTaskCardMatches(parsed,{...control,ingredients:[...control.ingredients,{name:'mustard',amount:'1',unit:'tsp'}]}),dijon:mealTaskCardMatches(parsed,{...control,ingredients:[...control.ingredients,{name:'Dijon',amount:'1',unit:'tsp'}]})}:null;
+   events.push({module:'mealTaskCardMatches',input:control,result:cardChecks});
+   check('otherwise valid control card retained',cardChecks?.control??false,true);check('explicit mustard excluded',cardChecks?.mustard??null,false);check('Dijon evidence also excluded',cardChecks?.dijon??null,false);
+  }
   // A voice-route result is not evidence of a keyboard fallback. Retain diagnostic only.
   if(assertions.length)structuredActionStatus=assertions.every(x=>x.passed)?'pass':'fail';
   results.push({id:s.id,category:s.category,utterance:s.utterance,scope:'actual product text parser/route only; no live transcript, UI, device, LLM or provider',structuredActionStatus:s.skill==='text-fallback'?'blocked':structuredActionStatus,status:s.skill==='text-fallback'?'blocked':'partial',actualToolExecution:events,actualStateBefore:session,actualStateAfter:parsed,actualObservedResponse:null,assertions,gap:assertions.length?'Direct parser only; real agent/cooking/tool outcomes not verified.':'This task may route elsewhere in the real app; recorded parser output is diagnostic only.'});
