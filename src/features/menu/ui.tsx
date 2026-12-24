@@ -139,8 +139,8 @@ export function Page({
   );
   return (
     <View style={{flex:1,backgroundColor:colors.background}}>
-    {!reduceTransparency?<LinearGradient pointerEvents="none" colors={scheme==='dark'?['#15392E','#0D1D1A','#0D1D1A']:['#DEEFE5','#F1F6F1','#F7F5EE']} locations={[0,0.58,1]} start={{x:0,y:0}} end={{x:1,y:0.9}} style={StyleSheet.absoluteFillObject}/>:null}
-    <ScrollView ref={pageScroll} {...(Platform.OS === 'web' ? { dataSet: { cuisinePage: 'true' } } : {})} style={{ flex: 1, backgroundColor: 'transparent', ...(Platform.OS === 'web' ? { overflowY: 'scroll' as const } : null) }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator contentContainerStyle={[styles.page, { paddingTop: (width >= 1024 ? 28 : 14) + insets.top, paddingBottom: 96, width: '100%', maxWidth: '100%', paddingHorizontal: pageInset, boxSizing: 'border-box' } as object]}>
+    {!reduceTransparency?<LinearGradient pointerEvents="none" colors={scheme==='dark'?['#203429',colors.background,colors.background]:['#E9EEE4',colors.background,'#FBF9F5']} locations={[0,0.58,1]} start={{x:0,y:0}} end={{x:1,y:0.9}} style={StyleSheet.absoluteFillObject}/>:null}
+    <ScrollView ref={pageScroll} {...(Platform.OS === 'web' ? { dataSet: { cuisinePage: 'true' } } : {})} style={{ flex: 1, backgroundColor: 'transparent', ...(Platform.OS === 'web' ? { overflowY: 'scroll' as const } : null) }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator contentContainerStyle={[styles.page, { paddingTop: (width >= 1024 ? 28 : 6) + insets.top, paddingBottom: 96, width: '100%', maxWidth: '100%', paddingHorizontal: pageInset, boxSizing: 'border-box' } as object]}>
       <Animated.View style={[styles.column, width < 600 && { gap: path==='/home' ? 12 : 18 }, wide ? styles.columnWide : null,arrival]}>
         <BrandBar />
         {showBack && bare ? backButton : null}

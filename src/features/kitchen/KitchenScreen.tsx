@@ -97,14 +97,17 @@ export function KitchenScreen() {
                   { id: 'drinks' as const, label: 'Drinks', icon: 'basket' as const },
                 ]).map((room) => {
                   const selected = location === room.id;
-                  const count = itemsAt(room.id).length;
+                  const roomItems = itemsAt(room.id);
+                  const count = roomItems.length;
                   return <Pressable key={room.id} accessibilityRole="button" accessibilityState={{ selected }}
                     accessibilityLabel={`${room.label}, ${count} ${count === 1 ? 'item' : 'items'}`}
                     onPress={() => setLocation(selected ? 'all' : room.id)}
-                    style={{ flexBasis: wide ? '28%' : '46%', flexGrow: 1, minHeight: 104, borderRadius: 20, padding: 14, gap: 5, justifyContent: 'center', borderWidth: 1, borderColor: selected ? colors.accentFill : colors.line, backgroundColor: selected ? colors.accentFill : colors.surface }}>
-                    <Icon name={room.icon} size={20} color={selected ? colors.onAccent : colors.accent} />
-                    <Text style={{ color: selected ? colors.onAccent : colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>{room.label}</Text>
-                    <Text style={{ color: selected ? colors.onAccent : colors.textMuted }}>{count} {count === 1 ? 'item' : 'items'}</Text>
+                    style={{flexBasis:wide?'28%':'46%',flexGrow:1,minHeight:122,borderRadius:12,padding:12,gap:7,borderWidth:1,borderColor:selected?colors.accent:colors.line,backgroundColor:colors.surface}}>
+                    <View style={{minHeight:45,flexDirection:'row',alignItems:'center',gap:4,backgroundColor:selected?colors.accentSoft:colors.surfaceSoft,borderRadius:8,padding:6}} accessibilityElementsHidden>
+                      {count ? roomItems.slice(0,3).map(item=><IngredientMark key={item.id} name={item.name}/>) : <Icon name={room.icon} size={27} color={colors.accent}/>}
+                    </View>
+                    <Text style={{color:colors.text,fontFamily:'Figtree_700Bold',fontSize:16}}>{room.label}</Text>
+                    <Text style={{color:selected?colors.accent:colors.textMuted,fontFamily:'Figtree_500Medium',fontSize:13}}>{count} {count===1?'item':'items'}</Text>
                   </Pressable>;
                 })}
               </View>
