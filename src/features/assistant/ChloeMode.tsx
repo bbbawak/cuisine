@@ -1,3 +1,5 @@
+import { createLocalVoiceStore, executeLocalPreference, localPreferenceIntent, proactiveEnabled } from '../../../shared/chloe-local-preferences.js';
+import { useLocalVoiceReminders } from '@/features/assistant/useLocalVoiceReminders';
 import { confirmForgetZipAsk, dinnerOnDate, lastTuesdayAsk, lastTuesdayDate } from '../../../shared/chloe-repairs';
 import { budgetZipReply } from '../../../shared/chloe-voice-pack';
 import { BasketGlance, KitchenGlance } from '@/features/assistant/ChloeBoard';
@@ -197,10 +199,13 @@ function Hairline({ expanded, reduce, wave }: { expanded: boolean; reduce: boole
 export function ChloeMode({ accountId }: { accountId?: string }) {
   const { colors } = useTheme();
   const dinner = useDinnerPlan(accountId);
-  const threadKey = accountId ? `${THREAD_KEY}.${accountId}` : THREAD_KEY;
-  const sessionKey = accountId ? `${SESSION_KEY}.${accountId}` : SESSION_KEY;
+  const threadKey = accountId ? `${THREAD_KEY}.${accountId}` : THREAD_KEY + '.guest.v2';
+  const sessionKey = accountId ? `${SESSION_KEY}.${accountId}` : SESSION_KEY + '.guest.v2';
   const suggestionKey = sessionKey + '.welcomeSuggestions';
   useExpiryAlerts(accountId, suggestionKey);
+  useLocalVoiceReminders(accountId);
+  const localPreferencePending = useRef<any>(null);
+  const localPreferenceStore = React.useMemo(() => createLocalVoiceStore(AsyncStorage, accountId), [accountId]);
   const pathname = usePathname();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -753,29 +758,8 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         replyWithRecipeFacts(line, spoken);
         return true;
       }
-      if (showcase.action === 'remember') {
-        try {
-          if (showcase.dinnerTime) await AsyncStorage.setItem('cuisine.chloe.dinner-time', showcase.dinnerTime);
-          else await AsyncStorage.removeItem('cuisine.chloe.dinner-time');
-          if (showcase.pin) setPinnedIds((current) => [...new Set([...current, ...linesRef.current.map((line) => String(line.id))])]);
-          sessionRef.current = mergeChloeSession(sessionRef.current, { constraints: { dinnerTime: showcase.dinnerTime || '' } });
-          replyWithRecipeFacts(showcase.line, spoken);
-        } catch {
-          replyWithRecipeFacts('I couldn’t save that dinner time on this device.', spoken);
-        }
-        return true;
-      }
-      if (showcase.action === 'reminder') {
-        try {
-          const raw = await AsyncStorage.getItem('cuisine.chloe.reminders');
-          const saved = raw ? JSON.parse(raw) : [];
-          saved.push({ when: showcase.when, text: 'Check groceries for Saturday', at: Date.now() });
-          await AsyncStorage.setItem('cuisine.chloe.reminders', JSON.stringify(saved.slice(-20)));
-          if (showcase.quiet) await AsyncStorage.setItem(suggestionKey, 'quiet');
-          replyWithRecipeFacts(showcase.line, spoken);
-        } catch {
-          replyWithRecipeFacts('I couldn’t save that reminder on this device.', spoken);
-        }
+      if (showcase.action === 'remember' || showcase.action === 'reminder') {
+        replyWithRecipeFacts('Tell me exactly what to remember or remind you about, including the time and AM or PM. Nothing was saved.', spoken);
         return true;
       }
       if (showcase.action === 'camera') {
@@ -1169,10 +1153,36 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     return true;
   };
 
+  const handleLocalPreference = async (message: string, spoken: boolean) => {
+    const intent = localPreferenceIntent(message, localPreferencePending.current);
+    if (!intent) { localPreferencePending.current = null; return false; }
+    localPreferencePending.current = null;
+    const epoch = opening.current, turn = voiceTurn.current;
+    if (spoken) {
+      ownedVoice.current = { turn, text: '' };
+      replyQueue.current?.blockForServerReply();
+    }
+    push('user', message);
+    try {
+      const result = await executeLocalPreference(intent, localPreferenceStore);
+      if (!result || epoch !== opening.current || turn !== voiceTurn.current) return true;
+      localPreferencePending.current = result.pending;
+      if (result.saved && (intent.kind === 'save-dinner' || intent.kind === 'forget-dinner')) {
+        sessionRef.current = mergeChloeSession(sessionRef.current, { constraints: { dinnerTime: intent.kind === 'save-dinner' && 'time' in intent ? intent.time : '' } });
+      }
+      replyWithRecipeFacts(result.line, spoken);
+    } catch {
+      if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts('I couldn’t verify that local save. Nothing is confirmed.', spoken);
+    }
+    return true;
+  };
+
   const answer = async (asked: string) => {
     const spoken = false;
     const content = asked.trim();
     if (!content) return;
+    if (await handleLocalPreference(content, false)) return;
+    if (chloePantryStatement(content) && /^(?:(?:i|we) (?:used|bought|discarded|threw away)\s+(?:\d|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b)|add .+ to (?:my |the )?(?:pantry|my kitchen))/i.test(content) && await handleKitchenFollowUp(content)) return;
     if (await runPhase4(content, false)) return;
     if (/^(?:let me |i(?:'ll| will) )?type instead[.!]?$/i.test(content)) {
       push('user', content);
@@ -1222,7 +1232,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     }
     if (await handleMealDecision(content, false)) return;
     if (isChloeBackchannel(content, [...linesRef.current].reverse().find(line => line.role === 'chloe')?.text || '', Boolean(
-      dictatedDraftRef.current || pendingAskRef.current || pantryDraftRef.current || weekDraftRef.current || inventoryThread.current.suggested || sessionRef.current.pendingMessage
+      localPreferencePending.current || dictatedDraftRef.current || pendingAskRef.current || pantryDraftRef.current || weekDraftRef.current || inventoryThread.current.suggested || sessionRef.current.pendingMessage
     ))) {
       // Typed acknowledgments belong in the conversation even when no reply is needed.
       push('user', content);
@@ -1877,7 +1887,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       }
       const last = [...linesRef.current].reverse().find((line) => line.role === 'chloe');
       if (isChloeBackchannel(said, last?.text || '', Boolean(
-        dictatedDraftRef.current || pendingAskRef.current || pantryDraftRef.current || weekDraftRef.current || inventoryThread.current.suggested || sessionRef.current.pendingMessage
+        localPreferencePending.current || dictatedDraftRef.current || pendingAskRef.current || pantryDraftRef.current || weekDraftRef.current || inventoryThread.current.suggested || sessionRef.current.pendingMessage
       ))) {
         const heard = roomSpeech.current;
         roomSpeech.current = { awaiting: false, earlierPlayback: false, responseStartedForSpeech: false, clientCut: false, providerCut: false };
@@ -1915,7 +1925,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         mealTask: sessionRef.current.mealTask,
         hasPendingConfirm: Boolean(dictatedDraftRef.current || pendingAskRef.current || pantryDraftRef.current),
         hasPendingGrocery: Boolean(dictatedDraftRef.current) || pendingAskRef.current?.name === 'update_shopping_list' || Boolean(savedListRef.current),
-      }) || Boolean(diningIntent(said)) || Boolean(groceryOrderIntent(said)) || Boolean(priceTalk) || Boolean(inventoryThread.current.active && pantryProgressIntent(said) &&
+      }) || Boolean(localPreferenceIntent(said, localPreferencePending.current) && !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || Boolean(diningIntent(said)) || Boolean(groceryOrderIntent(said)) || Boolean(priceTalk) || Boolean(inventoryThread.current.active && pantryProgressIntent(said) &&
         !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || (inventoryThread.current.awaitingItems && (isIngredientList(said)
         || /^(?:i|we) (?:still )?have /i.test(said)
         || (inventoryThread.current.checkIngredient && /^(?:\d|one\b|two\b|three\b|four\b|five\b)/i.test(said)))));
@@ -1951,6 +1961,8 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       logVoice('user-caption', said.slice(0, 140));
       setPhase('thinking');
       if (!playbackBlocked.current) setNote('');
+      if (await handleLocalPreference(said, true)) return;
+      if (chloePantryStatement(said) && /^(?:(?:i|we) (?:used|bought|discarded|threw away)\s+(?:\d|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b)|add .+ to (?:my |the )?(?:pantry|my kitchen))/i.test(said) && await handleKitchenFollowUp(said)) return;
       const openCook = entry.current.getCookView?.();
       const recall = activeCookRecall(said, openCook);
       if (recall) {
@@ -2386,12 +2398,12 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       voiceUnavailable(startupStage === 'microphone permission'
         ? 'Microphone access timed out. Check browser permissions, then tap to retry or keep typing.'
         : 'Live voice connection timed out. Tap to retry or keep typing.');
-    }, 40000);
+    }, 70000);
     setVoiceEngine('connecting');
     setPhase('idle');
     voiceEngineRef.current = 'connecting';
     logVoice('realtime-connecting');
-    setNote('Connecting live voice…');
+    setNote('Allow microphone access. You can cancel or type instead.');
     try {
       let resumedAfterDrop = false;
       const connection = await createVoiceTransport({
@@ -4255,7 +4267,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       checkKitchen,
       AsyncStorage.getItem(suggestionKey).catch(() => 'quiet'),
     ]);
-    if (epoch !== opening.current || welcomeVersion.current !== version || suggestions === 'quiet') return;
+    if (epoch !== opening.current || welcomeVersion.current !== version || !proactiveEnabled(suggestions)) return;
     const meal = sessionRef.current.mealTask;
     if (meal?.delegated) {
       showMealActions(meal.recipeId, meal.options?.[0]?.title || '');
@@ -4355,6 +4367,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   };
 
   const closeMode = (destination?: string) => {
+    localPreferencePending.current = null;
     awaitingGroceries.current = false;
     setPantryDraft(null);
     setPriceDetails(null);
@@ -4532,7 +4545,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   if (!open) return null;
 
   const micLive = realtimeOn && phase !== 'paused';
-  const voiceDown = note.startsWith('Voice couldn’t connect.') && voiceEngine === 'off' && !micBlocked;
+  const voiceDown = phase === 'offline' && voiceEngine === 'off' && !micBlocked;
   const statusLabel = voiceDown
     ? 'Tap the mic to connect'
     : voiceEngine === 'connecting'
@@ -4548,6 +4561,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   const cookView = entry.current.getCookView?.();
 
   const resetThread = () => {
+    localPreferencePending.current = null;
     inventoryThread.current = { removed: new Set(), confirmed: [], fridgeEmpty: false, awaitingItems: false, active: false, suggested: null as { id: string; servings?: number } | null, enteringItems: false, checkIngredient: '', recentlySuggested: [] as string[], saveStatement: '' };
     setInventoryActions(false);
     setMenuOpen(false);
@@ -4788,7 +4802,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         )))}
         {busy ? <Text style={styles.status} accessibilityLiveRegion="polite">Thinking…</Text> : null}
         {interim && !(micLive && phase !== 'speaking') ? <Text style={styles.interim}>{interim}</Text> : null}
-        {note && phase !== 'thinking' && !busy && voiceEngine !== 'connecting' && !/^Voice couldn’t connect\./.test(note) ? <Text style={styles.note}>{note}</Text> : null}
+        {note && phase !== 'thinking' && !busy ? <Text accessibilityLiveRegion="polite" style={styles.note}>{note}</Text> : null}
         {dinner.snapshot.ok ? (
           <View style={styles.cameraPanel} accessibilityLabel="Dinner plan">
             <Text accessibilityRole="header" style={styles.cameraNote}>Dinner at {dinner.snapshot.target}</Text>
