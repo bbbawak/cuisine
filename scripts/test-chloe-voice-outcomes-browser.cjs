@@ -14,15 +14,18 @@ const goodBean=mock('fixture-bean','Fixture vegetarian bean dinner');
 const badBean=mock('fixture-peanut','Fixture peanut bean dinner',{ingredients:[...goodBean.ingredients,{name:'Peanut oil',amount:'1',unit:'tbsp'}]});
 const slowBean=mock('fixture-slow','Fixture slow bean dinner',{minutes:90});
 const dairyDinner=mock('fixture-dairy','Fixture cream rice',{ingredients:[{name:'Heavy cream',amount:'1',unit:'cup'}]});
-const recipes=[...dinners,goodLunch,badLunch,wrongCountry,goodBean,badBean,slowBean,dairyDinner];
-const result={scope:'Actual web application keyboard UI, synthetic account and local/fixture storage. No actual live provider, transaction, contact, or camera/microphone.',cases:[],requests:[],pageErrors:[]};
+const quick=mock('fixture-quick','Fixture quick bean rice',{minutes:9});
+const spaghetti=mock('fixture-spaghetti','Spaghetti',{minutes:15,ingredients:[{name:'Spaghetti',amount:'200',unit:'g'},{name:'Tomatoes',amount:'2',unit:'piece'}]});
+const meatSpaghetti=mock('fixture-spaghetti-meat','Chicken spaghetti',{minutes:12,ingredients:[{name:'Chicken',amount:'200',unit:'g'},{name:'Spaghetti',amount:'200',unit:'g'}]});
+const recipes=[...dinners,goodLunch,badLunch,wrongCountry,goodBean,badBean,slowBean,dairyDinner,quick,meatSpaghetti,spaghetti];
+const result={scope:'Actual web application keyboard UI and admitted synthetic realtime transcript events; synthetic account and local/fixture storage. No actual provider, speech recognition, playback audio, transaction, contact, or camera/microphone.',cases:[],requests:[],pageErrors:[]};
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({...(process.env.CHLOE_CHROME?{executablePath:process.env.CHLOE_CHROME}:{}),headless:true,args:['--disable-background-networking']});
- const setup=async({enabled=false,profile='synthetic-account-a'}={})=>{
+ const setup=async({enabled=false,profile='synthetic-account-a',fakeVoice=false}={})=>{
    const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
    let lists=[], failQuote=false, failSearch=false;
-   await ctx.addInitScript(({origin,profile,enabled})=>{
+   await ctx.addInitScript(({origin,profile,enabled,fakeVoice})=>{
      if(!localStorage.getItem('chefbuddy.onboarded')){
        localStorage.setItem('chefbuddy.onboarded','1');
        const pantry=[{id:'fixture-egg',name:'Eggs',amount:'8',unit:'piece',location:'fridge',updatedAt:new Date().toISOString()},{id:'fixture-rice',name:'Jasmine rice',amount:'400',unit:'g',location:'pantry',updatedAt:new Date().toISOString()}];
@@ -30,14 +33,29 @@ const result={scope:'Actual web application keyboard UI, synthetic account and l
        localStorage.setItem('chefbuddy.pantry',JSON.stringify(pantry));
        localStorage.setItem('chefbuddy.studioYou',JSON.stringify({id:profile,name:'Fixture A',username:'fixturea'}));localStorage.setItem('cuisine.api.session',JSON.stringify({origin,token:'fixture-token'}));
      }
-     navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Fixture denied permission','NotAllowedError')};
-   },{origin,profile,enabled});
+     if(!fakeVoice)navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Fixture denied permission','NotAllowedError')};
+     else {
+       // Simulate *only* transport/control events. No microphone, audio generation, or external provider.
+       const track=Object.assign(new EventTarget(),{enabled:true,muted:false,readyState:'live',stop(){this.readyState='ended';}});
+       navigator.mediaDevices.getUserMedia=async()=>({getTracks:()=>[track],getAudioTracks:()=>[track]});
+       window.__fixtureVoiceCommands=[];let ordinal=0;
+       class Channel extends EventTarget {
+         readyState='open';
+         send(raw){const command=JSON.parse(raw);window.__fixtureVoiceCommands.push(command);if(command.type==='response.cancel'){setTimeout(()=>this.emit({type:'error',error:{code:'response_cancel_not_active'}}),0);}if(command.type==='response.create'){const id='fixture-response-'+(++ordinal);setTimeout(()=>{this.emit({type:'response.created',response:{id}});this.emit({type:'response.done',response:{id,status:'completed',output:[]}});},0);}}
+         emit(value){this.onmessage?.({data:JSON.stringify(value)});}
+         close(){this.readyState='closed';}
+       }
+       window.RTCPeerConnection=class extends EventTarget {constructor(){super();this.iceGatheringState='complete';this.connectionState='connected';} addTrack(){} createDataChannel(){const channel=new Channel();window.__fixtureVoiceChannel=channel;return channel;} async createOffer(){return {type:'offer',sdp:'fixture-no-audio'};} async setLocalDescription(offer){this.localDescription=offer;} async setRemoteDescription(){} close(){this.connectionState='closed';}};
+       const realFetch=window.fetch.bind(window);window.fetch=async(url,opts)=>String(url)==='https://api.openai.com/v1/realtime/calls'?new Response('fixture-answer',{status:200}):realFetch(url,opts);
+     }
+   },{origin,profile,enabled,fakeVoice});
    await ctx.route('**/*',async route=>{const req=route.request(),u=new URL(req.url());if(u.origin!==origin)return route.abort();if(!u.pathname.startsWith('/api/'))return route.continue();
      const json=(body,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)});
      result.requests.push({method:req.method(),path:u.pathname,query:[...u.searchParams]});
+     if(u.pathname==='/api/voice/realtime'&&fakeVoice)return json({token:'synthetic-no-provider',model:'synthetic-fixture'});
      if(u.pathname==='/api/catalog/search'){
        if(failSearch)return json({error:'synthetic source timeout'},503);
-       const q=u.searchParams.get('q')||'';let rows=/japanese/i.test(q)?[goodLunch,badLunch,wrongCountry]:/bean/i.test(q)?[goodBean,badBean,slowBean,goodLunch]:recipes;
+       const q=u.searchParams.get('q')||'';let rows=/spaghetti/i.test(q)?[meatSpaghetti,spaghetti]:/japanese/i.test(q)?[goodLunch,badLunch,wrongCountry]:/bean/i.test(q)?[goodBean,badBean,slowBean,goodLunch]:recipes;
        return json({version:2,recipes:rows,hasMore:false,suggestions:[]});
      }
      if(u.pathname==='/api/recipes')return json({recipes,includesCommunity:true});
@@ -52,13 +70,14 @@ const result={scope:'Actual web application keyboard UI, synthetic account and l
      return json({recipes:[],items:[],data:[],posts:[],notices:[],requests:[],invites:[],rsvps:[],sessions:[],following:[],reels:[]});
    });
    const page=await ctx.newPage();page.on('pageerror',e=>result.pageErrors.push(e.message));
-   const go=async()=>{await page.goto(origin+'/home',{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:'Talk to Chloe',exact:true}).click({timeout:60000});await page.getByText('Microphone access is blocked. You can still type.',{exact:true}).waitFor({timeout:20000});};
+   const go=async()=>{await page.goto(origin+'/home',{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:'Talk to Chloe',exact:true}).click({timeout:60000});if(fakeVoice)await page.getByText('Listening',{exact:true}).first().waitFor({timeout:20000});else await page.getByText('Microphone access is blocked. You can still type.',{exact:true}).waitFor({timeout:20000});};
    await go();
    const keyboard=async()=>{if(!(await page.getByLabel('Type to Chloe').count())){let type=page.getByText('Type a message',{exact:true});if(await type.count())await type.first().click();else await page.getByRole('button',{name:'Keyboard',exact:true}).click();}};
    const key='cuisine.chloe.mode.thread.v1.'+profile;
    const ask=async(question,pattern,shot)=>{await keyboard();const input=page.getByLabel('Type to Chloe');await input.fill(question);const send=page.getByRole('button',{name:'Send',exact:true});const visible=await send.evaluate(el=>{const r=el.getBoundingClientRect();return r.bottom<=innerHeight&&r.top>=0});assert(visible,'Send button must stay inside mobile viewport with action cards');await send.click();await page.waitForFunction(({key,question})=>{const rows=JSON.parse(localStorage.getItem(key)||'[]');const i=rows.findLastIndex(r=>r.role==='user'&&r.text===question);return i>=0&&rows.slice(i+1).some(r=>r.role==='chloe');},{key,question},{timeout:30000});const rows=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'[]'),key);const i=rows.findLastIndex(r=>r.role==='user'&&r.text===question);const actual=rows.slice(i+1).filter(r=>r.role==='chloe').map(r=>r.text).join(' | ');if(pattern)assert.match(actual,pattern);if(shot)await page.screenshot({path:path.join(out,shot)});return actual;};
+   const speak=async(question,item,pattern)=>{await page.evaluate(({question,item})=>window.__fixtureVoiceChannel.emit({type:'conversation.item.input_audio_transcription.completed',transcript:question,item_id:item}),{question,item});await page.waitForFunction(({key,question})=>{const rows=JSON.parse(localStorage.getItem(key)||'[]');const i=rows.findLastIndex(r=>r.role==='user'&&r.text===question);return i>=0&&rows.slice(i+1).some(r=>r.role==='chloe');},{key,question},{timeout:30000});const rows=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'[]'),key);const i=rows.findLastIndex(r=>r.role==='user'&&r.text===question);const actual=rows.slice(i+1).filter(r=>r.role==='chloe').map(r=>r.text).join(' | ');assert.match(actual,pattern);return actual;};
    const get=k=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),k);
-   return {ctx,page,ask,get,go,lists:()=>lists,quoteFailure:()=>{failQuote=true;},searchFailure:()=>{failSearch=true;}};
+   return {ctx,page,ask,speak,get,go,lists:()=>lists,quoteFailure:()=>{failQuote=true;},searchFailure:()=>{failSearch=true;}};
  };
  const run=async(name,fn)=>{try{const detail=await fn();result.cases.push({name,status:'pass',...detail});console.log('PASS',name)}catch(e){result.cases.push({name,status:'fail',error:String(e.message).slice(0,800)});console.log('FAIL',name,e.message);}};
  try {
@@ -81,6 +100,12 @@ const result={scope:'Actual web application keyboard UI, synthetic account and l
   await run('missing or malformed recipe response never exposes internal JavaScript failure',async()=>{const q='I want to make Bongo Chobi.',reply=await c.ask(q,/couldn’t verify|couldn’t load|Which version/);assert.doesNotMatch(reply,/Cannot read properties|undefined|TypeError/);return {q,reply};});
   await run('fire safety bypasses generic cookbook answer',async()=>{const q='Something is burning!',reply=await c.ask(q,/Stop cooking.*do not move the pan or use water.*call emergency services/s);return {q,reply};});
   await run('captions request does not become groceries',async()=>{const before=c.lists();const q='Add French captions and a voiceover.',reply=await c.ask(q,/Studio video-editing request.*not a grocery change/s);assert.deepEqual(c.lists(),before);assert.doesNotMatch(reply,/I added/);return {q,reply};});await c.ctx.close();
+  const n=await setup({profile:'synthetic-natural-meal'});
+  await run('natural exhausted-time followup chooses verified quick recipe',async()=>{const q="Chloe, I'm exhausted. I haven't eaten all day.",reply=await n.ask(q,/How much time do you have/i);const q2='Ten minutes, max.',reply2=await n.ask(q2,/Fixture quick bean rice.*9 minutes/s,'natural-quick.png');assert.doesNotMatch(reply2,/Fixture dinner [0-9]/);const q3='It’s only me tonight.',reply3=await n.ask(q3,/plan for 1 person/);assert.match(reply3,/Fixture quick bean rice/);const q4="Chloe, hold on. Someone's calling.",reply4=await n.ask(q4,/keep this meal/);await n.go();const q5='Okay, where were we?',reply5=await n.ask(q5,/Fixture quick bean rice.*plan for 1 person/s);const state=await n.get('cuisine.chloe.mode.session.v1.synthetic-natural-meal');assert.equal(state.mealTask.requestedServings,1);assert.equal(state.mealTask.minutes,10);assert.equal(state.activeRecipeId,quick.id);return {q,reply,q2,reply2,q3,reply3,q4,reply4,q5,reply5,state:state.mealTask};});await n.ctx.close();
+  const m=await setup({profile:'synthetic-natural-dish'});
+  await run('named dish stays selected while dietary correction changes actual ingredients',async()=>{const q="Let's make spaghetti tonight.",reply=await m.ask(q,/Chicken spaghetti/);const q2="Actually, my sister's coming and she's vegetarian.",reply2=await m.ask(q2,/I'd make Spaghetti|I’d make Spaghetti/,'natural-spaghetti.png');assert.doesNotMatch(reply2,/Chicken spaghetti/);assert.match(reply2,/vegetarian.*How many people are eating/s);const q3='For two.',reply3=await m.ask(q3,/Spaghetti.*plan for 2 people/s);const state=await m.get('cuisine.chloe.mode.session.v1.synthetic-natural-dish');assert.equal(state.activeRecipeId,spaghetti.id);assert.equal(state.mealTask.requestedServings,2);return {q,reply,q2,reply2,q3,reply3,state:state.mealTask};});await m.ctx.close();
+  const v=await setup({fakeVoice:true,profile:'synthetic-realtime-meal'});
+  await run('synthetic admitted spoken event and keyboard share one active meal task with exact voice instructions',async()=>{const q="Chloe, I'm exhausted. I haven't eaten all day.",reply=await v.speak(q,'transcript-1',/How much time do you have/i);const q2='Ten minutes, max.',reply2=await v.speak(q2,'transcript-2',/Fixture quick bean rice.*9 minutes/s);const q3='It’s only me tonight.',reply3=await v.ask(q3,/plan for 1 person/);const q4='No peanuts.',reply4=await v.speak(q4,'transcript-3',/Fixture quick bean rice.*no peanuts/s);await v.page.waitForFunction(()=>window.__fixtureVoiceCommands.some(x=>x.type==='response.create'&&/no peanuts/.test(x.response?.instructions||'')),null,{timeout:7000});const command=await v.page.evaluate(()=>window.__fixtureVoiceCommands.filter(x=>x.type==='response.create'&&/no peanuts/.test(x.response?.instructions||'')).at(-1));assert.match(command.response.instructions,/no peanuts/);await v.page.evaluate(q=>window.__fixtureVoiceChannel.emit({type:'conversation.item.input_audio_transcription.completed',transcript:q,item_id:'transcript-3'}),q4);await v.page.waitForTimeout(400);const rows=await v.get('cuisine.chloe.mode.thread.v1.synthetic-realtime-meal');assert.equal(rows.filter(row=>row.role==='user'&&row.text===q4).length,1);const state=await v.get('cuisine.chloe.mode.session.v1.synthetic-realtime-meal');assert.equal(state.activeRecipeId,quick.id);assert.equal(state.mealTask.requestedServings,1);assert.equal(state.mealTask.minutes,10);assert(state.mealTask.avoid.includes('peanuts'));await v.page.screenshot({path:path.join(out,'natural-shared-voice-state.png')});return {q,reply,q2,reply2,q3,reply3,q4,reply4,voiceInstructions:command.response.instructions,state:state.mealTask};});await v.ctx.close();
   const b=await setup({enabled:true,profile:'synthetic-account-proactive'});
   await run('opted-in foreground vegetable date suggestion',async()=>{const reply=await b.page.getByText(/My Kitchen has Peppers with a saved date/).first().textContent({timeout:15000});await b.page.screenshot({path:path.join(out,'proactive-opted-in.png')});return {reply};});
   await run('quiet mode persists and suppresses future hints',async()=>{const q='Stop suggesting things until I ask',reply=await b.ask(q,/pause welcome suggestions/);await b.go();assert.equal(await b.page.getByText(/My Kitchen has Peppers with a saved date/).count(),0);return {q,reply};});await b.ctx.close();
