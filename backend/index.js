@@ -2270,6 +2270,16 @@ function resolutionError(error) {
   return { status: 'failed', error: 'A recipe could not be prepared. Try again.', retry: true, category: 'provider' };
 }
 
+// A durable ready record references the stored recipe, not the API card that
+// the in-memory resolver returned. In particular, the generation job can become
+// ready before its in-process promise settles, and a restarted process has no
+// in-memory card. Present stored recipes on every durable-ready response so
+// recipe quality, cooking contract and allergen notes do not disappear on replay.
+function persistedReadyResolution(key, recipe) {
+  const card = recipe.source === 'generated' ? withCurrentPhoto(recipe) : attachQuality(recipe);
+  return publicResolution({ key, status: 'ready', recipe: card, persisted: true });
+}
+
 app.post('/api/recipes/resolve', async (req, res) => {
   const asked = String(req.body?.q || '').trim();
   const started = Date.now();
@@ -2292,11 +2302,11 @@ app.post('/api/recipes/resolve', async (req, res) => {
     if (queued.state === 'ready' && queued.recipeId) {
       const recipe = generatedRecipes.get(queued.recipeId) || catalog.find((item) => item.id === queued.recipeId) || (database?.recipe ? await database.recipe(queued.recipeId).catch(() => null) : null);
       const generated = recipe?.source === 'generated' || recipe?.aiAssisted === true;
-      if (recipe && !generated) return res.json(publicResolution({ key: jobId, status: 'ready', recipe, persisted: true }));
+      if (recipe && !generated) return res.json(persistedReadyResolution(jobId, recipe));
       if (recipe && generated && isCookable(recipe) && !recipeNeedsRevision(recipe)) {
         const community = await communityFirst(asked, request, body);
         if (community.recipe) return res.json(publicResolution({ key: jobId, status: 'ready', recipe: presentCommunity(community.recipe), persisted: true }));
-        return res.json(publicResolution({ key: jobId, status: 'ready', recipe, persisted: true }));
+        return res.json(persistedReadyResolution(jobId, recipe));
       }
     }
     if (queued.state === 'failed') {
@@ -2394,7 +2404,7 @@ app.get('/api/recipes/resolve/:key', async (req, res) => {
   const row = await readJob(req.params.key).catch(() => null);
   if (row?.status === 'ready') {
     const recipe = recipeFromJob(row) || (database?.recipe ? await database.recipe(row.recipe_id || row.recipeId).catch(() => null) : null);
-    if (recipe) return res.json(publicResolution({ key: req.params.key, status: 'ready', recipe, persisted: true }));
+    if (recipe) return res.json(persistedReadyResolution(req.params.key, recipe));
   }
   if (row?.status === 'failed') {
     const attempts = Number(row.attempt || 0);

@@ -49,6 +49,9 @@ describe('generated recipes and the recipe contract', function () {
       res.end(JSON.stringify({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(draft(request, { unusedLime, paprika: /smoked paprika/i.test(request.query) })) } }] }));
     }).listen(0, '127.0.0.1');
     await once(provider, 'listening');
+    await startServer();
+  });
+  const startServer = async () => {
     const socket = createServer().listen(0, '127.0.0.1');
     await once(socket, 'listening');
     const port = socket.address().port;
@@ -68,13 +71,17 @@ describe('generated recipes and the recipe contract', function () {
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
     throw new Error('Test server did not start.');
-  });
-  after(async () => {
+  };
+  const stopServer = async () => {
     if (server && server.exitCode === null && server.signalCode === null) {
       const closed = once(server, 'exit');
       server.kill();
       await closed;
     }
+    server = null;
+  };
+  after(async () => {
+    await stopServer();
     if (provider) await new Promise((resolve) => provider.close(resolve));
     if (directory) await rm(directory, { recursive: true, force: true });
   });
@@ -104,5 +111,33 @@ describe('generated recipes and the recipe contract', function () {
     assert.ok(calls.length > priorCalls, 'The fixture must exercise generation rather than a catalog hit.');
     assert.ok(result.recipe?.contract, 'The generated recipe must carry its contract.');
     assert.notEqual(result.recipe.contract.status, 'incomplete', JSON.stringify(result.recipe.contract));
+  });
+
+  it('preserves the generated contract on durable ready POST replay and GET after a process restart', async () => {
+    const query = 'Tostones with smoked paprika';
+    // Establish the record first, even when this test runs alone. Its in-process
+    // result may be racing the durable ready transition; replay must not omit the contract.
+    const established = await resolve(query);
+    assert.equal(established.status, 'ready', JSON.stringify(established));
+    assert.ok(established.jobId);
+    const priorCalls = calls.length;
+    const replay = await resolve(query);
+    assert.equal(replay.status, 'ready', JSON.stringify(replay));
+    assert.equal(replay.recipe.id, established.recipe.id);
+    assert.ok(replay.recipe?.contract, 'Durable ready POST replay must carry the recipe contract.');
+    assert.notEqual(replay.recipe.contract.status, 'incomplete', JSON.stringify(replay.recipe.contract));
+    assert.equal(calls.length, priorCalls, 'A ready replay must not call the provider.');
+
+    // Restart the real server while preserving its private temporary data directory;
+    // this deterministically bypasses the in-memory resolution and exercises durable GET.
+    await stopServer();
+    await startServer();
+    const response = await fetch(base + '/api/recipes/resolve/' + encodeURIComponent(established.jobId));
+    assert.equal(response.status, 200);
+    const resumed = await response.json();
+    assert.equal(resumed.status, 'ready', JSON.stringify(resumed));
+    assert.equal(resumed.recipe.id, established.recipe.id);
+    assert.deepEqual(resumed.recipe.contract, replay.recipe.contract, 'Durable ready GET must carry the same contract after restart.');
+    assert.equal(calls.length, priorCalls, 'Reading a durable ready job must not call the provider.');
   });
 });
