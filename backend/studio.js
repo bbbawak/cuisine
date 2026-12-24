@@ -107,12 +107,12 @@ function followsHost(store, followerName, hostName, followerId = '', hostId = ''
 }
 
 function profileOfHost(store, row) {
-  return (store.profiles || []).find((item) => (row.hostId && item.id === row.hostId) || (!row.hostId && sameName(item.name, row.hostName)));
+  return row?.hostId ? (store.profiles || []).find((item) => item.id === row.hostId) : undefined;
 }
 
 function rowForProfile(row, profile) {
-  if (row.hostId) return row.hostId === profile.id;
-  return sameName(row.hostName, profile.name);
+  // Legacy rows without a stable account ID cannot authorize access.
+  return Boolean(row?.hostId && profile?.id && row.hostId === profile.id);
 }
 
 export function notify(store, personId, text, code, extra = {}) {
@@ -184,8 +184,8 @@ function tellFollowers(store, session, kind) {
   const text = kind === 'live'
     ? `${session.hostName} is live: ${session.title}`
     : `${session.hostName} scheduled a cook: ${session.title}`;
-  (store.follows || []).filter((row) => row.status === 'accepted' && (row.hostId ? row.hostId === session.hostId : sameName(row.hostName, session.hostName))).forEach((row) => {
-    if (row.followerId === session.hostId || sameName(row.followerName, session.hostName)) return;
+  (store.follows || []).filter((row) => row?.status === 'accepted' && row.hostId && row.hostId === session.hostId).forEach((row) => {
+    if (row.followerId === session.hostId) return;
     const profile = (store.profiles || []).find((item) => item.id === row.followerId);
     if (profile && profile.notifyLive === false) return;
     notify(store, row.followerId, text, session.code, { personName: row.followerName, kind, startsAt: session.startsAt || '' });
@@ -780,35 +780,27 @@ export function followHost(store, input, on, accounts = []) {
     saveProfile(store, { personId: account.id, name: String(account.name || account.username).slice(0, 40), username: account.username, bio: '', isPrivate: false });
     profile = (store.profiles || []).find((item) => item.id === account.id) || null;
   }
-  const hostName = profile?.name || String(input.hostName || '').trim().slice(0, 40);
+  if (!profile?.id) throw problem(404, 'That chef is not on this server.');
+  const hostName = profile.name;
   if (!followerName || !followerId || !hostName) throw problem(400, 'Add a display name before following.');
-  if (profile?.id === followerId || (!profile && sameName(followerName, hostName))) throw problem(400, 'That is your profile.');
-  store.follows = (Array.isArray(store.follows) ? store.follows : []).filter((row) => {
-    if (!row) return false;
-    if (row.followerId !== followerId) return true;
-    if (profile?.id && row.hostId === profile.id) return false;
-    if (profile?.username && row.hostUsername === profile.username) return false;
-    return !sameName(row.hostName, hostName);
-  });
-  const status = profile?.isPrivate ? 'pending' : 'accepted';
+  if (profile.id === followerId) throw problem(400, 'That is your profile.');
+  const rows = (Array.isArray(store.follows) ? store.follows : []).filter(Boolean);
+  const targets = (row) => row.followerId === followerId && rowForProfile(row, profile);
+  // A repeated Follow must not turn an approved private follow back into a request.
+  const prior = rows.find((row) => targets(row) && ['accepted', 'pending'].includes(row.status));
+  const status = prior?.status || (profile.isPrivate ? 'pending' : 'accepted');
+  store.follows = rows.filter((row) => !targets(row));
   if (on) {
-    store.follows.push({
-      followerId,
-      followerName,
-      hostName,
-      hostId: profile?.id || '',
-      hostUsername: profile?.username || '',
-      status,
-    });
-    if (profile && status === 'pending') notify(store, profile.id, `${followerName} asked to follow you.`, '', { kind: 'follow', personName: followerName });
+    store.follows.push({ followerId, followerName, hostName, hostId: profile.id, hostUsername: profile.username, status });
+    if (!prior && status === 'pending') notify(store, profile.id, `${followerName} asked to follow you.`, '', { kind: 'follow', personName: followerName });
   }
-  const following = store.follows.filter((row) => row.followerId === followerId && row.status !== 'declined');
+  const following = store.follows.filter((row) => row.hostId && row.followerId === followerId && row.status !== 'declined');
   return { status: on ? status : 'none', hostName, username: profile?.username || '', following };
 }
 
 export function listFriends(store, personId) {
   return (store.follows || [])
-    .filter((row) => row.followerId === String(personId || '') && row.status === 'accepted')
+    .filter((row) => row?.hostId && row.followerId === String(personId || '') && row.status === 'accepted')
     .map((row) => {
       const profile = profileOfHost(store, row);
       return {
@@ -822,7 +814,7 @@ export function listFriends(store, personId) {
 
 export function inbox(store, input) {
   const viewer = viewerOf(input);
-  if (!viewer) return { invites: [], rsvps: [] };
+  if (!viewer?.personId) return { invites: [], rsvps: [], notices: [], requests: [] };
   const invites = [];
   const rsvps = [];
   for (const session of store.sessions) {
@@ -838,9 +830,9 @@ export function inbox(store, input) {
   return {
     invites,
     rsvps,
-    notices: (store.notices || []).filter((item) => item.personId ? item.personId === viewer.personId : (viewer.name && item.personName && sameName(item.personName, viewer.name))).slice(0, 20),
+    notices: (store.notices || []).filter((item) => item?.personId === viewer.personId).slice(0, 20),
     requests: store.follows
-      .filter((row) => row.status === 'pending' && ((store.profiles || []).some((item) => item.id === viewer.personId && rowForProfile(row, item)) || sameName(row.hostName, viewer.name)))
+      .filter((row) => row?.status === 'pending' && row.hostId === viewer.personId)
       .map((row) => ({ followerId: row.followerId, followerName: row.followerName })),
   };
 }

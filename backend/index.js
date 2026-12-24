@@ -177,6 +177,7 @@ import {
   cookBoard,
   leaveSession,
 } from './studio.js';
+import { createDurableCommunityMessages, mutualCommunityContacts, combineMessageNotices } from './community-messages.js';
 import { likeVisibleRecipe, loadCreatorLibrary, readVisibleRecipe, removeOwnedRecipe, saveCreatorLibrary, saveOwnedRecipe, visibleRecipes } from './creator-library.js';
 import { loadAccounts, loginAccount, registerAccount, saveAccounts } from './accounts.js';
 import { createMealMeDiscovery } from './mealme-discovery.js';
@@ -262,6 +263,7 @@ async function loadPeopleNow() {
   studioStore.profiles = Array.isArray(fresh.store?.profiles) ? fresh.store.profiles : [];
   studioStore.follows = Array.isArray(fresh.store?.follows) ? fresh.store.follows : [];
   if (Array.isArray(fresh.store?.notices)) studioStore.notices = fresh.store.notices;
+  if (Array.isArray(fresh.store?.messages)) studioStore.messages = fresh.store.messages;
   return fresh;
 }
 async function peopleSources() {
@@ -276,6 +278,7 @@ async function peopleSources() {
       profiles: savedStudio ? mergeById(savedStudio.profiles, studioStore.profiles) : studioStore.profiles,
       follows: savedStudio && Array.isArray(savedStudio.follows) ? savedStudio.follows : (studioStore.follows || []),
       notices: savedStudio && Array.isArray(savedStudio.notices) ? savedStudio.notices : (studioStore.notices || []),
+      messages: savedStudio && Array.isArray(savedStudio.messages) ? savedStudio.messages : (studioStore.messages || []),
     },
   };
 }
@@ -4402,7 +4405,9 @@ app.post('/api/studio/contacts', (req, res) => {
 app.get('/api/studio/inbox', async (req, res) => {
   try {
     await refreshCommunity();
-    res.json(inbox(studioStore, req.query));
+    const result = inbox(studioStore, req.query);
+    if (req.actor?.id && database) result.notices = combineMessageNotices(result.notices, await createDurableCommunityMessages(database).list(req.actor.id), req.actor.id);
+    res.set('Cache-Control', 'no-store').json(result);
   } catch (error) {
     res.status(error.status || 500).json({ error: error.message || 'Could not load your community updates.' });
   }
@@ -4415,7 +4420,7 @@ app.get('/api/chloe/circle', async (req, res) => {
     await refreshCommunity();
     const friends = listFriends(studioStore, req.actor.id);
     const following = (studioStore.follows || []).filter((row) => row.followerId === req.actor.id && row.status === 'accepted').length;
-    const inbox = listCommunityMessages(studioStore, req.actor.id).slice(0, 12);
+    const inbox = (database ? await createDurableCommunityMessages(database).list(req.actor.id) : listCommunityMessages(studioStore, req.actor.id)).slice(0, 12);
     res.set('Cache-Control', 'no-store').json({
       count: friends.length,
       following,
@@ -4466,8 +4471,8 @@ app.post('/api/chloe/message', async (req, res) => {
     const targetUsername = String(target.username || '').trim().toLowerCase();
     const profile = targetUsername && (studioStore.profiles || []).find((item) => String(item.username || '').toLowerCase() === targetUsername);
     const recipientId = target.id || profile?.id;
-    const requestId = typeof req.body?.requestId === 'string' && /^[a-f0-9-]{36}$/i.test(req.body.requestId) ? req.body.requestId : '';
-    if (confirm && (requestId || req.body?.expectedRecipientId) && req.body.expectedRecipientId !== recipientId) {
+    const requestId = typeof req.body?.requestId === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(req.body.requestId) ? req.body.requestId : '';
+    if (confirm && (!requestId || !recipientId || req.body?.expectedRecipientId !== recipientId)) {
       return res.status(409).json({ sent: false, error: 'The recipient changed. Review a new message before sending.' });
     }
     if (!confirm) {
@@ -4487,16 +4492,17 @@ app.post('/api/chloe/message', async (req, res) => {
         reply: `I can see ${target.name || name}, but I don’t have a deliverable inbox for them yet. Open their profile to connect — I won’t claim a send without delivery.`,
       });
     }
-    const row = sendCommunityMessage(studioStore, {
+    if (database && !await database.consumeLimit(`community-message:${req.actor.id}`, 30, 3600)) return res.status(429).json({error:'Please wait before sending another message.'});
+    const input = {
       fromId: req.actor.id,
       fromName: req.actor.name || 'Someone',
       toId: recipientId,
       toName: target.name || name,
       body: preview,
-      requestId,
-    });
-    persistStudio();
-    await flushDurableStore();
+      requestId: requestId || crypto.randomUUID(),
+    };
+    const row = database ? await createDurableCommunityMessages(database).send(input) : sendCommunityMessage(studioStore, input);
+    if (!database) { persistStudio(); await flushDurableStore(); }
     res.json({
       sent: true,
       messageId: row.id,
@@ -4507,6 +4513,35 @@ app.post('/api/chloe/message', async (req, res) => {
   } catch (error) {
     res.status(error.status || 500).json({ error: error.message || 'Could not send that message.' });
   }
+});
+
+// Direct messages are available only between accepted mutual follows. History
+// remains private to each participant and survives independent server instances.
+app.get('/api/community/messages', async (req,res) => {
+  if (!req.actor?.id) return res.status(401).json({error:'Sign in to read messages.'});
+  try {
+    await loadPeople();
+    const personId=req.actor.id;
+    const messages=database?await createDurableCommunityMessages(database).list(personId):listCommunityMessages(studioStore,personId);
+    return res.set('Cache-Control','no-store').json({personId,contacts:mutualCommunityContacts(studioStore,personId),messages});
+  } catch(error) { return res.status(error.status||503).json({error:'Your private inbox is unavailable. Please retry.'}); }
+});
+app.post('/api/community/messages', async (req,res) => {
+  if (!req.actor?.id) return res.status(401).json({error:'Sign in to send messages.'});
+  try {
+    await loadPeople();
+    const personId=req.actor.id;
+    const target=mutualCommunityContacts(studioStore,personId).find(item=>item.id===req.body?.toId);
+    if(!target)return res.status(403).json({error:'You can message cooks who follow you back.'});
+    const body=typeof req.body?.body==='string'?req.body.body.trim():'';
+    const requestId=req.body?.requestId;
+    if(!body||body.length>280||typeof requestId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(requestId))return res.status(400).json({error:'Write a message of 1–280 characters.'});
+    if(database&&!await database.consumeLimit(`community-message:${personId}`,30,3600))return res.status(429).json({error:'Please wait before sending another message.'});
+    const input={fromId:personId,fromName:req.actor.name||'Cook',toId:target.id,toName:target.name,body,requestId};
+    const message=database?await createDurableCommunityMessages(database).send(input):sendCommunityMessage(studioStore,input);
+    if(!database){persistStudio();await flushDurableStore();}
+    return res.set('Cache-Control','no-store').json({personId,message});
+  } catch(error) { return res.status(error.status||503).json({error:error.status?error.message:'Could not send your message. Please retry.'}); }
 });
 
 app.post('/api/studio/profile', (req, res) => {
@@ -4603,7 +4638,7 @@ app.post('/api/studio/sessions/:code/rate', (req, res) => {
   });
 });
 
-app.get('/api/services/status',async(req,res)=>{const live=await liveMedia.health();res.json({live,voice:{configured:Boolean(process.env.OPENAI_API_KEY),model:'gpt-realtime'},recipes:{model:RECIPE_MODEL,routine:LIGHT_MODEL},images:{everyday:'gpt-image-2.6-sunburst',quality:'xhigh',monthlyDollars:25,note:'A stored photograph is shown first. A missing picture uses the detailed image model only while the monthly amount is under $25. The dollar amount is counted from tokens the image service reports. A stored photograph is reused for the same dish. A generated picture is labeled as generated. No cook review of generated food pictures has been run.'},database:{status:database?'ready':'legacy',provider:database?.engine||'json',hosted:database?.engine==='postgresql'},api:{hosting:process.env.VERCEL?'serverless':'persistent',realtime:!process.env.VERCEL},uploads:{provider:'local',hosted:false}});});
+app.get('/api/services/status',async(req,res)=>{const live=await liveMedia.health();res.json({live,voice:{configured:Boolean(process.env.OPENAI_API_KEY),model:'gpt-realtime'},recipes:{model:RECIPE_MODEL,routine:LIGHT_MODEL},images:{everyday:'gpt-image-2.6-sunburst',quality:'xhigh',monthlyDollars:25,note:'A stored photograph is shown first. A missing picture uses the detailed image model only while the monthly amount is under $25. The dollar amount is counted from tokens the image service reports. A stored photograph is reused for the same dish. A generated picture is labeled as generated. No cook review of generated food pictures has been run.'},database:{status:database?'ready':'legacy',provider:database?.engine||'json',hosted:database?.engine==='postgresql'},api:{hosting:process.env.VERCEL?'serverless':'persistent',realtime:!process.env.VERCEL},uploads:{provider:app.locals.durableReelPosts?'private-supabase-reels':'local',hosted:Boolean(app.locals.durableReelPosts)}});});
 app.post('/api/studio/:code/media',async(req,res)=>{try{if(database&&!await database.consumeLimit(`live-token:${req.actor.id}`,30,60))return res.status(429).json({error:'Wait a moment before reconnecting.'});res.json(await liveMedia.grant(req.params.code,{...req.body,watchId:req.actor?.id||req.body?.watchId}));}catch(error){res.status(error.status||503).json({error:error.status?error.message:'Live video could not connect. Please try again.'});}});
 
 const follows = [
