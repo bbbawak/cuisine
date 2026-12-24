@@ -60,3 +60,27 @@ describe('MealMe menu availability boundary', () => {
     }
   });
 });
+
+describe('MealMe v2 documented menu and cost details',()=>{
+ const env={MEALME_API_KEY:'fixture-key',MEALME_CHECKOUT_PREVIEW_ENABLED:'1',MEALME_DISCOVERY_API:'v2'};
+ it('exposes sanitized simple modifier groups, not unsupported combos or secret text',async()=>{
+  const f=createMealMeCheckoutPreview({env,consumeLimit:async()=>true,fetcher:async url=>{
+   const data=String(url).endsWith('/account')?{apiCallsFree:true}:{orderable:true,items:[
+    {id:'chicken',name:'Chicken pasta',priceCents:1200,groups:[{id:'mods',name:'Options',min:0,max:1,choices:[{id:'no-mushroom',name:'No mushrooms',priceCents:0}]}]},
+    {id:'combo',name:'Combo',priceCents:1200,groups:[{id:'mods',name:'Options',min:0,max:1,requiredUnits:2,choices:[{id:'one',name:'One',priceCents:0}]}]},
+    {id:'secret-option',name:'Other',priceCents:100,groups:[{id:'mods',name:'Options',min:0,max:1,choices:[{id:'one',name:'fixture-key',priceCents:0}]}]}
+   ]};
+   return new Response(JSON.stringify({data}),{headers:{'content-type':'application/json'}});
+  }});
+  const r=await f('menu',{actorId:'fixture',body:{restaurantId:'fixture',fulfillment:'delivery',zipCode:'30303',latitude:33,longitude:-84,query:'chicken'}});
+  assert.equal(r.status,200);assert.equal(r.body.items[0].groups[0].choices[0].id,'no-mushroom');assert.equal(r.body.items[1].groups,null);assert.equal(r.body.items[2].groups,null);
+ });
+ it('does not fabricate omitted amounts; separates API fee from receipt',async()=>{
+  const f=createMealMeCheckoutPreview({env,consumeLimit:async()=>true,fetcher:async url=>{
+   const data=String(url).endsWith('/account')?{apiCallsFree:true}:{quoteId:'fixture-q',orderApiFeeCents:25,quote:{subtotalCents:1000,taxCents:50,deliveryFeeCents:100,totalCents:1150,currency:'usd',expiresAt:'2099-01-01T00:00:00Z'}};
+   return new Response(JSON.stringify({data}),{headers:{'content-type':'application/json'}});
+  }});
+  const r=await f('quote',{actorId:'fixture',body:{restaurantId:'fixture',fulfillment:'pickup',recipient:{name:'Test',phone:'2025550100'},address:{line1:'Synthetic address',city:'Test City',state:'GA',postalCode:'30303'},items:[{id:'one',quantity:1,optionIds:[]}]}});
+  assert.equal(r.status,200);assert.equal(r.body.subtotalCents,1000);assert.equal(r.body.taxCents,50);assert.equal(r.body.deliveryFeeCents,100);assert.equal(r.body.serviceFeeCents,null);assert.equal(r.body.orderApiFeeCents,25);assert.equal(r.body.totalCents,1150);
+ });
+});

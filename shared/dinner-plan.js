@@ -29,6 +29,12 @@ export function dinnerSnapshot(plan, now = Date.now()) {
 
 export function applyDinnerAction(previous, action, args, now = Date.now()) {
   let plan = previous;
+  if (action === 'start_dinner_timer' || action === 'change_dinner_timer') {
+    if (typeof args?.label !== 'string' || !args.label.trim() || args.label.length > 100 ||
+        !Number.isInteger(args.seconds) || args.seconds <= 0 || args.seconds > 86400) {
+      return { plan, result: error('Give a timer name and a whole number of seconds between 1 and 86400.') };
+    }
+  }
   if (action === 'plan_dinner') {
     if (plan?.timers.some((timer) => timer.endsAt > now)) return { plan, result: error('Active dinner timers are running. Keep the current plan or cancel those timers before replacing it.') };
     if (new Set(args.dishes.map((dish) => key(dish.name))).size !== args.dishes.length) {
@@ -81,6 +87,10 @@ export function applyDinnerAction(previous, action, args, now = Date.now()) {
     if (plan.timers.some((timer) => key(timer.label) === key(args.label) && timer.endsAt > now)) return { plan, result: error('A timer with that name is already running.') };
     if (plan.timers.filter((timer) => timer.endsAt > now).length >= 12) return { plan, result: error('There are already twelve running dinner timers.') };
     plan = { ...plan, timers: [...plan.timers.filter((timer) => timer.endsAt > now || !timer.alerted), { label: args.label, endsAt: now + args.seconds * 1000, alerted: false }].slice(-24) };
+  } else if (action === 'change_dinner_timer') {
+    const timer = plan.timers.find(entry => key(entry.label) === key(args.label) && entry.endsAt > now);
+    if (!timer) return { plan, result: error('No running dinner timer matches that name.') };
+    plan = { ...plan, timers: plan.timers.map(entry => entry === timer ? { ...entry, endsAt: now + args.seconds * 1000, alerted: false } : entry) };
   } else if (action === 'cancel_dinner_timer') {
     const timer = plan.timers.find((entry) => key(entry.label) === key(args.label) && entry.endsAt > now);
     if (!timer) return { plan, result: error('No running dinner timer matches that name.') };

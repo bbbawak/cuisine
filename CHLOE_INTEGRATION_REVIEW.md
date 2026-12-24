@@ -1,0 +1,28 @@
+# Chloe integration review snapshot
+
+This branch consolidates the current reviewed source changes for a single pull. It is a draft integration snapshot, not a production deployment or certification.
+
+## Pinned source inputs
+
+| PR | Commit | Scope / individual evidence |
+|---|---|---|
+| #40 | 01ceda026f7637e9dcfe7580ef92b8443de32582 | Approved structural visual redesign, Home photo fallback repair. CI passed; merged as 7c76b30a4b4f5b9bed349e1764cef2aa6a482e02. |
+| #39 | c4d3f2696ad78ff8f3b946b7fc64a3183f6979fc | Stateful meal decisions, typed/spoken follow-ups; individual CI passed. |
+| #41 | 0240f50969750071f79090e52bcdb290f646f82a | Quote-only MealMe selection, provider evidence and account-bound cart state; individual CI passed. |
+| #42 | dfc6e2d0e8b022998c8cd84467db9498dbfa6d60 | Pantry matching, portions, safety guidance, dinner plan, timer validation; individual CI was pending at snapshot request. |
+| #43 | 2c405591920394499969405db2bb386bacc6c4c3 | Independent acceptance harness, bounded checkpoint/resume, frozen scenarios; latest individual CI pending. |
+| #44 | 7753a3be6891f10f4841775657b513b07c452614 | Conversation continuity, remembered preferences, readback, session handling; individual TypeScript and 352 scoped checks passed; actual corrected browser test pending. Stacked on immutable #39 input. |
+
+The only source overlap is `src/features/assistant/ChloeMode.tsx`: three-way merge retains every #44 functional line, with just the two #40 approved typography declarations changed. No other overlapping source paths were found. These immutable inputs are pinned independently of any subsequent collaborator branch rebase or new WIP.
+
+## Verification scope
+
+- Existing visual review: 81 fixture-backed route renders across phone, tablet and desktop; no uncaught JavaScript errors or horizontal overflow. Home image failure regression repaired and tested.
+- Existing voice outcomes: fixture-backed typed app and shared action tests; not a physical mic, camera or real Realtime session certification.
+- Shopping: quote-only, account-bound and simulated fixtures. No real orders, payment, credentials or raw private records included. Live provider integration/checkout requires separate authorization and successful real provider validation.
+- Evaluation drivers and expected scenarios are source code, not automatically evidence of a passed real-world test. See `eval/chloe-master/README.md` for evidence labels and commands.
+- This new combined tree requires its own full CI, actual app and provider/device checks, even if separate PRs passed. No claim that every scenario is implemented, independently tested, or production-ready.
+
+## Pull and test
+
+Use an isolated checkout of this branch (`review/chloe-integrated-review`). Follow existing setup and environment example documentation. Never commit credentials; avoid real checkout or public posting. Run `npm ci`, project typecheck, focused tests, and the separately documented acceptance harness as resources permit. Review full CI on the draft PR before release.

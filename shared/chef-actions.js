@@ -107,6 +107,11 @@ export const ACTIONS = {
     summary: 'Start a named countdown for the active dinner plan only when the cook explicitly asks. Never start timers just because a plan was created.',
     args: { label: text(40), seconds: whole(5, 86400) },
   },
+  change_dinner_timer: {
+    kind: 'device', needs: [], confirm: false,
+    summary: 'Change only the explicitly named running dinner timer to the requested remaining duration from now.',
+    args: { label: text(40), seconds: whole(5, 86400, { optional: false }) },
+  },
   cancel_dinner_timer: {
     kind: 'device', needs: [], confirm: false,
     summary: 'Cancel a running named dinner timer when the cook asks.',

@@ -200,8 +200,7 @@ export function fitsDiet(recipe, diet) {
   if (asked === 'halal') return fitsHalal(recipe, food, blob);
   if (asked === 'kosher') return fitsKosher(recipe, food, blob);
   if (EXCLUSION_DIETS[asked]) {
-    const text = [...food, ...method].join('\n').replace(NOT_THE_ALLERGEN, ' ');
-    return !EXCLUSION_DIETS[asked].some((pattern) => pattern.test(text));
+    return !EXCLUSION_DIETS[asked].some(pattern => allergenHit([...food, ...method], pattern));
   }
   if (!['vegetarian', 'vegan', 'gluten-free'].includes(asked)) {
     return (recipe?.diet || []).some((name) => String(name).toLowerCase() === asked);
@@ -279,6 +278,17 @@ export function canonicalAvoid(value) {
   return alias || folded;
 }
 
+// Never clear a plant-milk phrase for an allergy to the plant itself. Screen each
+// carrier independently; the dairy exceptions cannot erase peanut/soy/tree-nut evidence.
+function allergenHit(lines, pattern) {
+  const text = lines.join('\n');
+  const masked = pattern === DAIRY
+    ? text.replace(NOT_THE_ALLERGEN, ' ')
+    : text.replace(/\b(?:nutmeg|butternut|egg ?plants?|water chestnuts?)\b/gi, ' ')
+      .replace(/\b(?:nut|peanut|dairy|gluten|egg|soy)[- ]free\b/gi, ' ');
+  return pattern.test(masked);
+}
+
 export function fitsAvoid(recipe, avoid) {
   const key = canonicalAvoid(avoid);
   const rule = AVOID_RULES[key];
@@ -286,11 +296,8 @@ export function fitsAvoid(recipe, avoid) {
   if (!rule) return false;
   const food = ingredientLines(recipe);
   if (!food.length) return false;
-  if (rule.wheat) return !food.some((line) => mentionsWheat(line, false));
-  const text = [...food, ...methodLines(recipe)].join('\n');
-  // "Soy milk" is soy, so only soy-free mentions are cleared for the soy check.
-  const cleared = rule.keepSoy ? text.replace(/\bsoy-?free\b/gi, ' ') : text.replace(NOT_THE_ALLERGEN, ' ');
-  return !rule.patterns.some((pattern) => pattern.test(cleared));
+  if (rule.wheat) return ![...food, ...methodLines(recipe)].some((line) => mentionsWheat(line, true));
+  return !rule.patterns.some(pattern => allergenHit([...food, ...methodLines(recipe)], pattern));
 }
 
 // A list from a comma string or an array, de-duplicated and in order.

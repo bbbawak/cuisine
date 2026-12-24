@@ -7,6 +7,20 @@ const coordinate = (v, max) => typeof v === 'number' && Number.isFinite(v) && Ma
 const cents = v => Number.isSafeInteger(v) && v >= 0 && v <= 35000;
 const mode = value => ['pickup','delivery'].includes(value);
 const reply = (status, body) => ({ status, body });
+const optionalCents = v => cents(v) ? v : null;
+function simpleGroups(groups,key) {
+  const safe = (v,n) => validText(v,n) && !v.includes(key);
+  if(!Array.isArray(groups)||groups.length>20) return null;
+  const ids=new Set();
+  for(const g of groups) {
+    if(!safe(g?.id,350)||!safe(g?.name,160)||!Number.isInteger(g.min)||!Number.isInteger(g.max)||g.min<0||g.max<g.min||g.max>40||g.requiredUnits!==undefined||!Array.isArray(g.choices)||g.choices.length>50)return null;
+    for(const c of g.choices) {
+      if(!safe(c?.id,350)||ids.has(c.id)||!safe(c?.name,160)||!cents(c.priceCents)||c.maxUnits!==undefined||c.groups?.length)return null;
+      ids.add(c.id);
+    }
+  }
+  return groups.map(g=>({id:g.id,name:g.name,min:g.min,max:g.max,choices:g.choices.map(c=>({id:c.id,name:c.name,priceCents:c.priceCents}))}));
+}
 const unavailable = () => reply(503, { error: 'MealMe checkout preview is unavailable.' });
 
 export function createMealMeCheckoutPreview({ env = process.env, fetcher = globalThis.fetch, consumeLimit } = {}) {
@@ -40,6 +54,7 @@ export function createMealMeCheckoutPreview({ env = process.env, fetcher = globa
         return reply(200,{orderable:typeof data.orderable==='boolean'?data.orderable:null,items:data.items.slice(0,50).filter(i=>validText(i.id,350)&&validText(i.name,160)&&cents(i.priceCents)&&!i.id.includes(key)&&!i.name.includes(key)).map(i=>({
           id:i.id,name:i.name,priceCents:i.priceCents, // Only no-option items are supported in this initial preview.
           requiresOptions: !Array.isArray(i.groups) || i.groups.length>0,
+          groups:simpleGroups(i.groups,key),
         }))});
       }
       const payload = { externalCustomerId:createHash('sha256').update(String(actorId)).digest('hex'),restaurantId,fulfillmentType:fulfillment,
@@ -51,6 +66,7 @@ export function createMealMeCheckoutPreview({ env = process.env, fetcher = globa
       // No real order endpoint is exposed. Production payment authorization and wallet
       // spending reconciliation must be implemented and verified before placement.
       return reply(200,{quoteId:data.quoteId,totalCents:q.totalCents,currency:'USD',expiresAt:q.expiresAt,
+        subtotalCents:optionalCents(q.subtotalCents), deliveryFeeCents:optionalCents(q.deliveryFeeCents), serviceFeeCents:optionalCents(q.serviceFeeCents), taxCents:optionalCents(q.taxCents), tipCents:optionalCents(q.tipCents), orderApiFeeCents:optionalCents(data.orderApiFeeCents),
         checkoutUsageCredits:Number.isSafeInteger(data.checkoutUsageCredits)?data.checkoutUsageCredits:null, fulfillment,
         provenance:{checkoutChannel:'MealMe',merchant:validText(data.restaurantName,160)&&!data.restaurantName.includes(key)?data.restaurantName:null,
           orderService:validText(data.service?.name,100)&&!data.service.name.includes(key)?data.service.name:null,

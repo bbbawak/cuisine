@@ -19,6 +19,8 @@ export function emptyChloeSession(seed = {}) {
     // Carried through every update: the last routed turn, the recipe being cooked, and a message
     // waiting for the cook's "yes". Rebuilding the session must not drop them.
     mealTask: seed.mealTask || null,
+    turnRevision: Number.isSafeInteger(seed.turnRevision) && seed.turnRevision >= 0 ? seed.turnRevision : 0,
+    lastInputMode: seed.lastInputMode === 'voice' || seed.lastInputMode === 'text' ? seed.lastInputMode : '',
     activeRecipeId: seed.activeRecipeId || '',
     activeServings: seed.activeServings || null,
     activeRecipeRevision: typeof seed.activeRecipeRevision === 'string' ? seed.activeRecipeRevision : '',
@@ -32,7 +34,7 @@ export function emptyChloeSession(seed = {}) {
 
 export function mergeChloeSession(prev, patch = {}) {
   const carried = { ...(prev || {}) };
-  for (const key of ['mealTask', 'activeRecipeId', 'activeServings', 'activeRecipeRevision', 'activeStep', 'pendingGrocery', 'savedListId', 'lastTurn', 'pendingMessage']) {
+  for (const key of ['mealTask', 'turnRevision', 'lastInputMode', 'activeRecipeId', 'activeServings', 'activeRecipeRevision', 'activeStep', 'pendingGrocery', 'savedListId', 'lastTurn', 'pendingMessage']) {
     if (Object.hasOwn(patch, key)) carried[key] = patch[key];
   }
   const next = emptyChloeSession(carried);
@@ -92,3 +94,27 @@ export function restoreGroceryPreview(value) {
     excluded, pantryEmpty: value.pantryEmpty === true, unknown: Number(value.unknown) || 0,
   };
 }
+
+/** An admitted user turn advances the same task clock for text and realtime transcripts.
+ * No utterance text or provider credential is added to durable task metadata.
+ */
+export function beginChloeTurn(session, mode) {
+  const previous=emptyChloeSession(session);
+  return mergeChloeSession(previous,{turnRevision:previous.turnRevision+1,lastInputMode:mode==='voice'?'voice':'text'});
+}
+export function chloeTurnMatches(session, revision) {return Number.isSafeInteger(revision)&&revision===session?.turnRevision;}
+
+/** Narrow natural single-timer interpretation. Multi-timer sentences remain on the existing timer parser. */
+export function singleNamedTimerIntent(message){
+ const text=String(message||'').trim().toLowerCase().replace(/^(?:hey[, ]+)?chloe[, ]+/,'').replace(/[.!?]+$/,'');
+ const num={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20,thirty:30};
+ const start=text.match(/^(?:please )?(?:set|start) (?:a |the |another )?([a-z][a-z -]{1,25}) timer for (\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty) (minutes?|mins?|seconds?|secs?)$/);
+ if(start){const seconds=(Number(start[2])||num[start[2]])*(start[3].startsWith('m')?60:1);return seconds>=5&&seconds<=86400?{kind:'start',label:start[1].trim(),seconds}:null;}
+ const read=text.match(/^(?:how (?:much time|long) (?:is )?left on|how long (?:is )?left for|read) (?:the |my )?([a-z][a-z -]{1,25}) timer$/);
+ if(read)return {kind:'read',label:read[1].trim(),seconds:0};
+ const cancel=text.match(/^(?:please |actually )?cancel (?:the |my )?([a-z][a-z -]{1,25}) timer$/);
+ return cancel?{kind:'cancel',label:cancel[1].trim(),seconds:0}:null;
+}
+
+/** A recipe-linked shopping request cannot use an older card while a correction is still being verified. */
+export function pendingMealGroceryRequest(message,session){const task=session?.mealTask;if(!task?.natural||task.status!=='reading'&&!(task.status==='paused'&&!task.recipeId))return false;const text=String(message||'').toLowerCase();return /\b(?:grocery|shopping|ingredient) list\b/.test(text)&&/\b(?:this|that|it|recipe|selected|our meal)\b/.test(text)||/\b(?:price|prices|shop|buy)\b.*\b(?:for this|for that|for it|for the recipe)\b/.test(text);}

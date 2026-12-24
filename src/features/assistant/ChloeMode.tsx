@@ -36,6 +36,8 @@ import {
   mealTaskOptions,
   selectMealOption,
   mealTaskAllowsPreview,
+  mealTaskCardMatches,
+  effectiveMealTask,
   welcomeKitchenLine,
 } from '../../../shared/chloe-meal-task.js';
 import { resolvePublicRecipe } from '@/lib/resolveRecipe';
@@ -106,7 +108,7 @@ import { createVoiceTransport } from '@/lib/voiceTransport';
 import type { VoiceTransport } from '@/lib/voiceTypes';
 import { carryOut, makeLiveHandlers, readPantryExpiries, type PendingAsk } from '@/features/voice/liveToolBridge';
 import { completedVoiceCalls, runLiveTool, toolReplyEvents } from '../../../shared/live-tools';
-import { clarifyingQuestion, emptyChloeSession, mergeChloeSession, shouldOfferAllergyAsk } from '../../../shared/chloe-session.js';
+import { clarifyingQuestion, emptyChloeSession, mergeChloeSession, beginChloeTurn, chloeTurnMatches, singleNamedTimerIntent, pendingMealGroceryRequest, shouldOfferAllergyAsk } from '../../../shared/chloe-session.js';
 import { wantsStudioRecording } from '../../../shared/studio-facts';
 import { foodSafetyReply, resumeAfterDisconnect, returnFromAside, spokenGreetingContext, steakSaltMeasure, toolFailureReply, topicAside } from '../../../shared/chloe-production.js';
 import { GREETING, hungerBanterLine, categoryIdeasLine, chefLine, clarifyHearOrEatLine, isCasualHello, isEmergencyTalk, isFakeHearDish, isMicCheck, isSeriousTalk, isSocialConversation, mealIdeasLine, spiceComfortCraving, spiceComfortCatalog, spiceComfortLine, micCheckLine, naturalGreeting, seriousLine, splitMicCheckRequest } from '../../../shared/chef-voice.js';
@@ -729,6 +731,19 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       return true;
     }
     setActionsOpen(false);
+    const singleTimer=singleNamedTimerIntent(message);
+    if(singleTimer){
+      push('user',message);
+      const action=singleTimer.kind==='start'?'start_dinner_timer':singleTimer.kind==='cancel'?'cancel_dinner_timer':'get_dinner_plan';
+      const result=await dinner.run(action,singleTimer.kind==='start'?{label:singleTimer.label,seconds:singleTimer.seconds}:singleTimer.kind==='cancel'?{label:singleTimer.label}:{});
+      if(!result.ok){replyWithRecipeFacts(result.error||'The timer could not be verified.',spoken);return true;}
+      const found=result.timers.find(timer=>timer.label.toLowerCase()===singleTimer.label.toLowerCase());
+      if(singleTimer.kind==='start'){replyWithRecipeFacts(found?`${singleTimer.label} timer started for ${singleTimer.seconds/60>=1?`${Math.floor(singleTimer.seconds/60)} minutes${singleTimer.seconds%60?` and ${singleTimer.seconds%60} seconds`:''}`:`${singleTimer.seconds} seconds`}.`:'I couldn’t confirm that timer was started.',spoken);}
+      else if(singleTimer.kind==='read'){replyWithRecipeFacts(found?`${singleTimer.label} timer: ${Math.floor(found.secondsLeft/60)} minutes and ${found.secondsLeft%60} seconds left.`:`I couldn’t find a ${singleTimer.label} timer.`,spoken);}
+      else {replyWithRecipeFacts(!found?`${singleTimer.label} timer canceled. ${result.timers.filter(timer=>timer.secondsLeft>0).map(timer=>timer.label).join(', ')||'No other'} ${result.timers.some(timer=>timer.secondsLeft>0)?'timer(s) still running.':'running timers.'}`:`I couldn’t confirm cancellation of the ${singleTimer.label} timer.`,spoken);}
+      sessionRef.current=mergeChloeSession(sessionRef.current,{lastTurn:{...(sessionRef.current.lastTurn||{}),dinnerPlan:dinner.getPlan()}});
+      return true;
+    }
     const timerRequest = namedTimerRequest(message);
     if (timerRequest?.start?.every((timer) => Number.isFinite(timer.seconds))) {
       push('user', message);
@@ -1259,10 +1274,15 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     const spoken = false;
     const content = asked.trim();
     if (!content) return;
+    sessionRef.current = beginChloeTurn(sessionRef.current, 'text');
+    const activeView = entry.current.getCookView?.();
+    const stepRecall = activeCookRecall(content.replace(/^(?:okay|ok)[, ]+/i,''), activeView);
+    if (stepRecall) { push('user',content); replyWithRecipeFacts(stepRecall,false); return; }
     const urgent = foodSafetyReply(content);
-    if (urgent && /\b(?:burning|fire|smoke|only|internal|thermometer)\b/i.test(content)) { push('user', content); replyWithRecipeFacts(urgent, false); return; }
+    if (urgent) { push('user', content); replyWithRecipeFacts(urgent, false); return; }
     if (/\b(?:captions?|voiceover|subtitles?)\b/i.test(content)) { push('user', content); replyWithRecipeFacts('That is a Studio video-editing request, not a grocery change. Open your clip in Studio for review. I haven’t edited or published any media.', false); return; }
     if (await handleLocalPreference(content, false)) return;
+    if(pendingMealGroceryRequest(content,sessionRef.current)){push('user',content);replyWithRecipeFacts('The revised recipe still needs verification. I’ll keep the previous shopping list as a reference, but I won’t use it for the new portions yet.',false);return;}
     if (chloePantryStatement(content) && /^(?:(?:i|we) (?:used|bought|discarded|threw away)\s+(?:\d|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b)|add .+ to (?:my |the )?(?:pantry|my kitchen))/i.test(content) && await handleKitchenFollowUp(content)) return;
     if (await runPhase4(content, false)) return;
     if (/^(?:let me |i(?:'ll| will) )?type instead[.!]?$/i.test(content)) {
@@ -1291,6 +1311,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     }
     welcomeVersion.current += 1;
     setWelcome(null);
+    if (!(pendingAskRef.current||pantryDraftRef.current||weekDraftRef.current||messageDraftRef.current||dictatedDraftRef.current) && mealDecision(content, sessionRef.current.mealTask, false)?.natural && await handleMealDecision(content, false)) return;
     if (await handleLeftovers(content, false) || await handleAdaptation(content, false) || await captureFamilyRecipe(content, false) || await handleSuggestionPreference(content, false) || await productionTurn(content, false) || offerCameraCheck(content, false)) return;
     if (repeatActiveStep(content, false)) return;
     const typedConfirm = pendingAskRef.current ? pendingConfirmIntent(content) : '';
@@ -2008,7 +2029,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         mealTask: sessionRef.current.mealTask,
         hasPendingConfirm: Boolean(dictatedDraftRef.current || pendingAskRef.current || pantryDraftRef.current),
         hasPendingGrocery: Boolean(dictatedDraftRef.current) || pendingAskRef.current?.name === 'update_shopping_list' || Boolean(savedListRef.current),
-      }) || Boolean(localPreferenceIntent(said, localPreferencePending.current) && !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || Boolean(diningIntent(said)) || Boolean(groceryOrderIntent(said)) || Boolean(priceTalk) || Boolean(inventoryThread.current.active && pantryProgressIntent(said) &&
+      }) || Boolean(singleNamedTimerIntent(said) && !(playingRef.current && isLikelyTtsEcho(said,last?.text||''))) || Boolean(localPreferenceIntent(said, localPreferencePending.current) && !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || Boolean(diningIntent(said)) || Boolean(groceryOrderIntent(said)) || Boolean(priceTalk) || Boolean(inventoryThread.current.active && pantryProgressIntent(said) &&
         !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || (inventoryThread.current.awaitingItems && (isIngredientList(said)
         || /^(?:i|we) (?:still )?have /i.test(said)
         || (inventoryThread.current.checkIngredient && /^(?:\d|one\b|two\b|three\b|four\b|five\b)/i.test(said)))));
@@ -2032,6 +2053,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       roomSpeech.current = { awaiting: false, earlierPlayback: false, responseStartedForSpeech: false, clientCut: true, providerCut: false };
       voiceSeenAt.current = Date.now();
       voiceTurn.current += 1;
+      sessionRef.current = beginChloeTurn(sessionRef.current,'voice');
       ownedVoice.current = { turn: voiceTurn.current, text: '' };
       dropModelCaption.current = true;
       for (const interrupt of playbackInterruptEvents()) {
@@ -2045,12 +2067,14 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       setPhase('thinking');
       if (!playbackBlocked.current) setNote('');
       const urgent = foodSafetyReply(said);
-      if (urgent && /\b(?:burning|fire|smoke|only|internal|thermometer)\b/i.test(said)) { push('user', said); replyWithRecipeFacts(urgent, true); return; }
+      if (urgent) { push('user', said); replyWithRecipeFacts(urgent, true); return; }
       if (/\b(?:captions?|voiceover|subtitles?)\b/i.test(said)) { push('user', said); replyWithRecipeFacts('That is a Studio video-editing request, not a grocery change. Open your clip in Studio for review. I haven’t edited or published any media.', true); return; }
       if (await handleLocalPreference(said, true)) return;
+      if(pendingMealGroceryRequest(said,sessionRef.current)){push('user',said);replyWithRecipeFacts('The revised recipe still needs verification. I’ll keep the previous shopping list as a reference, but I won’t use it for the new portions yet.',true);return;}
+      if(singleNamedTimerIntent(said) && await productionTurn(said,true))return;
       if (chloePantryStatement(said) && /^(?:(?:i|we) (?:used|bought|discarded|threw away)\s+(?:\d|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b)|add .+ to (?:my |the )?(?:pantry|my kitchen))/i.test(said) && await handleKitchenFollowUp(said)) return;
       const openCook = entry.current.getCookView?.();
-      const recall = activeCookRecall(said, openCook);
+      const recall = activeCookRecall(said.replace(/^(?:okay|ok)[, ]+/i,''), openCook);
       if (recall) {
         replyQueue.current?.blockForServerReply();
         ownedVoice.current = { turn: voiceTurn.current, text: recall };
@@ -2109,6 +2133,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         return;
       }
       if (await runPhase4(said, true)) return;
+      if (!(pendingAskRef.current||pantryDraftRef.current||weekDraftRef.current||messageDraftRef.current||dictatedDraftRef.current) && mealDecision(said,sessionRef.current.mealTask,false)?.natural && await handleMealDecision(said,true)) return;
       if (await runPhase3(said, true)) return;
       const prior = sessionRef.current.lastTurn;
       const plan = voiceTurnRoute(said, { previous: prior });
@@ -3448,68 +3473,99 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     return true;
   };
 
-  const showMealActions = (recipeId: string, title: string, recipe?: { image?: string; minutes?: number; detail?: string; reply?: string }) => {
+  const showMealActions = (recipeId: string, title: string, recipe?: { image?: string; minutes?: number; detail?: string; reply?: string; servings?: number }) => {
     setWelcome({ line: title, recipe, actions: [
-      ...(recipeId ? [{ label: 'View recipe', run: () => closeMode(`/home/recipe/${encodeURIComponent(recipeId)}`) }] : []),
+      ...(recipeId ? [{ label: 'View recipe', run: () => closeMode(`/home/recipe/${encodeURIComponent(recipeId)}${recipe?.servings ? `?servings=${recipe.servings}` : ""}`) }] : []),
       { label: 'Pick something else', run: () => { void answer('Pick something else'); } },
     ] });
   };
 
   const handleMealDecision = async (message: string, spoken: boolean) => {
     const greeting = isCasualHello(message);
-    if (greeting && entry.current.getCookView?.()) return false;
+    const openCook=entry.current.getCookView?.();
+    if (greeting && openCook) return false;
     const current = sessionRef.current.mealTask;
-    const decision = mealDecision(message, current, greeting);
+    let decision = mealDecision(message, current, greeting);
     if (!decision) return false;
+    const epoch=opening.current, turn=voiceTurn.current, turnRevision=sessionRef.current.turnRevision;
+    const sameTurn=()=>epoch===opening.current && turn===voiceTurn.current && chloeTurnMatches(sessionRef.current,turnRevision);
     push('user', message);
-
-    const epoch = opening.current;
-    const turn = voiceTurn.current;
+    if (decision.pauseAction) {
+      if (decision.pauseAction==='pause') {sessionRef.current=mergeChloeSession(sessionRef.current,{mealTask:{...current,status:'paused'}});replyWithRecipeFacts(openCook ? `Of course. I’ll keep step ${openCook.step+1} of ${openCook.title}. Your active timers stay independent.` : 'Of course. I’ll keep this meal and its restrictions here.',spoken);return true;}
+      if(openCook?.instruction){replyWithRecipeFacts(`We’re on step ${openCook.step+1} of ${openCook.title}. ${openCook.instruction}`,spoken);return true;}
+      if(current?.awaitingTime){replyWithRecipeFacts('We were keeping dinner easy. How many minutes do you have?',spoken);return true;}
+      if(current?.recipeId){
+        const last=[...linesRef.current].reverse().find(row=>row.role==='chloe')?.text||'';
+        if(decision.pauseAction==='show' && /^show me[.!]?$/i.test(message) && last!==current.recommendation && !last.includes(current.options?.[0]?.title||'__no_recipe__')) {replyWithRecipeFacts('Do you mean the selected recipe or the last kitchen result?',spoken);return true;}
+        const loaded=await chefApi.recipe(current.recipeId).catch(()=>null);
+        if(!sameTurn())return true;
+        const card=loaded?.recipe;
+        if(!card || card.id!==current.recipeId || !card.ingredients?.length || !card.steps?.length || card.quality?.status==='blocked'){replyWithRecipeFacts(`We selected ${current.options?.[0]?.title||'a recipe'}, but I couldn’t verify its card right now. Your meal context is still here.`,spoken);return true;}
+        if(current.revision && current.revision!==card.revision){replyWithRecipeFacts('That recipe has changed since we chose it. Open the current version for review before changing ingredients or shopping.',spoken);showMealActions(card.id,card.title,{image:card.image,minutes:card.minutes,servings:current.requestedServings||current.servings});return true;}
+        const reply=current.recommendation||`${card.title}, for ${current.requestedServings||current.servings||card.servings}.`;
+        sessionRef.current=mergeChloeSession(sessionRef.current,{mealTask:{...current,status:'ready'}});
+        replyWithRecipeFacts(reply,spoken);
+        showMealActions(card.id,card.title,{image:card.image,minutes:card.minutes,reply,servings:current.requestedServings||current.servings});return true;
+      }
+      // A paused request before a result can resume from the same saved restrictions.
+      decision={...decision,pauseAction:'',resume:false};
+    }
+    if(decision.awaitingTime){sessionRef.current=mergeChloeSession(sessionRef.current,{mealTask:{...decision,taskId:current?.taskId||`meal-${turnRevision}`,status:'clarifying'}});replyWithRecipeFacts('Let’s make this easy. How much time do you have: ten minutes, or almost no cooking?',spoken);return true;}
+    const oldSavedList=savedListRef.current;
+    const oldPreview=Boolean(pendingAskRef.current);
     setPendingAsk(null);
-    savedListRef.current = '';
-    setSavedListId('');
-    // Fresh one-dish pick on every correction / resume — never replay the last plate or restart greeting UI.
-    const task = {
-      ...decision,
-      options: [] as { id: string; title: string; minutes?: number; why?: string }[],
-      recipeId: '',
-      revision: '',
-      recommendation: '',
-      kitchenChecked: Boolean(decision.kitchenChecked || current?.kitchenChecked),
-    };
-    sessionRef.current = mergeChloeSession(sessionRef.current, { mealTask: task });
-    const stillCurrent = () => epoch === opening.current && turn === voiceTurn.current && sessionRef.current.mealTask === task;
-    if (spoken && !playbackBlocked.current) setNote('Checking My Kitchen…');
-    const inventory = await readConversationInventory();
-    if (!stillCurrent()) return true;
+    const task={...decision,taskId:current?.taskId||`meal-${turnRevision}`,status:'reading',previousRecipeId:current?.recipeId||current?.previousRecipeId||'',options:[] as {id:string;title:string;minutes?:number;why?:string}[],recipeId:'',revision:'',recommendation:'',kitchenChecked:Boolean(decision.kitchenChecked||current?.kitchenChecked)};
+    sessionRef.current=mergeChloeSession(sessionRef.current,{mealTask:task,...(task.natural?{activeRecipeId:'',activeRecipeRevision:'',activeServings:null}:{})});
+    if(task.natural)setWelcome(null);
+    const stillCurrent=()=>sameTurn()&&sessionRef.current.mealTask===task;
+    if(spoken&&!playbackBlocked.current)setNote('Checking My Kitchen…');
+    const [inventory,memory]=await Promise.all([readConversationInventory(),task.natural?localPreferenceStore.read().catch(()=>null):Promise.resolve(null)]);
+    if(!stillCurrent())return true;
+    const effective=effectiveMealTask(task,memory);
+    const applied=effective.task;
     const kitchenOk = inventory.status === 'stocked' || inventory.status === 'unlogged';
-    const result = await makeLiveHandlers({ groceryInventory: inventory.rows, ask: () => undefined }).read('recommend_recipes', {
-      request: [
-        'Recommend', task.cuisine, task.lateLunch ? 'late lunch' : task.meal, 'recipes',
-        task.minutes ? `under ${task.minutes} minutes` : '',
-        ...task.diets, ...task.gearMissing.map(gear => `without ${gear}`),
-      ].filter(Boolean).join(' '),
-      equipment_only: task.equipment || undefined,
-      strict_cuisine: task.cuisine || undefined,
-      exclude_ids: task.rejected.map((item: { id: string }) => item.id).join(',') || undefined,
-      exclude_families: [...new Set(task.rejected.map((item: { title: string }) => mealFamily(item.title)).filter(Boolean))].join(',') || undefined,
-    });
-    if (!stillCurrent()) return true;
-    if (spoken && !playbackBlocked.current) setNote('');
-    const [option] = mealTaskOptions(result.result?.options);
-    if (!option) {
-      const label = [task.cuisine === 'Japan' ? 'Japanese' : task.cuisine, task.lateLunch ? 'late lunch' : task.meal || 'meal'].filter(Boolean).join(' ');
-      replyWithRecipeFacts(`I couldn’t find a different published ${label} recipe right now.`, spoken);
-      return true;
+    let recipe: Recipe | undefined;
+    let option: {id:string;title:string;minutes?:number;why?:string} | undefined;
+    let writtenCatalog = false;
+    if (task.natural) {
+      const life=await kitchen.life().catch(()=>null);
+      if(!stillCurrent())return true;
+      // Keep a previously selected verified card on count/constraint changes when it still fits.
+      const retainedId=current?.recipeId||current?.previousRecipeId;const retained=retainedId?await chefApi.recipe(retainedId).catch(()=>null):null;
+      if(!stillCurrent())return true;
+      const prior=retained?.recipe;
+      if(prior && prior.id===retainedId && mealTaskCardMatches(applied,prior) && (!life || !blockedReason(prior,life)))recipe=prior;
+      if(!recipe){
+        const result=await searchPublishedCatalog({q:applied.dish||'',meal:applied.meal,cuisine:applied.cuisine||'',time:applied.minutes||0,diet:applied.diets.join(','),avoid:(applied.avoid||[]).join(',')},0,'',48).catch(()=>null);
+        if(!stillCurrent())return true;
+        if(spoken&&!playbackBlocked.current)setNote('');
+        if(!result){replyWithRecipeFacts('I couldn’t reach the recipe catalog. Your meal restrictions are still here; we can try again without changing them.',spoken);return true;}
+        recipe=(result.recipes||[]).find(row=>mealTaskCardMatches(applied,row)&&(!life||!blockedReason(row,life)));
+        if(!recipe){replyWithRecipeFacts(`I couldn’t find a published ${task.dish||task.meal||'meal'} matching all your restrictions. I can try another dish, but I haven’t relaxed your rules.`,spoken);return true;}
+        writtenCatalog=Boolean(result.writtenCatalog);
+      }
+      if(spoken&&!playbackBlocked.current)setNote('');
+      option={id:recipe.id,title:recipe.title,minutes:recipe.minutes};
+    } else {
+      const result = await makeLiveHandlers({groceryInventory:inventory.rows,ask:()=>undefined}).read('recommend_recipes', {
+        request:['Recommend',task.cuisine,task.lateLunch?'late lunch':task.meal,'recipes',task.minutes?`under ${task.minutes} minutes`:'',...task.diets,...task.gearMissing.map((gear:string)=>`without ${gear}`)].filter(Boolean).join(' '),
+        equipment_only:task.equipment || undefined,strict_cuisine:task.cuisine || undefined,
+        exclude_ids:task.rejected.map((item:{id:string})=>item.id).join(',') || undefined,
+        exclude_families:[...new Set(task.rejected.map((item:{title:string})=>mealFamily(item.title)).filter(Boolean))].join(',') || undefined,
+      });
+      if (!stillCurrent()) return true;
+      if (spoken && !playbackBlocked.current) setNote('');
+      [option]=mealTaskOptions(result.result?.options);
+      if (!option) { const label=[task.cuisine === 'Japan'?'Japanese':task.cuisine,task.lateLunch?'late lunch':task.meal || 'meal'].filter(Boolean).join(' '); replyWithRecipeFacts(`I couldn’t find a different published ${label} recipe right now.`,spoken); return true; }
+      const found=await chefApi.recipe(option.id).catch(()=>null);
+      if (!stillCurrent()) return true;
+      recipe=found?.recipe;
+      if (!recipe?.ingredients.length || recipe.quality?.status === 'blocked') {replyWithRecipeFacts(`I found ${option.title}, but I couldn’t verify its recipe card just now.`,spoken);return true;}
     }
-    const found = await chefApi.recipe(option.id).catch(() => null);
-    if (!stillCurrent()) return true;
-    const recipe = found?.recipe;
-    if (!recipe?.ingredients.length || recipe.quality?.status === 'blocked') {
-      replyWithRecipeFacts(`I found ${option.title}, but I couldn’t verify its recipe card just now.`, spoken);
-      return true;
-    }
-    const readiness = pantryReadiness(recipe, inventory.rows, { servings: recipe.servings, assumeStaples: false });
+    const servings=applied.servings || recipe.servings;
+    const changedSelection=current?.recipeId!==recipe.id || current?.servings!==servings || (current?.revision||'')!==(recipe.revision||'');
+    if(changedSelection){savedListRef.current='';setSavedListId('');}
+    const readiness=pantryReadiness(recipe,inventory.rows,{servings,assumeStaples:false});
     const priorKitchen = Boolean(task.kitchenChecked);
     const kitchenAside = mealKitchenAside(inventory.status, readiness);
     const recommendation = mealRecommendationLine({
@@ -3520,24 +3576,35 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       resume: Boolean(decision.resume),
       kitchenKnown: priorKitchen,
     });
+    const requested = task.natural ? task.requestedServings : task.servings;
+    const askGuests = task.natural && !requested && /\b(?:coming|guest|friend|sister|brother)\b/i.test(message);
+    const restrictions = task.natural ? [...applied.diets, ...applied.gearMissing.map((gear:string)=>`without ${gear}`), ...(applied.avoid || []).map((food:string)=>`no ${food}`), ...(applied.excludedFoods||[]).map((food:string)=>`without ${food}`)] : [];
+    const restrictionLine = restrictions.length ? ` I’ll keep ${restrictions.join(', ')}.` : '';
+    const guestLine = task.natural && task.vegetarianGuests ? ` This vegetarian version works for ${task.vegetarianGuests} vegetarian ${task.vegetarianGuests===1?'guest':'guests'} and the rest of the table.` : '';
+    const memoryLine=task.ignoreSavedDiet?' I’m not applying your saved usual diet to this meal; the saved preference is unchanged.':effective.used.length?` I used your saved ${effective.used.join(', ')} preferences on this device.${!task.requestedServings&&effective.used.includes('household size')?` I’ll use ${servings} ${servings===1?'serving':'servings'} from that setting.`:''}`:'';
+    const allergyLine = task.natural && (applied.allergenExclusions||[]).length ? ` I’m excluding published recipes listing ${(applied.allergenExclusions||[]).join(', ')}, but prepared ingredients and cross-contact need label checking; I can’t guarantee an allergy-safe meal.` : task.natural && (applied.avoid || []).includes('peanuts') ? ' Check packaged ingredients and cross-contact if this is an allergy.' : '';
+    const reply = recommendation.replace(/^dinner\.\s+/i, '') + restrictionLine + guestLine + memoryLine + allergyLine + (requested ? ` I’ll plan for ${requested} ${requested === 1 ? 'person' : 'people'}.` : '') + (askGuests ? ' How many people are eating?' : '') + (writtenCatalog ? ' This is from the bundled written catalog because the live catalog is unavailable.' : '');
     sessionRef.current = mergeChloeSession(sessionRef.current, {
       activeRecipeId: recipe.id,
       activeRecipeRevision: recipe.revision || '',
-      activeServings: recipe.servings,
+      activeServings: servings,
       activeStep: null,
       mealTask: {
         ...task,
+        status:'ready',
+        previousListId:changedSelection&&oldSavedList?oldSavedList:current?.previousListId||'',
+        shoppingNeedsReview:changedSelection&&Boolean(oldSavedList||oldPreview),
+        effectiveRestrictions:restrictions,
         recipeId: recipe.id,
         revision: recipe.revision || '',
-        servings: recipe.servings,
+        servings,
         options: [option],
-        recommendation,
+        recommendation: reply,
         kitchenChecked: priorKitchen || kitchenOk,
       },
     });
-    const reply = recommendation.replace(/^dinner\.\s+/i, '');
     replyWithRecipeFacts(reply, spoken);
-    showMealActions(recipe.id, recipe.title, { image: recipe.image, minutes: option.minutes, detail: kitchenAside.trim(), reply });
+    showMealActions(recipe.id, recipe.title, { image: recipe.image, minutes: option.minutes, detail: kitchenAside.trim(), reply, servings });
     return true;
   };
 

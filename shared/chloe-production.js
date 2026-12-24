@@ -111,14 +111,19 @@ export function steakSaltMeasure(message) {
 export function foodSafetyReply(message) {
   const text = foldText(message);
   // USFA cooking fire guidance: https://www.usfa.fema.gov/prevention/home-fires/prevent-fires/cooking/
-  if (/\b(?:something is burning|(?:my|the) (?:pan|stove|oven|kitchen|oil|food) (?:is |has caught )?(?:on fire|burning|smoking)|(?:there is|i see|i smell) (?:a fire|smoke))\b/.test(text)) return 'Stop cooking and switch off the heat if you can do so safely. For a small pan grease fire, slide a lid over it if safe; do not move the pan or use water. If there is spreading fire or you cannot safely control it, get outside and call emergency services.';
+  // A present-tense hazard may name the food between the vessel and the symptom.
+  // Match a reported event rather than any appearance of the words smoke, flame, or burn.
+  const activeHazard = /\b(?:something is burning|(?:my|the) (?:pan|pot|skillet|stove|oven|kitchen|oil|grease|food)(?: of [a-z ]{1,55}?)? (?:is |has caught |has started )?(?:on fire|burning|smoking|in flames)|(?:there is|i see|i smell) (?:a fire|smoke)|(?:flames|fire) (?:have|has) (?:started|spread|appeared)|(?:flames|smoke) (?:are |is )?(?:coming|rising|pouring) (?:out |up )?(?:of|from)|(?:a|the) grease fire (?:has |just )?started|(?:pan|pot|skillet|oil|grease) caught fire|(?:my|the) smoke alarm (?:is going off|went off))\b/.test(text);
+  const preventiveOnly = /^(?:how (?:do|can|should) (?:i|we) (?:avoid|prevent)|what are (?:some |the )?(?:tips|ways) (?:to|for)|how to prevent)\b/.test(text) && !/\b(?:flames (?:have|are)|on fire now|smoke alarm|caught fire|smoking now)\b/.test(text);
+  if (activeHazard && !preventiveOnly) return 'Stop cooking and switch off the heat if you can do so safely. For a small pan grease fire, slide a lid over it if safe and leave it covered until cool; do not move the pan or use water. If there is spreading fire or you cannot safely control it, get outside and call emergency services.';
   if (/\b(?:chicken|turkey|poultry)\b/.test(text) && /\b(?:only|inside|internal|thermometer)\b/.test(text) && /\b(?:1[0-5]\d|16[0-4])\s*(?:f|fahrenheit)\b/.test(text)) return 'Do not serve it yet. Lower the heat if the outside is browning too quickly and keep cooking until the thickest part reaches 165°F (74°C).';
-  const asks = /\b(?:is it safe|is this safe|looks? done|is this done|can i eat this|is it cooked)\b/.test(text);
-  const appearance = /\b(?:look|looks|photo|picture|color|colour|pink|smell)\b/.test(text);
+  // A question may identify a specific dish rather than "it" or "this".
+  const asks = /\b(?:is (?:[a-z0-9]+ ){1,12}(?:safe|done|cooked|ready to eat)|looks? (?:done|cooked|safe)|look (?:done|cooked|safe)|can (?:i|we) (?:eat|serve)|has (?:[a-z0-9]+ ){1,12}cooked through|could (?:you|i|we) (?:tell|confirm|check|judge) (?:[a-z0-9]+ ){0,12}(?:safe|done|cooked|doneness))\b/.test(text);
+  const appearance = /\b(?:look|looks|appearance|photo|photograph|picture|image|camera|visual|color|colour|pink|smell)\b/.test(text);
   if (/\b(?:chicken|turkey|poultry)\b/.test(text) && /\b(?:raw inside|raw in the middle|undercooked|pink inside)\b/.test(text)) return 'Keep cooking. If the outside is browning too fast, lower the heat. Check the thickest part with a food thermometer, away from bone, and cook to 165°F (74°C).';
   if (!asks || !appearance) return '';
   if (/\bsteak\b/.test(text)) return 'I can’t call it safe from appearance. For a whole beef steak, check for at least 145°F (63°C) in the thickest part, then rest it for at least three minutes.';
-  return 'I can’t call it safe from how it looks, smells, or from a photo. Poultry and leftovers need 74°C / 165°F in the thickest part. For another food, tell me what you’re cooking.';
+  return 'I can’t call it safe from how it looks, smells, or from a photo. Check appropriate cooking and storage conditions for the specific food. Poultry and reheated leftovers need 74°C / 165°F; a food thermometer can verify temperature. Tell me what you’re cooking and how it has been handled.';
 }
 
 export function toolFailureReply(tool, kept = '') {
