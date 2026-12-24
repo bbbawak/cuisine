@@ -36,6 +36,7 @@ export function ChloeCommerceCard({accountId}:{accountId?:string}){
    <View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}>{(['delivery','pickup'] as const).map(mode=><Button key={mode} label={mode==='delivery'?'Delivery':'Pickup'} fill={false} variant="secondary" disabled={view.busy||mode===state.fulfillment} onPress={()=>send({type:'update',patch:{fulfillment:mode}})}/>)}</View>
    <Field label="Deadline (ISO date/time including time zone)" value={deadline} onChangeText={setDeadline}/>
    <Button label="Set deadline" variant="secondary" disabled={view.busy||!Number.isFinite(Date.parse(deadline))} onPress={()=>send({type:'update',patch:{deadline:new Date(deadline).toISOString()}})}/>
+   {state.deadlinePending&&<Text style={{color:c.textMuted}}>Before-dinner deadline requested; exact time needs review. Approval remains blocked until timing is verified.</Text>}
    {state.deadline&&<Text style={{color:c.textMuted}}>Requested deadline: {new Date(state.deadline).toLocaleString()}. Provider ETA must be confirmed.</Text>}
    {state.stores.map(store=><Button key={store.id} label={(state.storeId===store.id?'Selected: ':'Choose ')+store.name} variant="secondary" disabled={view.busy} onPress={()=>send({type:'selectStore',storeId:store.id})}/>)}
    {state.lines.map(line=><View key={line.lineId} style={{padding:10,borderColor:c.line,borderWidth:1,borderRadius:13,gap:6}}>

@@ -14,10 +14,10 @@ const price = v => cents(v)?v:null;
 
 export function createCommerceState({actorId,kind:category='grocery',zipCode=null,fulfillment='delivery',budgetCents=null,deadline=null}={}) {
  if(!clean(actorId,350)||!kind(category)||!mode(fulfillment)||zipCode!==null&&!zip(zipCode)||budgetCents!==null&&!cents(budgetCents)||deadline!==null&&!date(deadline))throw Error('Invalid commerce state');
- return {actorId,kind:category,zipCode,fulfillment,budgetCents,deadline,query:'',revision:0,nextLine:1,lines:[],stores:[],storeId:null,quote:null,approval:null,previous:null,review:null};
+ return {actorId,kind:category,zipCode,fulfillment,budgetCents,deadline,deadlinePending:false,query:'',revision:0,nextLine:1,lines:[],stores:[],storeId:null,quote:null,approval:null,previous:null,review:null};
 }
 function invalidate(s) {
- if(s.quote)s.previous={revision:s.revision,quote:copy(s.quote),lines:copy(s.lines),storeId:s.storeId,fulfillment:s.fulfillment,budgetCents:s.budgetCents,deadline:s.deadline};
+ if(s.quote)s.previous={revision:s.revision,quote:copy(s.quote),lines:copy(s.lines),storeId:s.storeId,fulfillment:s.fulfillment,budgetCents:s.budgetCents,deadline:s.deadline,deadlinePending:s.deadlinePending===true};
  s.revision++;s.quote=null;s.approval=null;
 }
 function safeItem(i) {
@@ -91,8 +91,8 @@ export async function commerceTurn(state, action, {actorId,provider,now=Date.now
  switch(action?.type){
  case 'update':{
   const p=action.patch||{};
-  const allowed=['add','remove','fulfillment','budgetCents','deadline','zipCode','kind','query','storeId'];
-  if(Object.keys(p).some(k=>!allowed.includes(k))||p.fulfillment!==undefined&&!mode(p.fulfillment)||p.kind!==undefined&&!kind(p.kind)||p.zipCode!==undefined&&!zip(p.zipCode)||p.budgetCents!==undefined&&p.budgetCents!==null&&!cents(p.budgetCents)||p.deadline!==undefined&&p.deadline!==null&&!date(p.deadline)||p.query!==undefined&&typeof p.query!=='string'||p.storeId!==undefined&&!s.stores.some(x=>x.id===p.storeId)||p.add!==undefined&&!Array.isArray(p.add)||p.remove!==undefined&&!Array.isArray(p.remove))return answer(state,'invalid','Review the requested basket change.');
+  const allowed=['add','remove','fulfillment','budgetCents','deadline','deadlinePending','zipCode','kind','query','storeId'];
+  if(Object.keys(p).some(k=>!allowed.includes(k))||p.fulfillment!==undefined&&!mode(p.fulfillment)||p.kind!==undefined&&!kind(p.kind)||p.zipCode!==undefined&&!zip(p.zipCode)||p.budgetCents!==undefined&&p.budgetCents!==null&&!cents(p.budgetCents)||p.deadline!==undefined&&p.deadline!==null&&!date(p.deadline)||p.deadlinePending!==undefined&&typeof p.deadlinePending!=='boolean'||p.query!==undefined&&typeof p.query!=='string'||p.storeId!==undefined&&!s.stores.some(x=>x.id===p.storeId)||p.add!==undefined&&!Array.isArray(p.add)||p.remove!==undefined&&!Array.isArray(p.remove))return answer(state,'invalid','Review the requested basket change.');
   const adds=p.add||[],removes=p.remove||[];
   if(adds.length>30||removes.length>30||!adds.every(a=>clean(a?.name,80)&&integer(a.quantity,1,20)&&clean(a.unit||'item',40))||!removes.every(v=>clean(v,80)))return answer(state,'invalid','Review item names and quantities.');
   if(s.lines.length+adds.length>30)return answer(state,'invalid','Basket has reached its supported size.');
@@ -101,7 +101,8 @@ export async function commerceTurn(state, action, {actorId,provider,now=Date.now
   const areaChanged=(p.zipCode!==undefined&&p.zipCode!==s.zipCode)||(p.kind!==undefined&&p.kind!==s.kind);
   const modeChanged=p.fulfillment!==undefined&&p.fulfillment!==s.fulfillment;
   const storeChanged=p.storeId!==undefined&&p.storeId!==s.storeId;
-  for(const k of ['fulfillment','budgetCents','deadline','zipCode','kind','query','storeId'])if(p[k]!==undefined)s[k]=p[k];
+  for(const k of ['fulfillment','budgetCents','deadline','deadlinePending','zipCode','kind','query','storeId'])if(p[k]!==undefined)s[k]=p[k];
+  if(p.deadline!==undefined&&p.deadline!==null)s.deadlinePending=false;
   s.query=s.query.slice(0,80);
   s.lines=s.lines.filter(l=>!removes.some(v=>canonical(l.name)===canonical(v)));
   for(const a of adds){
@@ -159,7 +160,7 @@ export async function commerceTurn(state, action, {actorId,provider,now=Date.now
   if(!clean(result?.quoteId,120)||!cents(result.totalCents)||result.currency!=='USD'||result.fulfillment!==s.fulfillment||!date(result.expiresAt)||Date.parse(result.expiresAt)<=now||result.orderPlacementEnabled!==false)return done('unavailable','Provider did not return a valid current quote.');
   const eta=result.fulfillmentEvidence?.etaMinutes;
   const knownEta=integer(eta,0,1440)?eta:null;
-  const deadlineStatus=s.deadline?(knownEta===null?'unknown':now+knownEta*60000<=Date.parse(s.deadline)?'met':'missed'):'none';
+  const deadlineStatus=s.deadlinePending?'unknown':s.deadline?(knownEta===null?'unknown':now+knownEta*60000<=Date.parse(s.deadline)?'met':'missed'):'none';
   // MealMe's food receipt total excludes API checkout usage. A disclosed fee
   // must count toward the user's budget; absent fee evidence never becomes zero.
   const checkoutFee=price(result.orderApiFeeCents);
