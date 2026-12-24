@@ -182,10 +182,11 @@ export function PantryScreen() {
         </Pressable>
       ) : null}
 
-      <KitchenAdder items={items} onItems={setStock} onSaved={() => { kitchen.pantryLog().then(setChanges).catch(() => undefined); }} />
-
+      <View style={{ backgroundColor:colors.accentSoft,borderRadius:20,padding:14,gap:8 }}>
+      <Text accessibilityRole="header" style={{fontFamily:'Fraunces_600SemiBold',fontSize:23,color:colors.text}}>Stock your kitchen</Text>
+      <Text style={{color:colors.textMuted}}>Scan a receipt, add by hand or talk to Chloe.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        <Button label="Scan / receipt" variant="secondary" onPress={() => { setShopDrafts([]); setAdding(true); }} />
+        <Button label="Scan / receipt" onPress={() => { setShopDrafts([]); setAdding(true); }} />
         <Button
           label="Ask Chloe"
           variant="secondary"
@@ -196,6 +197,8 @@ export function PantryScreen() {
           }}
         />
         {items.length ? <Button label="Shopping list" variant="secondary" onPress={() => router.push('/cookbook/shopping' as never)} /> : null}
+      </View>
+      <KitchenAdder items={items} onItems={setStock} onSaved={() => { kitchen.pantryLog().then(setChanges).catch(() => undefined); }} />
       </View>
 
       {items.some((item) => dateIndex(item.expires) !== null) ? (

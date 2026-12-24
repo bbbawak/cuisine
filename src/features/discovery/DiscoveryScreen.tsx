@@ -208,9 +208,9 @@ export function DiscoveryScreen({ format = 'mixed' }: { format?: 'mixed' | 'publ
       </View>
       {!error && mode==='foryou' && foodRules !== undefined ? <View style={s.emptyCollection}>
         <Text accessibilityRole="header" style={s.collectionTitle}>From the recipe collection</Text>
-        <View style={{flexDirection:wide?'row':'column',gap:14}}>
-          {(['breakfast','lunch','dinner'] as const).map(meal=>writtenHomeMeals(meal).find(recipe=>recipe.ingredients?.length && recipe.steps?.length && recipe.quality?.status !== 'blocked' && canDisplayRecipePhoto(recipe) && !blockedReason(recipe,foodRules))).filter((recipe): recipe is Recipe=>Boolean(recipe)).filter((recipe,index,all)=>all.findIndex(item=>item.id===recipe.id)===index).map(recipe=><Pressable key={recipe.id} accessibilityRole="link" accessibilityLabel={`Open recipe: ${recipe.title}`} onPress={()=>router.push(`/home/recipe/${recipe.id}` as never)} style={s.collectionCard}>
-            <DishPhoto recipe={recipe} style={{width:'100%',height:wide?190:160,borderRadius:14,overflow:'hidden'}} />
+        <View style={{flexDirection:'row',flexWrap:'wrap',gap:10}}>
+          {(['breakfast','lunch','dinner'] as const).map(meal=>writtenHomeMeals(meal).find(recipe=>recipe.ingredients?.length && recipe.steps?.length && recipe.quality?.status !== 'blocked' && canDisplayRecipePhoto(recipe) && !blockedReason(recipe,foodRules))).filter((recipe): recipe is Recipe=>Boolean(recipe)).filter((recipe,index,all)=>all.findIndex(item=>item.id===recipe.id)===index).map(recipe=><Pressable key={recipe.id} accessibilityRole="link" accessibilityLabel={`Open recipe: ${recipe.title}`} onPress={()=>router.push(`/home/recipe/${recipe.id}` as never)} style={[s.collectionCard,{flexBasis:wide?'30%':'46%',flexGrow:1}]}>
+            <DishPhoto recipe={recipe} style={{width:'100%',height:wide?210:136,borderRadius:14,overflow:'hidden'}} />
             <Text style={s.collectionName}>{recipe.title}</Text>
             <Text style={s.collectionMeta}>{[recipe.cuisine,cardTime(recipe)].filter(Boolean).join(' · ')}</Text>
           </Pressable>)}
@@ -344,8 +344,8 @@ export function DiscoveryScreen({ format = 'mixed' }: { format?: 'mixed' | 'publ
   </View>;
 }
 const s=StyleSheet.create({
-  emptyCanvas: { flexGrow:1, justifyContent:'flex-start', paddingTop:76, paddingBottom:32, paddingHorizontal:16, gap:20 },
-  emptyPanel: { width:'100%',maxWidth:920,alignSelf:'center',alignItems:'center',paddingVertical:18,paddingHorizontal:14,gap:10,borderBottomWidth:1,borderBottomColor:'#43564A' },
+  emptyCanvas: { flexGrow:1, justifyContent:'flex-start', paddingTop:86, paddingBottom:32, paddingHorizontal:14, gap:18 },
+  emptyPanel: { width:'100%',maxWidth:920,alignSelf:'center',alignItems:'flex-start',paddingVertical:18,paddingHorizontal:18,gap:8,borderRadius:24,backgroundColor:'#203b2d' },
   emptyMedallion: { width:44,height:44,borderRadius:22,backgroundColor:'#314537',alignItems:'center',justifyContent:'center' },
   emptyKicker: { color:'#DDE8D9',fontFamily:'Figtree_600SemiBold',fontSize:10,letterSpacing:1.6 },
   emptyCollection: { width:'100%',maxWidth:920,alignSelf:'center',gap:14 },
@@ -355,8 +355,8 @@ const s=StyleSheet.create({
   collectionMeta: { color:'#D4E0D2',fontSize:13,lineHeight:18 },
   postButton: { backgroundColor: '#FFF4E1', borderRadius: 22, paddingHorizontal: 12, minHeight: 44, justifyContent: 'center' },
   spokenCaption: { alignSelf: 'center', backgroundColor: '#171713', color: white, padding: 7, fontSize: 15, textAlign: 'center' },
-  screen:{flex:1,backgroundColor:'#121C17',overflow:'hidden'},slide:{alignItems:'center',justifyContent:'center'},stage:{width:'100%',height:'100%',overflow:'hidden'},stageWide:{maxWidth:560,shadowColor:'#000',shadowOpacity:.5,shadowRadius:48,shadowOffset:{width:0,height:0}},center:{flex:1,justifyContent:'center',alignItems:'center',gap:16,padding:28},dim:{color:'#D4E0D2',fontSize:15,textAlign:'center'},emptyTitle:{color:white,fontFamily:'Fraunces_600SemiBold',fontSize:32,lineHeight:39,textAlign:'center'},
-  top:{position:'absolute',top:0,left:0,right:0,height:66,paddingHorizontal:14,paddingTop:8,paddingBottom:8,flexDirection:'row',alignItems:'center',justifyContent:'space-between',backgroundColor:'rgba(13,36,31,.76)'},topName:{flexDirection:'row',alignItems:'center',gap:10},brand:{color:white,fontFamily:'Fraunces_600SemiBold',fontSize:27},liveDot:{width:6,height:6,borderRadius:3,backgroundColor:'#C6D9B9'},topActions:{flexDirection:'row',gap:8},circle:{width:42,height:42,borderRadius:24,backgroundColor:'rgba(255,255,255,.12)',justifyContent:'center',alignItems:'center'},
+  screen:{flex:1,backgroundColor:'#121C17',overflow:'hidden'},slide:{alignItems:'center',justifyContent:'center'},stage:{width:'100%',height:'100%',overflow:'hidden'},stageWide:{maxWidth:560,shadowColor:'#000',shadowOpacity:.5,shadowRadius:48,shadowOffset:{width:0,height:0}},center:{flex:1,justifyContent:'center',alignItems:'center',gap:16,padding:28},dim:{color:'#D4E0D2',fontSize:15,textAlign:'left'},emptyTitle:{color:white,fontFamily:'Fraunces_600SemiBold',fontSize:39,lineHeight:44,textAlign:'left'},
+  top:{position:'absolute',top:0,left:0,right:0,height:66,paddingHorizontal:10,paddingTop:8,paddingBottom:8,flexDirection:'row',alignItems:'center',justifyContent:'space-between',backgroundColor:'rgba(13,36,31,.76)'},topName:{flexDirection:'row',alignItems:'center',gap:10},brand:{color:white,fontFamily:'Fraunces_600SemiBold',fontSize:27},liveDot:{width:6,height:6,borderRadius:3,backgroundColor:'#C6D9B9'},topActions:{flexDirection:'row',gap:8},circle:{width:42,height:42,borderRadius:24,backgroundColor:'rgba(255,255,255,.12)',justifyContent:'center',alignItems:'center'},
   feedTabs: { flexDirection: 'row', alignItems: 'center', borderRadius: 28, padding: 2, backgroundColor: 'rgba(13,36,31,.82)', borderWidth: 1, borderColor: 'rgba(145,170,150,.45)' },
   feedTab: { minHeight: 44, paddingHorizontal: 11, borderRadius: 22, justifyContent: 'center' },
   feedTabActive: { backgroundColor: '#E7ECE4' },

@@ -15,7 +15,6 @@ import { onChloeModeOpenChange, openChloeMode } from '@/features/assistant/openA
 const ITEMS: { key: string; label: string; href: string; icon: IconName }[] = [
   { key: 'home', label: 'Home', href: '/home', icon: 'home' },
   { key: 'discover', label: 'Discover', href: '/home/discover', icon: 'explore' },
-  { key: 'create', label: 'Create', href: '/create', icon: 'plus' },
   { key: 'kitchen', label: 'Kitchen', href: '/kitchen', icon: 'basket' },
   { key: 'more', label: 'More', href: '/menu', icon: 'user' },
 ];
@@ -57,7 +56,7 @@ function selected(pathname: string, key: string) {
   const active = section(pathname);
   if (key === 'discover') return active === 'discover' || active === 'community';
   if (key === 'kitchen') return active === 'kitchen';
-  if (key === 'more') return active === 'more' || active === 'plan';
+  if (key === 'more') return active === 'more' || active === 'plan' || active === 'create';
   return active === key;
 }
 
@@ -106,7 +105,7 @@ export function TabBar(_props: BottomTabBarProps) {
   if (wide) return <>{!chloeOpen ? <Sidebar pathname={pathname} onOpen={go} onTalk={talk} /> : null}{assistants}</>;
 
   return (
-    <>{!chloeOpen ? (<Glass tone="strong" kind="frosted" radius={20} blur={28}
+    <>{!chloeOpen ? (<Glass tone="strong" kind="frosted" radius={26} blur={28}
       {...({ dataSet: { chrome: 'true' } } as object)}
       style={[
         styles.bar,
@@ -120,7 +119,7 @@ export function TabBar(_props: BottomTabBarProps) {
         <React.Fragment key={item.key}>
           {index === 2 ? (
             <Pressable accessibilityRole="button" accessibilityLabel="Ask Chloe" onPress={talk} style={[styles.mic, { width: width < 380 ? 48 : 64 }]}>
-              <View style={[styles.micInner, { backgroundColor: colors.accentFill }]}><Icon name="mic" size={20} color={colors.onAccent} /></View>
+              <View style={[styles.micInner, { backgroundColor: colors.accentFill }]}><Icon name="mic" size={24} color={colors.onAccent} /></View>
               <Text numberOfLines={1} style={[styles.micLabel, { color: colors.accent }]}>Chloe</Text>
             </Pressable>
           ) : null}
@@ -224,7 +223,7 @@ function TabItem({
       onPressOut={press.onPressOut}
       style={styles.tab}
     >
-      <Animated.View style={[styles.iconWrap, press.style, { backgroundColor: 'transparent' }]}>
+      <Animated.View style={[styles.iconWrap, press.style, { backgroundColor: on ? colors.accentSoft : 'transparent' }]}>
         <Icon name={item.icon} color={on ? colors.accent : colors.textMuted} strokeWidth={on ? 2.2 : 1.8} />
       </Animated.View>
       <Text style={[styles.label, { color: on ? colors.accent : colors.textMuted, fontSize: narrow ? 11 : 12 }]} numberOfLines={1}>
@@ -236,7 +235,7 @@ function TabItem({
 
 const styles = StyleSheet.create({
   bar: {
-    borderWidth: 1, marginHorizontal: 9, marginBottom: 5, marginTop: 4,
+    borderWidth: 1, marginHorizontal: 12, marginBottom: 7, marginTop: 4,
     flexDirection: 'row',
     paddingTop: 7,
     paddingHorizontal: 8,
@@ -250,7 +249,7 @@ const styles = StyleSheet.create({
   },
   mic: { width: 64, alignItems: 'center', justifyContent: 'center', minHeight: 56 },
   micLabel: { fontFamily: 'Figtree_600SemiBold', fontSize: 10 },
-  micInner: { width: 46, height: 42, borderRadius: 22, borderWidth:1, borderColor:'rgba(255,255,255,0.55)', alignItems: 'center', justifyContent: 'center' },
+  micInner: { width: 52, height: 52, borderRadius: 26, borderWidth:1, borderColor:'rgba(255,255,255,0.55)', alignItems: 'center', justifyContent: 'center' },
   iconWrap: { minWidth: 44, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   label: { fontFamily: 'Figtree_600SemiBold', fontSize: 11 },
   brand: { alignItems: 'flex-start', justifyContent: 'center', paddingHorizontal: 10, minHeight: 54, marginBottom: 12 },
