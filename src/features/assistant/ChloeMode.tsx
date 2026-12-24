@@ -1,3 +1,4 @@
+import { dinnerDraftIntent, chooseDinnerDraft } from '../../../shared/chloe-dinner-draft.js';
 import { createLocalVoiceStore, executeLocalPreference, localPreferenceIntent, proactiveEnabled } from '../../../shared/chloe-local-preferences.js';
 import { useLocalVoiceReminders } from '@/features/assistant/useLocalVoiceReminders';
 import { confirmForgetZipAsk, dinnerOnDate, lastTuesdayAsk, lastTuesdayDate } from '../../../shared/chloe-repairs';
@@ -567,10 +568,13 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   const saveWeekDraft = async (spoken = false) => {
     const weekDraft = weekDraftRef.current;
     if (!weekDraft || savingWeek.current) return { ok: false as const, error: weekDraft ? 'The plan is already saving.' : 'The week preview was not ready.' };
+    if (sessionRef.current.constraints?.driving) { replyWithRecipeFacts('I’ll wait until you say you are parked before saving this meal plan.', spoken); return {ok:false as const,error:'Wait until parked.'}; }
     const epoch = opening.current;
     savingWeek.current = true;
     try {
       const result = await saveVoiceWeek(weekDraft);
+      const readback = await readVoiceWeek();
+      if (!weekDraft.placements.every(p => readback.meals.some(meal => meal.recipe_id === p.recipe.id && meal.date === p.date && meal.meal === p.meal && Number(meal.servings) === p.cookFor))) throw Error('I couldn’t confirm all meals in the saved calendar. Open Plan Week to review the current record.');
       if (epoch !== opening.current) return { ok: false as const, error: 'Chloe closed before the plan saved.' };
       // Only show a shopping-list success after the write result confirms it.
       setWeekSaved(true);
@@ -647,10 +651,13 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   };
   const saveDictation = async (list: SavedGroceryList, spoken: boolean) => {
     if (savingDictation.current) return;
+    if (sessionRef.current.constraints?.driving) { replyWithRecipeFacts('I’ll keep this draft and wait until you say you are parked before saving.', spoken); return; }
     const epoch = opening.current;
     savingDictation.current = true;
     try {
       await kitchen.saveGroceryList(list);
+      const readback = (await kitchen.groceryLists()).find(item => item.id === list.id);
+      if (!readback || JSON.stringify(readback.items.map(item => [item.name, item.amount, item.done])) !== JSON.stringify(list.items.map(item => [item.name, item.amount, item.done]))) throw new Error('The saved list could not be read back.');
       if (epoch !== opening.current) return;
       savedListRef.current = list.id;
       setSavedListId(list.id);
@@ -690,6 +697,15 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     const weatherId = ++weatherTurnId.current;
     const epoch = opening.current;
     if (cookingMemoryIntent(message) === 'current-step') return false;
+    const travelStatus = drivingIntent(message);
+    if (travelStatus) sessionRef.current = mergeChloeSession(sessionRef.current, { constraints: { driving: travelStatus === 'driving' } });
+    if (travelStatus === 'driving' && /\b(?:grocery|shopping) list\b/i.test(message)) {
+      push('user', message);
+      replyWithRecipeFacts(dictatedDraftRef.current
+        ? 'Your existing grocery draft is still here. I will wait to change or save it until you say you are parked.'
+        : 'You are driving, so I will not open a visual review or claim a list is saved. Tell me when you are parked and we can prepare it.', spoken);
+      return true;
+    }
     const dining = diningIntent(message);
     if (dining && !sessionRef.current.constraints?.driving) {
       push('user', message);
@@ -738,6 +754,29 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       const rice = result.ok && result.timers.some(timer => /rice/i.test(timer.label));
       sessionRef.current.lastTurn = { ...(sessionRef.current.lastTurn || {}), kind: sessionRef.current.lastTurn?.kind || 'timers', dinnerPlan: dinner.getPlan() };
       replyWithRecipeFacts(result?.ok ? `The ${timerRequest.cancel} timer is canceled.${rice ? ' The rice timer is still running.' : ''}` : (result?.error || `I couldn’t cancel the ${timerRequest.cancel} timer.`), spoken);
+      return true;
+    }
+    const dinnerRequest = dinnerDraftIntent(message);
+    if (dinnerRequest) {
+      push('user', message);
+      const turn = voiceTurn.current;
+      if (sessionRef.current.constraints?.driving) { replyWithRecipeFacts('I’ll prepare that week when you are parked.', spoken); return true; }
+      if (weekDraftRef.current) { replyWithRecipeFacts('There is a week draft waiting for your review. Save or discard it first.', spoken); return true; }
+      try {
+        const [week, candidates] = await Promise.all([readVoiceWeek(), suggestVoiceWeek('any', 'dinner', accountId)]);
+        if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+        const selected = chooseDinnerDraft(dinnerRequest, week, candidates.recipes);
+        if (!selected.ok || !selected.recipes) { replyWithRecipeFacts(selected.error || 'Could not prepare the week.', spoken); return true; }
+        const result = await weekAction('draft_week_meals', { recipes: selected.recipes, save_recipes: 'no' });
+        if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+        if (!result.ok || !('meals' in result) || !result.meals || result.meals.length !== dinnerRequest.count) {
+          replyWithRecipeFacts(('error' in result && result.error) || 'The week preview could not be verified.', spoken); return true;
+        }
+        const titles = result.meals.map(meal => meal.title).join(', ');
+        replyWithRecipeFacts(`Your ${dinnerRequest.count} dinners for ${dinnerRequest.servings} are ready to review: ${titles}. Nothing has been saved. ${dinnerRequest.budget ? 'I have not verified store prices against your $' + dinnerRequest.budget + ' budget. ' : ''}Choose Apply plan or say “save week” if you want to apply the preview.`, spoken);
+      } catch {
+        if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts('I couldn’t verify the published recipes or dates for that plan. Nothing was saved.', spoken);
+      }
       return true;
     }
     if (await startMealBasket(message, spoken)) return true;
@@ -845,7 +884,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         title: 'Groceries: ' + items.slice(0, 3).map(item => item.name).join(', ').slice(0, 150),
         savedAt: now.toISOString(), items };
       setDictatedDraft(list);
-      if (answering) replyWithRecipeFacts('I have ' + items.map(item => [item.amount, item.name].filter(Boolean).join(' ')).join(', ') + '. Save this list?', spoken);
+      if (answering || !/^(?:please )?save\b/i.test(message.trim())) replyWithRecipeFacts('I have ' + items.map(item => [item.amount, item.name].filter(Boolean).join(' ')).join(', ') + '. Save this list?', spoken);
       else await saveDictation(list, spoken);
       return true;
     }
@@ -2956,7 +2995,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     }
     const epoch = opening.current;
     const turn = voiceTurn.current;
-    const sentence = chloePantryStatement(message);
+    const sentence = chloePantryStatement(message.split(/[.!?]\s+/)[0]);
     const useFirst = isUseFirstAsk(message);
     const day = message.trim().match(/^(?:add|save|plan) (?:it|that|that meal) (?:for|on) (monday|tuesday|wednesday|thursday|friday|saturday|sunday)[.!]?$/i)?.[1];
     const pickToPlan = day ? useFirstPick.current : null;
@@ -2985,6 +3024,10 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           : `${item.name} is the next item with a saved date. I couldn’t find a matching dinner within your current preferences.`;
         sayKitchenResult(reply || 'I couldn’t check your pantry dates.');
       } else {
+        if (/\band\s+(?:\d|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b)/i.test(sentence)) {
+          sayKitchenResult('I need to check one pantry quantity at a time, so I won’t combine those into an incorrect stock record. Tell me the first item and amount.');
+          return true;
+        }
         const stock = await kitchen.pantry();
         if (epoch !== opening.current || turn !== voiceTurn.current) return true;
         const action = parseStatement(sentence, stock);
