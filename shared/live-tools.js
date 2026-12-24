@@ -10,7 +10,7 @@ import { validateAction } from './chef-actions.js';
 // Tools that read or change the live cook session on the cook's device. One handler, `cooking.run(name, args)`, carries them out.
 export const COOK_TOOLS = ['get_cooking_session', 'get_current_step', 'get_recipe_ingredients', 'get_readiness_criteria', 'repeat_step', 'pause_cooking', 'resume_cooking', 'get_active_timers', 'cancel_timer', 'record_user_observation', 'record_temperature', 'check_food_safety', 'check_ingredient_substitution', 'suggest_recipe_adjustment', 'request_camera_capture', 'analyze_cooking_image', 'finish_cooking_session'];
 
-export const DINNER_TOOLS = ['plan_dinner', 'get_dinner_plan', 'update_dinner_dish', 'revise_dinner_plan', 'replace_dinner_dish', 'start_dinner_timer', 'cancel_dinner_timer'];
+export const DINNER_TOOLS = ['plan_dinner', 'get_dinner_plan', 'update_dinner_dish', 'revise_dinner_plan', 'replace_dinner_dish', 'start_dinner_timer', 'change_dinner_timer', 'cancel_dinner_timer'];
 
 export const LIVE_TOOL_NAMES = ['search_recipes', 'compare_recipe_ingredients', 'recommend_recipes', 'discover_recipes', 'get_recipe_step', 'get_my_kitchen', 'advance_step', 'create_timer', 'update_shopping_list', 'save_recipe', 'draft_cuisine_message', 'get_pantry_expiries', 'get_week_plan', 'suggest_week_meals', 'draft_week_meals', ...COOK_TOOLS, ...DINNER_TOOLS];
 

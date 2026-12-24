@@ -1,7 +1,4 @@
-import { convertAmount, parseQuantity, sameFood as sameIngredient } from '../../shared/pantry-match.js';
-
-const SPECIFIC = new Set(['paste', 'sauce', 'noodles', 'oil', 'butter', 'powder', 'stock', 'broth', 'cream', 'milk', 'cheese']);
-const FILLER = new Set(['ground', 'fresh', 'dried', 'red', 'green', 'large', 'medium', 'chopped', 'whole', 'white', 'bag', 'of']);
+import { convertAmount, parseQuantity, validStockExpiry, sameFood as sameIngredient } from '../../shared/pantry-match.js';
 
 const UNIT_ALIAS = {
   pc: 'piece', pcs: 'piece', piece: 'piece', pieces: 'piece',
@@ -48,26 +45,8 @@ const GROUPS = [
   ['Grains', /rice|pasta|bread|flour|oat|noodle/],
 ];
 
-function words(value) {
-  return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter((word) => word.length >= 3);
-}
-
-function stem(word) {
-  if (SPECIFIC.has(word)) return word;
-  if (word.endsWith('oes') && word.length > 4) return word.slice(0, -2);
-  if (/(us|is|ss)$/.test(word)) return word;
-  return word.endsWith('s') && word.length > 3 ? word.slice(0, -1) : word;
-}
-
 export function sameFood(a, b) {
-  const left = words(a);
-  const right = words(b);
-  if (!left.length || !right.length) return false;
-  const unmatched = right.filter((word) => SPECIFIC.has(stem(word)) && !left.some((piece) => stem(piece) === stem(word)));
-  if (unmatched.length) return false;
-  const core = right.filter((word) => !SPECIFIC.has(stem(word)) && !FILLER.has(word));
-  if (core.length && core.every((word) => left.some((piece) => stem(piece) === stem(word)))) return true;
-  return left.every((word) => right.some((piece) => stem(piece) === stem(word)));
+  return sameIngredient(a,b);
 }
 
 export function canonicalUnit(value) {
@@ -260,19 +239,23 @@ export function mergeDrafts(existing, drafts) {
       && (canonicalUnit(row.unit) || row.unit) === unit
       && (row.location || 'pantry') === location
       && (row.expires || '') === expires
+      && (row.barcode || '') === (entry.barcode || '')
+      && (row.brand || '') === (entry.brand || '')
+      && (row.packageSize || '') === (entry.packageSize || '')
+      && JSON.stringify([...(row.allergens || [])].sort()) === JSON.stringify([...(entry.allergens || [])].sort())
       && parseQuantity(row.amount) > 0 && !row.uncertain
       && qty > 0 && !entry.uncertain);
     if (match) {
       const sum = parseQuantity(match.amount) + qty;
       notes.push(`${match.name} in the ${location}: ${match.amount} + ${formatQty(qty)} = ${formatQty(sum)}${unit ? ` ${unit}` : ''}.`);
-      match.amount = formatQty(sum);
+      match.amount = String(Number(sum.toPrecision(8)));
       match.updatedAt = new Date().toISOString();
       return;
     }
     items.push(normalizeItem({
       id: `pan-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 6)}`,
       name,
-      amount: qty > 0 ? formatQty(qty) : '',
+      amount: qty > 0 ? String(Number(qty.toPrecision(8))) : '',
       unit,
       location,
       expires,
@@ -304,9 +287,10 @@ export function quantityGaps(recipe, stock) {
     let have = 0;
     for (const batch of batches) {
       const unit = canonicalUnit(batch.unit) || (batch.unit ? '' : 'piece');
-      const qty = Number(batch.amount);
-      if (!unit || familyOf(unit) !== family || !Number.isFinite(qty)) return;
-      have += qty * baseOf(unit);
+      const qty = parseQuantity(batch.amount);
+      if (batch.uncertain || !validStockExpiry(batch.expires) || !unit || !Number.isFinite(qty)) continue;
+      const converted=convertAmount(qty,unit,needUnit,batch.name);
+      if(converted!==null) have += converted*baseOf(needUnit);
     }
     const needBase = need * baseOf(needUnit);
     if (have + 0.05 >= needBase) return;
@@ -337,7 +321,7 @@ export function applyStock(recipe, stock) {
   return { ...recipe, availability };
 }
 
-export function deduct(items, uses) {
+export function deduct(items, uses, { discard = false } = {}) {
   const next = (items || []).map((item) => normalizeItem(item));
   const notes = [];
   const emptied = new Set();
@@ -352,7 +336,7 @@ export function deduct(items, uses) {
     const inRow = (row) => { const rowUnit = canonicalUnit(row.unit) || (!row.unit ? 'piece' : ''); return rowUnit === unit ? qty : rowUnit ? convertAmount(qty, unit, rowUnit, row.name) : null; };
     let remaining = 1;
     const batches = next
-      .filter((row) => sameIngredient(row.name, use.name) && !row.uncertain && inRow(row) !== null && parseQuantity(row.amount) > 0)
+      .filter((row) => sameIngredient(row.name, use.name) && !row.uncertain && (discard || validStockExpiry(row.expires)) && inRow(row) !== null && parseQuantity(row.amount) > 0)
       .sort((a, b) => String(a.expires || '9999').localeCompare(String(b.expires || '9999')));
     if (!batches.length) {
       notes.push(`${use.name} has no matching measured stock in My Kitchen.`);
@@ -415,8 +399,9 @@ function consumeReview(food, stock) {
   const rows = batchesOf(stock, food.name);
   const recorded = rows.reduce((sum, row) => {
     const rowUnit = canonicalUnit(row.unit) || 'piece';
-    const amount = Number(row.amount);
+    const amount = parseQuantity(row.amount);
     if (!Number.isFinite(amount)) return sum;
+    if(row.uncertain || !validStockExpiry(row.expires)) return sum;
     const value = rowUnit === unit ? amount : convertAmount(amount, rowUnit, unit, row.name);
     return value === null ? sum : sum + value;
   }, 0);
@@ -468,14 +453,15 @@ export function cookUsage(recipe, servings, stock) {
   const base = Number(recipe.servings) || 1;
   const scale = (Number(servings) || base) / base;
   return (recipe.ingredients || []).map((item) => {
-    const amount = Number(String(item.amount || '').replace(/[^0-9.]/g, ''));
-    if (!amount) return null;
-    const unit = canonicalUnit(item.unit) || 'piece';
+    const amount = parseQuantity(item.amount);
+    if (!Number.isFinite(amount) || amount <= 0 || !Number.isFinite(scale) || scale <= 0) return null;
+    const unit = canonicalUnit(item.unit) || (!item.unit ? 'piece' : '');
+    if(!unit) return null;
     return {
       name: item.name,
-      quantity: formatQty(amount * scale),
+      quantity: String(Number((amount * scale).toPrecision(8))),
       unit,
-      inKitchen: batchesOf(stock, item.name).length > 0,
+      inKitchen: batchesOf(stock, item.name).some(row=>!row.uncertain&&validStockExpiry(row.expires)&&parseQuantity(row.amount)>0&&convertAmount(1, unit, canonicalUnit(row.unit)||'piece', row.name)!==null),
     };
   }).filter(Boolean);
 }
@@ -625,7 +611,7 @@ export function applyStatement(stock, action) {
   const uses = action.all
     ? batchesOf(stock, action.name).map((row) => ({ name: row.name, quantity: row.amount, unit: row.unit || 'piece' }))
     : [{ name: action.name, quantity: action.quantity, unit: action.unit }];
-  const result = deduct(stock, uses);
+  const result = deduct(stock, uses, { discard: action.type === 'discard' });
   return { items: result.items, summary: action.summary, notes: result.notes };
 }
 
@@ -635,7 +621,7 @@ export function alreadyRecorded(log, key) {
 
 export function proposals(recipe, stock) {
   return (recipe?.ingredients || []).map((item) => {
-    const batches = (stock || []).filter((row) => sameIngredient(row.name, item.name) && !row.uncertain && parseQuantity(row.amount) > 0);
+    const batches = (stock || []).filter((row) => sameIngredient(row.name, item.name) && !row.uncertain && validStockExpiry(row.expires) && parseQuantity(row.amount) > 0);
     if (!batches.length) return null;
     const amount = parseQuantity(item.amount);
     const unit = canonicalUnit(item.unit) || (!item.unit ? 'piece' : '');
