@@ -38,4 +38,26 @@ describe('Durable composer transport and recipe policy',()=>{
    recipe={...recipe,privacy:'followers'};assert.equal(await policy.stillVisible(data),false);
    await assert.rejects(policy.prepare(actor,{text:'Dinner',recipeId:'r1',recipeRevision:'v1'}),{status:404});
  });
+ it('binds new links to current detail revision; preserves only the old already-visible revision on historical reads',async()=>{
+   let recipe={id:'r1',title:'Soup',revision:'canonical-v1',legacyRevision:'legacy-v1',source:'community',privacy:'public',meals:['dinner'],cuisine:'Ghanaian',minutes:30};
+   const policy=createDurableReelMetadataPolicy({resolveRecipe:async()=>recipe});const actor={id:'owner',name:'Fixture Chef',username:'fixture'};
+   const input={text:'Dinner',recipeId:'r1',recipeRevision:'canonical-v1'};
+   const current=await policy.prepare(actor,input);assert.equal(current.recipeRevision,'canonical-v1');
+   const historical={...current,recipeRevision:'legacy-v1'};
+   assert.equal(await policy.stillVisible(historical,'owner'),true);
+   await assert.rejects(policy.prepare(actor,{...input,recipeRevision:'legacy-v1'}),{status:409});
+   assert.equal(await policy.stillVisible({...historical,recipeRevision:'stale'},'owner'),false);
+   recipe={...recipe,revision:'canonical-v2',legacyRevision:'legacy-v2'};
+   assert.equal(await policy.stillVisible(current,'owner'),false);assert.equal(await policy.stillVisible(historical,'owner'),false);
+   recipe={...recipe,privacy:'private'};assert.equal(await policy.stillVisible({...current,recipeRevision:'canonical-v2'},'owner'),false);
+   await assert.rejects(policy.prepare(actor,{...input,recipeRevision:'canonical-v2'}),{status:404});
+ });
+ it('accepts MP4, MOV, and WebM signed upload tickets; denies unsupported formats',()=>{
+   for(const [type,ext] of [['video/mp4','mp4'],['video/quicktime','mov'],['video/webm','webm']]){
+     const typed={...ticket,uploadUrl:ticket.uploadUrl.replace('.mp4?',`.${ext}?`)};
+     assert.equal(verifyDurableUploadTicket(typed,type,now()),typed.uploadUrl);
+   }
+   assert.throws(()=>verifyDurableUploadTicket(ticket,'application/pdf',now()));
+ });
+
 });

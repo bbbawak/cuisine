@@ -8,7 +8,7 @@ import { postMatchesSearch } from '../../../shared/post-food-tags';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { pantryReadiness } from '../../../shared/pantry-match';
 import { addPantryGroceries } from '@/lib/pantryGroceries';
-import { loadPublishedCatalog } from '@/lib/catalog';
+import { loadSavedRecipes } from '@/lib/catalog';
 import { saveRecipeDraft } from '@/lib/recipeDrafts';
 import { Sheet } from '@/kit/Sheet';
 import { Icon } from '@/kit/Icon';
@@ -165,33 +165,35 @@ export function FeedScreen() {
     setSavedPostIds(await kitchen.savedPosts());
     const query = `personId=${encodeURIComponent(you.id)}&name=${encodeURIComponent(you.name)}&username=${encodeURIComponent(you.username || '')}`;
     const feedOptions=`&limit=12&q=${encodeURIComponent(debouncedFinder)}&kind=${encodeURIComponent(filter)}`;
-    const [catalogResult, postsResult, followingResult, videosResult, inboxResult, durableResult] = await Promise.allSettled([
-      loadPublishedCatalog(),
+    const [postsResult, followingResult, videosResult, inboxResult, durableResult] = await Promise.allSettled([
       feedCall<FeedPage>(`/feed?${query}&lane=foryou${feedOptions}`),
       feedCall<FeedPage>(`/feed?${query}&lane=following${feedOptions}`),
       feedCall<FeedPage>(`/feed?${query}&lane=videos${feedOptions}`),
       you.username ? studioApi.inbox(you).then((body) => body.requests || []) : Promise.resolve([]),
       feedCall<{reels:Post[]}>('/reels').catch(()=>({reels:[]})),
     ]);
-    const catalog = catalogResult.status === 'fulfilled' ? catalogResult.value.recipes : [];
-    const images: Record<string, { uri: string; label: string }> = {};
-    const cuisines: Record<string, string> = {};
-    catalog.forEach((recipe) => {
-      if (recipe.image) images[recipe.id] = { uri: recipe.image, label: recipe.imageLabel || '' };
-      if (recipe.cuisine) cuisines[recipe.id] = recipe.cuisine;
-    });
     const visible = (posts: Post[]) => posts.filter((post) => !blocked.some((name) => name.toLowerCase() === post.authorName.toLowerCase()));
     if(feedKey.current===requestKey)setMorePages({foryou:postsResult.status==='fulfilled'?postsResult.value.nextCursor||'':'',following:followingResult.status==='fulfilled'?followingResult.value.nextCursor||'':'',videos:videosResult.status==='fulfilled'?videosResult.value.nextCursor||'':''});
     return {
-      you, signedIn, catalog, blocked, images, cuisines,
+      you, signedIn, blocked,
       requests: inboxResult.status === 'fulfilled' ? inboxResult.value : [],
       posts: visible(postsResult.status === 'fulfilled' ? postsResult.value.posts : []),
       followingPosts: visible(followingResult.status === 'fulfilled' ? followingResult.value.posts : []),
       videos: visible([...(durableResult.status==='fulfilled'?durableResult.value.reels.filter(post=>post.durable&&post.audience==='public'):[]),...(videosResult.status==='fulfilled'?videosResult.value.posts:[])]).filter((post,index,all)=>all.findIndex(x=>x.id===post.id)===index),
-      failures: { posts: postsResult.status === 'rejected', following: followingResult.status === 'rejected', videos: videosResult.status === 'rejected', catalog: catalogResult.status === 'rejected', inbox: inboxResult.status === 'rejected' },
+      failures: { posts: postsResult.status === 'rejected', following: followingResult.status === 'rejected', videos: videosResult.status === 'rejected', inbox: inboxResult.status === 'rejected' },
     };
   }, [debouncedFinder,filter]);
   const { data, error, loading, reload: reloadFeed } = useLoad(load);
+  // Posts render as soon as their own request settles. Only enrich the recipe IDs
+  // actually present in this visible window, never download the global catalog.
+  const linkedIds = JSON.stringify([...new Set([...(data?.posts || []), ...(data?.followingPosts || []),
+    ...(data?.videos || []), ...Object.values(extraPosts).flat(), ...(shared ? [shared] : [])]
+    .map(post => post.recipeId).filter(Boolean))].slice(0, 50));
+  const [linkedRecipes,setLinkedRecipes]=useState<Record<string,Recipe>>({});
+  React.useEffect(()=>{let active=true;const ids=JSON.parse(linkedIds) as string[];setLinkedRecipes({});
+    if(ids.length)void loadSavedRecipes(ids).then(result=>{if(active)setLinkedRecipes(Object.fromEntries(result.recipes.map(recipe=>[recipe.id,recipe])));}).catch(()=>undefined);
+    return()=>{active=false;};
+  },[linkedIds]);
   // Live rooms must not wait for unrelated recipe, inbox or post requests.
   const loadRooms = React.useCallback(async () => studioApi.sessions(await studioYou()), []);
   const roomData = useLoad(loadRooms);
@@ -204,8 +206,10 @@ export function FeedScreen() {
   const you = data?.you;
   const quickReel = params.compose === 'video';
   const [durableCapability,setDurableCapability]=useState<boolean|null>(null);
-  React.useEffect(()=>{if(!quickReel||!you?.id||!data?.signedIn){setDurableCapability(false);return;}let active=true;setDurableCapability(null);durableReels.capability().then(value=>{if(active)setDurableCapability(value);});return()=>{active=false;};},[quickReel,you?.id,data?.signedIn]);
-  const draftKey = quickReel && data?.signedIn && you?.id ? `cuisine.reel.draft:${you.id}` : '';
+  const [capabilityRetry,setCapabilityRetry]=useState(0);
+  React.useEffect(()=>{if(!quickReel||!you?.id||!data?.signedIn){setDurableCapability(false);return;}let active=true;setDurableCapability(null);durableReels.capability().then(value=>{if(active)setDurableCapability(value);});return()=>{active=false;};},[quickReel,you?.id,data?.signedIn,capabilityRetry]);
+  // Legacy video drafts reference process-local files; only the durable composer may restore reels.
+  const draftKey: string = '';
   React.useEffect(() => {
     if (!draftKey) return;
     let active = true;
@@ -342,6 +346,7 @@ export function FeedScreen() {
     composeEntry.current = entry;
     setWriting(true);
     setPublishedReel(null);
+    if (params.compose === 'text') setKind('discussion');
     if (params.compose === 'photo' || params.compose === 'recipe') {
       setVideo('');
       setVideoPreview('');
@@ -356,16 +361,11 @@ export function FeedScreen() {
       postRequest.current = '';
     }
     setLane('foryou');
-    const linked = params.recipe ? (data.catalog || []).find((item: Recipe) => item.id === params.recipe) : null;
-    if (!linked&&params.recipe)chefApi.recipe(String(params.recipe)).then(result=>{setAttached({id:result.recipe.id,title:result.recipe.title,revision:result.recipe.revision});setRecipeName(result.recipe.title);}).catch(()=>setNote('That recipe is unavailable for sharing.'));
-    if (linked) {
-      setAttached({ id: linked.id, title: linked.title, revision: linked.revision });
-      setRecipeName(linked.title);
-    }
+    if (params.recipe) chefApi.recipe(String(params.recipe)).then(result=>{setAttached({id:result.recipe.id,title:result.recipe.title,revision:result.recipe.revision});setRecipeName(result.recipe.title);}).catch(()=>setNote('That recipe is unavailable for sharing.'));
   }, [params.compose, params.recipe, params.intent, data]);
 
   async function publish() {
-    if(!requireAccount() || (quickReel && !video))return;
+    if(!requireAccount() || quickReel || video)return;
     if (!you?.username) {
       setNote('Create an account from Profile before posting.');
       return;
@@ -692,12 +692,23 @@ export function FeedScreen() {
         {lane === 'groups' ? <GroupsBoard /> : null}
         {writing && (lane === 'foryou' || lane === 'following') && quickReel && durableCapability===null ? <Text style={styles.meta}>Checking private reel storage…</Text> : null}
         {writing && (lane === 'foryou' || lane === 'following') && quickReel && durableCapability===true && you?.id ? <DurableReelComposer key={you.id} personId={you.id} initialRecipe={params.recipe?String(params.recipe):undefined} onSubmitted={reload}/> : null}
-        {writing && (lane === 'foryou' || lane === 'following') && (!quickReel || durableCapability===false) ? (
+        {writing && postLane && quickReel && durableCapability===false ? <View style={styles.card}>
+          <Text accessibilityRole="header" style={styles.cardTitle}>Create a cooking reel</Text>
+          <Text style={styles.body}>{data?.signedIn ? 'Private reel storage is temporarily unavailable. Your original video stays on your device. Try again before uploading.' : 'Sign in to record, preview and submit a cooking reel.'}</Text>
+          {data?.signedIn ? <Pressable accessibilityRole="button" onPress={()=>setCapabilityRetry(n=>n+1)} style={styles.quiet}><Text style={styles.action}>Retry reel availability</Text></Pressable> : <Pressable accessibilityRole="button" onPress={()=>router.push('/profile' as never)} style={styles.quiet}><Text style={styles.action}>Open Profile to sign in</Text></Pressable>}
+          <Pressable accessibilityRole="button" onPress={()=>router.replace('/challenges/feed?compose=post' as never)} style={styles.quiet}><Text style={styles.action}>Share a meal photo or recipe instead</Text></Pressable>
+        </View> : null}
+        {writing && postLane && !quickReel ? (
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>{quickReel ? 'Post a Reel' : params.compose === 'photo' ? 'Post a Photo' : params.compose === 'recipe' ? 'Share a Recipe' : 'Share with the community'}</Text>
+            <Text style={styles.cardTitle}>{params.compose === 'photo' ? 'Post a food photo' : params.compose === 'recipe' ? 'Share a recipe' : params.compose === 'text' ? 'Start a discussion' : 'Share what you cooked'}</Text>
+            {!text.trim() && !photos.length && !attached && (!params.compose || params.compose === 'post') ? <View style={{gap:8}}>
+              <Text style={styles.meta}>What would you like to share?</Text>
+              <View style={styles.actions}>
+                {([{label:'Meal or text',mode:'text'},{label:'Food photo',mode:'photo'},{label:'Recipe',mode:'recipe'},{label:'Cooking reel',mode:'video'}] as const).map(item=><Pressable key={item.mode} accessibilityRole="button" accessibilityLabel={`Create ${item.label.toLowerCase()}`} onPress={()=>router.push(`/challenges/feed?compose=${item.mode}` as never)} style={styles.quiet}><Text style={styles.action}>{item.label}</Text></Pressable>)}
+              </View>
+            </View> : null}
             {!data?.signedIn && !loading ? <Text style={styles.meta}>Posting is unavailable in guest mode.</Text> : null}
-            {data?.failures.catalog ? <Text style={styles.meta}>Recipe linking is unavailable right now. You can still share text or a photo.</Text> : null}
-            <TextInput value={text} onChangeText={setText} placeholder={quickReel ? "Write a caption" : "What did you cook, discover, or want to ask?"} placeholderTextColor={colors.textMuted} accessibilityLabel="Post text" multiline style={styles.input} />
+            <TextInput value={text} onChangeText={setText} placeholder={params.compose === 'recipe' ? 'Tell us why you recommend this recipe' : 'What did you cook, discover, or want to ask?'} placeholderTextColor={colors.textMuted} accessibilityLabel="Post text" multiline style={styles.input} />
             <Pressable accessibilityRole="button" accessibilityState={{ expanded: kindsOpen }} onPress={() => setKindsOpen((value) => !value)} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={styles.action}>{kindsOpen ? 'Hide post type' : `Post type · ${POST_KINDS.find((item) => item.id === kind)?.label || 'Cooked this'}`}</Text></Pressable>
             {kindsOpen ? <View style={styles.lanes}>
               {POST_KINDS.map((item) => (
@@ -727,8 +738,8 @@ export function FeedScreen() {
               </View>
             ) : (
               <>
-                <TextInput value={recipeName} onChangeText={setRecipeName} editable={!data?.failures.catalog} placeholder="Add a recipe (optional)" placeholderTextColor={colors.textMuted} accessibilityLabel="Add a recipe" style={styles.input} />
-                {recipeName.trim().length >= 2 && !data?.failures.catalog ? <RecipeLookup query={recipeName} onQuery={setRecipeName} onPick={(item) => { setAttached({ id: item.id, title: item.title, revision: item.revision }); setRecipeName(item.title); void chefApi.recipe(item.id).then(({ recipe }) => { if (recipe?.minutes) setPostMinutes(String(recipe.minutes)); if (recipe?.cuisine) setPostCuisine(recipe.cuisine); const meal = (recipe?.meals || []).find((value) => value === 'breakfast' || value === 'lunch' || value === 'dinner'); if (meal) setPostMeal(meal); }).catch(() => undefined); }} actionLabel="Add recipe" label="Add a recipe" offerCreate={false} /> : null}
+                <TextInput value={recipeName} onChangeText={setRecipeName} placeholder="Add a recipe (optional)" placeholderTextColor={colors.textMuted} accessibilityLabel="Add a recipe" style={styles.input} />
+                {recipeName.trim().length >= 2 ? <RecipeLookup query={recipeName} onQuery={setRecipeName} onPick={(item) => { setAttached(null); setRecipeName(item.title); void chefApi.recipe(item.id).then(({ recipe }) => { setAttached({id:recipe.id,title:recipe.title,revision:recipe.revision}); setRecipeName(recipe.title); if (recipe?.minutes) setPostMinutes(String(recipe.minutes)); if (recipe?.cuisine) setPostCuisine(recipe.cuisine); const meal = (recipe?.meals || []).find((value) => value === 'breakfast' || value === 'lunch' || value === 'dinner'); if (meal) setPostMeal(meal); }).catch(() => undefined); }} actionLabel="Add recipe" label="Add a recipe" offerCreate={false} /> : null}
               </>
             )}
             <View style={styles.row}>
@@ -745,7 +756,7 @@ export function FeedScreen() {
             <View style={styles.actions}>
               {!quickReel ? <Pressable accessibilityRole="button" accessibilityLabel="Add a photo" onPress={addPhoto} style={styles.quiet}><Text style={styles.quietText}>Photo</Text></Pressable> : null}
               {quickReel ? <Pressable accessibilityRole="button" disabled={uploading} onPress={() => void addVideo(true)} style={styles.quiet}><Text style={styles.quietText}>Record</Text></Pressable> : null}
-              {params.compose !== 'photo' && params.compose !== 'recipe' ? <Pressable accessibilityRole="button" disabled={uploading} onPress={() => void addVideo()} style={styles.quiet}><Text style={styles.quietText}>{video ? 'Replace video' : 'Upload video'}</Text></Pressable> : null}
+              {!params.compose || params.compose === 'post' ? <Pressable accessibilityRole="button" accessibilityLabel="Create a cooking reel instead" onPress={()=>router.push('/challenges/feed?compose=video' as never)} style={styles.quiet}><Text style={styles.quietText}>Create reel</Text></Pressable> : null}
               {retryVideo ? <Pressable accessibilityRole="button" disabled={uploading} onPress={() => void prepareReel(pendingVideo.current, originalVideo)} style={styles.quiet}><Text style={styles.quietText}>Retry video</Text></Pressable> : null}
               {video || originalVideo ? <Pressable accessibilityRole="button" onPress={() => setVideoSettings(true)} style={styles.quiet}><Text style={styles.quietText}>Trim video</Text></Pressable> : null}
               {video && quickReel ? <Pressable accessibilityRole="button" onPress={() => void chooseCover()} style={styles.quiet}><Text style={styles.quietText}>{cover ? 'Change cover' : 'Add cover'}</Text></Pressable> : null}
@@ -794,7 +805,8 @@ export function FeedScreen() {
         {!postLane || writing ? null : (
           <Status loading={loading} loadingLabel="Loading community posts…" error={error || (lane === 'following' ? data?.failures.following : data?.failures.posts) ? "Couldn't load the feed." : ''} onRetry={reload}>
             {posts.length ? posts.map((post, index) => {
-              const dish = !post.photos.length && !post.video && post.recipeId ? data?.images?.[post.recipeId] : undefined;
+              const linkedRecipe = post.recipeId ? linkedRecipes[post.recipeId] : undefined;
+              const dish = !post.photos.length && !post.video && linkedRecipe?.image ? {uri:linkedRecipe.image,label:linkedRecipe.imageLabel||''} : undefined;
               const followLabel = post.youFollow ? 'Following' : post.youPending ? 'Requested' : post.isPrivate ? 'Request' : 'Follow';
               return (
               <Rise key={post.id} index={index}>
@@ -831,7 +843,7 @@ export function FeedScreen() {
                       <View style={styles.recipeIcon}><Icon name="book" size={20} color={colors.accent} /></View>
                       <View style={{ flex: 1, minWidth: 0 }}>
                         <Text style={styles.authorName}>{post.recipeTitle || 'Linked recipe'}</Text>
-                        {data?.cuisines?.[post.recipeId] ? <Text style={styles.meta}>{data.cuisines[post.recipeId]}</Text> : null}
+                        {linkedRecipe?.cuisine || post.cuisine ? <Text style={styles.meta}>{linkedRecipe?.cuisine || post.cuisine}</Text> : null}
                       </View>
                     </Pressable>
                     <Pressable accessibilityRole="button" accessibilityLabel={savedIds.includes(post.recipeId) ? 'Unsave linked recipe' : 'Save linked recipe'} accessibilityState={{ selected: savedIds.includes(post.recipeId) }} onPress={() => perform('saveRecipe:' + post.id, () => saveLinkedRecipe(post))} style={styles.iconAction}>
