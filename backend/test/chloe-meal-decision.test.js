@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { runChefAction } from '../chef-actions.js';
 import {
   mealDecision,
+  mealTaskCardMatches,
   mealFamily,
   mealKitchenAside,
   mealRecommendationLine,
@@ -160,4 +161,28 @@ describe('Chloe delegated meal decision', () => {
     assert.equal(corrected.cuisine, 'Japan');
   });
 
+});
+
+describe('Chloe natural meal state and grounded cards',()=>{
+  const make=(title,minutes,ingredients)=>({id:title,title,meals:['dinner'],minutes,servings:2,ingredients:ingredients.map(name=>({name})),steps:['Cook and serve']});
+  it('binds time clarification, guest count, dietary and equipment corrections to the same task',()=>{
+    let a=mealDecision("Chloe, I'm exhausted. I haven't eaten all day.",null);assert.equal(a.awaitingTime,true);
+    a=mealDecision('Ten minutes, max.',a);assert.equal(a.minutes,10);assert.equal(a.meal,'dinner');
+    const slow=make('Slow meal',20,['Rice']), quick=make('Fast meal',9,['Rice']);
+    assert.equal(mealTaskCardMatches(a,slow),false);assert.equal(mealTaskCardMatches(a,quick),true);
+    a=mealDecision('It’s only me tonight.',a);assert.equal(a.servings,1);assert.equal(a.requestedServings,1);
+    a=mealDecision('No peanuts.',a);assert(a.avoid.includes('peanuts') || a.avoid.includes('peanut'));
+    assert.equal(mealTaskCardMatches(a,make('Peanut rice',9,['Rice','Peanuts'])),false);
+    const noOven=mealDecision('No oven.',a);assert(noOven.gearMissing.includes('oven'));assert.deepEqual(noOven.avoid,a.avoid);assert.equal(mealTaskCardMatches(noOven,quick),true);
+    const noChicken=mealDecision("I'm tired of chicken.",a);assert(noChicken.excludedFoods.includes('chicken'));assert.equal(mealTaskCardMatches(noChicken,make('Chicken rice',9,['Chicken','Rice'])),false);assert.equal(mealTaskCardMatches(noChicken,quick),true);assert.equal(mealDecision('No thanks.',a),null);
+  });
+  it('maintains the named dish on a changed plan and filters actual ingredients',()=>{
+    let a=mealDecision("Let's make spaghetti tonight.",null);assert.equal(a.dish,'spaghetti');
+    a=mealDecision("Actually, my sister's coming and she's vegetarian.",a);assert(a.diets.includes('vegetarian'));assert.equal(a.dish,'spaghetti');
+    assert.equal(mealTaskCardMatches(a,make('Spaghetti',20,['Spaghetti','Tomatoes'])),true);
+    assert.equal(mealTaskCardMatches(a,make('Spaghetti',20,['Spaghetti','Chicken'])),false);
+    assert.equal(mealTaskCardMatches(a,make('Rice',20,['Rice'])),false);
+    assert.equal(mealDecision("Chloe, hold on. Someone's calling.",a).pauseAction,'pause');
+    assert.equal(mealDecision('Okay, where were we?',a).pauseAction,'resume');assert.equal(mealDecision('Make a grocery list for spaghetti for three',a),null);assert.equal(mealDecision('Set a timer for ten minutes',a),null);assert.equal(mealDecision('Hey, Chloe.',a,true).pauseAction,'resume');assert.equal(a.requestedServings,null);
+  });
 });
