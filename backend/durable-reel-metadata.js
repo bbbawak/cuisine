@@ -38,7 +38,10 @@ export function createDurableReelMetadataPolicy({resolveRecipe,resolveCreator}={
    if(resolveCreator){const creator=await resolveCreator(ownerId);if(!creator||creator.isPrivate===true||creator.username!==metadata.username)return false;}
    if(!metadata.recipeId)return true;
    const recipe=await resolveRecipe(metadata.recipeId);
-   return publicRecipe(recipe)&&recipe.id===metadata.recipeId&&String(recipe.revision||'')===metadata.recipeRevision;
+   return publicRecipe(recipe)&&recipe.id===metadata.recipeId&&(String(recipe.revision||'')===metadata.recipeRevision||
+    // A legacy record keeps exactly its former revision check; this does not authorize
+    // a new publication with a stale revision, and cannot resurrect revoked/private media.
+    (typeof recipe.legacyRevision==='string'&&recipe.legacyRevision===metadata.recipeRevision));
   }
  };
 }

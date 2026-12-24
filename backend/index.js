@@ -534,7 +534,14 @@ async function resolveDurableCreator(id){
   if(!durableCreatorDirectoryFlight)durableCreatorDirectoryFlight=database.query('select payload from cuisine_documents where key=$1',['studio-sessions.json']).then(storedDocument).finally(()=>{durableCreatorDirectoryFlight=null;});
   const doc=await durableCreatorDirectoryFlight;return Array.isArray(doc?.profiles)?doc.profiles.find(profile=>profile.id===id)||null:null;
 }
-mountConfiguredDurableReels(app,{resolveRecipe:async id=>(database&&await database.recipe(id))||catalog.find(item=>item.id===id&&!item.ownerId&&item.source!=='community')||null,resolveCreator:resolveDurableCreator});
+mountConfiguredDurableReels(app,{resolveRecipe:async id=>{
+  // Keep the exact older authoritative resolver for historical publication checks;
+  // a new publication must always bind to the same revision the recipe detail shows.
+  const legacy=(database&&await database.recipe(id))||catalog.find(item=>item.id===id&&!item.ownerId&&item.source!=='community')||null;
+  if(!legacy)return null;
+  const current=await resolveRecipeDetails(id);
+  return current ? {...current,privacy:legacy.privacy??current.privacy,published:legacy.published??current.published,status:legacy.status??current.status,ownerId:legacy.ownerId??current.ownerId,source:legacy.source??current.source,legacyRevision:String(legacy.revision||'')} : null;
+},resolveCreator:resolveDurableCreator});
 app.get('/api/system/health', (req,res)=>{
   res.json({ok:durableHealthy(),catalogVersion:2,storage:database?.engine||'json',authenticatedWrites:Boolean(database),databaseTarget:databaseTarget(process.env.DATABASE_URL),staging:isStagingDatabase()});
 });
@@ -754,16 +761,19 @@ function bundledRecipeCard(id) {
   return bundled ? withCurrentPhoto(present(bundled)) : null;
 }
 
+async function resolveRecipeDetails(id) {
+  const bundled = bundledRecipeCard(id);
+  if (bundled) return withRecipeRevision(bundled);
+  if(database){const recipe=await database.recipe(id);if(recipe)return withRecipeRevision((await regionalLabels([withCurrentPhoto(recipe)]))[0]);}
+  const community = publishedCatalog([], creatorStore.recipes).find((item) => item.id === id);
+  if (community) return withRecipeRevision(community);
+  const recipe = catalog.find((item) => item.id === id) || generatedRecipes.get(id);
+  return recipe ? withRecipeRevision((await regionalLabels([present(recipe)]))[0]) : null;
+}
 app.get('/api/recipes/:id', async (req, res) => {
-  const send = (recipe) => res.json({ recipe: withRecipeRevision(recipe) });
-  const bundled = bundledRecipeCard(req.params.id);
-  if (bundled) return send(bundled);
-  if(database){const recipe=await database.recipe(req.params.id);if(recipe)return send((await regionalLabels([withCurrentPhoto(recipe)]))[0]);}
-  const community = publishedCatalog([], creatorStore.recipes).find((item) => item.id === req.params.id);
-  if (community) return send(community);
-  const recipe = catalog.find((item) => item.id === req.params.id) || generatedRecipes.get(req.params.id);
-  if (!recipe) return res.status(404).json({ error: 'not found' });
-  send((await regionalLabels([present(recipe)]))[0]);
+  const recipe=await resolveRecipeDetails(req.params.id);
+  if(!recipe)return res.status(404).json({error:'not found'});
+  res.json({recipe});
 });
 
 app.post('/api/recipes/:id/report', async (req, res) => {
@@ -4701,16 +4711,19 @@ app.use((req, res, next) => {
 
 app.post('/api/feed', async (req, res) => {
   await refreshCommunity();
-  const indexedRecipe=database&&req.body.recipeId?await database.recipe(req.body.recipeId):null;
+  const wanted = String(req.body.recipeId || '').trim();
+  const indexedRecipe=database&&wanted?await database.recipe(wanted):null;
+  const canonicalRecipe=wanted?await resolveRecipeDetails(wanted):null;
   if(database&&req.body.video?.url&&!await database.ownsMedia(String(req.body.video.url).replace(/^\/media\//,'/api/media/'),req.actor.id))return res.status(403).json({error:'Post a video you uploaded yourself.'});
   if(req.body.video?.url&&videoProcessing.state(req.body.video.url)==='ready'&&req.body.rightsConfirmed!==true)return res.status(400).json({error:'Confirm permission to share this video and its audio.'});
   if(req.body.video?.url&&['uploaded','queued','processing','failed'].includes(videoProcessing.state(req.body.video.url)))return res.status(409).json({error:'Wait until your video finishes processing before posting.'});
   feedSend(res, () => {
     const author = feedAuthor(req.body.personId);
     // A post points at a real recipe record; the title shown is always the catalog's own.
-    const wanted = String(req.body.recipeId || '').trim();
-    const recipe = wanted ? indexedRecipe || catalog.find((item) => item.id === wanted) || generatedRecipes.get(wanted) : null;
-    if (recipe && (recipe.privacy === 'private' || recipe.published === false || recipe.status === 'draft')) {
+    const rawRecipe = wanted ? indexedRecipe || catalog.find((item) => item.id === wanted) || generatedRecipes.get(wanted) : null;
+    const recipe = canonicalRecipe;
+    const cannotShare = record => record && (record.privacy === 'private' || record.privacy === 'followers' || record.published === false || record.status === 'draft' || ((record.ownerId || record.source === 'community') && record.privacy !== 'public'));
+    if (cannotShare(rawRecipe) || cannotShare(recipe)) {
       throw Object.assign(new Error('Publish the recipe before linking it to a post.'), { status: 400 });
     }
     if (recipe && req.body.recipeRevision && String(req.body.recipeRevision) !== String(recipe.revision || '')) {
