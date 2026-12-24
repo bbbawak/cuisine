@@ -8,15 +8,18 @@ async function main() {
   const stored = [];
   let claimed = false;
   let skipped = false;
+  const fetched = [];
   let online = true;
   const cache = {
-    add: async path => stored.push(path),
+    add: async request => stored.push({ path: request.url, cache: request.cache }),
     match: async path => path === '/offline.html' ? 'offline page' : undefined,
   };
   vm.runInNewContext(fs.readFileSync(require.resolve('../public/cuisine-sw.js'), 'utf8'), {
     URL,
     Response,
-    fetch: async () => {
+    Request: class { constructor(url, options) { this.url = url; this.cache = options.cache; } },
+    fetch: async (request, options) => {
+      fetched.push({ url: request.url, cache: options?.cache });
       if (!online) throw new Error('offline');
       return 'fresh response';
     },
@@ -39,10 +42,10 @@ async function main() {
     return result;
   };
   await dispatch('install');
-  assert.deepEqual(stored, ['/offline.html']);
+  assert.deepEqual(stored, [{ path: '/offline.html', cache: 'reload' }]);
   assert.equal(skipped, false);
-  await dispatch('message', { data: { type: 'CUISINE_ACTIVATE_UPDATE' } });
-  assert.equal(skipped, true);
+  assert.equal(handlers.has('message'), false, 'Legacy clients cannot force an active-session update');
+  assert.equal(skipped, false);
   await dispatch('activate');
   assert.deepEqual(removed, ['cuisine-offline-old']);
   assert.equal(claimed, true);
@@ -56,6 +59,7 @@ async function main() {
   assert.equal(navigate('/api/groceries'), undefined);
   assert.equal(navigate('/sign-in', 'POST'), undefined);
   assert.equal(navigate('https://retailer.test/cart'), undefined);
-  console.log('PASS update activation, cache cleanup, fresh navigation and private request exclusions');
+  assert.deepEqual(fetched.map(x => x.cache), ['no-store', 'no-store']);
+  console.log('PASS passive update, offline-only cache cleanup, no-store navigation and private request exclusions');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

@@ -10,7 +10,8 @@ describe('Cuisine offline shell', () => {
     vm.runInNewContext(fs.readFileSync(new URL('../../public/cuisine-sw.js', import.meta.url), 'utf8'), {
       URL,
       Response,
-      fetch: async request => {
+      fetch: async (request, options) => {
+        assert.equal(options.cache, 'no-store');
         requests.push(request.url);
         throw new Error('Offline');
       },

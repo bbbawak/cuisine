@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111113">
 <title>Offline · Cuisine</title>
+<script>(function(){var choice='dark';try{var saved=localStorage.getItem('chefbuddy.theme');if(saved==='light'||saved==='dark'||saved==='system')choice=saved}catch(e){}var light=choice==='light'||(choice==='system'&&!(typeof matchMedia==='function'&&matchMedia('(prefers-color-scheme: dark)').matches));document.documentElement.dataset.cuisineColorScheme=light?'light':'dark';document.documentElement.style.colorScheme=light?'light':'dark';document.querySelector('meta[name="theme-color"]').setAttribute('content',light?'#FAFAF8':'#111113')})()</script>
 <style>
-body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#111113;color:#F6F4F1;font:16px/1.5 system-ui,sans-serif}
-main{max-width:34ch;padding:28px}h1{font:600 36px/1.12 Georgia,serif;margin:18px 0 10px}button{min-height:44px;color:#21182F;background:#DED2FF;border:0;border-radius:12px;padding:0 18px;font:inherit;cursor:pointer}
+:root{--bg:#111113;--fg:#F6F4F1;--button:#F4D5B8;--buttonText:#2C2019;color-scheme:dark}:root[data-cuisine-color-scheme="light"]{--bg:#FAFAF8;--fg:#19191D;--button:#75482C;--buttonText:#FFFFFF;color-scheme:light}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:34ch;padding:28px}h1{font:600 36px/1.12 Georgia,serif;margin:18px 0 10px}button{min-height:44px;color:var(--buttonText);background:var(--button);border:0;border-radius:12px;padding:0 18px;font:inherit;cursor:pointer}
 </style>
 </head>
 <body><main><strong>Cuisine</strong><h1>You’re offline</h1><p>Reconnect to load your kitchen and pick up where you left off.</p><button type="button" onclick="location.reload()">Try again</button></main></body>
