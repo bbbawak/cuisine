@@ -5305,7 +5305,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       accessibilityViewIsModal
       style={[styles.root, { opacity: fade, backgroundColor: colors.background, paddingTop: insets.top + 10, paddingBottom: Math.max(insets.bottom, 12) }]}
     >
-      <LinearGradient pointerEvents="none" colors={voiceStageDark?['#101014','#231D31','#101015']:['#FAFAF8','#F1EEF7','#FAFAF8']} start={{x:0,y:0}} end={{x:1,y:1}} style={StyleSheet.absoluteFillObject}/>
+      <LinearGradient pointerEvents="none" colors={voiceStageDark?['#101014','#211D1B','#101015']:['#FAFAF8','#F3EEE8','#FAFAF8']} start={{x:0,y:0}} end={{x:1,y:1}} style={StyleSheet.absoluteFillObject}/>
       <View style={styles.shell}>
         <View style={styles.topRow}>
           <Text style={[styles.quietMark,{color:stageInk}]}>chloe.</Text>
