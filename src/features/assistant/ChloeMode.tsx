@@ -595,6 +595,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       setNote(result.grocery
         ? `Your meals are on the calendar. Shopping list updated.${weekDraft.saveRecipes ? (result.saved ? ' Recipes saved to Cookbook.' : ' Cookbook saves did not finish.') : ''}`
         : `Your meals are on the calendar. Shopping list could not update.${weekDraft.saveRecipes ? (result.saved ? ' Recipes saved to Cookbook.' : ' Cookbook saves did not finish.') : ''}`);
+      weekDraftRef.current = null;
       setWeekDraft(null);
       return { ok: true as const, grocery: result.grocery };
     } catch (problem) {
@@ -3917,6 +3918,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       push('user', message);
       const result = await saveWeekDraft(spoken);
       if (!result.ok) replyWithRecipeFacts(result.error || 'I couldn’t confirm the calendar save.', spoken);
+      else if (!spoken) replyWithRecipeFacts(result.grocery ? 'I applied the plan and updated the shopping list. No order was placed.' : 'I applied the plan, but the shopping list could not be updated.', false);
       return true;
     }
     const edit = dinnerPreviewEdit(message);
