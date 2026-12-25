@@ -157,9 +157,9 @@ export function createLibrary({ file } = {}) {
 
   if (renamed) save();
 
-  function find(identity) {
-    return records.find((record) => record.status === 'approved' && record.url && samePicture(record, identity))
-      || records.find((record) => record.recipeId === identity.recipeId && record.variationId === identity.variationId);
+  function find(identity, candidates = records) {
+    return candidates.find((record) => record.status === 'approved' && record.url && samePicture(record, identity))
+      || candidates.find((record) => record.recipeId === identity.recipeId && record.variationId === identity.variationId);
   }
 
   return {
@@ -237,9 +237,11 @@ export function createLibrary({ file } = {}) {
       });
       if (changed) save();
     },
-    attach(recipe) {
+    attach(recipe, { persist = true } = {}) {
       const identity = visualIdentity(recipe);
-      let own = find(identity);
+      const candidates = persist ? records : records.map(record => record.recipeId === identity.recipeId ? { ...record } : record);
+      const persistChange = persist ? save : () => {};
+      let own = find(identity, candidates);
       const plate = String(recipe.image || '');
       const localPlate = plate.startsWith('/photos/') && !plate.includes('/food/');
       const plateSource = recipe.imageSource === 'photograph' ? 'photograph' : 'generated';
@@ -250,11 +252,11 @@ export function createLibrary({ file } = {}) {
         own.status = 'approved';
         own.note = plateSource === 'generated' ? GENERATED_LABEL : own.note;
         own.updatedAt = new Date().toISOString();
-        save();
+        persistChange();
       }
       if (!own) {
         own = {
-          id: `img-${identity.recipeId || 'new'}-${records.length + 1}`,
+          id: persist ? `img-${identity.recipeId || 'new'}-${candidates.length + 1}` : '',
           ...identity,
           url: localPlate ? plate : '',
           source: localPlate ? plateSource : '',
@@ -266,12 +268,12 @@ export function createLibrary({ file } = {}) {
           attribution: '',
           note: localPlate ? (plateSource === 'generated' ? GENERATED_LABEL : '') : 'No approved photograph yet.',
         };
-        records.push(own);
-        save();
+        candidates.push(own);
+        persistChange();
       }
       // A recipe that now has its own plate replaces an older remote stock photo of that same dish.
       if (recipe.imageSource === 'generated' && localPlate) {
-        for (const record of records) {
+        for (const record of candidates) {
           if (record.recipeId !== identity.recipeId || record.source === 'upload') continue;
           if (!/^https?:/i.test(String(record.url || ''))) continue;
           record.url = plate;
@@ -281,16 +283,16 @@ export function createLibrary({ file } = {}) {
           record.attribution = `Generated with ${record.model || 'an image model'}`;
           record.note = GENERATED_LABEL;
           record.updatedAt = new Date().toISOString();
-          save();
+          persistChange();
         }
       }
-      const exact = records.find((record) => realPhoto(record) && record.source === 'upload' && record.recipeId === identity.recipeId);
-      const ownPhoto = records.find((record) => realPhoto(record) && record.recipeId === identity.recipeId);
-      const sameDish = records.find((record) => realPhoto(record) && ingredientText(record.cuisine) === ingredientText(identity.cuisine)
+      const exact = candidates.find((record) => realPhoto(record) && record.source === 'upload' && record.recipeId === identity.recipeId);
+      const ownPhoto = candidates.find((record) => realPhoto(record) && record.recipeId === identity.recipeId);
+      const sameDish = candidates.find((record) => realPhoto(record) && ingredientText(record.cuisine) === ingredientText(identity.cuisine)
         && related(record, identity) && sharesFood(record, identity) && record.method === identity.method
         && (record.proteins || []).join('+') === identity.proteins.join('+'));
-      const similar = records.find((record) => realPhoto(record) && ingredientText(record.cuisine) !== ingredientText(identity.cuisine) && related(record, identity) && sharesFood(record, identity));
-      const generatedRecord = records.find((record) => ownedGenerated(record) && record.recipeId === identity.recipeId);
+      const similar = candidates.find((record) => realPhoto(record) && ingredientText(record.cuisine) !== ingredientText(identity.cuisine) && related(record, identity) && sharesFood(record, identity));
+      const generatedRecord = candidates.find((record) => ownedGenerated(record) && record.recipeId === identity.recipeId);
       // The recipe's current plate replaces an older generated file for that same dish.
       if (generatedRecord && recipe.imageSource === 'generated' && localPlate && generatedRecord.url !== plate) {
         generatedRecord.url = plate;
@@ -298,12 +300,13 @@ export function createLibrary({ file } = {}) {
         generatedRecord.attribution = `Generated with ${generatedRecord.model || 'an image model'}`;
         generatedRecord.note = GENERATED_LABEL;
         generatedRecord.updatedAt = new Date().toISOString();
-        save();
+        persistChange();
       }
       const generated = generatedRecord ? { record: generatedRecord, level: 2 } : null;
       const chosen = exact ? { record: exact, level: 1 } : ownPhoto || sameDish ? { record: ownPhoto || sameDish, level: 2 } : generated || (similar ? { record: similar, level: 3 } : { record: own, level: 4 });
-      if (chosen.level < 4) chosen.record.uses += 1;
-      return publicView(chosen.record, chosen.level, own.id);
+      if (persist && chosen.level < 4) chosen.record.uses += 1;
+      const view = publicView(chosen.record, chosen.level, own.id);
+      return persist || own.id ? view : { ...view, id: '' };
     },
     list(query = '') {
       const needle = ingredientText(query);
