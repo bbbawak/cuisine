@@ -2,7 +2,7 @@ import {ChloeCommerceCard} from '@/features/commerce/ChloeCommerceCard';
 import {previewChloeCommerceIntent,runChloeCommerceTurn} from '@/lib/chloeCommerce';
 import { voiceCatalogMatches, hostingIntent, hostingRecipeMatches, kitchenProactiveSuggestion } from '../../../shared/chloe-voice-outcomes.js';
 import { blockedReason } from '@/lib/safety';
-import { dinnerDraftIntent, chooseDinnerDraft } from '../../../shared/chloe-dinner-draft.js';
+import { dinnerDraftIntent, chooseDinnerDraft, nextDinnerWeekStart, dinnerPreviewEdit } from '../../../shared/chloe-dinner-draft.js';
 import { allergyDisclosure, captureAllergySession, allergyMealDecision, allergyScopeReply, allergyReviewReply, allergyRecipeIsScreened, allergyListRequest } from '../../../shared/chloe-allergy-session.js';
 import { createLocalVoiceStore, executeLocalPreference, localPreferenceIntent, proactiveEnabled } from '../../../shared/chloe-local-preferences.js';
 import { useLocalVoiceReminders } from '@/features/assistant/useLocalVoiceReminders';
@@ -799,17 +799,24 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       if (sessionRef.current.constraints?.driving) { replyWithRecipeFacts('I’ll prepare that week when you are parked.', spoken); return true; }
       if (weekDraftRef.current) { replyWithRecipeFacts('There is a week draft waiting for your review. Save or discard it first.', spoken); return true; }
       try {
-        const [week, candidates] = await Promise.all([readVoiceWeek(), suggestVoiceWeek('any', 'dinner', accountId)]);
+        const [currentWeek, candidates, quick] = await Promise.all([readVoiceWeek(), suggestVoiceWeek('any', 'dinner', accountId), dinnerRequest.busyDays?.length ? suggestVoiceWeek('any', 'dinner', accountId, { maxMinutes: 30 }) : Promise.resolve({ recipes: [] })]);
         if (epoch !== opening.current || turn !== voiceTurn.current) return true;
-        const selected = chooseDinnerDraft(dinnerRequest, week, candidates.recipes);
+        if (!dinnerRequest.servings) { replyWithRecipeFacts('How many people should each dinner serve? Tell me the number with the week you want to plan. Nothing has been saved.', spoken); return true; }
+        const nextStart = dinnerRequest.week === 'next' ? nextDinnerWeekStart(currentWeek.today) : '';
+        if (dinnerRequest.week === 'next' && !nextStart) { replyWithRecipeFacts('I couldn’t confirm next week’s dates.', spoken); return true; }
+        // The existing calendar stores one active week. Never replace a nonempty different week silently.
+        if (nextStart && currentWeek.start !== nextStart && currentWeek.meals.length) { replyWithRecipeFacts('Your current calendar already has meals. I won’t overwrite it to plan a different week. Open Plan Week to review the current calendar first.', spoken); return true; }
+        const week = nextStart && currentWeek.start !== nextStart ? { ...currentWeek, start: nextStart, meals: [] } : currentWeek;
+        const choices = [...new Map([...candidates.recipes, ...quick.recipes].map(recipe => [recipe.id, recipe])).values()];
+        const selected = chooseDinnerDraft(dinnerRequest, week, choices);
         if (!selected.ok || !selected.recipes) { replyWithRecipeFacts(selected.error || 'Could not prepare the week.', spoken); return true; }
-        const result = await weekAction('draft_week_meals', { recipes: selected.recipes, save_recipes: 'no' });
+        const result = await weekAction('draft_week_meals', { recipes: selected.recipes, save_recipes: 'no', start: nextStart });
         if (epoch !== opening.current || turn !== voiceTurn.current) return true;
         if (!result.ok || !('meals' in result) || !result.meals || result.meals.length !== dinnerRequest.count) {
           replyWithRecipeFacts(('error' in result && result.error) || 'The week preview could not be verified.', spoken); return true;
         }
         const titles = result.meals.map(meal => meal.title).join(', ');
-        replyWithRecipeFacts(`Your ${dinnerRequest.count} dinners for ${dinnerRequest.servings} are ready to review: ${titles}. Nothing has been saved. ${dinnerRequest.budget ? 'I have not verified store prices against your $' + dinnerRequest.budget + ' budget. ' : ''}Choose Apply plan or say “save week” if you want to apply the preview.`, spoken);
+        replyWithRecipeFacts(`Your ${dinnerRequest.count} dinners for ${dinnerRequest.servings} are ready to review${nextStart ? ` for the week starting ${nextStart}` : ''}: ${titles}. Nothing has been saved. ${dinnerRequest.budget ? 'I have not verified store prices against your $' + dinnerRequest.budget + ' budget. ' : ''}Choose Apply plan or say “save week” if you want to apply the preview.`, spoken);
       } catch {
         if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts('I couldn’t verify the published recipes or dates for that plan. Nothing was saved.', spoken);
       }
@@ -1401,6 +1408,8 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     if (await guarded(() => handleLocalPreference(content, false))) return;
     if (await guarded(() => handleAllergyContext(content, false))) return;
     if (await guarded(() => confirmAdjacentPantry(content, false))) return;
+    if (await guarded(() => handleDinnerPreviewEdit(content, false))) return;
+    if (dinnerDraftIntent(content) && await guarded(() => productionTurn(content, false))) return;
     if(pendingMealGroceryRequest(content,sessionRef.current)){push('user',content);replyWithRecipeFacts('The revised recipe still needs verification. I’ll keep the previous shopping list as a reference, but I won’t use it for the new portions yet.',false);return;}
     if (chloePantryStatement(content) && /^(?:(?:i|we) (?:used|bought|discarded|threw away)\s+(?:\d|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b)|add .+ to (?:my |the )?(?:pantry|my kitchen))/i.test(content) && await guarded(() => handleKitchenFollowUp(content))) return;
     if (await guarded(() => handleSmartCommerce(content, false, currentTurn))) return;
@@ -2318,6 +2327,8 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       if (await handleLocalPreference(said, true)) return;
       if (await handleAllergyContext(said, true)) return;
       if (await confirmAdjacentPantry(said, true)) return;
+      if (await handleDinnerPreviewEdit(said, true)) return;
+      if (dinnerDraftIntent(said) && await productionTurn(said, true)) return;
       if(pendingMealGroceryRequest(said,sessionRef.current)){push('user',said);replyWithRecipeFacts('The revised recipe still needs verification. I’ll keep the previous shopping list as a reference, but I won’t use it for the new portions yet.',true);return;}
       if(singleNamedTimerIntent(said) && await productionTurn(said,true))return;
       if (chloePantryStatement(said) && /^(?:(?:i|we) (?:used|bought|discarded|threw away)\s+(?:\d|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b)|add .+ to (?:my |the )?(?:pantry|my kitchen))/i.test(said) && await handleKitchenFollowUp(said)) return;
@@ -3896,6 +3907,51 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     });
     replyWithRecipeFacts(reply, spoken);
     showMealActions(recipe.id, recipe.title, { image: recipe.image, minutes: option.minutes, detail: kitchenAside.trim(), reply, servings });
+    return true;
+  };
+
+  const handleDinnerPreviewEdit = async (message: string, spoken: boolean) => {
+    const plan = weekDraftRef.current;
+    if (!plan) return false;
+    if (/^(?:yes[, ]+)?(?:apply|save|confirm) (?:my |this |the )?(?:plan|week)[.!]?$/i.test(message.trim())) {
+      push('user', message);
+      const result = await saveWeekDraft(spoken);
+      if (!result.ok) replyWithRecipeFacts(result.error || 'I couldn’t confirm the calendar save.', spoken);
+      return true;
+    }
+    const edit = dinnerPreviewEdit(message);
+    if (!edit) return false;
+    push('user', message);
+    if (savingWeek.current) { replyWithRecipeFacts('The week is already saving. Wait for the result before editing.', spoken); return true; }
+    const days = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+    const weekday = (date: string) => days[new Date(date + 'T00:00:00').getDay()];
+    const selected = plan.placements.find(item => item.meal === 'dinner' && weekday(item.date) === edit.day);
+    if (edit.kind === 'leftover') {
+      replyWithRecipeFacts(`How many portions are left, and when was the food cooked and refrigerated? I haven’t changed ${edit.day} or saved the plan.`, spoken);
+      return true;
+    }
+    if (!selected) { replyWithRecipeFacts(`There is no new ${edit.day} dinner in this preview. I haven’t changed the calendar.`, spoken); return true; }
+    const epoch = opening.current, turn = voiceTurn.current, revision = sessionRef.current.turnRevision;
+    try {
+      let replacement: string | null = null;
+      if (edit.kind === 'quick') {
+        const used = new Set(plan.placements.map(item => item.recipe.id));
+        const choices = await suggestVoiceWeek('any','dinner',accountId,{maxMinutes:30});
+        if (epoch !== opening.current || turn !== voiceTurn.current || !chloeTurnMatches(sessionRef.current,revision) || weekDraftRef.current !== plan) return true;
+        const quick = choices.recipes.find(recipe => !used.has(recipe.id) && Number(recipe.minutes) > 0 && Number(recipe.minutes) <= 30);
+        if (!quick) { replyWithRecipeFacts('I couldn’t find another published quick dinner within your settings. The preview is unchanged.', spoken); return true; }
+        replacement = quick.id;
+      }
+      const items = plan.placements.flatMap(item => item === selected && edit.kind === 'cancel' ? [] : [{ recipe_id: item === selected && replacement ? replacement : item.recipe.id, weekday: weekday(item.date), meal: item.meal, servings:item.cookFor }]);
+      if (!items.length) { setWeekDraft(null); weekDraftRef.current = null; replyWithRecipeFacts('I discarded the last dinner from the preview. Nothing was saved.', spoken); return true; }
+      const revised = await draftVoiceWeek(items, plan.saveRecipes, plan.start);
+      if (epoch !== opening.current || turn !== voiceTurn.current || !chloeTurnMatches(sessionRef.current,revision) || weekDraftRef.current !== plan) return true;
+      if (revised.signature !== plan.signature || revised.expired !== plan.expired) { replyWithRecipeFacts('Your saved calendar changed. Ask for a fresh preview before applying it.', spoken); return true; }
+      const newPlacement = revised.placements.find(item=>item.date === selected.date && item.meal === 'dinner');
+      if (edit.kind === 'quick' && (!newPlacement || !(Number(newPlacement.recipe.minutes) > 0 && Number(newPlacement.recipe.minutes) <= 30))) { replyWithRecipeFacts('The current published recipe no longer fits 30 minutes. The preview is unchanged.', spoken); return true; }
+      weekDraftRef.current = revised; setWeekDraft(revised);
+      replyWithRecipeFacts(edit.kind === 'cancel' ? `I removed ${selected.recipe.title} from the ${edit.day} preview.${selected.replaces ? ' The existing calendar meal is unchanged.' : ' That dinner slot stays open.'} Other planned meals are unchanged; nothing is saved yet.` : `I replaced the ${edit.day} preview with ${newPlacement?.recipe.title} (${newPlacement?.recipe.minutes} minutes), keeping ${selected.cookFor} servings. Other days are unchanged; I haven’t moved the former dish to another date or saved the calendar.`, spoken);
+    } catch { if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts('I couldn’t verify the updated published meals. The previous preview is unchanged.', spoken); }
     return true;
   };
 
