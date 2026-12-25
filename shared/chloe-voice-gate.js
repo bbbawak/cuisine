@@ -1,3 +1,4 @@
+import { dinnerDraftIntent, dinnerPreviewEdit } from './chloe-dinner-draft.js';
 import { reviewedDraftCommand, asksForActionHistory, asksForChloeActions, dictatedGroceryItems, groceryDictationPrompt } from './chloe-actions.js';
 import { pantryMealBrief } from './chloe-inventory.js';
 import { stepReport } from './chloe-cook-progress.js';
@@ -440,7 +441,7 @@ export function admitChloeAudio(text, {
   if (active && spokenPantryStatement(raw, {
     inKitchenConversation: /\b(?:ingredients|pantry|fridge|what (?:you|do you) have)\b/i.test(spoken),
   }) && !isLikelyTtsEcho(raw, echo)) return true;
-  if (active && count <= 24 && (chloePhotoSubject(raw) || ingredientQuestion(raw) || declaredMeal(raw) || chloeRecipeRequest(raw) || namedGroceryRequest(raw) || namedIngredientRequest(raw) || retailerRequest(raw) || groceryFollowUp(raw)?.kind === 'save' || cookReturnIntent(raw) || cookingMemoryIntent(raw) || suggestionPreference(raw) || inventoryIntent(raw) || stockQuestion(raw) || chloePantryStatement(raw) || isUseFirstAsk(raw) || /^confirm (?:the |my )?pantry update$/.test(bare))) {
+  if (active && count <= 24 && (dinnerDraftIntent(raw) || dinnerPreviewEdit(raw) || chloePhotoSubject(raw) || ingredientQuestion(raw) || declaredMeal(raw) || chloeRecipeRequest(raw) || namedGroceryRequest(raw) || namedIngredientRequest(raw) || retailerRequest(raw) || groceryFollowUp(raw)?.kind === 'save' || cookReturnIntent(raw) || cookingMemoryIntent(raw) || suggestionPreference(raw) || inventoryIntent(raw) || stockQuestion(raw) || chloePantryStatement(raw) || isUseFirstAsk(raw) || /^confirm (?:the |my )?pantry update$/.test(bare))) {
     return !isLikelyTtsEcho(raw, echo);
   }
   if (active && count <= 30 && !SIDE_CONVERSATION.test(bare) && isMealConversationUpdate(bare) && !isLikelyTtsEcho(raw, echo)) return true;
