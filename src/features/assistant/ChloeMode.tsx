@@ -1931,7 +1931,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
             replyText = `Here’s ${match.title}. Want the steps, or should I check what you’ll need?`;
             showMealActions(match.id, match.title, { image: match.image || '', minutes: Number(match.minutes) || undefined, detail: match.cuisine || '' });
           } else {
-            replyText = `Got it, ${dishName}. Want the steps, a quicker version, or something else with that?`;
+            replyText = `I couldn’t verify a published recipe for ${dishName}. Can you tell me its cuisine or main ingredients so I can narrow the search?`;
           }
         } else if (turn.kind === 'recipe') {
           replyText = mealIdeasLine(askText);
@@ -4678,7 +4678,14 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           return true;
         }
         push('user', message);
-        reply('Hey, I’m here. What are you in the mood for?');
+        if (isSessionControl(message) === 'continue') {
+          // A return without a stored cook is still a conversation resume.
+          // Preserve the existing task; do not replace it with a new greeting.
+          keepListening.current = true;
+          reply(localVoiceLine(message, 'continue'));
+        } else {
+          reply('Hey, I’m here. What are you in the mood for?');
+        }
         return true;
       }
       push('user', message);

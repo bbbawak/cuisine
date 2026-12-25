@@ -10,9 +10,23 @@ import {
 } from '../../shared/chef-turn.js';
 import { activeMinutes, isHeavyLift, rankChloePicks } from '../../shared/chloe-recommend.js';
 import { chefLine, isMicCheck, isSocialConversation, micCheckLine } from '../../shared/chef-voice.js';
+import { voiceTurnRoute } from '../../shared/chloe-voice-stage1.js';
 import { interpretCookingRequest } from '../../shared/cooking-intent.js';
 
 describe('Chef chat turn routing', () => {
+  it('recognizes natural interruptions and returns without confusing cooking or safety questions', () => {
+    for (const text of ["Chloe, hold on. Someone's calling.", 'Hold on a minute', 'Pause for a moment', 'Wait please', 'Please pause', "Wait, I'm getting a call", "Hold on, someone’s calling.", "Pause, let me answer the door."]) {
+      assert.equal(interpretChefChatTurn(text).kind, 'pause', text);
+      assert.equal(voiceTurnRoute(text).route, 'local', text);
+    }
+    for (const text of ['Okay, where were we?', 'I am back', "I'm back", "I’m back.", 'Okay, continue', 'Pick up where we left off']) {
+      assert.equal(interpretChefChatTurn(text).kind, 'continue', text);
+      assert.equal(voiceTurnRoute(text).route, 'local', text);
+    }
+    for (const text of ['Hold on, the oil is on fire', 'Wait, how long do I cook the potatoes?', 'Please pause the timer for two minutes']) {
+      assert.notEqual(interpretChefChatTurn(text).kind, 'pause', text);
+    }
+  });
   it('keeps a host’s budget, guest count and time separate from ingredients', () => {
     const turn = interpretChefChatTurn("Chloe, I have $70, four friends coming over, and I don't want to spend more than an hour cooking. Figure out dinner for us.");
     assert.equal(turn.kind, 'decide');
