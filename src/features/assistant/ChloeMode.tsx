@@ -3,6 +3,7 @@ import {previewChloeCommerceIntent,runChloeCommerceTurn} from '@/lib/chloeCommer
 import { voiceCatalogMatches, hostingIntent, hostingRecipeMatches, kitchenProactiveSuggestion } from '../../../shared/chloe-voice-outcomes.js';
 import { blockedReason } from '@/lib/safety';
 import { dinnerDraftIntent, chooseDinnerDraft } from '../../../shared/chloe-dinner-draft.js';
+import { allergyDisclosure, captureAllergySession, allergyMealDecision, allergyScopeReply, allergyReviewReply, allergyRecipeIsScreened, allergyListRequest } from '../../../shared/chloe-allergy-session.js';
 import { createLocalVoiceStore, executeLocalPreference, localPreferenceIntent, proactiveEnabled } from '../../../shared/chloe-local-preferences.js';
 import { useLocalVoiceReminders } from '@/features/assistant/useLocalVoiceReminders';
 import { confirmForgetZipAsk, dinnerOnDate, lastTuesdayAsk, lastTuesdayDate } from '../../../shared/chloe-repairs';
@@ -1306,6 +1307,79 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     return true;
   };
 
+  // chefApi.recipe intentionally supports pinned/offline cache. Allergy
+  // screening for a new list requires the current published revision instead.
+  const fetchCurrentAllergyCard = (id: string) => requestJson<{ recipe: Recipe }>(
+    `${getApiUrl()}/api/recipes/${encodeURIComponent(id)}`,
+    { cache: 'no-store' }, 'Could not verify the current recipe.', 15000,
+  ).then(body => body.recipe?.id === id ? body.recipe : null).catch(() => null);
+
+  // Do not let a disclosed allergy silently fall through to a different
+  // recipe/commerce/provider router. The scoped chat can screen published
+  // cards; other food actions remain explicitly unverified.
+  const handleAllergyContext = async (message: string, spoken: boolean) => {
+    const disclosure = allergyDisclosure(message);
+    if (disclosure) {
+      sessionRef.current = captureAllergySession(sessionRef.current, disclosure);
+      setPendingAsk(null);
+      setWelcome(null);
+      setCommerceCardOpen(false);
+      setWeekDraft(null);
+      setDictatedDraft(null);
+      savedListRef.current = '';
+      setSavedListId('');
+      setSavedReceipt(null);
+      setPriceDetails(null);
+      retailerAfterReview.current = null;
+      // Explicit remember requests still use the existing consent workflow.
+      if (disclosure.remember && await handleLocalPreference(message, spoken)) return true;
+      push('user', message);
+      replyWithRecipeFacts(allergyScopeReply(disclosure), spoken);
+      return true;
+    }
+    if (!sessionRef.current.allergies.length) return false;
+    if (allergyMealDecision(message, sessionRef.current)) return handleMealDecision(message, spoken);
+    if (singleNamedTimerIntent(message)) return productionTurn(message, spoken);
+    const control = isSessionControl(message);
+    if (control === 'pause' || control === 'continue') {
+      push('user', message);
+      keepListening.current = control === 'continue';
+      if (control === 'pause') setPhase('paused');
+      replyWithRecipeFacts(control === 'pause' ? 'I’ll pause here and keep your restrictions.' : 'We can continue with the same reported allergy restrictions.', spoken);
+      return true;
+    }
+    if (isMicCheck(message)) {
+      push('user', message); replyWithRecipeFacts(micCheckLine({ spoken, cooking: false }), spoken); return true;
+    }
+    const pending = pendingAskRef.current;
+    const confirmation = pending?.name === 'update_shopping_list' ? pendingConfirmIntent(message) : '';
+    if (confirmation) {
+      push('user', message);
+      await answerPendingAsk(confirmation === 'yes', spoken);
+      return true;
+    }
+    if (allergyListRequest(message, sessionRef.current)) {
+      // Readback and measured list editing are not checkout. The fetched card
+      // is screened in handleGroceryFollowUp and again before any confirmed save.
+      if (await handleGroceryFollowUp(message, spoken)) return true;
+    }
+    // Pantry stock readback is unrelated to recommendation safety. Use the
+    // existing dedicated stock parser/answer without routing to a food action.
+    const requestedStock = stockQuestion(message);
+    if (requestedStock && requestedStock !== 'reference') {
+      const epoch = opening.current, turn = voiceTurn.current, revision = sessionRef.current.turnRevision;
+      push('user', message);
+      const inventory = await readConversationInventory();
+      if (epoch === opening.current && turn === voiceTurn.current && chloeTurnMatches(sessionRef.current,revision)) {
+        replyWithRecipeFacts(stockAnswer(requestedStock, inventory.rows, inventory.status), spoken);
+      }
+      return true;
+    }
+    push('user', message);
+    replyWithRecipeFacts(allergyReviewReply, spoken);
+    return true;
+  };
+
   const answer = async (asked: string, mayContinue?: () => boolean) => {
     const spoken = false;
     // A typed/action-button turn supersedes a browser-recognition session.
@@ -1323,7 +1397,9 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     const urgent = foodSafetyReply(content);
     if (urgent) { push('user', content); replyWithRecipeFacts(urgent, false); return; }
     if (/\b(?:captions?|voiceover|subtitles?)\b/i.test(content)) { push('user', content); replyWithRecipeFacts('That is a Studio video-editing request, not a grocery change. Open your clip in Studio for review. I haven’t edited or published any media.', false); return; }
+    if (allergyDisclosure(content) && await guarded(() => handleAllergyContext(content, false))) return;
     if (await guarded(() => handleLocalPreference(content, false))) return;
+    if (await guarded(() => handleAllergyContext(content, false))) return;
     if(pendingMealGroceryRequest(content,sessionRef.current)){push('user',content);replyWithRecipeFacts('The revised recipe still needs verification. I’ll keep the previous shopping list as a reference, but I won’t use it for the new portions yet.',false);return;}
     if (chloePantryStatement(content) && /^(?:(?:i|we) (?:used|bought|discarded|threw away)\s+(?:\d|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b)|add .+ to (?:my |the )?(?:pantry|my kitchen))/i.test(content) && await guarded(() => handleKitchenFollowUp(content))) return;
     if (await guarded(() => handleSmartCommerce(content, false, currentTurn))) return;
@@ -2197,7 +2273,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         mealTask: sessionRef.current.mealTask,
         hasPendingConfirm: Boolean(dictatedDraftRef.current || pendingAskRef.current || pantryDraftRef.current),
         hasPendingGrocery: Boolean(dictatedDraftRef.current) || pendingAskRef.current?.name === 'update_shopping_list' || Boolean(savedListRef.current),
-      }) || Boolean(singleNamedTimerIntent(said) && !(playingRef.current && isLikelyTtsEcho(said,last?.text||''))) || Boolean(localPreferenceIntent(said, localPreferencePending.current) && !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || Boolean(previewChloeCommerceIntent(said,accountId) && !(playingRef.current && isLikelyTtsEcho(said,last?.text||''))) || Boolean(diningIntent(said)) || Boolean(groceryOrderIntent(said)) || Boolean(priceTalk) || Boolean(inventoryThread.current.active && pantryProgressIntent(said) &&
+      }) || Boolean(allergyDisclosure(said) && !(playingRef.current && isLikelyTtsEcho(said,last?.text||''))) || Boolean(singleNamedTimerIntent(said) && !(playingRef.current && isLikelyTtsEcho(said,last?.text||''))) || Boolean(localPreferenceIntent(said, localPreferencePending.current) && !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || Boolean(previewChloeCommerceIntent(said,accountId) && !(playingRef.current && isLikelyTtsEcho(said,last?.text||''))) || Boolean(diningIntent(said)) || Boolean(groceryOrderIntent(said)) || Boolean(priceTalk) || Boolean(inventoryThread.current.active && pantryProgressIntent(said) &&
         !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || (inventoryThread.current.awaitingItems && (isIngredientList(said)
         || /^(?:i|we) (?:still )?have /i.test(said)
         || (inventoryThread.current.checkIngredient && /^(?:\d|one\b|two\b|three\b|four\b|five\b)/i.test(said)))));
@@ -2237,7 +2313,9 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       const urgent = foodSafetyReply(said);
       if (urgent) { push('user', said); replyWithRecipeFacts(urgent, true); return; }
       if (/\b(?:captions?|voiceover|subtitles?)\b/i.test(said)) { push('user', said); replyWithRecipeFacts('That is a Studio video-editing request, not a grocery change. Open your clip in Studio for review. I haven’t edited or published any media.', true); return; }
+      if (allergyDisclosure(said) && await handleAllergyContext(said, true)) return;
       if (await handleLocalPreference(said, true)) return;
+      if (await handleAllergyContext(said, true)) return;
       if(pendingMealGroceryRequest(said,sessionRef.current)){push('user',said);replyWithRecipeFacts('The revised recipe still needs verification. I’ll keep the previous shopping list as a reference, but I won’t use it for the new portions yet.',true);return;}
       if(singleNamedTimerIntent(said) && await productionTurn(said,true))return;
       if (chloePantryStatement(said) && /^(?:(?:i|we) (?:used|bought|discarded|threw away)\s+(?:\d|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b)|add .+ to (?:my |the )?(?:pantry|my kitchen))/i.test(said) && await handleKitchenFollowUp(said)) return;
@@ -2813,6 +2891,18 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     if (!pending || confirmationBusy.current) return false;
     const connection = spoken ? realtime.current : null;
     const epoch = opening.current;
+    if (yes && sessionRef.current.allergies.length) {
+      const task = sessionRef.current.mealTask;
+      const turn = voiceTurn.current;
+      const loaded = pending.name === 'update_shopping_list' && pending.recipeRevision
+        ? await fetchCurrentAllergyCard(pending.recipeId) : null;
+      if (epoch !== opening.current || turn !== voiceTurn.current || pendingAskRef.current !== pending || task !== sessionRef.current.mealTask) return false;
+      if (!loaded || !allergyRecipeIsScreened(sessionRef.current, loaded)) {
+        setPendingAsk(null);
+        replyWithRecipeFacts('I couldn’t verify the current ingredient revision against your reported restrictions. No list was saved.', spoken);
+        return false;
+      }
+    }
     if (yes && pending.name === 'update_shopping_list') {
       if (!mealTaskAllowsPreview(sessionRef.current.mealTask, pending)) {
         setPendingAsk(null);
@@ -3661,7 +3751,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     const openCook=entry.current.getCookView?.();
     if (greeting && openCook) return false;
     const current = sessionRef.current.mealTask;
-    let decision = mealDecision(message, current, greeting);
+    let decision = sessionRef.current.allergies.length ? allergyMealDecision(message,sessionRef.current) : mealDecision(message, current, greeting);
     if (!decision) return false;
     const epoch=opening.current, turn=voiceTurn.current, turnRevision=sessionRef.current.turnRevision;
     const sameTurn=()=>epoch===opening.current && turn===voiceTurn.current && chloeTurnMatches(sessionRef.current,turnRevision);
@@ -3719,6 +3809,15 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         recipe=(result.recipes||[]).find(row=>mealTaskCardMatches(applied,row)&&(!life||!blockedReason(row,life)));
         if(!recipe){replyWithRecipeFacts(`I couldn’t find a published ${task.dish||task.meal||'meal'} matching all your restrictions. I can try another dish, but I haven’t relaxed your rules.`,spoken);return true;}
         writtenCatalog=Boolean(result.writtenCatalog);
+      }
+      if (sessionRef.current.allergies.length) {
+        const latest = await fetchCurrentAllergyCard(recipe.id);
+        if (!stillCurrent()) return true;
+        if (!latest?.revision || !mealTaskCardMatches(applied, latest) || (life && blockedReason(latest,life))) {
+          replyWithRecipeFacts('I couldn’t verify the current published ingredients against your restrictions. I won’t relax them or suggest this recipe.', spoken);
+          return true;
+        }
+        recipe = latest;
       }
       if(spoken&&!playbackBlocked.current)setNote('');
       option={id:recipe.id,title:recipe.title,minutes:recipe.minutes};
@@ -4345,6 +4444,16 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           recipe = local;
         }
         if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+        if (sessionRef.current.allergies.length) {
+          const latest = await fetchCurrentAllergyCard(recipe.id);
+          if (epoch !== opening.current || turn !== voiceTurn.current || task !== sessionRef.current.mealTask) return true;
+          if (!latest || !allergyRecipeIsScreened(sessionRef.current, latest)) {
+            setPendingAsk(null);
+            replyWithRecipeFacts('I couldn’t re-verify that selected recipe against your reported restrictions. Choose the recipe again before creating or saving a measured grocery list.', spoken);
+            return true;
+          }
+          recipe = latest;
+        }
         if (recipe.quality?.status === 'blocked' || !recipe.ingredients.length) {
           replyWithRecipeFacts(`${recipe.title} needs recipe review before I can make a measured grocery list.`, spoken);
           return true;
