@@ -84,12 +84,23 @@ export function clarifiedStockItem(message, previous) {
 
 export function stockQuestion(message) {
   const text = String(message || '').trim().replace(/^(?:hey[, ]+)?chloe[, ]+/i, '').replace(/[.!?]+$/, '');
-  const named = text.match(/^do (?:i|we) (?:still )?have any (.+)$/i)
+  const named = text.match(/^do (?:i|we) (?:still )?have (?:any )?([\p{L}][\p{L} -]{0,55})$/iu)
     || text.match(/^how (?:much|many) (.+?) (?:do (?:i|we) (?:still )?have(?: left)?|(?:is|are) left)$/i);
-  if (named && !/\b(?:for|to|time|money|guests?|servings?|people|ideas?|plans?|questions?|appointments?|allergies|restrictions?|coupons?|discounts?|timers?|reminders?|orders?|recipes?)\b/i.test(named[1])) {
+  if (named && !/\b(?:for|to|enough|everything|anything|permission|access|account|balance|appointments?|time|money|guests?|servings?|people|ideas?|plans?|questions?|appointments?|allergies|restrictions?|coupons?|discounts?|timers?|reminders?|orders?|recipes?)\b/i.test(named[1])) {
     return named[1].trim();
   }
   return /^how much is left$/i.test(text) ? 'reference' : '';
+}
+
+// Bare confirmation authorizes only the immediately preceding, exact pantry preview.
+// Other drafts, stale previews and non-adjacent acknowledgments must not write stock.
+export function adjacentPantryDecision(message, previous, summary, competing = false) {
+  if (competing || !summary || previous?.role !== 'chloe') return '';
+  if (![summary + ' Say “confirm pantry update” or use the button.', summary + ' Confirm to save this in My Kitchen.'].includes(previous.text)) return '';
+  const words = String(message || '').trim().toLowerCase().replace(/[.!?]+$/, '');
+  if (/^(?:yes|yeah|yep|sure|okay|ok)(?:[, ]+please)?$/.test(words)) return 'yes';
+  if (/^(?:no|nope|not now)(?:[, ]+thanks)?$/.test(words)) return 'no';
+  return '';
 }
 
 export function stockAnswer(food, rows, status) {

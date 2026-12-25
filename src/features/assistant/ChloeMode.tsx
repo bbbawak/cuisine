@@ -62,7 +62,7 @@ import { groceryOrderIntent, groceryOrderSpeech, krogerMatchedItemSpeech, should
 import { amountLabel } from '../../../shared/quantity-display';
 import { applyStatement, parseQuickAdd, parseStatement } from '@/lib/pantry';
 import { createLiveReplyQueue } from '../../../shared/live-reply-queue';
-import { conversationInventory, inventoryCorrections, restoreInventoryCorrections, pantryMealBrief, inventoryIntent, inventoryStatus, clarifiedStockItem, stockQuestion, stockAnswer, stockHistoryQuestion, stockHistoryAnswer, pantryContext, savedInventoryReply, spokenPantryStatement } from '../../../shared/chloe-inventory';
+import { conversationInventory, inventoryCorrections, restoreInventoryCorrections, pantryMealBrief, inventoryIntent, inventoryStatus, clarifiedStockItem, stockQuestion, stockAnswer, adjacentPantryDecision, stockHistoryQuestion, stockHistoryAnswer, pantryContext, savedInventoryReply, spokenPantryStatement } from '../../../shared/chloe-inventory';
 import { completedPlan, cookHref, pendingPlanMeals } from '../../../shared/cook-flow';
 import { chloeOpening, cookReturnIntent, cookingHistoryReply, cookingMemoryIntent, cookingStepReply, suggestionPreference } from '../../../shared/chloe-return';
 import { chefMemory } from '@/lib/chefMemory';
@@ -1400,6 +1400,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     if (allergyDisclosure(content) && await guarded(() => handleAllergyContext(content, false))) return;
     if (await guarded(() => handleLocalPreference(content, false))) return;
     if (await guarded(() => handleAllergyContext(content, false))) return;
+    if (await guarded(() => confirmAdjacentPantry(content, false))) return;
     if(pendingMealGroceryRequest(content,sessionRef.current)){push('user',content);replyWithRecipeFacts('The revised recipe still needs verification. I’ll keep the previous shopping list as a reference, but I won’t use it for the new portions yet.',false);return;}
     if (chloePantryStatement(content) && /^(?:(?:i|we) (?:used|bought|discarded|threw away)\s+(?:\d|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b)|add .+ to (?:my |the )?(?:pantry|my kitchen))/i.test(content) && await guarded(() => handleKitchenFollowUp(content))) return;
     if (await guarded(() => handleSmartCommerce(content, false, currentTurn))) return;
@@ -2316,6 +2317,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       if (allergyDisclosure(said) && await handleAllergyContext(said, true)) return;
       if (await handleLocalPreference(said, true)) return;
       if (await handleAllergyContext(said, true)) return;
+      if (await confirmAdjacentPantry(said, true)) return;
       if(pendingMealGroceryRequest(said,sessionRef.current)){push('user',said);replyWithRecipeFacts('The revised recipe still needs verification. I’ll keep the previous shopping list as a reference, but I won’t use it for the new portions yet.',true);return;}
       if(singleNamedTimerIntent(said) && await productionTurn(said,true))return;
       if (chloePantryStatement(said) && /^(?:(?:i|we) (?:used|bought|discarded|threw away)\s+(?:\d|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b)|add .+ to (?:my |the )?(?:pantry|my kitchen))/i.test(said) && await handleKitchenFollowUp(said)) return;
@@ -3022,6 +3024,20 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     } catch {
       if (epoch === opening.current) sayKitchenResult('I couldn’t confirm the pantry update. Your preview is still here.');
     } finally { pantrySaving.current = false; }
+  };
+
+  const confirmAdjacentPantry = async (message: string, spoken: boolean) => {
+    const draft = pantryDraftRef.current;
+    if (!draft) return false;
+    const competing = Boolean(pendingAskRef.current || weekDraftRef.current || messageDraftRef.current || dictatedDraftRef.current || phase4Draft.current || localPreferencePending.current || sessionRef.current.pendingMessage);
+    const choice = adjacentPantryDecision(message, linesRef.current.at(-1), draft.action.summary, competing);
+    if (!choice) return false;
+    push('user', message);
+    if (choice === 'no') {
+      if (pantrySaving.current) replyWithRecipeFacts('The pantry save is already in progress.', spoken);
+      else { setPantryDraft(null); replyWithRecipeFacts('Pantry draft discarded.', spoken); }
+    } else await savePantryDraft();
+    return true;
   };
 
   const isIngredientList = (message: string) => /^[\p{L}\d ,]+$/u.test(message) && /,|\band\b/i.test(message);

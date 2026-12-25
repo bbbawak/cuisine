@@ -19,7 +19,7 @@ import { anotherDishAsk } from './chloe-turn-repair.js';
 import { cookReturnIntent, cookingMemoryIntent, suggestionPreference } from './chloe-return.js';
 import { chloePhotoSubject } from './chloe-photo-intent.js';
 import { declaredMeal, chloeRecipeRequest, drivingIntent, contextualGrocerySave, grocerySaveRequest, groceryReadbackIntent, pendingConfirmIntent, ingredientQuestion, namedGroceryRequest, namedIngredientRequest, retailerRequest } from './chloe-grocery-intent.js';
-import { clarifiedStockItem, inventoryIntent, spokenPantryStatement } from './chloe-inventory.js';
+import { clarifiedStockItem, inventoryIntent, spokenPantryStatement, stockQuestion } from './chloe-inventory.js';
 import { groceryPriceIntent, zipRememberIntent } from './grocery-prices.js';
 
 const KITCHEN = /\b(?:cook|cooking|recipe|recipes|make|making|bake|fry|boil|eat|eating|dinner|lunch|breakfast|brunch|supper|ingredient|ingredients|pantry|fridge|dish|dishes|meal|meals|food|hungry|chef|chloe|soup|stew|rice|corn|eru|jollof|fufu|taco|quesadilla|pasta|salad)\b/i;
@@ -440,7 +440,7 @@ export function admitChloeAudio(text, {
   if (active && spokenPantryStatement(raw, {
     inKitchenConversation: /\b(?:ingredients|pantry|fridge|what (?:you|do you) have)\b/i.test(spoken),
   }) && !isLikelyTtsEcho(raw, echo)) return true;
-  if (active && count <= 24 && (chloePhotoSubject(raw) || ingredientQuestion(raw) || declaredMeal(raw) || chloeRecipeRequest(raw) || namedGroceryRequest(raw) || namedIngredientRequest(raw) || retailerRequest(raw) || groceryFollowUp(raw)?.kind === 'save' || cookReturnIntent(raw) || cookingMemoryIntent(raw) || suggestionPreference(raw) || inventoryIntent(raw) || chloePantryStatement(raw) || isUseFirstAsk(raw) || /^confirm (?:the |my )?pantry update$/.test(bare))) {
+  if (active && count <= 24 && (chloePhotoSubject(raw) || ingredientQuestion(raw) || declaredMeal(raw) || chloeRecipeRequest(raw) || namedGroceryRequest(raw) || namedIngredientRequest(raw) || retailerRequest(raw) || groceryFollowUp(raw)?.kind === 'save' || cookReturnIntent(raw) || cookingMemoryIntent(raw) || suggestionPreference(raw) || inventoryIntent(raw) || stockQuestion(raw) || chloePantryStatement(raw) || isUseFirstAsk(raw) || /^confirm (?:the |my )?pantry update$/.test(bare))) {
     return !isLikelyTtsEcho(raw, echo);
   }
   if (active && count <= 30 && !SIDE_CONVERSATION.test(bare) && isMealConversationUpdate(bare) && !isLikelyTtsEcho(raw, echo)) return true;
