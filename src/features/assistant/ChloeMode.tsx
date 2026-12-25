@@ -125,6 +125,7 @@ import {
   decideAskTimeLine,
   interpretChefChatTurn,
   isUndecidedCookAsk,
+  isSessionControl,
 } from '../../../shared/chef-turn.js';
 import { confirmsSingleInstruction } from '../../../shared/chloe-cook-progress.js';
 import { admitChloeAudio, isLikelyTtsEcho, isChloeBackchannel, canDispatchRecipeLookup, chloePantryStatement, groceryFollowUp, isUseFirstAsk } from '../../../shared/chloe-voice-gate.js';
@@ -4568,7 +4569,14 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           return true;
         }
         push('user', message);
-        reply('Hey, I’m here. What are you in the mood for?');
+        if (isSessionControl(message) === 'continue') {
+          // A return without a stored cook is still a conversation resume.
+          // Preserve the existing task; do not replace it with a new greeting.
+          keepListening.current = true;
+          reply(localVoiceLine(message, 'continue'));
+        } else {
+          reply('Hey, I’m here. What are you in the mood for?');
+        }
         return true;
       }
       push('user', message);
