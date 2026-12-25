@@ -606,7 +606,7 @@ function present(recipe) {
   const titled = place
     ? { ...full, title: cleanTitle(full.title, place), description: cleanPlaceText(full.description, place), cuisine: place }
     : full;
-  const photo = preferLicensedPhoto(titled, photos.attach(titled));
+  const photo = preferLicensedPhoto(titled, photos.attach(titled, { persist: !process.env.VERCEL }));
   const described = { ...titled, description: dishDescription(titled), originNote: genericOrigin(titled.originNote) ? '' : titled.originNote };
   return attachQuality(withoutMissingPicture({
     ...described,
@@ -657,7 +657,7 @@ function withCurrentPhoto(stored) {
   const timed = Array.isArray(stored.steps) && stored.steps.length ? withTiming(stored) : stored;
   const readable = { ...timed, description: dishDescription({ ...timed, description: finishDescription(timed.description) }), originNote: genericOrigin(timed.originNote) ? '' : timed.originNote };
   const recipe = readable.source === 'generated' ? { ...readable, title: dishTitle(readable.title) } : readable;
-  const photo = preferLicensedPhoto(recipe, photos.attach(recipe));
+  const photo = preferLicensedPhoto(recipe, photos.attach(recipe, { persist: !process.env.VERCEL }));
   // A published, reviewed picture from the image pipeline replaces whatever the recipe showed before.
   const published = publishedView(imageLedger.publishedFor(recipe.id));
   // Never attach a “similar dish” (level ≥ 3) URL — cooks must not see another recipe’s plate as this one.
@@ -1600,7 +1600,7 @@ const withDishImage = (entry) => {
   const licensed = chooseLicensedPhoto(entry.name);
   if (licensed) return { ...entry, image: licensed.image, imageSource: 'photograph', imageLabel: `${entry.name}. Wikimedia Commons photograph of this dish.`, imageCredit: licensed.credit };
   let image = String(entry.image || '');
-  if (!image && entry.recipeId) image = String(photos.attach({ id: entry.recipeId, title: entry.name, image: '' })?.image || '');
+  if (!image && entry.recipeId) image = String(photos.attach({ id: entry.recipeId, title: entry.name, image: '' }, { persist: !process.env.VERCEL })?.image || '');
   return { ...entry, image: /^(https:\/\/|\/media\/|\/photos\/)/.test(image) ? image : '' };
 };
 app.get('/api/search/suggest', (req, res) => worldSearch(req, res, { limit: Math.min(10, Math.max(1, Number(req.query.limit) || 8)), offset: 0 }));
