@@ -168,8 +168,12 @@ export function parseGuestDetails(text, base = {}) {
 
 export function isSessionControl(text) {
   const t = fold(stripChefAddress(text));
-  if (/^(?:pause|stop(?: talking)?|hold on|wait)$/.test(t)) return 'pause';
-  if (/^(?:continue|resume|keep going|unpause)$/.test(t)) return 'continue';
+  // Conversation controls are deliberately bounded: a request to wait to ask a
+  // cooking or safety question is not an instruction to stop listening.
+  const control = t.replace(/^(?:ok(?:ay)?|please)\s+/, '').replace(/\s+please$/, '');
+  if (/^(?:pause|stop(?: talking)?|hold on|wait)(?: (?:for )?(?:a|one) (?:second|moment|minute))?$/.test(control)
+      || /^(?:hold on|wait)(?: (?:a|one) (?:second|moment|minute))? (?:someone(?:'s| is) calling|i(?:'m| am) getting a call|i (?:have|need) to answer (?:the|a) (?:phone|call))$/.test(control)) return 'pause';
+  if (/^(?:continue|resume|keep going|unpause|where were we|i(?:'m| am) back|pick up where we left off|continue where we left off)$/.test(control)) return 'continue';
   if (/^(?:next(?: step)?|go on)$/.test(t)) return 'next';
   if (/^(?:repeat(?: that| the step)?|say that again)$/.test(t)) return 'repeat';
   return '';

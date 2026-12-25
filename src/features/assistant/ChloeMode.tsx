@@ -1854,7 +1854,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
             replyText = `Here’s ${match.title}. Want the steps, or should I check what you’ll need?`;
             showMealActions(match.id, match.title, { image: match.image || '', minutes: Number(match.minutes) || undefined, detail: match.cuisine || '' });
           } else {
-            replyText = `Got it, ${dishName}. Want the steps, a quicker version, or something else with that?`;
+            replyText = `I couldn’t verify a published recipe for ${dishName}. Can you tell me its cuisine or main ingredients so I can narrow the search?`;
           }
         } else if (turn.kind === 'recipe') {
           replyText = mealIdeasLine(askText);
