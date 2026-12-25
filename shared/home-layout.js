@@ -13,3 +13,10 @@ export function homeEditorial(feed, day = new Date().getDate()) {
 export function homeMealForHour(hour) {
   return hour >= 4 && hour < 11 ? 'breakfast' : hour >= 11 && hour < 14 ? 'lunch' : 'dinner';
 }
+
+// Approximate the actual card width, not the full hero width. Keep desktop and tablet photos sharp.
+export function homeMealPhotoSlot(viewport, compact = false) {
+  if (compact) return 82;
+  const width = Math.max(240, Math.min(1280, Number(viewport) || 390));
+  return Math.max(120, width >= 1024 ? Math.ceil((width * 0.66 - 64) / 3) : Math.ceil((width - 52) / 2));
+}

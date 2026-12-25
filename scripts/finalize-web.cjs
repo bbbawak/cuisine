@@ -34,8 +34,9 @@ const { installWebShell } = require('./web-shell.cjs');
 const media = path.join(build, 'static', 'media');
 const faces = fs.existsSync(media) ? fs.readdirSync(media).filter(name => /^(?:Figtree|Fraunces)_.+\.ttf$/.test(name)) : [];
 
-// The front page data starts downloading while the app code is still loading, instead of after it has started.
-const early = `<link rel="preconnect" href="https://upload.wikimedia.org"><link rel="preconnect" href="https://thumb.wikimedia.org"><script>(function(){try{var p=location.pathname;if(p!=='/'&&!/^\\/home\\/?$/.test(p))return;var h=new Date().getHours();var u='/api/home/feed?hour='+(h>=4&&h<11?8:h>=11&&h<14?13:19);var q=fetch(u).then(function(r){return r.ok?r.json():Promise.reject(new Error('feed'))});q.catch(function(){});window.__homeFeed={url:u,promise:q}}catch(e){}})()</script>`;
+// Home renders bundled verified meals immediately and owns its own catalog requests.
+// Do not launch the legacy unused home-feed request before hydration.
+const early = `<link rel="preconnect" href="https://upload.wikimedia.org"><link rel="preconnect" href="https://thumb.wikimedia.org">`;
 const indexPath = path.join(build, 'index.html');
 let html = fs.readFileSync(indexPath, 'utf8');
 html = installWebShell(html);
@@ -44,6 +45,7 @@ for (const name of faces) {
   if (!html.includes(`href="/static/media/${name}"`)) html = html.replace('</head>', `<link rel="preload" href="/static/media/${name}" as="font" type="font/ttf" crossorigin></head>`);
 }
 html = html.replace(/(?:<link rel="preconnect" href="https:\/\/(?:upload|thumb)\.wikimedia\.org">)*<script>\(function\(\)\{try\{var p=location\.pathname[\s\S]*?<\/script>/, '');
+html = html.replace(/<link rel="preconnect" href="https:\/\/(?:upload|thumb)\.wikimedia\.org">/g, '');
 html = html.replace('</head>', `${early}</head>`);
 html = html.replace(/<title>[^<]*<\/title>/, '<title>Cuisine — Find a meal. Cook with confidence.</title>');
 html = html.replace(/(property="og:title" content=")[^"]+(")/, '$1Cuisine — Find a meal. Cook with confidence.$2');
