@@ -15,11 +15,11 @@ import { interpretCookingRequest } from '../../shared/cooking-intent.js';
 
 describe('Chef chat turn routing', () => {
   it('recognizes natural interruptions and returns without confusing cooking or safety questions', () => {
-    for (const text of ["Chloe, hold on. Someone's calling.", 'Hold on a minute', 'Pause for a moment', 'Wait please', 'Please pause', "Wait, I'm getting a call"]) {
+    for (const text of ["Chloe, hold on. Someone's calling.", 'Hold on a minute', 'Pause for a moment', 'Wait please', 'Please pause', "Wait, I'm getting a call", "Hold on, someone’s calling.", "Pause, let me answer the door."]) {
       assert.equal(interpretChefChatTurn(text).kind, 'pause', text);
       assert.equal(voiceTurnRoute(text).route, 'local', text);
     }
-    for (const text of ['Okay, where were we?', 'I am back', "I'm back", 'Okay, continue', 'Pick up where we left off']) {
+    for (const text of ['Okay, where were we?', 'I am back', "I'm back", "I’m back.", 'Okay, continue', 'Pick up where we left off']) {
       assert.equal(interpretChefChatTurn(text).kind, 'continue', text);
       assert.equal(voiceTurnRoute(text).route, 'local', text);
     }
