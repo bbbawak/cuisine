@@ -1,8 +1,10 @@
 // A disclosure is not diagnosis or consent to durable preference memory.
 // This bounded router protects the conversation paths we can actually screen.
 import { canonicalAvoid, AVOID_CHOICES } from './recipe-filters.js';
-import { mealDecision } from './chloe-meal-task.js';
+import { mealDecision, mealTaskCardMatches } from './chloe-meal-task.js';
 import { mergeChloeSession } from './chloe-session.js';
+import { contextualGrocerySave, groceryReadbackIntent, ingredientQuestion, namedIngredientRequest, namedGroceryRequest } from './chloe-grocery-intent.js';
+import { groceryFollowUp } from './chloe-voice-gate.js';
 
 const words = text => String(text || '').trim().replace(/[’]/g,"'").replace(/^(?:hey[, ]+)?chloe[, ]+/i,'').replace(/[.!]+$/,'').toLowerCase();
 const known = new Set(AVOID_CHOICES.map(x=>x.key));
@@ -33,7 +35,7 @@ export function captureAllergySession(session, disclosure) {
     allergenExclusions:[...new Set([...(prior.allergenExclusions||[]),...keys])],
     diets:[...new Set([...(prior.diets||[]),...(disclosure.vegetarianGuests?['vegetarian']:[])])],
     vegetarianGuests:disclosure.vegetarianGuests||prior.vegetarianGuests||null};
-  return mergeChloeSession(session,{allergies:keys,allergyAsked:true,mealTask:task,pendingGrocery:null,activeRecipeId:'',activeRecipeRevision:'',activeServings:null,lastTurn:null});
+  return mergeChloeSession(session,{allergies:keys,allergyAsked:true,mealTask:task,pendingGrocery:null,activeRecipeId:'',activeRecipeRevision:'',activeServings:null,lastTurn:null,savedListId:''});
 }
 export function allergyMealDecision(message, session) {
   if(!(session?.allergies||[]).length||session.allergies.some(x=>!known.has(x)))return null;
@@ -45,4 +47,19 @@ export function allergyMealDecision(message, session) {
 export function allergyScopeReply(disclosure) {
   return `I’ll carry the reported ${disclosure.keys.join(', ')} restriction in this conversation${disclosure.vegetarianGuests?' and keep the vegetarian guests in mind':''}. ${disclosure.supported?'I’ll screen written recipe ingredients where possible.':'I do not have a reliable ingredient filter for every reported allergen; I won’t recommend an unchecked dish.'} But labels and cross-contact still need checking; I can’t guarantee an allergy-safe meal.${disclosure.remember?'':' I haven’t saved a standing preference.'}`;
 }
-export const allergyReviewReply='With the allergy restriction in this conversation, I won’t suggest an unchecked dish or submit a grocery action. Name a published recipe or ask me to pick a meal so I can screen its written ingredients. Check labels and cross-contact before shopping or cooking.';
+// A measured list may use the exact, freshly fetched published card that was
+// screened in this same conversation. Never use a stale revision or a title-only card.
+export function allergyRecipeIsScreened(session, recipe) {
+  const task=session?.mealTask, keys=session?.allergies||[];
+  if(!keys.length)return true;
+  if(!task?.natural||task.status!=='ready'||!task.recipeId||!task.revision||task.recipeId!==recipe?.id||task.revision!==recipe?.revision||keys.some(x=>!known.has(x)))return false;
+  return mealTaskCardMatches({...task,avoid:[...new Set([...(task.avoid||[]),...keys])],allergenExclusions:[...new Set([...(task.allergenExclusions||[]),...keys])]},recipe);
+}
+export function allergyListRequest(message, session){
+  if(!session?.mealTask?.recipeId||session.mealTask.status!=='ready')return false;
+  const text=words(message);
+  if(/\b(?:shop (?:at|with)|checkout|buy|order|delivery|pickup|price|cart|store|instacart|kroger|walmart|target|discount|coupon)\b/.test(text))return false;
+  const action=groceryFollowUp(message,session.activeServings);
+  return Boolean(ingredientQuestion(message)||namedIngredientRequest(message)||namedGroceryRequest(message)||contextualGrocerySave(message)||groceryReadbackIntent(message)||action?.kind==='save'||action?.kind==='servings');
+}
+export const allergyReviewReply='With the allergy restriction in this conversation, I won’t suggest an unchecked dish or send a purchase. Name a published recipe or ask me to pick a meal so I can screen its written ingredients. Check labels and cross-contact before shopping or cooking.';

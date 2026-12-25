@@ -3,7 +3,7 @@ import {previewChloeCommerceIntent,runChloeCommerceTurn} from '@/lib/chloeCommer
 import { voiceCatalogMatches, hostingIntent, hostingRecipeMatches, kitchenProactiveSuggestion } from '../../../shared/chloe-voice-outcomes.js';
 import { blockedReason } from '@/lib/safety';
 import { dinnerDraftIntent, chooseDinnerDraft } from '../../../shared/chloe-dinner-draft.js';
-import { allergyDisclosure, captureAllergySession, allergyMealDecision, allergyScopeReply, allergyReviewReply } from '../../../shared/chloe-allergy-session.js';
+import { allergyDisclosure, captureAllergySession, allergyMealDecision, allergyScopeReply, allergyReviewReply, allergyRecipeIsScreened, allergyListRequest } from '../../../shared/chloe-allergy-session.js';
 import { createLocalVoiceStore, executeLocalPreference, localPreferenceIntent, proactiveEnabled } from '../../../shared/chloe-local-preferences.js';
 import { useLocalVoiceReminders } from '@/features/assistant/useLocalVoiceReminders';
 import { confirmForgetZipAsk, dinnerOnDate, lastTuesdayAsk, lastTuesdayDate } from '../../../shared/chloe-repairs';
@@ -126,6 +126,7 @@ import {
   decideAskTimeLine,
   interpretChefChatTurn,
   isUndecidedCookAsk,
+  isSessionControl,
 } from '../../../shared/chef-turn.js';
 import { confirmsSingleInstruction } from '../../../shared/chloe-cook-progress.js';
 import { admitChloeAudio, isLikelyTtsEcho, isChloeBackchannel, canDispatchRecipeLookup, chloePantryStatement, groceryFollowUp, isUseFirstAsk } from '../../../shared/chloe-voice-gate.js';
@@ -1306,6 +1307,13 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     return true;
   };
 
+  // chefApi.recipe intentionally supports pinned/offline cache. Allergy
+  // screening for a new list requires the current published revision instead.
+  const fetchCurrentAllergyCard = (id: string) => requestJson<{ recipe: Recipe }>(
+    `${getApiUrl()}/api/recipes/${encodeURIComponent(id)}`,
+    { cache: 'no-store' }, 'Could not verify the current recipe.', 15000,
+  ).then(body => body.recipe?.id === id ? body.recipe : null).catch(() => null);
+
   // Do not let a disclosed allergy silently fall through to a different
   // recipe/commerce/provider router. The scoped chat can screen published
   // cards; other food actions remain explicitly unverified.
@@ -1318,6 +1326,11 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       setCommerceCardOpen(false);
       setWeekDraft(null);
       setDictatedDraft(null);
+      savedListRef.current = '';
+      setSavedListId('');
+      setSavedReceipt(null);
+      setPriceDetails(null);
+      retailerAfterReview.current = null;
       // Explicit remember requests still use the existing consent workflow.
       if (disclosure.remember && await handleLocalPreference(message, spoken)) return true;
       push('user', message);
@@ -1327,6 +1340,41 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     if (!sessionRef.current.allergies.length) return false;
     if (allergyMealDecision(message, sessionRef.current)) return handleMealDecision(message, spoken);
     if (singleNamedTimerIntent(message)) return productionTurn(message, spoken);
+    const control = isSessionControl(message);
+    if (control === 'pause' || control === 'continue') {
+      push('user', message);
+      keepListening.current = control === 'continue';
+      if (control === 'pause') setPhase('paused');
+      replyWithRecipeFacts(control === 'pause' ? 'I’ll pause here and keep your restrictions.' : 'We can continue with the same reported allergy restrictions.', spoken);
+      return true;
+    }
+    if (isMicCheck(message)) {
+      push('user', message); replyWithRecipeFacts(micCheckLine({ spoken, cooking: false }), spoken); return true;
+    }
+    const pending = pendingAskRef.current;
+    const confirmation = pending?.name === 'update_shopping_list' ? pendingConfirmIntent(message) : '';
+    if (confirmation) {
+      push('user', message);
+      await answerPendingAsk(confirmation === 'yes', spoken);
+      return true;
+    }
+    if (allergyListRequest(message, sessionRef.current)) {
+      // Readback and measured list editing are not checkout. The fetched card
+      // is screened in handleGroceryFollowUp and again before any confirmed save.
+      if (await handleGroceryFollowUp(message, spoken)) return true;
+    }
+    // Pantry stock readback is unrelated to recommendation safety. Use the
+    // existing dedicated stock parser/answer without routing to a food action.
+    const requestedStock = stockQuestion(message);
+    if (requestedStock && requestedStock !== 'reference') {
+      const epoch = opening.current, turn = voiceTurn.current, revision = sessionRef.current.turnRevision;
+      push('user', message);
+      const inventory = await readConversationInventory();
+      if (epoch === opening.current && turn === voiceTurn.current && chloeTurnMatches(sessionRef.current,revision)) {
+        replyWithRecipeFacts(stockAnswer(requestedStock, inventory.rows, inventory.status), spoken);
+      }
+      return true;
+    }
     push('user', message);
     replyWithRecipeFacts(allergyReviewReply, spoken);
     return true;
@@ -2843,6 +2891,18 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     if (!pending || confirmationBusy.current) return false;
     const connection = spoken ? realtime.current : null;
     const epoch = opening.current;
+    if (yes && sessionRef.current.allergies.length) {
+      const task = sessionRef.current.mealTask;
+      const turn = voiceTurn.current;
+      const loaded = pending.name === 'update_shopping_list' && pending.recipeRevision
+        ? await fetchCurrentAllergyCard(pending.recipeId) : null;
+      if (epoch !== opening.current || turn !== voiceTurn.current || pendingAskRef.current !== pending || task !== sessionRef.current.mealTask) return false;
+      if (!loaded || !allergyRecipeIsScreened(sessionRef.current, loaded)) {
+        setPendingAsk(null);
+        replyWithRecipeFacts('I couldn’t verify the current ingredient revision against your reported restrictions. No list was saved.', spoken);
+        return false;
+      }
+    }
     if (yes && pending.name === 'update_shopping_list') {
       if (!mealTaskAllowsPreview(sessionRef.current.mealTask, pending)) {
         setPendingAsk(null);
@@ -3750,6 +3810,15 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         if(!recipe){replyWithRecipeFacts(`I couldn’t find a published ${task.dish||task.meal||'meal'} matching all your restrictions. I can try another dish, but I haven’t relaxed your rules.`,spoken);return true;}
         writtenCatalog=Boolean(result.writtenCatalog);
       }
+      if (sessionRef.current.allergies.length) {
+        const latest = await fetchCurrentAllergyCard(recipe.id);
+        if (!stillCurrent()) return true;
+        if (!latest?.revision || !mealTaskCardMatches(applied, latest) || (life && blockedReason(latest,life))) {
+          replyWithRecipeFacts('I couldn’t verify the current published ingredients against your restrictions. I won’t relax them or suggest this recipe.', spoken);
+          return true;
+        }
+        recipe = latest;
+      }
       if(spoken&&!playbackBlocked.current)setNote('');
       option={id:recipe.id,title:recipe.title,minutes:recipe.minutes};
     } else {
@@ -4375,6 +4444,16 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           recipe = local;
         }
         if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+        if (sessionRef.current.allergies.length) {
+          const latest = await fetchCurrentAllergyCard(recipe.id);
+          if (epoch !== opening.current || turn !== voiceTurn.current || task !== sessionRef.current.mealTask) return true;
+          if (!latest || !allergyRecipeIsScreened(sessionRef.current, latest)) {
+            setPendingAsk(null);
+            replyWithRecipeFacts('I couldn’t re-verify that selected recipe against your reported restrictions. Choose the recipe again before creating or saving a measured grocery list.', spoken);
+            return true;
+          }
+          recipe = latest;
+        }
         if (recipe.quality?.status === 'blocked' || !recipe.ingredients.length) {
           replyWithRecipeFacts(`${recipe.title} needs recipe review before I can make a measured grocery list.`, spoken);
           return true;

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { allergyDisclosure,captureAllergySession,allergyMealDecision,allergyScopeReply,allergyReviewReply } from '../../shared/chloe-allergy-session.js';
+import { allergyDisclosure,captureAllergySession,allergyMealDecision,allergyScopeReply,allergyReviewReply, allergyRecipeIsScreened, allergyListRequest } from '../../shared/chloe-allergy-session.js';
 import { mealTaskCardMatches } from '../../shared/chloe-meal-task.js';
 import { emptyChloeSession } from '../../shared/chloe-session.js';
 import { localPreferenceIntent } from '../../shared/chloe-local-preferences.js';
@@ -35,7 +35,18 @@ describe('Chloe scoped reported allergy guard',()=>{
     for(const text of ['Buy groceries','Go ahead and order it','Add peanut oil to the cart','Checkout','Get the groceries','yes']) assert.equal(allergyMealDecision(text,s),null,text);
     const unknown=captureAllergySession(emptyChloeSession(),allergyDisclosure("I'm allergic to banana"));
     assert.equal(allergyMealDecision('pick dinner for me',unknown),null);
-    assert.match(allergyReviewReply,/won’t suggest an unchecked dish or submit a grocery action/);
+    assert.match(allergyReviewReply,/won’t suggest an unchecked dish or send a purchase/);
     assert.match(allergyReviewReply,/cross-contact/);
   });
+  it('permits matching screened-card ingredient and grocery requests but blocks changed revision or checkout',()=>{
+    const before=captureAllergySession(emptyChloeSession(),allergyDisclosure("I'm allergic to peanuts"));
+    const task={...before.mealTask,status:'ready',recipeId:'x',revision:'r1',servings:4};
+    const s={...before,mealTask:task,activeServings:4};
+    const recipe={id:'x',revision:'r1',title:'Black bean bowl',quality:{status:'published'},meals:['dinner'],minutes:10,ingredients:[{name:'Black beans',amount:'1 cup'}],steps:['Cook beans']};
+    assert.equal(allergyRecipeIsScreened(s,recipe),true);
+    for(const wrong of [{...recipe,revision:'r2'},{...recipe,id:'other'},{...recipe,ingredients:[{name:'Peanut oil',amount:'1 tsp'}]}])assert.equal(allergyRecipeIsScreened(s,wrong),false);
+    for(const request of ['What ingredients do I need?','Make a grocery list for that','Save the grocery list','Make it six'])assert.equal(allergyListRequest(request,s),true,request);
+    for(const request of ['Go ahead and order it','Buy groceries','Checkout','Compare prices','Add peanut oil to the cart'])assert.equal(allergyListRequest(request,s),false,request);
+  });
+
 });
