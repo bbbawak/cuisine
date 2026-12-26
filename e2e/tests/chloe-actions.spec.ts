@@ -1,20 +1,31 @@
-import { expect, test } from './fixtures';
+import { expect, test, type Page } from './fixtures';
+
+// Chloe's typed composer sits behind the Keyboard control; the old Actions menu
+// was replaced by spoken or typed requests and the idle starter cards.
+async function openChloeKeyboard(page: Page) {
+  await page.getByRole('button', { name: 'Ask Chloe', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Keyboard', exact: true }).click();
+  const input = page.getByRole('textbox', { name: 'Type to Chloe' });
+  await expect(input).toBeVisible();
+  return input;
+}
 
 test('a guest can dictate groceries as text, approve the measured draft, and reopen the saved list', async ({ page }) => {
   await page.goto('/home');
-  await page.getByRole('button', { name: 'Ask Chloe', exact: true }).click();
-  await page.getByRole('button', { name: 'Chloe actions' }).click();
-  await page.getByRole('button', { name: 'Make a grocery list' }).click();
-  const input = page.getByRole('textbox', { name: 'Type to Chloe' });
+  const input = await openChloeKeyboard(page);
+  await input.fill('Make a grocery list');
+  await input.press('Enter');
   await input.fill('two onions, one bag of rice, and spinach');
   await input.press('Enter');
   await expect(page.getByText('Grocery list to review', {exact: true})).toBeVisible();
   await page.getByRole('button', {name: 'Save list', exact: true}).click();
-  await expect(page.getByText('Saved to Grocery Lists', {exact:true})).toBeVisible();
-  await page.getByRole('button', {name: 'Open list and choose a store'}).click();
-  await expect(page).toHaveURL(/cookbook\/shopping\?list=chloe-list-/);
+  await expect(page.getByText(/^I saved Groceries: onions, rice, spinach in Grocery Lists\./).first()).toBeVisible();
+  await page.goto('/cookbook/shopping');
   await page.reload();
-  await expect(page.getByText('Groceries: onions, rice, spinach', {exact:true}).first()).toBeVisible();
+  const saved = page.getByText(/^Groceries: onions, rice, spinach/).first();
+  await expect(saved).toBeVisible();
+  await saved.click();
+  await expect(page.getByText(/onions/i).nth(1)).toBeVisible();
 });
 
 test('a failed guest save keeps its draft and a retry saves exactly one list', async ({ page }) => {
@@ -30,15 +41,14 @@ test('a failed guest save keeps its draft and a retry saves exactly one list', a
     };
   });
   await page.goto('/home');
-  await page.getByRole('button', {name:'Ask Chloe', exact:true}).click();
-  const input = page.getByRole('textbox', {name:'Type to Chloe'});
+  const input = await openChloeKeyboard(page);
   await input.fill('Save a grocery list with three lemons and two apples');
   await input.press('Enter');
   await expect(page.getByText(/I couldn’t confirm the save\./).first()).toBeVisible();
-  await expect(page.getByText('Saved to Grocery Lists', {exact:true})).toHaveCount(0);
+  await expect(page.getByText(/in Grocery Lists\./)).toHaveCount(0);
   await input.fill('Yes, save it');
   await input.press('Enter');
-  await expect(page.getByText('Saved to Grocery Lists', {exact:true})).toBeVisible();
+  await expect(page.getByText(/^I saved Groceries: lemons, apples in Grocery Lists\./).first()).toBeVisible();
   const count = await page.evaluate(() => {
     for (const key of Object.keys(localStorage)) {
       try {
@@ -53,15 +63,15 @@ test('a failed guest save keeps its draft and a retry saves exactly one list', a
   expect(count).toBe(1);
 });
 
-test('the active soup and servings carry into the saved list from Actions', async ({ page }) => {
+// A published catalog dish: the offline staging API cannot generate unpublished recipes.
+test('the active dish and servings carry into the saved list from Actions', async ({ page }) => {
   await page.goto('/home');
-  await page.getByRole('button', {name:'Ask Chloe',exact:true}).click();
-  const input = page.getByRole('textbox', {name:'Type to Chloe'});
-  await input.fill('I am making butternut squash soup for one.');
+  const input = await openChloeKeyboard(page);
+  await input.fill('I am making jollof rice for one.');
   await input.press('Enter');
   await expect(page.getByText(/I’ll use the amounts for 1/)).toBeVisible();
-  await page.getByRole('button',{name:'Chloe actions'}).click();
-  await page.getByRole('button',{name:'Save missing ingredients'}).click();
-  await expect(page.getByText('Saved to Grocery Lists',{exact:true})).toBeVisible();
-  await expect(page.getByText('Butternut squash soup for 1',{exact:true})).toBeVisible();
+  await input.fill('Save missing ingredients');
+  await input.press('Enter');
+  await expect(page.getByText(/in Grocery Lists\./).first()).toBeVisible();
+  await expect(page.getByText(/Jollof Rice for 1/i).first()).toBeVisible();
 });

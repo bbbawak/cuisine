@@ -9,6 +9,13 @@ export function groceryOrderIntent(message) {
   const text = foldText(message);
   if (!text) return null;
   const fulfillment = /\b(?:pickup|pick up)\b/.test(text) ? 'pickup' : /\bdelivery\b/.test(text) ? 'delivery' : undefined;
+  // Which retailers serve an area. Not a price comparison and never an order.
+  if (/\b(?:grocery stores|supermarkets|retailers|stores)\b/.test(text)
+    && /\b(?:near|nearby|around|available|which|find|show|list)\b/.test(text)
+    && !/\b(?:price|prices|cheapest|compare|cheaper|cost|budget)\b/.test(text)
+    && !/\b(?:do not|don t|never|cancel|stop)\b/.test(text)) {
+    return { kind: 'nearby-retailers', zip: text.match(/\b\d{5}\b/)?.[0] };
+  }
   const packageRequest = text.match(/^(?:please )?add (?:one|1|a) (\d+|eight) (ounces?|oz|pounds?|lb|grams?|g) (?:package|bag|pack) of (.{1,100}?) to (?:my |the )?kroger cart\b/);
   if (packageRequest) {
     const [, count, unit, name] = packageRequest;
@@ -34,6 +41,19 @@ export function groceryOrderIntent(message) {
   if (/\b(?:order (?:these |the |my )?(?:groceries|list|items)|buy (?:these |the |my )?(?:groceries|list|items)|shop (?:these |the |my )?(?:groceries|list|items))\b/.test(text)
     && (!/\b(?:instacart|walmart|publix|aldi|target|costco)\b/.test(text) || /\bkroger\b/.test(text))) {
     return { kind: 'open-kroger-review', store: 'kroger', fulfillment };
+  }
+  // “I want grocery delivery” / “Grocery delivery from Walmart”: a handoff with the chosen
+  // fulfillment. Payment wording falls through to place-or-pay below.
+  if (fulfillment && /\b(?:groceries|grocery|shopping list|cart|order|instacart)\b/.test(text)
+    && !/\b(?:pay|checkout|check out|place|submit|confirm|do not|don t|never|cancel|stop)\b/.test(text)) {
+    const named = text.match(/\b(kroger|instacart|walmart|publix|aldi|target|costco|wegmans|safeway|albertsons|sprouts)\b/)?.[1] || 'instacart';
+    const store = groceryStoreId(named);
+    // “Add two pounds of chicken to my Instacart for pickup” names one item.
+    const asked = text.match(/\b(?:put|add|send|move) (.{1,80}?) (?:to|on|in|into) (?:my |the )?(?:instacart|kroger|walmart|publix|aldi|target|costco|cart|grocery list|shopping list)\b/)?.[1] || '';
+    const named_item = asked.replace(/^(?:a|an|one|two|three|four|five|six|\d+(?:\.\d+)?)\s+(?:(?:pounds?|lbs?|ounces?|oz|grams?|g|kilograms?|kg|bags?|packs?|packages?|cans?|bunch(?:es)?)\s+)?(?:of\s+)?/, '').trim();
+    const amount = asked && named_item !== asked ? asked.slice(0, asked.length - named_item.length).replace(/\s+of\s*$/, '').trim() : '';
+    return { kind: store === 'kroger' ? 'open-kroger-review' : 'store-handoff', store, fulfillment, zip: text.match(/\b\d{5}\b/)?.[0],
+      ...(named_item ? { item: { name: named_item, amount } } : {}) };
   }
   if (/\b(?:place|submit|complete|confirm)\b.{0,20}\b(?:the |my |this )?(?:order|purchase|checkout)\b/.test(text)
     || /\b(?:pay for|checkout|check out)\b.{0,24}\b(?:it|this|that|the order|my order|the groceries|the cart)?\b/.test(text)

@@ -63,8 +63,11 @@ export function groceryPriceIngredient(message) {
   const couponItem = value.match(/^(?:check|find)\s+(.+?)\s+and\s+(?:if there are\s+)?(?:any\s+)?(?:coupons|deals)$/i)?.[1];
   const dealt = value.match(/\b(?:deals?(?:\s+and\s+coupons?)?|coupons?)\s+(?:for|on)\s+(.+?)(?:\s+(?:in|at|from|near|around)\b|$)/i)?.[1];
   const searched = value.match(/\b(?:search|find|check|compare)\s+(?:the\s+)?prices?\s+(?:of|for)\s+(.+?)(?:\s+(?:in|at|from|near|around)\b|$)/i)?.[1];
-  const name = couponItem || dealt || searched || value.match(/(?:^|\b)(?:price (?:of|for|check for)|how much (?:is|does)|check (?:the )?price (?:of|for)|cheapest)\s+(.+?)(?:\s+(?:cost|near|in|at|for pickup|for delivery)\b.*)?$/i)?.[1];
+  const costs = value.match(/^what (?:do|does) (.+?) cost\b/i)?.[1];
+  const name = couponItem || dealt || searched || costs || value.match(/(?:^|\b)(?:price (?:of|for|check for)|how much (?:is|are|does|do)|check (?:the )?price (?:of|for)|cheapest)\s+(.+?)(?:\s+(?:cost|near|in|at|for pickup|for delivery)\b.*)?$/i)?.[1];
   const food = String(name || '').replace(/\s+(?:in|at|from|near|around)\b.*$/i, '').trim();
+  // “How much do I need?” and “How much does it take?” are amounts or time, not prices.
+  if (/^(?:i|we|you|it|this|that|they|he|she)\b|\b(?:need|take|takes|make|use|left|serve|feed)$/i.test(food)) return '';
   return food && food.length <= 70 && !/\b(?:my|what|these|those|groceries|list|store|everything|prices|price|zipcode|zip|kroger|publix|walmart|aldi|target|costco)\b/i.test(food) ? food : '';
 }
 

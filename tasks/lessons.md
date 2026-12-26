@@ -11,3 +11,13 @@
 - Prevention: before pushing, run `git status --porcelain | grep '^??'` and check that nothing a tracked file imports is untracked. Verify from a fresh clone (`git worktree add`) when releasing.
 - Mistake: `backend/.env` was committed before it was ignored, so live keys reached a public GitHub repo. `.gitignore` does not untrack files already committed.
 - Prevention: `git ls-files | grep -E '(^|/)\.env$'` must print nothing. Keep keys in Vercel and local untracked env files only.
+
+## On-screen prompts must use the on-device phrases (December 25, 2026)
+
+- Mistake: a starter card sent “Make a grocery list”, but the model-free route only recognized “Help me make a grocery list”. With the model down, the card failed while the old menu wording still worked.
+- Prevention: every visible prompt or former button label that is now sent as text needs a unit or browser case proving it is handled without the model. Run Chloe browser tests against the offline staging API, where the model is unavailable.
+
+## Typed and spoken Chloe turns take different routes (December 26, 2026)
+
+- Mistake: a price question worked typed but was answered by the voice small-talk shortcut, which runs before the grocery handler.
+- Prevention: every capability check needs both a typed turn and a real-audio turn (macOS `say` into Chrome’s fake microphone with `--use-file-for-fake-audio-capture`). Keep new local-route shortcuts from claiming grocery, price and store requests.

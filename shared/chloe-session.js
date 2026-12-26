@@ -108,12 +108,20 @@ export function chloeTurnMatches(session, revision) {return Number.isSafeInteger
 export function singleNamedTimerIntent(message){
  const text=String(message||'').trim().toLowerCase().replace(/^(?:hey[, ]+)?chloe[, ]+/,'').replace(/[.!?]+$/,'');
  const num={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20,thirty:30};
- const start=text.match(/^(?:please )?(?:set|start) (?:a |the |another )?([a-z][a-z -]{1,25}) timer for (\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty) (minutes?|mins?|seconds?|secs?)$/);
- if(start){const seconds=(Number(start[2])||num[start[2]])*(start[3].startsWith('m')?60:1);return seconds>=5&&seconds<=86400?{kind:'start',label:start[1].trim(),seconds}:null;}
- const read=text.match(/^(?:how (?:much time|long) (?:is )?left on|how long (?:is )?left for|read) (?:the |my )?([a-z][a-z -]{1,25}) timer$/);
- if(read)return {kind:'read',label:read[1].trim(),seconds:0};
- const cancel=text.match(/^(?:please |actually )?cancel (?:the |my )?([a-z][a-z -]{1,25}) timer$/);
- return cancel?{kind:'cancel',label:cancel[1].trim(),seconds:0}:null;
+ const words='\\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty';
+ const seconds=(count,unit)=>(Number(count)||num[count])*(unit.startsWith('m')?60:1);
+ const label=(named)=>{const value=String(named||'').trim();return value&&!/^(?:a|an|the|my|another|new|kitchen)$/.test(value)?value:'Kitchen';};
+ // “Set a rice timer for 10 minutes” or, with no name, “Set a timer for 10 minutes” (the Kitchen timer).
+ const start=text.match(new RegExp('^(?:please )?(?:set|start) (?:a |the |another |my )?(?:([a-z][a-z -]{0,24}?) )?timer for ('+words+') (minutes?|mins?|seconds?|secs?)$'));
+ if(start){const total=seconds(start[2],start[3]);return total>=5&&total<=86400?{kind:'start',label:label(start[1]),seconds:total}:null;}
+ const sized=text.match(new RegExp('^(?:please )?(?:set|start) (?:a |an )?('+words+')[ -](minutes?|mins?|seconds?|secs?) (?:([a-z][a-z -]{0,24}?) )?timer$'));
+ if(sized){const total=seconds(sized[1],sized[2]);return total>=5&&total<=86400?{kind:'start',label:label(sized[3]),seconds:total}:null;}
+ if(/^(?:please )?(?:set|start) (?:a |the |my )?(?:([a-z][a-z -]{0,24}?) )?timer$/.test(text))return {kind:'ask',label:'Kitchen',seconds:0};
+ const read=text.match(/^(?:how (?:much time|long) (?:is )?left on|how long (?:is )?left for|read) (?:the |my )?(?:([a-z][a-z -]{0,24}?) )?timer$/);
+ if(read)return {kind:'read',label:label(read[1]),seconds:0};
+ if(/^how (?:much time|long) is left$/.test(text))return {kind:'read',label:'Kitchen',seconds:0};
+ const cancel=text.match(/^(?:please |actually )?(?:cancel|stop) (?:the |my )?(?:([a-z][a-z -]{0,24}?) )?timer$/);
+ return cancel?{kind:'cancel',label:label(cancel[1]),seconds:0}:null;
 }
 
 /** A recipe-linked shopping request cannot use an older card while a correction is still being verified. */

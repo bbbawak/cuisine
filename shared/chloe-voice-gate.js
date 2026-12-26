@@ -478,7 +478,7 @@ export function groceryFollowUp(text, currentServings) {
   if (/^(?:save|add|put) (?:(?:this|that|the|my) (?:(?:grocery|shopping) )?list|(?:these|those|the) ingredients)(?: for (?:me|us))?(?: (?:in|to|on|into) (?:my|our|the) (?:grocery|shopping) lists?)?(?: for (?:me|us))?$/.test(request)) return { kind: 'save' };
   if (/^(?:save|add|put) (?:it|them)(?: for (?:me|us))? (?:in|to|on|into) (?:my|our|the) (?:grocery|shopping) lists?$/.test(request)) return { kind: 'save' };
   if (/^(?:please )?(?:make|create) (?:me )?(?:a|the) (?:grocery |shopping )?list and save it(?: please)?$/.test(value)) return { kind: 'save' };
-  if (/^(?:yes )?(?:please )?(?:add|save) (?:what (?:i m|i am|we re|we are) missing|the missing (?:items|ingredients)|(?:the|this|that) (?:grocery )?list|(?:them|it) to (?:my|the) (?:grocery |shopping )?list)(?: please)?$/.test(value)) {
+  if (/^(?:yes )?(?:please )?(?:add|save) (?:what (?:i m|i am|we re|we are) missing|(?:the )?missing (?:items|ingredients)|(?:the|this|that) (?:grocery )?list|(?:them|it) to (?:my|the) (?:grocery |shopping )?list)(?: please)?$/.test(value)) {
     return { kind: 'save' };
   }
   if (currentServings === 1 && /^(?:actually )?(?:make|cook) enough for tomorrow(?: too| as well)?$/.test(value)) {
