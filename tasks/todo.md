@@ -91,3 +91,29 @@ Expected behavior: one branch that contains all working local code plus ChatGPT'
 - [x] IntelligenceSphere loop crashed on every repeat on web (`resetBeforeIteration: false` + sequence). Removed.
 - Evidence: tsc clean; test:design 5/5; simulated-recognition browser run: realtime 503 → browser fallback → Caprese card → /api/voice/tts → listening again, 0 page errors. chloe-actions.spec 3 failures are the pre-existing stale-selector failures (same as Dec 20 baseline).
 - Not verified: a physical microphone with real speech on the live site (needs a device); live voice itself (needs a valid key).
+
+## Latest-main sync and typed Chloe action routing — December 25, 2026
+- [x] Fetched GitHub: newest code is the default branch `cursor/cuisine-companion-first-journey-38ae` (aa06456c, PRs #52–57), a strict superset of `review/chloe-integrated-review` (9ce4d038). Local had no unique commits; switched to it.
+- [x] Confirmed the browser-mic fallback (now generation-guarded upstream) and the sphere loop fix survive. Simulated Chrome recognition (final result): realtime fails → browser listens → Caprese card → /api/voice/tts → listening again, 0 page errors.
+- [x] Bug: the idle starter card “Make a grocery list” only matched the on-device route when phrased “Help me make a grocery list”, so with the model unavailable it answered “I couldn’t answer that just now.” Broadened the on-device match (make/start/create a grocery or shopping list).
+- [x] Bug: “Save missing ingredients” (the former Actions label, now typed/spoken) was read as a dish name. `groceryFollowUp` now accepts it with or without “the”; unit cases added.
+- [x] chloe-actions.spec updated to the current UI: Keyboard opens the composer, the Actions menu is replaced by typed requests, confirmation is Chloe’s spoken line, the saved list is reopened from Grocery Lists. Third case uses a published dish (Jollof Rice) because the offline staging API cannot generate unpublished recipes. 3/3 pass.
+- Evidence: tsc clean; test:design 5/5; backend 1,850 passing before this change (rerun pending below); chloe-actions phone 3/3.
+- Pending: full phone e2e rerun; physical microphone on a device; live Realtime (needs a valid OpenAI key in Vercel); MealMe live quotes (needs MEALME_API_KEY).
+
+## Chloe shopping/dining patch and full voice capability pass — December 26, 2026
+- [x] `chloe-shopping-dining (2).patch` compared with latest main: restaurant search, Instacart retailer discovery, dining intent, unit conversion fix, Kroger ZIP/fulfillment carry-over and the Dining/Market screens are already integrated (newer CommerceScreen/MealMe design). Patch tests: 7/8 passed as-is.
+- [x] Ported the missing routing: “Find nearby grocery stores” (asks for a ZIP, then lists Instacart retailers), “I want grocery delivery”, “Grocery delivery from Walmart”, pickup/delivery for Kroger; one named item kept (“two pounds of chicken” → chicken, not “chicken to my instacart”, also in the signed-in commerce parser). Patch tests merged into `shopping-discovery.test.js`: 8/8 + commerce case.
+- [x] Chloe reads ingredient amounts in the cook’s chosen units (same conversion as the recipe page).
+- [x] Capability sweep (typed, local, valid model key) found and fixed:
+  - unnamed timers (“Set a timer for 10 minutes”, “set a 5 minute timer”, “How much time is left?”, “Cancel the timer”, “Set a timer” asks for a time);
+  - “Next step / Go back / Repeat that / Step 3” after “How do I make …” (previously no step memory outside Cook mode);
+  - servings chosen (“Make it for 2”) were reset to the recipe default when the dish was named again;
+  - “How much are eggs near 30253?” / “What do eggs cost …” were not price requests; “How much do I need/does it take/is it” no longer are;
+  - pantry items kept “in my fridge” in the name; “a bag of rice” is now rice, 1 bag;
+  - after an allergy disclosure, restaurant search and nearby-store lookup are allowed (no dish suggestion, no purchase); planning stays blocked by design;
+  - “What should I cook?” offered the first three alphabetical dishes; now three different cuisines, rotating daily;
+  - spoken dining kept a trailing period in the city (“Atlanta.”);
+  - spoken price questions were answered by the small-talk route (“That’s not a recipe request”).
+- Evidence: tsc clean; Chloe/grocery/price unit suites 448 passing; typed sweep 23/23 capabilities correct; real-audio voice (macOS speech into Chrome fake mic → OpenAI Realtime) for recipe, how-to, next step, timer, price and restaurant search all correct, 0 page errors; chloe-actions + cooking-timer phone e2e 6/6; plan-cook-flow 3 failures are the pre-existing stale selectors.
+- Not available locally: Instacart retailer key (`INSTACART_RETAILERS_API_KEY`, store list returns “not connected”), Google Places key (restaurant results), MealMe key. Physical-device microphone still pending.

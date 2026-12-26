@@ -55,4 +55,14 @@ describe('Unified turn revision',()=>{it('keeps the same scoped context and inva
 
 describe('Natural named timer actions',()=>{it('routes set, read, and cancel to exact independent timer names and bounded durations',()=>{assert.deepEqual(singleNamedTimerIntent('Set a rice timer for ten minutes.'),{kind:'start',label:'rice',seconds:600});assert.deepEqual(singleNamedTimerIntent('How much time is left on the rice timer?'),{kind:'read',label:'rice',seconds:0});assert.deepEqual(singleNamedTimerIntent('Cancel the pasta timer.'),{kind:'cancel',label:'pasta',seconds:0});assert.equal(singleNamedTimerIntent('Set a rice timer for zero minutes.'),null);});});
 
+describe('Unnamed kitchen timers',()=>{it('treats the everyday phrasing as the Kitchen timer and asks for a missing time',()=>{
+  assert.deepEqual(singleNamedTimerIntent('Set a timer for 10 minutes'),{kind:'start',label:'Kitchen',seconds:600});
+  assert.deepEqual(singleNamedTimerIntent('set a 5 minute timer'),{kind:'start',label:'Kitchen',seconds:300});
+  assert.deepEqual(singleNamedTimerIntent('Start a 30 second pasta timer'),{kind:'start',label:'pasta',seconds:30});
+  assert.deepEqual(singleNamedTimerIntent('How much time is left?'),{kind:'read',label:'Kitchen',seconds:0});
+  assert.deepEqual(singleNamedTimerIntent('Cancel the timer'),{kind:'cancel',label:'Kitchen',seconds:0});
+  assert.deepEqual(singleNamedTimerIntent('Set a timer'),{kind:'ask',label:'Kitchen',seconds:0});
+  assert.equal(singleNamedTimerIntent('Set a timer for 0 minutes'),null);
+});});
+
 describe('Stale recipe-linked basket guard',()=>{it('blocks contextual grocery updates during an unresolved revision, not independent groceries',()=>{const state=emptyChloeSession({mealTask:{natural:true,status:'reading',dish:'spaghetti'}});assert(pendingMealGroceryRequest('Make a grocery list for that',state));assert(!pendingMealGroceryRequest('Make a grocery list with two limes',state));assert(!pendingMealGroceryRequest('Make a grocery list for that',mergeChloeSession(state,{mealTask:{...state.mealTask,status:'ready'}})));});});

@@ -31,7 +31,7 @@ export function commerceVoiceIntent(utterance,state) {
  const add=t.match(/^(?:actually,?\s+)?(?:add\s+(.+)|(?:get me|shop for|find groceries for|pick up)\s+(.+))/);
  let uncertainDeadline=false;
  if(add&&(active||explicit||/^(?:get me|shop for|pick up)\b/.test(t))){
-  let text=add[1]||add[2];uncertainDeadline=/\bbefore dinner\b/.test(text);text=text.replace(/\s+before dinner\b.*$/,'').replace(/\s+for (?:pickup|delivery)\b.*$/,'').replace(/\s+(?:in|near|zip(?: code)?)\s+\d{5}\b.*$/,'');
+  let text=add[1]||add[2];uncertainDeadline=/\bbefore dinner\b/.test(text);text=text.replace(/\s+before dinner\b.*$/,'').replace(/\s+for (?:pickup|delivery)\b.*$/,'').replace(/\s+(?:to|on|in|into)\s+(?:my\s+|the\s+)?(?:instacart|kroger|walmart|cart|basket|grocery list|shopping list)\b.*$/,'').replace(/\s+(?:in|near|zip(?: code)?)\s+\d{5}\b.*$/,'');
   const parts=text.split(/\s+and\s+|,\s*/);const rows=parts.map(line);
   if(rows.some(x=>!x))return clarification('How many of each item, and what package sizes do you want?');
   patch.add=rows;if(uncertainDeadline)patch.deadlinePending=true;

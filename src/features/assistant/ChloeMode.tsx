@@ -58,6 +58,8 @@ import { MealSearchPanel, type MealPanel } from '@/features/assistant/MealSearch
 import { readMealEvents } from '@/lib/mealSearch';
 import { composeGrocerySpeech } from '../../../shared/grocery-compare';
 import { diningIntent } from '../../../shared/dining-intent';
+import { convertForDisplay } from '../../../shared/units';
+import { useUnitSystem } from '@/lib/units';
 import { groceryOrderIntent, groceryOrderSpeech, krogerMatchedItemSpeech, shouldOpenKrogerReview } from '../../../shared/grocery-order';
 import { amountLabel } from '../../../shared/quantity-display';
 import { applyStatement, parseQuickAdd, parseStatement } from '@/lib/pantry';
@@ -388,6 +390,10 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   const sessionRef = useRef(emptyChloeSession());
   /** Device ZIP only after the cook said yes to remember. Empty means ask again. */
   const preferredZipRef = useRef('');
+  // Read ingredient amounts in the cook’s chosen units, like the recipe page.
+  const [unitSystem] = useUnitSystem();
+  /** Chloe asked for a ZIP to list nearby retailers; a bare ZIP answers that question. */
+  const nearbyZipPending = useRef(false);
   const zipRemovalRef = useRef<string | null>(null);
   const returnRef = useRef<AssistantRequest['returnTo'] | null>(null);
   const nextId = useRef(1);
@@ -739,9 +745,40 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       return true;
     }
     setActionsOpen(false);
+    // Talking through a recipe without opening Cook mode: “next step”, “previous step”, “repeat that”, “step 3”.
+    const walk = !entry.current.getCookView?.() && sessionRef.current.activeRecipeId && sessionRef.current.activeStep != null
+      ? message.trim().toLowerCase().replace(/^(?:ok(?:ay)?|alright|great|done)[,.! ]+/, '').replace(/[.!?]+$/, '') : '';
+    const walkTo = !walk ? null
+      : /^(?:(?:what'?s|what is) )?(?:the )?next(?: step| one)?(?: please)?$|^(?:then what|what now|what do i do next|i'?m done with (?:that|this) step)$/.test(walk) ? 1
+      : /^(?:go back|(?:the )?previous step|(?:the )?last step|back one step)$/.test(walk) ? -1
+      : /^(?:repeat(?: that| the step| this step)?|say that again|what was that step)$/.test(walk) ? 0
+      : (() => { const n = walk.match(/^(?:go to |read )?step (\d{1,2})$/)?.[1]; return n ? { to: Number(n) - 1 } : null; })();
+    if (walkTo !== null) {
+      push('user', message);
+      const current = Number(sessionRef.current.activeStep) || 0;
+      const known = await chefApi.recipe(sessionRef.current.activeRecipeId).catch(() => null);
+      const recipe = known?.recipe;
+      const steps = recipe?.steps?.length || 0;
+      const target = typeof walkTo === 'number' ? current + walkTo : walkTo.to;
+      if (!recipe || !steps) replyWithRecipeFacts('I couldn’t load the written steps just now. Open the recipe card to keep going.', spoken);
+      else if (target >= steps) replyWithRecipeFacts(`That was the last step of ${recipe.title}. Enjoy it.`, spoken);
+      else if (target < 0) replyWithRecipeFacts(cookHowReply(recipe, { howTo: true, servings: sessionRef.current.activeServings || undefined, stepIndex: 0 }) + ' This is the first step.', spoken);
+      else {
+        sessionRef.current.activeStep = target;
+        replyWithRecipeFacts(cookHowReply(recipe, { howTo: true, servings: sessionRef.current.activeServings || undefined, stepIndex: target }), spoken);
+      }
+      return true;
+    }
     const singleTimer=singleNamedTimerIntent(message);
     if(singleTimer){
       push('user',message);
+      if(singleTimer.kind==='ask'){replyWithRecipeFacts('How long should the timer run?',spoken);return true;}
+      // “Cancel the timer” / “How much time is left?” with one timer running means that timer.
+      if(singleTimer.kind!=='start'&&singleTimer.label==='Kitchen'){
+        const plan=await dinner.run('get_dinner_plan',{});
+        const running=plan.ok?plan.timers.filter(timer=>timer.secondsLeft>0):[];
+        if(!running.some(timer=>timer.label.toLowerCase()==='kitchen')&&running.length===1)singleTimer.label=running[0].label;
+      }
       const action=singleTimer.kind==='start'?'start_dinner_timer':singleTimer.kind==='cancel'?'cancel_dinner_timer':'get_dinner_plan';
       const result=await dinner.run(action,singleTimer.kind==='start'?{label:singleTimer.label,seconds:singleTimer.seconds}:singleTimer.kind==='cancel'?{label:singleTimer.label}:{});
       if(!result.ok){replyWithRecipeFacts(result.error||'The timer could not be verified.',spoken);return true;}
@@ -906,7 +943,8 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       replyWithRecipeFacts(showcase.line, spoken);
       return true;
     }
-    if (/^help me make a grocery list[.!]?$/i.test(message)) {
+    // The idle starter card says “Make a grocery list”; it must not depend on the model.
+    if (/^(?:(?:please )?help me )?(?:make|start|create) (?:a |my )?(?:grocery|shopping) list(?: please)?[.!]?$/i.test(message.trim())) {
       push('user', message);
       awaitingGroceries.current = true;
       replyWithRecipeFacts(groceryDictationPrompt, spoken);
@@ -1348,6 +1386,8 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     if (!sessionRef.current.allergies.length) return false;
     if (allergyMealDecision(message, sessionRef.current)) return handleMealDecision(message, spoken);
     if (singleNamedTimerIntent(message)) return productionTurn(message, spoken);
+    // Finding a restaurant or listing nearby stores is neither a dish suggestion nor a purchase.
+    if (diningIntent(message) || groceryOrderIntent(message)?.kind === 'nearby-retailers') return productionTurn(message, spoken);
     const control = isSessionControl(message);
     if (control === 'pause' || control === 'continue') {
       push('user', message);
@@ -2284,7 +2324,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         mealTask: sessionRef.current.mealTask,
         hasPendingConfirm: Boolean(dictatedDraftRef.current || pendingAskRef.current || pantryDraftRef.current),
         hasPendingGrocery: Boolean(dictatedDraftRef.current) || pendingAskRef.current?.name === 'update_shopping_list' || Boolean(savedListRef.current),
-      }) || Boolean(allergyDisclosure(said) && !(playingRef.current && isLikelyTtsEcho(said,last?.text||''))) || Boolean(singleNamedTimerIntent(said) && !(playingRef.current && isLikelyTtsEcho(said,last?.text||''))) || Boolean(localPreferenceIntent(said, localPreferencePending.current) && !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || Boolean(previewChloeCommerceIntent(said,accountId) && !(playingRef.current && isLikelyTtsEcho(said,last?.text||''))) || Boolean(diningIntent(said)) || Boolean(groceryOrderIntent(said)) || Boolean(priceTalk) || Boolean(inventoryThread.current.active && pantryProgressIntent(said) &&
+      }) || Boolean(allergyDisclosure(said) && !(playingRef.current && isLikelyTtsEcho(said,last?.text||''))) || Boolean(singleNamedTimerIntent(said) && !(playingRef.current && isLikelyTtsEcho(said,last?.text||''))) || Boolean(localPreferenceIntent(said, localPreferencePending.current) && !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || Boolean(previewChloeCommerceIntent(said,accountId) && !(playingRef.current && isLikelyTtsEcho(said,last?.text||''))) || Boolean(diningIntent(said)) || Boolean(groceryOrderIntent(said)) || Boolean(nearbyZipPending.current && /^\s*\d{5}\s*[.!]?\s*$/.test(said)) || Boolean(priceTalk) || Boolean(inventoryThread.current.active && pantryProgressIntent(said) &&
         !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || (inventoryThread.current.awaitingItems && (isIngredientList(said)
         || /^(?:i|we) (?:still )?have /i.test(said)
         || (inventoryThread.current.checkIngredient && /^(?:\d|one\b|two\b|three\b|four\b|five\b)/i.test(said)))));
@@ -2398,7 +2438,9 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       if (await runPhase3(said, true)) return;
       const prior = sessionRef.current.lastTurn;
       const plan = voiceTurnRoute(said, { previous: prior });
-      if (plan.route === 'local') {
+      // Prices, store lookups and a ZIP answer belong to the grocery handler below, not to small talk.
+      const groceryOwned = Boolean(priceTalk) || Boolean(groceryOrderIntent(said)) || (nearbyZipPending.current && /^\s*\d{5}\s*[.!]?\s*$/.test(said));
+      if (plan.route === 'local' && !groceryOwned) {
         speakLocalTurn(said, plan.kind);
         return;
       }
@@ -3107,8 +3149,10 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     const supplied = memory.checkIngredient && amountOnly
       ? [amountOnly[1], amountOnly[2], memory.checkIngredient].filter(Boolean).join(' ')
       : statement || undefined;
-    const entered = brief?.foods || supplied || (!intent && memory.awaitingItems
-      && (isIngredientList(message) || (memory.enteringItems && /^[\p{L}\d ]+$/u.test(message))) ? message : '');
+    // “eggs and spinach in my fridge”: where the food is is not part of its name.
+    const entered = String(brief?.foods || supplied || (!intent && memory.awaitingItems
+      && (isIngredientList(message) || (memory.enteringItems && /^[\p{L}\d ]+$/u.test(message))) ? message : ''))
+      .replace(/\s+(?:in|on|inside) (?:my|the|our) (?:fridge|freezer|pantry|kitchen|cupboard|refrigerator|cabinet)s?[.!]*$/i, '');
     const startSuggested = /^(?:yes(?:,? please)?|walk me through it|start cooking)[.!]?$/i.test(message.trim()) ? memory.suggested : null;
     const saveCorrection = /^save (?:that|the correction|this change)(?: (?:to|in) my kitchen)?[.!]?$/i.test(message.trim()) ? memory.saveStatement : '';
     const readback = memory.active && /^(?:(?:can|could) you )?(?:speak to that|read that (?:out|aloud)|say that again)[?!.]*$/i.test(message.trim());
@@ -3729,7 +3773,10 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         replyWithRecipeFacts(`I found ${recipe.title}, but its ingredient list needs review before we shop from it.`, spoken);
         return true;
       }
-      const servings = declared?.servings || recipe.servings;
+      // Naming the same dish again keeps the servings the cook already chose.
+      const keptServings = sessionRef.current.activeRecipeId === recipe.id ? Number(sessionRef.current.activeServings) || 0 : 0;
+      const servings = declared?.servings || keptServings || recipe.servings;
+      const howTo = /how (?:do|can) i (?:cook|make)/i.test(message);
       setPendingAsk(null);
       if (sessionRef.current.activeRecipeId !== recipe.id || sessionRef.current.activeServings !== servings) {
         savedListRef.current = '';
@@ -3737,7 +3784,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       }
       sessionRef.current = mergeChloeSession(sessionRef.current, {
         mealTask: sessionRef.current.mealTask ? { ...sessionRef.current.mealTask, recipeId: recipe.id, revision: recipe.revision || '', servings, ingredientsMissing: false } : null,
-        activeRecipeId: recipe.id, activeRecipeRevision: recipe.revision, activeServings: servings, activeStep: null,
+        activeRecipeId: recipe.id, activeRecipeRevision: recipe.revision, activeServings: servings, activeStep: howTo && recipe.steps?.length ? 0 : null,
         lastTurn: { kind: 'recipe', dish: recipe.title, recipeId: recipe.id, recipeRevision: recipe.revision, servings, cuisine: recipe.cuisine },
       });
       const minutes = Number(recipe.minutes) || ((Number(recipe.prepMinutes) || 0) + (Number(recipe.cookMinutes) || 0)) || undefined;
@@ -3759,7 +3806,6 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         realtime.current.send(hint);
         logVoice('transcription-hint', recipe.cuisine || '');
       }
-      const howTo = /how (?:do|can) i (?:cook|make)/i.test(message);
       replyWithRecipeFacts(cookHowReply(recipe, { howTo, servings }), spoken);
     } catch (error) {
       if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts(error instanceof Error && /^(Which version|I couldn’t verify|I couldn’t load the verified recipe)/.test(error.message) ? error.message : `I couldn’t verify the recipe for ${name} just now. Try the catalog again.`, spoken);
@@ -4009,8 +4055,18 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       sessionRef.current = mergeChloeSession(sessionRef.current, { mealTask: task });
       const mealNow = new Date().getHours() < 14 ? 'lunch' : 'dinner';
       const catalogFirst = await searchPublishedCatalog({ q: '', meal: mealNow }, 0).catch(() => null);
-      const platesFirst = (catalogFirst?.recipes || []).filter((recipe) => recipe?.id && recipe?.title && !isMealSide(recipe, mealNow)).slice(0, 3);
-      const result = platesFirst.length ? { ok: true, result: { options: platesFirst.map((recipe) => ({ id: recipe.id, title: recipe.title, minutes: recipe.minutes, why: `published ${mealNow}` })) } } : await makeLiveHandlers({ ask: () => undefined }).read('recommend_recipes', { request: message });
+      // The catalog page is alphabetical. Rotate daily and vary the cuisine instead of always offering the first three.
+      const pool = (catalogFirst?.recipes || []).filter((recipe) => recipe?.id && recipe?.title && !isMealSide(recipe, mealNow));
+      const day = Math.floor(Date.now() / 86400000);
+      const rotated = pool.map((recipe, index) => ({ recipe, rank: ((index + 1) * 2654435761 + day * 40503) % 4294967296 }))
+        .sort((a, b) => a.rank - b.rank).map(entry => entry.recipe);
+      const platesFirst: typeof pool = [];
+      for (const recipe of rotated) {
+        if (platesFirst.length >= 3) break;
+        if (!recipe.cuisine || !platesFirst.some(pick => pick.cuisine === recipe.cuisine)) platesFirst.push(recipe);
+      }
+      for (const recipe of rotated) if (platesFirst.length < 3 && !platesFirst.includes(recipe)) platesFirst.push(recipe);
+      const result = platesFirst.length ? { ok: true, result: { options: platesFirst.map((recipe) => ({ id: recipe.id, title: recipe.title, minutes: recipe.minutes, why: recipe.cuisine || '' })) } } : await makeLiveHandlers({ ask: () => undefined }).read('recommend_recipes', { request: message });
       if (epoch !== opening.current || turn !== voiceTurn.current || sessionRef.current.mealTask !== task) return true;
       let options = mealTaskOptions((result.result as { options?: unknown } | undefined)?.options);
       if (platesFirst.length) showPhaseCards(platesFirst);
@@ -4019,7 +4075,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         const catalog = catalogFirst;
         const plates = platesFirst;
         if (plates.length) {
-          options = plates.map((recipe) => ({ id: recipe.id, title: recipe.title, minutes: recipe.minutes, why: `published ${meal}` }));
+          options = plates.map((recipe) => ({ id: recipe.id, title: recipe.title, minutes: recipe.minutes, why: recipe.cuisine || meal }));
           showPhaseCards(plates);
         } else if (!catalog && !result.ok) {
           replyWithRecipeFacts('I couldn’t reach the recipe catalog just now. Ask again in a moment.', spoken);
@@ -4191,7 +4247,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       rememberedChannel: sessionRef.current.constraints?.pricingChannel || 'pickup',
       awaitingItems: sessionRef.current.constraints?.awaitingPriceItems === true,
     });
-    if (price && !groceryOrderIntent(message)?.item) {
+    if (price && !nearbyZipPending.current && !groceryOrderIntent(message)?.item && groceryOrderIntent(message)?.kind !== 'nearby-retailers') {
       const epoch = opening.current;
       const turn = voiceTurn.current;
       push('user', message);
@@ -4329,13 +4385,36 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       replyWithRecipeFacts(speech, spoken);
       return true;
     }
-    const orderIntent = groceryOrderIntent(message);
+    const followupZip = nearbyZipPending.current && /^\s*\d{5}\s*[.!]?\s*$/.test(message) ? message.match(/\d{5}/)?.[0] : undefined;
+    nearbyZipPending.current = false;
+    const orderIntent = groceryOrderIntent(followupZip ? 'Find grocery stores near ' + followupZip : message);
     if (orderIntent) {
       const epoch = opening.current;
       const turn = voiceTurn.current;
       push('user', message);
       if (sessionRef.current.constraints?.driving) {
         replyWithRecipeFacts('I’ll keep your list here so you can review the cart when you’re parked.', spoken);
+        return true;
+      }
+      if (orderIntent.kind === 'nearby-retailers') {
+        const zip = orderIntent.zip || preferredZipRef.current || sessionRef.current.location || '';
+        if (!/^\d{5}$/.test(zip)) {
+          nearbyZipPending.current = true;
+          replyWithRecipeFacts('What’s your five-digit ZIP code? I’ll check which stores Instacart lists there.', spoken);
+          return true;
+        }
+        try {
+          const result = await requestJson<{ retailers: { key: string; name: string }[] }>(
+            `${getApiUrl()}/api/shopping/retailers?zip=${encodeURIComponent(zip)}&country=US`, {}, 'I couldn’t check nearby stores.', 12000);
+          if (epoch === opening.current && turn === voiceTurn.current) {
+            const names = result.retailers.slice(0, 8).map(store => store.name);
+            replyWithRecipeFacts(names.length
+              ? 'Instacart lists ' + names.join(', ') + ' near ' + zip + '. Ask me to open Instacart with your grocery list. Products, pickup or delivery times and final prices are confirmed there.'
+              : 'Instacart returned no stores for ' + zip + '. Try another ZIP code, or shop from your saved list.', spoken);
+          }
+        } catch (error) {
+          if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts(error instanceof Error ? error.message : 'I couldn’t check nearby stores.', spoken);
+        }
         return true;
       }
       const activeDraft = dictatedDraftRef.current || (pendingAskRef.current?.name === 'update_shopping_list' ? pendingAskRef.current : null);
@@ -4564,7 +4643,8 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         if (askingIngredients) {
           const scaled = servings ? recipeForServings(recipe, servings) : recipe;
           const ingredients = scaled.ingredients.map(item => {
-            const amount = amountLabel(item.amount, item.unit, item.name);
+            const shown = convertForDisplay(item.amount, item.unit, unitSystem);
+            const amount = shown.converted ? [shown.amount, shown.unit].filter(Boolean).join(' ') : amountLabel(shown.amount, shown.unit, item.name);
             return [item.name, amount].filter(Boolean).join(' · ');
           });
           replyWithRecipeFacts(`${recipe.title}${servings ? ` for ${servings}` : ''}\n${ingredients.join('\n')}${preview ? '\nI can save the measured items you need to buy.' : ''}`, spoken);
