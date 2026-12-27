@@ -217,6 +217,18 @@ export function techniqueQuestion(text) {
 }
 
 /** A question with no dish and no cooking request is not a recipe name. */
+// A question with no dish in it can still be about food: substitutes, measures, storage, doneness,
+// nutrition, or what Chloe can do. Those deserve a real answer, not "that's not a recipe request".
+const KITCHEN_QUESTION = /\b(?:instead of|substitut\w*|replace|swap|cups?|tablespoons?|tbsp|teaspoons?|tsp|ounces?|oz|grams?|pints?|quarts?|gallons?|pounds?|lbs?|fridge|freezer|refrigerat\w*|freeze|frozen|thaw|store|storing|leftovers?|expire[sd]?|spoil\w*|go bad|shelf life|done|undercooked|overcooked|raw|oven|stove|pan|pot|skillet|knife|egg|eggs|chicken|beef|pork|lamb|turkey|fish|salmon|shrimp|tofu|rice|pasta|noodles?|bread|flour|sugar|butter|milk|cream|cheese|yogurt|onions?|garlic|tomato(?:es)?|potato(?:es)?|vegetables?|veggies|fruits?|spices?|herbs?|salt|pepper|oil|vinegar|sauce|dough|yeast|calories?|protein|nutrition|vegan|vegetarian|gluten|dairy|allerg\w*|kitchen|groceries|grocery|cuisines?|ingredients?|prep|ahead|servings?|portions?|side dish(?:es)?|pair(?:s|ing)?|season(?:ing)?|mushy|soggy|burnt|bland|salty|spicy)\b/i;
+
+export function kitchenQuestion(text) {
+  const asked = tidy(text);
+  if (!asked) return false;
+  if (/^what (?:can|could|do) you (?:do|help)|^how can you help|^what are you able to do/i.test(asked)) return true;
+  if (/^how long (?:does|will|would|should) (?:it|this|that) (?:take|cook|need)\b/i.test(asked)) return true;
+  return KITCHEN_QUESTION.test(asked);
+}
+
 export function unrelatedQuestion(text) {
   const asked = tidy(text);
   if (!asked || dishToken(asked) || KITCHEN_REQUEST.test(asked)) return false;

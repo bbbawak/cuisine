@@ -15,6 +15,8 @@ export function commerceVoiceIntent(utterance,state) {
  // The saved grocery list, pantry inventory, and existing recipe price
  // comparison remain separate capabilities; never divert those requests.
  if(/\b(?:grocery|shopping) list\b|\b(?:pantry|fridge|freezer)\b/.test(t)&&!/\b(?:cart|basket|mealme)\b/.test(t))return null;
+ // Finding stores nearby is the store finder's job, not a basket update.
+ if(/\b(?:find|show|list|where are|nearby|nearest|closest|near me)\b.*\b(?:stores?|supermarkets?|markets?|grocers)\b/.test(t)&&!/\b(?:cart|basket|mealme|quote)\b/.test(t))return null;
  const explicit=/\b(?:shop|shopping|cart|basket|grocer(?:y|ies)|mealme|pickup|delivery|quote|order)\b/.test(t);
  if(/\b(?:place|submit|buy|purchase|pay for|checkout now)\b.*\b(?:order|cart|basket|groceries)\b/.test(t))return clarification('Order placement is disabled. I can prepare a quote for review, not purchase.');
  if(/^(?:approve|review|confirm) (?:this |the |current )?quote$/.test(t))return clarification('Review the exact current quote and use its approval card. A spoken phrase alone does not authorize purchase.');

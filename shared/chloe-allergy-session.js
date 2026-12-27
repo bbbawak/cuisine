@@ -39,7 +39,10 @@ export function captureAllergySession(session, disclosure) {
 }
 export function allergyMealDecision(message, session) {
   if(!(session?.allergies||[]).length||session.allergies.some(x=>!known.has(x)))return null;
-  const decision=mealDecision(message,session.mealTask,false);
+  // "What should I make tonight?" asks Chloe to pick a meal, the same as "pick dinner for me".
+  const meal=(String(message).match(/\b(breakfast|brunch|lunch|dinner)\b/i)?.[1]||'dinner').toLowerCase();
+  const asked=/\bwhat (?:should|can|could|do) (?:i|we) (?:make|cook|eat|have)\b|\bwhat(?:'s| is) for (?:breakfast|lunch|dinner)\b/i.test(message)&&!/\bwith\b/i.test(message)?`pick ${meal} for me`:message;
+  const decision=mealDecision(asked,session.mealTask,false);
   if(!decision?.natural||decision.pauseAction||decision.awaitingTime)return null;
   if(/\b(?:shop|order|buy|cart|checkout|price|grocery|list|delivery|pickup|reservation|restaurant|save|post|publish|timer|receipt|camera)\b/i.test(message))return null;
   return {...decision,avoid:[...new Set([...(decision.avoid||[]),...session.allergies])],allergenExclusions:[...new Set([...(decision.allergenExclusions||[]),...session.allergies])]};

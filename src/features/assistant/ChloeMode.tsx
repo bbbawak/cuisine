@@ -1423,7 +1423,20 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       }
       return true;
     }
+    // Items the cook names, a price check, or a general kitchen question suggest no dish and buy
+    // nothing, so the normal handlers answer them. Dish ideas and purchases stay screened above.
+    const askedTurn = interpretChefChatTurn(message, { previous: sessionRef.current.lastTurn });
+    if (/^(?:please )?(?:add|put) \S/i.test(message.trim())
+      || /\b(?:what(?:'s| is)|read|show)\b.*\b(?:grocery|shopping) list\b/i.test(message)
+      || dictatedGroceryItems(message)
+      || /\b(?:how much (?:is|are|do|does)|price of|prices? for)\b/i.test(message)
+      || (askedTurn.kind === 'chat' && ['food_question', 'technique', 'general'].includes(String(askedTurn.mode || '')))) return false;
     push('user', message);
+    // The week planner does not screen allergies reported in this chat, so say what Chloe can do instead.
+    if (/\bplan\b.*\b(?:week|dinners|meals|menu)\b/i.test(message)) {
+      replyWithRecipeFacts(`With the ${sessionRef.current.allergies.join(', ')} allergy you mentioned, I’ll pick one screened dinner at a time instead of a whole week. Ask “what should I make tonight?” and I’ll check each recipe’s written ingredients. Labels and cross-contact still need checking.`, spoken);
+      return true;
+    }
     replyWithRecipeFacts(allergyReviewReply, spoken);
     return true;
   };
@@ -1627,7 +1640,8 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           })),
         });
       }
-      return String(result?.reply || '').trim();
+      // The model sometimes writes Markdown; Chloe's bubble and voice show plain text.
+      return String(result?.reply || '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\((?:https?:)?[^)]*\)/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/^#{1,4}\s+/gm, '').replace(/^\s*[-*]\s+/gm, '• ').trim();
     };
     // Ask about allergies once, after a real answer, never instead of one. Saved allergies are already
     // enforced by the server, so the question is skipped when the household has any.
@@ -1936,7 +1950,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           ? clarifyHearOrEatLine()
           : turn.mode === 'mic_check'
             ? micCheckLine({ spoken, cooking })
-            : turn.mode === 'off_topic'
+            : turn.mode === 'off_topic' || turn.mode === 'food_question'
               ? 'I couldn’t answer that just now. You can try again.'
               : turn.mode === 'general' || turn.mode === 'technique'
                 ? String(turn.line || 'That’s not a recipe request, so I won’t look up a dish for it.')
@@ -3139,8 +3153,11 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   };
 
   const handleInventoryTurn = async (message: string, spoken: boolean) => {
+    // "I have eggs, spinach and onions. What can I cook?" names foods and asks for ideas in one turn.
+    const trailingAsk = message.match(/^(.+?)[.!,;]?\s+(?:so )?(?:what (?:can|could|should) (?:i|we) (?:cook|make)(?: with (?:that|those|them|it|these))?|any ideas)\s*[?.!]*$/i);
+    const stated = trailingAsk ? trailingAsk[1].trim() : message;
     const brief = pantryMealBrief(message);
-    let intent = brief ? { kind: 'ideas' as const } : inventoryIntent(message);
+    let intent = brief || trailingAsk ? { kind: 'ideas' as const } : inventoryIntent(message);
     const memory = inventoryThread.current;
     const task = sessionRef.current.constraints?.pantryMeal;
     let progression = memory.active && !intent ? pantryProgressIntent(message) : '';
@@ -3176,7 +3193,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     }
     const wasAwaitingItems = memory.awaitingItems;
     const lastChloe = [...linesRef.current].reverse().find(line => line.role === 'chloe');
-    const statement = spokenPantryStatement(message, {
+    const statement = spokenPantryStatement(stated, {
       inKitchenConversation: memory.active || memory.awaitingItems ||
         /\b(?:ingredients|pantry|fridge|what (?:you|do you) have)\b/i.test(lastChloe?.text || ''),
     });

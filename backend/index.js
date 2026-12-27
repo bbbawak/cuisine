@@ -3899,6 +3899,7 @@ app.post('/api/agent', async (req, res) => {
     // An empty OpenAI balance is named, so Chloe can say why she is using short built-in answers.
     const credit = Number(error?.status) === 429 && /insufficient_quota|credit_balance|billing/i.test(`${error?.code || ''} ${error?.error?.code || ''} ${error?.message || ''}`);
     if (credit) console.warn('agent: OpenAI account has no credit');
+    else console.warn('agent failed:', String(error?.stack || error?.message || error).split('\n').slice(0, 14).join(' | ').slice(0, 2000));
     res.status(credit ? 503 : 502).json({ error: credit ? 'The AI service is out of credit.' : 'The assistant could not answer just now. Please try again.', reason: credit ? 'ai_credit' : 'unavailable' });
   }
 });

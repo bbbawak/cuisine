@@ -5,7 +5,7 @@
 import { cuisinePlace } from './world.js';
 import { hungerBanterLine, isCasualHello, isChefDirectedChat, isFakeHearDish, isMicCheck, isSocialConversation, isWalkThrough, mealForHour, splitMicCheckRequest, stripChefAddress } from './chef-voice.js';
 import { canDispatchRecipeLookup } from './chloe-voice-gate.js';
-import { interpretCookingRequest, QUICK_MINUTES, techniqueQuestion, unrelatedQuestion } from './cooking-intent.js';
+import { interpretCookingRequest, kitchenQuestion, QUICK_MINUTES, techniqueQuestion, unrelatedQuestion } from './cooking-intent.js';
 import { softenSpeechTypos } from './chef-conversation.js';
 import { parseWeekPlanMove, parseWeekPlanQuery, parseWeekPlanSave } from './week-plan-agent.js';
 import { lifeCareTurn } from './chloe-care.js';
@@ -821,6 +821,15 @@ export function interpretChefChatTurn(input, context = {}) {
       line: `${askedTechnique.name}: ${askedTechnique.how} ${askedTechnique.ready}`.replace(/\s+/g, ' ').trim(),
       constraints: priorConstraints,
       reason: 'Technique explanation from the written guide, not a recipe lookup.',
+    };
+  }
+  if (unrelatedQuestion(softened) && kitchenQuestion(softened) && !/\btimer\b/i.test(softened)) {
+    return {
+      kind: 'chat',
+      mode: 'food_question',
+      original,
+      constraints: priorConstraints,
+      reason: 'A food or kitchen question without a dish: answered in conversation.',
     };
   }
   if (unrelatedQuestion(softened)) {
