@@ -2216,6 +2216,17 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       setNote('Microphone ready. Connecting live voice…');
       return;
     }
+    if (type === 'microphone.silent') {
+      const device = String(event?.device || '').replace(/^Default - /, '').slice(0, 80);
+      logVoice('mic-silent', device);
+      setNote(`I can’t hear anything from ${device ? `“${device}”` : 'your microphone'}. Pick a working microphone from the mic icon in your browser’s address bar, and check that your computer allows this browser to use the microphone. You can type meanwhile.`);
+      return;
+    }
+    if (type === 'microphone.sound') {
+      logVoice('mic-sound');
+      setNote('I can hear you now. Go ahead.');
+      return;
+    }
     if (type === 'realtime.negotiating') {
       logVoice('realtime-negotiating');
       setNote('Microphone ready. Opening the live voice connection…');

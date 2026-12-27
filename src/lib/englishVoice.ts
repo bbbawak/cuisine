@@ -213,7 +213,12 @@ function voiceChunks(text: string) {
 }
 
 // After the hosted voice misses, speak with the device immediately instead of waiting again.
+// A slow reply (cold server) only skips briefly; a missing key or used-up allowance skips longer.
 let skipRemoteUntil = 0;
+let remoteVoiceHeard = false;
+const skipFor = (reason: string) => {
+  skipRemoteUntil = Date.now() + (/^(?:not_configured|rejected|quota)$/.test(reason) ? 3 * 60 * 1000 : 20 * 1000);
+};
 
 function fetchClip(text: string) {
   if (Date.now() < skipRemoteUntil) return Promise.resolve({ audio: '', reason: 'timeout' });
@@ -221,19 +226,20 @@ function fetchClip(text: string) {
     `${getApiUrl()}/api/voice/tts`,
     { method: 'POST', body: JSON.stringify({ text }) },
     'English voice is unavailable.',
-    // A slow voice service must not leave her silent. Two seconds, then the device voice.
-    2000,
+    // A slow voice service must not leave her silent, but the first clip of a visit can wait for a
+    // waking server (measured 4.6 s cold, 0.35 s warm) instead of dropping to the robotic device voice.
+    remoteVoiceHeard ? 3000 : 6500,
   ).then((body) => {
     const audio = body?.audioBase64 || '';
-    if (!audio) skipRemoteUntil = Date.now() + 3 * 60 * 1000;
-    return { audio, reason: audio ? '' : body?.reason || 'unavailable' };
+    const reason = audio ? '' : body?.reason || 'unavailable';
+    if (audio) remoteVoiceHeard = true;
+    else skipFor(reason);
+    return { audio, reason };
   })
     .catch((error: { body?: { reason?: string }; status?: number; message?: string }) => {
-      skipRemoteUntil = Date.now() + 3 * 60 * 1000;
-      return {
-        audio: '',
-        reason: error?.body?.reason || (/too long/i.test(String(error?.message || '')) ? 'timeout' : error?.status ? 'unavailable' : 'network'),
-      };
+      const reason = error?.body?.reason || (/too long/i.test(String(error?.message || '')) ? 'timeout' : error?.status ? 'unavailable' : 'network');
+      skipFor(reason);
+      return { audio: '', reason };
     });
 }
 
