@@ -2047,6 +2047,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   const browserVoiceOn = useRef(false);
   const browserVoiceGeneration = useRef(0);
   const browserNoSpeechRetries = useRef(0);
+  const unclearLiveTurns = useRef(0);
   const browserRecognition = () => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return null;
     const scope = window as unknown as { SpeechRecognition?: new () => any; webkitSpeechRecognition?: new () => any };
@@ -2097,9 +2098,9 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       browserListener.current = null;
       owner.stop();
       setInterim('');
-      if (browserNoSpeechRetries.current < 1) {
+      if (browserNoSpeechRetries.current < 6) {
         browserNoSpeechRetries.current += 1;
-        setNote('I didn’t catch that. Listening once more through your browser.');
+        setNote('Still listening through your browser. Go ahead whenever you’re ready.');
         // Allow the ended recognizer to be released before opening another one.
         setTimeout(() => { if (browserVoiceCurrent(generation)) listenWithBrowser(generation); }, 150);
       } else browserVoiceFailed(generation, 'I didn’t catch that. Tap the microphone to retry, or type.');
@@ -2154,6 +2155,21 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     setNote('Live voice is unavailable, so I’m listening through your browser. Speak now.');
     listenWithBrowser(generation);
     // A supported browser that failed to start has already shown its own precise error.
+    return true;
+  };
+
+  // Two unclear live turns in a row (empty, noise, failed or stalled transcription) usually
+  // mean this microphone and the live transcriber disagree. Chrome's own recognizer is a
+  // different engine; switch to it rather than leaving the cook unheard.
+  const unclearLiveTurn = () => {
+    unclearLiveTurns.current += 1;
+    if (unclearLiveTurns.current < 2 || !keepListening.current || !browserRecognition()) return false;
+    unclearLiveTurns.current = 0;
+    logVoice('switch-to-browser-voice');
+    stopRealtime();
+    keepListening.current = false;
+    if (!startBrowserVoice()) return false;
+    setNote('I’m having trouble hearing you clearly, so I switched to your browser’s speech recognition. Speak now.');
     return true;
   };
 
@@ -2254,6 +2270,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           speechDeadline.current.wait(String(event.item_id || ''), 6500, () => {
             if (!keepListening.current || !realtime.current) return;
             logVoice('transcription-timeout');
+            if (unclearLiveTurn()) return;
             setNote('I detected speech, but the words haven’t come through. You can speak again or type.');
           });
         }
@@ -2265,6 +2282,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       if (keepListening.current) {
         logVoice('transcription-failed', String(event?.error?.message || event?.error?.code || event?.error?.type || 'no-detail').replace(/sk-[A-Za-z0-9_-]+/g, '').slice(0, 140));
         connectionClearAudio(realtime.current);
+        if (unclearLiveTurn()) return;
         setPhase('listening');
         setNote('I caught sound but couldn’t make out the words. You can try again or type.');
       }
@@ -2291,6 +2309,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         if (keepListening.current && !playingRef.current) {
           logVoice('transcription-empty');
           connectionClearAudio(connection);
+          if (unclearLiveTurn()) return;
           setPhase('listening');
           setNote('I caught sound but couldn’t make out the words. You can try again or type.');
         }
@@ -2357,8 +2376,10 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         }
         if (id) connection.send({ type: 'conversation.item.delete', item_id: id });
         logVoice('room-audio-ignored', said);
+        unclearLiveTurn();
         return;
       }
+      unclearLiveTurns.current = 0;
       roomSpeech.current = { awaiting: false, earlierPlayback: false, responseStartedForSpeech: false, clientCut: true, providerCut: false };
       voiceSeenAt.current = Date.now();
       voiceTurn.current += 1;
