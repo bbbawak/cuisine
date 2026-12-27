@@ -24,7 +24,7 @@ import { pantryMealProgress, pantryProgressIntent } from '../../../shared/chloe-
 import { reviewedDraftCommand, asksForActionHistory, asksForChloeActions, chloeActions, dictatedGroceryItems, groceryDictationPrompt, restoreDictatedList } from '../../../shared/chloe-actions';
 import { kitchenReadSpeech } from '../../../shared/kitchen-read.js';
 import { voiceDeadline } from '../../../shared/voice-deadlines.js';
-import { acceptTranscript, commandsAfterTranscript, playbackInterruptEvents } from '../../../shared/voice-session-clock.js';
+import { acceptTranscript, foreignScriptNoise, commandsAfterTranscript, playbackInterruptEvents } from '../../../shared/voice-session-clock.js';
 import { transcriptionUpdate } from '../../../shared/chloe-transcription.js';
 import { phase3Ask, phase3CreoleAck, phase3CreoleStep, phase3DiscoveryLine, phase3EruLine, phase3MbongoLine, phase3PantryLine, phase3Second, phase3Shortlist } from '../../../shared/chloe-phase3.js';
 import { phase4Ask, phase4PhotoAsk, phase4Subject } from '../../../shared/chloe-phase4.js';
@@ -2273,7 +2273,10 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     if (type === 'conversation.item.input_audio_transcription.completed') {
       speechDeadline.current.resolve(String(event.item_id || ''));
       const id = String(event.item_id || '');
-      const said = String(event.transcript || '').trim();
+      const heardRaw = String(event.transcript || '').trim();
+      const noise = foreignScriptNoise(heardRaw, { cuisine: String(sessionRef.current.lastTurn?.constraints?.countryName || sessionRef.current.lastTurn?.cuisine || '') });
+      if (noise) logVoice('foreign-script-noise', heardRaw.slice(0, 60));
+      const said = noise ? '' : heardRaw;
       logVoice(said ? 'transcript' : 'transcription-empty', said.slice(0, 140));
       const transcript = acceptTranscript(captions.current, id, said);
       if (!transcript.accept && transcript.reason === 'duplicate') {

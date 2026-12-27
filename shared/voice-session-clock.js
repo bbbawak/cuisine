@@ -114,6 +114,21 @@ export function acceptTranscript(seen, id, text) {
   return { accept: true, reason: 'new' };
 }
 
+/**
+ * Chloe speaks English, French or Haitian Creole, all in Latin script. The speech model
+ * sometimes writes a short mumble or room noise in another script ("Угу, ок..") even when
+ * pinned to English. A short transcript with no Latin letters is noise, not a request,
+ * except a Senegalese dish name the model spelled in Cyrillic, which Chloe asks about.
+ */
+export function foreignScriptNoise(text, { cuisine = '' } = {}) {
+  const said = String(text || '').trim();
+  if (!said || /\p{Script=Latin}/u.test(said)) return false;
+  if (!/\p{L}/u.test(said)) return false;
+  if (said.split(/\s+/).length > 4) return false;
+  if (/\p{Script=Cyrillic}/u.test(said) && /senegal/i.test(String(cuisine))) return false;
+  return true;
+}
+
 /** Our client does not close capture because eight minutes elapsed. */
 export function voiceCaptureStillOpen({ trackEnded = false, connectionState = 'connected' } = {}) {
   if (trackEnded) return false;
