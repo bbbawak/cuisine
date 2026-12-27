@@ -9,7 +9,8 @@ import { sharedGroceryHandlers } from './shared-grocery-routes.js';
 import { krogerCallback, krogerRoutes } from './kroger-routes.js';
 import { canSendChloePhoto, isHotOilPhoto } from '../shared/chloe-photo-intent.js';
 import { createInstacartList, nearbyInstacartStores } from './grocery-checkout.js';
-import { nearbyInstacartRetailers } from './shopping-discovery.js';
+import { nearbyInstacartRetailers, nearbyKrogerRetailers } from './shopping-discovery.js';
+import { krogerClientToken, krogerLocationsNear } from './kroger-checkout.js';
 import { findRestaurants } from './restaurant-search.js';
 import { buildGroceryComparison } from './grocery-deals.js';
 import { liveMealLookup, runMealSearch } from './meal-search.js';
@@ -3619,9 +3620,16 @@ app.get('/api/shopping/retailers', async (req, res) => {
     if (database && (!await database.consumeLimit(`shopping-retailers:${lookupBucket(req)}`, 20, 3600) || !await database.consumeLimit('shopping-retailers:total', 300, 3600))) {
       return res.status(429).json({ error: 'Please wait before checking nearby stores again.' });
     }
+    const instacartKey = process.env.INSTACART_RETAILERS_API_KEY || process.env.INSTACART_API_KEY;
+    if (!instacartKey?.trim() && process.env.KROGER_CLIENT_ID && process.env.KROGER_CLIENT_SECRET) {
+      return res.json(await nearbyKrogerRetailers({
+        postalCode: req.query.zip, clientId: process.env.KROGER_CLIENT_ID, clientSecret: process.env.KROGER_CLIENT_SECRET,
+        token: krogerClientToken, locations: krogerLocationsNear,
+      }));
+    }
     res.json(await nearbyInstacartRetailers({
       postalCode: req.query.zip, countryCode: req.query.country || 'US',
-      apiKey: process.env.INSTACART_RETAILERS_API_KEY || process.env.INSTACART_API_KEY,
+      apiKey: instacartKey,
       development: process.env.INSTACART_ENV === 'development',
     }));
   } catch (error) {

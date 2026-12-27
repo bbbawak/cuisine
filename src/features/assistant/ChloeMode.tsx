@@ -29,7 +29,7 @@ import { transcriptionUpdate } from '../../../shared/chloe-transcription.js';
 import { phase3Ask, phase3CreoleAck, phase3CreoleStep, phase3DiscoveryLine, phase3EruLine, phase3MbongoLine, phase3PantryLine, phase3Second, phase3Shortlist } from '../../../shared/chloe-phase3.js';
 import { phase4Ask, phase4PhotoAsk, phase4Subject } from '../../../shared/chloe-phase4.js';
 import { namedTimerRequest } from '../../../shared/chloe-voice-pack.js';
-import { interpretCookingRequest } from '../../../shared/cooking-intent.js';
+import { foodTalk, interpretCookingRequest } from '../../../shared/cooking-intent.js';
 import {
   mealDecision,
   mealFamily,
@@ -991,7 +991,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         title: 'Groceries: ' + items.slice(0, 3).map(item => item.name).join(', ').slice(0, 150),
         savedAt: now.toISOString(), items };
       setDictatedDraft(list);
-      if (answering || !/^(?:please )?save\b/i.test(message.trim())) replyWithRecipeFacts('I have ' + items.map(item => [item.amount, item.name].filter(Boolean).join(' ')).join(', ') + '. Save this list?', spoken);
+      if (answering || !/^(?:please )?save\b/i.test(message.trim())) replyWithRecipeFacts('Your list: ' + items.map(item => [item.amount, item.name].filter(Boolean).join(' ')).join(', ') + '. Save this list?', spoken);
       else await saveDictation(list, spoken);
       return true;
     }
@@ -1303,6 +1303,13 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   };
 
   const runShopUtterance = async (message: string, spoken: boolean) => {
+    // Cuisine never places orders (quotes only), so there is no order history to read. Say where orders live.
+    if (/^(?:(?:can you |please )?(?:check|show|track|find)|where(?:'s| is| are)|what(?:'s| is) the status of)\b.*\border(?:s)?\b/i.test(message.trim()) && !/\b(?:place|make|start|submit)\b/i.test(message)) {
+      if (spoken) { ownedVoice.current = { turn: voiceTurn.current, text: '' }; replyQueue.current?.blockForServerReply(); }
+      push('user', message);
+      replyWithRecipeFacts('Cuisine hasn’t placed any orders for you. Ordering is turned off here, so there’s nothing to track. If you checked out on Kroger or Instacart, the order is in that app. I can read your saved grocery list.', spoken);
+      return true;
+    }
     const blocked = commerceBlock(message);
     const edit = blocked ? null : shopUtterance(message);
     if (!blocked && !edit) return false;
@@ -2140,6 +2147,12 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       browserListener.current = null;
       browserNoSpeechRetries.current = 0;
       setInterim('');
+      // Same filters as live voice: foreign-script noise and room talk get silence, and she keeps listening.
+      if (foreignScriptNoise(heard, { cuisine: String(sessionRef.current.lastTurn?.constraints?.countryName || sessionRef.current.lastTurn?.cuisine || '') }) || (!foodTalk(heard) && !/^(?:yes|yeah|yep|yup|no|nope|okay|ok|sure|next|repeat|back|go back|stop|pause|continue|resume|done|cancel|save|send|thanks?|thank you|hi|hello|hey|good morning|good evening|can you hear|what can you)\b/i.test(heard.trim()))) {
+        logVoice('room-talk-ignored', heard.slice(0, 80));
+        listenWithBrowser(generation);
+        return;
+      }
       const before = linesRef.current.at(-1)?.id || 0;
       setPhase('thinking');
       try { await answer(heard, () => browserVoiceCurrent(generation)); }
@@ -2490,6 +2503,8 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       // Prices, store lookups and a ZIP answer belong to the grocery handler below, not to small talk.
       const groceryOwned = Boolean(priceTalk) || Boolean(groceryOrderIntent(said)) || (nearbyZipPending.current && /^\s*\d{5}\s*[.!]?\s*$/.test(said));
       if (plan.route === 'local' && !groceryOwned) {
+        // Room talk that isn't food and isn't addressed to Chloe gets silence, not "not a recipe request".
+        if (plan.kind === 'general' && !foodTalk(said)) { logVoice('room-talk-ignored', said.slice(0, 80)); return; }
         speakLocalTurn(said, plan.kind);
         return;
       }
@@ -2649,13 +2664,16 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         }
         return;
       }
+      // Only food, cooking, shopping or planning talk (or her name) reaches the model. Anything else was
+      // probably said to someone else in the room; answering it produced invented cooking advice.
+      if (!foodTalk(said)) { logVoice('room-talk-ignored', said.slice(0, 80)); return; }
       push('user', said);
       ownedVoice.current = null;
       dropModelCaption.current = false;
       connection.send({
         type: 'response.create',
         response: {
-          instructions: 'Answer the cook’s last sentence about cooking. Do not mention language or translation. You cannot see the kitchen. Do not say you see a pot, a stove, a sauce, or food simmering.',
+          instructions: spokenInstructions('Answer the cook’s last sentence about cooking in American English only. Do not mention language or translation. Do not say you see a pot, a stove, a sauce, or food simmering, and do not invent how long anything has cooked.'),
         },
       });
       return;
@@ -4453,14 +4471,20 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         const zip = orderIntent.zip || preferredZipRef.current || sessionRef.current.location || '';
         if (!/^\d{5}$/.test(zip)) {
           nearbyZipPending.current = true;
-          replyWithRecipeFacts('What’s your five-digit ZIP code? I’ll check which stores Instacart lists there.', spoken);
+          replyWithRecipeFacts('What’s your five-digit ZIP code? I’ll check which stores are near you.', spoken);
           return true;
         }
         try {
-          const result = await requestJson<{ retailers: { key: string; name: string }[] }>(
+          const result = await requestJson<{ retailers: { key: string; name: string }[]; provider?: string }>(
             `${getApiUrl()}/api/shopping/retailers?zip=${encodeURIComponent(zip)}&country=US`, {}, 'I couldn’t check nearby stores.', 12000);
           if (epoch === opening.current && turn === voiceTurn.current) {
-            const names = result.retailers.slice(0, 8).map(store => store.name);
+            const names = result.retailers.slice(0, result.provider === 'kroger' ? 4 : 8).map(store => store.name);
+            if (result.provider === 'kroger') {
+              replyWithRecipeFacts(names.length
+                ? `Kroger stores near ${zip}: ${names.join('; ')}. That list is Kroger’s own stores only. I can check prices there, or you can ask for egg or milk prices to compare other chains.`
+                : `Kroger lists no stores near ${zip}. Try another ZIP code.`, spoken);
+              return true;
+            }
             replyWithRecipeFacts(names.length
               ? 'Instacart lists ' + names.join(', ') + ' near ' + zip + '. Ask me to open Instacart with your grocery list. Products, pickup or delivery times and final prices are confirmed there.'
               : 'Instacart returned no stores for ' + zip + '. Try another ZIP code, or shop from your saved list.', spoken);

@@ -229,6 +229,16 @@ export function kitchenQuestion(text) {
   return KITCHEN_QUESTION.test(asked);
 }
 
+// Spoken words reach Chloe's model only when they are about food, cooking, shopping or planning,
+// or name her. Room talk ("what about work switch here?") gets silence, not a made-up answer.
+export function foodTalk(text) {
+  const asked = tidy(text);
+  if (!asked) return false;
+  if (/\bchloe\b/i.test(asked) || /^(?:please )?(?:add|remove|buy|get me)\b/i.test(asked)) return true;
+  return KITCHEN_REQUEST.test(asked) || KITCHEN_QUESTION.test(asked) || dishToken(asked)
+    || /\b(?:timer|step|steps|list|store|stores|price|prices|order|orders|deliver(?:y|ed)?|pickup|plan|menu|guests?|servings?|serve|taste|heat|boil(?:ing)?|simmer(?:ing)?|cooking|recipe)\b/i.test(asked);
+}
+
 export function unrelatedQuestion(text) {
   const asked = tidy(text);
   if (!asked || dishToken(asked) || KITCHEN_REQUEST.test(asked)) return false;

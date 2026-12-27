@@ -10,8 +10,9 @@ export function groceryOrderIntent(message) {
   if (!text) return null;
   const fulfillment = /\b(?:pickup|pick up)\b/.test(text) ? 'pickup' : /\bdelivery\b/.test(text) ? 'delivery' : undefined;
   // Which retailers serve an area. Not a price comparison and never an order.
-  if (/\b(?:grocery stores|supermarkets|retailers|stores)\b/.test(text)
-    && /\b(?:near|nearby|around|available|which|find|show|list)\b/.test(text)
+  if (/\b(?:grocery stores?|supermarkets?|retailers|stores?|grocer(?:y|s))\b/.test(text)
+    && /\b(?:near|nearby|nearest|closest|around|available|which|find|show|list|where)\b/.test(text)
+    && !/\b(?:add|put|save|order|cart|basket)\b/.test(text)
     && !/\b(?:price|prices|cheapest|compare|cheaper|cost|budget)\b/.test(text)
     && !/\b(?:do not|don t|never|cancel|stop)\b/.test(text)) {
     return { kind: 'nearby-retailers', zip: text.match(/\b\d{5}\b/)?.[0] };

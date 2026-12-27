@@ -32,3 +32,18 @@ export async function nearbyInstacartRetailers({ postalCode, countryCode = 'US',
   }
   return { postalCode: postal, countryCode: country, retailers, provider: 'instacart', checkedAt: new Date().toISOString() };
 }
+
+// Without an Instacart key, Kroger's own store locator still answers "which stores are near me?".
+// It lists Kroger-family stores only, and says so.
+export async function nearbyKrogerRetailers({ postalCode, clientId, clientSecret, token, locations }) {
+  const postal = String(postalCode || '').trim();
+  if (!/^\d{5}$/.test(postal)) throw fail(400, 'Enter a five-digit US ZIP code.');
+  if (!clientId || !clientSecret) throw fail(503, 'Nearby retailer discovery is not connected. You can still choose a store on Instacart.');
+  let stores;
+  try { stores = await locations(postal, await token({ clientId, clientSecret })); }
+  catch { throw fail(502, 'Kroger could not return nearby stores just now. Try again shortly.'); }
+  return {
+    postalCode: postal, countryCode: 'US', provider: 'kroger', checkedAt: new Date().toISOString(),
+    retailers: stores.slice(0, 8).map((store) => ({ key: `kroger-${store.id}`, name: store.label || store.name })),
+  };
+}

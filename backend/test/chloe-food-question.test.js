@@ -67,3 +67,39 @@ describe('Chloe user-sweep fixes', () => {
     assert.match(CHLOE_SYSTEM, /Poultry 165°F/);
   });
 });
+
+describe('Chloe real-room fixes (owner transcript, Dec 27)', () => {
+  it('stays quiet for room talk and still hears food requests', async () => {
+    const { foodTalk } = await import('../../shared/cooking-intent.js');
+    for (const said of ['Is it no? Mm.', 'What is the Saturday.', "Oh, what about work switch here? Because it's not gonna work in this second.", "One second, so I'm good with Thursday, breaking Friday or Friday breaking Saturday.", 'Wait, wait, wait, how many bottles do you get him?']) {
+      assert.equal(foodTalk(said), false, said);
+    }
+    for (const said of ['What should I cook?', 'Make a grocery list', 'Add apples', 'Find a store near 30303', 'Is the sauce thick enough?', 'Chloe, what time is it?']) {
+      assert.equal(foodTalk(said), true, said);
+    }
+  });
+
+  it('treats a bare "what should I cook?" as ideas for today, not a pantry check', async () => {
+    const { mealPlanningIntent } = await import('../../shared/chloe-meal-task.js');
+    assert.equal(mealPlanningIntent('What should I cook?'), 'today');
+    assert.equal(mealPlanningIntent('What should I cook tonight?'), 'tonight');
+    assert.equal(mealPlanningIntent('What can I cook with what I have?'), '');
+  });
+
+  it('tells the voice model to answer only in English', async () => {
+    const source = (await import('node:fs')).readFileSync(new URL('../voice-realtime.js', import.meta.url), 'utf8');
+    assert.match(source, /Speak only American English/);
+  });
+
+  it('lists nearby Kroger stores when Instacart is not configured', async () => {
+    const { nearbyKrogerRetailers } = await import('../shopping-discovery.js');
+    const result = await nearbyKrogerRetailers({
+      postalCode: '30303', clientId: 'id', clientSecret: 'secret',
+      token: async () => 'token',
+      locations: async (zip) => [{ id: '01100459', name: 'Kroger', label: 'Kroger - Ponce · 725 Ponce de Leon Ave NE · Atlanta' }],
+    });
+    assert.equal(result.provider, 'kroger');
+    assert.match(result.retailers[0].name, /Ponce/);
+    await assert.rejects(nearbyKrogerRetailers({ postalCode: '30303', token: async () => 't', locations: async () => [] }), /not connected/);
+  });
+});
