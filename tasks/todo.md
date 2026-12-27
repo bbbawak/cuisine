@@ -160,3 +160,19 @@ Expected behavior: one branch that contains all working local code plus ChatGPT'
 - [x] v2 one-line store address now parsed to city/state only (Kroger - Glenwood → Atlanta, GA).
 - [ ] Known gap: product-level grocery search not wired (store search only).
 - Evidence type: local API + live provider. Production: pending (key not in Vercel).
+
+## Dec 27 — "Chloe doesn't respond" (Mac Chrome, stays on LISTENING)
+
+- Live site, fake-audio Chrome: Chloe heard a recorded egg-price question and answered with store prices (server path OK).
+- Live site, Chrome on the real Mac mic: realtime connected, LISTENING, but mic peak level 0 — exact digital silence, no transcript, no reply. (This harness's own mic access is blocked by macOS, so it can't prove the user's cause; it does reproduce the symptom.)
+- Gap: Chloe gave no sign that her input was silent. Fix in `src/lib/voiceTransport.web.ts` + `ChloeMode.tsx`: after 8 s of exact zeros on an enabled, running track, emit `microphone.silent` with the device label; Chloe names the mic and says how to switch; `microphone.sound` clears it.
+- Verified on local build: note shows "I can't hear anything from “MacBook Pro Microphone (Built-in)”…", voice stays LISTENING. `tsc` clean.
+- [ ] Commit/push/production deploy — blocked on permission.
+- [ ] Physical check on the user's Mac Chrome: mic selection (address-bar mic icon, chrome://settings/content/microphone) and macOS Privacy & Security › Microphone › Google Chrome.
+- Follow-up (same day): user saw "I heard “Угу, ок..” Which dish did you mean?" then "I caught sound but couldn’t make out the words", and "still not working".
+  - Live site, Chrome with fake audio at 0 / −20 / −35 dB: question transcribed word for word and answered each time → volume alone is not the cause; server path OK.
+  - Gate check (`admitChloeAudio`): everyday requests ("Hello", "What should I cook tonight?", "How much are eggs?") are admitted; garbled transcripts ("Enebahanan.") are ignored silently.
+  - Fix: two unclear live turns in a row (empty, foreign-script noise, failed/stalled transcription, or ignored garble) switch Chloe to Chrome's SpeechRecognition with a note; browser mode now keeps listening ~1 min (6 no-speech retries) instead of giving up after 2.
+  - Verified locally: mumble ×2 → `switch-to-browser-voice` + note. Blocked: Playwright Chrome's SpeechRecognition never returns words from fake audio, so the browser-recognizer leg is unverified here; needs the user's real Chrome.
+  - Still pending: user's `window.__chloeVoice` log from their Chrome.
+- Nine-request spoken sweep (Chrome fake audio from `say`, 16 s gaps). Live before fix: 7 pass; dinner ideas all alphabetical "A" titles; "eggs near 30303" transcribed as "$30,303" so Chloe re-asked for a ZIP. Fixed: whole-catalog discover seed per ask; `normalizeSpokenZip` after location words. Local after fix: 9/9 (hear-check, varied ideas, jollof step 1, next step, 5-min timer, time left, egg prices near 30303, milk+bread added, Italian in Atlanta → Dining). Backend 464 passing (chloe/voice/grocery/zip/price).

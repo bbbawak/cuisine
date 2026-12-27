@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { activeCookRecall } from '../../shared/chloe-turn-repair.js';
-import { acceptTranscript, foreignScriptNoise } from '../../shared/voice-session-clock.js';
+import { acceptTranscript, foreignScriptNoise, normalizeSpokenZip } from '../../shared/voice-session-clock.js';
 import { admitChloeAudio } from '../../shared/chloe-voice-gate.js';
 import {
   groceryPriceVoiceIntent,
@@ -72,5 +72,19 @@ describe('foreign-script noise in an English voice session', () => {
   it('keeps a Cyrillic dish name during a Senegalese conversation for the Thieboudienne check', () => {
     assert.equal(foreignScriptNoise('Севюджен', { cuisine: 'Senegalese' }), false);
     assert.equal(foreignScriptNoise('Севюджен', { cuisine: 'Italian' }), true);
+  });
+});
+
+describe('spoken ZIP codes written as money', () => {
+  it('turns a five-digit amount after a location word back into a ZIP', () => {
+    assert.equal(normalizeSpokenZip('How much are eggs near $30,303?'), 'How much are eggs near 30303?');
+    assert.equal(normalizeSpokenZip('My ZIP code is 30,253.'), 'My ZIP code is 30253.');
+    assert.equal(normalizeSpokenZip('Find stores in $30,309.00'), 'Find stores in 30309');
+  });
+  it('leaves real money and other numbers alone', () => {
+    assert.equal(normalizeSpokenZip('Keep it under $30,000 a year'), 'Keep it under $30,000 a year');
+    assert.equal(normalizeSpokenZip('Eggs cost $3.99'), 'Eggs cost $3.99');
+    assert.equal(normalizeSpokenZip('I paid $12,500 at the store'), 'I paid $12,500 at the store');
+    assert.equal(normalizeSpokenZip('near 30303'), 'near 30303');
   });
 });

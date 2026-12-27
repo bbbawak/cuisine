@@ -24,7 +24,7 @@ import { pantryMealProgress, pantryProgressIntent } from '../../../shared/chloe-
 import { reviewedDraftCommand, asksForActionHistory, asksForChloeActions, chloeActions, dictatedGroceryItems, groceryDictationPrompt, restoreDictatedList } from '../../../shared/chloe-actions';
 import { kitchenReadSpeech } from '../../../shared/kitchen-read.js';
 import { voiceDeadline } from '../../../shared/voice-deadlines.js';
-import { acceptTranscript, foreignScriptNoise, commandsAfterTranscript, playbackInterruptEvents } from '../../../shared/voice-session-clock.js';
+import { acceptTranscript, foreignScriptNoise, normalizeSpokenZip, commandsAfterTranscript, playbackInterruptEvents } from '../../../shared/voice-session-clock.js';
 import { transcriptionUpdate } from '../../../shared/chloe-transcription.js';
 import { phase3Ask, phase3CreoleAck, phase3CreoleStep, phase3DiscoveryLine, phase3EruLine, phase3MbongoLine, phase3PantryLine, phase3Second, phase3Shortlist } from '../../../shared/chloe-phase3.js';
 import { phase4Ask, phase4PhotoAsk, phase4Subject } from '../../../shared/chloe-phase4.js';
@@ -2291,7 +2291,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     if (type === 'conversation.item.input_audio_transcription.completed') {
       speechDeadline.current.resolve(String(event.item_id || ''));
       const id = String(event.item_id || '');
-      const heardRaw = String(event.transcript || '').trim();
+      const heardRaw = normalizeSpokenZip(String(event.transcript || '').trim());
       const noise = foreignScriptNoise(heardRaw, { cuisine: String(sessionRef.current.lastTurn?.constraints?.countryName || sessionRef.current.lastTurn?.cuisine || '') });
       if (noise) logVoice('foreign-script-noise', heardRaw.slice(0, 60));
       const said = noise ? '' : heardRaw;
@@ -4089,10 +4089,11 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       };
       sessionRef.current = mergeChloeSession(sessionRef.current, { mealTask: task });
       const mealNow = new Date().getHours() < 14 ? 'lunch' : 'dinner';
-      const catalogFirst = await searchPublishedCatalog({ q: '', meal: mealNow }, 0).catch(() => null);
-      // The catalog page is alphabetical. Rotate daily and vary the cuisine instead of always offering the first three.
-      const pool = (catalogFirst?.recipes || []).filter((recipe) => recipe?.id && recipe?.title && !isMealSide(recipe, mealNow));
       const day = Math.floor(Date.now() / 86400000);
+      // A plain catalog page is alphabetical (every pick started with "A"). The discover seed draws
+      // from the whole catalog; a fresh seed per ask gives new ideas when the cook asks again.
+      const catalogFirst = await searchPublishedCatalog({ q: '', meal: mealNow }, 0, `chloe-${mealNow}-${Date.now()}`).catch(() => null);
+      const pool = (catalogFirst?.recipes || []).filter((recipe) => recipe?.id && recipe?.title && !isMealSide(recipe, mealNow));
       const rotated = pool.map((recipe, index) => ({ recipe, rank: ((index + 1) * 2654435761 + day * 40503) % 4294967296 }))
         .sort((a, b) => a.rank - b.rank).map(entry => entry.recipe);
       const platesFirst: typeof pool = [];

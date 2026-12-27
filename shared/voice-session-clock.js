@@ -129,6 +129,17 @@ export function foreignScriptNoise(text, { cuisine = '' } = {}) {
   return true;
 }
 
+/**
+ * The transcriber sometimes formats a spoken ZIP code as money or a thousands number
+ * ("near $30,303?"). After a location word, turn a five-digit amount back into a ZIP.
+ */
+export function normalizeSpokenZip(text) {
+  return String(text || '').replace(
+    /\b(near|in|around|at|zip(?: code)?|code|is)(\s+)\$?(\d{2}),?(\d{3})(?:\.00)?(?![\d,])/gi,
+    (_, word, space, a, b) => `${word}${space}${a}${b}`,
+  );
+}
+
 /** Our client does not close capture because eight minutes elapsed. */
 export function voiceCaptureStillOpen({ trackEnded = false, connectionState = 'connected' } = {}) {
   if (trackEnded) return false;
