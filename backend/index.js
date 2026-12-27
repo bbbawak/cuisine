@@ -3400,7 +3400,7 @@ const CHLOE_LOOK = [
   'Never say the food is safe to eat or fully cooked based on appearance. Prefer asking for internal temperature or storage time.',
   'Do not invent expiration dates, storage history, or temperatures. If blurry, say so.',
   'If asked about oil, describe only surface details or possible visible smoke. Never say it is hot enough, tell them to add anything, or certify that it is safe.',
-  'reply is Chloe speaking: patient, clear English, subtle French warmth, under 70 words, no jokes if safety is involved.',
+  'reply is Chloe speaking: patient, clear, warm American English, under 70 words, no jokes if safety is involved.',
 ].join(' ');
 
 app.post('/api/chloe/look', async (req, res) => {
@@ -3952,8 +3952,8 @@ app.post('/api/voice/realtime',async(req,res)=>{
 });
 
 // English Cuisine Chef voice. Voice id is not secret. API key stays on the server.
-// Laura (Parisian) — warm, conversational French-accent English for Cuisine Chef. Audition before locking forever.
-const ENGLISH_VOICE_ID = process.env.ELEVENLABS_VOICE_ID || 'MmafIMKg28Wr0yMh8CEB';
+// Sarah — calm American English (ElevenLabs premade). Chosen by the owner over the earlier French-accent voice.
+const ENGLISH_VOICE_ID = process.env.ELEVENLABS_VOICE_ID || 'EXAVITQu4vr4xnSDxMaL';
 // Flash is ElevenLabs' low-latency model for conversation. The highest-quality model took several seconds per
 // reply, long enough for the app to fall back to the device voice. ELEVENLABS_MODEL_ID still overrides it.
 const ENGLISH_VOICE_MODEL = process.env.ELEVENLABS_MODEL_ID || 'eleven_flash_v2_5';
