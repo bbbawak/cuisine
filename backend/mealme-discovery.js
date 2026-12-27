@@ -64,6 +64,14 @@ export function isFreeAccount(value, depth = 0) {
   return Object.values(value).some((item) => isFreeAccount(item, depth + 1));
 }
 
+// v2 returns a one-line address ("800 Glenwood Ave SE, Atlanta, GA, 30316"); keep only city and state.
+function cityFromLine(line) {
+  if (typeof line !== 'string') return undefined;
+  const parts = line.split(',').map((part) => part.trim()).filter(Boolean);
+  const at = parts.findIndex((part, i) => i > 0 && /^[A-Z]{2}$/.test(part));
+  return at > 0 ? { city: parts[at - 1], state: parts[at] } : undefined;
+}
+
 async function searchV2({ fetcher, key, signal, zipCode, query, type, fulfillment }) {
   const options = {
     method: 'GET', headers: { accept: 'application/json', Authorization: 'Bearer ' + key },
@@ -81,7 +89,7 @@ async function searchV2({ fetcher, key, signal, zipCode, query, type, fulfillmen
   if (!data.restaurants.length && data.unavailableSources?.length) return unavailable();
   const stores = data.restaurants.map((store) => ({
     _id: store?.id, name: store?.name, type,
-    address: typeof store?.address === 'object' ? store.address : undefined,
+    address: typeof store?.address === 'object' ? store.address : cityFromLine(store?.address),
     is_open: store?.isOpen, orderable: store?.orderable,
   }));
   const eligible = (store) => store.orderable === true && store.open !== false ? 1 : 0;

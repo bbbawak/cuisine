@@ -1,5 +1,35 @@
 # Chloe verification
 
+## Current verification pass
+
+Expected behavior: Chloe’s voice starts against the current cook state, keeps the live Realtime session configured for `gpt-realtime`, returns real speech audio, and continues to respect recipe/cooking context. A passing fixture is recorded separately from a browser, physical-device, or production result.
+
+- [x] Review current lessons and the 35-case PDF verification matrix before testing.
+- [x] Run the focused phase, CHL, voice, cooking-tool, timer, voice-deadline and microphone-startup checks: **119 passing**.
+- [x] Run TypeScript check: `npm run typecheck` passed.
+- [x] Run design token checks: `npm run test:design` passed, **5/5**.
+- [x] Check local preview: Jollof cook route returned HTTP 200 and rendered Cook Mode step 1/5; Chloe showed `LISTENING` and the stop control. The conversation also displayed “I caught sound but couldn’t make out the words.” Source tracing shows that message comes from a failed or empty transcript and returns without starting a spoken response; the actual words the mic received remain unverified.
+- [x] Check local service status: API and local database ready; voice configured for `gpt-realtime`.
+- [x] Request a live Realtime client session from the local API: HTTP 200, model `gpt-realtime`. The ephemeral token was not displayed or saved.
+- [x] Request real ElevenLabs speech audio from the local API: HTTP 200, 24,702 audio bytes returned.
+- [x] Finish the complete backend suite after granting localhost networking: **1,855 passing**. The earlier `listen EPERM` failures were sandbox restrictions before assertions ran.
+- [ ] Run `scripts/chloe-voice-check.cjs` in a supported browser. Headless and headed Chrome both abort before the scenario; the crash log points to denied macOS Crashpad Mach-port access. Added an opt-in `HEADLESS=0` mode, but this host restriction still blocks the harness.
+- [ ] Verify real speech entering the microphone and audible Chloe playback on a physical device. The current computer-audio capture tool reports that this model does not support audio input; `LISTENING` and returned TTS bytes do not prove the physical audio path.
+- [ ] Complete the remaining device, retailer, publishing, reminder and production cases in [the PDF verification matrix](chloe-pdf-verification.md). Those external actions need their receiving service or a second account to confirm the result.
+
+### Review
+
+The focused voice/capability checks, all 1,855 backend checks, local screen, Realtime session issuance, and TTS generation passed. The previous backend errors were caused by blocked localhost listeners and disappeared when network permission was granted. No backend product defect was reproduced. The scripted browser harness remains blocked by macOS Crashpad Mach-port access, and physical audio or production behavior is not certified.
+
+## Follow-up repair plan
+
+- [x] Read repo instructions and reproduce the Chrome harness crash with both installed Chrome builds, headless and headed. The crash is in macOS Crashpad startup (`bootstrap_check_in` permission denied), before any test scenario.
+- [x] Re-run the previously failing backend files with localhost networking: **22 passing**. Confirmed every reported `listen EPERM` was environmental.
+- [x] Re-run the complete backend suite: **1,855 passing**. No backend product failure was reproduced.
+- [x] Add an opt-in visible-browser mode to the voice harness for hosts where headless startup is unavailable; this host still blocks Chrome’s Crashpad Mach-port startup.
+- [x] Record results and remaining physical-device/production checks below and in the PDF matrix.
+- [ ] Verify real speech entering the microphone and audible Chloe playback on a physical device, then complete the retailer, publishing, reminder, second-account and production cases in the PDF matrix.
+
 - [x] Add Cuisine workflow instructions and capture existing verification lessons.
 - [x] Run focused Chloe and voice suites and record each result.
 - [x] Run cross-feature regression checks from the capability blueprint.
@@ -117,3 +147,16 @@ Expected behavior: one branch that contains all working local code plus ChatGPT'
   - spoken price questions were answered by the small-talk route (“That’s not a recipe request”).
 - Evidence: tsc clean; Chloe/grocery/price unit suites 448 passing; typed sweep 23/23 capabilities correct; real-audio voice (macOS speech into Chrome fake mic → OpenAI Realtime) for recipe, how-to, next step, timer, price and restaurant search all correct, 0 page errors; chloe-actions + cooking-timer phone e2e 6/6; plan-cook-flow 3 failures are the pre-existing stale selectors.
 - Not available locally: Instacart retailer key (`INSTACART_RETAILERS_API_KEY`, store list returns “not connected”), Google Places key (restaurant results), MealMe key. Physical-device microphone still pending.
+
+## Dec 27 — MealMe live key (local only)
+
+- [x] Key stored only in gitignored `backend/.env` (MEALME_DISCOVERY_ENABLED=1, MEALME_DISCOVERY_API=v2, MEALME_CHECKOUT_PREVIEW_ENABLED=1). Not in Vercel, not in git.
+- [x] Account check (live API): environment `live`, `apiCallsFree: true`, `apiCallPriceCents: 0`, billing stage `add_card` (no card), balance 0.
+- [x] Local API, signed-in test user: `/api/commerce/discovery/readiness` → ready.
+- [x] Restaurant search ZIP 30303 "italian" → real orderable stores (Nonna's Table, Sarpino's, …).
+- [x] Grocery search ZIP 30303: "Kroger" → 3 Kroger stores (orderable false); "" → Gopuff + Kroger; "eggs" → 0 (store search matches store names, not products). First grocery call returned `unavailable` once; repeat succeeded.
+- [x] Menu preview Nonna's Table "pasta" → 26 items with real prices (e.g. Caesar $11.99).
+- [x] Quote preview — user chose "show quotes, no ordering". Before the change the app returned "unavailable" by design: live MealMe quotes carry `realOrder: true` and the adapter refuses them. Direct quote-only call (`/v2/orders/quote`) returned subtotal 1199, tax 147, delivery 199, service 249, total 1794 USD; account afterwards: dailyOrders usedCents 0, firstOrderAt null — no order placed. Changed adapter: `realOrder:true` accepted as a live quote (`liveQuote:true`, `orderPlacementEnabled:false`); any `orderId`/`order` in the response is still refused. Local API retest: Caesar at Nonna's Table total $17.94 (subtotal 11.99, tax 1.47, delivery 1.99, service 2.49); account still usedCents 0, firstOrderAt null.
+- [x] v2 one-line store address now parsed to city/state only (Kroger - Glenwood → Atlanta, GA).
+- [ ] Known gap: product-level grocery search not wired (store search only).
+- Evidence type: local API + live provider. Production: pending (key not in Vercel).

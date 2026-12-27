@@ -24,6 +24,18 @@ describe('MealMe checkout preview (mocked API only)', () => {
     assert.equal(r.status,200);assert.equal(r.body.totalCents,1234);assert.equal(r.body.orderPlacementEnabled,false);assert.deepEqual(r.body.provenance,{checkoutChannel:'MealMe',merchant:'Fixture Market',orderService:'Fixture order service',deliveryProvider:null,eta:null});assert.deepEqual(r.body.fulfillmentEvidence,{etaMinutes:null,weightGrams:null,sameTrip:null});
     assert.deepEqual(calls,['https://api.mealme.ai/api/v2/account','https://api.mealme.ai/api/v2/orders/quote']);
   });
+  it('shows a live-account quote (realOrder:true) as a preview, but refuses any response carrying an order',async()=>{
+    const quote={quoteId:'live-quote',realOrder:true,restaurantName:'Fixture Market',quote:{totalCents:1794,subtotalCents:1199,taxCents:147,currency:'usd',expiresAt:'2099-01-01T00:00:00Z'}};
+    const run=extra=>createMealMeCheckoutPreview({env,consumeLimit:async()=>true,fetcher:async(url,opt)=>{
+      if(String(url).endsWith('/orders/quote'))assert.equal(JSON.parse(opt.body).confirmRealOrder,undefined);
+      const data=String(url).endsWith('/account')?{apiCallsFree:true}:{...quote,...extra};
+      return new Response(JSON.stringify({data}),{headers:{'content-type':'application/json'}});
+    }})('quote',{actorId:'user',body:basket});
+    const live=await run({});
+    assert.equal(live.status,200);assert.equal(live.body.totalCents,1794);assert.equal(live.body.liveQuote,true);assert.equal(live.body.orderPlacementEnabled,false);
+    assert.equal((await run({orderId:'placed-1'})).status,503);
+    assert.equal((await run({order:{id:'placed-1'}})).status,503);
+  });
   it('classifies timeout as unknown availability, not an empty menu',async()=>{
     const f=createMealMeCheckoutPreview({env,consumeLimit:async()=>true,fetcher:async()=>{throw new DOMException('Timeout','TimeoutError')}});
     const r=await f('menu',{actorId:'fixture',body:{restaurantId:'fixture',fulfillment:'delivery',zipCode:'30303',latitude:33,longitude:-84,query:'cilantro'}});
