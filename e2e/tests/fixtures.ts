@@ -15,7 +15,9 @@ export const test = base.extend<{ pageErrors: string[]; onboarded: boolean }>({
     });
     await page.route(/^http:\/\/(?:localhost|127\.0\.0\.1):5556\//, async (route) => {
       try {
-        const response = await route.fetch({ url: route.request().url().replace(/^http:\/\/[^/]+/, API) });
+        // One retry covers a kept-alive connection that the server had just closed.
+        const url = route.request().url().replace(/^http:\/\/[^/]+/, API);
+        const response = await route.fetch({ url, maxRetries: 1 });
         await route.fulfill({ response });
       } catch (error) {
         // A test can end while the app is still loading something. Any other failure still counts.

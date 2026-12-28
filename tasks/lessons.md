@@ -41,3 +41,5 @@
 - Mistake: rewording an approved safety reply broke its test. Prevention: reuse the approved text and add to it.
 - Timeouts while the computer is overloaded are not results. Check the load, then rerun the same files when it is quiet.
 - Fake providers in tests need ids that are unique across tests that share a database.
+- `live-recovery.spec.ts` needs `recovery.config.ts` and a web build in `/tmp/cuisine-recovery-web`. Its failures under the main browser config are not results.
+- Before blaming a change for a browser failure, run the same tests on the commit before it, in a separate worktree with its own ports.

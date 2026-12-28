@@ -222,6 +222,10 @@ Expected behavior: an order can only move through server-checked states, is sent
 - [ ] That burst still misses the 1-second target.
 - [ ] Approval screen, payment provider, reservations, phone tests, and live-site checks. See the [readiness report](../docs/CHLOE_PRODUCTION_READINESS_REPORT.md).
 
+- [x] Full browser suite: 214 passed, 42 failed. Compared with 98dd3b79: no failure was traced to this work. Details are in the readiness report.
+- [ ] Update the out-of-date browser tests (old labels, recipes no longer on the first page, community tests without a database).
+- [ ] Find why a cook who finished setup is sometimes sent to onboarding from the page-not-found screen. It happens on 98dd3b79 too (2 of 6 tries).
+
 ### Review
 
 Automated checks used made-up stores, prices and cards on one computer. Nothing was pushed, deployed, ordered or charged.
