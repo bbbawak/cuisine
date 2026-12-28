@@ -56,3 +56,5 @@
 - The phone app had not been compiled since LiveKit was added, and could not be. A web build proves nothing about the phone app; the `Phone app` check on GitHub builds and opens it.
 - An effect that finishes behind the tab bar cannot be seen. Look at a picture taken in the middle of the movement.
 - A new test database takes about a minute of processor time to fill. A test server that has not started yet on a busy computer is not a failure.
+- React Native's own `URL` throws on `hostname` and `origin`. `src/lib/phoneSetup.native.js` loads the full version first; put other missing browser features there.
+- A phone check must read the current screen. A failed screen read left the old file in place, and the check reported the previous screen.

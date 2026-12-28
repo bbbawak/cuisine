@@ -263,7 +263,7 @@ Expected behavior: a cook can post a reel, the phone apps have the scroll effect
 - [x] Phone scroll effects (`src/kit/ScrollMotion.tsx`). Both phone bundles compile. Looked at in a browser with the phone code switched on, not on a phone.
 - [x] Checks: unit 1,847 of 1,848 (one 15 ms timing test failed on an overloaded computer, then passed 5 of 5 alone), integration 105, security 54, missions 15, browser 205 of 207 with the 2 Duet failures fixed and rerun.
 - [x] Live: `dpl_7FhPb6vistTo369Z978K1caKVPvY`. Roll back to `dpl_DhvVa5SHKgNpgHTpVjjvStrePYde`.
-- [ ] Android app: the `Phone app` check on GitHub must build it and open it on an emulator. Pending.
+- [x] Android app: the `Phone app` check on GitHub builds it, installs it on an emulator, opens Home and scrolls it without a crash. It is signed with the test key, so it can be installed directly but not published on Google Play. Not tried on a real phone.
 - [ ] iPhone app: needs the owner's Expo and Apple sign-in. LiveKit's start-up call is also missing from the iPhone app. Not started.
 - [ ] Posting a reel on the live site: not tried, because it creates real data that a reviewer must handle.
 - [ ] Chloe on the owner's own microphone and speakers: only the owner can confirm.
