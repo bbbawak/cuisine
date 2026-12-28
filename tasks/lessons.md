@@ -4,6 +4,7 @@
 - When Chloe answers during cooking, test against the active recipe, step and timer. Chat history can be empty or stale while a cook is open.
 - Test natural spoken follow-ups such as “Check 30253” alongside canonical inputs. Verify that the expected data lookup happened and that the answer uses its result.
 - Treat retailer prices, cart changes, messages and publishes as verified only when the intended integration confirms the outcome.
+- A backend test that fails with `listen EPERM` has not reached its assertions. Grant the required localhost networking permission and rerun before changing application code. A Chrome Crashpad/Mach-port abort before navigation is a browser-host blocker, not a Chloe result.
 
 ## Uncommitted files break every other checkout (December 20, 2026)
 
@@ -21,3 +22,15 @@
 
 - Mistake: a price question worked typed but was answered by the voice small-talk shortcut, which runs before the grocery handler.
 - Prevention: every capability check needs both a typed turn and a real-audio turn (macOS `say` into Chrome’s fake microphone with `--use-file-for-fake-audio-capture`). Keep new local-route shortcuts from claiming grocery, price and store requests.
+
+## A filter that silences speech needs tests for what it must keep (December 27, 2026)
+
+- Mistake: the room-talk filter was tested with full food requests and room talk, not with the short follow-ups cooks actually say ("Do I cover it?"), so it silenced them.
+- Prevention: test every speech filter three ways: requests, room talk, and food-free follow-ups with a recipe open. Read the words of the reply, not only the "response started" event; she can answer and still have lost the recipe.
+- A Realtime `response.create` with its own `instructions` replaces the session instructions for that reply. Include any recipe facts the reply needs.
+
+## Rounding and load can both fake a result (December 27, 2026)
+
+- Mistake: rounding a needed weight up (907.2 g to 908 g) made a 2 lb need buy three 1 lb packs. Prevention: test package counts with needs that equal a whole package.
+- Mistake: many test browsers against one local server made good answers look like failures. Prevention: at most two browser conversations at a time, and repeat a failure alone before changing code. Run single backend tests with the suite's own `--timeout 10000`.
+- A chat request must not wait for the whole recipe catalog; it is dozens of requests. Use the bundled recipes or a time cap.

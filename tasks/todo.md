@@ -178,3 +178,35 @@ Expected behavior: one branch that contains all working local code plus ChatGPT'
 - Nine-request spoken sweep (Chrome fake audio from `say`, 16 s gaps). Live before fix: 7 pass; dinner ideas all alphabetical "A" titles; "eggs near 30303" transcribed as "$30,303" so Chloe re-asked for a ZIP. Fixed: whole-catalog discover seed per ask; `normalizeSpokenZip` after location words. Local after fix: 9/9 (hear-check, varied ideas, jollof step 1, next step, 5-min timer, time left, egg prices near 30303, milk+bread added, Italian in Atlanta → Dining). Backend 464 passing (chloe/voice/grocery/zip/price).
 - Dec 27 user-question sweep (44 typed questions + 9 spoken; list and results in `tasks/chloe-user-questions.md`). Live before: 19 failures, mostly food questions with no dish name answered "That's not a recipe request", plus "show me Nigerian food" crashing the agent, store finding sent to the sign-in basket, a garbled fridge reply, and an allergy gate that refused list additions and "what should I make tonight". Fixed: `food_question` intent goes to the model; cuisine "show me" asks become ideas; store finding skips the basket; trailing "what can I cook?" splits from the foods; allergy gate passes named list items, prices and general questions, and maps "what should I make" to a screened pick; prompt pins recipe time/amounts to get_recipe and USDA storage/doneness; Markdown stripped from replies. Local after: all AI-dependent questions correct (jollof 65 min, rice 3–4 days). Backend 1865 passing; tsc clean. Open: Instacart retailer key missing; week plan via chat only.
 - Dec 27 owner's real-kitchen transcript: Chloe answered room talk ("Is it no? Mm.", "What is the Saturday."), replied in Korean with invented simmer times, answered "What should I cook?" with "no ingredients logged", and "Угу, ок." got "Which dish did you mean?". Cause: my earlier tests used clear speech in a quiet room only. Fixed: voice session and live replies are English-only and may not invent cook times; voice speech reaches the model only when it is food/cooking/shopping/planning talk or names Chloe (`foodTalk`), otherwise silence; browser speech path gets the same noise and room-talk filters; bare "what should I cook?" means today; "find a (grocery) store" phrasings reach the store finder, which falls back to Kroger's store locator when no Instacart key; "check my orders" says plainly no orders are placed (ordering is off). Room recording test (Daniel voice for other people, Milena for Russian, 12 lines): local 7/7 requests right, 6/6 room lines silent. Backend 574 passing in related suites; tsc clean. Pending: live store list with Kroger keys; owner's real mic.
+
+## Dec 27 (evening) — Room-talk filter also silenced cooking follow-ups
+
+Expected behavior: while a recipe is active, short follow-ups that name no food ("Do I cover it?", "How much water?", "I burned it", "Now what?") get an answer about that dish. Room talk stays silent, and the same phrases with no recipe open stay silent.
+
+- [x] Live site check: commit dbc8a03d is deployed (Dec 27, 4:13 PM); `/api/shopping/retailers?zip=30303` returns 8 Kroger stores in production.
+- [x] Cause 1: `foodTalk` (added in dbc8a03d) dropped any sentence without a food word, even mid-cook. Fix: `cookFollowUp` whole-sentence patterns, accepted by voice only while a recipe is active.
+- [x] Cause 2: the reply's own instructions replace the voice session's, so Chloe lost the open recipe and asked "What are you cooking right now?" with Jollof open. Fix: `shared/chloe-cook-facts.js` puts the recipe, step and servings back.
+- Evidence, local build, real speech audio in Chrome with live voice, before the cause 2 fix: "How much water?", "Do I cover it?", "Now what?", "I think I burned it", "Can you repeat that?" were answered; "What about work switch here?" and "How long is the drive?" were silent; with no recipe open, "How much water?" and "I burned it" were silent.
+- Evidence, automated: `tsc` clean; design 5/5; backend 1,874 passed and 1 failed (`job-recovery`, ECONNRESET under parallel load; it then passed 3/3 alone).
+- [x] Spoken check of the cause 2 fix, after OpenAI credit returned: "Do I cover it?" and "How much water?" were answered from the open Jollof recipe. "Now what?" was misheard once in the last run.
+- [ ] Commit, push and deploy: waiting for the owner.
+- [ ] Physical microphone check on the owner's Mac.
+
+## Dec 27 (night) — End-to-end kit, first slice: budgets, lost requests, invented prices
+
+Expected behavior: a budget for home dinners is answered with real shelf prices or a plain statement that there are none. Requests for a whole week, eating out, order status and "repeat that" reach the right place, typed and spoken. Nothing is ordered.
+
+- [x] `shared/budget-dinners.js`, `backend/budget-dinners.js`, `POST /api/shopping/budget-dinners`: written dinners, one merged list, whole packages, Kroger shelf prices, read only. Guests may use it, with hourly limits.
+- [x] Chloe asks for a missing ZIP or number of people and remembers the request (`handleLifeAsk`). `shared/chloe-asks.js` holds the phrase checks.
+- [x] Dollar amounts the model writes on its own are removed (`withoutInventedPrices`), unless the cook said them or a web lookup was cited.
+- [x] Kroger matching no longer prices raw chicken as lunchmeat.
+- [x] Week planning waits at most 6 seconds for the 2,091-recipe catalog (about 42 requests), then uses the app's bundled dinners.
+- [ ] Real Kroger prices: pending. The Kroger keys exist only in Vercel, so local runs use made-up shelf data ("TEST Kroger"). Check in production after deployment.
+- [ ] Restaurant search in production: blocked. It returns 503 until the MealMe key is added to Vercel.
+- [ ] Real checkout, delivery tracking, refunds and table reservations: not built. The owner chose quotes only; these need a payment method on MealMe, an order ledger and a booking provider.
+- [x] Also fixed from the conversation runs: "Add eggs, milk and bread" saved "eggs milk" as one food; "What's on my grocery list?" asked for a ZIP; "Got any coupons" was read as bought; "Not chicken, fish" was searched as a dish.
+- Evidence, typed, local build with made-up shelf data: 41 conversations, with failures repeated two at a time after fixes. Covers budgets, week plan and save, lists, allergy, payment attempts, privacy, food safety, repeat, order status.
+- Evidence, spoken, real speech audio with live voice, same local build: $65 for three dinners with a spoken ZIP; whole week for four; "Where is my order?"; "What did you say?"; "What is on my grocery list?". Room talk stayed silent.
+- Not covered in this slice: account ownership between two signed-in users, physical phones, offline recovery, and the remaining kits.
+- Evidence, automated, final code: backend 1,895 passed, 0 failed (four parts); `tsc` clean; design 5/5; web build OK.
+- [ ] Commit, push, deploy, and add the MealMe key and settings to Vercel: waiting for the owner.
