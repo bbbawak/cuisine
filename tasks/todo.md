@@ -223,6 +223,9 @@ Expected behavior: an order can only move through server-checked states, is sent
 - [ ] Approval screen, payment provider, reservations, phone tests, and live-site checks. See the [readiness report](../docs/CHLOE_PRODUCTION_READINESS_REPORT.md).
 
 - [x] Full browser suite: 214 passed, 42 failed. Compared with 98dd3b79: no failure was traced to this work. Details are in the readiness report.
+- [x] Final run from a clean copy of 9b16a8d7 with no settings file, plus the test command fix below: server tests 2,017 passed, 0 failed; Chloe browser tests 10 of 10; types and design clean; search burst still misses its target (7.1 seconds).
+- [x] Fixed: the server stopped at startup when the OpenAI key was missing.
+- [x] Fixed: the test command did not count 14 files (80 tests) written for Node's own test tool. A file that runs no tests now fails.
 - [ ] Update the out-of-date browser tests (old labels, recipes no longer on the first page, community tests without a database).
 - [ ] Find why a cook who finished setup is sometimes sent to onboarding from the page-not-found screen. It happens on 98dd3b79 too (2 of 6 tries).
 

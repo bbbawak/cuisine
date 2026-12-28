@@ -4,12 +4,14 @@
     "reason": "The other features can go to a preview for review. Ordering is off, and one search speed target was missed."
   },
   "otherChecks": [
+    "The suites in the table ran on a clean copy of the code with no settings file. That run found that the server stopped at startup without an OpenAI key. It is fixed and has a test.",
     "Types, design rules (5 of 5), production web build, and the database setup and account checks passed on December 28, 2026.",
     "Full browser suite, 256 tests in desktop Chrome: 214 passed, 42 failed. None of the failures were traced to the December 28 changes. One Chloe safety test timed out during setup and passed when run again. Twelve live-recovery failures ran with the wrong setup; with their own setup, 6 of 15 passed and 9 failed, and the same 9 fail against the earlier server. The other 29 were run again on the code from before December 28: 28 failed there too, and the last one fails on and off in both versions.",
     "Why those tests fail: most look for older labels such as \"Generate my week\", \"Shopping list\" and \"All occasions\", or for a recipe that is no longer on the first page of results. Two community tests need a database that their setup does not start. They still need to be updated, so the full browser suite is not a passing release check.",
     "Open app problems found on the way, both older than December 28: a cook who already finished setup is sometimes sent to the first-run questions from the page-not-found screen (cause not found), and the developer-only components page has a button inside a button.",
     "Spoken checks: four phrases played as real speech into Chrome with the live voice service. All four were heard correctly and answered correctly. Chloe began speaking 0.8 to 1.0 seconds after the speaker stopped. Four samples are too few for a slowest-5% figure.",
-    "Search returned the same results before and after the speed change on 90 searches, apart from one time stamp."
+    "Search returned the same results before and after the speed change on 90 searches, apart from one time stamp.",
+    "Not run yet: the GitHub checks in chloe-quality.yml. They start only after a push."
   ],
   "security": [
     "Passed: two real accounts can't see or change each other's orders or shared lists, signed-out and signed-off sessions are refused, unsigned, altered and old update messages are refused, repeated requests are limited, and passwords, session keys and phone numbers did not appear in the server log.",

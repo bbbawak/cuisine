@@ -1,6 +1,6 @@
 // One command for each kind of Chloe test: node scripts/chloe-test.mjs unit|integration|missions|security|performance|e2e|all
 // Results go to test-results/chloe-<kind>.json. The exit code is 0 only when every part passed.
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 
 const kind = process.argv[2] || 'all';
@@ -19,7 +19,19 @@ const run = (command, args, options = {}) => new Promise((resolve) => {
   child.on('error', () => resolve(1));
   child.on('exit', (code) => resolve(code ?? 1));
 });
-async function mocha(label, names, parts) {
+// Mocha loads files written for Node's own test tool but never counts their tests, so a failure there would go unseen.
+const usesNodeTest = (name) => /from ['"]node:test['"]/.test(source(name));
+const nodeTest = (name) => new Promise((resolve) => {
+  execFile(process.execPath, ['--import', './test/test-env.js', '--test', '--test-reporter=tap', 'test/' + name], { cwd: 'backend', env, maxBuffer: 50e6 }, (error, stdout) => {
+    const count = (word) => Number(stdout.match(new RegExp('^# ' + word + ' (\\d+)$', 'm'))?.[1] || 0);
+    const row = { passed: count('pass'), failed: count('fail') + count('cancelled'), skipped: count('skipped') + count('todo') };
+    if ((error || !row.passed) && !row.failed) row.failed = 1;
+    const failures = [...stdout.matchAll(/^\s*not ok \d+ - (.+)$/gm)].map((match) => ({ test: name + ': ' + match[1], error: 'Run: node --test backend/test/' + name }));
+    resolve({ name, row, failures: row.failed && !failures.length ? [{ test: name, error: 'No test finished' }] : failures });
+  });
+});
+async function mocha(label, all, parts) {
+  const names = all.filter((name) => !usesNodeTest(name)), nodeFiles = all.filter(usesNodeTest);
   // Slow or timing-sensitive files run by themselves after the others.
   const alone = names.filter((name) => name === 'title-recall.test.js'), rest = names.filter((name) => !alone.includes(name));
   const groups = Array.from({ length: parts }, (_, part) => rest.filter((_, index) => index % parts === part)).filter((group) => group.length);
@@ -32,13 +44,18 @@ async function mocha(label, names, parts) {
   };
   const results = await Promise.all(groups.map(one));
   if (alone.length) results.push(await one(alone, 'alone'));
-  const byFile = {};
+  const byFile = {}, nodeResults = [];
+  for (let index = 0; index < nodeFiles.length; index += 4) nodeResults.push(...await Promise.all(nodeFiles.slice(index, index + 4).map(nodeTest)));
+  for (const result of nodeResults) byFile[result.name] = result.row;
+  const nodeSum = (name) => nodeResults.reduce((total, result) => total + result.row[name], 0);
   for (const result of results) for (const test of result.tests) {
     const row = byFile[test.file.split('/').pop()] ||= { passed: 0, failed: 0, skipped: 0 };
     row[test.err?.message ? 'failed' : result.pending?.some((item) => item.fullTitle === test.fullTitle) ? 'skipped' : 'passed'] += 1;
   }
   const sum = (name) => results.reduce((total, result) => total + result.stats[name], 0);
-  const report = { kind: label, ranAt: new Date().toISOString(), passed: sum('passes'), failed: sum('failures'), skipped: sum('pending'), byFile, failures: results.flatMap((result) => result.failures.map((test) => ({ test: test.fullTitle, error: String(test.err?.message || '').slice(0, 400) }))) };
+  const report = { kind: label, ranAt: new Date().toISOString(), passed: sum('passes') + nodeSum('passed'), failed: sum('failures') + nodeSum('failed'), skipped: sum('pending') + nodeSum('skipped'), byFile, failures: [...nodeResults.flatMap((result) => result.failures), ...results.flatMap((result) => result.failures.map((test) => ({ test: test.fullTitle, error: String(test.err?.message || '').slice(0, 400) })))] };
+  // A file that ran no test is a failure, not a pass.
+  for (const name of all.filter((file) => !byFile[file])) { report.failed += 1; report.failures.push({ test: name, error: 'This file ran no tests' }); }
   // A crash after the last test still counts as a failure.
   const ok = report.failed === 0 && results.every((result) => result.code === 0);
   writeFileSync('test-results/chloe-' + label + '.json', JSON.stringify({ ...report, ok }, null, 2) + '\n');
