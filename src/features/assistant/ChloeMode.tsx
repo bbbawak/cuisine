@@ -106,7 +106,8 @@ import { useReduceMotion } from '@/kit/useReduceMotion';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/tokens';
 import { requestJson } from '@/lib/http';
-import { orderStatusAsk, peopleAnswer, repeatReplyAsk, zipAnswer } from '../../../shared/chloe-asks.js';
+import { emptyKitchenAsk, extraGuestsAsk, lowStockAsk, lowStockReply, orderStatusAsk, partyAsk, peopleAnswer, repeatReplyAsk, stretchedDinnerReply, zipAnswer } from '../../../shared/chloe-asks.js';
+import { orderReply } from '../../../shared/order-states.js';
 import { budgetDinnerIntent, budgetGroceryItems } from '../../../shared/budget-dinners.js';
 import { kitchen, type CookOutcome, type CookSession, type PantryItem, type SavedGroceryList } from '@/lib/kitchen';
 import { getApiUrl } from '@/utils/api';
@@ -1333,9 +1334,11 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   };
 
   // Requests that need one missing fact first: a ZIP code for prices, or how many people for a week.
-  const lifePending = useRef<{ kind: 'budget'; request: BudgetRequest } | { kind: 'week'; request: WeekRequest } | null>(null);
+  const lifePending = useRef<{ kind: 'budget'; request: BudgetRequest } | { kind: 'week'; request: WeekRequest } | { kind: 'empty' } | null>(null);
   const answeredWeek = useRef<WeekRequest | null>(null);
-  const lifeAsk = (message: string) => orderStatusAsk(message) || repeatReplyAsk(message) || Boolean(budgetDinnerIntent(message))
+  const lifeAsk = (message: string) => Boolean(foodSafetyReply(message)) || orderStatusAsk(message) || repeatReplyAsk(message) || Boolean(budgetDinnerIntent(message))
+    || extraGuestsAsk(message) > 0 || Boolean(partyAsk(message)) || lowStockAsk(message) || emptyKitchenAsk(message)
+    || Boolean(lifePending.current?.kind === 'empty' && budgetDinnerIntent('dinner for ' + message))
     || Boolean(lifePending.current?.kind === 'budget' && zipAnswer(message)) || Boolean(lifePending.current?.kind === 'week' && peopleAnswer(message));
   const planBudget = async (request: BudgetRequest, zip: string, spoken: boolean) => {
     const epoch = opening.current, turn = voiceTurn.current;
@@ -1370,8 +1373,20 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   };
   const handleLifeAsk = async (message: string, spoken: boolean) => {
     if (orderStatusAsk(message)) {
+      const epoch = opening.current, turn = voiceTurn.current;
       push('user', message);
-      replyWithRecipeFacts('Cuisine hasn’t placed any orders for you, and ordering is turned off here, so there’s nothing to track, fix or cancel. If you checked out with a store or a delivery app, that order is in their app.', spoken);
+      let reply;
+      try {
+        const { orders } = await requestJson<{ orders: { id: string; state: string }[] }>(`${getApiUrl()}/api/orders`, {}, '', 8000);
+        const open = orders.find((order) => ['SUBMITTING', 'CONFIRMED', 'CANCEL_PENDING', 'RECONCILIATION_REQUIRED'].includes(order.state));
+        // The saved record still answers when the store can’t be reached.
+        const fresh = open && await requestJson<{ order: typeof open }>(`${getApiUrl()}/api/orders/${open.id}/refresh`, { method: 'POST', body: '{}' }, '', 10000).catch(() => null);
+        reply = orderReply(fresh ? orders.map((order) => order.id === open!.id ? fresh.order : order) : orders, message);
+      } catch (error) {
+        // Guests have no saved orders. Any other failure is not proof that there are none.
+        reply = (error as { status?: number })?.status === 401 ? orderReply([], message) : 'I couldn’t check your orders just now. Nothing was changed. Try again shortly.';
+      }
+      if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts(reply, spoken);
       return true;
     }
     if (repeatReplyAsk(message)) {
@@ -1394,6 +1409,26 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       replyWithRecipeFacts(!items ? 'I couldn’t open your grocery list just now.' : open.length ? `On your grocery list: ${open.join(', ')}.` : 'Nothing is left to buy on your grocery list.', spoken);
       return true;
     }
+    if (lowStockAsk(message)) {
+      const epoch = opening.current, turn = voiceTurn.current;
+      push('user', message);
+      const [items, log] = await Promise.all([kitchen.pantry().catch(() => null), kitchen.pantryLog().catch(() => [])]);
+      if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts(items ? lowStockReply(items, log) : 'I couldn’t open My Kitchen just now.', spoken);
+      return true;
+    }
+    const extra = extraGuestsAsk(message);
+    if (extra) {
+      const epoch = opening.current, turn = voiceTurn.current, id = sessionRef.current.activeRecipeId;
+      push('user', message);
+      const recipe = id ? (await chefApi.recipe(id).catch(() => null))?.recipe : null;
+      if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+      const base = Number(sessionRef.current.activeServings) || Number(recipe?.servings) || 0;
+      const now = recipe && base ? recipeForServings(recipe, base) : null;
+      const more = recipe && base ? recipeForServings(recipe, base + extra) : null;
+      replyWithRecipeFacts(!now || !more ? `I can stretch dinner for ${extra} more. Which dish are you making?`
+        : base + extra > 24 ? `I can only scale a recipe to 24 people. Make a second dish for the extra guests.` : stretchedDinnerReply(now, more), spoken);
+      return true;
+    }
     const waiting = lifePending.current;
     lifePending.current = null;
     // The week planner does not screen allergies reported in this chat. Priced dinners do, when the allergen has a filter.
@@ -1404,11 +1439,32 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       answeredWeek.current = { ...waiting.request, servings: people };
       try { return await productionTurn(message, spoken); } finally { answeredWeek.current = null; }
     }
-    const zipSaid = waiting ? zipAnswer(message) : '';
+    const party = partyAsk(message);
+    if (party) {
+      const epoch = opening.current, turn = voiceTurn.current;
+      push('user', message);
+      if (!party.guests) { replyWithRecipeFacts('How many people are coming? Say it like “plan a party for 20 people”.', spoken); return true; }
+      const life = await kitchen.life().catch(() => null);
+      const plan = await requestJson<{ dishes: { id: string; title: string; minutes?: number }[] }>(`${getApiUrl()}/api/celebrate/plan`, { method: 'POST', body: JSON.stringify({ ...party, life }) }, '', 15000).catch(() => null);
+      if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+      const dishes = plan?.dishes.slice(0, 3) || [];
+      if (dishes.length) showPhaseCards(dishes, party.guests);
+      replyWithRecipeFacts(dishes.length ? `For ${party.guests} people, here are some ideas: ${dishes.map((dish) => dish.title).join(', ')}. Recipes scale to 24 people at most. Ask your guests about allergies. Nothing is saved, bought or booked. Open a dish to see it.`
+        : 'I couldn’t load party dishes just now. Nothing was saved.', spoken);
+      return true;
+    }
+    // Any clear budget request continues below; "my fridge is empty" alone needs people and money first.
+    if (emptyKitchenAsk(message) && !budgetDinnerIntent(message)) {
+      push('user', message);
+      lifePending.current = { kind: 'empty' };
+      replyWithRecipeFacts('Let’s start fresh. How many people are eating, and what can you spend? Say it like “four people, $40”, and I’ll price a dinner.', spoken);
+      return true;
+    }
+    const zipSaid = waiting?.kind === 'budget' ? zipAnswer(message) : '';
     // A named week or busy days belong on the calendar, so the week planner keeps those.
     const week = dinnerDraftIntent(message);
-    const asked = week && (week.week || week.openDays || week.busyDays.length) ? null : budgetDinnerIntent(message);
-    const request = asked || (zipSaid ? waiting?.request : null);
+    const asked = week && (week.week || week.openDays || week.busyDays.length) ? null : budgetDinnerIntent(waiting?.kind === 'empty' ? 'dinner for ' + message : message);
+    const request = asked || (zipSaid && waiting?.kind === 'budget' ? waiting.request : null);
     if (!request) return false;
     push('user', message);
     if (sessionRef.current.constraints?.driving) { replyWithRecipeFacts('I’ll price those dinners when you are parked.', spoken); return true; }

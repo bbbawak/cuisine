@@ -13,12 +13,18 @@ export const test = base.extend<{ pageErrors: string[]; onboarded: boolean }>({
     page.on('console', (message) => {
       if (/validateDOMNesting|same key/.test(message.text())) errors.push(message.text());
     });
-    await page.route('http://localhost:5556/**', async (route) => {
-      const response = await route.fetch({ url: route.request().url().replace('http://localhost:5556', API) });
-      await route.fulfill({ response });
+    await page.route(/^http:\/\/(?:localhost|127\.0\.0\.1):5556\//, async (route) => {
+      try {
+        const response = await route.fetch({ url: route.request().url().replace(/^http:\/\/[^/]+/, API) });
+        await route.fulfill({ response });
+      } catch (error) {
+        // A test can end while the app is still loading something. Any other failure still counts.
+        if (!page.isClosed() && !/has been closed|Test ended/.test(String(error))) throw error;
+      }
     });
     if (onboarded) await page.addInitScript(() => localStorage.setItem('chefbuddy.onboarded', '1'));
     await use(errors);
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
     expect(errors, 'uncaught page errors or React warnings').toEqual([]);
   }, { auto: true }],
 });

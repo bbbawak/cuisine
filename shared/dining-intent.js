@@ -13,9 +13,17 @@ function eatingOut(text) {
   return { query: '', area: area.slice(0, 80), mode: booked ? 'reserve' : 'find' };
 }
 
+const CUISINE_WORDS = /\b(?:thai|chinese|italian|mexican|indian|japanese|korean|vietnamese|nigerian|ghanaian|ethiopian|kenyan|caribbean|jamaican|cuban|greek|lebanese|turkish|persian|french|spanish|mediterranean|american|southern|soul|vegan|vegetarian|halal|kosher|seafood|sushi|pizza|bbq|barbecue)\b/i;
+
 // Keep the requested cuisine, area, and intent when transitioning from voice into dining.
 export function diningIntent(message) {
   const text = String(message || '').trim().replace(/[?!.]+$/, '');
+  const named = CUISINE_WORDS.exec(text)?.[0] || '';
+  const near = text.match(/\b(?:in|near|around) (\d{5}|(?!me\b)[A-Z][\w']+(?: [A-Z][\w']+)*)/)?.[1] || '';
+  // "Plan an anniversary dinner and book a table for two." The table is the part that needs a restaurant.
+  if (/\b(?:book|reserve|get) (?:us |me )?a table\b/i.test(text) && !/\b(?:recipe|cook)\b/i.test(text)) return { query: named, area: near, mode: 'reserve' };
+  // "Order Thai food for three" or "Find Thai delivery near 30303".
+  if (named && /^(?:(?:hey )?chloe[, ]+)?(?:(?:can|could) you |please |let's |i want to )?(?:order(?: (?:me|us))?(?: some)? \S+ food|(?:order|get|find)(?: (?:me|us))?(?: some)? \S+ (?:delivery|takeout|takeaway))\b/i.test(text) && !/\brecipes?\b/i.test(text)) return { query: named, area: near, mode: 'order' };
   const match = text.match(/^(?:hey[,]? chloe[,]? )?(?:(?:can|could) you |please )?(?:find (?:me |us )?(?:a |an )?([^?.!]{0,45}?)\s*restaurants?|book (?:me |us )?(?:a )?(?:table|restaurant)|reserve (?:a )?table|plan (?:a )?date night|dinner out|order (?:restaurant food|takeout|takeaway))\b/i);
   if (!match) return eatingOut(text);
   const rest = text.slice(match[0].length).trim();

@@ -75,7 +75,7 @@ export function householdAsk(message, previous = null) {
   if (/\bdont eat pork\b|\bdo not eat pork\b/.test(text)) return { action: 'people', kind: 'rule', who: 'household', food: 'pork' };
   if (/\bremind me we eat at seven\b/.test(text)) return { action: 'remind', when: '7 p.m. school nights' };
 
-  if (/\beat for \d+\b|\bfor 20\b/.test(text) && /\$|20/.test(text)) return { action: 'money', kind: 'budget', amount: '20' };
+  if (/\beat for \d+\b|\bfor 20\b/.test(text) && /\$|20/.test(text) && !/\b(?:people|guests|adults|kids|party|persons|friends)\b/.test(text)) return { action: 'money', kind: 'budget', amount: '20' };
   if (/\bwhich size flour\b/.test(text)) return { action: 'money', kind: 'flour' };
   if (/\bfive pounds\b/.test(text) && /\bone cup\b/.test(text)) return { action: 'money', kind: 'pack' };
   if (/\btwo dollar sugar\b/.test(text)) return { action: 'money', kind: 'sugar' };
