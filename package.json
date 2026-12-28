@@ -1,7 +1,7 @@
 {
   "name": "chefbuddy",
   "version": "1.0.0",
-  "main": "expo-router/entry",
+  "main": "index.js",
   "scripts": {
     "postinstall": "node scripts/patch-expo-router-web.js && node scripts/patch-livekit-audio.js",
     "start": "expo start",
