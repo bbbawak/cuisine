@@ -45,3 +45,13 @@ The [automated report](chloe-test-results.md) holds individual test results. **P
 ## Current-build smoke check
 
 December 10, 2026. Web build main.2788c992.js completed. The isolated local backend returned healthy and the Jollof route returned HTTP 200. The in-app browser rendered Jollof Rice at step 1 of 5. After a microphone connection attempt, the panel still showed “Tap the mic to connect.” Voice startup in this browser session remains unverified. No physical voice exchange, retailer cart, reminder delivery, or publish was verified in this check.
+
+## Current local voice verification
+
+- Automated phase/voice acceptance: 119 focused checks passed, including phases 1–4, CHL-001/021/022, voice gating, cooking tools, timers, startup cancellation, and deadlines.
+- Local browser: `/cook/jollof?chloe=1` rendered Jollof Rice in Cook Mode at step 1/5. Chloe displayed `LISTENING` with a `Stop` button.
+- Local service: health/status endpoint returned HTTP 200; voice status was configured for `gpt-realtime`. A request to `/api/voice/realtime` returned HTTP 200 with a session configured for `gpt-realtime`; the returned ephemeral token was discarded without display.
+- Speech service: `/api/voice/tts` returned HTTP 200 with 24,702 bytes of ElevenLabs audio for a short test phrase.
+- Limits: the app screen and API calls do not prove a person’s speech was captured or that the browser played the returned audio through a physical speaker. The scripted browser harness did not start because Chrome exited with `SIGABRT`; the computer-audio recorder is unavailable in this model. Retailer, publishing, reminders, second-account visibility, physical-device audio and production cases remain open.
+- Full backend suite: **1,855 passing** after localhost networking was granted. The earlier reel/media/database failures were `listen EPERM` before their assertions ran, not feature failures.
+- Scripted browser harness: still blocked before the scenario starts. Both headless and headed Chrome hit macOS Crashpad Mach-port permission errors; this is a host limitation, not evidence Chloe failed.

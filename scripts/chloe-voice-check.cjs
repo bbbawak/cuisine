@@ -6,6 +6,7 @@
 //   BASE=... node scripts/chloe-voice-check.cjs 6                          one scenario by number
 //   VERBOSE=1 ...                                                          print every mic and voice event
 //   EXE=/path/to/chrome ...                                                use a specific Chromium build
+//   HEADLESS=0 ...                                                         use a visible browser when headless Chrome is unavailable
 //
 // What it cannot tell you: how well real speech recognition hears accents or noise, how loud real speaker
 // echo is on a given phone, or how good the model's answers are. Those need a real device and the live model.
@@ -74,7 +75,7 @@ const INIT = () => {
 };
 
 async function run(scenarios) {
-  const browser = await chromium.launch({ ...(process.env.EXE ? { executablePath: process.env.EXE } : {}), args: ['--autoplay-policy=user-gesture-required'] });
+  const browser = await chromium.launch({ headless: process.env.HEADLESS !== '0', ...(process.env.EXE ? { executablePath: process.env.EXE } : {}), args: ['--autoplay-policy=user-gesture-required'] });
   const results = [];
   for (const sc of scenarios) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
