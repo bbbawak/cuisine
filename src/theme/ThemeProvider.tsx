@@ -6,7 +6,7 @@ import { darkColors, lightColors, ThemeColors } from './tokens';
 export type ThemeChoice = 'system' | 'light' | 'dark';
 
 const STORAGE_KEY = 'chefbuddy.theme';
-export const DEFAULT_APPEARANCE: ThemeChoice = 'dark';
+export const DEFAULT_APPEARANCE: ThemeChoice = 'light';
 export function isThemeChoice(value: unknown): value is ThemeChoice { return value === 'light' || value === 'dark' || value === 'system'; }
 function initialChoice(): ThemeChoice {
   if (Platform.OS === 'web' && typeof window !== 'undefined') {

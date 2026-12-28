@@ -94,16 +94,16 @@ export function CookingBoard({ tools = true, compactEmpty = false, hideEmpty = f
           </View>
         </View></Rise> : next ? <Rise><PlanPlate entry={next} eyebrow={`${requested ? 'From your plan' : 'Up next'} · ${mealName(mealOf(next))}`} meta={cardTime(next)} onCook={() => router.push(cookHref(next.id, { start: data!.week.start, day: next.day, meal: mealOf(next) }, next.cookFor))} onRecipe={() => router.push(`/home/recipe/${next.id}`)} onOther={() => router.push('/explore?mode=all')} wide={width >= 720} /></Rise> : data && hideEmpty ? null : data && compactEmpty ? <Pressable accessibilityRole="button" accessibilityLabel={`${allCooked ? "Today's meals are done" : 'Nothing planned for today'}. Open your plan`} onPress={() => router.push('/home/meal-plan')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: pressed ? colors.surfaceSoft : colors.surface })}>
           <Icon name="cal" size={18} color={colors.accent} />
-          <View style={{ flex: 1 }}><Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>{allCooked ? "Today's meals are done" : 'Nothing planned for today'}</Text><Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18 }}>{upcoming ? `Next: ${upcoming.entry.title}, ${upcomingDay}` : allCooked ? 'Everything planned for today is cooked.' : 'Plan your week'}</Text></View>
+          <View style={{ flex: 1 }}><Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 15 }}>{allCooked ? "Today's meals are done" : 'Nothing planned for today'}</Text><Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 18 }}>{upcoming ? `Next: ${upcoming.entry.title}, ${upcomingDay}` : allCooked ? 'Everything planned for today is cooked.' : 'Plan your week'}</Text></View>
           <Icon name="chev" size={18} color={colors.textMuted} />
-        </Pressable> : data ? <Rise><View style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+        </Pressable> : data ? <Rise><View style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.surface }]}>
           <Text style={[styles.heroTitle, { color: colors.text }]}>{allCooked ? "Today's meals are done" : 'Nothing planned for today'}</Text>
           <Text style={[styles.heroBody, { color: colors.textMuted }]}>{upcoming ? `Next in your plan: ${upcoming.entry.title}, ${upcomingDay}.` : allCooked ? 'Everything planned for today is cooked.' : 'Plan your week and each meal will be waiting here on the day.'}</Text>
           <View style={styles.heroActions}><HeroButton label={upcoming || allCooked ? 'Open your plan' : 'Plan your week'} icon="cal" onPress={() => router.push('/home/meal-plan')} /></View>
         </View></Rise> : null}
         {later.length ? <View style={{ gap: 10 }}>
           <Text style={[styles.heading, { color: colors.text }]}>{session ? 'Also today' : 'Later today'}</Text>
-          {later.map((entry) => entry && <View key={`${entry.day}:${mealOf(entry)}`} style={[styles.meal, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+          {later.map((entry) => entry && <View key={`${entry.day}:${mealOf(entry)}`} style={[styles.meal, { backgroundColor: colors.surface, borderColor: colors.surface }]}>
             <View style={{ flex: 1, gap: 3 }}>
               <Text style={[styles.mealTag, { color: colors.textMuted }]}>{[mealName(mealOf(entry)), entry.experience, cardTime(entry)].filter(Boolean).join(' · ')}</Text>
               <Text style={[styles.mealTitle, { color: colors.text }]}>{entry.title}</Text>
@@ -139,7 +139,7 @@ export function CookingTools({ wide }: { wide: boolean }) {
 function PlanPlate({ entry, eyebrow, meta, onCook, onRecipe, onOther, wide }: { entry: { id: string; title: string; waitNote?: string }; eyebrow: string; meta?: string; onCook: () => void; onRecipe: () => void; onOther: () => void; wide: boolean }) {
   const { colors } = useTheme();
   const plate = (catalogRecipes as { id: string }[]).find((recipe) => recipe.id === entry.id);
-  return <View style={[styles.hero, styles.plate, wide ? styles.plateWide : null, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+  return <View style={[styles.hero, styles.plate, wide ? styles.plateWide : null, { backgroundColor: colors.surface, borderColor: colors.surface }]}>
     {plate ? <DishPhoto recipe={plate as never} style={wide ? styles.platePhoto : styles.platePhotoStack} /> : null}
     <View style={{ flex: 1, gap: 8, justifyContent: 'center' }}>
       <Text style={[styles.eyebrow, { color: colors.text }]}>{eyebrow}</Text>
@@ -154,15 +154,15 @@ function PlanPlate({ entry, eyebrow, meta, onCook, onRecipe, onOther, wide }: { 
   </View>;
 }
 
-function QuietMeal({ colors, eyebrow, title, detail, action, name, onPress }: { colors: { text: string; textMuted: string; accentSoft: string; accentFill: string; onAccent: string }; eyebrow: string; title: string; detail?: string; action: string; name?: string; onPress: () => void }) {
+function QuietMeal({ colors, eyebrow, title, detail, action, name, onPress }: { colors: { text: string; textMuted: string; surfaceSoft: string; accentSoft: string; accentFill: string; onAccent: string }; eyebrow: string; title: string; detail?: string; action: string; name?: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={name || `${eyebrow}. ${title}`} accessibilityHint={`${eyebrow}. ${title}`} onPress={onPress} style={({ pressed }) => [{ borderRadius: 18, backgroundColor: pressed ? '#D7E0C6' : colors.accentSoft, paddingHorizontal: 16, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={name || `${eyebrow}. ${title}`} accessibilityHint={`${eyebrow}. ${title}`} onPress={onPress} style={({ pressed }) => [{ borderRadius: 18, backgroundColor: pressed ? colors.surfaceSoft : colors.accentSoft, paddingHorizontal: 16, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 13, letterSpacing: 0 }}>{eyebrow}</Text>
-        <Text numberOfLines={1} style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 17 }}>{title}</Text>
-        {detail ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13 }}>{detail}</Text> : null}
+        <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 13, letterSpacing: 0 }}>{eyebrow}</Text>
+        <Text numberOfLines={1} style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 17 }}>{title}</Text>
+        {detail ? <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{detail}</Text> : null}
       </View>
-      <View style={{ minHeight: 40, borderRadius: 20, paddingHorizontal: 14, backgroundColor: colors.accentFill, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 14 }}>{action}</Text></View>
+      <View style={{ minHeight: 40, borderRadius: 20, paddingHorizontal: 14, backgroundColor: colors.accentFill, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: colors.onAccent, fontFamily: 'Inter_700Bold', fontSize: 14 }}>{action}</Text></View>
     </Pressable>
   );
 }
@@ -186,25 +186,25 @@ const styles = StyleSheet.create({
   plateWide: { flexDirection: 'row', alignItems: 'center' },
   platePhoto: { width: 220, height: 150, borderRadius: 16 },
   platePhotoStack: { width: '100%', height: 160, borderRadius: 16 },
-  eyebrow: { fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 0.2 },
-  heroTitle: { fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
-  heroBody: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 },
-  heroMeta: { fontFamily: 'Figtree_500Medium', fontSize: 14 },
+  eyebrow: { fontFamily: 'Inter_600SemiBold', fontSize: 13, letterSpacing: 0.2 },
+  heroTitle: { fontFamily: 'Inter_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
+  heroBody: { fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22 },
+  heroMeta: { fontFamily: 'Inter_500Medium', fontSize: 14 },
   wait: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  waitNote: { flex: 1, fontFamily: 'Figtree_500Medium', fontSize: 14, lineHeight: 20 },
+  waitNote: { flex: 1, fontFamily: 'Inter_500Medium', fontSize: 14, lineHeight: 20 },
   heroActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 10 },
   heroButton: { minHeight: 48, borderRadius: 24, paddingHorizontal: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  heroButtonLabel: { fontFamily: 'Figtree_700Bold', fontSize: 15 },
+  heroButtonLabel: { fontFamily: 'Inter_700Bold', fontSize: 15 },
   heroQuiet: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 12 },
-  quietLabel: { fontFamily: 'Figtree_600SemiBold', fontSize: 14 },
-  heading: { fontFamily: 'Figtree_700Bold', fontSize: 21, lineHeight: 26, letterSpacing: -0.3 },
+  quietLabel: { fontFamily: 'Inter_600SemiBold', fontSize: 14 },
+  heading: { fontFamily: 'Inter_700Bold', fontSize: 21, lineHeight: 26, letterSpacing: -0.3 },
   meal: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, borderWidth: 1 },
-  mealTag: { fontFamily: 'Figtree_500Medium', fontSize: 13 },
-  mealTitle: { fontFamily: 'Figtree_700Bold', fontSize: 16, lineHeight: 21 },
-  mealNote: { fontFamily: 'Figtree_500Medium', fontSize: 13, lineHeight: 18 },
+  mealTag: { fontFamily: 'Inter_500Medium', fontSize: 13 },
+  mealTitle: { fontFamily: 'Inter_700Bold', fontSize: 16, lineHeight: 21 },
+  mealNote: { fontFamily: 'Inter_500Medium', fontSize: 13, lineHeight: 18 },
   mealCook: { minHeight: 44, minWidth: 68, borderRadius: 22, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
-  mealCookLabel: { fontFamily: 'Figtree_700Bold', fontSize: 14 },
+  mealCookLabel: { fontFamily: 'Inter_700Bold', fontSize: 14 },
   groups: { gap: 22 },
   groupsWide: { flexDirection: 'row', gap: 16 },
-  sheetBody: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 },
+  sheetBody: { fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22 },
 });

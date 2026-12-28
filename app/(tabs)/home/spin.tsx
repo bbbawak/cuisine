@@ -220,7 +220,7 @@ export default function SpinScreen() {
                       width: labelWidth,
                       textAlign: 'center',
                       color: colors.text,
-                      fontFamily: 'Figtree_700Bold',
+                      fontFamily: 'Inter_700Bold',
                       fontSize: 12,
                       lineHeight: 15,
                       left: SIZE / 2 + Math.cos(angle) * radius - labelWidth / 2,
@@ -240,8 +240,8 @@ export default function SpinScreen() {
         {(() => {
           const limits = [...(life?.diets || []), life?.maxMinutes ? `${life.maxMinutes} minutes or less` : '', (life?.people || []).some((person) => (person.rules || []).length) ? 'household allergies and dislikes' : ''].filter(Boolean);
           return <View style={{ alignItems: 'center', gap: 4 }}>
-            <Text style={{ color: pool.length < 2 ? colors.warning : colors.textMuted, textAlign: 'center', fontFamily: pool.length < 2 ? 'Figtree_600SemiBold' : 'Figtree_400Regular' }}>{pool.length === 0 ? 'No recipe fits right now' : pool.length === 1 ? '1 recipe fits · spinning picks it' : `${pool.length} recipes`}{limits.length ? ` · using ${limits.join(', ')}` : ''}</Text>
-            {limits.length && pool.length < 2 ? <Pressable accessibilityRole="button" onPress={() => router.push('/profile/life')} style={{ minHeight: 40, justifyContent: 'center' }}><Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold' }}>Change food and lifestyle settings</Text></Pressable> : null}
+            <Text style={{ color: pool.length < 2 ? colors.warning : colors.textMuted, textAlign: 'center', fontFamily: pool.length < 2 ? 'Inter_600SemiBold' : 'Inter_400Regular' }}>{pool.length === 0 ? 'No recipe fits right now' : pool.length === 1 ? '1 recipe fits · spinning picks it' : `${pool.length} recipes`}{limits.length ? ` · using ${limits.join(', ')}` : ''}</Text>
+            {limits.length && pool.length < 2 ? <Pressable accessibilityRole="button" onPress={() => router.push('/profile/life')} style={{ minHeight: 40, justifyContent: 'center' }}><Text style={{ color: colors.accent, fontFamily: 'Inter_600SemiBold' }}>Change food and lifestyle settings</Text></Pressable> : null}
           </View>;
         })()}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
@@ -260,11 +260,11 @@ export default function SpinScreen() {
           placeholder="Any country"
           placeholderTextColor={colors.textMuted}
           accessibilityLabel="Country, or leave blank for any country"
-          style={{ color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 14, fontFamily: 'Figtree_500Medium', fontSize: 16, paddingHorizontal: 12, paddingVertical: 12 }}
+          style={{ color: colors.text, backgroundColor: colors.surfaceSoft, borderRadius: 14, fontFamily: 'Inter_500Medium', fontSize: 16, paddingHorizontal: 12, paddingVertical: 12 }}
         />
         {query.trim() ? places.countries.slice(0, 6).map((place) => (
-          <Pressable key={place.code} accessibilityRole="button" accessibilityLabel={`${place.name}, country`} onPress={() => { setQuery(place.name); clearSpin(); }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }}>
-            <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 16 }}>{place.name}</Text>
+          <Pressable key={place.code} accessibilityRole="button" accessibilityLabel={`${place.name}, country`} onPress={() => { setQuery(place.name); clearSpin(); }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 14, backgroundColor: colors.surface }}>
+            <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 16 }}>{place.name}</Text>
           </Pressable>
         )) : null}
         {tastes.length ? (
@@ -278,11 +278,11 @@ export default function SpinScreen() {
           placeholder="Add a cuisine you enjoy"
           placeholderTextColor={colors.textMuted}
           accessibilityLabel="Add a cuisine you enjoy"
-          style={{ color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 14, fontFamily: 'Figtree_500Medium', fontSize: 16, paddingHorizontal: 12, paddingVertical: 12 }}
+          style={{ color: colors.text, backgroundColor: colors.surfaceSoft, borderRadius: 14, fontFamily: 'Inter_500Medium', fontSize: 16, paddingHorizontal: 12, paddingVertical: 12 }}
         />
         {tasteQuery.trim() ? tastePlaces.countries.slice(0, 6).map((place) => (
-          <Pressable key={place.code} accessibilityRole="button" accessibilityLabel={`Add ${place.name}`} onPress={() => { toggleTaste(place.name); setTasteQuery(''); }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }}>
-            <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 16 }}>{place.name}</Text>
+          <Pressable key={place.code} accessibilityRole="button" accessibilityLabel={`Add ${place.name}`} onPress={() => { toggleTaste(place.name); setTasteQuery(''); }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 14, backgroundColor: colors.surface }}>
+            <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 16 }}>{place.name}</Text>
           </Pressable>
         )) : null}
         {note ? <Text style={{ color: colors.textMuted, lineHeight: 20 }}>{note}</Text> : null}
@@ -295,15 +295,15 @@ export default function SpinScreen() {
             accessibilityRole="button"
             accessibilityLabel={pick.title}
             onPress={openPick}
-            style={{ backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 22, padding: 18, gap: 6 }}
+            style={{ backgroundColor: colors.surface, borderRadius: 22, padding: 18, gap: 6 }}
           >
-            <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold' }}>{cuisineOf(pick)}</Text>
-            <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34 }}>{pick.title}</Text>
+            <Text style={{ color: colors.textMuted, fontFamily: 'Inter_600SemiBold' }}>{cuisineOf(pick)}</Text>
+            <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 28, lineHeight: 34 }}>{pick.title}</Text>
             <Text style={{ color: colors.textMuted }}>{[cuisineOf(pick), cardTime(pick)].filter(Boolean).join(' · ')}</Text>
             <ReadinessBadge review={reviewOf(pick,pantry)} />
             {[...reviewOf(pick,pantry).missing,...reviewOf(pick,pantry).unknown].slice(0,6).map(line=><Text key={line.name+line.unit} style={{color:colors.textMuted,lineHeight:22}}>{line.text}</Text>)}
             <Text style={{color:colors.textMuted,lineHeight:20}}>Checked for the recipe’s written servings. Staples are not assumed.</Text>
-            <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Open recipe</Text>
+            <Text style={{ color: colors.accent, fontFamily: 'Inter_700Bold' }}>Open recipe</Text>
           </Pressable>
         ) : null}
         {pick && !reviewOf(pick,pantry).ready ? <Button label="Find an option closer to my pantry" variant="secondary" onPress={withoutIngredients} /> : null}

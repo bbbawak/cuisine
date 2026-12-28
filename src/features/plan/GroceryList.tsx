@@ -38,16 +38,16 @@ export function GroceryList({ items, currency, onChange, onRemove }: { items: Sh
   const groups = ['Produce', 'Protein', 'Dairy', 'Grains', 'Other'].map((group) => ({ group, rows: items.filter((item) => foodGroup(item.name) === group) })).filter((entry) => entry.rows.length);
   return (
     <View style={{ gap: 16 }}>
-      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line, flexDirection: 'row', alignItems: 'center' }]}>
+      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.surface, flexDirection: 'row', alignItems: 'center' }]}>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 20 }}>{left ? `${left} to buy` : 'All bought'}</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 20 }}>{left ? `${left} to buy` : 'All bought'}</Text>
           <Text style={[styles.meta, { color: colors.textMuted, marginTop: 2 }]}>
             {priced.length ? `${money(total, currency)} from your prices · ${priced.length} of ${items.length} priced` : 'Add your own prices to estimate the total.'}
           </Text>
           {priceError ? <Text accessibilityLiveRegion="polite" style={[styles.meta, { color: colors.error, marginTop: 2 }]}>{priceError}</Text> : null}
         </View>
         <Pressable accessibilityRole="button" onPress={() => setPricing(!pricing)} style={[styles.action, { borderColor: colors.line, backgroundColor: pricing ? colors.accentSoft : colors.surface }]}>
-          <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 13 }}>{pricing ? 'Done' : 'Prices'}</Text>
+          <Text style={{ color: colors.accent, fontFamily: 'Inter_700Bold', fontSize: 13 }}>{pricing ? 'Done' : 'Prices'}</Text>
         </Pressable>
       </View>
       {groups.map(({ group, rows }) => (
@@ -60,10 +60,10 @@ export function GroceryList({ items, currency, onChange, onRemove }: { items: Sh
                 <Pressable accessibilityRole="checkbox" aria-checked={item.done} accessibilityState={{ checked: item.done }} accessibilityLabel={`${item.name} ${item.amount}`} onPress={() => toggle(item)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 }}>
                   <IngredientMark name={item.name} />
                   <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={{ color: item.done ? colors.textMuted : colors.text, fontFamily: 'Figtree_600SemiBold', textDecorationLine: item.done ? 'line-through' : 'none' }}>{item.name}</Text>
-                    <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 13 }}>{item.amount || 'Amount not written'}</Text>
+                    <Text style={{ color: item.done ? colors.textMuted : colors.text, fontFamily: 'Inter_600SemiBold', textDecorationLine: item.done ? 'line-through' : 'none' }}>{item.name}</Text>
+                    <Text style={{ color: colors.textMuted, fontFamily: 'Inter_500Medium', fontSize: 13 }}>{item.amount || 'Amount not written'}</Text>
                   </View>
-                  <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>{typeof item.price === 'number' ? money(item.price, currency) : 'Check price'}</Text>
+                  <Text style={{ color: colors.accent, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{typeof item.price === 'number' ? money(item.price, currency) : 'Check price'}</Text>
                 </Pressable>
                 {(() => {
                   // The same food in the same unit from two places: say where each part comes from and the total to buy.
@@ -76,7 +76,7 @@ export function GroceryList({ items, currency, onChange, onRemove }: { items: Sh
                     : null;
                   return <Text style={[styles.meta, { color: colors.text, paddingLeft: 34 }]}>{`${item.source === 'plan' ? 'For your meal plan' : 'On your list'} · ${same.length} rows for ${item.name.toLowerCase()}${total === null ? ' · review quantities' : ' · buy ' + [total, unitOf(item)].filter(Boolean).join(' ') + ' in total'}`}</Text>;
                 })()}
-                {item.recipeRefs?.map(reference=><Pressable key={reference.id} accessibilityRole="button" accessibilityLabel={`Open source recipe ${reference.title||''}`} onPress={()=>router.push(recipeHref(reference.id) as never)} style={{minHeight:44,justifyContent:'center',paddingLeft:34}}><Text style={{color:colors.accent,fontFamily:'Figtree_600SemiBold',fontSize:13}}>{reference.title||'View source recipe'} →</Text></Pressable>)}
+                {item.recipeRefs?.map(reference=><Pressable key={reference.id} accessibilityRole="button" accessibilityLabel={`Open source recipe ${reference.title||''}`} onPress={()=>router.push(recipeHref(reference.id) as never)} style={{minHeight:44,justifyContent:'center',paddingLeft:34}}><Text style={{color:colors.accent,fontFamily:'Inter_600SemiBold',fontSize:13}}>{reference.title||'View source recipe'} →</Text></Pressable>)}
                 <IngredientLink name={item.name} products />
                 </View>
                 {pricing ? (
@@ -100,7 +100,7 @@ function AmountField({ item, onSave }: { item: ShopItem; onSave: (amount: string
   React.useEffect(() => setText(item.amount), [item.amount, item.id]);
   return (
     <View style={{ width: 108 }}>
-      <TextInput accessibilityLabel={`Amount for ${item.name}`} value={text} onChangeText={(value) => { setText(value); setError(''); }} onBlur={() => { if (text.trim() === item.amount) return; Promise.resolve().then(() => onSave(text)).then((accepted) => { if (accepted === false) setError('Could not save.'); }).catch((problem) => setError(problem instanceof Error && problem.message ? problem.message : 'Could not save.')); }} maxLength={80} placeholder="800 g" placeholderTextColor={colors.textMuted} style={{ minHeight: 40, borderWidth: 1, borderColor: error ? colors.error : colors.line, borderRadius: 10, paddingHorizontal: 10, color: colors.text, backgroundColor: colors.surface, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }} />
+      <TextInput accessibilityLabel={`Amount for ${item.name}`} value={text} onChangeText={(value) => { setText(value); setError(''); }} onBlur={() => { if (text.trim() === item.amount) return; Promise.resolve().then(() => onSave(text)).then((accepted) => { if (accepted === false) setError('Could not save.'); }).catch((problem) => setError(problem instanceof Error && problem.message ? problem.message : 'Could not save.')); }} maxLength={80} placeholder="800 g" placeholderTextColor={colors.textMuted} style={{ minHeight: 40, borderWidth: 1, borderColor: error ? colors.error : colors.line, borderRadius: 10, paddingHorizontal: 10, color: colors.text, backgroundColor: colors.surfaceSoft, fontFamily: 'Inter_600SemiBold', fontSize: 14 }} />
       {error ? <Text style={{ color: colors.error, fontSize: 11, marginTop: 2 }}>{error}</Text> : null}
     </View>
   );
@@ -117,9 +117,9 @@ function PriceInput({ label, value, currency, onSave }: { label: string; value?:
 
 
 const styles = StyleSheet.create({
-  label: { fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 0, textTransform: 'none' },
-  meta: { fontFamily: 'Figtree_500Medium', fontSize: 13 },
-  price: { width: 76, height: 36, borderRadius: 10, paddingHorizontal: 10, marginLeft: 10, fontFamily: 'Figtree_600SemiBold', fontSize: 14, textAlign: 'right' },
+  label: { fontFamily: 'Inter_700Bold', fontSize: 12, letterSpacing: 0, textTransform: 'none' },
+  meta: { fontFamily: 'Inter_500Medium', fontSize: 13 },
+  price: { width: 76, height: 36, borderRadius: 10, paddingHorizontal: 10, marginLeft: 10, fontFamily: 'Inter_600SemiBold', fontSize: 14, textAlign: 'right' },
   card: { borderWidth: 0, borderRadius: 20, padding: 4, gap: 12 },
   action: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1 },
   list: { borderWidth: 1, borderRadius: 18, overflow: 'hidden' },

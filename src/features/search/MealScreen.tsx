@@ -117,8 +117,8 @@ export function MealScreen() {
   });
   const ingredients = combineIngredients(recipes);
   const timing = mealTiming(written);
-  const ink = { color: colors.text, fontFamily: 'Figtree_700Bold' as const };
-  const muted = { color: colors.textMuted, fontFamily: 'Figtree_400Regular' as const, fontSize: 15, lineHeight: 23 };
+  const ink = { color: colors.text, fontFamily: 'Inter_700Bold' as const };
+  const muted = { color: colors.textMuted, fontFamily: 'Inter_400Regular' as const, fontSize: 15, lineHeight: 23 };
 
   const shop = async () => {
     if (busy) return;
@@ -195,7 +195,7 @@ export function MealScreen() {
       <View style={{ flexDirection: wide ? 'row' : 'column', gap: 16 }}>
         {(body?.dishes || pairing.dishes.map((dish) => ({ ...dish, recipe: null }))).map((dish) => {
           const recipe = dish.recipe;
-          return <View key={dish.q} style={{ flex: 1, gap: 10, padding: 14, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface }}>
+          return <View key={dish.q} style={{ flex: 1, gap: 10, padding: 14, borderRadius: 18, backgroundColor: colors.surface }}>
             {recipe?.image ? <Image source={{ uri: recipe.image.startsWith('/media/') ? `${getApiUrl()}${recipe.image}` : recipe.image }} accessibilityLabel={recipe.title} style={{ width: '100%', height: 190, borderRadius: 14 }} /> : <View style={{ height: 140, borderRadius: 14, backgroundColor: colors.surfaceSoft, alignItems: 'center', justifyContent: 'center', gap: 6 }}><Icon name="utensils" color={colors.textMuted} /><Text style={muted}>No photograph on file</Text></View>}
             {recipe?.image && photoLabel(recipe) ? <Text style={{ ...muted, fontSize: 12 }}>{photoLabel(recipe)}</Text> : null}
             <Text accessibilityRole="header" style={{ ...ink, fontSize: 22 }}>{recipe?.title || dish.label}</Text>
@@ -230,12 +230,12 @@ export function MealScreen() {
           <Pressable accessibilityRole="button" accessibilityLabel="Fewer servings" onPress={() => setServings((value) => Math.max(1, (value || target) - 1))} style={{ minHeight: 44, minWidth: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceSoft }}><Text style={ink}>−</Text></Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="More servings" onPress={() => setServings((value) => Math.min(12, (value || target) + 1))} style={{ minHeight: 44, minWidth: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceSoft }}><Text style={ink}>+</Text></Pressable>
         </View>
-        <TextInput accessibilityLabel="Ask a follow-up about this meal" value={followUp} onChangeText={setFollowUp} onSubmitEditing={() => applyFollowUp(followUp)} placeholder="Serve 4, or add what is missing" placeholderTextColor={colors.textMuted} returnKeyType="send" style={{ minHeight: 48, borderWidth: 1, borderColor: colors.line, borderRadius: 12, paddingHorizontal: 12, color: colors.text, backgroundColor: colors.surface }} />
+        <TextInput accessibilityLabel="Ask a follow-up about this meal" value={followUp} onChangeText={setFollowUp} onSubmitEditing={() => applyFollowUp(followUp)} placeholder="Serve 4, or add what is missing" placeholderTextColor={colors.textMuted} returnKeyType="send" style={{ minHeight: 48, borderRadius: 12, paddingHorizontal: 12, color: colors.text, backgroundColor: colors.surfaceSoft }} />
         <Button label={busy === 'shop' ? 'Adding…' : 'Add missing ingredients to grocery list'} loading={busy === 'shop'} onPress={shop} />
         <Button label={busy === 'plan' ? 'Adding…' : 'Add both to today'} variant="secondary" loading={busy === 'plan'} onPress={plan} />
         <Button label="Ask Cuisine" variant="secondary" onPress={() => router.push({ pathname: '/home/ask', params: { q: followUp ? `${pairing.title}. ${followUp}` : pairing.title } })} />
       </View> : null}
-      {note ? <Text accessibilityLiveRegion="polite" style={{ color: colors.text, fontFamily: 'Figtree_500Medium' }}>{note}</Text> : null}
+      {note ? <Text accessibilityLiveRegion="polite" style={{ color: colors.text, fontFamily: 'Inter_500Medium' }}>{note}</Text> : null}
     </View>
   </Page>;
 }

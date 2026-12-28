@@ -23,8 +23,8 @@ export default function DuetScreen() {
       <Status loading={loading} error={error ? "Couldn't load cooks." : ''} empty={!loading && !error && !people.length ? 'No accounts on this server yet.' : ''} onRetry={reload}>
         <View style={{ gap: 10 }}>
           {people.map((person) => (
-            <View key={person.name} style={{ backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 18, padding: 14, gap: 8 }}>
-              <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>{person.name}</Text>
+            <View key={person.name} style={{ backgroundColor: colors.surface, borderRadius: 18, padding: 14, gap: 8 }}>
+              <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 16 }}>{person.name}</Text>
               <Text style={{ color: colors.textMuted }}>@{person.username} · {person.cooks} {person.cooks === 1 ? 'cook' : 'cooks'}</Text>
               <Button label="Invite to cook together" variant="secondary" onPress={() => invite(person.username ? `@${person.username}` : person.name)} />
             </View>

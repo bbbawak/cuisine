@@ -42,8 +42,8 @@ export function SheetRow({ icon, label, detail, onPress, danger, disabled }: { i
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.row, pressed ? { backgroundColor: colors.surfaceSoft } : null, disabled ? { opacity: 0.45 } : null]}>
       <Icon name={icon} size={20} color={danger ? colors.error : colors.accent} />
       <View style={{ flex: 1 }}>
-        <Text style={{ color: danger ? colors.error : colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 15 }}>{label}</Text>
-        {detail ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 13, marginTop: 2 }}>{detail}</Text> : null}
+        <Text style={{ color: danger ? colors.error : colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{label}</Text>
+        {detail ? <Text style={{ color: colors.textMuted, fontFamily: 'Inter_500Medium', fontSize: 13, marginTop: 2 }}>{detail}</Text> : null}
       </View>
     </Pressable>
   );
@@ -54,6 +54,6 @@ const styles = StyleSheet.create({
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '78%', overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 20, paddingTop: 10, gap: 12, alignSelf: 'center', width: '100%', maxWidth: 640 },
   grab: { width: 40, height: 4, borderRadius: 2, alignSelf: 'center' },
   close: { minHeight: 44, minWidth: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  title: { flex: 1, fontFamily: 'Fraunces_600SemiBold', fontSize: 25, lineHeight:32 },
+  title: { flex: 1, fontFamily: 'Inter_700Bold', fontSize: 25, lineHeight:32 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52, paddingHorizontal: 10, borderRadius: 14 },
 });

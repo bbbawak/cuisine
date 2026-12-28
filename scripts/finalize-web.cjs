@@ -23,7 +23,7 @@ const manifestPath = path.join(build, 'manifest.json');
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 Object.assign(manifest, {
   id: '/', scope: '/', start_url: '/home', display: 'standalone', orientation: 'any',
-  name: 'Cuisine', short_name: 'Cuisine', background_color: '#111113', theme_color: '#111113',
+  name: 'Cuisine', short_name: 'Cuisine', background_color: '#FFFFFF', theme_color: '#FFFFFF',
   prefer_related_applications: false,
   icons: [192, 512].map(size => ({ src: `/cuisine-icon-${size}.png`, sizes: `${size}x${size}`, type: 'image/png', purpose: 'any' })),
 });
@@ -32,7 +32,7 @@ fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
 
 const { installWebShell } = require('./web-shell.cjs');
 const media = path.join(build, 'static', 'media');
-const faces = fs.existsSync(media) ? fs.readdirSync(media).filter(name => /^(?:Figtree|Fraunces)_.+\.ttf$/.test(name)) : [];
+const faces = fs.existsSync(media) ? fs.readdirSync(media).filter(name => /^(?:Inter)_.+\.ttf$/.test(name)) : [];
 
 // Home renders bundled verified meals immediately and owns its own catalog requests.
 // Do not launch the legacy unused home-feed request before hydration.

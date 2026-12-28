@@ -76,8 +76,8 @@ export default function WantScreen() {
       <Button label="Build the grocery list" loading={busy} onPress={build} />
       {missed ? <Text style={{ color: colors.textMuted, lineHeight: 20 }}>{missed}</Text> : null}
       {lines.map((item) => (
-        <View key={item.name} style={{ backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 16, padding: 14 }}>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>{item.name}</Text>
+        <View key={item.name} style={{ backgroundColor: colors.surface, borderRadius: 16, padding: 14 }}>
+          <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>{item.name}</Text>
           {item.amount ? <Text style={{ color: colors.textMuted }}>{item.amount}</Text> : null}
         </View>
       ))}

@@ -38,7 +38,7 @@ export default function ChefMemoryScreen() {
     <Page title="Chef memory" subtitle="Allergies, dislikes, and the way you like your rice.">
       <Field label="Notes" value={draft} onChangeText={setDraft} placeholder="No peanuts. Extra garlic." />
       <Button label="Save notes" onPress={save} />
-      {message ? <Text style={{ color: colors.success, fontFamily: 'Figtree_500Medium' }}>{message}</Text> : null}
+      {message ? <Text style={{ color: colors.success, fontFamily: 'Inter_500Medium' }}>{message}</Text> : null}
     </Page>
   );
 }

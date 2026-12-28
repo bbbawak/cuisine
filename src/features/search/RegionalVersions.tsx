@@ -31,15 +31,15 @@ function Card({ version, family, busy, error, onOpen }: { version: RegionalVersi
   return <View style={{ width: wide ? '48%' : '100%', flexGrow: 1, minWidth: wide ? 260 : 0, borderRadius: 22, backgroundColor: colors.accentSoft, overflow: 'hidden' }}>
     {version.image && !failed ? <FadeImage uri={version.image} label={version.imageSource === 'generated' ? `${version.title}. AI-generated image, not a photograph of this dish.` : version.title} style={{ width: '100%', height: 130 }} onError={() => setFailed(true)} /> : null}
     <View style={{ padding: 18, gap: 8 }}>
-      <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>{version.title}</Text>
-      {version.place ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>{version.place}{version.localNames.length ? ` · also called ${version.localNames.join(', ')}` : ''}</Text> : null}
-      <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 14, lineHeight: 20 }}>{version.summary}</Text>
+      <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 18 }}>{version.title}</Text>
+      {version.place ? <Text style={{ color: colors.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{version.place}{version.localNames.length ? ` · also called ${version.localNames.join(', ')}` : ''}</Text> : null}
+      <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14, lineHeight: 20 }}>{version.summary}</Text>
       {version.image && !failed ? <Text style={{ color: colors.textMuted, fontSize: 12 }}>{version.imageSource === 'generated' ? 'AI-generated image' : 'Photograph'}</Text> : <Text style={{ color: colors.textMuted, fontSize: 12 }}>No photo yet</Text>}
-      {version.minutes ? <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>{minutesText(version.minutes)} total</Text> : null}
-      <Text style={{ color: flagged ? colors.warning : colors.textMuted, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>{stateLine(version)}</Text>
+      {version.minutes ? <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{minutesText(version.minutes)} total</Text> : null}
+      <Text style={{ color: flagged ? colors.warning : colors.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{stateLine(version)}</Text>
       {version.sources.slice(0, 2).map((source) => <Pressable key={source.url} accessibilityRole="link" accessibilityLabel={`Source for ${version.title}: ${source.publisher}`} onPress={() => Linking.openURL(source.url)} style={{ minHeight: 36, justifyContent: 'center' }}><Text numberOfLines={1} style={{ color: colors.accent, fontSize: 13 }}>{source.publisher} ↗</Text></Pressable>)}
       {error ? <Text accessibilityRole="alert" style={{ color: colors.warning, fontSize: 13 }}>{error}</Text> : null}
-      <Pressable accessibilityRole="button" accessibilityLabel={`${action}: ${version.title}`} disabled={busy} onPress={() => onOpen(version)} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>{action}{version.recipeId ? ' →' : ''}</Text></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${action}: ${version.title}`} disabled={busy} onPress={() => onOpen(version)} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: colors.accent, fontFamily: 'Inter_700Bold', fontSize: 15 }}>{action}{version.recipeId ? ' →' : ''}</Text></Pressable>
     </View>
   </View>;
 }
@@ -94,15 +94,15 @@ export function RegionalVersions({ initial, query, params }: { initial: Regional
     : d.state === 'partial' ? `Some pages could not be checked${d.rejected ? ` (${d.rejected})` : ''}, so there may be more versions.`
     : d.checked ? 'Versions we could confirm. There may be others.' : '';
   return <View style={{ gap: 12 }}>
-    <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 22 }}>{view.family.name} · regional versions</Text>
-    <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 14, lineHeight: 20 }}>One dish, cooked differently in different places. Pick a version to open its recipe.</Text>
+    <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 22 }}>{view.family.name} · regional versions</Text>
+    <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14, lineHeight: 20 }}>One dish, cooked differently in different places. Pick a version to open its recipe.</Text>
     {status ? <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{running ? <ActivityIndicator color={colors.accent} size="small" /> : null}<Text style={{ color: colors.textMuted, fontSize: 13, flexShrink: 1 }}>{status}</Text></View> : null}
     {d.note ? <Text style={{ color: colors.textMuted, fontSize: 13 }}>{d.note}</Text> : null}
     {loadError ? <Text accessibilityRole="alert" style={{ color: colors.warning, fontSize: 13 }}>{loadError}</Text> : null}
     {view.versions.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
       {view.versions.map((version) => <Card key={version.id} version={version} family={view.family.name} busy={busyId === version.id} error={errors[version.id] || ''} onOpen={open} />)}
     </View> : !running ? <Text style={{ color: colors.textMuted, fontSize: 14 }}>{Object.values(params || {}).some(Boolean) ? 'No version of this dish fits these filters. Nothing was relaxed to fill the list.' : 'No version of this dish is stored or source-supported yet.'}</Text> : null}
-    {d.retryable && !running ? <Pressable accessibilityRole="button" accessibilityLabel="Search the web again" onPress={retry} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Search the web again</Text></Pressable> : null}
+    {d.retryable && !running ? <Pressable accessibilityRole="button" accessibilityLabel="Search the web again" onPress={retry} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: colors.accent, fontFamily: 'Inter_700Bold', fontSize: 15 }}>Search the web again</Text></Pressable> : null}
     {d.unverified?.length ? <View style={{ gap: 4 }}>
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: showWhy }} onPress={() => setShowWhy((value) => !value)} style={{ minHeight: 36, justifyContent: 'center' }}><Text style={{ color: colors.accent, fontSize: 13 }}>{showWhy ? 'Hide' : 'Show'} other places we could not confirm ({d.unverified.length})</Text></Pressable>
       {showWhy ? d.unverified.map((item) => <Text key={`${item.place}-${item.reason}`} style={{ color: colors.textMuted, fontSize: 13 }}>{item.place || 'Unknown place'}: {reason(item.reason)}. Not shown as a version.</Text>) : null}

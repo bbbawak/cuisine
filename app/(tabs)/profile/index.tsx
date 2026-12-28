@@ -27,8 +27,8 @@ export default function ProfileScreen() {
       <View style={{ gap: 18 }}>
         <View style={{ gap: 12, padding: 22, borderRadius: 24, backgroundColor: colors.wash, flexDirection: 'row', alignItems: 'center' }}>
           <View accessible={false} style={{ width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.lime }}><Icon name="user" color={colors.wash} size={27} /></View>
-          <View style={{ flex: 1, minWidth: 0, gap: 4 }}><Text accessibilityRole="header" style={{ color: colors.washInk, fontFamily: 'Figtree_700Bold', fontSize: 30, lineHeight: 36 }}>{you?.username ? you.name : 'Guest'}</Text>
-          <Text style={{ color: colors.washMuted, fontFamily: 'Figtree_500Medium', fontSize: 15 }}>{you?.username ? `@${you.username}` : 'Recipes, pantry, and cooking stay on this device.'}</Text></View>
+          <View style={{ flex: 1, minWidth: 0, gap: 4 }}><Text accessibilityRole="header" style={{ color: colors.washInk, fontFamily: 'Inter_700Bold', fontSize: 30, lineHeight: 36 }}>{you?.username ? you.name : 'Guest'}</Text>
+          <Text style={{ color: colors.washMuted, fontFamily: 'Inter_500Medium', fontSize: 15 }}>{you?.username ? `@${you.username}` : 'Recipes, pantry, and cooking stay on this device.'}</Text></View>
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {([
@@ -40,16 +40,16 @@ export default function ProfileScreen() {
               style={({ pressed }) => ({ minHeight: 56, flex: 1, flexBasis: 84, gap: 5, alignItems: 'center', justifyContent: 'center',
                 padding: 12, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: pressed ? colors.surfaceSoft : colors.surface })}>
               <Icon name={action.icon} color={colors.accent} size={18} />
-              <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', textAlign: 'center' }}>{action.label}</Text>
+              <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', textAlign: 'center' }}>{action.label}</Text>
             </Pressable>
           ))}
         </View>
       </View>
       {memories.length ? (
         <View style={{ gap: 6 }}>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Cooked together</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>Cooked together</Text>
           {memories.slice(0, 3).map((memory) => (
-            <Text key={memory.id} style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular' }}>{memory.title} · {memory.when}</Text>
+            <Text key={memory.id} style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular' }}>{memory.title} · {memory.when}</Text>
           ))}
         </View>
       ) : null}
@@ -70,7 +70,7 @@ export default function ProfileScreen() {
       <MenuGroup>
         <GroupRow icon="gear" title="Settings" body="Theme, notifications, privacy" onPress={() => router.push('/profile/settings')} />
       </MenuGroup>
-      <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 19 }}>
+      <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 19 }}>
         Public cooking sessions are for adults (18+). Your public name is a display name.
       </Text>
       </Status>

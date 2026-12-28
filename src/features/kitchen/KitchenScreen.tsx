@@ -71,7 +71,7 @@ export function KitchenScreen() {
 
   return (
     <Page title="Digital Kitchen" bare wide>
-      <View style={{gap:14}}><View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:10}}><View style={{gap:3,flex:1}}><Text style={{fontFamily:'Figtree_600SemiBold',fontSize:12,letterSpacing:1.2,color:colors.accent}}>YOUR INGREDIENTS</Text><Text accessibilityRole="header" style={{fontFamily:'Figtree_700Bold',fontSize:30,lineHeight:35,letterSpacing:-1,color:colors.text}}>My kitchen</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Add or scan groceries" disabled={!data} onPress={()=>{setNotice('');setAdding(true)}} style={{minHeight:48,paddingHorizontal:14,borderRadius:16,backgroundColor:colors.accentFill,flexDirection:'row',gap:7,alignItems:'center',opacity:data?1:.5}}><Icon name="camera" size={20} color={colors.onAccent}/><Text style={{fontFamily:'Figtree_700Bold',color:colors.onAccent}}>Scan</Text></Pressable></View><View style={{borderRadius:21,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.line,padding:16,gap:14}}><Text style={{fontFamily:'Figtree_600SemiBold',fontSize:13,color:colors.textMuted}}>Kitchen at a glance</Text><View style={{flexDirection:'row',alignItems:'center',gap:18}}><View style={{flex:1,gap:3}}><Text style={{fontFamily:'Figtree_700Bold',fontSize:42,lineHeight:47,letterSpacing:-1.8,color:colors.text}}>{data?inventory.length:'—'}</Text><Text style={{color:colors.textMuted,fontSize:13}}>Ingredients on hand</Text></View><View style={{width:1,height:52,backgroundColor:colors.line}}/><View style={{flex:1,gap:3}}><Text style={{fontFamily:'Figtree_700Bold',fontSize:34,lineHeight:41,color:colors.accent}}>{data?useSoon.length:'—'}</Text><Text style={{color:colors.textMuted,fontSize:13}}>Use soon</Text></View></View><Pressable accessibilityRole="button" accessibilityLabel="Cook with what I have" onPress={()=>{if(!openChloeMode({text:'What can I cook with what I have?',listen:false}))router.push('/home/ingredients-discovery?pantry=1')}} style={{minHeight:45,borderRadius:13,backgroundColor:colors.accentSoft,flexDirection:'row',alignItems:'center',paddingHorizontal:12,gap:9}}><Icon name="sparkle" size={20} color={colors.accent}/><Text style={{fontFamily:'Figtree_700Bold',flex:1,color:colors.text}}>Cook with what I have</Text><Icon name="chev" color={colors.accent}/></Pressable></View></View>
+      <View style={{gap:14}}><View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:10}}><View style={{gap:3,flex:1}}><Text style={{fontFamily:'Inter_600SemiBold',fontSize:17,color:colors.accent}}>Your ingredients</Text><Text accessibilityRole="header" style={{fontFamily:'Inter_700Bold',fontSize:40,lineHeight:44,letterSpacing:-1.6,color:colors.text}}>My kitchen</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Add or scan groceries" disabled={!data} onPress={()=>{setNotice('');setAdding(true)}} style={{minHeight:48,paddingHorizontal:14,borderRadius:16,backgroundColor:colors.accentFill,flexDirection:'row',gap:7,alignItems:'center',opacity:data?1:.5}}><Icon name="camera" size={20} color={colors.onAccent}/><Text style={{fontFamily:'Inter_700Bold',color:colors.onAccent}}>Scan</Text></Pressable></View><View style={{borderRadius:21,backgroundColor:colors.surface,padding:16,gap:14}}><Text style={{fontFamily:'Inter_600SemiBold',fontSize:13,color:colors.textMuted}}>Kitchen at a glance</Text><View style={{flexDirection:'row',alignItems:'center',gap:18}}><View style={{flex:1,gap:3}}><Text style={{fontFamily:'Inter_700Bold',fontSize:42,lineHeight:47,letterSpacing:-1.8,color:colors.text}}>{data?inventory.length:'—'}</Text><Text style={{color:colors.textMuted,fontSize:13}}>Ingredients on hand</Text></View><View style={{width:1,height:52,backgroundColor:colors.line}}/><View style={{flex:1,gap:3}}><Text style={{fontFamily:'Inter_700Bold',fontSize:34,lineHeight:41,color:colors.accent}}>{data?useSoon.length:'—'}</Text><Text style={{color:colors.textMuted,fontSize:13}}>Use soon</Text></View></View><Pressable accessibilityRole="button" accessibilityLabel="Cook with what I have" onPress={()=>{if(!openChloeMode({text:'What can I cook with what I have?',listen:false}))router.push('/home/ingredients-discovery?pantry=1')}} style={{minHeight:45,borderRadius:13,backgroundColor:colors.accentSoft,flexDirection:'row',alignItems:'center',paddingHorizontal:12,gap:9}}><Icon name="sparkle" size={20} color={colors.accent}/><Text style={{fontFamily:'Inter_700Bold',flex:1,color:colors.text}}>Cook with what I have</Text><Icon name="chev" color={colors.accent}/></Pressable></View></View>
       {notice ? <Text accessibilityLiveRegion="polite" style={{ color: colors.text }}>{notice}</Text> : null}
       <Status loading={loading && !data} error={error && !data ? 'Couldn’t load My Kitchen.' : ''} onRetry={reload}>
         <View style={[styles.layout, wide && styles.desktop]}>
@@ -80,8 +80,8 @@ export function KitchenScreen() {
             <View style={styles.plain}>
               {inventory.length ? <TextInput accessibilityLabel="Search kitchen inventory" value={query}
                 onChangeText={setQuery} placeholder="Search ingredients" placeholderTextColor={colors.textMuted}
-                style={{ minHeight: 48, borderRadius: 999, paddingHorizontal: 16, color: colors.text, backgroundColor: colors.surface }} /> : null}
-              <Text style={{fontFamily:'Figtree_700Bold',fontSize:20,color:colors.text}}>Inventory</Text><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8,paddingBottom:4}}>
+                style={{ minHeight: 48, borderRadius: 999, paddingHorizontal: 16, color: colors.text, backgroundColor: colors.surfaceSoft }} /> : null}
+              <Text style={{fontFamily:'Inter_700Bold',fontSize:20,color:colors.text}}>Inventory</Text><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8,paddingBottom:4}}>
                 {([
                   { id: 'all' as const, label: 'All ingredients', icon: 'basket' as const },
                   { id: 'fridge' as const, label: 'Fridge', icon: 'box' as const },
@@ -98,12 +98,12 @@ export function KitchenScreen() {
                     onPress={() => setLocation(selected ? 'all' : room.id)}
                     style={{minHeight:44,borderRadius:16,paddingHorizontal:12,paddingVertical:8,gap:6,flexDirection:'row',alignItems:'center',backgroundColor:selected?colors.accentFill:colors.surfaceSoft}}>
                     <Icon name={room.icon} size={17} color={selected?colors.onAccent:colors.accent}/>
-                    <Text style={{color:selected?colors.onAccent:colors.text,fontFamily:'Figtree_600SemiBold',fontSize:13}}>{room.label}</Text>
+                    <Text style={{color:selected?colors.onAccent:colors.text,fontFamily:'Inter_600SemiBold',fontSize:13}}>{room.label}</Text>
                     <Text style={{color:selected?colors.onAccent:colors.textMuted,fontSize:12}}>{count}</Text>
                   </Pressable>;
                 })}
               </ScrollView>
-              {!shownItems.length ? <View style={{ padding: 20, borderRadius: 20, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, gap: 8 }}><Icon name="basket" color={colors.accent} size={28} /><Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 19 }}>{needle ? 'No matching ingredients' : inventory.length ? 'This section is empty' : 'Stock your kitchen'}</Text><Text style={{ color: colors.textMuted, lineHeight: 21 }}>{needle ? 'Try another ingredient name.' : 'Add groceries using a receipt, photo or manual entry.'}</Text></View> : (
+              {!shownItems.length ? <View style={{ padding: 20, borderRadius: 20, backgroundColor: colors.surface, gap: 8 }}><Icon name="basket" color={colors.accent} size={28} /><Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 19 }}>{needle ? 'No matching ingredients' : inventory.length ? 'This section is empty' : 'Stock your kitchen'}</Text><Text style={{ color: colors.textMuted, lineHeight: 21 }}>{needle ? 'Try another ingredient name.' : 'Add groceries using a receipt, photo or manual entry.'}</Text></View> : (
                 <View style={styles.grid}>
                   {shownItems.slice(0, limit).map((item) => (
                     <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={`Edit ${item.name}`}
@@ -120,7 +120,7 @@ export function KitchenScreen() {
               {shownItems.length > limit ? <Button label={'Show more (' + (shownItems.length - limit) + ' remaining)'} variant="secondary" onPress={() => setLimit(value => value + 24)} /> : null}
               {!inventory.length ? <Button label="Scan groceries or add manually" onPress={() => setAdding(true)} /> : null}
             </View>
-            {useSoon.length ? <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+            {useSoon.length ? <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.surface }]}>
               <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>Use soon</Text>
               {useSoon.map(item => (
                 <Pressable key={item.id} accessibilityRole="button"
@@ -135,7 +135,7 @@ export function KitchenScreen() {
           </View>
           <View style={[styles.column, wide && styles.sidebar]}>
             {wide ? cookCard : null}
-            <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+            <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.surface }]}>
               <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>Grocery Lists</Text>
               {data?.lists.slice(0, 3).map(list => {
                 const count = list.items.filter(item => !item.done).length;
@@ -148,7 +148,7 @@ export function KitchenScreen() {
               {!data?.lists.length ? <Text style={{ color: colors.textMuted }}>No lists yet</Text> : null}
               <Button label={data?.lists.length || data?.hasChecklist ? 'View lists' : 'Create a list'} variant="secondary" onPress={() => router.push({ pathname: '/cookbook/shopping', params: { create: data?.lists.length || data?.hasChecklist ? '' : '1' } })} />
             </View>
-            <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+            <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.surface }]}>
               <View style={styles.header}>
                 <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>Your Recipes</Text>
                 <Button label="Write a recipe" fill={false} compact variant="secondary" onPress={() => router.push('/cookbook/create')} />
@@ -187,11 +187,11 @@ const styles = StyleSheet.create({
   sidebar: { flex: 1 },
   card: { padding: 14, borderWidth: 1, borderRadius: 20, gap: 12 },
   plain: { gap: 12 },
-  heading: { fontFamily: 'Figtree_700Bold', fontSize: 22 },
+  heading: { fontFamily: 'Inter_700Bold', fontSize: 22 },
   tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tab: { minHeight: 88, flexBasis: '30%', flexGrow: 1, padding: 12, gap: 4, borderRadius: 16, justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   tile: { width: '47%', flexGrow: 1, minHeight: 132, borderRadius: 18, padding: 12, gap: 6 },
-  tileName: { fontFamily: 'Figtree_600SemiBold', fontSize: 15, lineHeight: 20 },
-  itemName: { flex: 1, fontFamily: 'Figtree_500Medium', fontSize: 15 },
+  tileName: { fontFamily: 'Inter_600SemiBold', fontSize: 15, lineHeight: 20 },
+  itemName: { flex: 1, fontFamily: 'Inter_500Medium', fontSize: 15 },
 });

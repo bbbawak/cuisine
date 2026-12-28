@@ -149,7 +149,7 @@ export function StudioCraft({ craft, setCraft, uploadClips, applyClips, script, 
 
       <Section visible={!panel||panel==='Voice'} icon="list" title="Captions" note="Captions are made only when transcription is available. Check every line. This host may not be able to transcribe.">
         <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: consent }} aria-checked={consent} onPress={() => setConsent(!consent)} style={styles.consent}>
-          <View style={[styles.box, { borderColor: consent ? colors.accentFill : colors.line, backgroundColor: consent ? colors.accentFill : 'transparent' }]}>{consent ? <Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold' }}>✓</Text> : null}</View>
+          <View style={[styles.box, { borderColor: consent ? colors.accentFill : colors.line, backgroundColor: consent ? colors.accentFill : 'transparent' }]}>{consent ? <Text style={{ color: colors.onAccent, fontFamily: 'Inter_700Bold' }}>✓</Text> : null}</View>
           <Text style={[styles.note, { flex: 1, color: colors.text }]}>Send the sound from my clips to OpenAI to transcribe it</Text>
         </Pressable>
         <Row><Chip label={busy === 'captions' ? 'Listening…' : craft.captions.length ? 'Make captions again' : 'Make captions from speech'} onPress={transcribe} />{craft.captions.length ? <Chip label="Remove captions" onPress={() => update({ captions: [] })} /> : null}</Row>
@@ -191,12 +191,12 @@ function Chip({ label, on, onPress }: { label: string; on?: boolean; onPress: ()
 const styles = StyleSheet.create({
   section: { borderRadius: 22, borderWidth: 1, padding: 16, gap: 10 },
   icon: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: 'Figtree_700Bold', fontSize: 19 },
-  note: { fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 19 },
+  title: { fontFamily: 'Inter_700Bold', fontSize: 19 },
+  note: { fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 19 },
   chip: { minHeight: 40, borderRadius: 20, borderWidth: 1, paddingHorizontal: 14, justifyContent: 'center' },
-  chipText: { fontFamily: 'Figtree_600SemiBold', fontSize: 14 },
-  input: { minHeight: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8, fontFamily: 'Figtree_400Regular', fontSize: 14 },
+  chipText: { fontFamily: 'Inter_600SemiBold', fontSize: 14 },
+  input: { minHeight: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8, fontFamily: 'Inter_400Regular', fontSize: 14 },
   consent: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
   box: { width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  time: { width: 44, fontFamily: 'Figtree_600SemiBold', fontSize: 12 },
+  time: { width: 44, fontFamily: 'Inter_600SemiBold', fontSize: 12 },
 });

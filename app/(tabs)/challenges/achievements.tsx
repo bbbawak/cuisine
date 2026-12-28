@@ -36,13 +36,13 @@ export function AchievementsBody() {
         {badges.map((badge) => {
           const ratio = Math.min(1, badge.target ? badge.progress / badge.target : 0);
           return (
-            <View key={badge.id} style={{ backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 18, padding: 14, gap: 8 }}>
-              <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>{badge.name}</Text>
-              <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', lineHeight: 20 }}>{badge.description}</Text>
+            <View key={badge.id} style={{ backgroundColor: colors.surface, borderRadius: 18, padding: 14, gap: 8 }}>
+              <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 16 }}>{badge.name}</Text>
+              <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', lineHeight: 20 }}>{badge.description}</Text>
               <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.surfaceSoft, overflow: 'hidden' }}>
                 <View style={{ width: `${Math.round(ratio * 100)}%`, height: 8, backgroundColor: colors.accentFill }} />
               </View>
-              <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold', fontSize: 12 }}>{Math.min(badge.progress, badge.target)} / {badge.target}</Text>
+              <Text style={{ color: colors.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 12 }}>{Math.min(badge.progress, badge.target)} / {badge.target}</Text>
             </View>
           );
         })}

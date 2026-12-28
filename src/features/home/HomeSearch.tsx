@@ -174,12 +174,12 @@ export function HomeSearch({ onDark }: { onDark?: boolean }) {
       <Icon name="search" size={20} color={muted} />
       <TextInput value={query} onChangeText={(value) => { setQuery(value); setOpen(true); setActive(-1); setNote(''); }} onFocus={() => { if (blurTimer.current) clearTimeout(blurTimer.current); setOpen(true); }} onBlur={() => { blurTimer.current = setTimeout(() => setOpen(false), 250); }} onSubmitEditing={submit} onKeyPress={(event) => { const key = event.nativeEvent.key; if (!show) return; if (key === 'ArrowDown' || key === 'ArrowUp') { event.preventDefault(); setActive((old) => suggestKeys(key, old, dish.rows.length)); } else if (key === 'Escape') setOpen(false); }} accessibilityLabel="Ask Cuisine anything about food or cooking" {...(Platform.OS === 'web' ? { role: 'searchbox' } : { accessibilityRole: 'search' as const })} placeholder={PLACEHOLDERS[hint]} placeholderTextColor={muted} returnKeyType="search" autoCorrect={false} maxLength={160} style={[styles.searchText, { color: ink, minWidth: 0, outlineStyle: 'none' } as object]} />
     </View>
-    {note ? <View style={[onDark ? { backgroundColor: colors.surface, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 } : null]}><Text accessibilityLiveRegion="polite" style={{ color: colors.text, fontFamily: 'Figtree_500Medium', fontSize: 14, lineHeight: 20 }}>{note}</Text></View> : null}
+    {note ? <View style={[onDark ? { backgroundColor: colors.surface, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 } : null]}><Text accessibilityLiveRegion="polite" style={{ color: colors.text, fontFamily: 'Inter_500Medium', fontSize: 14, lineHeight: 20 }}>{note}</Text></View> : null}
     {open && !query.trim() ? <View style={[panel, floating]}>
-      <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold', fontSize: 13, paddingHorizontal: 16, paddingVertical: 8 }}>Say it the way you would to a friend</Text>
+      <Text style={{ color: colors.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13, paddingHorizontal: 16, paddingVertical: 8 }}>Say it the way you would to a friend</Text>
       {SEARCH_IDEAS.map((item) => <Pressable key={item.name} accessibilityRole="button" accessibilityLabel={`${item.name}, ${item.detail}`} onPress={() => { setQuery(item.name); go(item.name); }} style={({ pressed }) => ({ paddingHorizontal: 16, paddingVertical: 10, backgroundColor: pressed ? colors.surfaceSoft : 'transparent' })}>
-        <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 15 }}>{item.name}</Text>
-        <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 12, marginTop: 2 }}>{item.detail}</Text>
+        <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{item.name}</Text>
+        <Text style={{ color: colors.textMuted, fontFamily: 'Inter_500Medium', fontSize: 12, marginTop: 2 }}>{item.detail}</Text>
       </Pressable>)}
     </View> : null}
     {show ? <View style={floating}><DishDropdown query={query} data={dish.data} rows={dish.rows} loading={dish.loading} error={dish.error} active={active} onFill={(name) => { setQuery(name); setActive(-1); setOpen(true); }} onClose={() => setOpen(false)} onSearchRecipes={go} /></View> : null}
@@ -189,5 +189,5 @@ export function HomeSearch({ onDark }: { onDark?: boolean }) {
 const styles = StyleSheet.create({
   search: { minHeight: 60, borderRadius: 999, borderWidth: 2, paddingLeft: 18, paddingRight: 18, flexDirection: 'row', alignItems: 'center', gap: 10 },
   searchLifted: { shadowColor: '#000', shadowOpacity: 0.28, shadowRadius: 30, shadowOffset: { width: 0, height: 16 } },
-  searchText: { flex: 1, minHeight: 52, fontFamily: 'Figtree_500Medium', fontSize: 17 },
+  searchText: { flex: 1, minHeight: 52, fontFamily: 'Inter_500Medium', fontSize: 17 },
 });

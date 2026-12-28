@@ -128,7 +128,7 @@ export function Suggestions({
           onPress={() => onPick(`${head}${option}`)}
           style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 12, backgroundColor: colors.surfaceSoft }}
         >
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 15 }}>{option}</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{option}</Text>
         </Pressable>
       ))}
     </View>

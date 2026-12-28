@@ -373,7 +373,7 @@ export function HandsFree(props: HandsFreeProps) {
   const pill = (label: string, onPress: () => void, key: string, selected = false) => (
     <Pressable key={key} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected }} onPress={onPress}
       style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, justifyContent: 'center', borderWidth: 1, borderColor: selected ? colors.accentFill : colors.line, backgroundColor: selected ? colors.accentSoft : pressed ? colors.surfaceSoft : colors.surface })}>
-      <Text style={{ color: selected ? colors.accent : colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>{label}</Text>
+      <Text style={{ color: selected ? colors.accent : colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{label}</Text>
     </Pressable>
   );
 
@@ -386,8 +386,8 @@ export function HandsFree(props: HandsFreeProps) {
   );
 
   const coachCard = coachOffer ? (
-    <View accessibilityRole="alert" style={{ gap: 8, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface }}>
-      <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', lineHeight: 20 }}>Chloe can answer: “{coachOffer}”</Text>
+    <View accessibilityRole="alert" style={{ gap: 8, padding: 12, borderRadius: 14, backgroundColor: colors.surface }}>
+      <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', lineHeight: 20 }}>Chloe can answer: “{coachOffer}”</Text>
       <Text style={{ color: colors.textMuted, fontSize: 13, lineHeight: 19 }}>Live voice uses your microphone and sends audio to OpenAI.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {pill('Open live voice', () => { const question = coachOffer; setCoachOffer(null); turnOff('off'); latest.current.onCoach(question || undefined); }, 'coach-open')}
@@ -408,12 +408,12 @@ export function HandsFree(props: HandsFreeProps) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Pressable accessibilityRole="button" accessibilityLabel={props.liveMic ? 'Talk with Chloe' : wanted.current || active ? 'Turn microphone off' : 'Turn microphone on'} accessibilityState={{ selected: active }} disabled={!props.liveMic && (phase === 'unsupported' || !prefsLoaded)} onPress={toggleMic}
             style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? colors.accentFill : colors.surface, borderWidth: 2, borderColor: active ? colors.accentFill : colors.line }}>
-            <Text style={{ color: active ? colors.onAccent : colors.text, fontFamily: 'Figtree_700Bold', fontSize: 11 }}>{props.liveMic ? 'Talk' : active ? 'Mic on' : 'Mic off'}</Text>
+            <Text style={{ color: active ? colors.onAccent : colors.text, fontFamily: 'Inter_700Bold', fontSize: 11 }}>{props.liveMic ? 'Talk' : active ? 'Mic on' : 'Mic off'}</Text>
           </Pressable>
           <View style={{ flex: 1, gap: 2 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: dot }} />
-              <Text accessibilityLiveRegion="polite" numberOfLines={2} style={{ flex: 1, color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>{props.liveMic && phase === 'unsupported' ? 'Type a command or talk with Chloe' : LABELS[phase]}</Text>
+              <Text accessibilityLiveRegion="polite" numberOfLines={2} style={{ flex: 1, color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{props.liveMic && phase === 'unsupported' ? 'Type a command or talk with Chloe' : LABELS[phase]}</Text>
             </View>
             {interim ? <Text numberOfLines={1} style={{ color: colors.textMuted, fontStyle: 'italic', fontSize: 13 }}>Hearing: “{interim}”</Text> : null}
           </View>
@@ -434,13 +434,13 @@ export function HandsFree(props: HandsFreeProps) {
         {coachCard}
         {pending?.type === 'confirm' ? (
           <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-            <Text style={{ color: colors.warning, fontFamily: 'Figtree_600SemiBold', flex: 1 }}>Waiting for yes or no</Text>
+            <Text style={{ color: colors.warning, fontFamily: 'Inter_600SemiBold', flex: 1 }}>Waiting for yes or no</Text>
             {pill('Yes', () => run('yes'), 'yes')}
             {pill('No', () => run('no'), 'no')}
           </View>
         ) : null}
-        {pending?.type === 'duration' ? <Text style={{ color: colors.warning, fontFamily: 'Figtree_600SemiBold' }}>Waiting for a time, like “ten minutes”</Text> : null}
-        {timersLine ? <Text numberOfLines={2} style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>Timers: {timersLine}</Text> : null}
+        {pending?.type === 'duration' ? <Text style={{ color: colors.warning, fontFamily: 'Inter_600SemiBold' }}>Waiting for a time, like “ten minutes”</Text> : null}
+        {timersLine ? <Text numberOfLines={2} style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>Timers: {timersLine}</Text> : null}
         {last ? (
           <Text numberOfLines={3} accessibilityLiveRegion="polite" style={{ color: colors.textMuted, fontSize: 13, lineHeight: 18 }}>
             {last.heard ? `“${last.heard}” · ` : ''}<Text style={{ color: colors.text }}>{last.said}</Text>
@@ -460,14 +460,14 @@ export function HandsFree(props: HandsFreeProps) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Pressable accessibilityRole="button" accessibilityLabel={props.liveMic ? 'Talk with Chloe' : wanted.current || active ? 'Turn microphone off' : 'Turn microphone on'} accessibilityState={{ selected: active }} disabled={!props.liveMic && (phase === 'unsupported' || !prefsLoaded)} onPress={toggleMic}
             style={{ width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? colors.accentFill : colors.surface, borderWidth: 2, borderColor: active ? colors.accentFill : colors.line, opacity: phase === 'unsupported' ? 0.5 : 1 }}>
-            <Text style={{ color: active ? colors.onAccent : colors.text, fontFamily: 'Figtree_700Bold', fontSize: 12 }}>{props.liveMic ? 'Talk' : active ? 'Mic on' : 'Mic off'}</Text>
+            <Text style={{ color: active ? colors.onAccent : colors.text, fontFamily: 'Inter_700Bold', fontSize: 12 }}>{props.liveMic ? 'Talk' : active ? 'Mic on' : 'Mic off'}</Text>
           </Pressable>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 17 }}>Chloe</Text>
-            <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 12 }}>Your cooking companion</Text>
+            <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 17 }}>Chloe</Text>
+            <Text style={{ color: colors.textMuted, fontFamily: 'Inter_500Medium', fontSize: 12 }}>Your cooking companion</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: dot }} />
-              <Text accessibilityLiveRegion="polite" numberOfLines={2} style={{ flex: 1, color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 13, lineHeight: 18 }}>{props.liveMic && phase === 'unsupported' ? 'Type a command or talk with Chloe' : LABELS[phase]}</Text>
+              <Text accessibilityLiveRegion="polite" numberOfLines={2} style={{ flex: 1, color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 13, lineHeight: 18 }}>{props.liveMic && phase === 'unsupported' ? 'Type a command or talk with Chloe' : LABELS[phase]}</Text>
             </View>
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel="Close Chloe" onPress={() => { turnOff('off'); props.onClose(); }} style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' }}>
@@ -478,12 +478,12 @@ export function HandsFree(props: HandsFreeProps) {
         {interim ? <Text numberOfLines={1} style={{ color: colors.textMuted, fontStyle: 'italic' }}>Hearing: “{interim}”</Text> : null}
         {pending?.type === 'confirm' ? (
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-            <Text style={{ color: colors.warning, fontFamily: 'Figtree_600SemiBold', flex: 1 }}>Waiting for yes or no</Text>
+            <Text style={{ color: colors.warning, fontFamily: 'Inter_600SemiBold', flex: 1 }}>Waiting for yes or no</Text>
             {pill('Yes', () => run('yes'), 'yes')}
             {pill('No', () => run('no'), 'no')}
           </View>
         ) : null}
-        {pending?.type === 'duration' ? <Text style={{ color: colors.warning, fontFamily: 'Figtree_600SemiBold' }}>Waiting for a time, like “ten minutes”</Text> : null}
+        {pending?.type === 'duration' ? <Text style={{ color: colors.warning, fontFamily: 'Inter_600SemiBold' }}>Waiting for a time, like “ten minutes”</Text> : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {modePills}
           {active ? pill('Minimize', () => setExpanded(false), 'minimize') : null}
@@ -497,7 +497,7 @@ export function HandsFree(props: HandsFreeProps) {
             placeholder="Or type a command, like “next step”"
             placeholderTextColor={colors.textMuted}
             returnKeyType="send"
-            style={{ flex: 1, minHeight: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, color: colors.text }}
+            style={{ flex: 1, minHeight: 44, paddingHorizontal: 12, borderRadius: 12, backgroundColor: colors.surfaceSoft, color: colors.text }}
           />
           {pill('Send', () => { if (typed.trim()) { run(typed.trim()); setTyped(''); } }, 'send')}
         </View>
@@ -513,8 +513,8 @@ export function HandsFree(props: HandsFreeProps) {
       {coachCard}
 
       {askingConsent ? (
-        <View style={{ gap: 10, padding: 12, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }}>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>Before the microphone turns on</Text>
+        <View style={{ gap: 10, padding: 12, borderRadius: 14, backgroundColor: colors.surface }}>
+          <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold' }}>Before the microphone turns on</Text>
           <Text style={{ color: colors.text, lineHeight: 21 }}>Hands-free uses your browser’s speech recognition. In Chrome and Edge your voice is sent to the browser’s speech service (Google or Microsoft) to be turned into text. Cuisine does not record your voice and does not save what you say. It uses the text only to run the command.</Text>
           <Text style={{ color: colors.textMuted, lineHeight: 20 }}>The microphone is only on while the green dot shows. It turns off when you leave Cook Mode or hide the tab. Every command also has a button.</Text>
           <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>

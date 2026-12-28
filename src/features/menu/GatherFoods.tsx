@@ -49,18 +49,18 @@ export function GatherFoods({ groups, onDone }: { groups: FoodPile[]; onDone: ()
           const extra = group.items.length - shown.length;
           return (
             <Animated.View key={group.label} style={{ position: 'absolute', width: 132, transform: [{ translateX: shift }], opacity: fade }}>
-              <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 13, textAlign: 'center', marginBottom: 6 }}>{group.label}</Text>
-              <View style={{ gap: 6, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 16, padding: 8 }}>
+              <Text style={{ color: colors.accent, fontFamily: 'Inter_700Bold', fontSize: 13, textAlign: 'center', marginBottom: 6 }}>{group.label}</Text>
+              <View style={{ gap: 6, backgroundColor: colors.surface, borderRadius: 16, padding: 8 }}>
                 {shown.map((name) => (
-                  <Text key={name} numberOfLines={1} style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 13, textAlign: 'center' }}>{name}</Text>
+                  <Text key={name} numberOfLines={1} style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 13, textAlign: 'center' }}>{name}</Text>
                 ))}
-                {extra > 0 ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 12, textAlign: 'center' }}>+{extra} more</Text> : null}
+                {extra > 0 ? <Text style={{ color: colors.textMuted, fontFamily: 'Inter_500Medium', fontSize: 12, textAlign: 'center' }}>+{extra} more</Text> : null}
               </View>
             </Animated.View>
           );
         })}
       </View>
-      <Animated.Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 16, opacity: progress.interpolate({ inputRange: [0.7, 1], outputRange: [0, 1] }) }}>
+      <Animated.Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 16, opacity: progress.interpolate({ inputRange: [0.7, 1], outputRange: [0, 1] }) }}>
         Putting them together
       </Animated.Text>
     </View>

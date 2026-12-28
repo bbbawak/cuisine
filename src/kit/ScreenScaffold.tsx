@@ -20,7 +20,7 @@ export function ScreenScaffold({
     <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={styles.content}>
       <View style={styles.header}>
         {router.canGoBack() ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={[styles.back, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={[styles.back, { backgroundColor: colors.surface, borderColor: colors.surface }]}>
             <Ionicons name="chevron-back" size={22} color={colors.text} />
           </Pressable>
         ) : (

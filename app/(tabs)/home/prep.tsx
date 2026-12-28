@@ -56,7 +56,7 @@ export default function PrepScreen() {
         <Text style={{ color: colors.textMuted, lineHeight: 20 }}>{done} of {tasks.length} checked. Cooked food is not scheduled across a week of the fridge.</Text>
         <View style={{ gap: 10 }}>
           {tasks.map((task) => (
-            <Pressable key={task.id} accessibilityRole="button" onPress={() => toggle(task.id)} style={{ backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 16, padding: 14 }}>
+            <Pressable key={task.id} accessibilityRole="button" onPress={() => toggle(task.id)} style={{ backgroundColor: colors.surface, borderRadius: 16, padding: 14 }}>
               <Text style={{ color: task.done ? colors.textMuted : colors.text, lineHeight: 22, textDecorationLine: task.done ? 'line-through' : 'none' }}>{task.done ? 'Done' : 'To do'} · {task.label}</Text>
             </Pressable>
           ))}

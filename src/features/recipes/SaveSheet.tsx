@@ -45,15 +45,15 @@ export function SaveSheet({ recipe, visible, onClose, onSaved }: { recipe: Recip
   return (
     <Sheet visible={visible} onClose={onClose} title="Save to…">
       <View style={{ gap: 14 }}>
-        <View style={[styles.group, { borderColor: colors.line, backgroundColor: colors.surface }]}>
+        <View style={[styles.group, { borderColor: colors.surface, backgroundColor: colors.surface }]}>
           <Row icon="bookmark" title="Saved recipes" on={saved} busy={busy === 'saved'} onPress={toggleSaved} first />
           {folders.map((folder) => <Row key={folder.id} icon="list" title={folder.name} on={inFolder.has(folder.id)} busy={busy === folder.id} onPress={() => toggleFolder(folder)} />)}
         </View>
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-          <TextInput accessibilityLabel="New collection name" value={name} onChangeText={setName} onSubmitEditing={create} placeholder="New collection, e.g. Weeknight dinners" placeholderTextColor={colors.textMuted} style={[styles.input, { color: colors.text, borderColor: colors.line, backgroundColor: colors.surface }]} />
+          <TextInput accessibilityLabel="New collection name" value={name} onChangeText={setName} onSubmitEditing={create} placeholder="New collection, e.g. Weeknight dinners" placeholderTextColor={colors.textMuted} style={[styles.input, { color: colors.text, borderColor: colors.line, backgroundColor: colors.surfaceSoft }]} />
           <Pressable accessibilityRole="button" accessibilityLabel="Create collection and add this recipe" disabled={!name.trim() || busy === 'new'} onPress={create} style={[styles.add, { backgroundColor: name.trim() ? colors.accentFill : colors.skeleton }]}><Icon name="plus" size={20} color={name.trim() ? colors.onAccent : colors.textMuted} /></Pressable>
         </View>
-        {note ? <Text accessibilityLiveRegion="polite" style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium' }}>{note}</Text> : null}
+        {note ? <Text accessibilityLiveRegion="polite" style={{ color: colors.textMuted, fontFamily: 'Inter_500Medium' }}>{note}</Text> : null}
       </View>
     </Sheet>
   );
@@ -64,7 +64,7 @@ function Row({ icon, title, on, busy, onPress, first }: { icon: IconName; title:
   return <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on, busy }} aria-checked={on} accessibilityLabel={title} disabled={busy} onPress={onPress} style={({ pressed }) => [styles.row, first ? null : { borderTopWidth: 1, borderTopColor: colors.line }, pressed ? { backgroundColor: colors.surfaceSoft } : null]}>
     <View style={[styles.icon, { backgroundColor: colors.accentSoft }]}><Icon name={icon} size={17} color={colors.accent} /></View>
     <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
-    <View style={[styles.check, { borderColor: on ? colors.accentFill : colors.line, backgroundColor: on ? colors.accentFill : 'transparent' }]}>{on ? <Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 13 }}>✓</Text> : null}</View>
+    <View style={[styles.check, { borderColor: on ? colors.accentFill : colors.line, backgroundColor: on ? colors.accentFill : 'transparent' }]}>{on ? <Text style={{ color: colors.onAccent, fontFamily: 'Inter_700Bold', fontSize: 13 }}>✓</Text> : null}</View>
   </Pressable>;
 }
 
@@ -72,8 +72,8 @@ const styles = StyleSheet.create({
   group: { borderWidth: 1, borderRadius: 18, overflow: 'hidden' },
   row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14 },
   icon: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  title: { flex: 1, fontFamily: 'Figtree_600SemiBold', fontSize: 15 },
+  title: { flex: 1, fontFamily: 'Inter_600SemiBold', fontSize: 15 },
   check: { width: 24, height: 24, borderRadius: 8, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  input: { flex: 1, minHeight: 48, borderRadius: 14, borderWidth: 1, paddingHorizontal: 14, fontFamily: 'Figtree_400Regular', fontSize: 15 },
+  input: { flex: 1, minHeight: 48, borderRadius: 14, borderWidth: 1, paddingHorizontal: 14, fontFamily: 'Inter_400Regular', fontSize: 15 },
   add: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
 });

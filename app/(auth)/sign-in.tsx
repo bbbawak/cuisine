@@ -114,7 +114,7 @@ function AccountSignInScreen() {
           ? 'Sign in with email, Apple, or Google.'
           : 'Save your recipes and share what you cook.'}
       </Text>
-      <View style={[styles.form, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+      <View style={styles.form}>
       {supabaseConfigured ? <TextField label="Email" value={email} onChangeText={setEmail} placeholder="you@example.com" autoComplete="email" keyboardType="email-address" editable={!loading} /> : null}
       {!supabaseConfigured && mode === 'up' ? <TextField label="Display name" value={name} onChangeText={setName} placeholder="Your name" editable={!loading} /> : null}
       {!supabaseConfigured ? <TextField label="Username" value={username} onChangeText={setUsername} placeholder="Your username" autoComplete="username" editable={!loading} /> : null}
@@ -146,7 +146,7 @@ function AccountSignInScreen() {
 const styles = StyleSheet.create({
   content: { padding: space.screen, paddingTop: 72, gap: 14, paddingBottom: 48, maxWidth: 480, width: '100%', alignSelf: 'center' },
   brandMark: { width: 50, height: 50, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.6 },
+  title: { fontFamily: 'Inter_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.6 },
   form: { borderRadius: 0, borderWidth: 0, padding: 0, gap: 14 },
   gallery: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, justifyContent: 'center' },
 });

@@ -1461,17 +1461,17 @@ export function AssistantDock() {
     <Pressable key={recipe.id} accessibilityRole="button" accessibilityLabel={`${recipe.title}. ${line(recipe)}`} onPress={() => pickRecipe(recipe)} style={({ pressed }) => [styles.row, { backgroundColor: pressed ? colors.surfaceSoft : 'transparent' }]}>
       <DishPhoto recipe={recipe} style={{ width: 56, height: 56, borderRadius: 12 }} />
     <View style={{ flex: 1, minWidth: 0 }}>
-      <Text numberOfLines={2} style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 15, lineHeight: 20 }}>{recipe.title}</Text>
-      <Text numberOfLines={1} style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 13 }}>{line(recipe)}</Text>
+      <Text numberOfLines={2} style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 15, lineHeight: 20 }}>{recipe.title}</Text>
+      <Text numberOfLines={1} style={{ color: colors.textMuted, fontFamily: 'Inter_500Medium', fontSize: 13 }}>{line(recipe)}</Text>
     </View>
     </Pressable>
   );
   const action = (label: string, onPress: () => void, primary = false) => (
     <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[styles.action, primary ? { backgroundColor: colors.accentFill } : { borderWidth: 1, borderColor: colors.line }]}>
-      <Text style={{ color: primary ? colors.onAccent : colors.text, fontFamily: 'Figtree_700Bold', fontSize: 14 }}>{label}</Text>
+      <Text style={{ color: primary ? colors.onAccent : colors.text, fontFamily: 'Inter_700Bold', fontSize: 14 }}>{label}</Text>
     </Pressable>
   );
-  const muted = { color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 14, lineHeight: 20 } as const;
+  const muted = { color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14, lineHeight: 20 } as const;
 
   const details = (item: Turn) => {
     const answer = item.answer;
@@ -1534,9 +1534,9 @@ export function AssistantDock() {
   };
 
   const bubble = (item: Turn) => item.role === 'user'
-    ? <View key={item.id} style={[styles.bubble, styles.mine, { backgroundColor: colors.accentFill }]}><Text selectable style={{ color: colors.onAccent, fontFamily: 'Figtree_600SemiBold', fontSize: 15, lineHeight: 21 }}>{item.text}</Text></View>
+    ? <View key={item.id} style={[styles.bubble, styles.mine, { backgroundColor: colors.accentFill }]}><Text selectable style={{ color: colors.onAccent, fontFamily: 'Inter_600SemiBold', fontSize: 15, lineHeight: 21 }}>{item.text}</Text></View>
     : <View key={item.id} style={[styles.bubble, styles.theirs, { backgroundColor: colors.surfaceSoft }]}>
-      <Text selectable style={{ color: colors.text, fontFamily: 'Figtree_500Medium', fontSize: 15, lineHeight: 22 }}>{item.text}</Text>
+      <Text selectable style={{ color: colors.text, fontFamily: 'Inter_500Medium', fontSize: 15, lineHeight: 22 }}>{item.text}</Text>
       {details(item)}
       {item.retry ? <View style={{ marginTop: 8 }}>{action('Try again', () => { void ask(item.retry); })}</View> : null}
       {item.searchFor ? <View style={{ marginTop: 8 }}>{action('Search recipes instead', () => go(`/explore?q=${encodeURIComponent(item.searchFor || '')}&mode=all`))}</View> : null}
@@ -1547,7 +1547,7 @@ export function AssistantDock() {
       {hearing ? (
         <View style={[styles.talking, { backgroundColor: colors.accentSoft }]}>
           <ChefVoiceMeter state={speaking ? 'speaking' : 'listening'} compact />
-          <Text accessibilityLiveRegion="polite" style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 14, flex: 1 }}>
+          <Text accessibilityLiveRegion="polite" style={{ color: colors.accent, fontFamily: 'Inter_700Bold', fontSize: 14, flex: 1 }}>
             {speaking ? 'Speaking… just talk to cut in' : chefLine('listening', { asked: String(thread.length) })}
           </Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Stop listening" onPress={stopListening} style={[styles.round, { backgroundColor: colors.accentFill }]}>
@@ -1558,20 +1558,20 @@ export function AssistantDock() {
       {speaking && !hearing ? (
         <View style={[styles.talking, { backgroundColor: colors.accentSoft }]}>
           <ChefVoiceMeter state="speaking" compact />
-          <Text accessibilityLiveRegion="polite" style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 14, flex: 1 }}>Chloe is speaking, just talk to cut in</Text>
+          <Text accessibilityLiveRegion="polite" style={{ color: colors.accent, fontFamily: 'Inter_700Bold', fontSize: 14, flex: 1 }}>Chloe is speaking, just talk to cut in</Text>
         </View>
       ) : null}
       {busy && !hearing && !speaking ? <ChefVoiceMeter state="thinking" compact /> : null}
       {heardNote && !hearing ? (
         <View style={[styles.note, { backgroundColor: colors.warningSoft }]}>
-          <Text accessibilityLiveRegion="polite" style={{ color: colors.warning, fontFamily: 'Figtree_600SemiBold', fontSize: 13, flex: 1, lineHeight: 18 }}>{heardNote}</Text>
+          <Text accessibilityLiveRegion="polite" style={{ color: colors.warning, fontFamily: 'Inter_600SemiBold', fontSize: 13, flex: 1, lineHeight: 18 }}>{heardNote}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Dismiss" onPress={() => setHeardNote('')} hitSlop={8}>
-            <Text style={{ color: colors.warning, fontFamily: 'Figtree_700Bold', fontSize: 13 }}>OK</Text>
+            <Text style={{ color: colors.warning, fontFamily: 'Inter_700Bold', fontSize: 13 }}>OK</Text>
           </Pressable>
         </View>
       ) : null}
       {!hearing ? (
-    <View style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+    <View style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.surface }]}>
           <TextInput
             value={text}
             onChangeText={setText}
@@ -1591,7 +1591,7 @@ export function AssistantDock() {
       ) : null}
       {!hearing && thread.length ? (
         <Pressable accessibilityRole="button" accessibilityLabel="Start a new chat" onPress={() => { stopEnglishVoice(); keepTalking.current = false; focus.current = null; setThread([]); setHeardNote(''); AsyncStorage.removeItem(CHEF_THREAD_KEY).catch(() => undefined); }} hitSlop={8} style={{ alignSelf: 'flex-end', minHeight: 36, justifyContent: 'center' }}>
-          <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>New chat</Text>
+          <Text style={{ color: colors.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>New chat</Text>
         </Pressable>
       ) : null}
     </View>
@@ -1618,7 +1618,7 @@ export function AssistantDock() {
           }}
           style={{ alignSelf: 'flex-start', minHeight: 40, borderRadius: 20, paddingHorizontal: 14, justifyContent: 'center', backgroundColor: aloud ? colors.accentFill : colors.surfaceSoft }}
         >
-          <Text style={{ color: aloud ? colors.onAccent : colors.text, fontFamily: 'Figtree_700Bold', fontSize: 13 }}>{aloud ? 'Sound on' : 'Sound off'}</Text>
+          <Text style={{ color: aloud ? colors.onAccent : colors.text, fontFamily: 'Inter_700Bold', fontSize: 13 }}>{aloud ? 'Sound on' : 'Sound off'}</Text>
         </Pressable>
         {thread.length === 0 && !hearing ? (
           <View style={{ gap: 12 }}>
@@ -1627,8 +1627,8 @@ export function AssistantDock() {
                 <Icon name="hat" size={18} color={colors.accent} />
         </View>
               <View style={{ flex: 1, gap: 4 }}>
-                <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>Talk while you cook</Text>
-                <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 14, lineHeight: 20 }}>{GREETING}</Text>
+                <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 16 }}>Talk while you cook</Text>
+                <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14, lineHeight: 20 }}>{GREETING}</Text>
               </View>
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -1643,7 +1643,7 @@ export function AssistantDock() {
                   }}
                   style={({ pressed }) => [styles.chip, { backgroundColor: pressed ? colors.accentSoft : colors.surface, borderColor: colors.line }]}
                 >
-                  <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>{item.label}</Text>
+                  <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{item.label}</Text>
                 </Pressable>
               ))}
               <Pressable
@@ -1652,13 +1652,13 @@ export function AssistantDock() {
                 onPress={() => listen()}
                 style={({ pressed }) => [styles.chip, { backgroundColor: pressed ? colors.accentSoft : colors.accentFill, borderColor: colors.accentFill }]}
               >
-                <Text style={{ color: colors.onAccent, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>Tap to talk</Text>
+                <Text style={{ color: colors.onAccent, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>Tap to talk</Text>
               </Pressable>
             </View>
           </View>
         ) : null}
         <View accessibilityLiveRegion="polite" style={{ gap: 10 }}>{thread.map(bubble)}</View>
-        {busy ? <Text accessibilityLiveRegion="polite" style={[muted, { fontFamily: 'Figtree_500Medium' }]}>Thinking…</Text> : null}
+        {busy ? <Text accessibilityLiveRegion="polite" style={[muted, { fontFamily: 'Inter_500Medium' }]}>Thinking…</Text> : null}
       </View>
     </Sheet>
   );
@@ -1671,7 +1671,7 @@ const styles = StyleSheet.create({
   note: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
   talking: { minHeight: 56, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 10 },
   box: { minHeight: 52, borderRadius: 999, borderWidth: 1, paddingLeft: 16, paddingRight: 6, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  input: { flex: 1, minHeight: 44, fontFamily: 'Figtree_500Medium', fontSize: 16, minWidth: 0 },
+  input: { flex: 1, minHeight: 44, fontFamily: 'Inter_500Medium', fontSize: 16, minWidth: 0 },
   round: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 4, borderRadius: 14 },
   action: { minHeight: 44, borderRadius: 999, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },

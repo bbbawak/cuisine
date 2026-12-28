@@ -45,7 +45,7 @@ export function DishFamily({ family, onDraft }: { family: DishFamilyView; onDraf
     else router.push(`/explore?q=${encodeURIComponent(member.query)}&mode=all` as never);
   };
   return <View style={{ gap: 12 }}>
-    {family.cuisine ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>{family.cuisine}</Text> : null}
+    {family.cuisine ? <Text style={{ color: colors.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{family.cuisine}</Text> : null}
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
       {family.members.map((member) => <StyleCard key={member.id} member={member} wide={wide} reduce={reduce} onPress={() => open(member)} />)}
     </View>
@@ -57,11 +57,11 @@ function StyleCard({ member, wide, reduce, onPress }: { member: Member; wide: bo
   const [hot, setHot] = useState(false);
   const action = member.proposed && member.recipeCount < 1 ? 'Write recipe' : 'View recipes';
   const label = `${member.name}. ${countLabel(member)}. ${action}`;
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} style={({ pressed }) => [{ width: wide ? '31%' : '100%', minWidth: wide ? 210 : 0, flexGrow: 1, gap: 8, padding: 18, borderRadius: 22, borderWidth: 0, backgroundColor: pressed || hot ? '#D7E0C6' : colors.accentSoft, transform: [{ scale: pressed && !reduce ? 0.99 : 1 }] }, reduce ? null : ({ transitionProperty: 'transform, background-color', transitionDuration: '160ms' } as object)]}>
-    <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>{member.name}{member.native ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 14 }}>{`  ${member.native}`}</Text> : null}</Text>
-    <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 14, lineHeight: 20 }}>{member.summary}</Text>
-    {member.also ? <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>{member.also}</Text> : null}
-    <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>{countLabel(member)}</Text>
-    <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>{action}</Text>
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} style={({ pressed }) => [{ width: wide ? '31%' : '100%', minWidth: wide ? 210 : 0, flexGrow: 1, gap: 8, padding: 18, borderRadius: 22, borderWidth: 0, backgroundColor: pressed || hot ? colors.surfaceSoft : colors.accentSoft, transform: [{ scale: pressed && !reduce ? 0.99 : 1 }] }, reduce ? null : ({ transitionProperty: 'transform, background-color', transitionDuration: '160ms' } as object)]}>
+    <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 18 }}>{member.name}{member.native ? <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14 }}>{`  ${member.native}`}</Text> : null}</Text>
+    <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14, lineHeight: 20 }}>{member.summary}</Text>
+    {member.also ? <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{member.also}</Text> : null}
+    <Text style={{ color: colors.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{countLabel(member)}</Text>
+    <Text style={{ color: colors.accent, fontFamily: 'Inter_700Bold', fontSize: 15 }}>{action}</Text>
   </Pressable>;
 }

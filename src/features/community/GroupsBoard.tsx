@@ -69,8 +69,8 @@ export function PeopleFinder({ you, initialQuery = '', embedded = false, hideEmp
 
   return (
     <View style={{ gap: 10 }}>
-      {embedded ? null : <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>Find a cook</Text>}
-      {embedded ? null : <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 }}>Every account can be found by name or @username. Private profiles approve new followers.</Text>}
+      {embedded ? null : <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 18 }}>Find a cook</Text>}
+      {embedded ? null : <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22 }}>Every account can be found by name or @username. Private profiles approve new followers.</Text>}
       {embedded ? null : <TextInput
         value={query}
         onChangeText={setQuery}
@@ -78,7 +78,7 @@ export function PeopleFinder({ you, initialQuery = '', embedded = false, hideEmp
         placeholderTextColor={colors.textMuted}
         autoCapitalize="none"
         accessibilityLabel="Search cooks by name or username"
-        style={{ color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 12, fontFamily: 'Figtree_500Medium', fontSize: 16, paddingHorizontal: 12, paddingVertical: 10 }}
+        style={{ color: colors.text, backgroundColor: colors.surfaceSoft, borderRadius: 12, fontFamily: 'Inter_500Medium', fontSize: 16, paddingHorizontal: 12, paddingVertical: 10 }}
       />}
       {note ? <Text style={{ color: colors.textMuted }}>{note}</Text> : null}
       {people.map((person, index) => (
@@ -87,10 +87,10 @@ export function PeopleFinder({ you, initialQuery = '', embedded = false, hideEmp
         </Rise>
       ))}
       {query.trim().length < 2 && suggested?.length ? <View style={{ gap: 8 }}>
-        <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Cooks sharing recipes</Text>
+        <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 15 }}>Cooks sharing recipes</Text>
         {suggested.map((person, index) => <Rise key={person.username} index={index}><View style={{ gap: 2 }}>
           <PersonRow person={person} mine={person.username === you?.username} onOpen={() => router.push(`/studio/chef/${person.username}`)} onFollow={() => follow(person)} />
-          {person.reason ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13, paddingLeft: 4 }}>{person.reason}</Text> : null}
+          {person.reason ? <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, paddingLeft: 4 }}>{person.reason}</Text> : null}
         </View></Rise>)}
       </View> : null}
       {query.trim().length < 2 && suggested && !suggested.length ? <Text style={{ color: colors.textMuted, lineHeight: 21 }}>No public cooks have shared recipes or posts yet. Recipes from the Cuisine kitchen are in Explore while the community grows.</Text> : null}
@@ -104,14 +104,14 @@ function PersonRow({ person, mine, onOpen, onFollow }: { person: Hit; mine: bool
   const { colors } = useTheme();
   const label = person.youFollow ? 'Following' : person.youPending ? 'Requested' : person.isPrivate ? 'Request' : 'Follow';
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 16, padding: 12 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 16, padding: 12 }}>
       <Pressable accessibilityRole="button" onPress={onOpen} style={{ flex: 1, gap: 2 }}>
-        <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>{person.name}</Text>
+        <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 16 }}>{person.name}</Text>
         <Text style={{ color: colors.textMuted, fontSize: 14 }}>@{person.username}{person.isPrivate ? ' · Approves new follows' : ''}</Text>
       </Pressable>
       {mine ? <Text style={{ color: colors.textMuted }}>You</Text> : (
         <Tap accessibilityLabel={`${label} ${person.name}`} onPress={onFollow} style={{ backgroundColor: colors.accentSoft, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8 }}>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 14 }}>{label}</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 14 }}>{label}</Text>
         </Tap>
       )}
     </View>
@@ -247,46 +247,46 @@ export function GroupsBoard() {
     <View style={{ gap: 12 }}>
       {note ? <Text style={{ color: colors.text }}>{note}</Text> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Text style={{ flex: 1, color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 21 }}>Cooking groups</Text>
+        <Text style={{ flex: 1, color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 21 }}>Cooking groups</Text>
         <Tap accessibilityLabel={creating ? 'Close new group' : 'New group'} onPress={async () => {if(!await canUseAccount(you || null)){setNote('This community action is unavailable in guest mode.');return;}setCreating(value=>!value);}} style={{ backgroundColor: creating ? colors.accentSoft : colors.accentFill, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 8 }}>
-          <Text style={{ color: creating ? colors.text : '#fff', fontFamily: 'Figtree_700Bold' }}>{creating ? 'Cancel' : 'New group'}</Text>
+          <Text style={{ color: creating ? colors.text : '#fff', fontFamily: 'Inter_700Bold' }}>{creating ? 'Cancel' : 'New group'}</Text>
         </Tap>
       </View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        {(['joined', 'discover'] as const).map((item) => <Tap key={item} accessibilityLabel={item === 'joined' ? 'My groups' : 'Discover groups'} accessibilityState={{ selected: scope === item }} onPress={() => setScope(item)} style={{ minHeight: 44, justifyContent: 'center', borderRadius: 16, paddingHorizontal: 14, backgroundColor: scope === item ? colors.accentFill : colors.surfaceSoft }}><Text style={{ color: scope === item ? colors.onAccent : colors.text, fontFamily: 'Figtree_600SemiBold' }}>{item === 'joined' ? 'My groups' : 'Discover groups'}</Text></Tap>)}
+        {(['joined', 'discover'] as const).map((item) => <Tap key={item} accessibilityLabel={item === 'joined' ? 'My groups' : 'Discover groups'} accessibilityState={{ selected: scope === item }} onPress={() => setScope(item)} style={{ minHeight: 44, justifyContent: 'center', borderRadius: 16, paddingHorizontal: 14, backgroundColor: scope === item ? colors.accentFill : colors.surfaceSoft }}><Text style={{ color: scope === item ? colors.onAccent : colors.text, fontFamily: 'Inter_600SemiBold' }}>{item === 'joined' ? 'My groups' : 'Discover groups'}</Text></Tap>)}
       </View>
-      <TextInput value={query} onChangeText={setQuery} accessibilityLabel="Search groups" placeholder="Search groups by name or interest" placeholderTextColor={colors.textMuted} style={{ color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, minHeight: 46, fontFamily: 'Figtree_400Regular', fontSize: 16 }} />
+      <TextInput value={query} onChangeText={setQuery} accessibilityLabel="Search groups" placeholder="Search groups by name or interest" placeholderTextColor={colors.textMuted} style={{ color: colors.text, backgroundColor: colors.surfaceSoft, borderRadius: 14, paddingHorizontal: 14, minHeight: 46, fontFamily: 'Inter_400Regular', fontSize: 16 }} />
       {query.trim().length >= 2 && !shown.length ? <RecipeLookup query={query} onQuery={setQuery} label="Recipes" /> : null}
       {loading ? <Text style={{ color: colors.textMuted }}>Loading groups…</Text> : null}
       {failed ? <View style={{ gap: 8 }}><Text style={{ color: colors.text }}>Couldn't load groups.</Text><Tap accessibilityLabel="Retry groups" onPress={load}><Text style={{ color: colors.accent }}>Try again</Text></Tap></View> : null}
       {creating ? (
-        <View style={{ gap: 10, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 18, padding: 14 }}>
-      <TextInput value={name} onChangeText={setName} placeholder="Group name" placeholderTextColor={colors.textMuted} accessibilityLabel="Group name" style={{ color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontFamily: 'Figtree_500Medium', fontSize: 16 }} />
-      <TextInput value={about} onChangeText={setAbout} placeholder="What this group cooks" placeholderTextColor={colors.textMuted} accessibilityLabel="What this group cooks" style={{ color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontFamily: 'Figtree_500Medium', fontSize: 16 }} />
+        <View style={{ gap: 10, backgroundColor: colors.surface, borderRadius: 18, padding: 14 }}>
+      <TextInput value={name} onChangeText={setName} placeholder="Group name" placeholderTextColor={colors.textMuted} accessibilityLabel="Group name" style={{ color: colors.text, backgroundColor: colors.surfaceSoft, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontFamily: 'Inter_500Medium', fontSize: 16 }} />
+      <TextInput value={about} onChangeText={setAbout} placeholder="What this group cooks" placeholderTextColor={colors.textMuted} accessibilityLabel="What this group cooks" style={{ color: colors.text, backgroundColor: colors.surfaceSoft, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontFamily: 'Inter_500Medium', fontSize: 16 }} />
       <Tap accessibilityLabel={isPrivate ? 'Private group, selected' : 'Public group'} accessibilityState={{ selected: isPrivate }} onPress={() => setPrivate((value) => !value)} style={{ alignSelf: 'flex-start', backgroundColor: isPrivate ? colors.accentFill : colors.accentSoft, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8 }}>
-        <Text style={{ color: isPrivate ? '#fff' : colors.text, fontFamily: 'Figtree_700Bold' }}>{isPrivate ? 'Private · people request' : 'Public · people join'}</Text>
+        <Text style={{ color: isPrivate ? '#fff' : colors.text, fontFamily: 'Inter_700Bold' }}>{isPrivate ? 'Private · people request' : 'Public · people join'}</Text>
       </Tap>
       <Tap accessibilityLabel="Create group" disabled={busy || !name.trim()} accessibilityState={{ disabled: busy || !name.trim(), busy }} onPress={create} style={{ alignSelf: 'flex-start', backgroundColor: colors.accentFill, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 }}>
-        <Text style={{ color: '#fff', fontFamily: 'Figtree_700Bold' }}>{busy ? 'Creating…' : 'Create group'}</Text>
+        <Text style={{ color: '#fff', fontFamily: 'Inter_700Bold' }}>{busy ? 'Creating…' : 'Create group'}</Text>
       </Tap>
         </View>
       ) : null}
       {shown.length ? groupPage.items.map((group, index) => (
         <Rise key={group.id} index={index}>
-          <View style={{ gap: 8, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 18, padding: 14 }}>
+          <View style={{ gap: 8, backgroundColor: colors.surface, borderRadius: 18, padding: 14 }}>
             <Pressable accessibilityRole="button" accessibilityLabel={group.name} onPress={() => { setOpenId(openId === group.id ? '' : group.id); setMemberQuery(''); }}>
-              <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>{group.name}</Text>
+              <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 16 }}>{group.name}</Text>
               <Text style={{ color: colors.textMuted, marginTop: 4 }}>{group.isPrivate ? 'Private' : 'Public'} · {group.memberCount === 1 ? '1 cook' : `${group.memberCount} cooks`}{group.about ? ` · ${group.about}` : ''}</Text>
             </Pressable>
             {group.you === 'none' ? (
               <Tap accessibilityLabel={group.isPrivate ? `Request to join ${group.name}` : `Join ${group.name}`} onPress={() => join(group)} style={{ alignSelf: 'flex-start', backgroundColor: colors.accentSoft, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 }}>
-                <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>{group.isPrivate ? 'Request to join' : 'Join'}</Text>
+                <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold' }}>{group.isPrivate ? 'Request to join' : 'Join'}</Text>
               </Tap>
             ) : null}
             {group.you === 'pending' ? <Text style={{ color: colors.textMuted }}>Request sent. The group approves new people.</Text> : null}
             {group.you === 'member' ? (
               <Tap accessibilityLabel={`Leave ${group.name}`} onPress={() => leave(group)} style={{ alignSelf: 'flex-start', backgroundColor: colors.accentSoft, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 }}>
-                <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>Leave</Text>
+                <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold' }}>Leave</Text>
               </Tap>
             ) : null}
             {group.you === 'owner' ? group.requests.map((item) => (
@@ -294,17 +294,17 @@ export function GroupsBoard() {
                 <Text style={{ color: colors.text }}>{item.name} (@{item.username}) asked to join</Text>
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   <Tap accessibilityLabel={`Accept ${item.name}`} onPress={() => review(group, item.personId, true)} style={{ backgroundColor: colors.accentFill, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 }}>
-                    <Text style={{ color: '#fff', fontFamily: 'Figtree_700Bold' }}>Accept</Text>
+                    <Text style={{ color: '#fff', fontFamily: 'Inter_700Bold' }}>Accept</Text>
                   </Tap>
                   <Tap accessibilityLabel={`Decline ${item.name}`} onPress={() => review(group, item.personId, false)} style={{ backgroundColor: colors.accentSoft, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 }}>
-                    <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>Decline</Text>
+                    <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold' }}>Decline</Text>
                   </Tap>
                 </View>
               </View>
             )) : null}
             {open?.id === group.id && group.you !== 'none' && group.you !== 'pending' ? (
               <View style={{ gap: 8 }}>
-                <TextInput value={memberQuery} onChangeText={setMemberQuery} placeholder="Find a name or @username in this group" placeholderTextColor={colors.textMuted} autoCapitalize="none" accessibilityLabel={`Find a username in ${group.name}`} style={{ color: colors.text, borderColor: colors.line, borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, fontFamily: 'Figtree_500Medium' }} />
+                <TextInput value={memberQuery} onChangeText={setMemberQuery} placeholder="Find a name or @username in this group" placeholderTextColor={colors.textMuted} autoCapitalize="none" accessibilityLabel={`Find a username in ${group.name}`} style={{ color: colors.text, borderColor: colors.line, borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, fontFamily: 'Inter_500Medium' }} />
                 {members.map((member) => (
                   <PersonRow key={member.personId} person={{ name: member.name, username: member.username, isPrivate: member.isPrivate === true, youFollow: member.youFollow, youPending: member.youPending }} mine={member.personId === you?.id} onOpen={() => member.username && router.push(`/studio/chef/${member.username}`)} onFollow={() => followMember(member)} />
                 ))}

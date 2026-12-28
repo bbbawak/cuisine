@@ -15,9 +15,6 @@ export function Card({ children }: { children: React.ReactNode }) {
         styles.card,
         {
           backgroundColor: colors.surface,
-          borderWidth: 1,
-          borderColor: colors.line,
-          shadowOpacity: 0.075, shadowRadius: 18,
         },
       ]}
     >
@@ -71,7 +68,9 @@ export function RecipeCard({
   const dense = variant === 'compact' || variant === 'row';
   const lift = hovered && !dense && !reduceMotion;
 
+  // Save sits beside the card's own button, not inside it: a button may not hold another button.
   return (
+    <View style={[styles.grid, { transform: [{ translateY: lift ? -4 : 0 }] }]}>
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`View recipe: ${title}`}
@@ -79,12 +78,7 @@ export function RecipeCard({
       onPress={onPress}
       onHoverIn={() => setHovered(true)}
       onHoverOut={() => setHovered(false)}
-      style={[
-        styles.grid,
-        {
-          transform: [{ translateY: lift ? -4 : 0 }],
-        },
-      ]}
+      style={styles.grid}
     >
       <Card>
         <View style={[styles.photo, tall ? styles.photoFeatured : dense ? styles.photoRow : null, { backgroundColor: colors.surfaceSoft }]}>
@@ -102,14 +96,9 @@ export function RecipeCard({
               <Text style={[styles.plateText, { color: colors.textMuted }]}>Cuisine</Text>
             </View>
           )}
-          {onSave ? (
-            <View style={styles.save}>
-              <SoftIconButton icon="bookmark" label={saved ? 'Remove saved recipe' : 'Save recipe'} active={saved} onPress={onSave} />
-            </View>
-          ) : null}
           {category ? (
             <View style={[styles.tag, { backgroundColor: colors.glassStrong }]}>
-              <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 12 }}>{category}</Text>
+              <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 12 }}>{category}</Text>
             </View>
           ) : null}
         </View>
@@ -125,6 +114,12 @@ export function RecipeCard({
         </View>
       </Card>
     </Pressable>
+    {onSave ? (
+      <View style={styles.save}>
+        <SoftIconButton icon="bookmark" label={saved ? 'Remove saved recipe' : 'Save recipe'} active={saved} onPress={onSave} />
+      </View>
+    ) : null}
+    </View>
   );
 }
 

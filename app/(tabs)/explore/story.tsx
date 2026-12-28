@@ -26,12 +26,12 @@ export default function StoryScreen() {
 
   return (
     <Page title="Story" subtitle="Share a dish you cooked.">
-      <TextInput accessibilityLabel="Search recipes to share" value={query} onChangeText={setQuery} placeholder="Find a published recipe to share" placeholderTextColor={colors.textMuted} style={{ minHeight: 50, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: colors.line, color: colors.text, backgroundColor: colors.surface }} />
+      <TextInput accessibilityLabel="Search recipes to share" value={query} onChangeText={setQuery} placeholder="Find a published recipe to share" placeholderTextColor={colors.textMuted} style={{ minHeight: 50, paddingHorizontal: 14, borderRadius: 14, color: colors.text, backgroundColor: colors.surfaceSoft }} />
       <Status loading={loading} error={error ? "Couldn't load recipes." : ''} onRetry={reload}>
         <View style={{ gap: 10 }}>
           {page.items.map((recipe) => (
             <View key={recipe.id} style={{ gap: 8 }}>
-              <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>{recipe.title}</Text>
+              <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold' }}>{recipe.title}</Text>
               <Button label="Share" variant="secondary" onPress={() => post(recipe)} />
             </View>
           ))}

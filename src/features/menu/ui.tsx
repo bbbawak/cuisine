@@ -1,5 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
-import { useReduceTransparency } from '@/kit/useReduceTransparency';
 import { ResultPager, useResultPage } from '@/kit/ResultPager';
 import { useWindowDimensions } from '@/kit/appWindow';
 import { usePathname, useRouter } from 'expo-router';
@@ -61,8 +59,7 @@ export function Page({
   wide?: boolean;
   bare?: boolean;
 }) {
-  const { colors, scheme } = useTheme();
-  const reduceTransparency = useReduceTransparency();
+  const { colors } = useTheme();
   const router = useRouter();
   const path = usePathname();
   const arrival = usePageArrival(path);
@@ -139,9 +136,8 @@ export function Page({
   );
   return (
     <View style={{flex:1,backgroundColor:colors.background}}>
-    {!reduceTransparency?<LinearGradient pointerEvents="none" colors={scheme==='dark'?['#18191A',colors.background,colors.background]:['#F6F1EB',colors.background,'#FAFAF8']} locations={[0,0.58,1]} start={{x:0,y:0}} end={{x:1,y:0.9}} style={StyleSheet.absoluteFillObject}/>:null}
-    <ScrollView ref={pageScroll} {...(Platform.OS === 'web' ? { dataSet: { cuisinePage: 'true' } } : {})} style={{ flex: 1, backgroundColor: 'transparent', ...(Platform.OS === 'web' ? { overflowY: 'scroll' as const } : null) }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator contentContainerStyle={[styles.page, { paddingTop: (width >= 1024 ? 28 : 6) + insets.top, paddingBottom: 96, width: '100%', maxWidth: '100%', paddingHorizontal: pageInset, boxSizing: 'border-box' } as object]}>
-      <Animated.View style={[styles.column, width < 600 && { gap: path==='/home' ? 12 : 18 }, wide ? styles.columnWide : null,arrival]}>
+    <ScrollView ref={pageScroll} {...(Platform.OS === 'web' ? { dataSet: { cuisinePage: 'true' } } : {})} style={{ flex: 1, backgroundColor: 'transparent', ...(Platform.OS === 'web' ? { overflowY: 'scroll' as const } : null) }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator contentContainerStyle={[styles.page, { paddingTop: (width >= 1024 ? 56 : 8) + insets.top, paddingBottom: 120, width: '100%', maxWidth: '100%', paddingHorizontal: pageInset, boxSizing: 'border-box' } as object]}>
+      <Animated.View style={[styles.column, width < 600 && { gap: path==='/home' ? 20 : 24 }, wide ? styles.columnWide : null,arrival]}>
         <BrandBar />
         {showBack && bare ? backButton : null}
         {bare ? null : <Rise>
@@ -190,7 +186,7 @@ export function Status({
   if (error) {
     return (
       <View accessibilityLiveRegion="polite" accessibilityRole="alert" style={[styles.notice, { backgroundColor: colors.errorSoft }]}>
-        <Text style={{ fontFamily: 'Figtree_700Bold', fontSize: 17, color: colors.error }}>Couldn’t load</Text>
+        <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 17, color: colors.error }}>Couldn’t load</Text>
         <Text style={[styles.body, { color: colors.error }]}>{error}</Text>
         {onRetry ? <Button label="Try again" onPress={onRetry} /> : null}
       </View>
@@ -269,10 +265,10 @@ export function RecipeCard({ recipe, href, wide, span, note, onOpen, detail, sav
           <View style={[ease, { transform: [{ scale: lifted && !reduce ? 1.025 : 1 }] }]}>
             <DishPhoto recipe={recipe} style={styles.photo} slot={span === 3 ? 360 : span === 2 || wide ? 480 : 360} onImageLoaded={() => setImageReady(true)} onImageFailed={() => setImageReady(false)} />
           </View>
-          {recipe.imageSource === 'generated' && recipe.image && imageReady ? <View pointerEvents="none" accessible accessibilityLabel={recipe.imageLabel || 'AI-generated image. Not a photograph of this dish.'} style={{ position: 'absolute', left: 12, top: 12, zIndex: 2, flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, backgroundColor: colors.clearDark, borderWidth: 1, borderColor: colors.glassLine, paddingHorizontal: 9, paddingVertical: 4 }}><Icon name="sparkle" size={12} color="#FFFFFF" /><Text style={{ color: '#FFFFFF', fontFamily: 'Figtree_600SemiBold', fontSize: 11 }}>AI image</Text></View> : null}
-          <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[ease, { position: 'absolute', left: 12, bottom: 12, zIndex: 2, borderRadius: 999, backgroundColor: colors.clearDarkStrong, borderWidth: 1, borderColor: colors.glassLine, paddingHorizontal: 10, paddingVertical: 5, opacity: lifted && !reduce ? 1 : 0, transform: [{ translateY: lifted && !reduce ? 0 : 8 }] }]}><Text style={{ color: '#F6F3EB', fontFamily: 'Figtree_600SemiBold', fontSize: 12 }}>{recipe.source === 'historical' ? 'Write recipe' : 'View recipe'}</Text></View>
+          {recipe.imageSource === 'generated' && recipe.image && imageReady ? <View pointerEvents="none" accessible accessibilityLabel={recipe.imageLabel || 'AI-generated image. Not a photograph of this dish.'} style={{ position: 'absolute', left: 12, top: 12, zIndex: 2, flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, backgroundColor: colors.clearDark, borderWidth: 1, borderColor: colors.glassLine, paddingHorizontal: 9, paddingVertical: 4 }}><Icon name="sparkle" size={12} color="#FFFFFF" /><Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>AI image</Text></View> : null}
+          <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[ease, { position: 'absolute', left: 12, bottom: 12, zIndex: 2, borderRadius: 999, backgroundColor: colors.clearDarkStrong, borderWidth: 1, borderColor: colors.glassLine, paddingHorizontal: 10, paddingVertical: 5, opacity: lifted && !reduce ? 1 : 0, transform: [{ translateY: lifted && !reduce ? 0 : 8 }] }]}><Text style={{ color: '#F6F3EB', fontFamily: 'Inter_600SemiBold', fontSize: 12 }}>{recipe.source === 'historical' ? 'Write recipe' : 'View recipe'}</Text></View>
         </View>
-          {onSave ? <Pressable accessibilityRole="button" accessibilityLabel={saved ? `Remove ${recipe.title} from saved` : `Save ${recipe.title}`} accessibilityHint={saved ? 'Remove from saved recipes' : 'Save recipe'} accessibilityState={{ selected: Boolean(saved) }} onPress={(event) => { (event as { stopPropagation?: () => void }).stopPropagation?.(); onSave(); }} onHoverIn={() => setSaveHot(true)} onHoverOut={() => setSaveHot(false)} style={[styles.save, { backgroundColor: saveHot || saved ? colors.warningSoft : colors.surface, borderColor: colors.line, zIndex: 2 }]}><Icon name="heart" size={16} color={saved || saveHot ? colors.orange : colors.textMuted} />{saveHot ? <View style={[styles.tip, { backgroundColor: colors.text }]}><Text style={{ color: colors.surface, fontFamily: 'Figtree_600SemiBold', fontSize: 12 }}>{saved ? 'Saved' : 'Save recipe'}</Text></View> : null}</Pressable> : null}
+          {onSave ? <Pressable accessibilityRole="button" accessibilityLabel={saved ? `Remove ${recipe.title} from saved` : `Save ${recipe.title}`} accessibilityHint={saved ? 'Remove from saved recipes' : 'Save recipe'} accessibilityState={{ selected: Boolean(saved) }} onPress={(event) => { (event as { stopPropagation?: () => void }).stopPropagation?.(); onSave(); }} onHoverIn={() => setSaveHot(true)} onHoverOut={() => setSaveHot(false)} style={[styles.save, { backgroundColor: saveHot || saved ? colors.warningSoft : colors.surface, borderColor: colors.line, zIndex: 2 }]}><Icon name="heart" size={16} color={saved || saveHot ? colors.orange : colors.textMuted} />{saveHot ? <View style={[styles.tip, { backgroundColor: colors.text }]}><Text style={{ color: colors.surface, fontFamily: 'Inter_600SemiBold', fontSize: 12 }}>{saved ? 'Saved' : 'Save recipe'}</Text></View> : null}</Pressable> : null}
         <Pressable accessibilityRole="button" accessibilityLabel={`Open ${recipe.title}`} onPress={(event) => { (event as { stopPropagation?: () => void }).stopPropagation?.(); open(); }}><Text style={[styles.cardTitle, { color: colors.text }]}>{recipe.title}</Text></Pressable>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: 14, marginTop: 4 }}>
           {recipe.cuisine ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.orange }} /> : null}
@@ -308,12 +304,12 @@ export function warmPhoto(uri?: string, cssWidth = 320) {
 }
 
 const PLATES = [
-  { back: '#F1E9D9', ink: '#766B8B' },
-  { back: '#EEE9DB', ink: '#6B6179' },
-  { back: '#F3EBDD', ink: '#736881' },
+  { back: '#E8E8ED', ink: '#6E6E73' },
+  { back: '#EDEDF2', ink: '#6E6E73' },
+  { back: '#E3E3E8', ink: '#66666B' },
 ];
 
-// Recipes without a photo get a warm plate with the dish's initial instead of an empty box.
+// Recipes without a photo get a neutral plate with the dish's initial instead of an empty box.
 // Photos fade in over a soft placeholder instead of popping in; reduced motion shows them at once.
 const PHOTO_LOAD_MS = 6000;
 
@@ -427,7 +423,7 @@ export function RecipeRail({ title, recipes, base = '/explore/recipe', onMore }:
         <Text style={[styles.railTitle, { color: colors.text }]}>{title}</Text>
         {onMore ? (
           <Pressable accessibilityRole="button" accessibilityLabel={`See all: ${title}`} onPress={onMore} hitSlop={10} style={{ minHeight: 44, justifyContent: 'center', paddingLeft: 12 }}>
-            <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 14 }}>See all →</Text>
+            <Text style={{ color: colors.accent, fontFamily: 'Inter_700Bold', fontSize: 14 }}>See all →</Text>
           </Pressable>
         ) : null}
       </View>
@@ -552,10 +548,10 @@ export function Choice({
       accessibilityState={multi ? { checked: selected } : { selected }}
       onPress={onPress}
       // Solid soft chips on ivory pages. Clear glass belongs only over food photos.
-      style={({ pressed }: { pressed: boolean }) => [styles.chip, { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: selected ? colors.accentFill : pressed ? '#D7E0C6' : colors.accentSoft, borderWidth: 0 }]}
+      style={({ pressed }: { pressed: boolean }) => [styles.chip, { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: selected ? colors.accentFill : pressed ? colors.surfaceSoft : colors.accentSoft, borderWidth: 0 }]}
     >
-      {selected ? <Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 13 }}>✓</Text> : null}
-      <Text style={{ flexShrink: 1, textAlign: 'center', color: selected ? colors.onAccent : colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>{label}</Text>
+      {selected ? <Text style={{ color: colors.onAccent, fontFamily: 'Inter_700Bold', fontSize: 13 }}>✓</Text> : null}
+      <Text style={{ flexShrink: 1, textAlign: 'center', color: selected ? colors.onAccent : colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -587,7 +583,7 @@ export function Field({
         onChangeText={onChangeText}
         placeholder={placeholder}
         placeholderTextColor={colors.textMuted}
-        style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.line }]}
+        style={[styles.input, { color: colors.text, backgroundColor: colors.surfaceSoft, borderColor: colors.line }]}
       />
       {suggest ? <Suggestions value={value} kind={suggest} fill={fill} options={options} onPick={onChangeText} /> : null}
     </View>
@@ -600,7 +596,7 @@ export function MenuGroup({ title, children }: { title?: string; children: React
   return (
     <View style={{ gap: 8 }}>
       {title ? <Text accessibilityRole="header" style={[styles.groupTitle, { color: colors.text }]}>{title}</Text> : null}
-      <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+      <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.surface }]}>
         {rows.map((row, index) => (
           <View key={index} style={index ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line } : null}>{row}</View>
         ))}
@@ -645,7 +641,7 @@ export function MenuRow({ title, body, onPress }: { title: string; body?: string
       onPressOut={press.onPressOut}
       style={{ width: '100%' }}
     >
-      <Animated.View style={[styles.row, press.style, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+      <Animated.View style={[styles.row, press.style, { backgroundColor: colors.surface, borderColor: colors.surface }]}>
         <View style={{ flex: 1 }}>
           <Text style={[styles.rowTitle, { color: colors.text }]}>{title}</Text>
           {body ? <Text style={[styles.meta, { color: colors.textMuted, marginTop: 2 }]}>{body}</Text> : null}
@@ -658,13 +654,13 @@ export function MenuRow({ title, body, onPress }: { title: string; body?: string
 
 const styles = StyleSheet.create({
   page: { width: '100%', paddingBottom: 40, alignItems: 'center' },
-  column: { width: '100%', maxWidth: 860, gap: 28 },
+  column: { width: '100%', maxWidth: 860, gap: 36 },
   columnWide: { maxWidth: 1180 },
   round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   pageHeading: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   pageHeadingText: { flex: 1, minWidth: 0, gap: 6 },
-  title: { fontFamily: 'Figtree_700Bold', fontSize: 32, lineHeight: 39, letterSpacing: -0.6 },
-  body: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 },
+  title: { fontFamily: 'Inter_700Bold', fontSize: 32, lineHeight: 39, letterSpacing: -0.6 },
+  body: { fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 21 },
   notice: { borderRadius: 18, padding: 16, gap: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 },
   card: { width: '100%', paddingBottom: 12, paddingHorizontal: 6 },
@@ -687,19 +683,19 @@ const styles = StyleSheet.create({
   photoEmpty: { alignItems: 'center', justifyContent: 'center' },
   plate: { width: 64, height: 64, borderRadius: 32, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   railHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 },
-  railTitle: { flexShrink: 1, minWidth: 0, fontFamily: 'Figtree_700Bold', fontSize: 23, lineHeight: 28, letterSpacing: -0.3 },
+  railTitle: { flexShrink: 1, minWidth: 0, fontFamily: 'Inter_700Bold', fontSize: 23, lineHeight: 28, letterSpacing: -0.3 },
   railPhoto: { width: 168, aspectRatio: 1, borderRadius: 18, backgroundColor: '#E7EBE7' },
-  railName: { fontFamily: 'Figtree_700Bold', fontSize: 15, marginTop: 10 },
-  groupTitle: { fontFamily: 'Figtree_700Bold', fontSize: 22, letterSpacing: -0.3, marginLeft: 2, marginBottom: 4 },
+  railName: { fontFamily: 'Inter_700Bold', fontSize: 15, marginTop: 10 },
+  groupTitle: { fontFamily: 'Inter_700Bold', fontSize: 22, letterSpacing: -0.3, marginLeft: 2, marginBottom: 4 },
   group: { borderRadius: 20, borderWidth: 1, overflow: 'hidden' },
   groupRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, paddingVertical: 12, minHeight: 60 },
   groupIcon: { width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  cardTitle: { fontFamily: 'Figtree_700Bold', fontSize: 16, lineHeight: 21, marginTop: 12, marginHorizontal: 14 },
-  rowTitle: { fontFamily: 'Figtree_700Bold', fontSize: 16 },
-  cardMeta: { fontFamily: 'Figtree_500Medium', fontSize: 13, marginHorizontal: 14, marginTop: 4 },
-  cardNote: { fontFamily: 'Figtree_600SemiBold', fontSize: 13, lineHeight: 18, marginHorizontal: 14, marginTop: 8 },
-  meta: { fontFamily: 'Figtree_500Medium', fontSize: 13 },
+  cardTitle: { fontFamily: 'Inter_700Bold', fontSize: 16, lineHeight: 21, marginTop: 12, marginHorizontal: 14 },
+  rowTitle: { fontFamily: 'Inter_700Bold', fontSize: 16 },
+  cardMeta: { fontFamily: 'Inter_500Medium', fontSize: 13, marginHorizontal: 14, marginTop: 4 },
+  cardNote: { fontFamily: 'Inter_600SemiBold', fontSize: 13, lineHeight: 18, marginHorizontal: 14, marginTop: 8 },
+  meta: { fontFamily: 'Inter_500Medium', fontSize: 13 },
   chip: { maxWidth: '100%', minHeight: 40, paddingVertical: 8, borderRadius: 20, borderWidth: 1, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
-  input: { height: 48, borderRadius: 14, borderWidth: 1, paddingHorizontal: 14, fontFamily: 'Figtree_400Regular', fontSize: 15 },
+  input: { height: 48, borderRadius: 14, borderWidth: 1, paddingHorizontal: 14, fontFamily: 'Inter_400Regular', fontSize: 15 },
   row: { borderRadius: 18, borderWidth: 1, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
 });

@@ -56,7 +56,7 @@ export default function MenuScreen() {
       <DestinationHeading icon="explore" title="All destinations" />
       <TextInput accessibilityLabel="Search destinations" placeholder="Search destinations…" placeholderTextColor={colors.textMuted}
         value={query} onChangeText={setQuery}
-        style={[styles.search, { color: colors.text, backgroundColor: colors.surface }]} />
+        style={[styles.search, { color: colors.text, backgroundColor: colors.surfaceSoft }]} />
       <View style={styles.groups}>
         {visible.map(group => (
           <View key={group.title} style={groupStyle}>
@@ -72,7 +72,7 @@ export default function MenuScreen() {
 }
 
 const styles = StyleSheet.create({
-  search: { minHeight: 48, borderWidth: 0, borderRadius: 999, paddingHorizontal: 16, fontFamily: 'Figtree_500Medium', fontSize: 15 },
+  search: { minHeight: 48, borderWidth: 0, borderRadius: 999, paddingHorizontal: 16, fontFamily: 'Inter_500Medium', fontSize: 15 },
   groups: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' },
   half: { flexBasis: '47%', flexGrow: 1, minWidth: 0 },
   full: { width: '100%' },

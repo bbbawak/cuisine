@@ -590,14 +590,14 @@ export function FeedScreen() {
         <BrandBar />
         <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,paddingTop:8}}>
           <View style={{flex:1,minWidth:0,gap:3}}>
-            <Text style={{fontFamily:'Figtree_600SemiBold',fontSize:12,color:colors.accent}}>COOK WITH PEOPLE</Text>
-            <Text accessibilityRole="header" style={{fontFamily:'Figtree_700Bold',fontSize:30,color:colors.text,lineHeight:35,letterSpacing:-1}}>Community</Text>
+            <Text style={{fontFamily:'Inter_600SemiBold',fontSize:17,color:colors.accent}}>Cook with people</Text>
+            <Text accessibilityRole="header" style={{fontFamily:'Inter_700Bold',fontSize:34,color:colors.text,lineHeight:39,letterSpacing:-1.4}}>Community</Text>
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel={writing ? 'Close composer' : 'Create post'} onPress={() => { playClick(); if (!postLane) { switchLane('foryou'); setWriting(true); } else setWriting((value) => !value); }} style={[styles.green,{backgroundColor:colors.accentFill,borderRadius:26,paddingHorizontal:14}]}>
             <Icon name={writing?'close':'plus'} size={19} color={colors.onAccent}/><Text style={[styles.greenText,{color:colors.onAccent}]}>{writing?'Close':'Create post'}</Text>
           </Pressable>
         </View>
-        {!writing && lane !== 'live'?<View style={{gap:10,padding:14,borderRadius:20,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.line}}><View style={{flexDirection:'row',alignItems:'center',gap:9}}><View style={{width:38,height:38,borderRadius:14,backgroundColor:colors.accentSoft,alignItems:'center',justifyContent:'center'}}><Icon name="user" color={colors.accent}/></View><Pressable accessibilityRole="button" accessibilityLabel="Share what you cooked" style={{flex:1,paddingVertical:10}} onPress={()=>{switchLane('foryou');setWriting(true)}}><Text style={{color:colors.textMuted,fontSize:15}}>What’s cooking in your kitchen?</Text></Pressable></View><View style={{flexDirection:'row',gap:8,flexWrap:'wrap'}}>{([{label:'Reel',icon:'play',onPress:()=>router.push('/studio/create')},{label:'Recipe',icon:'book',onPress:()=>router.push('/cookbook/create')},{label:'Live',icon:'users',onPress:()=>switchLane('live')},{label:'Host',icon:'plus',onPress:()=>router.push('/studio/host')}] as const).map(action=><Pressable key={action.label} accessibilityRole="button" onPress={action.onPress} style={{flex:1,minHeight:38,borderRadius:12,backgroundColor:colors.surfaceSoft,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:5}}><Icon name={action.icon} size={16} color={colors.accent}/><Text style={{fontFamily:'Figtree_600SemiBold',fontSize:12,color:colors.text}}>{action.label}</Text></Pressable>)}</View></View>:null}
+        {!writing && lane !== 'live'?<View style={{gap:10,padding:14,borderRadius:20,backgroundColor:colors.surface }}><View style={{flexDirection:'row',alignItems:'center',gap:9}}><View style={{width:38,height:38,borderRadius:14,backgroundColor:colors.accentSoft,alignItems:'center',justifyContent:'center'}}><Icon name="user" color={colors.accent}/></View><Pressable accessibilityRole="button" accessibilityLabel="Share what you cooked" style={{flex:1,paddingVertical:10}} onPress={()=>{switchLane('foryou');setWriting(true)}}><Text style={{color:colors.textMuted,fontSize:15}}>What’s cooking in your kitchen?</Text></Pressable></View><View style={{flexDirection:'row',gap:8,flexWrap:'wrap'}}>{([{label:'Reel',icon:'play',onPress:()=>router.push('/studio/create')},{label:'Recipe',icon:'book',onPress:()=>router.push('/cookbook/create')},{label:'Live',icon:'users',onPress:()=>switchLane('live')},{label:'Host',icon:'plus',onPress:()=>router.push('/studio/host')}] as const).map(action=><Pressable key={action.label} accessibilityRole="button" onPress={action.onPress} style={{flex:1,minHeight:38,borderRadius:12,backgroundColor:colors.surfaceSoft,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:5}}><Icon name={action.icon} size={16} color={colors.accent}/><Text style={{fontFamily:'Inter_600SemiBold',fontSize:12,color:colors.text}}>{action.label}</Text></Pressable>)}</View></View>:null}
 
 
         <View style={{borderBottomWidth:1,borderBottomColor:colors.line}}><ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.tabs, { borderBottomColor: colors.line }]}>
@@ -648,7 +648,7 @@ export function FeedScreen() {
                     ? <Image source={{ uri: post.video.cover }} style={StyleSheet.absoluteFill} resizeMode="cover" />
                     : post.video ? <Video source={{ uri: videoSource(post.video.url) }} style={StyleSheet.absoluteFill} resizeMode={ResizeMode.COVER} isMuted shouldPlay={false} /> : null}
                   <View style={styles.videoShade}>
-                    <Text numberOfLines={2} style={{ color: '#FFFFFF', fontFamily: 'Figtree_700Bold', fontSize: 13 }}>{post.recipeTitle || post.text}</Text>
+                    <Text numberOfLines={2} style={{ color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 13 }}>{post.recipeTitle || post.text}</Text>
                     <Text numberOfLines={1} style={{ color: 'rgba(255,255,255,0.8)', fontSize: 12 }}>@{post.username}</Text>
                   </View>
                 </Pressable>
@@ -725,7 +725,7 @@ export function FeedScreen() {
             </>
             {quickReel && !attached && !recipeLinkOpen ? <Pressable accessibilityRole="button" onPress={() => setRecipeLinkOpen(true)} style={styles.quiet}><Text style={styles.action}>Link a recipe (optional)</Text></Pressable> : attached ? (
               <View style={[styles.row, { alignItems: 'center' }]}>
-                <Text style={[styles.body, { flex: 1 }]}>Recipe: <Text style={{ fontFamily: 'Figtree_700Bold' }}>{attached.title}</Text></Text>
+                <Text style={[styles.body, { flex: 1 }]}>Recipe: <Text style={{ fontFamily: 'Inter_700Bold' }}>{attached.title}</Text></Text>
                 <Pressable accessibilityRole="button" accessibilityLabel="Remove the linked recipe" onPress={() => { setAttached(null); setRecipeName(''); }}><Text style={styles.action}>Change</Text></Pressable>
               </View>
             ) : (
@@ -826,7 +826,7 @@ export function FeedScreen() {
                   <Image source={{ uri: dish.uri }} accessibilityLabel={dish.label || "Linked recipe image"} resizeMode="cover" style={[styles.photo, { height: 280 }]} />
                 ) : null}
                 {post.sourcePost?<Pressable accessibilityRole="button" onPress={()=>router.push(post.sourcePost?.video?`/shorts?start=${post.sourcePost.id}`:`/challenges/feed?post=${post.sourcePost?.id}`)} style={{paddingHorizontal:20,paddingVertical:8}}><Text style={styles.action}>In response to {post.sourcePost.authorName} · View original</Text></Pressable>:null}
-                {post.kind && post.kind !== 'meal' ? <Text style={[styles.meta, { paddingHorizontal:20, color: colors.accent, fontFamily: 'Figtree_700Bold', textTransform: 'none', letterSpacing: 0 }]}>{POST_KINDS.find((item) => item.id === post.kind)?.label.replace(/^A /, '')}</Text> : null}
+                {post.kind && post.kind !== 'meal' ? <Text style={[styles.meta, { paddingHorizontal:20, color: colors.accent, fontFamily: 'Inter_700Bold', textTransform: 'none', letterSpacing: 0 }]}>{POST_KINDS.find((item) => item.id === post.kind)?.label.replace(/^A /, '')}</Text> : null}
                 {post.text ? <Text style={[styles.body,{paddingHorizontal:20,paddingBottom:4,fontSize:16,lineHeight:25}]}>{post.text}</Text> : null}
                 {post.meal || post.cuisine || post.minutes ? <Text style={[styles.meta, { paddingHorizontal: 20, paddingBottom: 8 }]}>{[post.meal, post.cuisine, post.minutes ? `${post.minutes} min` : ''].filter(Boolean).join(' · ')}</Text> : null}
                 {post.recipeId ? (
@@ -908,7 +908,7 @@ function PostPhotos({photos,author}:{photos:string[];author:string}) {
   if(!photos.length)return null;
   return <View onLayout={event=>setWidth(event.nativeEvent.layout.width)} style={{width:'100%',aspectRatio:4/3,backgroundColor:'#E8EBE5'}}>
     {width>0?<ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={32} onScroll={event=>setIndex(Math.max(0,Math.min(photos.length-1,Math.round(event.nativeEvent.contentOffset.x/width))))}>{photos.map((uri,at)=><Image key={`${at}:${uri.slice(-24)}`} source={{uri}} accessibilityLabel={`Photo ${at+1} of ${photos.length} from ${author}`} resizeMode="cover" style={{width,height:'100%'}}/>)}</ScrollView>:null}
-    {photos.length>1?<View pointerEvents="none" style={{position:'absolute',right:14,top:14,backgroundColor:'rgba(0,0,0,.52)',paddingHorizontal:10,paddingVertical:6,borderRadius:20}}><Text style={{color:'#FFFFFF',fontFamily:'Figtree_600SemiBold',fontSize:11}}>{index+1} / {photos.length}</Text></View>:null}
+    {photos.length>1?<View pointerEvents="none" style={{position:'absolute',right:14,top:14,backgroundColor:'rgba(0,0,0,.52)',paddingHorizontal:10,paddingVertical:6,borderRadius:20}}><Text style={{color:'#FFFFFF',fontFamily:'Inter_600SemiBold',fontSize:11}}>{index+1} / {photos.length}</Text></View>:null}
   </View>;
 }
 
@@ -920,7 +920,7 @@ function SessionList({ title, empty, items, onOpen }: { title: string; empty: st
     <View style={{ gap: 8 }}>
       <Text style={[styles.cardTitle, { color: colors.text }]}>{title}</Text>
       {items.length ? page.items.map((item) => (
-        <Pressable key={item.code} accessibilityRole="button" accessibilityLabel={`${item.status === 'live' ? 'Watch' : 'Open'} ${item.title}`} onPress={() => onOpen(item.code)} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+        <Pressable key={item.code} accessibilityRole="button" accessibilityLabel={`${item.status === 'live' ? 'Watch' : 'Open'} ${item.title}`} onPress={() => onOpen(item.code)} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.surface }]}>
           <Text style={[styles.meta, { color: item.status === 'live' ? colors.orange : colors.textMuted }]}>{item.status === 'live' ? `Live · ${item.here === 1 ? '1 person here' : `${item.here} people here`}` : item.startsAt ? new Date(item.startsAt).toLocaleString() : item.status === 'ended' ? 'Ended' : item.status === 'draft' ? 'Draft' : 'Scheduled'}</Text>
           <Text style={[styles.cardTitle, { color: colors.text }]}>{item.title}</Text>
           <Text style={[styles.meta, { color: colors.textMuted }]}>{item.hostName}{item.cuisine ? ` · ${item.cuisine}` : ''}</Text>
@@ -935,9 +935,9 @@ function SessionList({ title, empty, items, onOpen }: { title: string; empty: st
 function makeStyles(c: ThemeColors) {
   return StyleSheet.create({
   tools:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},tool:{flexDirection:'row',alignItems:'center',gap:7,minHeight:44,paddingHorizontal:3},
-  discoveryLinks:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},discoveryText:{color:c.accent,fontFamily:'Figtree_600SemiBold',fontSize:12},
-  postCard:{backgroundColor:c.surface,borderRadius:13,borderWidth:0,overflow:'hidden',gap:10,marginBottom:4,shadowOpacity:0,elevation:0},authorName:{color:c.text,fontFamily:'Figtree_700Bold',fontSize:14,lineHeight:20},iconAction:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center'},recipeLink:{flexDirection:'row',alignItems:'center',marginHorizontal:16,paddingHorizontal:10,borderRadius:14,backgroundColor:c.surfaceSoft},recipeOpen:{flex:1,minWidth:0,minHeight:58,flexDirection:'row',alignItems:'center',gap:10},recipeIcon:{width:40,height:40,borderRadius:12,backgroundColor:c.accentSoft,alignItems:'center',justifyContent:'center'},socialActions:{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:12,paddingBottom:10},socialButton:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,minHeight:44,minWidth:44},socialCount:{color:c.text,fontFamily:'Figtree_600SemiBold',fontSize:12},expanded:{gap:10,backgroundColor:c.surfaceSoft,padding:20,borderTopWidth:1,borderTopColor:c.line},
-  emptyFeed:{alignItems:'center',paddingHorizontal:28,paddingVertical:42,gap:16,borderWidth:0,borderRadius:24,backgroundColor:c.accentSoft},emptyArt:{width:76,height:76,borderRadius:28,backgroundColor:c.surface,alignItems:'center',justifyContent:'center',marginBottom:4},emptyTitle:{color:c.text,fontFamily:'Figtree_700Bold',fontSize:28,lineHeight:34,textAlign:'center',maxWidth:360},emptyBody:{color:c.textMuted,fontFamily:'Figtree_400Regular',fontSize:14,lineHeight:23,textAlign:'center',maxWidth:340},
+  discoveryLinks:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},discoveryText:{color:c.accent,fontFamily:'Inter_600SemiBold',fontSize:12},
+  postCard:{backgroundColor:c.surface,borderRadius:13,borderWidth:0,overflow:'hidden',gap:10,marginBottom:4,shadowOpacity:0,elevation:0},authorName:{color:c.text,fontFamily:'Inter_700Bold',fontSize:14,lineHeight:20},iconAction:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center'},recipeLink:{flexDirection:'row',alignItems:'center',marginHorizontal:16,paddingHorizontal:10,borderRadius:14,backgroundColor:c.surfaceSoft},recipeOpen:{flex:1,minWidth:0,minHeight:58,flexDirection:'row',alignItems:'center',gap:10},recipeIcon:{width:40,height:40,borderRadius:12,backgroundColor:c.accentSoft,alignItems:'center',justifyContent:'center'},socialActions:{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:12,paddingBottom:10},socialButton:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,minHeight:44,minWidth:44},socialCount:{color:c.text,fontFamily:'Inter_600SemiBold',fontSize:12},expanded:{gap:10,backgroundColor:c.surfaceSoft,padding:20,borderTopWidth:1,borderTopColor:c.line},
+  emptyFeed:{alignItems:'center',paddingHorizontal:28,paddingVertical:42,gap:16,borderWidth:0,borderRadius:24,backgroundColor:c.accentSoft},emptyArt:{width:76,height:76,borderRadius:28,backgroundColor:c.surface,alignItems:'center',justifyContent:'center',marginBottom:4},emptyTitle:{color:c.text,fontFamily:'Inter_700Bold',fontSize:28,lineHeight:34,textAlign:'center',maxWidth:360},emptyBody:{color:c.textMuted,fontFamily:'Inter_400Regular',fontSize:14,lineHeight:23,textAlign:'center',maxWidth:340},
   videoTile: { width: '31.5%', aspectRatio: 9 / 16, borderRadius: 16, overflow: 'hidden', backgroundColor: c.wash, justifyContent: 'flex-end' },
   videoShade: { padding: 8, backgroundColor: 'rgba(0,0,0,0.35)', gap: 2 },
   playBadge: { position: 'absolute', top: '42%', alignSelf: 'center', width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
@@ -951,36 +951,36 @@ function makeStyles(c: ThemeColors) {
   stories: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   story: { alignItems: 'center', gap: 4, width: 72 },
   storyRing: { width: 64, height: 64, borderRadius: 32, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  back: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' },
-  kicker: { color: c.accentFill, fontFamily: 'Figtree_700Bold', fontSize: 11, lineHeight: 20, letterSpacing: 1.5 },
-  sub: { color: c.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 22 },
+  back: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' },
+  kicker: { color: c.accentFill, fontFamily: 'Inter_700Bold', fontSize: 11, lineHeight: 20, letterSpacing: 1.5 },
+  sub: { color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 16, lineHeight: 22 },
   lanes: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   lane: { borderRadius: 999, borderWidth: 0, backgroundColor: c.accentSoft, paddingHorizontal: 14, paddingVertical: 8, minHeight: 44, justifyContent: 'center' },
   laneOn: { backgroundColor: c.accentFill, borderColor: c.accentFill },
-  laneText: { color: c.text, fontFamily: 'Figtree_700Bold', fontSize: 14 },
+  laneText: { color: c.text, fontFamily: 'Inter_700Bold', fontSize: 14 },
   laneTextOn: { color: '#FFFFFF' },
   card: { backgroundColor:c.surface,borderRadius:14,borderWidth:1,borderColor:c.line,padding:18,gap:14, shadowColor: '#252820', shadowOpacity: 0.035, shadowRadius: 16, shadowOffset: { width: 0, height: 5 } },
   author: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   avatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: c.accent, fontFamily: 'Figtree_700Bold', fontSize: 18 },
-  cardTitle: { color: c.text, fontFamily: 'Figtree_700Bold', fontSize: 18, lineHeight: 24 },
-  body: { color: c.text, fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 22 },
-  meta: { color: c.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18 },
-  recipe: { color: c.accent, fontFamily: 'Figtree_700Bold', fontSize: 16 },
-  input: { color: c.text, backgroundColor: c.background, borderColor: c.line, borderWidth: 1, borderRadius: 12, fontFamily: 'Figtree_500Medium', fontSize: 16, paddingHorizontal: 12, paddingVertical: 10, minHeight: 44 },
-  label: { color: c.text, fontFamily: 'Figtree_700Bold', fontSize: 15 },
+  avatarText: { color: c.accent, fontFamily: 'Inter_700Bold', fontSize: 18 },
+  cardTitle: { color: c.text, fontFamily: 'Inter_700Bold', fontSize: 18, lineHeight: 24 },
+  body: { color: c.text, fontFamily: 'Inter_400Regular', fontSize: 16, lineHeight: 22 },
+  meta: { color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 18 },
+  recipe: { color: c.accent, fontFamily: 'Inter_700Bold', fontSize: 16 },
+  input: { color: c.text, backgroundColor: c.background, borderColor: c.line, borderWidth: 1, borderRadius: 12, fontFamily: 'Inter_500Medium', fontSize: 16, paddingHorizontal: 12, paddingVertical: 10, minHeight: 44 },
+  label: { color: c.text, fontFamily: 'Inter_700Bold', fontSize: 15 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   thumb: { width: 72, height: 72, borderRadius: 12 },
   photo: { width:'100%',aspectRatio:4/3,backgroundColor:c.surfaceSoft },
   shorts: { minHeight: 520, justifyContent: 'center', borderRadius: 24 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, alignItems: 'center' },
-  action: { minHeight: 44, paddingVertical: 12, color: c.accent, fontFamily: 'Figtree_700Bold', fontSize: 15 },
+  action: { minHeight: 44, paddingVertical: 12, color: c.accent, fontFamily: 'Inter_700Bold', fontSize: 15 },
   quiet: { borderRadius: 16, borderWidth: 1, borderColor: c.line, paddingHorizontal: 12, paddingVertical: 8, minHeight: 44, justifyContent: 'center' },
-  quietText: { color: c.text, fontFamily: 'Figtree_700Bold', fontSize: 14 },
-  disabled: { color: c.textMuted, fontFamily: 'Figtree_700Bold', fontSize: 14 },
+  quietText: { color: c.text, fontFamily: 'Inter_700Bold', fontSize: 14 },
+  disabled: { color: c.textMuted, fontFamily: 'Inter_700Bold', fontSize: 14 },
   green: { flexDirection:'row', alignItems:'center', justifyContent:'center', gap:7, minHeight:44, backgroundColor: c.accentFill, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 },
-  greenText: { color: '#FFFFFF', fontFamily: 'Figtree_700Bold', fontSize: 15 },
-  note: { color: c.accentFill, fontFamily: 'Figtree_700Bold', fontSize: 15 },
+  greenText: { color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 15 },
+  note: { color: c.accentFill, fontFamily: 'Inter_700Bold', fontSize: 15 },
   later: { color: c.textMuted, fontSize: 13, lineHeight: 18 },
 });
 }

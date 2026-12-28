@@ -113,7 +113,7 @@ export function Stepper({
       >
         <Ionicons name="remove" size={20} color={value <= min ? colors.textMuted : colors.text} />
       </Pressable>
-      <Text style={[type.body, { color: colors.text, fontFamily: 'Figtree_600SemiBold' }]}>{value}</Text>
+      <Text style={[type.body, { color: colors.text, fontFamily: 'Inter_600SemiBold' }]}>{value}</Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Increase ${label}`}

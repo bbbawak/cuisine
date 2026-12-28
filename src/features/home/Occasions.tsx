@@ -61,8 +61,8 @@ function Spread({ ids }: { ids: string[] }) {
       style={({ pressed }) => ({ width: columns === 1 ? '100%' : undefined, flexBasis: columns === 3 ? '32%' : columns === 2 ? '48.5%' : undefined, flexGrow: columns === 1 ? 1 : 0, gap: 8, opacity: pressed ? 0.92 : 1 })}>
       <DishPhoto recipe={recipe} style={{ width: '100%', aspectRatio: 1, borderRadius: 18 }} />
       <View style={{ paddingHorizontal: 4, paddingBottom: 6, gap: 2 }}>
-        <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>{recipe.title}</Text>
-        <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13 }}>{recipe.cuisine} · {cardTime(recipe)}</Text>
+        <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 18 }}>{recipe.title}</Text>
+        <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{recipe.cuisine} · {cardTime(recipe)}</Text>
       </View>
     </Pressable>)}
   </View>;
@@ -72,7 +72,7 @@ export function OccasionHighlights() {
   const router = useRouter();
   const { colors } = useTheme();
   return <View style={{ gap: 12 }}>
-    <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 25 }}>Seasons & celebrations</Text>
+    <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 25 }}>Seasons & celebrations</Text>
     <ThanksgivingLead />
     <OccasionCards titles={['Christmas', 'Eid', 'Lunar New Year', 'Diwali']} />
     <Button label="Browse celebrations" variant="secondary" onPress={() => router.push('/home/occasions')} />
@@ -90,10 +90,10 @@ function ThanksgivingLead() {
     <View style={{ flexDirection: wide ? 'row' : 'column' }}>
       {cover ? <DishPhoto recipe={cover} style={{ width: wide ? 300 : '100%', aspectRatio: 1 }} /> : null}
       <View style={{ flex: 1, padding: 20, gap: 8, justifyContent: 'center' }}>
-        <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>November 26</Text>
-        <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: wide ? 32 : 28, lineHeight: wide ? 38 : 34 }}>The Thanksgiving table</Text>
-        <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 }}>The turkey, stuffing, gravy, cranberry sauce, sides, and pies, plus appetizers and what to do with the leftovers.</Text>
-        <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Open the menu →</Text>
+        <Text style={{ color: colors.accent, fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>November 26</Text>
+        <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: wide ? 32 : 28, lineHeight: wide ? 38 : 34 }}>The Thanksgiving table</Text>
+        <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22 }}>The turkey, stuffing, gravy, cranberry sauce, sides, and pies, plus appetizers and what to do with the leftovers.</Text>
+        <Text style={{ color: colors.accent, fontFamily: 'Inter_700Bold', fontSize: 15 }}>Open the menu →</Text>
       </View>
     </View>
   </Pressable>;
@@ -121,10 +121,10 @@ function OccasionCards({ titles }: { titles: string[] }) {
         onPress={() => router.push({ pathname: '/home/occasions', params: { collection: slug(title) } })}
         style={({ pressed }) => ({ width: columns === 4 ? '23%' : columns === 3 ? '31%' : '47%', flexGrow: 1, minWidth: 0, gap: 4, opacity: pressed ? 0.92 : 1 })}>
         <View style={{ width: '100%', aspectRatio: 1, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.surfaceSoft }}>
-          {cover ? <DishPhoto decorative recipe={cover} style={{ width: '100%', height: '100%' }} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 12, backgroundColor: colors.accentSoft }}><Icon name="cal" color={colors.accent} size={30} /><Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16, textAlign: 'center', marginTop: 8 }}>{title}</Text></View>}
+          {cover ? <DishPhoto decorative recipe={cover} style={{ width: '100%', height: '100%' }} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 12, backgroundColor: colors.accentSoft }}><Icon name="cal" color={colors.accent} size={30} /><Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 16, textAlign: 'center', marginTop: 8 }}>{title}</Text></View>}
         </View>
-        <Text numberOfLines={1} style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 17, lineHeight: 22, marginTop: 10 }}>{title}</Text>
-        <Text numberOfLines={2} style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 20 }}>{count ? summary(title) : 'Recipes are still being written'}</Text>
+        <Text numberOfLines={1} style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 17, lineHeight: 22, marginTop: 10 }}>{title}</Text>
+        <Text numberOfLines={2} style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 20 }}>{count ? summary(title) : 'Recipes are still being written'}</Text>
       </Pressable>;
     })}
   </View>;
@@ -164,13 +164,13 @@ function Directory() {
       <Icon name="search" size={18} color={colors.textMuted} />
       <TextInput accessibilityLabel="Search occasions" placeholder="Search any holiday, season or gathering..." placeholderTextColor={colors.textMuted}
         value={query} onChangeText={setQuery}
-        style={[{ flex: 1, minWidth: 0, minHeight: 52, color: colors.text, fontFamily: 'Figtree_400Regular', fontSize: 16 }, { outlineStyle: 'none' } as object]} />
+        style={[{ flex: 1, minWidth: 0, minHeight: 52, color: colors.text, fontFamily: 'Inter_400Regular', fontSize: 16 }, { outlineStyle: 'none' } as object]} />
     </View>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginHorizontal: wide ? 0 : -20 }} contentContainerStyle={{ gap: 8, paddingHorizontal: wide ? 0 : 20 }}>
       {groups.map(item => <Choice key={item.name} label={item.name} selected={!needle && group === item.name} onPress={() => { setGroup(item.name); setQuery(''); }} />)}
       <Choice label="Saved" selected={!needle && group === 'Saved'} onPress={() => { setGroup('Saved'); setQuery(''); }} />
     </ScrollView>
-    <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 24, lineHeight: 30, letterSpacing: -0.6 }}>{needle ? 'Matching occasions' : group === 'Celebrations' ? 'Explore by celebration' : group}</Text>
+    <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 24, lineHeight: 30, letterSpacing: -0.6 }}>{needle ? 'Matching occasions' : group === 'Celebrations' ? 'Explore by celebration' : group}</Text>
     {visible.length ? <OccasionCards titles={visible} /> : <Text accessibilityLiveRegion="polite" style={{ color: colors.textMuted }}>{!needle && group === 'Saved' ? (savedError ? 'Could not load saved collections.' : 'No saved collections yet.') : 'No occasions match this search.'}</Text>}
   </Page>;
 }
@@ -214,19 +214,19 @@ function Collection({ title }: { title: string }) {
     {cover ? <View style={{ aspectRatio: 1, borderRadius: 24, overflow: 'hidden', backgroundColor: colors.surfaceSoft, position: 'relative' }}>
       <DishPhoto decorative recipe={cover} style={{ width: '100%', aspectRatio: 1 }} />
       <View style={{ position: 'absolute', left: 14, right: 14, bottom: 14, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: colors.clearDark, borderWidth: 1, borderColor: colors.glassLine }}>
-        <Text style={{ color: '#F6F3EB', fontFamily: 'Figtree_700Bold', fontSize: 16 }}>{title}</Text>
-        <Text style={{ color: 'rgba(246,243,235,0.78)', fontFamily: 'Figtree_500Medium', fontSize: 13, marginTop: 2 }}>{count ? `${count} recipes` : 'Collection'}</Text>
+        <Text style={{ color: '#F6F3EB', fontFamily: 'Inter_700Bold', fontSize: 16 }}>{title}</Text>
+        <Text style={{ color: 'rgba(246,243,235,0.78)', fontFamily: 'Inter_500Medium', fontSize: 13, marginTop: 2 }}>{count ? `${count} recipes` : 'Collection'}</Text>
       </View>
     </View> : null}
-    <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 34, lineHeight: 40, letterSpacing: -0.8 }}>{thanksgiving ? 'Thanksgiving inspiration' : title}</Text>
-    <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 24 }}>{subtitle}</Text>
+    <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 34, lineHeight: 40, letterSpacing: -0.8 }}>{thanksgiving ? 'Thanksgiving inspiration' : title}</Text>
+    <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 16, lineHeight: 24 }}>{subtitle}</Text>
     {thanksgiving ? <View style={{ gap: 14 }}>
-      <Text style={{ color: colors.text, fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 24 }}>Start with the bird, or a smaller one for a few people. Stuffing, sides, rolls, gravy, and pies follow below. A search with no stored recipe can still open a labeled AI draft.</Text>
+      <Text style={{ color: colors.text, fontFamily: 'Inter_400Regular', fontSize: 16, lineHeight: 24 }}>Start with the bird, or a smaller one for a few people. Stuffing, sides, rolls, gravy, and pies follow below. A search with no stored recipe can still open a labeled AI draft.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         <Choice label="Small turkey for four" selected={false} onPress={() => ask('small turkey for four')} />
         <Choice label="No oven sides" selected={false} onPress={() => ask('no oven sides')} />
       </View>
-      <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 22 }}>A smaller bird</Text>
+      <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 22 }}>A smaller bird</Text>
       <Spread ids={['hol-turkey-legs', 'hol-roasted-turkey-breast', 'hol-bacon-wrapped-turkey-breast']} />
       <VerificationNote />
     </View> : null}
@@ -238,7 +238,7 @@ function Collection({ title }: { title: string }) {
     </View>
     {error ? <Text accessibilityLiveRegion="polite" style={{ color: colors.error }}>{error}</Text> : null}
     {menus[title]?.map(([category, ids]) => <View key={category} style={{ gap: 10 }}>
-      <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 22 }}>{category}</Text>
+      <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 22 }}>{category}</Text>
       <Spread ids={ids} />
     </View>)}
   </Page>;

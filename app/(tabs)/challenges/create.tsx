@@ -37,10 +37,10 @@ export default function CreateChallenge() {
     <Page title="Create a challenge">
       <Field label="Title" value={title} onChangeText={setTitle} placeholder="Week of soups" />
       <Field label="Description" value={description} onChangeText={setDescription} />
-      <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>Difficulty</Text>
+      <Text style={{ color: colors.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>Difficulty</Text>
       <ViewRow labels={LEVELS} selected={difficulty} onSelect={setDifficulty} />
       <Button label="Publish" loading={busy} onPress={save} />
-      {message ? <Text style={{ color: colors.error, fontFamily: 'Figtree_500Medium' }}>{message}</Text> : null}
+      {message ? <Text style={{ color: colors.error, fontFamily: 'Inter_500Medium' }}>{message}</Text> : null}
     </Page>
   );
 }

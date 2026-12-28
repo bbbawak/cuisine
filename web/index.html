@@ -17,9 +17,9 @@
     <meta name="twitter:title" content="ChefBuddy — Find a meal. Cook with confidence." />
     <meta name="twitter:description" content="Discover recipes, see what you need and cook step by step." />
     <meta name="twitter:image" content="https://chefbuddy-gamma.vercel.app/social-preview.png" />
-    <meta name="theme-color" content="#111113" />
+    <meta name="theme-color" content="#FFFFFF" />
     <script>
-      (function(){try{var c=localStorage.getItem("chefbuddy.theme"),light=c==="light"||(c==="system"&&!matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.style.backgroundColor=light?"#FAFAF8":"#111113";document.documentElement.style.colorScheme=light?"light":"dark";document.querySelector('meta[name="theme-color"]').setAttribute("content",light?"#FAFAF8":"#111113");}catch{document.documentElement.style.backgroundColor="#111113";}})();
+      (function(){try{var c=localStorage.getItem("chefbuddy.theme"),light=!(c==="dark"||(c==="system"&&matchMedia("(prefers-color-scheme: dark)").matches));document.documentElement.style.backgroundColor=light?"#FFFFFF":"#000000";document.documentElement.style.colorScheme=light?"light":"dark";document.querySelector('meta[name="theme-color"]').setAttribute("content",light?"#FFFFFF":"#000000");}catch{document.documentElement.style.backgroundColor="#FFFFFF";}})();
     </script>
     <style>
       /**
@@ -58,12 +58,13 @@
         overflow-y: auto;
         overscroll-behavior-y: none;
         text-rendering: optimizeLegibility;
+        letter-spacing: -0.012em;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
         -ms-overflow-style: scrollbar;
       }
       [role="button"]:focus-visible, [role="link"]:focus-visible, input:focus-visible, textarea:focus-visible {
-        outline: 3px solid #A28ACD;
+        outline: 3px solid #0071E3;
         outline-offset: 3px;
       }
       @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -123,7 +124,7 @@
           transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
         }
         input:focus, textarea:focus {
-          box-shadow: 0 0 0 4px rgba(162, 138, 205, 0.22);
+          box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.22);
         }
       }
       @media (prefers-reduced-motion: reduce) {

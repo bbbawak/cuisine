@@ -46,15 +46,15 @@ export function PremiumTabs<T extends string>({
               onPress={() => onChange(item.value)}
               style={[styles.tab, on ? { backgroundColor: colors.surface, shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } } : null]}
             >
-              <Text style={{ color: on ? colors.text : colors.textMuted, fontFamily: on ? 'Figtree_700Bold' : 'Figtree_500Medium', fontSize: 14 }}>{item.label}</Text>
+              <Text style={{ color: on ? colors.text : colors.textMuted, fontFamily: on ? 'Inter_700Bold' : 'Inter_500Medium', fontSize: 14 }}>{item.label}</Text>
             </Pressable>
           );
         })}
       </View>
       {showDetail && active ? (
         <View style={{ gap: 4 }}>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 28, letterSpacing: -0.6 }}>{active.label}</Text>
-          {active.detail ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 }}>{active.detail}</Text> : null}
+          <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 28, letterSpacing: -0.6 }}>{active.label}</Text>
+          {active.detail ? <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22 }}>{active.detail}</Text> : null}
         </View>
       ) : null}
     </View>
@@ -118,7 +118,7 @@ export function ActionButton({
       >
         {loading ? <ActivityIndicator color={ink} /> : null}
         {!loading && icon ? <Icon name={icon} size={16} color={ink} /> : null}
-        {!loading ? <Text style={{ color: ink, fontFamily: 'Figtree_700Bold', fontSize: compact ? 13 : 15 }}>{label}</Text> : null}
+        {!loading ? <Text style={{ color: ink, fontFamily: 'Inter_700Bold', fontSize: compact ? 13 : 15 }}>{label}</Text> : null}
       </Animated.View>
     </Pressable>
   );
@@ -185,12 +185,12 @@ export function FindingLoader({
   const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
 
   return (
-    <View style={[styles.loader, { backgroundColor: colors.surface, borderColor: colors.line }]} accessibilityRole="progressbar" accessibilityLabel={label}>
+    <View style={[styles.loader, { backgroundColor: colors.surface, borderColor: colors.surface }]} accessibilityRole="progressbar" accessibilityLabel={label}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Animated.View style={{ transform: [{ rotate: reduce || known ? '0deg' : rotate }] }}>
           <ActivityIndicator color={colors.accent} />
         </Animated.View>
-        <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 15, flex: 1 }}>{label}</Text>
+        <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 15, flex: 1 }}>{label}</Text>
       </View>
       <View style={[styles.track, { backgroundColor: colors.surfaceSoft }]}>
         <View style={[styles.fill, { width: `${Math.round(width * 100)}%`, backgroundColor: colors.accentFill }]} />
@@ -201,7 +201,7 @@ export function FindingLoader({
             const on = stage === name;
             return (
               <View key={name} style={[styles.stage, { backgroundColor: on ? colors.surfaceSoft : 'transparent' }]}>
-                <Text style={{ color: on ? colors.text : colors.textMuted, fontFamily: on ? 'Figtree_700Bold' : 'Figtree_500Medium', fontSize: 13 }}>{name}</Text>
+                <Text style={{ color: on ? colors.text : colors.textMuted, fontFamily: on ? 'Inter_700Bold' : 'Inter_500Medium', fontSize: 13 }}>{name}</Text>
               </View>
             );
           })}
@@ -249,15 +249,15 @@ export function ChefCompanion({
 }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.companion, { backgroundColor: colors.surface, borderColor: colors.line }]} accessibilityLabel="Chloe">
+    <View style={[styles.companion, { backgroundColor: colors.surface, borderColor: colors.surface }]} accessibilityLabel="Chloe">
       <View style={styles.companionHead}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
           <View style={[styles.companionMark, { backgroundColor: colors.accentSoft }]}>
             <Icon name="hat" size={18} color={colors.accent} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>Chloe</Text>
-            <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 12 }}>Talk · Show · Cook together</Text>
+            <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 16 }}>Chloe</Text>
+            <Text style={{ color: colors.textMuted, fontFamily: 'Inter_500Medium', fontSize: 12 }}>Talk · Show · Cook together</Text>
           </View>
         </View>
         {onClose ? (
@@ -268,17 +268,17 @@ export function ChefCompanion({
       </View>
       {image ? (
         <View style={[styles.companionPhoto, { backgroundColor: colors.surfaceSoft }]}>
-          <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 12 }}>Cooking with Cuisine</Text>
+          <Text style={{ color: colors.textMuted, fontFamily: 'Inter_500Medium', fontSize: 12 }}>Cooking with Cuisine</Text>
         </View>
       ) : null}
       <View style={{ gap: 8, paddingHorizontal: 16, paddingTop: image ? 0 : 4 }}>
-        <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold', fontSize: 11, letterSpacing: 1.1, textTransform: 'uppercase' }}>Cooking with Cuisine</Text>
-        <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 28, letterSpacing: -0.5 }}>Let&apos;s make {title}.</Text>
-        <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 }}>{line}</Text>
+        <Text style={{ color: colors.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 15, letterSpacing: -0.2 }}>Cooking with Cuisine</Text>
+        <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 28, letterSpacing: -0.5 }}>Let&apos;s make {title}.</Text>
+        <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22 }}>{line}</Text>
       </View>
       <View style={{ paddingHorizontal: 16, paddingVertical: 16 }}>
         <ChefVoiceMeter state={state} />
-        <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13, textAlign: 'center', marginTop: 8 }}>
+        <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, textAlign: 'center', marginTop: 8 }}>
           Speak naturally. You can interrupt anytime.
         </Text>
       </View>
@@ -343,7 +343,7 @@ export function ChefVoiceMeter({ state = 'idle', compact = false }: { state?: Ch
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <View style={{ width: 3, height: 14, borderRadius: 2, backgroundColor: live ? colors.success : colors.line }} />
-        <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: compact ? 13 : 14 }}>{CHEF_LABEL[state]}</Text>
+        <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: compact ? 13 : 14 }}>{CHEF_LABEL[state]}</Text>
       </View>
     </View>
   );

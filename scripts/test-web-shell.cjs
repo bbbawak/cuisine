@@ -21,7 +21,7 @@ test('fresh or old finalized shell shows real neutral loading state, not old app
  assert.throws(()=>installWebShell(input.replace('<div id="root"></div>','<div id="root"><main>Real app</main></div>')),/refusing/);
 });
 test('before main executes, actual appearance setting is initialized synchronously',()=>{
- const scenarios=[['dark',true,'dark','#111113'],['light',true,'light','#FAFAF8'],['system',false,'light','#FAFAF8'],['system',true,'dark','#111113'],['invalid',false,'dark','#111113'],[null,false,'dark','#111113']];
+ const scenarios=[['dark',true,'dark','#000000'],['light',true,'light','#FFFFFF'],['system',false,'light','#FFFFFF'],['system',true,'dark','#000000'],['invalid',false,'light','#FFFFFF'],[null,false,'light','#FFFFFF']];
  for(const [saved,systemDark,scheme,color] of scenarios){
   const root={dataset:{},style:{}},meta={};
   vm.runInNewContext(js(THEME_SCRIPT),{document:{documentElement:root,querySelector:()=>({setAttribute:(k,v)=>{meta[k]=v}})},localStorage:{getItem:k=>{assert.equal(k,'chefbuddy.theme');return saved}},matchMedia:()=>({matches:systemDark})});
@@ -29,7 +29,7 @@ test('before main executes, actual appearance setting is initialized synchronous
  }
  const root={dataset:{},style:{}};
  vm.runInNewContext(js(THEME_SCRIPT),{document:{documentElement:root,querySelector:()=>null},localStorage:{getItem:()=>{throw Error('storage denied')}},matchMedia:()=>({matches:false})});
- assert.equal(root.dataset.cuisineColorScheme,'dark');
+ assert.equal(root.dataset.cuisineColorScheme,'light');
 });
 test('worker registers with cache bypass and does not force activation or reload',async()=>{
  let load,registered,forced=false;

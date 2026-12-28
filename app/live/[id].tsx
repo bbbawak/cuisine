@@ -521,7 +521,7 @@ export default function LiveScreen() {
               <Text style={[styles.meta, { color: colors.textMuted }]}>Camera stays off. This cook is not recorded. You can leave any time.</Text>
               {(session.comments || []).filter((line) => !hidden(line.name)).slice(-2).map((line) => (
                 <Text key={line.id} style={[styles.commentBody, { color: colors.text }]}>
-                  <Text style={{ fontFamily: 'Figtree_600SemiBold' }}>{line.name}  </Text>
+                  <Text style={{ fontFamily: 'Inter_600SemiBold' }}>{line.name}  </Text>
                   {line.text}
                 </Text>
               ))}
@@ -637,7 +637,7 @@ function Face({ name, caption, mark, compact, onPress }: { name: string; caption
   const body = (
     <View style={[styles.face, compact && { flex: 1 }]}>
       <View style={[styles.avatar, { backgroundColor: mark ? 'transparent' : colors.text, borderColor: colors.line, borderWidth: mark ? 1 : 0 }]}>
-        <Text style={{ color: mark ? colors.textMuted : colors.background, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>{mark || initial(name)}</Text>
+        <Text style={{ color: mark ? colors.textMuted : colors.background, fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{mark || initial(name)}</Text>
       </View>
       <View style={{ gap: 2, flexShrink: 1 }}>
         <Text style={[styles.personName, { color: colors.text }]} numberOfLines={1}>{name || 'Open seat'}</Text>
@@ -656,30 +656,30 @@ function Face({ name, caption, mark, compact, onPress }: { name: string; caption
 const styles = StyleSheet.create({
   page: { paddingHorizontal: 24, paddingTop: 18, paddingBottom: 64 },
   back: { width: 44, height: 44, alignItems: 'flex-start', justifyContent: 'center' },
-  kicker: { fontFamily: 'Figtree_600SemiBold', fontSize: 12, letterSpacing: 1.4 },
-  title: { fontFamily: 'Figtree_700Bold', fontSize: 38, lineHeight: 44, letterSpacing: -1.2 },
-  lede: { fontFamily: 'Figtree_400Regular', fontSize: 17, lineHeight: 24 },
-  nameInput: { fontFamily: 'Figtree_500Medium', fontSize: 22, paddingVertical: 10, borderBottomWidth: 1 },
-  recipeName: { fontFamily: 'Figtree_600SemiBold', fontSize: 17, letterSpacing: -0.3 },
+  kicker: { fontFamily: 'Inter_600SemiBold', fontSize: 12, letterSpacing: 1.4 },
+  title: { fontFamily: 'Inter_700Bold', fontSize: 38, lineHeight: 44, letterSpacing: -1.2 },
+  lede: { fontFamily: 'Inter_400Regular', fontSize: 17, lineHeight: 24 },
+  nameInput: { fontFamily: 'Inter_500Medium', fontSize: 22, paddingVertical: 10, borderBottomWidth: 1 },
+  recipeName: { fontFamily: 'Inter_600SemiBold', fontSize: 17, letterSpacing: -0.3 },
   topLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   liveRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 7, height: 7, borderRadius: 4 },
-  meta: { fontFamily: 'Figtree_500Medium', fontSize: 13 },
-  step: { fontFamily: 'Figtree_500Medium', fontSize: 34, lineHeight: 40, letterSpacing: -0.8 },
+  meta: { fontFamily: 'Inter_500Medium', fontSize: 13 },
+  step: { fontFamily: 'Inter_500Medium', fontSize: 34, lineHeight: 40, letterSpacing: -0.8 },
   dots: { flexDirection: 'row', gap: 6, marginTop: 4 },
   progress: { flex: 1, height: 2, borderRadius: 1 },
   stepActions: { flexDirection: 'row', alignItems: 'center', gap: 18 },
-  quiet: { fontFamily: 'Figtree_600SemiBold', fontSize: 15 },
+  quiet: { fontFamily: 'Inter_600SemiBold', fontSize: 15 },
   hairline: { height: 1, width: '100%' },
   faces: { flexDirection: 'row', alignItems: 'center', gap: 18 },
   face: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   avatar: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  code: { fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 1.2 },
+  code: { fontFamily: 'Inter_600SemiBold', fontSize: 13, letterSpacing: 1.2 },
   personRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  personName: { fontFamily: 'Figtree_600SemiBold', fontSize: 15 },
-  noteInput: { fontFamily: 'Figtree_400Regular', fontSize: 15, paddingVertical: 8, borderBottomWidth: 1 },
-  commentBody: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 },
+  personName: { fontFamily: 'Inter_600SemiBold', fontSize: 15 },
+  noteInput: { fontFamily: 'Inter_400Regular', fontSize: 15, paddingVertical: 8, borderBottomWidth: 1 },
+  commentBody: { fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22 },
   composer: { flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1 },
-  composerInput: { flex: 1, fontFamily: 'Figtree_400Regular', fontSize: 16, paddingVertical: 12 },
-  notice: { fontFamily: 'Figtree_500Medium', fontSize: 14 },
+  composerInput: { flex: 1, fontFamily: 'Inter_400Regular', fontSize: 16, paddingVertical: 12 },
+  notice: { fontFamily: 'Inter_500Medium', fontSize: 14 },
 });

@@ -19,8 +19,8 @@ export default function ChefProfileScreen() {
   const profile = data?.profile;
   const [note, setNote] = React.useState('');
   const mine = Boolean(profile && data?.you.username && data.you.username === profile.username);
-  const ink = { color: colors.text, fontFamily: 'Figtree_700Bold' as const, fontSize: 16 };
-  const muted = { color: colors.textMuted, fontFamily: 'Figtree_400Regular' as const, lineHeight: 22 };
+  const ink = { color: colors.text, fontFamily: 'Inter_700Bold' as const, fontSize: 16 };
+  const muted = { color: colors.textMuted, fontFamily: 'Inter_400Regular' as const, lineHeight: 22 };
 
   async function remove(person: { id: string; name: string }) {
     if (!data?.you || !person.id) return;
@@ -73,7 +73,7 @@ export default function ChefProfileScreen() {
               <Text style={muted}>Named recipe playlists this cook keeps.</Text>
               {(profile.collections || []).map((folder) => (
                 <View key={folder.id} style={{ minHeight: 48, justifyContent: 'center', borderBottomWidth: 1, borderColor: colors.line }}>
-                  <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>{folder.name}</Text>
+                  <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>{folder.name}</Text>
                   <Text style={muted}>{folder.count} {folder.count === 1 ? 'recipe' : 'recipes'}</Text>
                 </View>
               ))}
@@ -83,7 +83,7 @@ export default function ChefProfileScreen() {
               <Text style={muted}>{mine ? 'Followers can open these from your profile.' : 'Recipes this cook bookmarked.'}</Text>
               {(profile.saved || []).map((recipe) => (
                 <Pressable key={recipe.id} accessibilityRole="button" accessibilityLabel={`Open ${recipe.title}`} onPress={() => router.push(`/home/recipe/${recipe.id}` as never)} style={{ minHeight: 48, justifyContent: 'center', borderBottomWidth: 1, borderColor: colors.line }}>
-                  <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold' }}>{recipe.title}</Text>
+                  <Text style={{ color: colors.accent, fontFamily: 'Inter_600SemiBold' }}>{recipe.title}</Text>
                 </Pressable>
               ))}
             </View> : null}
@@ -91,7 +91,7 @@ export default function ChefProfileScreen() {
               <Text style={ink}>{mine ? 'Recipes you hearted' : 'Hearted recipes'}</Text>
               {(profile.hearted || []).map((recipe) => (
                 <Pressable key={`heart-${recipe.id}`} accessibilityRole="button" accessibilityLabel={`Open ${recipe.title}`} onPress={() => router.push(`/home/recipe/${recipe.id}` as never)} style={{ minHeight: 48, justifyContent: 'center', borderBottomWidth: 1, borderColor: colors.line }}>
-                  <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold' }}>{recipe.title}</Text>
+                  <Text style={{ color: colors.accent, fontFamily: 'Inter_600SemiBold' }}>{recipe.title}</Text>
                 </Pressable>
               ))}
             </View> : null}

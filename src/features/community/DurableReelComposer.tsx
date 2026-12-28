@@ -81,12 +81,12 @@ export function DurableReelComposer({personId,initialRecipe,onSubmitted}:{person
   await durableReels.withdraw(draft.publication.id);const next={...draft,publication:{...draft.publication,status:'withdrawn'}};
   await AsyncStorage.setItem(key,JSON.stringify(next));if(alive.current){setDraft(next);setNote('Sharing withdrawn.');onSubmitted?.();}
  });
- const input={borderWidth:1,borderColor:colors.line,borderRadius:14,padding:13,color:colors.text,backgroundColor:colors.surface,minHeight:48};
- const label={color:colors.text,fontSize:15,fontFamily:'Figtree_600SemiBold'} as const;
+ const input={borderRadius:14,padding:13,color:colors.text,backgroundColor:colors.surface,minHeight:48};
+ const label={color:colors.text,fontSize:15,fontFamily:'Inter_600SemiBold'} as const;
  const secondary={color:colors.textMuted,lineHeight:21};
  if(!loaded)return <Text style={secondary}>Restoring your private reel draft…</Text>;
- return <View style={{backgroundColor:colors.surface,borderColor:colors.line,borderWidth:1,borderRadius:24,padding:18,gap:14}}>
-  <Text accessibilityRole="header" style={{fontFamily:'Figtree_700Bold',fontSize:25,color:colors.text}}>Create a cooking reel</Text>
+ return <View style={{backgroundColor:colors.surface,borderRadius:24,padding:18,gap:14}}>
+  <Text accessibilityRole="header" style={{fontFamily:'Inter_700Bold',fontSize:25,color:colors.text}}>Create a cooking reel</Text>
   <Text style={secondary}>Record or choose an MP4, MOV, or WebM clip up to 6 MB. It stays private while Chloe prepares it and until you submit it for public review.</Text>
   {draft.publication?<View style={{gap:10,padding:15,borderRadius:16,backgroundColor:colors.surfaceSoft}}>
     <Text style={label}>{draft.publication.status==='withdrawn'?'Sharing withdrawn':draft.publication.status==='pending'?'Awaiting moderation':draft.publication.status==='approved'?'Approved':'Not approved'}</Text>

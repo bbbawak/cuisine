@@ -37,12 +37,12 @@ export function Heading({ kicker, title, note, count, unit = 'dishes', href, mor
   return <View style={styles.head}>
     <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
       {kicker ? <Text style={[styles.kicker, { color: colors.accent }]}>{kicker}</Text> : null}
-      <Text accessibilityRole="header" style={[styles.title, { color: colors.text, fontFamily: 'Figtree_700Bold' }, width < 600 ? { fontSize: 27, lineHeight: 34 } : null]}>{title}</Text>
+      <Text accessibilityRole="header" style={[styles.title, { color: colors.text, fontFamily: 'Inter_700Bold' }, width < 600 ? { fontSize: 32, lineHeight: 36, letterSpacing: -1.1 } : null]}>{title}</Text>
       {note ? <Text style={[styles.note, { color: colors.textMuted }]}>{note}</Text> : null}
     </View>
     {href ? <Pressable accessibilityRole="link" accessibilityLabel={[`${title}.`, count ? `${count} ${unit}.` : '', note, `${more}.`].filter(Boolean).join(' ')} onPress={() => openFeedHref(router, href)} hitSlop={8} style={styles.more}>
       {count ? <Text style={[styles.count, { color: colors.textMuted }]}>{count.toLocaleString()} {unit}</Text> : null}
-      <Text style={[styles.moreText, { color: colors.accent }]}>{more} →</Text>
+      <Text style={[styles.moreText, { color: colors.accent }]}>{more} ›</Text>
     </Pressable> : null}
   </View>;
 }
@@ -69,7 +69,7 @@ export function HomeWays({ feed }: { feed: HomeFeed | null }) {
   ];
   const wide = width >= 900;
   return <View style={{ gap: 10 }}>
-    <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 1.1, textTransform: 'uppercase' }}>Continue with Cuisine</Text>
+    <Text style={{ color: colors.textMuted, fontFamily: 'Inter_700Bold', fontSize: 15, letterSpacing: -0.2 }}>Continue with Cuisine</Text>
     <ScrollView horizontal={!wide} scrollEnabled={!wide} showsHorizontalScrollIndicator={false} contentContainerStyle={wide ? { flexDirection: 'row', gap: 12, flex: 1 } : { gap: 10, paddingRight: 8 }} style={wide ? { flex: 1 } : { flexGrow: 0 }}>
       {ways.map((way) => (
         <Pressable
@@ -108,7 +108,7 @@ export function DishCard({ card, width = 232, imageHeight, photoUnavailable, onP
   return <Pressable accessibilityRole="link" accessibilityLabel={`${card.title}. ${cardLine(card)}. ${card.hook}${card.imageSource === 'generated' && pictured && imageReady ? '. AI image' : ''}`} onPress={() => router.push(dishPath(card) as never)} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} style={[{ width, gap: 8 }, ease, { transform: [{ translateY: hot && !reduce ? -3 : 0 }] }]}>
     {pictured ? <View style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: colors.surfaceSoft, borderWidth: focused ? 2 : 0, borderColor: colors.accent }}>
       <DishPhoto key={photoKey} recipe={recipe} style={{ width: '100%', height: imageHeight ?? Math.round(width * 0.92) }} onImageLoaded={() => setLoadedPhotoKey(photoKey)} onImageFailed={() => { setFailedKey(photoKey); onPhotoFailed?.(); }} />
-    </View> : <View style={{ minHeight: 52, borderRadius: 14, padding: 12, backgroundColor: colors.surfaceSoft, justifyContent: 'center' }}><Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold' }}>View recipe</Text></View>}
+    </View> : <View style={{ minHeight: 52, borderRadius: 14, padding: 12, backgroundColor: colors.surfaceSoft, justifyContent: 'center' }}><Text style={{ color: colors.textMuted, fontFamily: 'Inter_600SemiBold' }}>View recipe</Text></View>}
     <Text numberOfLines={2} style={[styles.dish, { color: colors.text }]}>{card.title}</Text>
     {cardLine(card) ? <Text numberOfLines={1} style={[styles.line, { color: colors.textMuted }]}>{cardLine(card)}</Text> : null}
     {card.imageSource === 'generated' && pictured && imageReady ? <Text style={[styles.hook, { color: colors.textMuted }]}>AI image</Text> : null}
@@ -121,7 +121,7 @@ function SeeAll({ shelf, height }: { shelf: Pick<HomeShelf, 'href' | 'total' | '
   return <Pressable accessibilityRole="link" accessibilityLabel={`See all ${shelf.total} ${shelf.unit}: ${shelf.title}`} onPress={() => openFeedHref(router, shelf.href)} style={[styles.tile, { height, backgroundColor: colors.accentSoft }]}>
     <Text style={[styles.tileNumber, { color: colors.text }]}>{shelf.total.toLocaleString()}</Text>
     <Text style={[styles.tileUnit, { color: colors.textMuted }]}>{shelf.unit}</Text>
-    <Text style={[styles.tileGo, { color: colors.accent }]}>See all →</Text>
+    <Text style={[styles.tileGo, { color: colors.accent }]}>See all ›</Text>
   </Pressable>;
 }
 
@@ -162,7 +162,7 @@ export function CelebrationsShelf({ celebrations, seasons, skip }: { celebration
     {seasons.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
       <Text style={[styles.line, { color: colors.textMuted, marginRight: 4 }]}>By season</Text>
       {seasons.map((season) => <Pressable key={season.id} accessibilityRole="link" accessibilityLabel={`${season.title}. ${season.total} recipes`} onPress={() => open(season.id)} style={[styles.seasonChip, { backgroundColor: colors.accentSoft }]}>
-        <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>{season.title}</Text>
+        <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{season.title}</Text>
       </Pressable>)}
     </View> : null}
   </View>;
@@ -258,7 +258,7 @@ export function LiveNowTeaser() {
   const router = useRouter();
   const { colors } = useTheme();
   return <View style={[styles.invite, { backgroundColor: colors.accentSoft, gap: 10 }]}>
-    <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 1.1, textTransform: 'uppercase' }}>Live</Text>
+    <Text style={{ color: colors.accent, fontFamily: 'Inter_700Bold', fontSize: 15, letterSpacing: -0.2 }}>Live</Text>
     <Text accessibilityRole="header" style={[styles.dish, { color: colors.text, fontSize: 20 }]}>The world is cooking</Text>
     <Text style={[styles.hook, { color: colors.textMuted, fontSize: 15, lineHeight: 22 }]}>Public rooms appear only when a host chooses Public. Starting a cook stays private by default, no household map pins.</Text>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
@@ -316,32 +316,32 @@ export function Saved() {
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 },
-  kicker: { fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 1, textTransform: 'uppercase' },
-  title: { fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.7 },
-  note: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21, marginTop: 2 },
+  kicker: { fontFamily: 'Inter_700Bold', fontSize: 15, letterSpacing: -0.2 },
+  title: { fontFamily: 'Inter_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.7 },
+  note: { fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 21, marginTop: 2 },
   more: { minHeight: 44, justifyContent: 'center', alignItems: 'flex-end', flexShrink: 0 },
-  count: { fontFamily: 'Figtree_500Medium', fontSize: 13 },
-  moreText: { fontFamily: 'Figtree_700Bold', fontSize: 15 },
-  dish: { fontFamily: 'Figtree_700Bold', fontSize: 17, lineHeight: 22, marginTop: 6 },
-  line: { fontFamily: 'Figtree_600SemiBold', fontSize: 13 },
-  hook: { fontFamily: 'Figtree_400Regular', fontSize: 14, lineHeight: 19 },
+  count: { fontFamily: 'Inter_500Medium', fontSize: 13 },
+  moreText: { fontFamily: 'Inter_700Bold', fontSize: 15 },
+  dish: { fontFamily: 'Inter_700Bold', fontSize: 17, lineHeight: 22, marginTop: 6 },
+  line: { fontFamily: 'Inter_600SemiBold', fontSize: 13 },
+  hook: { fontFamily: 'Inter_400Regular', fontSize: 14, lineHeight: 19 },
   seasonChip: { minHeight: 44, borderRadius: 999, paddingHorizontal: 16, justifyContent: 'center' },
   way: { minHeight: 96, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, gap: 4, justifyContent: 'center' },
-  wayLabel: { fontFamily: 'Figtree_700Bold', fontSize: 16, lineHeight: 21 },
-  wayLine: { fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18 },
+  wayLabel: { fontFamily: 'Inter_700Bold', fontSize: 16, lineHeight: 21 },
+  wayLine: { fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 18 },
   badge: { position: 'absolute', left: 10, top: 10, flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, backgroundColor: 'rgba(28,40,34,0.72)', paddingHorizontal: 8, paddingVertical: 3 },
-  badgeText: { color: '#FFFFFF', fontFamily: 'Figtree_600SemiBold', fontSize: 11 },
+  badgeText: { color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 11 },
   tile: { width: 150, borderRadius: 18, alignItems: 'center', justifyContent: 'center', padding: 14, gap: 4 },
-  tileNumber: { fontFamily: 'Figtree_700Bold', fontSize: 34, letterSpacing: -1 },
-  tileUnit: { fontFamily: 'Figtree_500Medium', fontSize: 14, textAlign: 'center' },
-  tileGo: { fontFamily: 'Figtree_700Bold', fontSize: 14, marginTop: 6 },
+  tileNumber: { fontFamily: 'Inter_700Bold', fontSize: 34, letterSpacing: -1 },
+  tileUnit: { fontFamily: 'Inter_500Medium', fontSize: 14, textAlign: 'center' },
+  tileGo: { fontFamily: 'Inter_700Bold', fontSize: 14, marginTop: 6 },
   placeShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 90, backgroundColor: 'rgba(15,10,5,0.5)' },
-  placeName: { position: 'absolute', left: 14, bottom: 12, color: '#FFFFFF', fontFamily: 'Figtree_700Bold', fontSize: 22, letterSpacing: -0.4 },
+  placeName: { position: 'absolute', left: 14, bottom: 12, color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 22, letterSpacing: -0.4 },
   cook: { borderRadius: 28, padding: 26, gap: 18 },
-  cookTitle: { color: '#FFFFFF', fontFamily: 'Figtree_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.7 },
-  cookLine: { color: '#E7EDE4', fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21, flex: 1 },
+  cookTitle: { color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 28, lineHeight: 34, letterSpacing: -0.7 },
+  cookLine: { color: '#E7EDE4', fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 21, flex: 1 },
   cookButton: { minHeight: 48, borderRadius: 999, paddingHorizontal: 20, backgroundColor: '#F4F3EE', alignItems: 'center', justifyContent: 'center' },
-  cookButtonText: { fontFamily: 'Figtree_700Bold', fontSize: 15 },
+  cookButtonText: { fontFamily: 'Inter_700Bold', fontSize: 15 },
   invite: { borderRadius: 24, padding: 22, gap: 10 },
   clip: { width: 200, height: 300, borderRadius: 18, overflow: 'hidden' },
   play: { position: 'absolute', right: 10, bottom: 10, width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },

@@ -69,8 +69,8 @@ export function SharedGroceryLists({ source, currency }: { source: ShopItem[]; c
     if (!selected || !name.trim()) return;
     if (await save([...selected.items, { id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10), name: name.trim(), amount: amount.trim(), done: false }])) { setName(''); setAmount(''); }
   }
-  return <View style={{ gap: 12, padding: 16, borderRadius: 20, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface }}>
-    <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 22 }}>Shared grocery lists</Text>
+  return <View style={{ gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.surface }}>
+    <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 22 }}>Shared grocery lists</Text>
     <Text style={{ color: colors.textMuted }}>Invite another signed-in Chloe user to edit the same checklist. Changes refresh automatically; conflicting edits are never silently overwritten.</Text>
     <Button label="Refresh shared lists" variant="secondary" disabled={busy} onPress={refresh} />
     {lists.map(list => <Button key={list.id} label={list.title + ' · ' + list.memberCount + ' shopper(s)'} variant="secondary" onPress={() => { setSelectedId(list.id); setInvite(''); }} />)}
@@ -81,7 +81,7 @@ export function SharedGroceryLists({ source, currency }: { source: ShopItem[]; c
     <Button label="Join shared list" variant="secondary" disabled={busy || !code.trim()} onPress={join} />
     {invite ? <View style={{ gap: 6 }}><Text selectable style={{ color: colors.text }}>{invite}</Text><Text style={{ color: colors.textMuted }}>Anyone with this code can join while invitations are open. Share it only with someone you trust.</Text><Button label="Share invitation code" onPress={() => Share.share({ message: 'Join my Chloe grocery list with this invitation code: ' + invite }).catch(() => setMessage('Copy the invitation code above.'))} /></View> : null}
     {selected ? <View style={{ gap: 10 }}>
-      <Text accessibilityRole="header" style={{ color: colors.text, fontSize: 20, fontFamily: 'Figtree_700Bold' }}>{selected.title}</Text>
+      <Text accessibilityRole="header" style={{ color: colors.text, fontSize: 20, fontFamily: 'Inter_700Bold' }}>{selected.title}</Text>
       <Text style={{ color: colors.textMuted }}>{selected.memberCount} shopper(s) · Last updated {new Date(selected.updatedAt).toLocaleString()}</Text>
       <Field label="Add an ingredient" value={name} onChangeText={setName} placeholder="Tomatoes" />
       <Field label="Quantity" value={amount} onChangeText={setAmount} placeholder="500 g" />

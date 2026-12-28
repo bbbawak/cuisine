@@ -79,7 +79,7 @@ export default function CameraScreen() {
 
   return (
     <Page title="Cooking check" subtitle="Describe what you see and Chloe can help with the next step.">
-      <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 14, lineHeight: 20 }}>{cameraNote}</Text>
+      <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14, lineHeight: 20 }}>{cameraNote}</Text>
       {Platform.OS === 'web' ? (
         <View style={{ gap: 10 }}>
           <View style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surfaceSoft }}>
@@ -91,7 +91,7 @@ export default function CameraScreen() {
             />
             {!cameraOn ? (
               <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-                <Text style={{ color: colors.textMuted, textAlign: 'center', fontFamily: 'Figtree_500Medium' }}>Camera preview is off</Text>
+                <Text style={{ color: colors.textMuted, textAlign: 'center', fontFamily: 'Inter_500Medium' }}>Camera preview is off</Text>
               </View>
             ) : null}
           </View>
@@ -101,14 +101,14 @@ export default function CameraScreen() {
           </View>
         </View>
       ) : (
-        <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 14, lineHeight: 20 }}>
+        <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14, lineHeight: 20 }}>
           Native camera guidance ships with Cook Together when the session grants the camera. Here, type what you see.
         </Text>
       )}
       <Field label="What is in the pan?" value={seen} onChangeText={setSeen} placeholder="Browned onions and a red sauce" />
       <Button label="Ask Chloe" loading={busy} onPress={ask} />
       {error ? <Text style={{ color: colors.error }}>{error}</Text> : null}
-      {reply ? <Text accessibilityLiveRegion="polite" style={{ padding: 16, borderRadius: 18, backgroundColor: colors.surfaceSoft, color: colors.text, fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 22 }}>{reply}</Text> : null}
+      {reply ? <Text accessibilityLiveRegion="polite" style={{ padding: 16, borderRadius: 18, backgroundColor: colors.surfaceSoft, color: colors.text, fontFamily: 'Inter_400Regular', fontSize: 16, lineHeight: 22 }}>{reply}</Text> : null}
     </Page>
   );
 }

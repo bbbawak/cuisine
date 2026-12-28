@@ -232,3 +232,18 @@ Expected behavior: an order can only move through server-checked states, is sent
 ### Review
 
 Automated checks used made-up stores, prices and cards on one computer. Nothing was pushed, deployed, ordered or charged.
+
+## Apple-style redesign (2026-12-28)
+
+Expected behavior: every page uses one look (white and light gray, Inter, one blue, large headlines, soft tiles) and content moves in as you scroll. Features, saved data and saved light/dark choices stay as they were.
+
+- [x] Shared colors, type, spacing, cards, headings and top bar. Light is the default for people who never chose.
+- [x] Scroll effects on the web for every page except cooking, live, camera, studio, shorts, chef, Discover and Chloe. They stay off when the device asks for reduced motion. Phone apps get the look, not the scroll effects.
+- [x] New Home, and a flatter recipe page with a large title.
+- [x] Local checks: type check, design 5/5, startup tests, integration 105, security 54, missions 15, Chloe browser tests 10/10, production web build.
+- [x] Unit: 1,835 passed and 8 failed while the computer was overloaded. The same six files passed alone (49/49).
+- [x] Update the startup tests to the new default. `scripts/test-web-shell-browser.cjs` still reports one extra reload, and it does on the earlier commit as well.
+- [ ] GitHub checks, production deployment and live check.
+- [ ] Finish updating the older browser tests, and the speed of many different searches at once.
+
+Production before this: `e8474b19` as `dpl_3ZJHwHBP9d7ctzWdZ6h5iKQFZAEx`. The version before that is `dpl_CHuTaAPuewCBU77Ebkyv9quFdEq2`.
