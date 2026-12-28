@@ -184,6 +184,9 @@ import { likeVisibleRecipe, loadCreatorLibrary, readVisibleRecipe, removeOwnedRe
 import { loadAccounts, loginAccount, registerAccount, saveAccounts } from './accounts.js';
 import { createMealMeDiscovery } from './mealme-discovery.js';
 import { createMealMeCheckoutPreview } from './mealme-checkout-preview.js';
+import { createMealMeOrders } from './mealme-orders.js';
+import { createOrderLedger } from './order-ledger.js';
+import { orderRoutes, orderWebhook } from './order-routes.js';
 import { ingredientRecord, USDA_FOOD_COUNT } from './foods.js';
 import { askedWords, hasIngredients, planMeals, planOccasion } from './planner.js';
 import { withTiming } from './timing.js';
@@ -400,6 +403,17 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
+const mealMeCheckoutPreview = createMealMeCheckoutPreview({ consumeLimit: (key, max, seconds) => database?.consumeLimit(key, max, seconds) });
+// No payment provider exists yet, so `payments` stays empty and the ledger refuses to submit any order.
+const orderLedger = async () => {
+  if (!database) await ensureDatabase();
+  const apiKey = process.env.MEALME_API_KEY?.trim();
+  return createOrderLedger({
+    db: database, quote: (request) => mealMeCheckoutPreview('quote', request), payments: null,
+    provider: apiKey ? createMealMeOrders({ apiKey }) : null, enabled: process.env.CHLOE_ORDERS_ENABLED === '1',
+  });
+};
+app.post('/api/webhooks/mealme', ...orderWebhook({ getLedger: orderLedger, secret: () => process.env.MEALME_WEBHOOK_SECRET?.trim() }));
 app.use(express.json({ limit: '8mb' }));
 app.use('/api', usageMiddleware());
 const krogerConfig = () => ({
@@ -485,7 +499,7 @@ if (database || process.env.VERCEL) {
       const guestChefRead = req.path === '/chef/action' && [
         'search_recipes', 'compare_recipe_ingredients', 'recommend_recipes', 'discover_recipes', 'get_recipe_step',
       ].includes(req.body?.action);
-      const guestTool = req.method === 'POST' && (guestChefRead || ['/chloe/look','/shopping/instacart','/shopping/meal','/shopping/budget-dinners'].includes(req.path));
+      const guestTool = req.method === 'POST' && (guestChefRead || ['/celebrate/plan','/chloe/look','/shopping/instacart','/shopping/meal','/shopping/budget-dinners'].includes(req.path));
       if (guestTool && !req.actor) {
         const bucket = crypto.createHash('sha256').update(String(req.socket.remoteAddress || 'local')).digest('hex');
         if (!await database.consumeLimit(`cuisine-guest:${req.path}:${bucket}`, 12, 3600) ||
@@ -4156,7 +4170,7 @@ app.post('/api/library/recipes/:id/like', (req, res) => {
 
 }
 
-const mealMeCheckoutPreview = createMealMeCheckoutPreview({ consumeLimit: (key, max, seconds) => database?.consumeLimit(key, max, seconds) });
+app.use('/api/orders', orderRoutes({ getLedger: orderLedger, consume: (...args) => database.consumeLimit(...args) }));
 for (const kind of ['menu', 'quote']) {
   app.post('/api/commerce/mealme/' + kind, async (req,res) => {
     res.set('Cache-Control','no-store');
