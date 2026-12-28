@@ -2,7 +2,7 @@
 
 **Decision: Not ready for ordering or payments.** The other features can go to a preview for review. Ordering is off, and one search speed target was missed.
 
-Commit `e1640582` on `fix/chloe-voice-capabilities`, 2026-12-28. Tests ran on one local computer with made-up stores, prices and cards. A pass here does not prove a live provider works.
+Commit `ffe0fe0c` on `fix/chloe-voice-capabilities`, 2026-12-28. Tests ran on one local computer with made-up stores, prices and cards. A pass here does not prove a live provider works.
 
 ## Test results
 
@@ -21,7 +21,7 @@ Commit `e1640582` on `fix/chloe-voice-capabilities`, 2026-12-28. Tests ran on on
 - Open app problems found on the way, both older than December 28: a cook who already finished setup is sometimes sent to the first-run questions from the page-not-found screen (cause not found), and the developer-only components page has a button inside a button.
 - Spoken checks: four phrases played as real speech into Chrome with the live voice service. All four were heard correctly and answered correctly. Chloe began speaking 0.8 to 1.0 seconds after the speaker stopped. Four samples are too few for a slowest-5% figure.
 - Search returned the same results before and after the speed change on 90 searches, apart from one time stamp.
-- Not run yet: the GitHub checks in chloe-quality.yml. They start only after a push.
+- GitHub checks run on a pull request, not on a push alone. On commit b6c788f1 in pull request 58, the unit, integration, security and mission checks passed. The build check failed because that job did not install ffmpeg; the job now installs it, and that change has not run on GitHub yet.
 
 ## The 30 areas
 
@@ -95,7 +95,7 @@ First search after the test server started: 14133 ms. Not measured: Voice first 
 
 - Passed: two real accounts can't see or change each other's orders or shared lists, signed-out and signed-off sessions are refused, unsigned, altered and old update messages are refused, repeated requests are limited, and passwords, session keys and phone numbers did not appear in the server log.
 - Open: the server's OpenAI package brings in 2 high-severity package warnings (openai, zod). The fix is a major upgrade. The app's own packages have 24 high-severity warnings, mostly from Expo and React Navigation. None are critical.
-- Open: an earlier release put live keys in the public GitHub history. Whether every one of those keys was replaced has not been confirmed.
+- Open: an earlier release put live keys in the public GitHub history. On December 28, 2026 the old OpenAI and ElevenLabs keys were refused. The old LiveKit key and secret still worked and must be revoked.
 - Not done: an outside penetration test.
 
 ## Connected services
