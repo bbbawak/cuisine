@@ -13,7 +13,7 @@ for (const width of [390, 768, 1280]) {
     await expect(page.getByLabel('Search any dish, cuisine or ingredient', { exact: true })).toHaveValue('Cameroon');
     await page.getByLabel('Search any dish, cuisine or ingredient', { exact: true }).press('Enter');
     await expect(page.getByRole('heading', { name: 'Recipes · Cameroon', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Open Koki', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Open Achu and Yellow Soup', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Remove Cameroon', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Explore by country', exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(2);
@@ -105,9 +105,9 @@ test('combined filters remain active while the search changes', async ({ page })
   await page.getByRole('button', { name: '30 min or less', exact: true }).click();
   await page.getByRole('button', { name: 'Vegetarian', exact: true }).click();
   await page.getByLabel('Search any dish, cuisine or ingredient').fill('beans');
-  await expect(page.getByRole('button', { name: '30 min or less, selected', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Vegetarian, selected', exact: true })).toBeVisible();
-  await expect(page.getByText('Black Bean Tacos', { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Remove 30 min total or less', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Remove Vegetarian', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open Black Bean Tacos', exact: true }).first()).toBeVisible();
 });
 
 test('cuisine directory is searchable and leads to the published catalog', async ({ page }) => {
@@ -124,7 +124,7 @@ test('search suggestions lead to the full results instead of repeating the grid'
   await expect(page.getByRole('listbox', { name: 'Dish suggestions' })).toBeVisible();
   await expect(page.getByTestId('recipe-results')).toHaveCount(0);
   await page.getByLabel('Search any dish, cuisine or ingredient').press('Enter');
-  await expect(page.getByRole('heading', { name: 'Explore rice', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^(Explore rice|Recipes for .rice.)$/i })).toBeVisible();
   // Any rice dish leads the full results; the list is not a fixed order.
   await expect(page.getByRole('button', { name: /^Open .*\bRice\b/ }).first()).toBeVisible();
 });

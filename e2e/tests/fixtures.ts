@@ -1,6 +1,8 @@
 import { expect, Page, test as base } from '@playwright/test';
 
 const API = 'http://localhost:5577';
+// The address the web app itself calls. A saved session only counts for this address.
+const APP_API = 'http://localhost:5556';
 
 // The web build calls the API on port 5555; tests send those calls to the isolated test backend,
 // skip first-run onboarding unless a test asks for it, and fail on any uncaught page error.
@@ -44,7 +46,7 @@ export async function signUp(page: Page, name = 'Test Cook') {
   await page.addInitScript(({ you, session }) => {
     localStorage.setItem('chefbuddy.studioYou', JSON.stringify(you));
     localStorage.setItem('cuisine.api.session', JSON.stringify(session));
-  }, { you: { id: account.id, name: account.name, username: account.username }, session: { origin: API, token: sessionToken } });
+  }, { you: { id: account.id, name: account.name, username: account.username }, session: { origin: APP_API, token: sessionToken } });
   return { ...account, sessionToken } as { id: string; name: string; username: string; sessionToken: string };
 }
 

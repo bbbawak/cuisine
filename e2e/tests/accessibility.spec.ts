@@ -16,7 +16,7 @@ async function violations(page: import('@playwright/test').Page) {
 
 for (const [name, route, ready] of [
   ['recipe page', '/home/recipe/jollof', /Ready to cook\?/],
-  ['meal plan', '/home/meal-plan', /Plan your week/],
+  ['meal plan', '/home/meal-plan', /Plan Week/],
   ['cooking mode', '/cook/jollof', /Step 1 of/],
 ] as [string, string, RegExp][]) {
   test(`${name} has no ARIA or naming violations`, async ({ page }) => {
@@ -27,6 +27,8 @@ for (const [name, route, ready] of [
 }
 
 test('an unknown address shows Cuisine\'s own page, not the developer route page', async ({ page }, testInfo) => {
+  // Someone who has already set up Cuisine; a new visitor is sent to the welcome page instead.
+  await page.addInitScript(() => localStorage.setItem('chefbuddy.onboarded', '1'));
   await page.goto('/this-page-does-not-exist');
   await expect(page.getByRole('heading', { name: /This page isn't here/ })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText(/Unmatched Route|Sitemap/)).toHaveCount(0);

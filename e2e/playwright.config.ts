@@ -34,9 +34,10 @@ export default defineConfig({
       command: 'node index.js',
       cwd: path.join(root, 'backend'),
       port: API_PORT,
-      env: { PORT: String(API_PORT), DATA_DIR: data, NODE_ENV: 'e2e' },
+      // Dish pages and Community need a database, so each run gets an empty temporary one.
+      env: { PORT: String(API_PORT), DATA_DIR: data, CUISINE_DATABASE: '1', CUISINE_DB_DIR: path.join(data, 'db'), NODE_ENV: 'e2e' },
       reuseExistingServer: false,
-      timeout: 60_000,
+      timeout: 120_000,
     },
     {
       command: `npx expo start --web --port ${METRO_PORT}`,

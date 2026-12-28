@@ -2,7 +2,7 @@ import { expect, stored, test } from './fixtures';
 
 test('recipe times include the overnight soak and the plan blocks a same-day soak dish', async ({ page }) => {
   await page.goto('/home/recipe/cornchaff');
-  await expect(page.getByText(/^\d.* prep$/).first()).toBeVisible();
+  await expect(page.getByText(/The hands-on time is \d/).first()).toBeVisible();
   await expect(page.getByText('10 h 35 min').first()).toBeVisible();
   await expect(page.getByText('Plan ahead')).toBeVisible();
   await page.getByRole('button', { name: 'Add to plan' }).click();
@@ -46,7 +46,7 @@ test('the shopping list button merges with what is already on the list', async (
   await page.goto('/home/recipe/miso');
   await expect(page.getByRole('button', { name: 'Add to grocery list', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Add to shopping list', exact: true }).click();
-  await expect(page.getByText('Shopping list', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Groceries', exact: true })).toBeVisible();
   const list = await stored<{ name: string; amount: string }[]>(page, 'chefbuddy.shop');
   const miso = list.filter((item) => item.name.toLowerCase() === 'miso');
   expect(miso).toHaveLength(1);

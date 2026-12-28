@@ -5,11 +5,12 @@ type Shop = { id: string; name: string; amount: string; done: boolean; source?: 
 
 async function generate(page: import('@playwright/test').Page, meals: string[] = []) {
   await page.goto('/home/meal-plan');
-  await page.getByText('Generate my week', { exact: true }).first().click();
+  await page.getByRole('button', { name: 'Generate week', exact: true }).click();
   for (let step = 0; step < 4; step += 1) await page.getByText('Continue').click();
-  for (const meal of meals) await page.getByText(meal, { exact: true }).click();
+  for (const meal of meals) await page.getByRole('dialog').getByRole('button', { name: meal, exact: true }).click();
   await page.getByText('Generate my week').last().click();
-  await expect(page.getByText(/plan is ready/)).toBeVisible();
+  // The first plan loads the whole recipe catalog, which is slow on a server that just started.
+  await expect(page.getByText(/plan is ready/)).toBeVisible({ timeout: 60_000 });
 }
 
 test('a generated week plans breakfast, lunch, and dinner with no recipe twice in a day', async ({ page }) => {
@@ -38,9 +39,9 @@ test('groceries follow the plan but keep hand edits, ticks, and manual items', a
   }, [first.id, second.id]);
   await page.reload();
   for (let removed = 0; removed < 6; removed += 1) {
-    await page.getByLabel(/, options$/).first().click();
+    await page.getByRole('button', { name: 'Meal options', exact: true }).first().click();
     await page.getByText('Remove from this day').click();
-    const next = page.getByRole('button', { name: /^\w+ \d+, \d+ planned/ }).first();
+    const next = page.getByRole('button', { name: /^\w+ \d+, (?!add meal)/ }).first();
     if (await next.count()) await next.click();
   }
   const after = await stored<Shop[]>(page, 'chefbuddy.shop');
@@ -52,14 +53,15 @@ test('groceries follow the plan but keep hand edits, ticks, and manual items', a
 
 test('a weekday limit keeps weekday dinners short and puts longer ones on the weekend', async ({ page }) => {
   await page.goto('/home/meal-plan');
-  await page.getByText('Generate my week', { exact: true }).first().click();
+  await page.getByRole('button', { name: 'Generate week', exact: true }).click();
   for (let step = 0; step < 3; step += 1) await page.getByText('Continue').click();
   await page.getByText('30 min or less', { exact: true }).first().click();
   // The second group is "Days with a different limit" (Saturday and Sunday by default).
   await page.getByText('Flexible', { exact: true }).last().click();
   await page.getByText('Continue').click();
   await page.getByText('Generate my week').last().click();
-  await expect(page.getByText(/plan is ready/)).toBeVisible();
+  // The first plan loads the whole recipe catalog, which is slow on a server that just started.
+  await expect(page.getByText(/plan is ready/)).toBeVisible({ timeout: 60_000 });
   const plan = await stored<{ start: string; days: Day[] }>(page, 'chefbuddy.mealPlan');
   const start = new Date(`${plan.start}T00:00:00`);
   for (const day of plan.days) {
