@@ -1,0 +1,76 @@
+{
+  "kind": "integration",
+  "ranAt": "2026-12-28T14:06:07.407Z",
+  "passed": 105,
+  "failed": 0,
+  "skipped": 0,
+  "byFile": {
+    "catalog-migration.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "cook-sessions.test.js": {
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    },
+    "external-evidence-integration.test.js": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "ingredients.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "job-store.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "order-ledger.test.js": {
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0
+    },
+    "world-search.test.js": {
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    "cook-agent-http.test.js": {
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    },
+    "coverage.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "generation-contract-gate.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "job-recovery.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "no-openai-key.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "resolver-http.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "failures": [],
+  "ok": true
+}

@@ -1,0 +1,78 @@
+{
+  "ranAt": "2026-12-28T08:04:19.725Z",
+  "environment": "local computer, empty test database, made-up store",
+  "firstSearchAfterStartMs": 14133,
+  "notMeasured": [
+    "Voice first response",
+    "Production",
+    "Real providers"
+  ],
+  "results": [
+    {
+      "name": "Health check",
+      "concurrent": 100,
+      "requests": 500,
+      "failed": 0,
+      "errors": {},
+      "p50Ms": 4,
+      "p95Ms": 39,
+      "limitMs": 1000,
+      "passed": true
+    },
+    {
+      "name": "Read my orders",
+      "concurrent": 100,
+      "requests": 200,
+      "failed": 0,
+      "errors": {},
+      "p50Ms": 57,
+      "p95Ms": 64,
+      "limitMs": 1000,
+      "passed": true
+    },
+    {
+      "name": "Search recipes, 20 different searches at once",
+      "concurrent": 100,
+      "requests": 300,
+      "failed": 0,
+      "errors": {},
+      "p50Ms": 530,
+      "p95Ms": 7092,
+      "limitMs": 1000,
+      "passed": false
+    },
+    {
+      "name": "Search recipes others just searched",
+      "concurrent": 100,
+      "requests": 300,
+      "failed": 0,
+      "errors": {},
+      "p50Ms": 21,
+      "p95Ms": 56,
+      "limitMs": 1000,
+      "passed": true
+    },
+    {
+      "name": "Read shared grocery lists",
+      "concurrent": 100,
+      "requests": 200,
+      "failed": 0,
+      "errors": {},
+      "p50Ms": 23,
+      "p95Ms": 71,
+      "limitMs": 2000,
+      "passed": true
+    },
+    {
+      "name": "Price, approve and submit an order (made-up store)",
+      "concurrent": 100,
+      "requests": 100,
+      "failed": 0,
+      "errors": {},
+      "p50Ms": 213,
+      "p95Ms": 221,
+      "limitMs": 2000,
+      "passed": true
+    }
+  ]
+}

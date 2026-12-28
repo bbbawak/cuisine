@@ -1,0 +1,1326 @@
+{
+  "kind": "unit",
+  "ranAt": "2026-12-28T08:15:53.911Z",
+  "passed": 1843,
+  "failed": 0,
+  "skipped": 0,
+  "byFile": {
+    "chloe-household.test.js": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-phase1.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-regressions.test.js": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-repair-acceptance.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-voice-kitchen.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-voice-pack.test.js": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-year.test.js": {
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0
+    },
+    "commons-photo.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "culinary-copy.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "grocery-mealme-discovery.test.js": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "holiday-image-integrity.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "holiday-inspiration.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "holiday-table.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "recipe-picture.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "week-coupon-resume.test.js": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "grocery-deals.test.js": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "agent.test.js": {
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    "audit-fixes.test.js": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "card-photo.test.js": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "checkout-rehearsal.test.js": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chef-photo.test.js": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-actions.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-blueprint.test.js": {
+      "passed": 118,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-chl-021.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-dinner-draft.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-heard-dish.test.js": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-meal-decision.test.js": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-pantry-progress.test.js": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-photo-intent.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-shop-list.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-voice-gate.test.js": {
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    },
+    "combined-filters.test.js": {
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    "cook-agent.test.js": {
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    "cook-timer.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "country-atlas.test.js": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "cuisine-places.test.js": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "diet-title-claims.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "discovery-dietary-regressions.test.js": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "dish-identity.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "draft-brief.test.js": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "durable-reel-media.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "durable-reel-runtime.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "external-evidence.test.js": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    "feed.test.js": {
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0
+    },
+    "food-evidence.test.js": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "global-catalog.test.js": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "grocery-order.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "grocery-zip-compare.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "historical-recipes.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "home-photo-policy.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "hosted-media-policy.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "identity-durability.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "images.test.js": {
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0
+    },
+    "integrity.test.js": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "kroger-routes.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "live-reply-queue.test.js": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    "meal-basket.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "mealme-fulfillment.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "pantry-match.test.js": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    "photo-storage.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "plan-days.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "private-reel-staging-supabase.test.js": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "published-dish-photo.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "readiness-status.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "recipe-filters.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "recipe-provenance.test.js": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "recipe-source-comparison.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "regional-ingredients.test.js": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "search-constraint-handoffs.test.js": {
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    "serverless-startup.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "smoothie-guide.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "step-guide.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "studio-facts.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "studio-media.test.js": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "technique-equipment.test.js": {
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    "twenty-floor.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "voice-deadlines.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chef-actions.test.js": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    "dinner-plan.test.js": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "family-recipe-capture.test.js": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "grocery-handoff.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "grocery-package-cost.test.js": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "allergen-diets.test.js": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "audit-provenance.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "catalog-import.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chef-session.test.js": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-allergy-session.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-canvas.test.js": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-chl-022.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-finish.test.js": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-inventory.test.js": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-meal-task.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-phase2.test.js": {
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-production.test.js": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-spice-comfort.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-voice-outcomes.test.js": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    "community-messages.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "cook-cues.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "cook-tools.test.js": {
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0
+    },
+    "country-browse.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "cuisine-versions.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "discovery-feed-fallback.test.js": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "dish-preview.test.js": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "durable-photo-readonly.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "durable-reel-moderation.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "durable-reel-upload.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "film-labels.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "food-group-exclusions.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "goat-recipes.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "groups.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "home-choice.test.js": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "home-queries.test.js": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "household-fractions.test.js": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "image-identity.test.js": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "ingredient-input.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "kitchen-drop.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "library.test.js": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "live-tools.test.js": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "meal-experience.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "microphone-track.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "pantry.test.js": {
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    "place-or-food.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "planner.test.js": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    "private-reel-staging-worker-once.test.js": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "pwa-shell.test.js": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "readiness.test.js": {
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0
+    },
+    "recipe-memory.test.js": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "recipe-quality.test.js": {
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    "recipe-sources.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "regional-preparations.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "search-food-equipment.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shared-grocery-routes.test.js": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "source-agreement.test.js": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "step-scaling-preparation.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "studio-follow-identity.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "studio-workflow-http.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "techniques.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "units.test.js": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "voice-startup.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-voice-stage1.test.js": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "grocery-checkout-composition.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "grocery-prices.test.js": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "americas-meals.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "browse-merge.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "catalog-reliability.test.js": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chef-companion.test.js": {
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chef-turn.test.js": {
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-asks.test.js": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-care.test.js": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-concierge.test.js": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-food-question.test.js": {
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-local-preferences.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-messages-expiry.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-phase3.test.js": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-return.test.js": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-system.test.js": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "community-notices.test.js": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "cook-flow.test.js": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "cooking-intent.test.js": {
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    "country-discovery.test.js": {
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0
+    },
+    "culinary-accuracy.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "discover-reel-journey.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "discovery-picks.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "dish-suggestions.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "durable-reel-composer.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "durable-reel-publication.test.js": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "durable-reel-worker.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "family.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "food-atlas.test.js": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "foods.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "grocery-list-routes.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "hands-free.test.js": {
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0
+    },
+    "home-feed.test.js": {
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0
+    },
+    "home-search-routing.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "household-notes.test.js": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "image-pipeline.test.js": {
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    },
+    "ingredient-seed.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "kitchen-read.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "licensed-photo.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "match-tier.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "meal-pairing.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "openfoodfacts.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "photo-assets.test.js": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "place-resolution.test.js": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "plated-photos.test.js": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "private-reel-staging-worker.test.js": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "quantity-display.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "recipe-contract.test.js": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "recipe-nutrition.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "recipe-resolution.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "recommendations.test.js": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "reported-workflows.test.js": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "search-journeys.test.js": {
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shared.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "starter-collection.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "structured-recipe.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "studio-instruction.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "studio.test.js": {
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    "timing.test.js": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    "verified-photos.test.js": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "week-plan-agent.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "assistant-input.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "budget-dinners.test.js": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "catalog-search.test.js": {
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chef-conversation.test.js": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chef-voice.test.js": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-barge.test.js": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-chl-001.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-cook-progress.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-grocery-conversation.test.js": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-master-kitchen.test.js": {
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-pantry-natural.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-phase4.test.js": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-session.test.js": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-transcript-repair.test.js": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chloe-weather.test.js": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "community-resolution.test.js": {
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    "cook-guide.test.js": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "country-article.test.js": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "country-recipes.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "database-target.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "discover.test.js": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "dish-families.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "dish-version.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "durable-reel-free-worker.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "durable-reel-roles.test.js": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "eru-method.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "featured-selection.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "food-discovery.test.js": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "generate-dish.test.js": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "grocery-checkout.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "grocery-merge.test.js": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "grocery-public-prices.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "hard-constraints.test.js": {
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0
+    },
+    "home-layout.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "home-slideshow.test.js": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "household-timer-phases.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "image-release-regressions.test.js": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "ingredient-step-validate.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "kroger-checkout.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "live-media.test.js": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "matching.test.js": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "mealme-checkout-preview.test.js": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "pantry-amounts.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "photo-credit.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "places.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "private-reel-staging-routes.test.js": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "private-video-upload.test.js": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "rank.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "recipe-draft.test.js": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    "recipe-pipeline.test.js": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    "recipe-return.test.js": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "regional-discovery.test.js": {
+      "passed": 37,
+      "failed": 0,
+      "skipped": 0
+    },
+    "restaurant-search.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "search-suggestions.test.js": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "shopping-discovery.test.js": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "steak-coaching.test.js": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "studio-edit.test.js": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "studio-label-ai.test.js": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "style-proposals.test.js": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "trust-fixes.test.js": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "video-recipe.test.js": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "title-recall.test.js": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "failures": [],
+  "ok": true
+}

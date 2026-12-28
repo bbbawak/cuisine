@@ -1,0 +1,16 @@
+{
+  "kind": "mission-tests",
+  "ranAt": "2026-12-28T14:00:43.848Z",
+  "passed": 15,
+  "failed": 0,
+  "skipped": 0,
+  "byFile": {
+    "chloe-missions.test.js": {
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "failures": [],
+  "ok": true
+}

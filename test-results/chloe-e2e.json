@@ -1,0 +1,10 @@
+{
+  "kind": "e2e",
+  "ranAt": "2026-12-28T08:05:14.214Z",
+  "environment": "desktop Chrome at phone size, local test server",
+  "passed": 10,
+  "failed": 0,
+  "flaky": 0,
+  "skipped": 0,
+  "ok": true
+}
