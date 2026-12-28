@@ -37,6 +37,7 @@ jobs:
           set -o pipefail
           chmod +x gradlew
           if ! ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64 -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g" 2>&1 | tee build.log; then
+            echo "::error title=Android compile::$(grep -E '^e: |error:|Manifest merger' build.log | sed 's#file:///home/runner/work/cuisine/cuisine/##' | head -12 | cut -c1-260 | tr '\n' ' ')"
             echo "::error title=Android build::$(grep -A12 'What went wrong' build.log | head -14 | cut -c1-300 | tr '\n' ' ')"
             exit 1
           fi
