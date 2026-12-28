@@ -243,7 +243,12 @@ Expected behavior: every page uses one look (white and light gray, Inter, one bl
 - [x] Local checks: type check, design 5/5, startup tests, integration 105, security 54, missions 15, Chloe browser tests 10/10, production web build.
 - [x] Unit: 1,835 passed and 8 failed while the computer was overloaded. The same six files passed alone (49/49).
 - [x] Update the startup tests to the new default. `scripts/test-web-shell-browser.cjs` still reports one extra reload, and it does on the earlier commit as well.
-- [ ] GitHub checks, production deployment and live check.
-- [ ] Finish updating the older browser tests, and the speed of many different searches at once.
+- [x] Redesign `72a2ddf2` is live: all four GitHub checks passed, `dpl_FSTP4dWX1TXGAt8GCTr9GjqJYBgx`, 12 live pages with no page errors.
+- [x] Live bug found by the older browser tests: Enter on rice, beef, pasta and other food words opened an unrelated dish. Fixed in `afcb3694`, live as `dpl_AyRJ1e7jaMvuTSrYrr1mxZZhMSDo`; rice, beef, potato, pasta, eggs and jellof checked on the live site.
+- [x] Older browser tests now match the current screens. One still fails: posting a video from the composer, which moved to the reel maker.
+- [x] Each search takes about half the time; 20 searches gave identical answers. Server tests: unit 1,844, integration 105, security 54, missions 15.
+- [ ] 20 different searches at once for 100 users: slowest 5% take 4.2 s (was about 7 s). The goal is 1 s, so the test still fails.
+- [ ] First search after the server starts: about 15 s on this computer, about 6 s on the live site.
+- [ ] The first weekly plan on an idle server loads every recipe and can take about 20 s.
 
 Production before this: `e8474b19` as `dpl_3ZJHwHBP9d7ctzWdZ6h5iKQFZAEx`. The version before that is `dpl_CHuTaAPuewCBU77Ebkyv9quFdEq2`.

@@ -1,7 +1,7 @@
 {
   "kind": "unit",
-  "ranAt": "2026-12-28T08:15:53.911Z",
-  "passed": 1843,
+  "ranAt": "2026-12-28T20:06:35.695Z",
+  "passed": 1844,
   "failed": 0,
   "skipped": 0,
   "byFile": {
@@ -516,7 +516,7 @@
       "skipped": 0
     },
     "dish-preview.test.js": {
-      "passed": 9,
+      "passed": 10,
       "failed": 0,
       "skipped": 0
     },

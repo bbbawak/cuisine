@@ -1,7 +1,7 @@
 {
-  "ranAt": "2026-12-28T08:04:19.725Z",
+  "ranAt": "2026-12-28T19:57:08.554Z",
   "environment": "local computer, empty test database, made-up store",
-  "firstSearchAfterStartMs": 14133,
+  "firstSearchAfterStartMs": 15248,
   "notMeasured": [
     "Voice first response",
     "Production",
@@ -14,8 +14,8 @@
       "requests": 500,
       "failed": 0,
       "errors": {},
-      "p50Ms": 4,
-      "p95Ms": 39,
+      "p50Ms": 8,
+      "p95Ms": 25,
       "limitMs": 1000,
       "passed": true
     },
@@ -25,8 +25,8 @@
       "requests": 200,
       "failed": 0,
       "errors": {},
-      "p50Ms": 57,
-      "p95Ms": 64,
+      "p50Ms": 52,
+      "p95Ms": 63,
       "limitMs": 1000,
       "passed": true
     },
@@ -36,8 +36,8 @@
       "requests": 300,
       "failed": 0,
       "errors": {},
-      "p50Ms": 530,
-      "p95Ms": 7092,
+      "p50Ms": 3,
+      "p95Ms": 4223,
       "limitMs": 1000,
       "passed": false
     },
@@ -47,8 +47,8 @@
       "requests": 300,
       "failed": 0,
       "errors": {},
-      "p50Ms": 21,
-      "p95Ms": 56,
+      "p50Ms": 34,
+      "p95Ms": 50,
       "limitMs": 1000,
       "passed": true
     },
@@ -58,8 +58,8 @@
       "requests": 200,
       "failed": 0,
       "errors": {},
-      "p50Ms": 23,
-      "p95Ms": 71,
+      "p50Ms": 20,
+      "p95Ms": 56,
       "limitMs": 2000,
       "passed": true
     },
@@ -69,8 +69,8 @@
       "requests": 100,
       "failed": 0,
       "errors": {},
-      "p50Ms": 213,
-      "p95Ms": 221,
+      "p50Ms": 218,
+      "p95Ms": 227,
       "limitMs": 2000,
       "passed": true
     }

@@ -46,3 +46,5 @@
 - Mocha loads files written for `node:test` but does not count them, so a failure is silent. `npm test` in `backend` still has this gap; use `npm run test:unit` from the project root. Check that every test file appears in the results.
 - Run the suites once with no `.env` file. That is how CI starts, and it exposed a startup crash.
 - Each GitHub job starts on its own new computer. Install tools such as ffmpeg in every job that uses them, and check a new workflow with those tools hidden from PATH.
+- Do not dismiss an old failing browser test as outdated wording until its page has been looked at. One of them was showing a live search bug.
+- A word that people use correctly is not a misspelling. Check spelling fixes against a list of ordinary food words.
