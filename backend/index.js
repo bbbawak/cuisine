@@ -340,7 +340,7 @@ async function syncImageLedger() {
       const before = publishedSignature();
       imageLedger.reload(stored.records);
       rememberDocument('image-ledger.json', stored);
-      if (publishedSignature() !== before) presentedRecipes = new WeakMap();
+      if (publishedSignature() !== before) { presentedRecipes = new WeakMap(); imageChanges += 1; }
       return true;
     } catch (error) {
       console.error('Could not refresh the picture ledger:', error.message);
@@ -1178,6 +1178,7 @@ app.get('/api/catalog/coverage', async (req, res) => {
 // below), so the window only has to bound anything those resets do not see.
 const PRESENT_WINDOW_MS = Number(process.env.CUISINE_PRESENT_WINDOW_MS) || 10 * 60_000;
 let presentedRecipes = new WeakMap();
+let imageChanges = 0;
 function presentCached(recipe) {
   const hit = presentedRecipes.get(recipe);
   const now = Date.now();
@@ -1487,15 +1488,33 @@ function measured(handler) {
     return queryTrace.run(trace, () => handler(req, res));
   };
 }
+// Identical searches share one run, and its result is reused for 15 seconds. Search shows the same published recipes to
+// everyone. A recipe or photo change on this server starts fresh; another server catches up within those 15 seconds.
+const SEARCH_REUSE_MS = 15_000;
+const recentSearches = new Map();
 app.get('/api/catalog/search', measured(async (req, res) => {
-  try {
+  const key = JSON.stringify([database?.recipeChanges?.() || 0, imageChanges, ...Object.entries(req.query).sort()]);
+  let search = recentSearches.get(key);
+  if (!search || Date.now() - search.at > SEARCH_REUSE_MS) {
+    const page = catalogSearchPage(req);
+    search = { at: Date.now(), page };
+    recentSearches.set(key, search);
+    if (recentSearches.size > 200) recentSearches.delete(recentSearches.keys().next().value);
+    // An error, or an answer that is still being filled in, is never reused.
+    const forget = () => { if (recentSearches.get(key) === search) recentSearches.delete(key); };
+    page.then((result) => { if (result.proposed || result.proposedPending || result.regional) forget(); }, forget);
+  }
+  try { res.json(await search.page); }
+  catch (error) { res.status(error.status || 503).json({ error: error.status ? error.message : 'Could not search recipes.' }); }
+}));
+async function catalogSearchPage(req) {
     // A query in quotes is searched exactly as typed, with no spelling correction.
     const quoted = /^"[^"]+"$/.test(String(req.query.q || '').trim());
     const query = quoted ? { ...req.query, q: String(req.query.q).trim().slice(1, -1) } : req.query;
     mark('start');
     let result = await runCatalogSearch(query);
     mark('searched');
-    if (result.unsupportedConstraints?.length || result.inspiration === 'thanksgiving') return res.json(result);
+    if (result.unsupportedConstraints?.length || result.inspiration === 'thanksgiving') return result;
     const asked = String(query.q || '').trim();
     const written = (recipes) => (recipes || []).filter((recipe) => recipe.source !== 'generated' && recipe.source !== 'historical');
     const heardLimits = interpretCookingRequest(asked);
@@ -1539,11 +1558,8 @@ app.get('/api/catalog/search', measured(async (req, res) => {
     if (result.recipes?.length) { try { result.recipes = await regionalLabels(result.recipes); } catch { /* labels are additive */ } }
     mark('labelled');
     if (result.excluded?.length) { try { result.excluded = await regionalLabels(result.excluded); } catch { /* labels are additive */ } }
-    res.json(result);
-  } catch (error) {
-    res.status(error.status || 503).json({ error: error.status ? error.message : 'Could not search recipes.' });
-  }
-}));
+    return result;
+}
 
 // Worldwide dish search: one engine for the dropdown, the full results page and dish pages.
 // A small per-address budget keeps typing fast for people and slow for scrapers, without a database write per key.
@@ -3329,7 +3345,7 @@ app.post('/api/images/ledger/:id/review', async (req, res) => {
   const shown = photos.attach(recipe);
   const outcome = reviewAndPublish({ ledger: imageLedger, id: record.id, recipe, reviewer: actor.id, decision: String(req.body?.decision || ''), checklist: req.body?.checklist || {}, notes: String(req.body?.notes || ''), reason: String(req.body?.reason || ''), current: { image: shown.url || '', source: shown.source || '', label: shown.label || '' } });
   if (outcome.error) return res.status(409).json(outcome);
-  presentedRecipes = new WeakMap();
+  presentedRecipes = new WeakMap(); imageChanges += 1;
   await flushDurableStore();
   res.json({ record: outcome.record, checklist: checklistFor(recipe, outcome.record) });
 });
@@ -3340,7 +3356,7 @@ app.post('/api/images/ledger/rollback', async (req, res) => {
   await syncImageLedger();
   const outcome = imageLedger.withdraw(String(req.body?.recipeId || ''), { by: actor.id, reason: String(req.body?.reason || '') });
   if (outcome.error) return res.status(409).json(outcome);
-  presentedRecipes = new WeakMap();
+  presentedRecipes = new WeakMap(); imageChanges += 1;
   await flushDurableStore();
   res.json(outcome);
 });

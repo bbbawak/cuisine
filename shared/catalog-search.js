@@ -21,12 +21,32 @@ export function titlesMatchingDishWords(query, recipes = []) {
   return recipes.filter((recipe) => keepWords.length && keepWords.every((word) => String(recipe?.title || '').toLowerCase().includes(word)));
 }
 
-export function foldSearch(value) {
-  return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-}
+// Every search folds the same few thousand names and ingredients. Short texts are remembered; the oldest go first.
+const remembered = (work, most = 20000) => {
+  const seen = new Map();
+  return (value) => {
+    const text = String(value || '');
+    if (text.length > 160) return work(text);
+    let result = seen.get(text);
+    if (result === undefined) {
+      result = work(text);
+      if (seen.size >= most) seen.delete(seen.keys().next().value);
+      seen.set(text, result);
+    }
+    return result;
+  };
+};
+export const foldSearch = remembered((value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim());
 
 const stem = stemWord;
-const words = (value) => foldSearch(value).split(' ').filter(Boolean).map(stem);
+const words = remembered((value) => Object.freeze(foldSearch(value).split(' ').filter(Boolean).map(stem)));
+// The searchable text of one recipe object. A changed recipe is a new object, so it is read again.
+const recipeText = new WeakMap();
+const readOf = (recipe) => {
+  let read = recipeText.get(recipe);
+  if (!read) recipeText.set(recipe, read = {});
+  return read;
+};
 // Alternate names for the same food. They widen a match; they do not invent a recipe.
 const SAME_FOOD = [['eggplant', 'aubergine'], ['cilantro', 'coriander'], ['zucchini', 'courgette'], ['shrimp', 'prawn'], ['chickpea', 'garbanzo'], ['okra', 'okro']];
 const sameFood = (token) => SAME_FOOD.find((group) => group.includes(token)) || [token];
@@ -573,7 +593,7 @@ function searchCatalogBody(recipes, options = {}) {
   const tokens = foodTokens.length ? foodTokens : onlySoft ? [] : typedTokens;
   const ignored = foodTokens.length || onlySoft ? typedTokens.filter((token) => modifiers.has(token)) : [];
   const available = recipes.filter((recipe) => recipe.id && recipe.ingredients?.length >= 1 && recipe.steps?.length);
-  const knownIngredientWords = new Set(available.flatMap(recipe => (recipe.ingredients || []).flatMap(item => words(item.name))));
+  const knownIngredientWords = new Set(available.flatMap(recipe => readOf(recipe).foods ||= [...new Set((recipe.ingredients || []).flatMap(item => words(item.name)))]));
   const exactDish = Boolean(needle) && available.some(recipe => [recipe.title, ...(recipe.aliases || [])].some(name => foldSearch(name) === needle));
   const hits = (token, text) => knownIngredientWords.has(token) ? sameFood(token).some(name => text.includes(name)) : tokenHits(token, text);
   const pool = available.filter((recipe) => !country || chosen).filter((recipe) => !chosen || classifications(recipe).cuisines.some((name) => countryOf(name) === chosen.name) || classifications(recipe).countries.some((name) => foldSearch(name) === foldSearch(chosen.name) || name.toUpperCase() === chosen.code));
@@ -602,11 +622,12 @@ function searchCatalogBody(recipes, options = {}) {
     const labels = Object.values(classifications(recipe)).flat();
     // Equipment describes how to cook; it does not establish the identity of a dish.
     // For example, eggs plus a tart pan do not make Quiche Lorraine an egg tart.
-    const text = words([recipe.title, recipe.id, recipe.description, recipe.author || recipe.ownerName || '', ...labels, recipe.cuisine, countryOf(recipe.cuisine), ...(recipe.tags || []), ...(recipe.diet || []), ...(recipe.meals || []), ...names, normalizeSearch((recipe.ingredients||[]).map(item=>item.name).join(' ')), ...(recipe.ingredients || []).map((item) => item.name)].join(' '));
+    const read = readOf(recipe);
+    const text = read.text ||= words([recipe.title, recipe.id, recipe.description, recipe.author || recipe.ownerName || '', ...labels, recipe.cuisine, countryOf(recipe.cuisine), ...(recipe.tags || []), ...(recipe.diet || []), ...(recipe.meals || []), ...names, normalizeSearch((recipe.ingredients||[]).map(item=>item.name).join(' ')), ...(recipe.ingredients || []).map((item) => item.name)].join(' '));
     const leads = title.startsWith(needle) || names.some((name) => foldSearch(name).startsWith(needle));
     const contentTokens = tokens.filter((token) => !vessels.has(token));
     const described = Boolean(chosen) && tokens.some((token) => vessels.has(token)) && contentTokens.length > 0 && contentTokens.length < tokens.length;
-    const prose = foldSearch([recipe.title, recipe.description, ...names].join(' ').replace(/-/g, '')).split(' ').filter(Boolean);
+    const prose = read.prose ||= foldSearch([recipe.title, recipe.description, ...names].join(' ').replace(/-/g, '')).split(' ').filter(Boolean);
     const tokenMatch = tokens.every((token) => hits(token, text)) || (described && prose.some((word) => vessels.has(word)) && contentTokens.every((token) => prose.includes(token)));
     // "miso ramen" is not the shoyu bowl. A style word has to be in the title, an alias, or a tag.
     const styleOk = styleWordsFit(tokens, recipe);
@@ -652,7 +673,7 @@ function searchCatalogBody(recipes, options = {}) {
     return { recipe, have: tokens.length - missing.length, missing };
   }).filter((item) => item.have > 0 && item.missing.length).sort((a, b) => b.have - a.have || a.recipe.title.localeCompare(b.recipe.title)).slice(0, 8).map((item) => ({ ...item.recipe, constraintNote: `Does not include ${item.missing.join(', ')}.` })) : [];
   const suggestions = [];
-  const names = [...new Set(available.flatMap((recipe) => [recipe.title, ...(dishKnowledge(recipe.id)?.names || []), recipe.cuisine, ...(recipe.ingredients || []).map((item) => item.name)].filter(Boolean)))];
+  const names = [...new Set(available.flatMap((recipe) => readOf(recipe).names ||= [recipe.title, ...(dishKnowledge(recipe.id)?.names || []), recipe.cuisine, ...(recipe.ingredients || []).map((item) => item.name)].filter(Boolean)))];
   if (!ranked.length && needle.length >= 4 && !chosen) {
     for (const name of names.sort((a, b) => searchEditDistance(needle, foldSearch(a)) - searchEditDistance(needle, foldSearch(b)) || a.localeCompare(b))) {
       const near = nearSpelling(needle, name);

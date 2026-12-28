@@ -218,6 +218,7 @@ export async function openDatabase({ directory, connectionString, importDirector
     query = traced((text, params = []) => engine.query(qualify(text), params));
     transaction = (work) => engine.transaction((tx)=>work({query:(text,params=[])=>tx.query(qualify(text),params)}));
   }
+  let recipeChanges = 0;
   const closeEngine = async () => {
     if (connectionString && engine) await engine.end().catch(() => {});
     else if (engine) {
@@ -486,7 +487,10 @@ export async function openDatabase({ directory, connectionString, importDirector
     async mediaTicket(mediaPath,accountId){const token=randomBytes(24).toString('base64url');await query("delete from cuisine_media_tickets where expires_at<now()");await query("insert into cuisine_media_tickets values($1,$2,$3,now()+interval '1 hour')",[hash(token),mediaPath,accountId]);return token;},
     async mediaViewer(token,mediaPath){if(!token||String(token).length>100)return null;return (await query('select account_id from cuisine_media_tickets where token_hash=$1 and path=$2 and expires_at>now()',[hash(String(token)),mediaPath])).rows[0]?.account_id||null;},
     async revokeSession(token) { if(token) await query('delete from cuisine_auth_sessions where token_hash=$1',[hash(token)]); },
+    // Goes up with every recipe write, so a remembered search is not shown after one.
+    recipeChanges: () => recipeChanges,
     async putRecipe(input, source='community', client=null, { insertOnly = false } = {}) {
+      recipeChanges += 1;
       const recipe = catalogRecord(input,source); const labels=classifications(recipe);
       const published=(source==='catalog'||input.privacy==='public')&&recipe.ingredients.length>0&&recipe.steps.length>0;
       const aliases=[...(recipe.aliases||[]),...(source==='catalog' ? dishKnowledge(recipe.id)?.names || [] : [])];
@@ -507,7 +511,7 @@ export async function openDatabase({ directory, connectionString, importDirector
       return document;
     },
     async recipe(id, allowPrivate=false) {return (await query(`select doc from cuisine_recipes where id=$1 ${allowPrivate?'':'and published'}`,[id])).rows[0]?.doc||null;},
-    async removeRecipe(id) {await query("delete from cuisine_recipes where id=$1 and source='community'",[id]);queueIndex(() => world.removeRecipe(id));},
+    async removeRecipe(id) {recipeChanges += 1;await query("delete from cuisine_recipes where id=$1 and source='community'",[id]);queueIndex(() => world.removeRecipe(id));},
     async library(viewer, approved=[]) {
       const rows=(await query("select doc from cuisine_recipes where source='community' and (owner_id=$1 or (visibility='followers' and owner_id=any($2::text[]))) order by title_sort,id",[viewer.personId||'',approved])).rows;
       return rows.map((row)=>row.doc);
