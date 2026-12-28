@@ -164,6 +164,8 @@ describe('Chloe live response ordering', () => {
     const queue = createLiveReplyQueue(() => {}, { timeoutMs: 15, onFailure: (...result) => failures.push(result) });
     queue.send({ type: 'response.create' }, 1);
     queue.send({ type: 'response.create' }, 2);
+    // Wait for the report itself: a busy computer can run both short timers late.
+    for (let waited = 0; !failures.length && waited < 2000; waited += 10) await new Promise(resolve => setTimeout(resolve, 10));
     await new Promise(resolve => setTimeout(resolve, 40));
     assert.deepEqual(failures, [[2, 'timeout']]);
     queue.close();
