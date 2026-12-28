@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { MotionScroll } from '@/kit/ScrollMotion';
 import { UnavailableButton } from '@/kit/Button';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
@@ -17,7 +18,7 @@ export function ScreenScaffold({
   const { colors } = useTheme();
   const router = useRouter();
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={styles.content}>
+    <MotionScroll style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={styles.content}>
       <View style={styles.header}>
         {router.canGoBack() ? (
           <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={[styles.back, { backgroundColor: colors.surface, borderColor: colors.surface }]}>
@@ -29,7 +30,7 @@ export function ScreenScaffold({
       </View>
       <Text accessibilityRole="header" style={[type.display, { color: colors.text }]}>{title}</Text>
       {children ?? <UnavailableButton />}
-    </ScrollView>
+    </MotionScroll>
   );
 }
 

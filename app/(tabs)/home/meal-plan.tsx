@@ -1,3 +1,4 @@
+import { MotionScroll } from '@/kit/ScrollMotion';
 import { DestinationHeading, HeroAction } from '@/kit/DestinationHeading';
 import { useWindowDimensions } from '@/kit/appWindow';
 import { pantryReadiness } from '../../../shared/pantry-match';
@@ -370,7 +371,7 @@ export default function MealPlanScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView style={{ flex: 1, backgroundColor: Platform.OS === 'web' ? 'transparent' : colors.background }} contentContainerStyle={[styles.page, { paddingTop: Math.max(20, insets.top + 8) }]}>
+      <MotionScroll style={{ flex: 1, backgroundColor: Platform.OS === 'web' ? 'transparent' : colors.background }} contentContainerStyle={[styles.page, { paddingTop: Math.max(20, insets.top + 8) }]}>
         <View style={styles.column}>
           <DestinationHeading tone="feature" kicker={midnight().getTime() >= start.getTime() && midnight().getTime() < addDays(start, 7).getTime() ? 'This week' : 'Selected week'} title="Plan Week" detail={`${range} · cooking for ${servings} ${servings === 1 ? 'person' : 'people'}`}>
             <HeroAction primary icon="mic" label="Plan with Chloe" onPress={() => openChloeMode({ text: 'Help me plan my week. Ask about my schedule, servings, and what I want to use up.' })} />
@@ -463,7 +464,7 @@ export default function MealPlanScreen() {
             </View>
           ) : null}
         </View>
-      </ScrollView>
+      </MotionScroll>
 
       {prefs ? <Wizard visible={wizard} initial={prefs} onClose={() => setWizard(false)} onDone={generate} /> : null}
 

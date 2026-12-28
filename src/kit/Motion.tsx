@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, GestureResponderEvent, Pressable, PressableProps, StyleProp, ViewStyle } from 'react-native';
+import { Animated, Easing, GestureResponderEvent, Platform, Pressable, PressableProps, StyleProp, ViewStyle } from 'react-native';
 import { useReduceMotion } from '@/kit/useReduceMotion';
+import { RevealView } from '@/kit/ScrollMotion';
 import { playClick } from '@/kit/click';
 import { motion as motionTokens } from '@/theme/tokens';
 
@@ -60,11 +61,13 @@ export function Rise({ index = 0, children }: { index?: number; children: React.
     return () => motion.stop();
   }, [fade, index, reduce, shift]);
 
-  return (
+  const block = (
     <Animated.View style={{ opacity: fade, transform: [{ translateY: shift }] }}>
       {children}
     </Animated.View>
   );
+  // On phones a block that starts below the screen also rises as it is scrolled to.
+  return Platform.OS === 'web' ? block : <RevealView>{block}</RevealView>;
 }
 
 type TapProps = Omit<PressableProps, 'style'> & {

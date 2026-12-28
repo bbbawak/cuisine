@@ -2,6 +2,7 @@ import { CommunityMessages } from '@/features/community/CommunityMessages';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Glass } from '@/kit/Glass';
 import { DurableReelComposer } from '@/features/community/DurableReelComposer';
+import { MotionScroll } from '@/kit/ScrollMotion';
 import { durableReels } from '@/lib/durableReels';
 import { DestinationHeading } from '@/kit/DestinationHeading';
 import { postMatchesSearch } from '../../../shared/post-food-tags';
@@ -583,7 +584,7 @@ export function FeedScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: 'transparent' }]}>
-      <ScrollView ref={scroller} style={{ flex: 1 }} contentContainerStyle={[styles.page, { paddingTop: Math.max(20, insets.top + 8) }]}>
+      <MotionScroll ref={scroller} style={{ flex: 1 }} contentContainerStyle={[styles.page, { paddingTop: Math.max(20, insets.top + 8) }]}>
         <View style={{ flex: 1, minWidth: 0 }}>
         <View style={styles.main}>
         <View style={{ gap: 8 }}>
@@ -888,7 +889,7 @@ export function FeedScreen() {
         )}
         </View>
         </View>
-      </ScrollView>
+      </MotionScroll>
       <Sheet visible={aiConsent} onClose={()=>{if(!suggesting)setAiConsent(false);}} title="Create a recipe draft"><Text style={styles.body}>This sends three frames from your video and your caption to OpenAI. Only request this for a video you have permission to use. Suggestions can miss ingredients and cannot establish exact quantities, allergens, or cooking times. You review the private draft before saving or publishing.</Text><Pressable accessibilityRole="button" disabled={suggesting} style={styles.green} onPress={async()=>{if(!you||!video)return;setSuggesting(true);try{const result=await feedCall<{recipe:Partial<Recipe>}>('/media/recipe-suggestion',{method:'POST',body:JSON.stringify({url:video,caption:text,consent:true})});const key=`video-draft-${Date.now()}`;await saveRecipeDraft({key,ownerId:you.id,updatedAt:new Date().toISOString(),recipe:{...result.recipe,privacy:'private',sourceRecipeId:attached?.id} as Partial<LibraryRecipe>,sourceId:attached?.id});setAiConsent(false);router.push(`/cookbook/create?draft=${encodeURIComponent(key)}`);}catch(error){setNote(error instanceof Error?error.message:'A draft could not be prepared.');}finally{setSuggesting(false);}}}><Text style={styles.greenText}>{suggesting?'Preparing a draft…':'Send frames & create a private draft'}</Text></Pressable><Pressable accessibilityRole="button" style={styles.quiet} onPress={()=>{setAiConsent(false);router.push('/cookbook/create');}}><Text style={styles.action}>Write it myself</Text></Pressable></Sheet>
       <Sheet visible={previewOpen} onClose={() => { if (!busy) setPreviewOpen(false); }} title="Preview Reel">
         {previewOpen && video ? <Video useNativeControls source={{ uri: videoSource(videoPreview || video) }} posterSource={cover ? { uri: cover } : undefined} usePoster={Boolean(cover)} style={{ width: '100%', height: 240 }} resizeMode={ResizeMode.CONTAIN} /> : null}

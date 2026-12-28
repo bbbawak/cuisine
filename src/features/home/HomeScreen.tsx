@@ -39,6 +39,7 @@ import { mealPairing } from '../../../shared/meal-pairing';
 import { Recipe } from '@/lib/chefApi';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Rise, Tap } from '@/kit/Motion';
+import { FanView, ZoomView } from '@/kit/ScrollMotion';
 import { canDisplayRecipePhoto } from '../../../shared/dish-photo-fit';
 import { homeMealAt, isHomeMealRecipe, selectHomePhotoPicks, homePhotoKey } from '../../../shared/home-curation';
 
@@ -127,7 +128,7 @@ export function HomeScreen() {
   </Page>;
 }
 
-// Dish photos stacked like a hand of cards. ScrollEffects spreads them as the page moves.
+// Dish photos stacked like a hand of cards. FanView spreads them as the page moves.
 function PhotoFan({ meal, large }: { meal: HomeMeal; large: boolean }) {
   const router = useRouter();
   const { colors } = useTheme();
@@ -142,13 +143,13 @@ function PhotoFan({ meal, large }: { meal: HomeMeal; large: boolean }) {
   return <View style={{ height: size.height + (large ? 110 : 64), alignItems: 'center', justifyContent: 'center', overflow: 'visible' }}>
     {shown.map((card, index) => {
       const place = index - middle;
-      return <View key={card.id} {...(Platform.OS === 'web' ? { dataSet: { fan: String(place) } } as object : {})} style={{ position: 'absolute', zIndex: 10 - Math.abs(Math.round(place * 2)) }}>
+      return <FanView key={card.id} place={place} style={{ position: 'absolute', zIndex: 10 - Math.abs(Math.round(place * 2)) }}>
         <Pressable accessibilityRole="link" accessibilityLabel={`Open ${card.title}`} onPress={() => router.push(dishPath(card) as never)}
           style={{ ...size, transform: [{ translateX: place * step }, { translateY: Math.abs(place) * (large ? 16 : 9) }, { rotate: `${place * 5}deg` }], borderRadius: large ? 36 : 26, overflow: 'hidden', backgroundColor: colors.surfaceSoft, shadowColor: '#000000', shadowOpacity: 0.18, shadowRadius: 30, shadowOffset: { width: 0, height: 14 } }}>
           <DishPhoto recipe={cardRecipe(card)} priority slot={size.width} style={StyleSheet.absoluteFillObject} onImageFailed={() => setFailed((current) => new Set([...current, card.id]))} />
           {card.imageSource === 'generated' ? <Text style={styles.aiImage}>AI image</Text> : null}
         </Pressable>
-      </View>;
+      </FanView>;
     })}
   </View>;
 }
@@ -249,9 +250,9 @@ function MealShelf({ meal, title, note }: { meal: HomeMeal; title: string; note:
         </View>
         <View style={{ height: wide ? 320 : lead ? 280 : 150, overflow: 'hidden', backgroundColor: colors.surfaceSoft, marginTop: 'auto' }}>
           {pictured ? <>
-            <View {...(Platform.OS === 'web' ? { dataSet: { zoom: 'true' } } as object : {})} style={StyleSheet.absoluteFillObject}>
+            <ZoomView style={StyleSheet.absoluteFillObject}>
               <HomeMealPhoto recipe={cardRecipe(card)} priority slot={wide ? 400 : lead ? width : homeMealPhotoSlot(width)} style={StyleSheet.absoluteFillObject} onPhotoFailed={() => markFailed(card)} />
-            </View>
+            </ZoomView>
             {card.imageSource === 'generated' ? <Text style={styles.aiImage}>AI image</Text> : null}
           </> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="utensils" size={28} color={colors.textMuted} /></View>}
         </View>

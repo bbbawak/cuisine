@@ -1,3 +1,4 @@
+import { MotionScroll } from '@/kit/ScrollMotion';
 import { useAuth } from '@/lib/supabase';
 import { useWindowDimensions } from '@/kit/appWindow';
 import { recordWeekRecipeView } from '@/lib/weekVoice';
@@ -524,7 +525,7 @@ export function RecipeScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: Platform.OS === 'web' ? 'transparent' : colors.background }}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
+      <MotionScroll contentContainerStyle={{ paddingBottom: 120 }}>
         <View style={[styles.hero, styles.heroCard, recipe.image ? { aspectRatio: wide ? 16 / 9 : 5 / 3 } : { height: 132 }, wide ? { width: '94%', maxWidth: 1080, alignSelf: 'center', marginHorizontal: 0 } : { maxWidth: 760 }]}>
           <DishPhoto priority recipe={recipe} style={StyleSheet.absoluteFill} />
           <View style={[styles.heroBar, { paddingTop: Math.max(16, insets.top) }]}>
@@ -704,7 +705,7 @@ export function RecipeScreen() {
             </View>
           </View>
         </View>
-      </ScrollView>
+      </MotionScroll>
 
       {recipe.quality?.status !== 'blocked' ? <View style={[styles.dock, { backgroundColor: colors.surface, borderTopColor: colors.line, paddingBottom: Math.max(12, insets.bottom) }]}>
         <View style={[styles.dockInner, { maxWidth: wide ? 1080 : 760 }]}>

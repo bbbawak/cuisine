@@ -8,6 +8,7 @@ import { Button } from '@/kit/Button';
 import { Icon, IconName } from '@/kit/Icon';
 import { useReduceMotion } from '@/kit/useReduceMotion';
 import { Rise, usePress, usePageArrival } from '@/kit/Motion';
+import { MotionScroll, RevealView, revealChildren } from '@/kit/ScrollMotion';
 import { Recipe } from '@/lib/chefApi';
 import { Suggestions, SuggestKind } from '@/features/menu/complete';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -136,7 +137,7 @@ export function Page({
   );
   return (
     <View style={{flex:1,backgroundColor:colors.background}}>
-    <ScrollView ref={pageScroll} {...(Platform.OS === 'web' ? { dataSet: { cuisinePage: 'true' } } : {})} style={{ flex: 1, backgroundColor: 'transparent', ...(Platform.OS === 'web' ? { overflowY: 'scroll' as const } : null) }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator contentContainerStyle={[styles.page, { paddingTop: (width >= 1024 ? 56 : 8) + insets.top, paddingBottom: 120, width: '100%', maxWidth: '100%', paddingHorizontal: pageInset, boxSizing: 'border-box' } as object]}>
+    <MotionScroll ref={pageScroll} {...(Platform.OS === 'web' ? { dataSet: { cuisinePage: 'true' } } : {})} style={{ flex: 1, backgroundColor: 'transparent', ...(Platform.OS === 'web' ? { overflowY: 'scroll' as const } : null) }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator contentContainerStyle={[styles.page, { paddingTop: (width >= 1024 ? 56 : 8) + insets.top, paddingBottom: 120, width: '100%', maxWidth: '100%', paddingHorizontal: pageInset, boxSizing: 'border-box' } as object]}>
       <Animated.View style={[styles.column, width < 600 && { gap: path==='/home' ? 20 : 24 }, wide ? styles.columnWide : null,arrival]}>
         <BrandBar />
         {showBack && bare ? backButton : null}
@@ -148,9 +149,9 @@ export function Page({
             </View>
           </View>
         </Rise>}
-        {children}
+        {revealChildren(children)}
       </Animated.View>
-    </ScrollView>
+    </MotionScroll>
     </View>
   );
 }
@@ -244,7 +245,7 @@ export function RecipeCard({ recipe, href, wide, span, note, onOpen, detail, sav
   const open = onOpen || (() => recipe.source === 'historical' ? router.push({ pathname: '/explore', params: { q: archiveDishName(recipe), mode: 'all' } }) : router.push(href));
   const ease = reduce ? undefined : ({ transitionProperty: 'transform, box-shadow, opacity', transitionDuration: '220ms', transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' } as object);
   return (
-    <View style={[styles.card, span === 3 ? styles.cardThird : span === 2 || wide ? styles.cardHalf : null]}>
+    <RevealView style={[styles.card, span === 3 ? styles.cardThird : span === 2 || wide ? styles.cardHalf : null]}>
       {/* The whole card opens on click; the title is the button for keyboards and screen readers, so Save and Cook are not buttons inside a button. */}
       <Pressable accessible={false} focusable={false} onPress={open} onHoverIn={() => setLifted(true)} onHoverOut={() => setLifted(false)} style={{ flex: 1 }}>
       <View
@@ -280,7 +281,7 @@ export function RecipeCard({ recipe, href, wide, span, note, onOpen, detail, sav
         {note ? <Text style={[styles.cardNote, { color: note.startsWith('Missing 0') || note.startsWith('Simplified') ? colors.success : colors.accent }]}>{note}</Text> : null}
       </View>
       </Pressable>
-    </View>
+    </RevealView>
   );
 }
 
@@ -594,14 +595,14 @@ export function MenuGroup({ title, children }: { title?: string; children: React
   const { colors } = useTheme();
   const rows = React.Children.toArray(children).filter(Boolean);
   return (
-    <View style={{ gap: 8 }}>
+    <RevealView style={{ gap: 8 }}>
       {title ? <Text accessibilityRole="header" style={[styles.groupTitle, { color: colors.text }]}>{title}</Text> : null}
       <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.surface }]}>
         {rows.map((row, index) => (
           <View key={index} style={index ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line } : null}>{row}</View>
         ))}
       </View>
-    </View>
+    </RevealView>
   );
 }
 

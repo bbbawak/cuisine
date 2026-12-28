@@ -1,0 +1,70 @@
+name: Phone app
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phone-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - run: npm ci
+      # arm64 is for real phones; x86_64 is for the emulator below.
+      - name: Build the app
+        working-directory: android
+        env:
+          EXPO_PUBLIC_API_URL: https://chefbuddy-gamma.vercel.app
+          NODE_ENV: production
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          if ! ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64 -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g" 2>&1 | tee build.log; then
+            echo "::error title=Android build::$(grep -A12 'What went wrong' build.log | head -14 | cut -c1-300 | tr '\n' ' ')"
+            exit 1
+          fi
+          cp app/build/outputs/apk/release/app-release.apk ../cuisine.apk
+      - name: The app must use the live site
+        run: |
+          unzip -p cuisine.apk assets/index.android.bundle | grep -qa 'chefbuddy-gamma.vercel.app'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cuisine-android-app
+          path: cuisine.apk
+      - name: Let the emulator use hardware speed
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install, open and scroll the app
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash scripts/check-android-app.sh cuisine.apk phone-check
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: android-check-pictures
+          path: phone-check/

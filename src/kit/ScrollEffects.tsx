@@ -4,10 +4,10 @@ import { Platform } from 'react-native';
 import { useReduceMotion } from '@/kit/useReduceMotion';
 
 // Screens where the cook's hands are busy or a video fills the view stay still.
-const STILL = /^\/(?:cook|studio|live|shorts|camera|chef)(?:\/|$)|^\/home\/(?:discover|assistant)(?:\/|$)/;
+export const STILL = /^\/(?:cook|studio|live|shorts|camera|chef)(?:\/|$)|^\/home\/(?:discover|assistant)(?:\/|$)/;
 const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
-// Web only. As any page scrolls, each block below the fold rises into place the first time it appears.
+// Web only; the phone apps use ScrollMotion. As any page scrolls, each block below the fold rises into place the first time it appears.
 // Nothing is hidden ahead of time: a block that never animates is simply visible.
 // It uses `translate` and `scale`, so a card's own `transform` keeps working.
 export function ScrollEffects() {
