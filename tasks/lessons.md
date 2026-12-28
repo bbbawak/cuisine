@@ -34,3 +34,10 @@
 - Mistake: rounding a needed weight up (907.2 g to 908 g) made a 2 lb need buy three 1 lb packs. Prevention: test package counts with needs that equal a whole package.
 - Mistake: many test browsers against one local server made good answers look like failures. Prevention: at most two browser conversations at a time, and repeat a failure alone before changing code. Run single backend tests with the suite's own `--timeout 10000`.
 - A chat request must not wait for the whole recipe catalog; it is dozens of requests. Use the bundled recipes or a time cap.
+
+## Probe the whole route before calling something broken (December 28, 2026)
+
+- Mistake: a routing probe skipped the safety check that runs first in the app, so a grease fire looked unhandled. Prevention: test a phrase through the same order of checks the app uses.
+- Mistake: rewording an approved safety reply broke its test. Prevention: reuse the approved text and add to it.
+- Timeouts while the computer is overloaded are not results. Check the load, then rerun the same files when it is quiet.
+- Fake providers in tests need ids that are unique across tests that share a database.

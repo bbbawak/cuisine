@@ -1,0 +1,61 @@
+name: Chloe quality
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [unit, integration, security, missions]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm ci
+      - run: npm ci --prefix backend
+      - run: npm run test:${{ matrix.kind }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: chloe-${{ matrix.kind }}
+          path: test-results/
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+      - run: npm ci
+      - run: npm ci --prefix backend
+      - run: npm run typecheck
+      - run: npm run test:design
+      - name: Settings check, and no secret files in git
+        run: |
+          node --test scripts/check-chloe-env.test.mjs
+          npm run check:env
+          test -z "$(git ls-files | grep -E '(^|/)\.env$')"
+      - name: Database setup and account checks
+        run: npm run test:database-backend
+      - name: Known problems in backend packages
+        run: npm audit --prefix backend --omit=dev --audit-level=critical
+      - run: npm run build:web

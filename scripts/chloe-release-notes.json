@@ -1,0 +1,43 @@
+{
+  "releaseDecision": { "decision": "Not ready for ordering or payments.", "reason": "The other features can go to a preview for review. Ordering is off, and one search speed target was missed." },
+  "otherChecks": [
+    "Types, design rules (5 of 5), production web build, and the database setup and account checks passed on December 28, 2026.",
+    "Browser suite: 10 of the Chloe tests in desktop Chrome at phone size. The other browser specs were not run in this pass.",
+    "Spoken checks: four phrases played as real speech into Chrome with the live voice service. All four were heard correctly and answered correctly. Chloe began speaking 0.8 to 1.0 seconds after the speaker stopped. Four samples are too few for a slowest-5% figure.",
+    "Search returned the same results before and after the speed change on 90 searches, apart from one time stamp."
+  ],
+  "security": [
+    "Passed: two real accounts can't see or change each other's orders or shared lists, signed-out and signed-off sessions are refused, unsigned, altered and old update messages are refused, repeated requests are limited, and passwords, session keys and phone numbers did not appear in the server log.",
+    "Open: the server's OpenAI package brings in 2 high-severity package warnings (openai, zod). The fix is a major upgrade. The app's own packages have 24 high-severity warnings, mostly from the older Expo version. None are critical.",
+    "Open: an earlier release put live keys in the public GitHub history. Whether every one of those keys was replaced has not been confirmed.",
+    "Not done: an outside penetration test."
+  ],
+  "integrations": [
+    { "name": "OpenAI live voice", "state": "Worked in four spoken checks from this computer" },
+    { "name": "Kroger", "state": "Tested with made-up answers. Keys are only in Vercel" },
+    { "name": "MealMe search and quotes", "state": "Tested with made-up answers in this pass. Production has no key" },
+    { "name": "MealMe orders, tracking and updates", "state": "Never sent to MealMe. Tested with a made-up store" },
+    { "name": "Google Places", "state": "No key in production. Restaurant search is unavailable there" },
+    { "name": "Card payments", "state": "No provider connected" },
+    { "name": "Reservations", "state": "No provider connected" }
+  ],
+  "blocked": [
+    "Real order, payment, refund and delivery checks: a payment provider account is needed, plus approval for one real paid order. MealMe has no sandbox.",
+    "MealMe in production: its key and three settings must be added in Vercel.",
+    "Live restaurant search in production: a Google Places key is needed.",
+    "Reservations: a reservation provider account is needed.",
+    "Phones and tablets: someone must test on physical devices.",
+    "Live site check: the changes must be pushed and deployed first.",
+    "First-aid wording: a qualified person must review it."
+  ],
+  "notImplemented": [
+    "A screen to review, approve, submit, cancel or report a problem with a MealMe order. The server part exists.",
+    "A payment provider connection.",
+    "Reservations.",
+    "Push, text or email notices.",
+    "Account deletion.",
+    "Preferences that follow an account across devices.",
+    "An invented-price check on spoken free-form replies. Typed replies have one.",
+    "Production monitoring alerts and a rehearsed database restore."
+  ]
+}

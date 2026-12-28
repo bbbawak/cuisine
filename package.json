@@ -20,7 +20,17 @@
     "test:database-backend": "node scripts/test-database-backend.cjs",
     "test:recipe-drafts": "node scripts/test-recipe-drafts.cjs",
     "test:recipe-workflow": "node scripts/test-recipe-workflow.cjs",
-    "test:discovery": "node scripts/test-discovery.cjs"
+    "test:discovery": "node scripts/test-discovery.cjs",
+    "test": "node scripts/chloe-test.mjs unit",
+    "test:unit": "node scripts/chloe-test.mjs unit",
+    "test:integration": "node scripts/chloe-test.mjs integration",
+    "test:security": "node scripts/chloe-test.mjs security",
+    "test:missions": "node scripts/chloe-test.mjs missions",
+    "test:performance": "node scripts/chloe-test.mjs performance",
+    "test:e2e": "node scripts/chloe-test.mjs e2e",
+    "test:all": "node scripts/chloe-test.mjs all",
+    "check:env": "node scripts/check-chloe-env.mjs",
+    "report:chloe": "node scripts/chloe-report.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/figtree": "^0.4.1",

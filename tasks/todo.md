@@ -210,3 +210,18 @@ Expected behavior: a budget for home dinners is answered with real shelf prices 
 - Not covered in this slice: account ownership between two signed-in users, physical phones, offline recovery, and the remaining kits.
 - Evidence, automated, final code: backend 1,895 passed, 0 failed (four parts); `tsc` clean; design 5/5; web build OK.
 - [ ] Commit, push, deploy, and add the MealMe key and settings to Vercel: waiting for the owner.
+
+## Orders, missions and readiness report (December 28, 2026)
+
+Expected behavior: an order can only move through server-checked states, is sent at most once per approval, and can't be sent at all until a payment provider exists. Chloe answers the fifteen shopper missions without inventing a price, booking or order.
+
+- [x] Saved orders with ten states, exact approval, one submission, lookup of unclear results, refunds and signed updates.
+- [x] Chloe answers order questions from saved orders, and handles emergencies, parties, low stock, an empty kitchen, extra guests and named-day plans.
+- [x] Fifteen mission tests, two-account security tests, a 100-at-once speed test, browser tests, CI, settings check, and documents.
+- [x] Search speed: slowest 5% of a 100-person burst went from 66 seconds with 99 failed requests to about 9 seconds with none.
+- [ ] That burst still misses the 1-second target.
+- [ ] Approval screen, payment provider, reservations, phone tests, and live-site checks. See the [readiness report](../docs/CHLOE_PRODUCTION_READINESS_REPORT.md).
+
+### Review
+
+Automated checks used made-up stores, prices and cards on one computer. Nothing was pushed, deployed, ordered or charged.
