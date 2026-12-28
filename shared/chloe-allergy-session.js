@@ -58,6 +58,12 @@ export function allergyRecipeIsScreened(session, recipe) {
   if(!task?.natural||task.status!=='ready'||!task.recipeId||!task.revision||task.recipeId!==recipe?.id||task.revision!==recipe?.revision||keys.some(x=>!known.has(x)))return false;
   return mealTaskCardMatches({...task,avoid:[...new Set([...(task.avoid||[]),...keys])],allergenExclusions:[...new Set([...(task.allergenExclusions||[]),...keys])]},recipe);
 }
+/** A check for priced dinner ideas against the allergies reported in this chat. Null when one has no reliable ingredient filter. */
+export function allergyDinnerCheck(session) {
+  const keys=session?.allergies||[], task=session?.mealTask||{};
+  if(keys.some(x=>!known.has(x)))return null;
+  return recipe=>mealTaskCardMatches({avoid:[...new Set([...(task.avoid||[]),...keys])],allergenExclusions:keys,excludedFoods:task.excludedFoods||[],diets:task.diets||[]},recipe);
+}
 export function allergyListRequest(message, session){
   if(!session?.mealTask?.recipeId||session.mealTask.status!=='ready')return false;
   const text=words(message);

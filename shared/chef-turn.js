@@ -5,7 +5,7 @@
 import { cuisinePlace } from './world.js';
 import { hungerBanterLine, isCasualHello, isChefDirectedChat, isFakeHearDish, isMicCheck, isSocialConversation, isWalkThrough, mealForHour, splitMicCheckRequest, stripChefAddress } from './chef-voice.js';
 import { canDispatchRecipeLookup } from './chloe-voice-gate.js';
-import { interpretCookingRequest, kitchenQuestion, QUICK_MINUTES, techniqueQuestion, unrelatedQuestion } from './cooking-intent.js';
+import { cookFollowUp, foodSwap, interpretCookingRequest, kitchenQuestion, QUICK_MINUTES, techniqueQuestion, unrelatedQuestion } from './cooking-intent.js';
 import { softenSpeechTypos } from './chef-conversation.js';
 import { parseWeekPlanMove, parseWeekPlanQuery, parseWeekPlanSave } from './week-plan-agent.js';
 import { lifeCareTurn } from './chloe-care.js';
@@ -823,7 +823,8 @@ export function interpretChefChatTurn(input, context = {}) {
       reason: 'Technique explanation from the written guide, not a recipe lookup.',
     };
   }
-  if (unrelatedQuestion(softened) && kitchenQuestion(softened) && !/\btimer\b/i.test(softened)) {
+  const aboutThisCook = Boolean(previous?.dish || previous?.recipeId) && cookFollowUp(softened);
+  if (aboutThisCook || foodSwap(softened) || (unrelatedQuestion(softened) && kitchenQuestion(softened) && !/\btimer\b/i.test(softened))) {
     return {
       kind: 'chat',
       mode: 'food_question',

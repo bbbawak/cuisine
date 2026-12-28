@@ -11,6 +11,7 @@ import { canSendChloePhoto, isHotOilPhoto } from '../shared/chloe-photo-intent.j
 import { createInstacartList, nearbyInstacartStores } from './grocery-checkout.js';
 import { nearbyInstacartRetailers, nearbyKrogerRetailers } from './shopping-discovery.js';
 import { krogerClientToken, krogerLocationsNear } from './kroger-checkout.js';
+import { planBudgetDinners } from './budget-dinners.js';
 import { findRestaurants } from './restaurant-search.js';
 import { buildGroceryComparison } from './grocery-deals.js';
 import { liveMealLookup, runMealSearch } from './meal-search.js';
@@ -484,7 +485,7 @@ if (database || process.env.VERCEL) {
       const guestChefRead = req.path === '/chef/action' && [
         'search_recipes', 'compare_recipe_ingredients', 'recommend_recipes', 'discover_recipes', 'get_recipe_step',
       ].includes(req.body?.action);
-      const guestTool = req.method === 'POST' && (guestChefRead || ['/chloe/look','/shopping/instacart','/shopping/meal'].includes(req.path));
+      const guestTool = req.method === 'POST' && (guestChefRead || ['/chloe/look','/shopping/instacart','/shopping/meal','/shopping/budget-dinners'].includes(req.path));
       if (guestTool && !req.actor) {
         const bucket = crypto.createHash('sha256').update(String(req.socket.remoteAddress || 'local')).digest('hex');
         if (!await database.consumeLimit(`cuisine-guest:${req.path}:${bucket}`, 12, 3600) ||
@@ -3682,6 +3683,22 @@ app.get('/api/shopping/prices', async (req, res) => {
     writes: comparison.writes,
     speech: comparison.speech,
   });
+});
+
+// Dinners within an amount, priced at a nearby Kroger. The app sends recipes it already screened for this kitchen.
+app.post('/api/shopping/budget-dinners', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    if (database && (!await database.consumeLimit(`budget-dinners:${lookupBucket(req)}`, 10, 3600) || !await database.consumeLimit('budget-dinners:total', 120, 3600))) return res.status(429).json({ error: 'Please wait before checking another budget.' });
+    const ids = (Array.isArray(req.body?.recipeIds) ? req.body.recipeIds : []).map((id) => String(id).slice(0, 200)).slice(0, 9);
+    res.json(await planBudgetDinners({
+      zip: String(req.body?.zip || ''), count: Number(req.body?.count), servings: Number(req.body?.servings), budget: Number(req.body?.budget),
+      recipes: ids.map((id) => bundledRecipeCard(id)).filter(Boolean),
+      clientId: process.env.KROGER_CLIENT_ID, clientSecret: process.env.KROGER_CLIENT_SECRET,
+    }));
+  } catch (error) {
+    res.status(error.status || 502).json({ error: error.status ? error.message : 'I couldn’t check store prices just now. Try again shortly.' });
+  }
 });
 
 app.post('/api/shopping/meal', async (req, res) => {

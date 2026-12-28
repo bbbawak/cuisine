@@ -3,7 +3,7 @@ import {previewChloeCommerceIntent,runChloeCommerceTurn} from '@/lib/chloeCommer
 import { voiceCatalogMatches, hostingIntent, hostingRecipeMatches, kitchenProactiveSuggestion } from '../../../shared/chloe-voice-outcomes.js';
 import { blockedReason } from '@/lib/safety';
 import { dinnerDraftIntent, chooseDinnerDraft, nextDinnerWeekStart, dinnerPreviewEdit } from '../../../shared/chloe-dinner-draft.js';
-import { allergyDisclosure, captureAllergySession, allergyMealDecision, allergyScopeReply, allergyReviewReply, allergyRecipeIsScreened, allergyListRequest } from '../../../shared/chloe-allergy-session.js';
+import { allergyDinnerCheck, allergyDisclosure, captureAllergySession, allergyMealDecision, allergyScopeReply, allergyReviewReply, allergyRecipeIsScreened, allergyListRequest } from '../../../shared/chloe-allergy-session.js';
 import { createLocalVoiceStore, executeLocalPreference, localPreferenceIntent, proactiveEnabled } from '../../../shared/chloe-local-preferences.js';
 import { useLocalVoiceReminders } from '@/features/assistant/useLocalVoiceReminders';
 import { confirmForgetZipAsk, dinnerOnDate, lastTuesdayAsk, lastTuesdayDate } from '../../../shared/chloe-repairs';
@@ -28,8 +28,9 @@ import { acceptTranscript, foreignScriptNoise, normalizeSpokenZip, commandsAfter
 import { transcriptionUpdate } from '../../../shared/chloe-transcription.js';
 import { phase3Ask, phase3CreoleAck, phase3CreoleStep, phase3DiscoveryLine, phase3EruLine, phase3MbongoLine, phase3PantryLine, phase3Second, phase3Shortlist } from '../../../shared/chloe-phase3.js';
 import { phase4Ask, phase4PhotoAsk, phase4Subject } from '../../../shared/chloe-phase4.js';
+import { cookFactsPrompt } from '../../../shared/chloe-cook-facts.js';
 import { namedTimerRequest } from '../../../shared/chloe-voice-pack.js';
-import { foodTalk, interpretCookingRequest } from '../../../shared/cooking-intent.js';
+import { cookFollowUp, foodTalk, interpretCookingRequest } from '../../../shared/cooking-intent.js';
 import {
   mealDecision,
   mealFamily,
@@ -73,7 +74,7 @@ import { AddGroceries } from '@/features/pantry/AddGroceries';
 import { resolveCookDish } from '../../../shared/world';
 import { foodKey, pantryReadiness, recipeForServings, sameFood, type PantryReview } from '../../../shared/pantry-match';
 import { parseWeekPlanSave } from '@/lib/chloePlan';
-import { draftVoiceWeek, readVoiceWeek, saveVoiceWeek, suggestVoiceWeek, type WeekDraft } from '@/lib/weekVoice';
+import { draftVoiceWeek, readVoiceWeek, saveVoiceWeek, budgetDinnerIds, suggestVoiceWeek, type WeekDraft } from '@/lib/weekVoice';
 import { addToPlan, isoDay, startOf, type Meal, type Week } from '@/lib/plan';
 import { useExpiryAlerts } from '@/features/assistant/useExpiryAlerts';
 import { useDinnerPlan } from '@/features/assistant/useDinnerPlan';
@@ -105,6 +106,8 @@ import { useReduceMotion } from '@/kit/useReduceMotion';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/tokens';
 import { requestJson } from '@/lib/http';
+import { orderStatusAsk, peopleAnswer, repeatReplyAsk, zipAnswer } from '../../../shared/chloe-asks.js';
+import { budgetDinnerIntent, budgetGroceryItems } from '../../../shared/budget-dinners.js';
 import { kitchen, type CookOutcome, type CookSession, type PantryItem, type SavedGroceryList } from '@/lib/kitchen';
 import { getApiUrl } from '@/utils/api';
 import { writtenRecipeById, writtenRecipeFor } from '@/lib/catalog';
@@ -138,6 +141,9 @@ import { applyShopList, commerceBlock, shopUtterance } from '../../../shared/chl
 import { IntelligenceSphere } from './IntelligenceSphere';
 import { Waveform } from '@/kit/Waveform';
 
+type BudgetRequest = NonNullable<ReturnType<typeof budgetDinnerIntent>>;
+type WeekRequest = NonNullable<ReturnType<typeof dinnerDraftIntent>>;
+type BudgetPlan = { servings: number; speech: string; unpriced: string[]; recipes: { id: string; title: string; minutes?: number; cuisine?: string; image?: string }[]; lines: { need: string; packages: number; size: string; counted: boolean }[] };
 type VoicePhase = 'idle' | 'listening' | 'thinking' | 'speaking' | 'paused' | 'camera' | 'offline';
 type Line = { id: number; role: 'user' | 'chloe'; text: string; at?: string };
 const THREAD_KEY = 'cuisine.chloe.mode.thread.v1';
@@ -830,16 +836,16 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       }
       return true;
     }
-    const dinnerRequest = dinnerDraftIntent(message);
+    const dinnerRequest = answeredWeek.current || dinnerDraftIntent(message);
     if (dinnerRequest) {
       push('user', message);
       const turn = voiceTurn.current;
       if (sessionRef.current.constraints?.driving) { replyWithRecipeFacts('I’ll prepare that week when you are parked.', spoken); return true; }
       if (weekDraftRef.current) { replyWithRecipeFacts('There is a week draft waiting for your review. Save or discard it first.', spoken); return true; }
+      if (!dinnerRequest.servings) { lifePending.current = { kind: 'week', request: dinnerRequest }; replyWithRecipeFacts('How many people should each dinner serve? Nothing has been saved.', spoken); return true; }
       try {
         const [currentWeek, candidates, quick] = await Promise.all([readVoiceWeek(), suggestVoiceWeek('any', 'dinner', accountId), dinnerRequest.busyDays?.length ? suggestVoiceWeek('any', 'dinner', accountId, { maxMinutes: 30 }) : Promise.resolve({ recipes: [] })]);
         if (epoch !== opening.current || turn !== voiceTurn.current) return true;
-        if (!dinnerRequest.servings) { replyWithRecipeFacts('How many people should each dinner serve? Tell me the number with the week you want to plan. Nothing has been saved.', spoken); return true; }
         const nextStart = dinnerRequest.week === 'next' ? nextDinnerWeekStart(currentWeek.today) : '';
         if (dinnerRequest.week === 'next' && !nextStart) { replyWithRecipeFacts('I couldn’t confirm next week’s dates.', spoken); return true; }
         // The existing calendar stores one active week. Never replace a nonempty different week silently.
@@ -850,11 +856,11 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         if (!selected.ok || !selected.recipes) { replyWithRecipeFacts(selected.error || 'Could not prepare the week.', spoken); return true; }
         const result = await weekAction('draft_week_meals', { recipes: selected.recipes, save_recipes: 'no', start: nextStart });
         if (epoch !== opening.current || turn !== voiceTurn.current) return true;
-        if (!result.ok || !('meals' in result) || !result.meals || result.meals.length !== dinnerRequest.count) {
+        if (!result.ok || !('meals' in result) || !result.meals || result.meals.length !== selected.recipes.length) {
           replyWithRecipeFacts(('error' in result && result.error) || 'The week preview could not be verified.', spoken); return true;
         }
         const titles = result.meals.map(meal => meal.title).join(', ');
-        replyWithRecipeFacts(`Your ${dinnerRequest.count} dinners for ${dinnerRequest.servings} are ready to review${nextStart ? ` for the week starting ${nextStart}` : ''}: ${titles}. Nothing has been saved. ${dinnerRequest.budget ? 'I have not verified store prices against your $' + dinnerRequest.budget + ' budget. ' : ''}Choose Apply plan or say “save week” if you want to apply the preview.`, spoken);
+        replyWithRecipeFacts(`Your ${selected.recipes.length} dinners for ${dinnerRequest.servings} are ready to review${nextStart ? ` for the week starting ${nextStart}` : ''}: ${titles}. Nothing has been saved. ${dinnerRequest.budget ? 'I have not verified store prices against your $' + dinnerRequest.budget + ' budget. ' : ''}Choose Apply plan or say “save week” if you want to apply the preview.`, spoken);
       } catch {
         if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts('I couldn’t verify the published recipes or dates for that plan. Nothing was saved.', spoken);
       }
@@ -1098,6 +1104,30 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     return true;
   };
 
+  // "Do I cover it?" names no food, so it counts as cooking talk only while a recipe is active.
+  const followsThisCook = (message: string) => cookFollowUp(message) && Boolean(
+    entry.current.getCookView?.()?.instruction || entry.current.recipeId || sessionRef.current.activeRecipeId || sessionRef.current.lastTurn?.dish);
+
+  // The open recipe, for a reply whose own instructions would otherwise drop it. A slow lookup falls back to the step on screen.
+  const cookFactsRecipe = useRef<{ key: string; recipe: Recipe } | null>(null);
+  const openCookFacts = async () => {
+    const view = entry.current.getCookView?.() || null;
+    const id = entry.current.recipeId || sessionRef.current.activeRecipeId || '';
+    if (!id && !view?.title) return '';
+    const revision = entry.current.recipeRevision || sessionRef.current.activeRecipeRevision || undefined;
+    const key = `${id}:${revision || ''}`;
+    if (id && cookFactsRecipe.current?.key !== key) {
+      const loaded = await Promise.race([
+        chefApi.recipe(id, revision).catch(() => null),
+        new Promise<null>(resolve => setTimeout(() => resolve(null), 2500)),
+      ]);
+      if (loaded?.recipe) cookFactsRecipe.current = { key, recipe: loaded.recipe };
+    }
+    const recipe = cookFactsRecipe.current?.key === key ? cookFactsRecipe.current.recipe : null;
+    const step = view ?? (sessionRef.current.activeStep != null ? { step: sessionRef.current.activeStep } : null);
+    return cookFactsPrompt(recipe, step, Number(sessionRef.current.activeServings || entry.current.servings) || 0);
+  };
+
   const greetingReply = () => spokenGreetingContext({ disconnected: false });
 
   const localVoiceLine = (message: string, kind: string) => {
@@ -1302,6 +1332,97 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     return true;
   };
 
+  // Requests that need one missing fact first: a ZIP code for prices, or how many people for a week.
+  const lifePending = useRef<{ kind: 'budget'; request: BudgetRequest } | { kind: 'week'; request: WeekRequest } | null>(null);
+  const answeredWeek = useRef<WeekRequest | null>(null);
+  const lifeAsk = (message: string) => orderStatusAsk(message) || repeatReplyAsk(message) || Boolean(budgetDinnerIntent(message))
+    || Boolean(lifePending.current?.kind === 'budget' && zipAnswer(message)) || Boolean(lifePending.current?.kind === 'week' && peopleAnswer(message));
+  const planBudget = async (request: BudgetRequest, zip: string, spoken: boolean) => {
+    const epoch = opening.current, turn = voiceTurn.current;
+    const current = () => epoch === opening.current && turn === voiceTurn.current;
+    if (spoken) { ownedVoice.current = { turn, text: '' }; replyQueue.current?.blockForServerReply(); }
+    setBusy(true); setPhase('thinking');
+    try {
+      const allergies = sessionRef.current.allergies;
+      const recipeIds = await budgetDinnerIds(allergies.length ? allergyDinnerCheck(sessionRef.current) || (() => false) : undefined);
+      const plan = await requestJson<BudgetPlan>(`${getApiUrl()}/api/shopping/budget-dinners`, {
+        method: 'POST', body: JSON.stringify({ zip, count: request.count, servings: request.servings, budget: request.budget, recipeIds }),
+      }, 'I couldn’t check store prices just now. Try again shortly.', 30000);
+      if (!current()) return;
+      showPhaseCards(plan.recipes, plan.servings);
+      const items = budgetGroceryItems(plan);
+      const speech = (request.assumedServings ? plan.speech.replace(/^For (\d+) people:/, 'I planned for $1 people, so tell me if that’s wrong:') : plan.speech)
+        .replace(/ Save this list\?$/, allergies.length ? ` I left out recipes that list ${allergies.join(', ')}, but check labels and cross-contact. Save this list?` : '$&');
+      if (dictatedDraftRef.current || pendingAskRef.current) {
+        replyWithRecipeFacts(speech.replace(/ Save this list\?$/, '') + ' You already have a draft waiting, so I didn’t replace it.', spoken);
+        return;
+      }
+      if (plan.lines.length) {
+        const now = new Date();
+        setDictatedDraft({ id: 'chloe-list-' + now.getTime() + '-' + Math.random().toString(36).slice(2, 8), title: ('Groceries: ' + plan.recipes.map((recipe) => recipe.title).join(', ')).slice(0, 150), savedAt: now.toISOString(), items });
+      }
+      replyWithRecipeFacts(speech, spoken);
+    } catch (error) {
+      if (current()) replyWithRecipeFacts((error instanceof Error && error.message) || 'I couldn’t check store prices just now. Try again shortly.', spoken);
+    } finally {
+      if (current()) { setBusy(false); if (!spoken) finishTyping(); }
+    }
+  };
+  const handleLifeAsk = async (message: string, spoken: boolean) => {
+    if (orderStatusAsk(message)) {
+      push('user', message);
+      replyWithRecipeFacts('Cuisine hasn’t placed any orders for you, and ordering is turned off here, so there’s nothing to track, fix or cancel. If you checked out with a store or a delivery app, that order is in their app.', spoken);
+      return true;
+    }
+    if (repeatReplyAsk(message)) {
+      const lines = linesRef.current;
+      const at = lines.map((line) => line.role).lastIndexOf('chloe');
+      // With nothing said yet, “repeat that” during a cook still means the step on screen.
+      if (at < 0 || !lines.slice(0, at).some((line) => line.role === 'user')) return false;
+      push('user', message);
+      replyWithRecipeFacts(lines[at].text, spoken);
+      return true;
+    }
+    // Foods added one at a time live on the shopping checklist. A draft or saved list in this chat has its own readback.
+    const readsList = groceryReadbackIntent(message) === 'all' || /^(?:show|open|check)(?: me)? (?:my|the) (?:grocery|shopping) list[.!?]*$/i.test(message.trim());
+    if (readsList && !savedListRef.current && !dictatedDraftRef.current && pendingAskRef.current?.name !== 'update_shopping_list') {
+      const epoch = opening.current, turn = voiceTurn.current;
+      push('user', message);
+      const items = await kitchen.shop().catch(() => null);
+      if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+      const open = (items || []).filter((item) => item?.name && !item.done).map((item) => [item.amount, item.name].filter(Boolean).join(' '));
+      replyWithRecipeFacts(!items ? 'I couldn’t open your grocery list just now.' : open.length ? `On your grocery list: ${open.join(', ')}.` : 'Nothing is left to buy on your grocery list.', spoken);
+      return true;
+    }
+    const waiting = lifePending.current;
+    lifePending.current = null;
+    // The week planner does not screen allergies reported in this chat. Priced dinners do, when the allergen has a filter.
+    if (sessionRef.current.allergies.length && (waiting?.kind === 'week' || !allergyDinnerCheck(sessionRef.current))) return false;
+    if (waiting?.kind === 'week') {
+      const people = peopleAnswer(message);
+      if (!people) return false;
+      answeredWeek.current = { ...waiting.request, servings: people };
+      try { return await productionTurn(message, spoken); } finally { answeredWeek.current = null; }
+    }
+    const zipSaid = waiting ? zipAnswer(message) : '';
+    // A named week or busy days belong on the calendar, so the week planner keeps those.
+    const week = dinnerDraftIntent(message);
+    const asked = week && (week.week || week.openDays || week.busyDays.length) ? null : budgetDinnerIntent(message);
+    const request = asked || (zipSaid ? waiting?.request : null);
+    if (!request) return false;
+    push('user', message);
+    if (sessionRef.current.constraints?.driving) { replyWithRecipeFacts('I’ll price those dinners when you are parked.', spoken); return true; }
+    const zip = request.zip || zipSaid || preferredZipRef.current || (/^\d{5}$/.test(sessionRef.current.location || '') ? sessionRef.current.location : '');
+    if (!zip) {
+      lifePending.current = { kind: 'budget', request };
+      nearbyZipPending.current = false;
+      replyWithRecipeFacts(`I can price ${request.count === 1 ? 'a dinner' : `${request.count} dinners`} for ${request.servings} against your $${request.budget}, using real Kroger shelf prices. What ZIP code should I check?`, spoken);
+      return true;
+    }
+    await planBudget(request, zip, spoken);
+    return true;
+  };
+
   const runShopUtterance = async (message: string, spoken: boolean) => {
     // Cuisine never places orders (quotes only), so there is no order history to read. Say where orders live.
     if (/^(?:(?:can you |please )?(?:check|show|track|find)|where(?:'s| is| are)|what(?:'s| is) the status of)\b.*\border(?:s)?\b/i.test(message.trim()) && !/\b(?:place|make|start|submit)\b/i.test(message)) {
@@ -1467,6 +1588,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     if (/\b(?:captions?|voiceover|subtitles?)\b/i.test(content)) { push('user', content); replyWithRecipeFacts('That is a Studio video-editing request, not a grocery change. Open your clip in Studio for review. I haven’t edited or published any media.', false); return; }
     if (allergyDisclosure(content) && await guarded(() => handleAllergyContext(content, false))) return;
     if (await guarded(() => handleLocalPreference(content, false))) return;
+    if (await guarded(() => handleLifeAsk(content, false))) return;
     if (await guarded(() => handleAllergyContext(content, false))) return;
     if (await guarded(() => confirmAdjacentPantry(content, false))) return;
     if (await guarded(() => handleDinnerPreviewEdit(content, false))) return;
@@ -2148,7 +2270,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       browserNoSpeechRetries.current = 0;
       setInterim('');
       // Same filters as live voice: foreign-script noise and room talk get silence, and she keeps listening.
-      if (foreignScriptNoise(heard, { cuisine: String(sessionRef.current.lastTurn?.constraints?.countryName || sessionRef.current.lastTurn?.cuisine || '') }) || (!foodTalk(heard) && !/^(?:yes|yeah|yep|yup|no|nope|okay|ok|sure|next|repeat|back|go back|stop|pause|continue|resume|done|cancel|save|send|thanks?|thank you|hi|hello|hey|good morning|good evening|can you hear|what can you)\b/i.test(heard.trim()))) {
+      if (foreignScriptNoise(heard, { cuisine: String(sessionRef.current.lastTurn?.constraints?.countryName || sessionRef.current.lastTurn?.cuisine || '') }) || (!foodTalk(heard) && !followsThisCook(heard) && !lifeAsk(heard) && !/^(?:yes|yeah|yep|yup|no|nope|okay|ok|sure|next|repeat|back|go back|stop|pause|continue|resume|done|cancel|save|send|thanks?|thank you|hi|hello|hey|good morning|good evening|can you hear|what can you)\b/i.test(heard.trim()))) {
         logVoice('room-talk-ignored', heard.slice(0, 80));
         listenWithBrowser(generation);
         return;
@@ -2384,7 +2506,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         mealTask: sessionRef.current.mealTask,
         hasPendingConfirm: Boolean(dictatedDraftRef.current || pendingAskRef.current || pantryDraftRef.current),
         hasPendingGrocery: Boolean(dictatedDraftRef.current) || pendingAskRef.current?.name === 'update_shopping_list' || Boolean(savedListRef.current),
-      }) || Boolean(allergyDisclosure(said) && !(playingRef.current && isLikelyTtsEcho(said,last?.text||''))) || Boolean(singleNamedTimerIntent(said) && !(playingRef.current && isLikelyTtsEcho(said,last?.text||''))) || Boolean(localPreferenceIntent(said, localPreferencePending.current) && !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || Boolean(previewChloeCommerceIntent(said,accountId) && !(playingRef.current && isLikelyTtsEcho(said,last?.text||''))) || Boolean(diningIntent(said)) || Boolean(groceryOrderIntent(said)) || Boolean(nearbyZipPending.current && /^\s*\d{5}\s*[.!]?\s*$/.test(said)) || Boolean(priceTalk) || Boolean(inventoryThread.current.active && pantryProgressIntent(said) &&
+      }) || Boolean(allergyDisclosure(said) && !(playingRef.current && isLikelyTtsEcho(said,last?.text||''))) || Boolean(singleNamedTimerIntent(said) && !(playingRef.current && isLikelyTtsEcho(said,last?.text||''))) || Boolean(localPreferenceIntent(said, localPreferencePending.current) && !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || Boolean(previewChloeCommerceIntent(said,accountId) && !(playingRef.current && isLikelyTtsEcho(said,last?.text||''))) || Boolean(diningIntent(said)) || (lifeAsk(said) && !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || (followsThisCook(said) && !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || Boolean(groceryOrderIntent(said)) || Boolean(nearbyZipPending.current && /^\s*\d{5}\s*[.!]?\s*$/.test(said)) || Boolean(priceTalk) || Boolean(inventoryThread.current.active && pantryProgressIntent(said) &&
         !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || (inventoryThread.current.awaitingItems && (isIngredientList(said)
         || /^(?:i|we) (?:still )?have /i.test(said)
         || (inventoryThread.current.checkIngredient && /^(?:\d|one\b|two\b|three\b|four\b|five\b)/i.test(said)))));
@@ -2428,6 +2550,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       if (/\b(?:captions?|voiceover|subtitles?)\b/i.test(said)) { push('user', said); replyWithRecipeFacts('That is a Studio video-editing request, not a grocery change. Open your clip in Studio for review. I haven’t edited or published any media.', true); return; }
       if (allergyDisclosure(said) && await handleAllergyContext(said, true)) return;
       if (await handleLocalPreference(said, true)) return;
+      if (await handleLifeAsk(said, true)) return;
       if (await handleAllergyContext(said, true)) return;
       if (await confirmAdjacentPantry(said, true)) return;
       if (await handleDinnerPreviewEdit(said, true)) return;
@@ -2666,14 +2789,17 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       }
       // Only food, cooking, shopping or planning talk (or her name) reaches the model. Anything else was
       // probably said to someone else in the room; answering it produced invented cooking advice.
-      if (!foodTalk(said)) { logVoice('room-talk-ignored', said.slice(0, 80)); return; }
+      if (!foodTalk(said) && !followsThisCook(said) && !lifeAsk(said)) { logVoice('room-talk-ignored', said.slice(0, 80)); return; }
       push('user', said);
       ownedVoice.current = null;
       dropModelCaption.current = false;
+      const factsTurn = voiceTurn.current;
+      const cookFacts = await openCookFacts();
+      if (realtime.current !== connection || factsTurn !== voiceTurn.current) return;
       connection.send({
         type: 'response.create',
         response: {
-          instructions: spokenInstructions('Answer the cook’s last sentence about cooking in American English only. Do not mention language or translation. Do not say you see a pot, a stove, a sauce, or food simmering, and do not invent how long anything has cooked.'),
+          instructions: spokenInstructions('Answer the cook’s last sentence about cooking in American English only. Do not mention language or translation. Do not say you see a pot, a stove, a sauce, or food simmering, and do not invent how long anything has cooked.' + cookFacts),
         },
       });
       return;
@@ -3172,7 +3298,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
 
   const handleInventoryTurn = async (message: string, spoken: boolean) => {
     // "I have eggs, spinach and onions. What can I cook?" names foods and asks for ideas in one turn.
-    const trailingAsk = message.match(/^(.+?)[.!,;]?\s+(?:so )?(?:what (?:can|could|should) (?:i|we) (?:cook|make)(?: with (?:that|those|them|it|these))?|any ideas)\s*[?.!]*$/i);
+    const trailingAsk = message.match(/^(.+?)[.!,;]?\s+(?:so )?(?:what (?:can|could|should) (?:i|we) (?:cook|make)(?: with (?:that|those|them|it|these))?|any ideas|surprise (?:me|us))\s*[?.!]*$/i);
     const stated = trailingAsk ? trailingAsk[1].trim() : message;
     const brief = pantryMealBrief(message);
     let intent = brief || trailingAsk ? { kind: 'ideas' as const } : inventoryIntent(message);

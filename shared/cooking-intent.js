@@ -226,7 +226,29 @@ export function kitchenQuestion(text) {
   if (!asked) return false;
   if (/^what (?:can|could|do) you (?:do|help)|^how can you help|^what are you able to do/i.test(asked)) return true;
   if (/^how long (?:does|will|would|should) (?:it|this|that) (?:take|cook|need)\b/i.test(asked)) return true;
-  return KITCHEN_QUESTION.test(asked);
+  return KITCHEN_QUESTION.test(asked) || cookFollowUp(asked);
+}
+
+// Short follow-ups that name no food: "Do I cover it?", "How much water?", "I burned it", "Now what?".
+// They only make sense about the dish being cooked, so voice accepts them only while a recipe is active.
+// Each pattern must match the whole sentence, so room talk that merely starts the same way stays out.
+const COOK_FOLLOW_UP = [
+  /^(?:(?:can|could|would) you )?(?:please )?(?:repeat|say) (?:that|it)(?: again)?(?: please)?$/,
+  /^(?:how|when) (?:do|will|would|can) i (?:know|tell) (?:when |if |that )?(?:it|it's|its|they|they're)(?: is| are)? (?:ready|done|cooked|finished)$/,
+  /^(?:do|should|can|must) i (?:need to |have to )?(?:cover|stir|flip|turn|drain|rinse|wash|peel|soak|strain|reduce|reheat|chill|rest|mix|whisk|knead|chop|slice|season|taste|uncover) (?:it|them|this|that)(?: now| first| yet| again)?$/,
+  /^how (?:much|many) (?:more )?(?:water|broth|stock|liquid|of (?:it|that|them)|do i (?:need|add|use|put(?: in)?))$/,
+  /^how (?:hot|thick|thin|big|small|fine|often|high|low)(?: should (?:it|they|that) be| do i (?:cut|chop|slice|stir|flip|turn) (?:it|them))?$/,
+  /^how (?:much longer|long)(?: (?:for|now|left|do i (?:wait|leave it|cook it|cook them)))?$/,
+  /^(?:is|are) (?:it|that|this|they|those) (?:enough|too (?:much|little|thick|thin|hot|wet|dry|dark)|ready|supposed to (?:look|smell|be) (?:like )?(?:that|this))$/,
+  /^(?:so |okay |ok )?(?:now what|what now|what next|what's next|what do i do (?:now|next)|what comes next|then what)$/,
+  /^what (?:about|if it's|if there are|if we are) (?:for |just )?(?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|twelve) (?:people|of us|guests)$/,
+  /^(?:i|i've|i have|i think i|i think i've) (?:just )?(?:burned|burnt|overcooked|undercooked|spilled|dropped|forgot to (?:stir|cover|drain|season)) (?:it|them|that)$/,
+  /^(?:it|it's|they|they're)(?: is| are)?(?: still| getting| starting to)? (?:stick(?:ing)?|burn(?:ing)?|smoking|bubbling|splitting|curdling|curdled|boiling over|too (?:thick|thin|watery|dry|wet|dark))$/,
+];
+export function cookFollowUp(text) {
+  const asked = tidy(text).toLowerCase().replace(/[’]/g, "'").replace(/[?!.,]+/g, ' ').replace(/\s+/g, ' ').trim()
+    .replace(/^(?:(?:oh|no|oops|uh|um|ok|okay|so|and|wait) )+(?=\S)/, '');
+  return Boolean(asked) && COOK_FOLLOW_UP.some((pattern) => pattern.test(asked));
 }
 
 // Spoken words reach Chloe's model only when they are about food, cooking, shopping or planning,
@@ -237,6 +259,12 @@ export function foodTalk(text) {
   if (/\bchloe\b/i.test(asked) || /^(?:please )?(?:add|remove|buy|get me)\b/i.test(asked)) return true;
   return KITCHEN_REQUEST.test(asked) || KITCHEN_QUESTION.test(asked) || dishToken(asked)
     || /\b(?:timer|step|steps|list|store|stores|price|prices|order|orders|deliver(?:y|ed)?|pickup|plan|menu|guests?|servings?|serve|taste|heat|boil(?:ing)?|simmer(?:ing)?|cooking|recipe)\b/i.test(asked);
+}
+
+/** "Not chicken, fish." / "Fish instead." answers the last suggestion; it is not a dish called "not chicken fish". */
+export function foodSwap(text) {
+  const asked = tidy(text).toLowerCase().replace(/[.!?]+$/, '');
+  return /^(?:no,? )?not (?:the |any )?[a-z]+(?: [a-z]+)?(?:(?:,|\.| but)? (?:maybe |make it )?[a-z]+(?: [a-z]+)?)?$|^(?:no,? )?(?:maybe |make it )?[a-z]+(?: [a-z]+)? instead$/.test(asked) && foodTalk(asked);
 }
 
 export function unrelatedQuestion(text) {

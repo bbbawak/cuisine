@@ -79,6 +79,30 @@ describe('Chloe real-room fixes (owner transcript, Dec 27)', () => {
     }
   });
 
+  it('keeps food-free cooking follow-ups during a cook, and only as whole sentences', async () => {
+    const { cookFollowUp } = await import('../../shared/cooking-intent.js');
+    const { voiceTurnRoute } = await import('../../shared/chloe-voice-stage1.js');
+    const previous = { kind: 'cook', mode: 'guide', dish: 'Jollof Rice', recipeId: 'jollof-rice' };
+    for (const said of ['How do I know when it is ready?', 'Do I cover it?', 'Can you repeat that?', 'I burned it', 'Oh no, I’ve burned it.', 'What about for six people?', 'How much water?', 'Now what?', 'Is that enough?', 'Should I stir it?', 'It’s sticking.', 'How long?']) {
+      assert.equal(cookFollowUp(said), true, said);
+      assert.notEqual(voiceTurnRoute(said, { previous }).kind, 'general', said);
+    }
+    for (const said of ['Is it no? Mm.', 'What is the Saturday.', 'what about work switch here?', 'How long is the drive?', 'I lost it', 'Can you repeat the question for him?', 'Is that enough money for the bus?', 'I dropped it off at school', 'Wait, wait, wait, how many bottles do you get him?']) {
+      assert.equal(cookFollowUp(said), false, said);
+    }
+  });
+
+  it('puts the open recipe back into a voice reply, scaled to the servings on screen', async () => {
+    const { cookFactsPrompt } = await import('../../shared/chloe-cook-facts.js');
+    const recipe = { title: 'Jollof Rice', servings: 6, ingredients: [{ name: 'broth', amount: '2', unit: 'cups' }], steps: ['Blend.', 'Cover and cook.'] };
+    const prompt = cookFactsPrompt(recipe, { title: 'Jollof Rice', step: 1, instruction: 'Cover and cook.' }, 3);
+    assert.match(prompt, /"dish":"Jollof Rice"/);
+    assert.match(prompt, /"currentStep":2/);
+    assert.match(prompt, /1 cups broth/);
+    assert.match(cookFactsPrompt(null, { title: 'Eru', step: 0, instruction: 'Wash the leaves.' }), /Wash the leaves/);
+    assert.equal(cookFactsPrompt(null, null), '');
+  });
+
   it('treats a bare "what should I cook?" as ideas for today, not a pantry check', async () => {
     const { mealPlanningIntent } = await import('../../shared/chloe-meal-task.js');
     assert.equal(mealPlanningIntent('What should I cook?'), 'today');

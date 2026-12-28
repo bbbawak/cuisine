@@ -1,4 +1,5 @@
 import { liveMealLookup, runMealSearch } from './meal-search.js';
+import { withoutInventedPrices } from '../shared/budget-dinners.js';
 import { mealBasketSpeech, mealShoppingList } from '../shared/meal-basket.js';
 import { topicAside } from '../shared/chloe-production.js';
 import { weatherForecast, weatherForPlace } from './chloe-weather.js';
@@ -1417,7 +1418,10 @@ export async function runAgent({ openai, model, message, history = [], context =
     messages.push(reply);
     if (!reply.tool_calls?.length) {
       const recipes = [...tools.seen.values()].filter((recipe) => shown.has(recipe.id)).slice(0, 6).map((recipe) => ({ id: recipe.id, title: recipe.title, cuisine: recipe.cuisine || '', minutes: Number(recipe.minutes) || null, image: recipe.image || '', source: recipe.source || '' }));
-      return { reply: text(reply.content, 2000), recipes, cooks, actions: dedupe(actions), used };
+      // The model has no shelf prices. A web lookup it cites is the only source for an amount nobody said.
+      const said = [message, ...history.map((line) => line.content)].join('\n');
+      const written = used.includes('search_food_web') ? reply.content : withoutInventedPrices(reply.content, said);
+      return { reply: text(written, 2000), recipes, cooks, actions: dedupe(actions), used };
     }
     const routed = interpretChefChatTurn(message, { previous: priorFromHistory(history, context) });
     const researchingCulture = /\b(?:origin|history|come from|comes from|where .* from|traditional|food fact)\b/i.test(message);

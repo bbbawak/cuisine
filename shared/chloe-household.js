@@ -65,7 +65,7 @@ export function householdAsk(message, previous = null) {
   if (/\bdo i soak these beans\b/.test(text)) return { action: 'teach', skill: 'beans' };
   if (/\brice mushy\b/.test(text)) return { action: 'teach', skill: 'mushy-rice' };
   if (/\bsauce is too thick\b/.test(text)) return { action: 'teach', skill: 'thick-sauce' };
-  if (/\bburned the garlic\b/.test(text)) return { action: 'teach', skill: 'burned-garlic' };
+  if (/\bburn(?:ed|t) (?:the|my|our) garlic\b/.test(text)) return { action: 'teach', skill: 'burned-garlic' };
   if (/^repeat that slower$/.test(text)) return { action: 'teach', skill: 'slower' };
 
   if (/\bpartner hates fish\b/.test(text)) return { action: 'people', kind: 'dislike', who: 'partner', food: 'fish' };
