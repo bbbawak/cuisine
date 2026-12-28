@@ -12,11 +12,11 @@ describe('phone scroll reveal', () => {
   it('brings a block in as it enters from the bottom', () => {
     const range = revealRange({ ...page, top: 1500 });
     assert.equal(progress(range, 700), 0);
-    assert.equal(progress(range, 760), 0.5);
+    assert.equal(progress(range, 700 + REVEAL_DISTANCE / 2), 0.5);
     assert.equal(progress(range, 700 + REVEAL_DISTANCE), 1);
   });
   it('always finishes by the end of the page, even for a short last block', () => {
-    for (const height of [10, 40, 119, 120, 900]) {
+    for (const height of [10, 40, 119, REVEAL_DISTANCE, 900]) {
       const range = revealRange({ ...page, top: page.content - height });
       assert.equal(progress(range, page.content - page.view), 1, `a last block ${height} high`);
     }
