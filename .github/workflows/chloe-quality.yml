@@ -54,6 +54,8 @@ jobs:
           node --test scripts/check-chloe-env.test.mjs
           npm run check:env
           test -z "$(git ls-files | grep -E '(^|/)\.env$')"
+      # The database check makes a short test video.
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Database setup and account checks
         run: npm run test:database-backend
       - name: Known problems in backend packages

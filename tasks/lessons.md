@@ -45,3 +45,4 @@
 - Before blaming a change for a browser failure, run the same tests on the commit before it, in a separate worktree with its own ports.
 - Mocha loads files written for `node:test` but does not count them, so a failure is silent. `npm test` in `backend` still has this gap; use `npm run test:unit` from the project root. Check that every test file appears in the results.
 - Run the suites once with no `.env` file. That is how CI starts, and it exposed a startup crash.
+- Each GitHub job starts on its own new computer. Install tools such as ffmpeg in every job that uses them, and check a new workflow with those tools hidden from PATH.
