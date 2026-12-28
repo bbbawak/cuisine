@@ -252,3 +252,18 @@ Expected behavior: every page uses one look (white and light gray, Inter, one bl
 - [ ] The first weekly plan on an idle server loads every recipe and can take about 20 s.
 
 Production before this: `e8474b19` as `dpl_3ZJHwHBP9d7ctzWdZ6h5iKQFZAEx`. The version before that is `dpl_CHuTaAPuewCBU77Ebkyv9quFdEq2`.
+
+## Reels, phone app and Chloe's voice — December 28, 2026
+
+Expected behavior: a cook can post a reel, the phone apps have the scroll effects and can be built, and Chloe does not get stuck in silence.
+
+- [x] Reel browser test (local fixture for the database and storage; real routes, ffmpeg, review and playback code): upload, private preview, consent, review, play, save, reopen, withdraw.
+- [x] Saved reels appear in Saved posts & reels. Likes and comments are still not stored for reviewed reels, so the buttons are hidden.
+- [x] Chloe retries live voice once after a slow or failed connection. Checked with recorded speech in Chrome, locally with a forced failure and on the live site without one.
+- [x] Phone scroll effects (`src/kit/ScrollMotion.tsx`). Both phone bundles compile. Looked at in a browser with the phone code switched on, not on a phone.
+- [x] Checks: unit 1,847 of 1,848 (one 15 ms timing test failed on an overloaded computer, then passed 5 of 5 alone), integration 105, security 54, missions 15, browser 205 of 207 with the 2 Duet failures fixed and rerun.
+- [x] Live: `dpl_7FhPb6vistTo369Z978K1caKVPvY`. Roll back to `dpl_DhvVa5SHKgNpgHTpVjjvStrePYde`.
+- [ ] Android app: the `Phone app` check on GitHub must build it and open it on an emulator. Pending.
+- [ ] iPhone app: needs the owner's Expo and Apple sign-in. LiveKit's start-up call is also missing from the iPhone app. Not started.
+- [ ] Posting a reel on the live site: not tried, because it creates real data that a reviewer must handle.
+- [ ] Chloe on the owner's own microphone and speakers: only the owner can confirm.
