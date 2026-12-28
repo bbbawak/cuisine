@@ -2246,6 +2246,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   const browserVoiceOn = useRef(false);
   const browserVoiceGeneration = useRef(0);
   const browserNoSpeechRetries = useRef(0);
+  const retryLiveVoice = useRef(true);
   const unclearLiveTurns = useRef(0);
   const browserRecognition = () => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return null;
@@ -2299,7 +2300,17 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       setInterim('');
       if (browserNoSpeechRetries.current < 6) {
         browserNoSpeechRetries.current += 1;
-        setNote('Still listening through your browser. Go ahead whenever you’re ready.');
+        // Live voice may only have been slow to connect. Go back to it once instead of staying on the backup.
+        if (browserNoSpeechRetries.current === 2 && retryLiveVoice.current) {
+          retryLiveVoice.current = false;
+          logVoice('retry-live-voice');
+          stopBrowserVoice();
+          setNote('Trying live voice again…');
+          void startRealtimeRef.current();
+          return;
+        }
+        setNote(browserNoSpeechRetries.current < 2 ? 'Still listening through your browser. Go ahead whenever you’re ready.'
+          : 'I can’t hear you yet. Check that your browser is using the right microphone, or type here.');
         // Allow the ended recognizer to be released before opening another one.
         setTimeout(() => { if (browserVoiceCurrent(generation)) listenWithBrowser(generation); }, 150);
       } else browserVoiceFailed(generation, 'I didn’t catch that. Tap the microphone to retry, or type.');
@@ -2370,6 +2381,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     unclearLiveTurns.current += 1;
     if (unclearLiveTurns.current < 2 || !keepListening.current || !browserRecognition()) return false;
     unclearLiveTurns.current = 0;
+    retryLiveVoice.current = false; // live voice connected but could not make out this microphone
     logVoice('switch-to-browser-voice');
     stopRealtime();
     keepListening.current = false;
@@ -3136,6 +3148,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       if (!playbackBlocked.current) setNote(resumedAfterDrop ? 'Voice reconnected. You can keep talking.' : '');
       updateMicBlocked(false);
       setMicHelp(false);
+      retryLiveVoice.current = true;
       logVoice('realtime-ready');
       return true;
     } catch (error) {
