@@ -581,8 +581,11 @@ export function recipePlaces(recipeId) {
   return dish.countries.map((code) => countryByCode(code)?.name).filter(Boolean);
 }
 
+let dishByRecipe = null;
 export function dishKnowledge(recipeId) {
-  const dish = DISHES.find((item) => item.recipeId === recipeId);
+  // The first dish that names a recipe is the one that counts.
+  if (!dishByRecipe) dishByRecipe = new Map([...DISHES].reverse().map((item) => [item.recipeId, item]));
+  const dish = dishByRecipe.get(recipeId);
   if (!dish) return null;
   return {
     names: [...new Set([dish.name, ...(dish.aliases || [])])],

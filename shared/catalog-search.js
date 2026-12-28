@@ -596,10 +596,11 @@ function searchCatalogBody(recipes, options = {}) {
   const knownIngredientWords = new Set(available.flatMap(recipe => readOf(recipe).foods ||= [...new Set((recipe.ingredients || []).flatMap(item => words(item.name)))]));
   const exactDish = Boolean(needle) && available.some(recipe => [recipe.title, ...(recipe.aliases || [])].some(name => foldSearch(name) === needle));
   const hits = (token, text) => knownIngredientWords.has(token) ? sameFood(token).some(name => text.includes(name)) : tokenHits(token, text);
-  const pool = available.filter((recipe) => !country || chosen).filter((recipe) => !chosen || classifications(recipe).cuisines.some((name) => countryOf(name) === chosen.name) || classifications(recipe).countries.some((name) => foldSearch(name) === foldSearch(chosen.name) || name.toUpperCase() === chosen.code));
+  const labelsOf = (recipe) => readOf(recipe).labels ||= classifications(recipe);
+  const pool = available.filter((recipe) => !country || chosen).filter((recipe) => !chosen || labelsOf(recipe).cuisines.some((name) => countryOf(name) === chosen.name) || labelsOf(recipe).countries.some((name) => foldSearch(name) === foldSearch(chosen.name) || name.toUpperCase() === chosen.code));
   const aliases = new Set(found.dishes.map((dish) => dish.recipeId).filter(Boolean));
   const filtered = pool.filter((recipe) => {
-    const labels = classifications(recipe);
+    const labels = labelsOf(recipe);
     if (!matchesRecipeSource(recipe, source)) return false;
     const required = String(ingredients || '').slice(0, 500).split(',').map((name) => name.trim()).filter(Boolean);
     if (!required.every((name) => words(name).length > 0 && (recipe.ingredients || []).some((item) => words(name).every((token) => words(item.name).includes(token))))) return false;
@@ -619,7 +620,7 @@ function searchCatalogBody(recipes, options = {}) {
   let ranked = filtered.map((recipe) => {
     const title = foldSearch(recipe.title);
     const names = [...(dishKnowledge(recipe.id)?.names || []), ...(recipe.aliases || [])];
-    const labels = Object.values(classifications(recipe)).flat();
+    const labels = Object.values(labelsOf(recipe)).flat();
     // Equipment describes how to cook; it does not establish the identity of a dish.
     // For example, eggs plus a tart pan do not make Quiche Lorraine an egg tart.
     const read = readOf(recipe);
@@ -682,11 +683,11 @@ function searchCatalogBody(recipes, options = {}) {
     }
   }
   const seenCompletions = new Set();
+  const spoken = foldSearch(String(options.askedQuery || query)).split(' ').filter((word) => word.length >= 3 && !['with', 'and', 'the', 'for', 'from', 'without'].includes(word));
   const completions = needle.length < 2 ? [] : names.filter((name) => {
     const folded = foldSearch(name);
     if (!folded || folded === needle || seenCompletions.has(folded)) return false;
     // A longer phrase is completed as a whole. "pepper with goat meat and" never offers "Bell pepper".
-    const spoken = foldSearch(String(options.askedQuery || query)).split(' ').filter((word) => word.length >= 3 && !['with', 'and', 'the', 'for', 'from', 'without'].includes(word));
     const hit = spoken.length >= 2 ? spoken.every((word) => words(name).some((item) => item.startsWith(word))) : folded.startsWith(needle) || words(name).some((word) => word.startsWith(needle));
     if (hit) seenCompletions.add(folded);
     return hit;

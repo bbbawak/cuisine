@@ -587,8 +587,22 @@ function shownKnowledge(knowledge) {
   return { ...knowledge, names: (knowledge.names || []).filter((name) => !MISSPELLINGS.has(String(name).toLowerCase())) };
 }
 
+// The checks read only the recipe itself, so the same content is checked once. A search re-reads every match from the
+// database, and checking each one again was a large part of the wait. Each caller gets its own copy.
+const checkedRecipes = new Map();
 function attachQuality(recipe) {
   if (!recipe || typeof recipe !== 'object') return recipe;
+  const key = JSON.stringify(recipe);
+  let ready = checkedRecipes.get(key);
+  if (!ready) {
+    ready = checkQuality(recipe);
+    if (checkedRecipes.size >= 1500) checkedRecipes.delete(checkedRecipes.keys().next().value);
+    checkedRecipes.set(key, ready);
+  }
+  return { ...ready, quality: { ...ready.quality }, contract: { ...ready.contract } };
+}
+
+function checkQuality(recipe) {
   const authored = recipe.author === 'ChefBuddy' ? { ...recipe, author: '', aiAssisted: true } : recipe;
   // "Home cooking" is the fallback when no cuisine is known; it is not shown as if it were one.
   const named = authored.cuisine === 'Home cooking' ? { ...authored, cuisine: '' } : authored;
