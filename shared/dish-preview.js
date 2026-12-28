@@ -24,10 +24,23 @@ function forms(token) {
   return [token, ...(FAMILY[token] || [])];
 }
 
+// The same few typed words meet the same dish words thousands of times in one lookup, so each pair is worked out once.
+let scores = new Map();
 function wordScore(token, word) {
+  const key = `${token} ${word}`;
+  let score = scores.get(key);
+  if (score === undefined) scores.set(key, score = scoreWord(token, word));
+  return score;
+}
+function isDish(token) {
+  let known = scores.get(token);
+  if (known === undefined) scores.set(token, known = exactDishes(token).length > 0);
+  return known;
+}
+function scoreWord(token, word) {
   if (token === word) return 0;
   // Koki is already a dish, so it is not a misspelling of Tavë kosi.
-  if (exactDishes(token).length) return 100;
+  if (isDish(token)) return 100;
   // "gith" suggests Githeri. "ric" suggests rice. A different word that merely shares letters, such as "with", does not.
   if (token.length >= 3 && word.startsWith(token) && word.length > token.length && !cuisinePlace(word)) return 1;
   // "arroz" can suggest a rice dish, after dishes whose names actually start with arroz.
@@ -37,6 +50,12 @@ function wordScore(token, word) {
   return 100;
 }
 
+// Every word used in a dish or alias name. "Beef" is one of them, so it is not a misspelling of "beet".
+let nameWords = null;
+function knownWord(token) {
+  if (!nameWords) nameWords = new Set(dishRecords().flatMap((dish) => [dish.name, ...(dish.aliases || [])]).flatMap((name) => foldSearch(name).split(' ')));
+  return forms(token).some((form) => nameWords.has(form));
+}
 function scoreDish(tokens, dish) {
   const names = [dish.name, ...(dish.aliases || [])];
   let best = 100;
@@ -94,6 +113,7 @@ function placeRow(choice) {
 }
 
 export function previewDishes(query, limit = 8, recipes = []) {
+  scores = new Map();
   const asked = String(query || '').trim().slice(0, 120);
   const needle = foldSearch(asked);
   const dishPrefix = needle.length >= 3 && dishRecords().some((dish) =>
@@ -130,11 +150,12 @@ export function previewDishes(query, limit = 8, recipes = []) {
   }
   if (!tokens.length) return { suggestions: [], related: [], corrected: '', total: 0, mealNote: '' };
   const ranked = [];
-  let corrected = '';
+  const spelledRight = tokens.every(knownWord);
   for (const dish of dishes) {
     const scored = scoreDish(tokens, dish);
+    // A near spelling of a word that is already right is only a loose suggestion, listed last.
+    if (scored.score === 1 && spelledRight) scored.score = 13;
     if (scored.score >= 100) continue;
-    if (scored.score <= 1 && foldSearch(scored.label) !== tokens.join(' ')) corrected = corrected || scored.label;
     const recipeId = place && dish.countryCodes.length > 1 ? '' : dish.recipeId || '';
     ranked.push({
       id: dish.id, label: scored.label, kind: 'dish', aliases: dish.aliases || [], recipeId, available: Boolean(recipeId), score: scored.score, cuisines: dish.countries || [], minutes: null, image: dish.image || '', ingredients: [], servings: null, related: dish.related || [],
@@ -159,6 +180,8 @@ export function previewDishes(query, limit = 8, recipes = []) {
       related.push({ id: found.id, label: found.name, kind: 'dish', aliases: found.aliases || [], recipeId: found.recipeId || '', available: Boolean(found.recipeId), score: 9, cuisines: found.countries || [], minutes: null, image: found.image || '', ingredients: [], servings: null });
     }
   }
-  if (exact.length) corrected = foldSearch(asked) === foldSearch(exact[0].label) ? '' : exact[0].label;
+  // A corrected spelling has as many words as were typed: "biriyani" is Biryani, not Egg Biryani.
+  const respelled = exact.find((item) => foldSearch(item.label).split(' ').length === tokens.length);
+  const corrected = !respelled || foldSearch(asked) === foldSearch(respelled.label) ? '' : respelled.label;
   return { suggestions, related, corrected, total: ranked.length, mealNote: '' };
 }

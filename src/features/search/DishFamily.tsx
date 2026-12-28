@@ -47,7 +47,7 @@ export function DishFamily({ family, onDraft }: { family: DishFamilyView; onDraf
   return <View style={{ gap: 12 }}>
     {family.cuisine ? <Text style={{ color: colors.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{family.cuisine}</Text> : null}
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-      {family.members.map((member) => <StyleCard key={member.id} member={member} wide={wide} reduce={reduce} onPress={() => open(member)} />)}
+      {family.members.map((member) => <StyleCard key={`${member.id}:${member.name}`} member={member} wide={wide} reduce={reduce} onPress={() => open(member)} />)}
     </View>
   </View>;
 }

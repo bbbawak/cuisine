@@ -81,4 +81,9 @@ describe('curated dish preview', () => {
     const soups = names('soup').suggestions;
     assert.ok(new Set(soups.map((item) => item.cuisines[0])).size >= 4);
   });
+  it('does not treat an ordinary food word as a misspelled dish', () => {
+    for (const word of 'rice beans chicken soup eggs fish pasta bread stew salad pie okra cheese beef noodles potato banana corn lamb pork plantain lentils'.split(' ')) assert.equal(names(word).corrected, '', word);
+    assert.equal(names('jellof').corrected, 'Jollof');
+    assert.equal(names('biriyani').corrected, 'Biryani');
+  });
 });
