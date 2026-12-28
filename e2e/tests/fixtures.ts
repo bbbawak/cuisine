@@ -26,6 +26,15 @@ export const test = base.extend<{ pageErrors: string[]; onboarded: boolean }>({
         if (!page.isClosed() && !/has been closed|Test ended/.test(String(error))) throw error;
       }
     });
+    // Private reel uploads go straight from the browser to storage. Tests send them to the local stand-in.
+    await page.addInitScript((api) => {
+      const send = window.fetch.bind(window);
+      window.fetch = (input, init) => {
+        const url = String(input instanceof Request ? input.url : input);
+        const upload = /^https:\/\/[a-z]+\.supabase\.co\/(storage\/v1\/object\/upload\/sign\/.+)$/.exec(url);
+        return upload ? send(`${api}/e2e-storage/${upload[1]}`, init) : send(input, init);
+      };
+    }, API);
     if (onboarded) await page.addInitScript(() => localStorage.setItem('chefbuddy.onboarded', '1'));
     await use(errors);
     await page.unrouteAll({ behavior: 'ignoreErrors' });

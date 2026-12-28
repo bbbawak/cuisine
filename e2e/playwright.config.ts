@@ -31,13 +31,15 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: 'node index.js',
+      // Reels need Supabase, so the test server runs them on local storage instead.
+      command: 'node --import ../e2e/reel-service.hook.mjs index.js',
       cwd: path.join(root, 'backend'),
       port: API_PORT,
       // Dish pages and Community need a database, so each run gets an empty temporary one.
       env: { PORT: String(API_PORT), DATA_DIR: data, CUISINE_DATABASE: '1', CUISINE_DB_DIR: path.join(data, 'db'), NODE_ENV: 'e2e' },
       reuseExistingServer: false,
-      timeout: 120_000,
+      // Filling the empty database takes about a minute of processor time, longer on a busy computer.
+      timeout: 300_000,
     },
     {
       command: `npx expo start --web --port ${METRO_PORT}`,

@@ -48,3 +48,11 @@
 - Each GitHub job starts on its own new computer. Install tools such as ffmpeg in every job that uses them, and check a new workflow with those tools hidden from PATH.
 - Do not dismiss an old failing browser test as outdated wording until its page has been looked at. One of them was showing a live search bug.
 - A word that people use correctly is not a misspelling. Check spelling fixes against a list of ordinary food words.
+
+## A moved feature needs every place that reads it (December 28, 2026)
+
+- Mistake: reels moved to their own store, but the Saved page still looked only among ordinary posts, so a saved reel vanished. The stale browser test would have shown it, and was dismissed as outdated. Prevention: follow a new kind of item through save, reopen, share and remove, in one test.
+- React Native Web 0.19 does not turn `accessibilityState.checked` into `aria-checked`. Every checkbox, radio and switch needs both.
+- The phone app had not been compiled since LiveKit was added, and could not be. A web build proves nothing about the phone app; the `Phone app` check on GitHub builds and opens it.
+- An effect that finishes behind the tab bar cannot be seen. Look at a picture taken in the middle of the movement.
+- A new test database takes about a minute of processor time to fill. A test server that has not started yet on a busy computer is not a failure.

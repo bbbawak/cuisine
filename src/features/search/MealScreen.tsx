@@ -217,7 +217,7 @@ export function MealScreen() {
         <Text style={muted}>{checked.length} of {ingredients.length} checked</Text>
         {ingredients.map((item) => {
           const on = checked.includes(item.key);
-          return <Pressable key={item.key} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => setChecked((current) => on ? current.filter((key) => key !== item.key) : [...current, item.key])} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          return <Pressable key={item.key} accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => setChecked((current) => on ? current.filter((key) => key !== item.key) : [...current, item.key])} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: on ? colors.accent : colors.line, backgroundColor: on ? colors.accent : 'transparent' }} />
             <Text style={{ color: colors.text, fontSize: 16, flex: 1 }}>{item.name}{amountText(item.amount, item.unit) ? `  ${amountText(item.amount, item.unit)}` : ''}</Text>
             <Text style={{ ...muted, fontSize: 12 }}>{item.from.join(', ')}</Text>

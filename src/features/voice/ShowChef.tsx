@@ -114,7 +114,7 @@ export function ShowChef(props: ShowChefProps) {
           ) : (
             <View style={{ gap: 10 }}>
               <Image accessibilityLabel="The photo you are about to send" source={{ uri: picked.image }} style={{ width: 120, height: 120, borderRadius: 12, backgroundColor: colors.surfaceSoft }} resizeMode="cover" />
-              <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: consented }} onPress={() => setConsented((value) => !value)} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', minHeight: 44 }}>
+              <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: consented }} aria-checked={consented} onPress={() => setConsented((value) => !value)} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', minHeight: 44 }}>
                 <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: consented ? colors.accentFill : colors.line, backgroundColor: consented ? colors.accentFill : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                   {consented ? <Text style={{ color: colors.onAccent, fontFamily: 'Inter_700Bold' }}>✓</Text> : null}
                 </View>

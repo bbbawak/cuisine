@@ -1604,6 +1604,7 @@ export function AssistantDock() {
           accessibilityRole="switch"
           accessibilityLabel={aloud ? 'Sound on' : 'Sound off'}
           accessibilityState={{ checked: aloud }}
+          aria-checked={aloud}
           onPress={() => {
             const next = !aloud;
             setAloud(next);
