@@ -123,7 +123,8 @@ import { wantsStudioRecording } from '../../../shared/studio-facts';
 import { foodSafetyReply, resumeAfterDisconnect, returnFromAside, spokenGreetingContext, steakSaltMeasure, toolFailureReply, topicAside } from '../../../shared/chloe-production.js';
 import { GREETING, hungerBanterLine, categoryIdeasLine, chefLine, clarifyHearOrEatLine, isCasualHello, isEmergencyTalk, isFakeHearDish, isMicCheck, isSeriousTalk, isSocialConversation, mealIdeasLine, spiceComfortCraving, spiceComfortCatalog, spiceComfortLine, micCheckLine, naturalGreeting, seriousLine, splitMicCheckRequest } from '../../../shared/chef-voice.js';
 import { advanceCookGuide, confirmedGuideUpdate, restoreCookGuide } from '../../../shared/cook-guide.js';
-const spokenInstructions = (instructions: string) => `Answer in English. Do not mention language. You cannot see the kitchen. ${instructions}`;
+import { LANGUAGE_NAMES, languageAsk, languageNotice, readAloud, soundsForeign } from '../../../shared/chloe-language.js';
+import { useWakeLock } from '@/lib/wakeLock';
 import {
   DECIDE_PROMPT,
   decideAskCuisineLine,
@@ -395,6 +396,13 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
   const closePhoto = () => { setPhotoRequest(null); setPhotoDraft(''); setLiveCookingCamera(false); };
   const pickingPhoto = useRef(false);
   const sessionRef = useRef(emptyChloeSession());
+  // One language for the whole conversation. It changes only when the cook plainly asks, never because of
+  // a dish, a transcript or an old turn, and every new visit starts in English.
+  const replyLanguage = useRef<'en' | 'fr' | 'ht'>('en');
+  const spokenInstructions = (instructions: string) => `Answer in ${replyLanguage.current === 'en' ? 'English' : LANGUAGE_NAMES[replyLanguage.current]}. Do not mention language. You cannot see the kitchen. ${instructions}`;
+  // Words spoken so far in each live reply, to stop one that drifts out of English.
+  const replyWords = useRef(new Map<string, string>());
+  const languageFixedTurn = useRef(-1);
   /** Device ZIP only after the cook said yes to remember. Empty means ask again. */
   const preferredZipRef = useRef('');
   // Read ingredient amounts in the cook’s chosen units, like the recipe page.
@@ -513,6 +521,9 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
 
   const voiceEngineRef = useRef(voiceEngine);
   voiceEngineRef.current = voiceEngine;
+  // A sleeping screen stops the microphone and drops the call, so stay awake while she is connecting,
+  // listening or talking. Pausing or closing Chloe lets the screen sleep normally again.
+  useWakeLock(open && phase !== 'paused' && (voiceEngine !== 'off' || phase === 'listening' || phase === 'thinking' || phase === 'speaking'));
   const logVoice = (event: string, detail = '') => {
     voiceLog.current = [...voiceLog.current, { at: Date.now(), event, detail: detail.slice(0, 160) }].slice(-40);
     if (typeof window !== 'undefined') {
@@ -549,14 +560,12 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         pendingPlan: weekDraftRef.current?.placements.map(({ recipe, date, meal, cookFor }) => ({ title: recipe.title, date, meal, servings: cookFor })),
       }),
       diet: dietaryContext,
-      replyLanguage: sessionRef.current.lastTurn?.constraints?.replyLanguage === 'ht' || sessionRef.current.lastTurn?.constraints?.replyLanguage === 'fr'
-        ? sessionRef.current.lastTurn.constraints.replyLanguage
-        : 'en',
+      replyLanguage: replyLanguage.current,
       cuisine: sessionRef.current.lastTurn?.constraints?.countryName || sessionRef.current.lastTurn?.cuisine || '',
       history: [...(entry.current.history || []), ...linesRef.current.map(({ role, text }) => ({
         role: role === 'chloe' ? 'assistant' as const : 'user' as const,
         text: text.slice(0, 900),
-      }))].slice(-HISTORY_LIMIT),
+      }))].filter(({ text }) => replyLanguage.current !== 'en' || !soundsForeign(text)).slice(-HISTORY_LIMIT),
     };
   };
 
@@ -1182,11 +1191,11 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     const cuisine = sessionRef.current.lastTurn?.constraints?.countryName || sessionRef.current.lastTurn?.cuisine || '';
     const hint = transcriptionUpdate({
       cuisine,
-      language: sessionRef.current.lastTurn?.constraints?.replyLanguage || 'en',
+      language: replyLanguage.current,
     });
     if (hint && realtime.current) {
       realtime.current.send(hint);
-      logVoice('transcription-language', String(sessionRef.current.lastTurn?.constraints?.replyLanguage || 'en'));
+      logVoice('transcription-language', replyLanguage.current);
     }
   };
 
@@ -1625,6 +1634,26 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     return true;
   };
 
+  // Follows a plain request to change language. Returns true when that was the whole request (back to English).
+  const followLanguageAsk = (message: string, spoken: boolean) => {
+    const asked = languageAsk(message);
+    if (!asked) return false;
+    const changed = asked !== replyLanguage.current;
+    replyLanguage.current = asked;
+    if (changed && realtime.current) {
+      const cuisine = sessionRef.current.lastTurn?.constraints?.countryName || sessionRef.current.lastTurn?.cuisine || '';
+      const hint = transcriptionUpdate({ cuisine, language: asked, relock: true });
+      if (hint) realtime.current.send(hint);
+      realtime.current.send(languageNotice(asked));
+      logVoice('reply-language', asked);
+    }
+    // “Speak English. What’s for dinner?” still needs its question answered.
+    if (asked !== 'en' || message.trim().split(/[.!?]+\s+\S/).length > 1) return false;
+    push('user', message);
+    replyWithRecipeFacts('Okay, I’ll stay in English.', spoken);
+    return true;
+  };
+
   const answer = async (asked: string, mayContinue?: () => boolean) => {
     const spoken = false;
     // A typed/action-button turn supersedes a browser-recognition session.
@@ -1641,6 +1670,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     if (stepRecall) { push('user',content); replyWithRecipeFacts(stepRecall,false); return; }
     const urgent = foodSafetyReply(content);
     if (urgent) { push('user', content); replyWithRecipeFacts(urgent, false); return; }
+    if (followLanguageAsk(content, false)) return;
     if (/\b(?:captions?|voiceover|subtitles?)\b/i.test(content)) { push('user', content); replyWithRecipeFacts('That is a Studio video-editing request, not a grocery change. Open your clip in Studio for review. I haven’t edited or published any media.', false); return; }
     if (allergyDisclosure(content) && await guarded(() => handleAllergyContext(content, false))) return;
     if (await guarded(() => handleLocalPreference(content, false))) return;
@@ -2337,7 +2367,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       browserNoSpeechRetries.current = 0;
       setInterim('');
       // Same filters as live voice: foreign-script noise and room talk get silence, and she keeps listening.
-      if (foreignScriptNoise(heard, { cuisine: String(sessionRef.current.lastTurn?.constraints?.countryName || sessionRef.current.lastTurn?.cuisine || '') }) || (!foodTalk(heard) && !followsThisCook(heard) && !lifeAsk(heard) && !/^(?:yes|yeah|yep|yup|no|nope|okay|ok|sure|next|repeat|back|go back|stop|pause|continue|resume|done|cancel|save|send|thanks?|thank you|hi|hello|hey|good morning|good evening|can you hear|what can you)\b/i.test(heard.trim()))) {
+      if (foreignScriptNoise(heard, { cuisine: String(sessionRef.current.lastTurn?.constraints?.countryName || sessionRef.current.lastTurn?.cuisine || '') }) || (!languageAsk(heard) && !foodTalk(heard) && !followsThisCook(heard) && !lifeAsk(heard) && !/^(?:yes|yeah|yep|yup|no|nope|okay|ok|sure|next|repeat|back|go back|stop|pause|continue|resume|done|cancel|save|send|thanks?|thank you|hi|hello|hey|good morning|good evening|can you hear|what can you)\b/i.test(heard.trim()))) {
         logVoice('room-talk-ignored', heard.slice(0, 80));
         listenWithBrowser(generation);
         return;
@@ -2563,7 +2593,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         rememberedChannel: sessionRef.current.constraints?.pricingChannel || 'pickup',
         awaitingItems: sessionRef.current.constraints?.awaitingPriceItems === true,
       }) || zipRememberIntent(said, { awaitingRemember: awaitingZipRemember }) || confirmForgetZipAsk(said);
-      const directed = keepListening.current && (admitChloeAudio(said, {
+      const directed = keepListening.current && (Boolean(languageAsk(said) && !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || admitChloeAudio(said, {
         active: true,
         spoken: last?.text || '',
         playbackRecent: playingRef.current || Date.now() - playbackStoppedAt.current < 2500,
@@ -2615,6 +2645,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       if (!playbackBlocked.current) setNote('');
       const urgent = foodSafetyReply(said);
       if (urgent) { push('user', said); replyWithRecipeFacts(urgent, true); return; }
+      if (followLanguageAsk(said, true)) return;
       if (/\b(?:captions?|voiceover|subtitles?)\b/i.test(said)) { push('user', said); replyWithRecipeFacts('That is a Studio video-editing request, not a grocery change. Open your clip in Studio for review. I haven’t edited or published any media.', true); return; }
       if (allergyDisclosure(said) && await handleAllergyContext(said, true)) return;
       if (await handleLocalPreference(said, true)) return;
@@ -2695,7 +2726,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       const groceryOwned = Boolean(priceTalk) || Boolean(groceryOrderIntent(said)) || (nearbyZipPending.current && /^\s*\d{5}\s*[.!]?\s*$/.test(said));
       if (plan.route === 'local' && !groceryOwned) {
         // Room talk that isn't food and isn't addressed to Chloe gets silence, not "not a recipe request".
-        if (plan.kind === 'general' && !foodTalk(said)) { logVoice('room-talk-ignored', said.slice(0, 80)); return; }
+        if (plan.kind === 'general' && !foodTalk(said) && !languageAsk(said)) { logVoice('room-talk-ignored', said.slice(0, 80)); return; }
         speakLocalTurn(said, plan.kind);
         return;
       }
@@ -2867,10 +2898,26 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       connection.send({
         type: 'response.create',
         response: {
-          instructions: spokenInstructions('Answer the cook’s last sentence about cooking in American English only. Do not mention language or translation. Do not say you see a pot, a stove, a sauce, or food simmering, and do not invent how long anything has cooked.' + cookFacts),
+          instructions: spokenInstructions('Answer the cook’s last sentence about cooking in ' + LANGUAGE_NAMES[replyLanguage.current] + ' only. Do not mention language or translation. Do not say you see a pot, a stove, a sauce, or food simmering, and do not invent how long anything has cooked.' + cookFacts),
         },
       });
       return;
+    } else if (type === 'response.output_audio_transcript.delta' || type === 'response.audio_transcript.delta') {
+      const id = String(event.response_id || '');
+      const heard = (replyWords.current.get(id) || '') + String(event.delta || '');
+      replyWords.current.set(id, heard);
+      const turn = responseTurns.current.get(id) ?? voiceTurn.current;
+      if (replyLanguage.current !== 'en' || turn !== voiceTurn.current || languageFixedTurn.current === turn || !soundsForeign(heard)) return;
+      // She was asked for English and is not speaking it: stop, and say it once more in English.
+      languageFixedTurn.current = turn;
+      logVoice('reply-drifted-language');
+      if (event.item_id) captions.current.add(String(event.item_id));
+      const owned = ownedVoice.current?.turn === turn ? ownedVoice.current.text : '';
+      const connection = realtime.current;
+      connection?.send({ type: 'response.cancel' });
+      connection?.send({ type: 'output_audio_buffer.clear' });
+      connection?.send({ type: 'response.create', response: owned ? readAloud(owned)
+        : { instructions: spokenInstructions('Answer the cook’s last sentence in American English only.') } });
     } else if (type === 'response.created') {
       if (roomSpeech.current.awaiting) roomSpeech.current.responseStartedForSpeech = true;
       if (event.response?.id) {
@@ -2899,6 +2946,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       if (keepListening.current && !replyQueue.current?.activeTurn()) setPhase('listening');
     } else if (type === 'response.done') {
       respondingRef.current = false;
+      replyWords.current.delete(String(event.response?.id || ''));
       logVoice('response-done', String(event.response?.status || ''));
       if (event.response?.status === 'cancelled' || event.response?.status === 'canceled') {
         replyQueue.current?.settleCancelled(String(event.response?.id || ''));
@@ -3285,9 +3333,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     connection.send({
       type: 'response.create',
       response: {
-        instructions: exact
-          ? 'Say exactly these words and then stop: ' + JSON.stringify(message)
-          : spokenInstructions('Tell the cook this in your own words. Keep every amount, time, temperature, dish name, and result. Do not add a price, a save, an order, or a view of the stove that is not written here: ' + JSON.stringify(message)),
+        ...(exact ? readAloud(message) : { instructions: spokenInstructions('Tell the cook this in your own words. Keep every amount, time, temperature, dish name, and result. Do not add a price, a save, an order, or a view of the stove that is not written here: ' + JSON.stringify(message)) }),
       },
     });
   };
@@ -4066,7 +4112,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
           detail: [recipe.cuisine, simplified ? 'Simplified' : ''].filter(Boolean).join(' · '),
         }],
       });
-      const hint = transcriptionUpdate({ cuisine: recipe.cuisine || '', language: 'en' });
+      const hint = transcriptionUpdate({ cuisine: recipe.cuisine || '', language: replyLanguage.current });
       if (hint && realtime.current) {
         realtime.current.send(hint);
         logVoice('transcription-hint', recipe.cuisine || '');
@@ -5507,6 +5553,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     setWeekSaved(false);
     AsyncStorage.multiRemove([threadKey, sessionKey]).catch(() => undefined);
     sessionRef.current = emptyChloeSession();
+    replyLanguage.current = 'en';
     const wasLive = Boolean(realtimeAbort.current || realtime.current || wasBrowserVoice);
     stopRealtime();
     keepListening.current = true;

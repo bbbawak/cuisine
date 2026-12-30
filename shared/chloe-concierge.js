@@ -3,6 +3,7 @@
 
 import { dishRecords } from './world.js';
 import { chloePhotoSubject } from './chloe-photo-intent.js';
+import { languageAsk } from './chloe-language.js';
 
 const MINUTES = { five: 5, eight: 8, ten: 10, fifteen: 15, twenty: 20, thirty: 30 };
 
@@ -43,7 +44,8 @@ export function conciergeAsk(message) {
   }
   if (!text) return null;
 
-  if (/\b(?:switch|talk|speak|answer|continue) (?:to|in) (?:haitian creole|kreyol)\b/.test(text) || /\bcan we switch to haitian creole\b/.test(text)) {
+  const language = languageAsk(message);
+  if (language === 'ht' && !/\b(?:ann?|annou|pale) (?:pale )?kreyol\b|\bki premye etap\b/.test(text)) {
     const cooking = /\b(?:dine|dinner|de moun|pou de|no oven|pa gen fou)\b/.test(text);
     return reply('language', cooking
       ? 'Wi, ann pale kreyòl. Ou ka fè diri kole ak pwa pou de moun. W ap bezwen yon chodyè ak yon recho. Ou vle m ba w resèt la?'
@@ -52,7 +54,7 @@ export function conciergeAsk(message) {
       constraints: { replyLanguage: 'ht', guests: cooking ? 2 : null, gearMissing: cooking ? ['oven'] : [] },
     });
   }
-  if (/^(?:say it in english|switch back to english|answer in english)$/.test(text)) {
+  if (language === 'en') {
     return reply('language', 'Okay, I’ll continue in English.', { id: '04', constraints: { replyLanguage: 'en' } });
   }
 

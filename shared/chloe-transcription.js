@@ -19,10 +19,11 @@ export function transcriptionPrompt({ cuisine = '' } = {}) {
 }
 
 /** Mid-session hint for the current transcriber. gpt-4o-mini-transcribe accepts a prompt, not a keyword list. */
-export function transcriptionUpdate({ cuisine = '', language = 'en' } = {}) {
+export function transcriptionUpdate({ cuisine = '', language = 'en', relock = false } = {}) {
   const prompt = transcriptionPrompt({ cuisine });
   const unlocked = language === 'ht' || language === 'fr';
-  if (!prompt && !unlocked) return null;
+  // Going back to English must say so, or the open session keeps guessing the language.
+  if (!prompt && !unlocked && !relock) return null;
   return {
     type: 'session.update',
     session: {

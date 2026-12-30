@@ -1,6 +1,8 @@
 // Phase 2 reasoning. These turns are exact replies, not dish titles.
 // A price, a save, or a started cook is never claimed from this layer.
 
+import { languageAsk } from './chloe-language.js';
+
 function fold(text) {
   return String(text || '')
     .toLowerCase()
@@ -38,7 +40,7 @@ export function phase2Ask(message, previous = null) {
   const dish = String(previous?.dish || previous?.pick || '');
   const ideas = Array.isArray(previous?.ideas) ? previous.ideas.filter(Boolean) : [];
 
-  if (/\b(?:continue|switch|talk|speak|answer) (?:to|in) french\b/.test(text)) {
+  if (languageAsk(message) === 'fr') {
     return {
       id: '038',
       kind: 'chat',

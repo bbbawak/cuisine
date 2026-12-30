@@ -58,3 +58,9 @@
 - A new test database takes about a minute of processor time to fill. A test server that has not started yet on a busy computer is not a failure.
 - React Native's own `URL` throws on `hostname` and `origin`. `src/lib/phoneSetup.native.js` loads the full version first; put other missing browser features there.
 - A phone check must read the current screen. A failed screen read left the old file in place, and the check reported the previous screen.
+
+## Spoken replies and language (December 29, 2026)
+
+- Mistake: the reply language was kept on the last turn, so it vanished, stuck or came back from an old visit. Prevention: conversation-wide settings live outside `lastTurn`, and a switch needs a whole-sentence request.
+- Mistake: "Say exactly these words" was sent with the conversation in view, and the voice model answered the cook itself. Prevention: use `readAloud()`, which gives it only the script, and compare the spoken caption with the sent text in a real voice run.
+- An open WebRTC call keeps the computer awake but not its display. Voice screens need their own wake lock. Test it in a visible browser: headless Chrome and Playwright's `permissions` option both refuse it.

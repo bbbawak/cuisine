@@ -267,3 +267,19 @@ Expected behavior: a cook can post a reel, the phone apps have the scroll effect
 - [ ] iPhone app: needs the owner's Expo and Apple sign-in. LiveKit's start-up call is also missing from the iPhone app. Not started.
 - [ ] Posting a reel on the live site: not tried, because it creates real data that a reviewer must handle.
 - [ ] Chloe on the owner's own microphone and speakers: only the owner can confirm.
+
+## Chloe keeps one language and keeps the screen on — December 29, 2026
+
+Report: Chloe changes language at random, goes off, and the screen goes dark after a moment.
+
+- [x] One reply language per conversation (`shared/chloe-language.js`). It changes only on a plain request, survives later turns, and starts in English each visit. "Switch to French toast" is a dish.
+- [x] "Speak English", "English please", "stop changing languages" and similar all return to English, and the open voice session is told.
+- [x] A live reply that drifts out of English is stopped and said once more in English.
+- [x] Checked wording is read aloud exactly. Before, the voice model could answer by itself and drop the checked recipe.
+- [x] The screen stays awake while Chloe is connecting, listening or talking, on the web and in the phone apps, and may sleep when she is paused or closed.
+
+Evidence
+- Local, real voice service, recorded questions: checked recipes read word for word; "Switch to French toast" answered in English; French only after "Continue in French"; English again after "Speak English".
+- Local, real Chrome on macOS: `pmset` listed "Blink Wake Lock" (NoDisplaySleep) while she was open and it was released on Stop. No dark frame in the recordings of opening, talking and closing (light theme).
+- Unit 1,853, integration 105, security 54, missions 15, type check and design checks pass.
+- Not checked: a real phone, and the drift stop against a real drifting reply (only its detector is tested; none drifted in these runs).
