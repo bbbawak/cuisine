@@ -12,7 +12,7 @@ const pairs = [
   ['text','background'], ['text','surface'], ['textMuted','background'], ['textMuted','surface'], ['textMuted','surfaceSoft'],
   ['accent','accentSoft'], ['onAccent','accentFill'], ['onCta','cta'], ['washInk','wash'], ['washInk','washEnd'],
   ['washMuted','wash'], ['washMuted','washEnd'], ['wash','lime'], ['gold','background'], ['gold','goldSoft'],
-  ['error','errorSoft'], ['warning','warningSoft'], ['success','successSoft'], ['onAccent','error'],
+  ['error','errorSoft'], ['warning','warningSoft'], ['success','successSoft'], ['onAccent','error'], ['text','accentSoft'], ['text','goldSoft'], ['text','successSoft'], ['text','warningSoft'], ['accent','background'], ['accent','surface'], ['textMuted','accentSoft'], ['gold','surface'], ['success','background'], ['warning','background'],
 ];
 for (const [name,colors] of Object.entries(themes)) {
   test(name+' primary text, states and actions meet 4.5:1', () => {

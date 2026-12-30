@@ -62,17 +62,17 @@ export function DiscoverPlaces() {
       </View>
       <TextInput accessibilityLabel="Search dishes, countries, or cuisines" value={query} onChangeText={setQuery} onSubmitEditing={go}
         placeholder="Search a country or a dish" placeholderTextColor={colors.textMuted}
-        style={{ minHeight: 52, borderRadius: 999, paddingHorizontal: 18, color: colors.text, backgroundColor: colors.surfaceSoft, fontFamily: 'Inter_500Medium', fontSize: 16 }} />
+        style={{ minHeight: 52, borderRadius: 999, paddingHorizontal: 18, color: colors.text, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, fontFamily: 'Inter_500Medium', fontSize: 16 }} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {PLACES.map((item) => {
           const on = item.cuisine === selected.cuisine;
           return <Pressable key={item.cuisine} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => setPlace(item.cuisine)}
-            style={{ minHeight: 40, borderRadius: 999, paddingHorizontal: 16, justifyContent: 'center', backgroundColor: on ? colors.accentFill : colors.surface }}>
+            style={{ minHeight: 44, borderRadius: 999, paddingHorizontal: 16, justifyContent: 'center', backgroundColor: on ? colors.accentFill : colors.surface }}>
             <Text style={{ color: on ? colors.onAccent : colors.text, fontFamily: 'Inter_600SemiBold' }}>{item.title}</Text>
           </Pressable>;
         })}
         <Pressable accessibilityRole="button" accessibilityLabel="All countries" onPress={() => router.push('/home/atlas' as never)}
-          style={{ minHeight: 40, borderRadius: 999, paddingHorizontal: 16, justifyContent: 'center', backgroundColor: colors.surface }}>
+          style={{ minHeight: 44, borderRadius: 999, paddingHorizontal: 16, justifyContent: 'center', backgroundColor: colors.surface }}>
           <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>All countries</Text>
         </Pressable>
       </ScrollView>
@@ -109,7 +109,7 @@ export function DiscoverPlaces() {
         {plates.slice(1, 6).map((recipe) => (
           <Pressable key={recipe.id} accessibilityRole="link" accessibilityLabel={recipe.title} onPress={() => router.push(`/home/recipe/${recipe.id}` as never)} style={{ width: 168, gap: 8 }}>
             <View style={{ height: 210, borderRadius: 20, overflow: 'hidden', backgroundColor: colors.surfaceSoft }}>
-              {recipe.image ? <FadeImage uri={recipe.image} label={recipe.title} decorative slot={360} style={{ width: '100%', height: '100%' }} /> : null}
+              {recipe.image ? <FadeImage uri={recipe.image} label={recipe.title} decorative slot={360} style={{ width: '100%', height: '100%' }} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 }}><Icon name="utensils" size={24} color={colors.accent} /><Text style={{ color: colors.textMuted, fontFamily: 'Inter_500Medium', fontSize: 12 }}>Photo unavailable</Text></View>}
             </View>
             <Text numberOfLines={2} style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 16 }}>{recipe.title}</Text>
           </Pressable>

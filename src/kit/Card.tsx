@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Photo } from '@/kit/Photo';
+import { Icon } from '@/kit/Icon';
 import { useReduceMotion } from '@/kit/useReduceMotion';
 import { SoftIconButton } from '@/kit/Premium';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -15,6 +17,8 @@ export function Card({ children }: { children: React.ReactNode }) {
         styles.card,
         {
           backgroundColor: colors.surface,
+          borderColor: colors.line,
+          borderWidth: 1,
         },
       ]}
     >
@@ -83,8 +87,9 @@ export function RecipeCard({
       <Card>
         <View style={[styles.photo, tall ? styles.photoFeatured : dense ? styles.photoRow : null, { backgroundColor: colors.surfaceSoft }]}>
           {imageUrl && !imageFailed ? (
-            <Image
-              source={{ uri: imageUrl }}
+            <Photo
+              uri={imageUrl}
+              width={dense ? 240 : tall ? 720 : 480}
               style={[StyleSheet.absoluteFill, { transform: [{ scale: lift ? 1.035 : 1 }] }]}
               resizeMode="cover"
               onError={() => setFailedUrl(imageUrl)}
@@ -92,8 +97,8 @@ export function RecipeCard({
             />
           ) : (
             <View style={styles.plate} accessibilityLabel={`Image unavailable for ${title}`}>
-              <Text style={[styles.plateMark, { color: colors.accent }]}>◌</Text>
-              <Text style={[styles.plateText, { color: colors.textMuted }]}>Cuisine</Text>
+              <View style={[styles.plateIcon, { backgroundColor: colors.accentSoft }]}><Icon name="utensils" size={28} color={colors.accent} /></View>
+              <Text style={[styles.plateText, { color: colors.textMuted }]}>Photo unavailable</Text>
             </View>
           )}
           {category ? (
@@ -136,7 +141,7 @@ const styles = StyleSheet.create({
   photoFeatured: { height: 260 },
   photoRow: { height: 96 },
   plate: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  plateMark: { fontSize: 42, lineHeight: 44 },
+  plateIcon: { width: 56, height: 56, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   plateText: { fontSize: 13, fontWeight: '600' },
   copy: { padding: 18, gap: 7 },
   copyDense: { padding: 14, gap: 4 },
