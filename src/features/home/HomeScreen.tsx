@@ -66,18 +66,18 @@ export function HomeScreen() {
   const { width } = useWindowDimensions();
 
   const large=width>=1024;
-  const tools=[{label:'Plan your week',detail:'Meals & prep',icon:'cal',href:'/home/meal-plan'},{label:'Groceries',detail:'Shopping lists',icon:'cart',href:'/cookbook/shopping'},{label:'Pantry',detail:'Use what you have',icon:'basket',href:'/kitchen'},{label:'Dining out',detail:'Explore nearby',icon:'utensils',href:'/home/dining'}] as const;
+  const tools=[{label:'Plan your week',detail:'Meals & prep',icon:'cal',href:'/home/meal-plan',tone:colors.accentSoft,ink:colors.accent},{label:'Groceries',detail:'Shopping lists',icon:'cart',href:'/cookbook/shopping',tone:colors.goldSoft,ink:colors.gold},{label:'Pantry',detail:'Use what you have',icon:'basket',href:'/kitchen',tone:colors.successSoft,ink:colors.success},{label:'Dining out',detail:'Explore nearby',icon:'utensils',href:'/home/dining',tone:colors.warningSoft,ink:colors.warning}] as const;
   const headline = { fontFamily: 'Inter_700Bold', color: colors.text, fontSize: large ? 56 : 36, lineHeight: large ? 60 : 40, letterSpacing: large ? -2.4 : -1.4 } as const;
   return <Page title="Home" bare wide>
     <Rise>
       <View style={{ alignItems: 'center', gap: large ? 14 : 10, paddingTop: large ? 24 : 14 }}>
         <Text style={{ fontFamily: 'Inter_600SemiBold', color: colors.accent, fontSize: large ? 21 : 17 }}>{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</Text>
-        <Text accessibilityRole="header" style={{ fontFamily: 'Inter_700Bold', textAlign: 'center', fontSize: large ? 96 : width < 360 ? 46 : 54, lineHeight: large ? 98 : width < 360 ? 48 : 56, letterSpacing: large ? -4.8 : -2.4, color: colors.text }}>Your daily{'\n'}kitchen.</Text>
+        <Text accessibilityRole="header" style={{ fontFamily: 'Inter_700Bold', textAlign: 'center', fontSize: large ? 82 : width < 360 ? 42 : 52, lineHeight: large ? 88 : width < 360 ? 46 : 56, letterSpacing: large ? -3.6 : -2.0, color: colors.text }}>Your daily{'\n'}kitchen.</Text>
       </View>
     </Rise>
     <PhotoFan meal={meal} large={large} />
     <Rise index={1}>
-      <View style={{ gap: 14, zIndex: 2, borderRadius: 28, padding: large ? 28 : 18, backgroundColor: colors.surface, width: '100%', maxWidth: 760, alignSelf: 'center' }}>
+      <View style={{ gap: 14, zIndex: 2, borderRadius: 28, padding: large ? 28 : 18, backgroundColor: colors.accentSoft, borderWidth: 1, borderColor: colors.line, width: '100%', maxWidth: 760, alignSelf: 'center' }}>
         <ChloePanel wide={large} />
         <HomeSearch />
       </View>
@@ -88,8 +88,8 @@ export function HomeScreen() {
         <Pressable accessibilityRole="link" onPress={() => router.push('/explore')} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ fontFamily: 'Inter_500Medium', fontSize: 17, color: colors.accent }}>Explore all ›</Text></Pressable>
       </View>
       <View accessibilityLabel="Choose a meal" style={{ flexDirection: 'row', alignSelf: 'flex-start', padding: 4, borderRadius: 999, backgroundColor: colors.surfaceSoft }}>
-        {(['breakfast', 'lunch', 'dinner'] as const).map((part) => <Pressable key={part} accessibilityRole="button" accessibilityState={{ selected: meal === part }} onPress={() => setMeal(part)} style={{ minHeight: 44, paddingHorizontal: 20, borderRadius: 999, justifyContent: 'center', backgroundColor: meal === part ? colors.background : 'transparent' }}>
-          <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 15, color: meal === part ? colors.text : colors.textMuted }}>{part[0].toUpperCase() + part.slice(1)}</Text>
+        {(['breakfast', 'lunch', 'dinner'] as const).map((part) => <Pressable key={part} accessibilityRole="button" accessibilityState={{ selected: meal === part }} onPress={() => setMeal(part)} style={{ minHeight: 44, paddingHorizontal: 20, borderRadius: 999, justifyContent: 'center', backgroundColor: meal === part ? colors.accentFill : 'transparent' }}>
+          <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 15, color: meal === part ? colors.onAccent : colors.textMuted }}>{part[0].toUpperCase() + part.slice(1)}</Text>
         </Pressable>)}
       </View>
       <MealShelf key={meal} meal={meal} title={meal === 'breakfast' ? 'Breakfast today' : meal === 'lunch' ? 'Lunch ideas' : 'Dinner tonight'} note="Three ideas. Something for the time you have." />
@@ -97,20 +97,21 @@ export function HomeScreen() {
     <View style={{ gap: large ? 28 : 18, marginTop: large ? 72 : 36 }}>
       <Text accessibilityRole="header" style={headline}>Make it happen.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: large ? 20 : 12 }}>
-        {tools.map((tool) => <Pressable key={tool.href} accessibilityRole="link" accessibilityLabel={tool.label} onPress={() => router.push(tool.href as never)} style={{ flexBasis: large ? '22%' : '45%', flexGrow: 1, minHeight: large ? 220 : 160, padding: large ? 28 : 20, borderRadius: 28, backgroundColor: colors.surface, justifyContent: 'space-between', gap: 14 }}>
-          <Icon name={tool.icon} size={large ? 38 : 30} color={colors.accent} />
+        {tools.map((tool) => <Pressable key={tool.href} accessibilityRole="link" accessibilityLabel={tool.label} onPress={() => router.push(tool.href as never)} style={{ flexBasis: large ? '22%' : '45%', flexGrow: 1, minHeight: large ? 194 : 148, padding: large ? 24 : 16, borderRadius: 26, backgroundColor: tool.tone, justifyContent: 'space-between', gap: 12 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><View style={{ width: 52, height: 52, borderRadius: 18, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }}><Icon name={tool.icon} size={26} color={tool.ink} /></View><Icon name="arrowRight" size={18} color={colors.textMuted} /></View>
           <View style={{ gap: 4 }}>
             <Text style={{ fontFamily: 'Inter_700Bold', fontSize: large ? 24 : 19, lineHeight: large ? 28 : 23, letterSpacing: -0.7, color: colors.text }}>{tool.label}</Text>
-            <Text style={{ fontFamily: 'Inter_500Medium', fontSize: 15, lineHeight: 20, color: colors.textMuted }}>{tool.detail}</Text>
+            <Text style={{ fontFamily: 'Inter_500Medium', fontSize: 15, lineHeight: 20, color: colors.text }}>{tool.detail}</Text>
           </View>
         </Pressable>)}
       </View>
     </View>
-    <View style={{ borderRadius: 32, marginTop: large ? 72 : 36, paddingVertical: large ? 88 : 48, paddingHorizontal: 24, alignItems: 'center', gap: 16, backgroundColor: colors.wash }}>
+    <View style={{ borderRadius: 32, marginTop: large ? 72 : 36, paddingVertical: large ? 72 : 48, paddingHorizontal: 24, alignItems: 'center', gap: 16, overflow: 'hidden', backgroundColor: colors.wash }}>
+      <LinearGradient pointerEvents="none" colors={[colors.wash, colors.washEnd]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFillObject} />
       <IntelligenceSphere phase="idle" size={large ? 120 : 88} />
       <Text accessibilityRole="header" style={[headline, { color: colors.washInk, textAlign: 'center' }]}>Cook hands-free.</Text>
       <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: large ? 21 : 18, lineHeight: large ? 29 : 25, letterSpacing: -0.3, textAlign: 'center', color: colors.washMuted, maxWidth: 520 }}>Ask Chloe what to make, what comes next, or how to fix it. Just talk.</Text>
-      <Pressable accessibilityRole="link" onPress={() => router.push('/home/meet-chloe' as never)} style={{ minHeight: 48, paddingHorizontal: 24, borderRadius: 999, justifyContent: 'center', backgroundColor: colors.accentFill }}><Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 17, color: colors.onAccent }}>Meet Chloe</Text></Pressable>
+      <Pressable accessibilityRole="link" onPress={() => router.push('/home/meet-chloe' as never)} style={{ minHeight: 48, paddingHorizontal: 24, borderRadius: 999, justifyContent: 'center', backgroundColor: colors.lime }}><Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 17, color: colors.wash }}>Meet Chloe</Text></Pressable>
     </View>
     <Discover wide={large} />
     <View style={{ gap: large ? 24 : 16, marginTop: large ? 72 : 36 }}>
@@ -242,13 +243,13 @@ function MealShelf({ meal, title, note }: { meal: HomeMeal; title: string; note:
       const lead = !wide && index === 0;
       const pictured = canDisplayRecipePhoto(card) && !failedPhotos.has(photoKey(card));
       return <Pressable key={card.id} accessibilityRole="link" accessibilityLabel={`Open recipe: ${card.title}`} onPress={() => router.push(dishPath(card) as never)}
-        style={{ flexBasis: wide ? '30%' : lead ? '100%' : '45%', flexGrow: 1, flexShrink: 1, minWidth: 0, borderRadius: 28, overflow: 'hidden', backgroundColor: colors.surface }}>
-        <View style={{ padding: wide || lead ? 24 : 16, paddingBottom: wide || lead ? 18 : 14, gap: 4, minHeight: wide ? 132 : undefined }}>
-          <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 14, color: colors.accent }}>{index === 0 ? 'Today' : card.minutes ? `${card.minutes} min` : ' '}</Text>
+        style={{ flexBasis: wide ? '30%' : lead ? '100%' : '45%', flexGrow: 1, flexShrink: 1, minWidth: 0, borderRadius: 28, overflow: 'hidden', borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface }}>
+        <View style={{ padding: wide || lead ? 24 : 16, paddingBottom: wide || lead ? 18 : 14, gap: 4, minHeight: wide ? 144 : undefined }}>
+          {index === 0 || card.minutes ? <View style={{ alignSelf: 'flex-start', paddingVertical: 5, paddingHorizontal: 10, borderRadius: 999, backgroundColor: colors.accentSoft }}><Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 12, color: colors.accent }}>{index === 0 ? 'Today' : `${card.minutes} min`}</Text></View> : null}
           <Text numberOfLines={2} style={{ fontFamily: 'Inter_700Bold', fontSize: wide || lead ? 28 : 19, lineHeight: wide || lead ? 32 : 23, letterSpacing: wide || lead ? -1 : -0.6, color: colors.text }}>{card.title}</Text>
           <Text numberOfLines={1} style={{ fontFamily: 'Inter_500Medium', fontSize: 15, color: colors.textMuted }}>{cardLine(card)}</Text>
         </View>
-        <View style={{ height: wide ? 320 : lead ? 280 : 150, overflow: 'hidden', backgroundColor: colors.surfaceSoft, marginTop: 'auto' }}>
+        <View style={{ height: wide ? 300 : lead ? 264 : 158, overflow: 'hidden', backgroundColor: colors.surfaceSoft, marginTop: 'auto' }}>
           {pictured ? <>
             <ZoomView style={StyleSheet.absoluteFillObject}>
               <HomeMealPhoto recipe={cardRecipe(card)} priority slot={wide ? 400 : lead ? width : homeMealPhotoSlot(width)} style={StyleSheet.absoluteFillObject} onPhotoFailed={() => markFailed(card)} />
