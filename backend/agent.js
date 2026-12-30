@@ -1,5 +1,6 @@
 import { liveMealLookup, runMealSearch } from './meal-search.js';
 import { withoutInventedPrices } from '../shared/budget-dinners.js';
+import { timedIngredientsAsk, constrainedCards, mentionedCards, shortlistIndex, shortlistSelection } from '../shared/chloe-grounded-shortlist.js';
 import { mealBasketSpeech, mealShoppingList } from '../shared/meal-basket.js';
 import { topicAside } from '../shared/chloe-production.js';
 import { weatherForecast, weatherForPlace } from './chloe-weather.js';
@@ -512,6 +513,32 @@ export async function runAgent({ openai, model, message, history = [], context =
   }
   const prior = { ...(context.lastTurn || {}), ...(!context.lastTurn?.recipeId && context.recipeId ? { recipeId: context.recipeId } : {}) };
   const answer = (reply, chefTurn = prior, recipes = [], used = []) => ({ reply, chefTurn, recipes, used, cooks: [], actions: [] });
+  const choiceIndex = shortlistIndex(message);
+  if (choiceIndex !== null && Array.isArray(prior.options)) {
+    const chosen = shortlistSelection(prior, choiceIndex);
+    if (!chosen) return answer('That option is not on the current recipe list. Which dish should I look for?', prior);
+    const recipe = await tools?.get_recipe?.({ recipe_id: chosen.id }).catch(() => null);
+    if (!recipe?.id || recipe.id !== chosen.id || recipe.householdConflict || foldSearch(recipe.title) !== foldSearch(chosen.title) || !recipe.ingredients?.length || !recipe.steps?.length) {
+      return answer(`I couldn’t verify the current card for ${chosen.title}. I won’t open a different dish.`, prior);
+    }
+    return answer(`Here’s ${recipe.title}. I’ll show the recipe without starting cooking.`, { ...prior, kind: 'recipe', recipeId: recipe.id, recipeRevision: recipe.revision, dish: recipe.title, servings: recipe.servings, displayOnly: true }, [recipe], ['get_recipe']);
+  }
+  const ingredientRequest = timedIngredientsAsk(message);
+  // Let existing constraint-aware flows handle requests with remembered restrictions.
+  if (ingredientRequest && !Object.keys(prior.constraints || {}).length && tools?.find_pantry_recipes && tools?.get_recipe) {
+    const found = await tools.find_pantry_recipes({ foods: ingredientRequest.foods, max_minutes: ingredientRequest.minutes, count: 7 }).catch(() => null);
+    const candidates = constrainedCards(found?.recipes, ingredientRequest);
+    const checked = [];
+    for (const candidate of candidates) {
+      const recipe = await tools.get_recipe({ recipe_id: candidate.id }).catch(() => null);
+      if (recipe?.id === candidate.id && foldSearch(recipe.title) === foldSearch(candidate.title) && !recipe.householdConflict && recipe.ingredients?.length && recipe.steps?.length && Number(recipe.minutes) > 0 && Number(recipe.minutes) <= ingredientRequest.minutes) checked.push(recipe);
+    }
+    const options = checked.map(({id,title,minutes}) => ({id,title,minutes}));
+    const line = options.length
+      ? `Here are published recipes using ${ingredientRequest.foods.join(' and ')} within ${ingredientRequest.minutes} minutes: ${options.map((card, i) => `${i + 1}. ${card.title} (${card.minutes} minutes)`).join('; ')}. Check the ingredients for anything else you need. Which one should I show?`
+      : `I couldn’t verify a published recipe using all of ${ingredientRequest.foods.join(' and ')} within ${ingredientRequest.minutes} minutes. I won’t show unrelated recipes. Would you like to change the time or ingredients?`;
+    return answer(line, { kind: 'decide', mode: 'ideas', options, ideas: options.map(card => card.title), suggestedIds: options.map(card => card.id), constraints: { minutes: ingredientRequest.minutes, required: ingredientRequest.foods }, displayOnly: true }, checked, ['find_pantry_recipes', ...(candidates.length ? ['get_recipe'] : [])]);
+  }
   if (holdCookingAsk(message)) {
     return answer(prior.dish ? `I won’t start cooking ${prior.dish}. Nothing new is started.` : 'I won’t start cooking. Nothing new is started.', {
       ...prior, mode: prior.mode === 'paused-speech' ? 'paused-speech' : (prior.mode || 'general'), displayOnly: true,
@@ -1421,7 +1448,14 @@ export async function runAgent({ openai, model, message, history = [], context =
       // The model has no shelf prices. A web lookup it cites is the only source for an amount nobody said.
       const said = [message, ...history.map((line) => line.content)].join('\n');
       const written = used.includes('search_food_web') ? reply.content : withoutInventedPrices(reply.content, said);
-      return { reply: text(written, 2000), recipes, cooks, actions: dedupe(actions), used };
+      const finished = text(written, 2000);
+      const isRecommendation = !actions.length && !used.includes('get_recipe') && !used.includes('check_pantry') && (used.includes('recommend_recipes') || used.includes('find_pantry_recipes'));
+      if (isRecommendation) {
+        const grounded = mentionedCards(finished, recipes);
+        const options = grounded.map(({id,title,minutes}) => ({id,title,minutes}));
+        return { reply: finished, recipes: grounded, cooks, actions: [], used, chefTurn: { kind: 'decide', mode: 'ideas', options, ideas: options.map(card => card.title), suggestedIds: options.map(card => card.id), displayOnly: true } };
+      }
+      return { reply: finished, recipes, cooks, actions: dedupe(actions), used };
     }
     const routed = interpretChefChatTurn(message, { previous: priorFromHistory(history, context) });
     const researchingCulture = /\b(?:origin|history|come from|comes from|where .* from|traditional|food fact)\b/i.test(message);

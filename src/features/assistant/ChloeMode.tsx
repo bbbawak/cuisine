@@ -3996,15 +3996,21 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       return true;
     }
     if (ask.id === '046') {
-      const second = phase3Second(previous);
+      const second = phase3Second(previous, ask.index ?? 1);
       if (!second.recipeId) {
         replyWithRecipeFacts(second.line, spoken);
         return true;
       }
+      const epoch = opening.current, turn = voiceTurn.current, revision = sessionRef.current.turnRevision;
       const loaded = await chefApi.recipe(second.recipeId).catch(() => null);
+      if (epoch !== opening.current || turn !== voiceTurn.current || !chloeTurnMatches(sessionRef.current, revision)) return true;
       const recipe = loaded?.recipe;
-      if (recipe) showPhaseCards([recipe], recipe.servings);
-      saveTurn({ kind: 'recipe', phase3: '046', dish: recipe?.title || second.title, recipeId: second.recipeId, servings: recipe?.servings, options: previous?.options, line: second.line });
+      if (!recipe || recipe.id !== second.recipeId || recipe.quality?.status === 'blocked' || !recipe.ingredients?.length || !recipe.steps?.length || recipe.title.trim().toLocaleLowerCase() !== String(second.title || '').trim().toLocaleLowerCase()) {
+        replyWithRecipeFacts(`I couldn’t verify the current card for ${second.title}. I won’t open a different dish.`, spoken);
+        return true;
+      }
+      showPhaseCards([recipe], recipe.servings);
+      saveTurn({ kind: 'recipe', phase3: '046', dish: recipe.title, recipeId: recipe.id, recipeRevision: recipe.revision, servings: recipe.servings, options: previous?.options, line: second.line });
       replyWithRecipeFacts(second.line, spoken);
       return true;
     }
