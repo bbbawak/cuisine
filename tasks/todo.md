@@ -285,4 +285,4 @@ Evidence
 - Not checked: a real phone, and the drift stop against a real drifting reply (only its detector is tested; none drifted in these runs).
 - Browser suite: 240 of 256 passed. Two planner tests assumed today is Monday; fixed and rerun (6 of 6). `live-recovery` (12): needs an API on port 5556; with one, 7 of 15 pass and 8 fail, and the same three checks fail on the live site without this change. `phase2-journey` (2): the phone run failed twice waiting for the AI draft (the first showed the app refusing a changed region), and the desktop run waited for a "Next step" button in cooking mode.
 - [ ] Repair the old `live-recovery` and `phase2-journey` tests.
-- [ ] Release to the live site: waiting for the owner's yes.
+- [x] Released with the owner's yes: `dpl_ByoCFLwF7aY9sPF3m1vfmCiJ8uzW` (commit 57de62f1, all nine GitHub checks passed). Roll back to `dpl_7FhPb6vistTo369Z978K1caKVPvY`. On the live site, with recorded questions: English answers, checked recipes read word for word, French only when asked, and macOS showed the display kept on until Chloe was closed.
