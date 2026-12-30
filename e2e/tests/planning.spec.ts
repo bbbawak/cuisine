@@ -21,8 +21,10 @@ test('a generated week plans breakfast, lunch, and dinner with no recipe twice i
     const ids = plan.days.filter((row) => row.day === day).map((row) => row.id);
     expect(new Set(ids).size).toBe(ids.length);
   }
-  const today = new Date();
-  expect(plan.start).toBe(`${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`);
+  // A plan covers the current week, from Monday.
+  const monday = new Date();
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  expect(plan.start).toBe(`${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`);
 });
 
 test('groceries follow the plan but keep hand edits, ticks, and manual items', async ({ page }) => {

@@ -1,5 +1,8 @@
 import { expect, stored, test } from './fixtures';
 
+// Plans start on Monday, so today's place in the plan depends on the day the test runs.
+const todayInPlan = () => ((new Date().getDay() + 6) % 7) + 1;
+
 test('Plan hands a meal to Cook and completion updates only that slot', async ({ page }) => {
   await page.goto('/home/meal-plan');
   await expect(page.getByRole('tab', { name: /^Groceries/ })).toHaveCount(0);
@@ -9,7 +12,8 @@ test('Plan hands a meal to Cook and completion updates only that slot', async ({
   // The planner shows what changes on the grocery list before it saves the meal.
   await page.getByRole('button', { name: 'Apply meal change', exact: true }).click();
   await page.getByRole('button', { name: 'Start cooking', exact: true }).click();
-  await expect(page).toHaveURL(/cook\/miso\?.*planDay=1/);
+  const today = todayInPlan();
+  await expect(page).toHaveURL(new RegExp(`cook/miso\\?.*planDay=${today}(?:&|$)`));
   for (let step = 1; step <= 5; step += 1) {
     await expect(page.getByText(new RegExp(`Step ${step} of 5`)).first()).toBeVisible();
     await page.getByRole('button', { name: 'Mark step done', exact: true }).click();
@@ -17,7 +21,7 @@ test('Plan hands a meal to Cook and completion updates only that slot', async ({
   await page.getByRole('button', { name: 'Finish cooking', exact: true }).click();
   await expect(page.getByText('Marked as cooked in your plan.', { exact: true })).toBeVisible();
   const plan = await stored<{ cooked: string[] }>(page, 'chefbuddy.mealPlan');
-  expect(plan.cooked).toEqual(['1:dinner']);
+  expect(plan.cooked).toEqual([`${today}:dinner`]);
   expect(await stored(page, 'chefbuddy.cook')).toBeNull();
   await page.getByRole('button', { name: 'Return home', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Cook Miso Soup', exact: true })).toHaveCount(0);
