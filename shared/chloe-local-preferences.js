@@ -156,8 +156,9 @@ export function createLocalVoiceStore(storage, accountId) {
       if (found.length !== 1) return {value:null};
       return {next:{...data,reminders:data.reminders.map(row=>row.id===found[0].id?{...row,cancelled:true}:row)},value:found[0]};
     }),
-    claimDue: (time) => edit(data => {
-      const due = data.reminders.filter(row=>active(row)&&row.at<=time);
+    claimDue: (time, limit = 20) => edit(data => {
+      const count = Math.max(1, Math.min(20, Math.floor(Number(limit) || 20)));
+      const due = data.reminders.filter(row=>active(row)&&row.at<=time).sort((a,b)=>a.at-b.at).slice(0,count);
       if (!due.length) return {value:[]};
       const ids = new Set(due.map(row=>row.id));
       return {next:{...data,reminders:data.reminders.map(row=>ids.has(row.id)?{...row,done:true}:row)},value:due};

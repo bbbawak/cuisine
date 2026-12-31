@@ -286,3 +286,27 @@ describe('Cuisine agent search', () => {
   });
 });
 
+
+describe('Chloe ingredient-constrained shortlist continuity', () => {
+  it('uses the same verified cards and order in the reply and follow-up, without calling the model', async () => {
+    const recipe = { id: 'tomato-pasta', title: 'Tomato Pasta', minutes: 20, ingredients: ['pasta','tomatoes'], steps: ['Cook pasta.'], servings: 2, revision: 'r1' };
+    const wrong = { id: 'salad', title: 'Greek Salad', minutes: 15, usesFromPantry: ['tomatoes'] };
+    const openai = scripted([]);
+    const kit = { find_pantry_recipes: async args => { assert.deepEqual(args.foods,['pasta','tomatoes']); assert.equal(args.max_minutes,20); return {recipes:[wrong,{...recipe,usesFromPantry:['pasta','tomatoes']}]}; }, get_recipe: async ({recipe_id}) => recipe_id === recipe.id ? recipe : null };
+    const result = await runAgent({openai, model:'m', message:'What can I cook in 20 minutes with pasta and tomatoes?', tools:kit});
+    assert.deepEqual(result.recipes.map(card=>card.id),[recipe.id]);
+    assert.match(result.reply,/Tomato Pasta/);
+    assert.doesNotMatch(result.reply,/Greek Salad/);
+    const next = await runAgent({openai,model:'m',message:'Show me the first pasta recipe, please.',context:{lastTurn:result.chefTurn},tools:kit});
+    assert.equal(next.chefTurn.recipeId,recipe.id);
+    assert.deepEqual(next.actions,[]);
+    assert.equal(openai.sent.length,0);
+  });
+  it('does not substitute an unrelated card when no verified recipe meets both ingredients', async () => {
+    const openai = scripted([]);
+    const result = await runAgent({openai,model:'m',message:'What can I cook in 20 minutes with pasta and tomatoes?',tools:{find_pantry_recipes:async()=>({recipes:[{id:'salad',title:'Greek Salad',minutes:15,usesFromPantry:['tomatoes']}]}),get_recipe:async()=>{throw new Error('unrelated recipe must not load');}}});
+    assert.deepEqual(result.recipes,[]);
+    assert.match(result.reply,/couldn’t verify/);
+    assert.equal(openai.sent.length,0);
+  });
+});

@@ -61,3 +61,39 @@ jobs:
       - name: Known problems in backend packages
         run: npm audit --prefix backend --omit=dev --audit-level=critical
       - run: npm run build:web
+
+  browser:
+    # Playwright 1.56.1 does not support Ubuntu 26.04 browser dependencies.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+            e2e/package-lock.json
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm ci
+      - run: npm ci --prefix backend
+      - run: npm ci --prefix e2e
+      - name: Install desktop browser
+        working-directory: e2e
+        run: npx playwright install --with-deps chrome
+      - name: Isolated CHLOE browser journeys
+        env:
+          CI: 'true'
+          EXPO_PUBLIC_API_URL: http://localhost:5556
+          CUISINE_WEB_PORT: '19006'
+          CUISINE_METRO_PORT: '8081'
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: chloe-browser
+          path: |
+            test-results/
+            e2e/test-results/

@@ -75,3 +75,32 @@ test('the active dish and servings carry into the saved list from Actions', asyn
   await expect(page.getByText(/in Grocery Lists\./).first()).toBeVisible();
   await expect(page.getByText(/Jollof Rice for 1/i).first()).toBeVisible();
 });
+
+test('typed Chloe destination command opens the exact real Market screen', async ({ page }) => {
+  await page.goto('/home');
+  const input = await openChloeKeyboard(page);
+  await input.fill('Open Market');
+  await input.press('Enter');
+  await expect(page).toHaveURL(/\/home\/market(?:[?#].*)?$/);
+  await expect(page.getByRole('heading',{name:'Market',exact:true})).toBeVisible();
+  await expect(page.getByRole('textbox',{name:'US ZIP code'})).toBeVisible();
+});
+
+test('previewing another week does not write the active plan or grocery list', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('chefbuddy.mealPlan', JSON.stringify({start:'2026-12-28',days:[{id:'jollof',title:'Jollof Rice',day:1,meal:'dinner',cuisine:'Nigerian',minutes:45,why:'',ingredients:[]}],cooked:[]}));
+    localStorage.setItem('chefbuddy.shop', JSON.stringify([{id:'test-rice',name:'Rice',amount:'2 lb',done:false,source:'plan',planned:'2 lb'}]));
+  });
+  await page.goto('/home/meal-plan');
+  const active = page.getByRole('button',{name:'Next week',exact:true});
+  await expect(active).toBeVisible();
+  await expect(page.getByText(/Jollof Rice/).first()).toBeVisible();
+  const before = await page.evaluate(() => [localStorage.getItem('chefbuddy.mealPlan'),localStorage.getItem('chefbuddy.shop'),localStorage.getItem('chefbuddy.mealHistory')]);
+  await active.click();
+  await expect(page.getByText('Browsing does not change your active plan or grocery list.')).toBeVisible();
+  await page.getByRole('button',{name:'Preview next week'}).click();
+  const after = await page.evaluate(() => [localStorage.getItem('chefbuddy.mealPlan'),localStorage.getItem('chefbuddy.shop'),localStorage.getItem('chefbuddy.mealHistory')]);
+  expect(after).toEqual(before);
+  await page.getByRole('button',{name:'Keep my active week'}).click();
+  await expect(page.getByText(/Jollof Rice/).first()).toBeVisible();
+});

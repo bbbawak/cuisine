@@ -1,5 +1,6 @@
 // Phase 3. Discovery and accuracy use published recipes and the logged kitchen.
 // A reply never invents a dish, a dried-leaf Eru, or a scaled quantity the catalog does not have.
+import { shortlistIndex } from './chloe-grounded-shortlist.js';
 
 function fold(text) {
   return String(text || '')
@@ -27,7 +28,7 @@ export function usesOven(recipe) {
   return /\boven\b/i.test(`${gear} ${steps}`);
 }
 
-/** @param {string} message @param {{ constraints?: Record<string, unknown> } | null} [previous] */
+/** @param {string} message @param {{ constraints?: Record<string, unknown>, options?: Array<{id: string, title: string}> } | null} [previous] */
 export function phase3Ask(message, previous = null) {
   const text = fold(message);
   if (!text) return null;
@@ -58,7 +59,8 @@ export function phase3Ask(message, previous = null) {
   if (/^i have dried leaves make it for four$/.test(text)) {
     return { id: '045', dish: 'Eru', recipeId: 'eru', ask: 'dried', servings: 4 };
   }
-  if (/^show me the second one$/.test(text)) return { id: '046' };
+  const index = shortlistIndex(message);
+  if (index !== null && (/^show me the second one$/.test(text) || Array.isArray(previous?.options))) return { id: '046', index };
   if (/^actually make it for six$/.test(text)) return { id: '047', servings: 6 };
   if (/(?:continue in haitian creole|kontinye an haitian kreyol|\b(?:ann?|annou) pale kreyol\b)/.test(text) || /ki premye etap/.test(text)) {
     return { id: '048', step: /ki premye etap/.test(text), constraints: { replyLanguage: 'ht' } };
@@ -125,11 +127,12 @@ export function phase3EruLine(recipe, ask) {
   return `Eru is the Cameroon catalog dish, written for ${written}. I can show it. I won’t start cooking until you ask.`;
 }
 
-export function phase3Second(previous) {
+export function phase3Second(previous, index = 1) {
   const options = Array.isArray(previous?.options) ? previous.options : [];
-  const second = options[1];
-  if (second?.id && second?.title) {
-    return { recipeId: second.id, title: second.title, line: `${second.title}. That’s the second one. I can show it. I won’t start cooking until you ask.` };
+  const selected = options[index];
+  const ordinal = ['first', 'second', 'third'][index];
+  if (selected?.id && selected?.title && ordinal) {
+    return { recipeId: selected.id, title: selected.title, line: `${selected.title}. That’s the ${ordinal} one. I can show it. I won’t start cooking until you ask.` };
   }
   return { line: 'Which dish did you mean? I don’t have a shortlist on screen.' };
 }

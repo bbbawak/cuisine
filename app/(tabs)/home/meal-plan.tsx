@@ -1,3 +1,4 @@
+import { previewPlanWeek, archiveOnWeekActivation } from '../../../shared/week-browse.js';
 import { MotionScroll } from '@/kit/ScrollMotion';
 import { DestinationHeading, HeroAction } from '@/kit/DestinationHeading';
 import { useWindowDimensions } from '@/kit/appWindow';
@@ -71,6 +72,7 @@ export default function MealPlanScreen() {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>('week');
   const [week, setWeek] = useState<Week>({});
+  const [previewWeek, setPreviewWeek] = useState<Week | null>(null);
   const [prefs, setPrefs] = useState<PlanPrefs | null>(null);
   const [life, setLife] = useState<Life | null>(null);
   const [catalog, setCatalog] = useState<Recipe[]>([]);
@@ -97,6 +99,7 @@ export default function MealPlanScreen() {
       if (!live) return;
       const loaded = (stored as Week) || {};
       setWeek(loaded);
+      setPreviewWeek(null);
       const anchor = isoDay(startOf(loaded));
       if (loadedStart.current !== anchor) setSelected(todayIn(startOf(loaded)));
       loadedStart.current = anchor; setPrefs(preferences); setLife(household); setHistory(saved as Week[]); setShop(groceries); setPantry(stock);
@@ -237,22 +240,33 @@ export default function MealPlanScreen() {
     finally { operation.current = false; }
   }
 
-  async function changeWeek(direction: number) {
+  function changeWeek(direction: number) {
     if (operation.current) return;
-    operation.current = true;
+    const target = isoDay(addDays(previewWeek ? startOf(previewWeek) : start, direction * 7));
+    if (target === isoDay(start)) { setPreviewWeek(null); return; }
     setError('');
-    const target = isoDay(addDays(start, direction * 7));
-    const existing = history.find((item) => item.start === target);
-    const archive = history.filter((item) => item.start !== target && item.start !== isoDay(start));
-    if (days.length) archive.unshift({ ...week, start: isoDay(start), savedAt: new Date().toISOString() });
+    setPreviewWeek(previewPlanWeek(target, { ...week, start: isoDay(start) }, history) as Week);
+  }
+
+  async function activatePreviewWeek() {
+    if (operation.current || !previewWeek?.start) return;
+    operation.current = true;
+    setBusy(true);
+    setError('');
+    const target = previewWeek.start;
+    const archive = archiveOnWeekActivation({ ...week, start: isoDay(start) }, target, history, new Date().toISOString()) as Week[];
     try {
       await kitchen.savePlanHistory(archive);
-      if (await persist(existing || { start: target, days: [], cooked: [] })) {
-        setHistory(archive.slice(0, 6));
+      if (await persist(previewWeek, 'Active week changed.')) {
+        setHistory(archive);
         setSelected(todayIn(startOf({ start: target })));
+        setPreviewWeek(null);
+      } else {
+        // Keep the previous archive available if the active write failed.
+        await kitchen.savePlanHistory(history).catch(() => undefined);
       }
-    } catch { setError('Could not switch weeks. Your calendar is unchanged.'); }
-    finally { operation.current = false; }
+    } catch { setError('Could not switch weeks. Review the saved plan before trying again.'); setPreviewWeek(null); }
+    finally { operation.current = false; setBusy(false); }
   }
 
   function move(from: number, to: number, meal: Meal) {
@@ -467,6 +481,22 @@ export default function MealPlanScreen() {
       </MotionScroll>
 
       {prefs ? <Wizard visible={wizard} initial={prefs} onClose={() => setWizard(false)} onDone={generate} /> : null}
+
+      <Sheet visible={Boolean(previewWeek)} onClose={() => { if (!operation.current) setPreviewWeek(null); }} title="Preview week">
+        {previewWeek ? <View style={{ gap: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <Button label="‹" accessibilityLabel="Preview previous week" variant="secondary" fill={false} onPress={() => changeWeek(-1)} />
+            <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold' }}>{startOf(previewWeek).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} – {addDays(startOf(previewWeek), 6).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</Text>
+            <Button label="›" accessibilityLabel="Preview next week" variant="secondary" fill={false} onPress={() => changeWeek(1)} />
+          </View>
+          <Text style={{ color: colors.textMuted }}>Browsing does not change your active plan or grocery list.</Text>
+          {(previewWeek.days || []).length ? (previewWeek.days || []).map((entry, index) => <Text key={entry.id + ':' + index} style={{ color: colors.text }}>{addDays(startOf(previewWeek), entry.day - 1).toLocaleDateString(undefined, { weekday: 'short' })} · {mealOf(entry)} · {entry.title}</Text>) : <Text style={{ color: colors.textMuted }}>No saved meals for this week.</Text>}
+          <Text style={{ color: colors.textMuted }}>To edit this week, make it the active plan. This will update the plan-generated grocery list.</Text>
+          {error ? <Text style={{ color: colors.error }}>{error}</Text> : null}
+          <Button label="Make this week active" disabled={busy} onPress={() => void activatePreviewWeek()} />
+          <Button label="Keep my active week" variant="secondary" disabled={busy} onPress={() => setPreviewWeek(null)} />
+        </View> : null}
+      </Sheet>
 
       <Sheet visible={sheet === 'meal' && Boolean(meal)} onClose={() => setSheet(null)} title={meal?.title || ''}>
         {meal ? (

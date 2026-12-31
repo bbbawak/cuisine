@@ -158,6 +158,36 @@ describe('post kinds', () => {
 });
 
 describe('community feed pages', () => {
+  it('does not collide when posts are created in the same millisecond', () => {
+    const feed = createFeed({ follows });
+    const now = Date.now, random = Math.random;
+    try {
+      Date.now = () => 1798646400000;
+      Math.random = () => 0.5;
+      for (let i = 0; i < 57; i++) feed.create(ada, { text: `Soup ${i}` });
+    } finally { Date.now = now; Math.random = random; }
+    feed.posts.forEach(post => post.createdAt = '2026-12-30T12:00:00.000Z');
+    const ids = []; let cursor = '';
+    do {
+      const page = feed.page({}, 'foryou', { limit: 12, cursor });
+      ids.push(...page.posts.map(post => post.id)); cursor = page.nextCursor || '';
+    } while (cursor);
+    assert.equal(ids.length, 57);
+    assert.equal(new Set(ids).size, 57);
+  });
+  it('uses the same ordering for mixed-case legacy IDs and cursor comparisons', () => {
+    const feed = createFeed({ follows });
+    for (const id of ['post-a', 'post-A', 'post-Z', 'post-z']) {
+      feed.create(ada, { text: 'Soup' });
+      Object.assign(feed.posts[0], { id, createdAt: '2026-12-30T12:00:00.000Z' });
+    }
+    const ids = []; let cursor = '';
+    do {
+      const page = feed.page({}, 'foryou', { limit: 1, cursor });
+      ids.push(...page.posts.map(post => post.id)); cursor = page.nextCursor || '';
+    } while (cursor);
+    assert.deepEqual(ids, ['post-z', 'post-a', 'post-Z', 'post-A']);
+  });
   it('reaches posts beyond the former 40-row preview without repeating entries', () => {
     const feed=createFeed({follows});
     for(let i=0;i<57;i++)feed.create(ada,{text:`Kitchen meal ${i}`,audience:'public'});

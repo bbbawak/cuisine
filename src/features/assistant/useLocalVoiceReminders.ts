@@ -11,15 +11,19 @@ export function useLocalVoiceReminders(accountId: string | undefined) {
   useEffect(() => {
     const store = createLocalVoiceStore(AsyncStorage, accountId);
     let live = true, checking = false;
+    let queued: {task: string}[] = [];
     const visible = () => AppState.currentState !== 'background' && AppState.currentState !== 'inactive' &&
       (Platform.OS !== 'web' || typeof document === 'undefined' || document.visibilityState === 'visible');
     const check = async () => {
       if (!live || checking || !visible()) return;
       checking = true;
       try {
-        const due = await store.claimDue(Date.now());
-        if (!live || !visible() || !due.length) return;
-        latest.current.success('Reminder: ' + due.slice(0, 3).map((row: {task: string}) => row.task).join('; ') + (due.length > 3 ? ` and ${due.length - 3} more.` : '.'));
+        if (!queued.length) queued = await store.claimDue(Date.now(), 3);
+        // If visibility changes while storage is pending, retain the claimed batch until the app is visible.
+        // Claim only what the toast will identify; anything else remains pending for the next check.
+        if (!live || !visible() || !queued.length) return;
+        latest.current.success('Reminder: ' + queued.map(row => row.task).join('; ') + '.');
+        queued = [];
       } catch { /* No claim if storage failure. */ }
       finally { checking = false; }
     };

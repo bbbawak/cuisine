@@ -1,6 +1,8 @@
 // Device copies of one account. They are removed when the signed-in person changes.
 export const ACCOUNT_CACHE_KEYS = [
   'chefbuddy.pantry',
+  'cuisine.chefMemory', // Legacy key has no ownership evidence.
+  'chefbuddy.hearted',
   'chefbuddy.discoveryPrefs',
   'chefbuddy.pantryLog',
   'chefbuddy.saved',
