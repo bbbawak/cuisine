@@ -419,7 +419,7 @@ export function admitChloeAudio(text, {
   if (FILLER_ONLY.test(words)) return awaitingAnswer && /^(?:yeah|yep|okay|ok)$/.test(words);
   const count = wordCount(bare);
   const dialogue = (words.match(/\b(?:yeah|okay|you know|i mean|like|that s right|mhm|mm hmm)\b/g) || []).length;
-  const direct = /^(?:(?:please|also|and|so) )*(?:can you|could you|would you|help me|show me|tell me|how |what |which |where |when |why |should i|do i|is it|can i|make |plan |add |save |check |set |start |text |message |tell |find )/i.test(bare);
+  const direct = /^(?:(?:please|also|and|so) )*(?:can you|could you|would you|help me|show me|tell me|how |what |which |where |when |why |should i|do i|is it|can i|make |plan |add |save |check |set |start |text |message |tell |find )/i.test(bare.replace(/^(?:thank you|thanks)(?: so much| very much| a lot)? (?:chloe )?/, ''));
   const cooking = KITCHEN.test(bare) || /\b(?:brine|brining|smok(?:e|ing)|gravy|stuffing|chicken|butter|cream(?:er)?|coffee|sugar|caffeine|donuts?|ounces?|tablespoons?|teaspoons?|Thanksgiving|stock|broth|heat|temp(?:erature)?|onions?|crispy|simmer\w*|bubbl\w*|marinad\w*|roast\w*|grocer(?:y|ies)|zip|prices?)\b/i.test(bare);
   if (count >= 32 && dialogue >= 3) {
     // Admit an explicit kitchen question during a conversation even when the

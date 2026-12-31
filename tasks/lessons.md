@@ -64,3 +64,10 @@
 - Mistake: the reply language was kept on the last turn, so it vanished, stuck or came back from an old visit. Prevention: conversation-wide settings live outside `lastTurn`, and a switch needs a whole-sentence request.
 - Mistake: "Say exactly these words" was sent with the conversation in view, and the voice model answered the cook itself. Prevention: use `readAloud()`, which gives it only the script, and compare the spoken caption with the sent text in a real voice run.
 - An open WebRTC call keeps the computer awake but not its display. Voice screens need their own wake lock. Test it in a visible browser: headless Chrome and Playwright's `permissions` option both refuse it.
+
+## Long conversations find what single questions miss (December 30, 2026)
+
+- Mistake: each release was checked with one or two spoken questions, so silence, canned answers and dropped follow-ups went unnoticed. Prevention: before calling Chloe working, run a spoken conversation of several minutes with everyday questions, and read every reply for sense, not only for language and timing.
+- Any lookup that can take more than a few seconds must say so aloud.
+- Start the local web app with `--port 8099`. Port 19006 is taken by the website itself.
+- Asking the live site for a dish it does not have writes a new public recipe. Test that path locally.
