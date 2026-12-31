@@ -63,7 +63,8 @@ jobs:
       - run: npm run build:web
 
   browser:
-    runs-on: ubuntu-latest
+    # Playwright 1.56.1 does not support Ubuntu 26.04 browser dependencies.
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
