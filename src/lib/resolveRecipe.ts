@@ -21,7 +21,7 @@ type DraftChoices = { place?: string; servings?: number; protein?: '' | 'with' |
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // One request joins any preparation already running for this dish.
-export async function resolvePublicRecipe(q: string, choices: DraftChoices = {}): Promise<Resolution> {
+export async function resolvePublicRecipe(q: string, choices: DraftChoices = {}, onWriting?: () => void): Promise<Resolution> {
   const asked = q.trim();
   if (asked.length < 3 || asked.length > 120) return { status: 'failed', error: 'Name the dish you want.', retry: false, category: 'validation' };
   const decision = interpretCookingRequest(asked);
@@ -34,6 +34,7 @@ export async function resolvePublicRecipe(q: string, choices: DraftChoices = {})
   }, 'Could not prepare the recipe.', 20000);
   if (started.status !== 'resolving' && started.status !== 'validating') return started;
   const key = started.jobId || '';
+  if (key) onWriting?.();
   for (let attempt = 0; attempt < 90 && key; attempt += 1) {
     await wait(2000);
     const job = await requestJson<Resolution>(`${getApiUrl()}/api/recipes/resolve/${encodeURIComponent(key)}`, {}, 'Could not check the recipe.', 15000);

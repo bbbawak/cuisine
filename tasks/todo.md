@@ -286,3 +286,13 @@ Evidence
 - Browser suite: 240 of 256 passed. Two planner tests assumed today is Monday; fixed and rerun (6 of 6). `live-recovery` (12): needs an API on port 5556; with one, 7 of 15 pass and 8 fail, and the same three checks fail on the live site without this change. `phase2-journey` (2): the phone run failed twice waiting for the AI draft (the first showed the app refusing a changed region), and the desktop run waited for a "Next step" button in cooking mode.
 - [ ] Repair the old `live-recovery` and `phase2-journey` tests.
 - [x] Released with the owner's yes: `dpl_ByoCFLwF7aY9sPF3m1vfmCiJ8uzW` (commit 57de62f1, all nine GitHub checks passed). Roll back to `dpl_7FhPb6vistTo369Z978K1caKVPvY`. On the live site, with recorded questions: English answers, checked recipes read word for word, French only when asked, and macOS showed the display kept on until Chloe was closed.
+
+## Long spoken test and conversation gaps — December 30, 2026
+
+- [x] Production, spoken audio, phone-sized Chrome, two conversations of about 3.5 minutes: English throughout, display kept on throughout, still answering after more than two minutes of silence.
+- [x] Four faults found there: silence while a missing recipe is written; "Thank you. What should I serve with it?" ignored; "How do I boil eggs?" answered with a glossary entry; "chicken and rice" answered with three fixed dishes.
+- [x] Fixed. Unit 1,858, integration 105, security 54, missions 15, design checks, type check and 10 Chloe browser tests pass. Integration and security ran before the last edit, which only changed when Chloe announces the wait.
+- [x] Local spoken audio: all four now answer sensibly. The slow recipe was simulated.
+- [x] Screen lock comes back after it is dropped and the page returns (simulated event, not a real app switch).
+- [ ] Not deployed or committed. Physical iPhone and Android checks are pending: no phone or simulator is available on this Mac.
+- Note: the production test caused Cuisine to write and publish one AI recipe, "French-Style Butter Croissants" (`recipe-0653532d3b7338d56f6bbb6e`).

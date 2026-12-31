@@ -4049,11 +4049,11 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     return resolveCookDish(name)?.recipeId || writtenRecipeFor(name)?.id;
   };
 
-  const lookupChloeRecipe = async (dish: string) => {
+  const lookupChloeRecipe = async (dish: string, onWriting?: () => void) => {
     const id = rememberedDishId(dish);
     const known = id ? await chefApi.recipe(id).catch(() => null) : null;
     if (known?.recipe?.id && !requestedVersionMiss(dish, known)) return known;
-    const result = await resolvePublicRecipe(dish);
+    const result = await resolvePublicRecipe(dish, {}, onWriting);
     if (result.status === 'needs_clarification') {
       const choices = (result.clarifications || []).map(choice => choice.label || choice.name).join(', ');
       throw new Error(`Which version should I use?${choices ? ' ' + choices : ''}`);
@@ -4077,9 +4077,27 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       replyQueue.current?.blockForServerReply();
     }
     push('user', message);
+    let waitLine: ReturnType<typeof setTimeout> | undefined;
     try {
-      const { recipe } = await lookupChloeRecipe(name);
-      if (epoch !== opening.current || turn !== voiceTurn.current) return true;
+      // Writing a recipe Cuisine does not have takes minutes. Say so, instead of going quiet.
+      let writing = false;
+      let saidAt = 0;
+      const { recipe } = await lookupChloeRecipe(name, () => {
+        writing = true;
+        waitLine = setTimeout(() => {
+          if (epoch !== opening.current || turn !== voiceTurn.current) return;
+          saidAt = Date.now();
+          replyWithRecipeFacts(`I don’t have a recipe for ${name} yet, so I’m preparing one now. It can take a few minutes. You can ask me something else while you wait.`, spoken);
+        }, 4000);
+      });
+      clearTimeout(waitLine);
+      // Let that sentence finish before reading the recipe.
+      if (spoken && saidAt) await new Promise((resolve) => setTimeout(resolve, Math.max(0, saidAt + 11000 - Date.now())));
+      if (epoch !== opening.current) return true;
+      if (turn !== voiceTurn.current) {
+        if (writing) setNote(`${recipe.title} is ready. Ask for it again and I’ll open it.`);
+        return true;
+      }
       if (recipe.quality?.status === 'blocked' || !recipe.ingredients.length) {
         replyWithRecipeFacts(`I found ${recipe.title}, but its ingredient list needs review before we shop from it.`, spoken);
         return true;
@@ -4119,6 +4137,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       }
       replyWithRecipeFacts(cookHowReply(recipe, { howTo, servings }), spoken);
     } catch (error) {
+      clearTimeout(waitLine);
       if (epoch === opening.current && turn === voiceTurn.current) replyWithRecipeFacts(error instanceof Error && /^(Which version|I couldn’t verify|I couldn’t load the verified recipe)/.test(error.message) ? error.message : `I couldn’t verify the recipe for ${name} just now. Try the catalog again.`, spoken);
     }
     return true;

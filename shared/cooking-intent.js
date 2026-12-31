@@ -216,10 +216,40 @@ export function techniqueQuestion(text) {
   return null;
 }
 
+// "How do I boil eggs?" wants eggs cooked, not the meaning of "boil". The written guide answers only the bare method.
+const HEAT_FOOD = /^(?:how (?:do|can|should|long do|long should) (?:i|you|we)|how to) (?:boil|parboil|roast|fry|deep fry|pan fry|steam|sear|simmer|braise|blanch) (?:an? |the |some |my )?(.+)$/;
+export function foodMethodQuestion(text) {
+  const asked = tidy(text).toLowerCase().replace(/[^\p{L}\p{N}' ]/gu, ' ').replace(/\s+/g, ' ').trim();
+  const food = asked.match(HEAT_FOOD)?.[1] || '';
+  return Boolean(food) && !/^(?:it|them|this|that|these|those|something|things|food|properly|correctly|safely|at home)\b/.test(food);
+}
+
+/** "What can I make with chicken and rice?" names the foods. Pantry and limited requests have their own paths. */
+export function foodsToUse(text) {
+  const asked = tidy(text).toLowerCase().replace(/^(?:(?:hey|hi|hello|okay|ok)[, ]+)?(?:chloe[,.! ]+)?/, '').replace(/[?!.]+$/, '');
+  const list = asked.match(/^what (?:can|could|should) (?:i|we) (?:cook|make) with (.+)$/)?.[1] || '';
+  if (!list || /\b(?:my|what|have|has|pantry|fridge|freezer|kitchen|leftovers?|under|less|minutes?|hours?|without|no|not|for|in|that|tonight|today|tomorrow)\b/.test(list)) return [];
+  const foods = splitFoods(list);
+  return foods.length <= 6 && foods.every((food) => food.split(' ').length <= 3) ? foods : [];
+}
+
+const singular = (word) => word.replace(/(?:(tomato|potato)es|([^s])s)$/, '$1$2');
+const MADE_FROM = /\b(?:paste|stock|powder|sauce|oil|noodles?|flour|broth|bouillon|vinegar|wine|syrup|paper|seasoning)\b/;
+/** "Chicken" is used by "boneless chicken thighs", not by "chicken stock". */
+export function usesFood(recipe, food) {
+  const wanted = String(food || '').toLowerCase().split(/[^a-z]+/).filter(Boolean).map(singular);
+  return wanted.length > 0 && (recipe?.ingredients || []).some((item) => {
+    const name = String(typeof item === 'string' ? item : item?.name || '').toLowerCase();
+    if (MADE_FROM.test(name) && !MADE_FROM.test(String(food).toLowerCase())) return false;
+    const words = name.split(/[^a-z]+/).map(singular);
+    return wanted.every((word) => words.includes(word));
+  });
+}
+
 /** A question with no dish and no cooking request is not a recipe name. */
 // A question with no dish in it can still be about food: substitutes, measures, storage, doneness,
 // nutrition, or what Chloe can do. Those deserve a real answer, not "that's not a recipe request".
-const KITCHEN_QUESTION = /\b(?:instead of|substitut\w*|replace|swap|cups?|tablespoons?|tbsp|teaspoons?|tsp|ounces?|oz|grams?|pints?|quarts?|gallons?|pounds?|lbs?|fridge|freezer|refrigerat\w*|freeze|frozen|thaw|store|storing|leftovers?|expire[sd]?|spoil\w*|go bad|shelf life|done|undercooked|overcooked|raw|oven|stove|pan|pot|skillet|knife|egg|eggs|chicken|beef|pork|lamb|turkey|fish|salmon|shrimp|tofu|rice|pasta|noodles?|bread|flour|sugar|butter|milk|cream|cheese|yogurt|onions?|garlic|tomato(?:es)?|potato(?:es)?|vegetables?|veggies|fruits?|spices?|herbs?|salt|pepper|oil|vinegar|sauce|dough|yeast|calories?|protein|nutrition|vegan|vegetarian|gluten|dairy|allerg\w*|kitchen|groceries|grocery|cuisines?|ingredients?|prep|ahead|servings?|portions?|side dish(?:es)?|pair(?:s|ing)?|season(?:ing)?|mushy|soggy|burnt|bland|salty|spicy|steaks?|bacon|ham|sausages?|burgers?|sandwich(?:es)?|omelet(?:te)?s?|pancakes?|waffles?|toast|oatmeal|beans?|lentils?|corn|carrots?|spinach|cabbage|avocados?|plantains?|curry|tacos?|pizza)\b/i;
+const KITCHEN_QUESTION = /\b(?:instead of|substitut\w*|replace|swap|cups?|tablespoons?|tbsp|teaspoons?|tsp|ounces?|oz|grams?|pints?|quarts?|gallons?|pounds?|lbs?|fridge|freezer|refrigerat\w*|freeze|frozen|thaw|store|storing|leftovers?|expire[sd]?|spoil\w*|go bad|shelf life|done|undercooked|overcooked|raw|oven|stove|pan|pot|skillet|knife|egg|eggs|chicken|beef|pork|lamb|turkey|fish|salmon|shrimp|tofu|rice|pasta|noodles?|bread|flour|sugar|butter|milk|cream|cheese|yogurt|onions?|garlic|tomato(?:es)?|potato(?:es)?|vegetables?|veggies|fruits?|spices?|herbs?|salt|pepper|oil|vinegar|sauce|dough|yeast|calories?|protein|nutrition|vegan|vegetarian|gluten|dairy|allerg\w*|kitchen|groceries|grocery|cuisines?|ingredients?|prep|ahead|servings?|portions?|side dish(?:es)?|pair(?:s|ing)?|season(?:ing)?|mushy|soggy|burnt|bland|salty|spicy|serve (?:it|this|that|them|with)|goes? (?:well )?with (?:it|this|that|them)|rest (?:it|them)|steaks?|bacon|ham|sausages?|burgers?|sandwich(?:es)?|omelet(?:te)?s?|pancakes?|waffles?|toast|oatmeal|beans?|lentils?|corn|carrots?|spinach|cabbage|avocados?|plantains?|curry|tacos?|pizza)\b/i;
 
 export function kitchenQuestion(text) {
   const asked = tidy(text);
