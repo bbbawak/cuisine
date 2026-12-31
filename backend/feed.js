@@ -1,9 +1,18 @@
 import { postFoodTags, postMatchesSearch } from '../shared/post-food-tags.js';
 import { readJsonStore, writeJsonStore } from './durable-store.js';
 import fs from 'fs';
+import { randomUUID } from 'node:crypto';
 import path from 'path';
 
 const AUDIENCES = ['public', 'friends', 'followers', 'private'];
+
+// Compare the exact same key in sorting and cursor filtering, independent of locale.
+function compareFeedKey(a, b) {
+  const leftDate = String(a.createdAt), rightDate = String(b.createdAt);
+  const leftId = String(a.id), rightId = String(b.id);
+  if (leftDate !== rightDate) return leftDate > rightDate ? -1 : 1;
+  return leftId === rightId ? 0 : leftId > rightId ? -1 : 1;
+}
 
 function problem(status, message) {
   const error = new Error(message);
@@ -150,7 +159,7 @@ export function createFeed({ file, follows: followRows } = {}) {
         .filter((post) => (videos ? Boolean(post.video) && canSee(post, viewer, rows()) : laneMatch(post, viewer, rows(), chosen)))
         .filter(post=>postMatchesSearch(post,options.q))
         .filter(post=>!options.kind||options.kind==='all'||(options.kind==='posts'?!post.video:options.kind==='recipes'?Boolean(post.recipeId):options.kind==='photos'?Boolean(post.photos.length):(post.kind||'meal')===options.kind))
-        .sort((a, b) => String(b?.createdAt).localeCompare(String(a?.createdAt)) || String(b?.id).localeCompare(String(a?.id)))
+        .sort(compareFeedKey)
         .slice(0, options.all ? undefined : 40)
         .map((post) => present(post, viewer, rows()));
     },
@@ -159,7 +168,7 @@ export function createFeed({ file, follows: followRows } = {}) {
       let after=null;
       const scope=JSON.stringify([lane||'foryou',options.q||'',options.kind||'']);
       if(options.cursor){try{const value=JSON.parse(Buffer.from(String(options.cursor),'base64url').toString());if(value.scope!==scope||typeof value.date!=='string'||typeof value.id!=='string')throw Error();after=value;}catch{throw problem(400,'That feed page is no longer available. Refresh the feed.');}}
-      const records=this.list(input,lane,{...options,all:true}).filter(post=>!after||post.createdAt<after.date||(post.createdAt===after.date&&post.id<after.id));
+      const records=this.list(input,lane,{...options,all:true}).filter(post=>!after || compareFeedKey(post, { createdAt: after.date, id: after.id }) > 0);
       const page=records.slice(0,limit);const last=page[page.length-1];const hasMore=records.length>limit;
       return {posts:page,hasMore,nextCursor:hasMore?Buffer.from(JSON.stringify({scope,date:last.createdAt,id:last.id})).toString('base64url'):null};
     },
@@ -197,7 +206,7 @@ export function createFeed({ file, follows: followRows } = {}) {
       if (photos.some((item) => item.length > 900000) || photos.join('').length > 2200000) throw problem(400, 'Use smaller photos. Three is the most this post can hold.');
       const audience = AUDIENCES.includes(input.audience) ? input.audience : 'public';
       const post = {
-        id: `post-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        id: `post-${Date.now()}-${randomUUID()}`,
         authorId: author.id,
         authorName: String(author.name || 'Cook').slice(0, 40),
         username: author.username,
