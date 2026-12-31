@@ -3,6 +3,16 @@ import {createLocalVoiceStore,executeLocalPreference,localPreferenceIntent,local
 const memory = () => {const rows=new Map();return {rows,getItem:async key=>rows.get(key)||null,setItem:async(key,value)=>{rows.set(key,value);}};};
 const now = new Date(2026,11,24,13);
 describe('Voice blueprint local actions, consent and readback',()=>{
+  it('claims due reminders in visible-sized batches without dropping later reminders',async()=>{
+    const store=createLocalVoiceStore(memory(),'a');
+    for(let index=0;index<7;index++)await store.add({id:'r'+index,task:'task '+index,at:now.getTime()+index});
+    const first=await store.claimDue(now.getTime()+10,3);
+    const second=await store.claimDue(now.getTime()+10,3);
+    const third=await store.claimDue(now.getTime()+10,3);
+    assert.deepEqual([first.length,second.length,third.length],[3,3,1]);
+    assert.equal(new Set([...first,...second,...third].map(row=>row.id)).size,7);
+    assert.deepEqual(await store.claimDue(now.getTime()+10,3),[]);
+  });
   it('does not save an inferred dinner hour without consent, preserves account isolation',async()=>{
     const storage=memory(); const a=createLocalVoiceStore(storage,'a');const b=createLocalVoiceStore(storage,'b');
     storage.rows.set('cuisine.chloe.dinner-time','9 PM');

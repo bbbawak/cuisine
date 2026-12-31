@@ -1,3 +1,4 @@
+import { mergeNearbyRetailers } from '../../../shared/market-nearby.js';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, Pressable, Text, TextInput, View } from 'react-native';
@@ -143,6 +144,7 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
   const action = (label: string, run: () => void, primary = false, disabled = false) => <Tap disabled={disabled} onPress={run} style={{ minHeight: 46, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 14, opacity: disabled ? 0.5 : 1, backgroundColor: primary ? c.accentFill : c.surfaceSoft }}><Text style={{ color: primary ? c.onAccent : c.text, fontFamily: 'Inter_600SemiBold', textAlign: 'center' }}>{label}</Text></Tap>;
   const heading = (title: string) => <Text accessibilityRole="header" style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 24 }}>{title}</Text>;
   const label = (value:string) => <Text style={{color:c.textMuted,fontFamily:'Inter_500Medium',fontSize:13}}>{value}</Text>;
+  const nearbyRetailers = mergeNearbyRetailers(retailers, coverage?.places || []);
   const quotes = (coverage?.quotes || []).filter(row => marketMoney(row.amount) !== null);
   const offers = coverage?.comparison?.advertised || [];
   const publicPrices = coverage?.comparison?.publicSources || [];
@@ -218,9 +220,8 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
           })}
           {publicPrices.length?heading('Online product listings'):null}
           {publicPrices.filter(row=>visible(row.retailer)).map((row,index)=><View key={row.retailer+row.product+index} style={{borderTopWidth:1,borderColor:c.line,paddingVertical:12,gap:6}}><Text style={{color:c.text,fontFamily:'Inter_600SemiBold'}}>{row.product} · {row.retailer}</Text>{label('Online listing · Local availability not verified')}{typeof row.priceCents==='number'&&Number.isFinite(row.priceCents)&&row.priceCents>=0?<Text style={{color:c.text,fontSize:20,fontFamily:'Inter_700Bold'}}>{money(row.priceCents/100)}</Text>:null}{marketHttpsUrl(row.url)?action('View product',()=>open(row.url!)):null}</View>)}
-          {retailers.length||coverage?.places?.length?heading('Nearby retailers'):null}
-          {retailers.map(store=><View key={store.key} style={{flexDirection:'row',alignItems:'center',gap:10}}><Icon name="cart" color={c.accent}/><Text style={{flex:1,color:c.text,fontFamily:'Inter_600SemiBold'}}>{store.name}</Text>{action('Map',()=>maps(marketMapsUrl('retailer',store.name,resultArea)))}</View>)}
-          {coverage?.places?.map(place=><View key={place.id} style={{flexDirection:'row',alignItems:'center',gap:10}}><Icon name="cart" color={c.accent}/><Text style={{flex:1,color:c.text}}>{place.label||place.name}</Text>{action('Map',()=>maps(marketMapsUrl('retailer',place.label||place.name,resultArea)))}</View>)}
+          {nearbyRetailers.length?heading('Nearby retailers'):null}
+          {nearbyRetailers.map(store=><View key={store.key} style={{flexDirection:'row',alignItems:'center',gap:10}}><Icon name="cart" color={c.accent}/><Text style={{flex:1,color:c.text,fontFamily:'Inter_600SemiBold'}}>{store.label}</Text>{action('Map',()=>maps(marketMapsUrl('retailer',store.label,resultArea)))}</View>)}
           {coverage?.notConnected?.length?label('Price connection unavailable: '+coverage.notConnected.join(', ')):null}
           {coverage?.incomplete?.length?label('Price connection incomplete: '+coverage.incomplete.join(', ')):null}
           {coverage?.unavailable?.length?label('No usable prices returned: '+coverage.unavailable.join(', ')):null}
@@ -238,7 +239,11 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
             {action('Menu, hours & directions',()=>maps(marketMapsUrl('restaurant', place.name, place.address, place.id)),true)}
           </View>) : null}
           {dining?.source === 'google' && !dining.places.length ? label('No restaurant results from Google Maps. Try another cuisine or open Maps.') : null}
-          {searched && errors.length ? action('Retry restaurant search', () => void search()) : null}
+          {searched && errors.length ? <View style={{gap:8}}>
+            {label('CHLOE could not retrieve an in-app restaurant list for this search. You can still browse restaurant listings, menus and hours in Maps.')}
+            {action('Browse restaurants in Maps',()=>maps(marketMapsUrl('restaurant',resultQuery,resultArea)),true)}
+            {errors.some(error=>/sign in/i.test(error)) ? action('Sign in to use MealMe',()=>router.push('/sign-in')) : action('Retry restaurant search', () => void search())}
+          </View> : null}
           {!searched&&!busy?label('Search nearby restaurants by city or ZIP code. Review menus and availability on the restaurant’s listing. Chloe does not place orders or reservations.'):null}
         </>}
       </View>
