@@ -309,12 +309,12 @@ export default function ShortsScreen() {
                 <View style={[styles.bottom, { paddingBottom: insets.bottom + 24 }]} pointerEvents="box-none">
                   <View style={styles.who}>
                     <Pressable accessibilityRole="button" accessibilityLabel={`${post.authorName} profile`} onPress={() => post.username && router.push(`/studio/chef/${post.username}`)} style={styles.avatar}>
-                      <Text style={{ color: INK, fontFamily: 'Figtree_700Bold' }}>{post.authorName.charAt(0).toUpperCase()}</Text>
+                      <Text style={{ color: INK, fontFamily: 'Inter_700Bold' }}>{post.authorName.charAt(0).toUpperCase()}</Text>
                     </Pressable>
                     <Text style={styles.name}>@{post.username}</Text>
                     {you?.id !== post.authorId ? (
                       <Pressable accessibilityRole="button" accessibilityLabel={`${followLabel} ${post.authorName}`} onPress={() => perform('follow:'+post.id,()=>follow(post))} style={[styles.follow, post.youFollow ? { backgroundColor: 'transparent' } : null]}>
-                        <Text style={{ color: INK, fontFamily: 'Figtree_700Bold', fontSize: 13 }}>{followLabel}</Text>
+                        <Text style={{ color: INK, fontFamily: 'Inter_700Bold', fontSize: 13 }}>{followLabel}</Text>
                       </Pressable>
                     ) : null}
                   </View>
@@ -323,7 +323,7 @@ export default function ShortsScreen() {
                   {post.recipeId ? (
                     <Pressable accessibilityRole="button" accessibilityLabel={`Cook ${post.recipeTitle}`} onPress={() => openRecipe(post)} style={styles.cook}>
                       <Icon name="hat" size={18} color="#594478" />
-                      <Text style={{ color: '#594478', fontFamily: 'Figtree_700Bold' }}>Cook this · {post.recipeTitle}</Text>
+                      <Text style={{ color: '#594478', fontFamily: 'Inter_700Bold' }}>Cook this · {post.recipeTitle}</Text>
                     </Pressable>
                   ) : null}
                 </View>
@@ -342,7 +342,7 @@ export default function ShortsScreen() {
       )}
 
       <View style={[styles.top, { paddingTop: insets.top + 12 }]} pointerEvents="box-none">
-        <Pressable accessibilityRole="button" accessibilityLabel="Close videos" onPress={close} style={styles.topBtn}><Text style={{ color: INK, fontSize: 18, fontFamily: 'Figtree_700Bold' }}>✕</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Close videos" onPress={close} style={styles.topBtn}><Text style={{ color: INK, fontSize: 18, fontFamily: 'Inter_700Bold' }}>✕</Text></Pressable>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon name="leaf" color="#D3C4FF" size={18} /><Text style={styles.topTitle}>cuisine.</Text></View>
         {posts?.length ? (
           <Pressable accessibilityRole="button" accessibilityLabel={muted ? 'Turn sound on' : 'Mute'} onPress={() => setMuted(!muted)} style={styles.topBtn}>
@@ -351,11 +351,11 @@ export default function ShortsScreen() {
         ) : <View style={{ width: 44 }} />}
       </View>
 
-      <View style={{position:'absolute',top:insets.top+64,left:0,right:0,alignItems:'center'}}><View style={{flexDirection:'row',gap:8}}>{([{id:'foryou',label:'For you'},{id:'following',label:'Following'},{id:'world',label:'World'}] as const).map(tab=><Pressable key={tab.id} accessibilityRole="tab" {...(Platform.OS==='web'?{'aria-selected':mode===tab.id}:{})} style={{padding:10,borderRadius:20,backgroundColor:mode===tab.id?'#EEE7FF':'rgba(0,0,0,.55)'}} onPress={()=>{setIndex(0);seed.current=String(Date.now());if(mode===tab.id)load();else setMode(tab.id);scroller.current?.scrollTo({y:0,animated:false});}}><Text style={{color:mode===tab.id?'#21182F':INK,fontFamily:'Figtree_600SemiBold'}}>{tab.label}</Text></Pressable>)}</View></View>
+      <View style={{position:'absolute',top:insets.top+64,left:0,right:0,alignItems:'center'}}><View style={{flexDirection:'row',gap:8}}>{([{id:'foryou',label:'For you'},{id:'following',label:'Following'},{id:'world',label:'World'}] as const).map(tab=><Pressable key={tab.id} accessibilityRole="tab" {...(Platform.OS==='web'?{'aria-selected':mode===tab.id}:{})} style={{padding:10,borderRadius:20,backgroundColor:mode===tab.id?'#EEE7FF':'rgba(0,0,0,.55)'}} onPress={()=>{setIndex(0);seed.current=String(Date.now());if(mode===tab.id)load();else setMode(tab.id);scroller.current?.scrollTo({y:0,animated:false});}}><Text style={{color:mode===tab.id?'#21182F':INK,fontFamily:'Inter_600SemiBold'}}>{tab.label}</Text></Pressable>)}</View></View>
       {loadingMore?<View pointerEvents="none" style={{position:'absolute',bottom:12,alignSelf:'center'}}><Text style={{color:INK}}>Loading more reels…</Text></View>:null}
       {note ? (
         <View accessibilityLiveRegion="polite" pointerEvents="none" style={[styles.toast, { top: insets.top + 120 }]}>
-          <Text style={{ color: '#2A1E2C', fontFamily: 'Figtree_600SemiBold', textAlign: 'center' }}>{note}</Text>
+          <Text style={{ color: '#2A1E2C', fontFamily: 'Inter_600SemiBold', textAlign: 'center' }}>{note}</Text>
         </View>
       ) : null}
 
@@ -365,12 +365,12 @@ export default function ShortsScreen() {
             <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
               <DishPhoto small recipe={recipe} style={{ width: 72, height: 72, borderRadius: 16 }} />
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ color: '#68716A', fontFamily: 'Figtree_600SemiBold' }}>{[recipe.cuisine, formatMinutes(recipe.minutes), recipe.servings ? `Serves ${recipe.servings}` : ''].filter(Boolean).join(' · ')}</Text>
-                <Text style={{ color: '#2A1E2C', fontFamily: 'Figtree_400Regular', lineHeight: 20 }} numberOfLines={3}>{recipe.description}</Text>
+                <Text style={{ color: '#68716A', fontFamily: 'Inter_600SemiBold' }}>{[recipe.cuisine, formatMinutes(recipe.minutes), recipe.servings ? `Serves ${recipe.servings}` : ''].filter(Boolean).join(' · ')}</Text>
+                <Text style={{ color: '#2A1E2C', fontFamily: 'Inter_400Regular', lineHeight: 20 }} numberOfLines={3}>{recipe.description}</Text>
               </View>
             </View>
-            {recipe.waitNote && (recipe.waitMinutes || 0) >= 120 ? <Text style={{ color: '#A85A3A', fontFamily: 'Figtree_600SemiBold' }}>Plan ahead: {recipe.waitNote}</Text> : null}
-            <Text style={{ color: '#2A1E2C', fontFamily: 'Figtree_500Medium' }}>{recipe.ingredients.length} ingredients · {recipe.steps.length} steps</Text>
+            {recipe.waitNote && (recipe.waitMinutes || 0) >= 120 ? <Text style={{ color: '#A85A3A', fontFamily: 'Inter_600SemiBold' }}>Plan ahead: {recipe.waitNote}</Text> : null}
+            <Text style={{ color: '#2A1E2C', fontFamily: 'Inter_500Medium' }}>{recipe.ingredients.length} ingredients · {recipe.steps.length} steps</Text>
             <Button label="Open the recipe" onPress={() => { const id = recipe.id; setRecipe(null); router.push(`/home/recipe/${id}`); }} />
             <Text style={{color:'#56525D',lineHeight:22}}>{pantryReview ? `${pantryReview.label}. ${pantryReview.missing.map((line) => line.text).join(' ') || pantryReview.unknown.map((line) => line.text).join(' ')}` : 'Checking your pantry.'}{pantryReview?.assumed.length ? ` Assumed at home: ${pantryReview.assumed.join(', ')}.` : ''}</Text>
             {recipe.ingredients.slice(0,8).map((ingredient,i)=><Text key={i} style={{color:'#312C39'}}>{[ingredient.amount,ingredient.unit,ingredient.name].filter(Boolean).join(' ')}</Text>)}
@@ -390,12 +390,12 @@ export default function ShortsScreen() {
         {current ? (
           <View style={{ gap: 12 }}>
             {current.comments.length ? threadComments(current.comments).map((item) => (
-              <View key={item.id} style={{marginLeft:item.parentId?16:0,gap:4}}><Text style={{ color: '#2A1E2C', lineHeight: 21 }}><Text style={{ fontFamily: 'Figtree_700Bold' }}>{item.authorName} </Text>{item.text}</Text><Pressable accessibilityRole="button" accessibilityLabel={`Reply to ${item.authorName}`} onPress={()=>setReplyTarget({id:item.parentId||item.id,name:item.authorName})}><Text style={{color:'#594478',fontFamily:'Figtree_600SemiBold'}}>Reply</Text></Pressable></View>
+              <View key={item.id} style={{marginLeft:item.parentId?16:0,gap:4}}><Text style={{ color: '#2A1E2C', lineHeight: 21 }}><Text style={{ fontFamily: 'Inter_700Bold' }}>{item.authorName} </Text>{item.text}</Text><Pressable accessibilityRole="button" accessibilityLabel={`Reply to ${item.authorName}`} onPress={()=>setReplyTarget({id:item.parentId||item.id,name:item.authorName})}><Text style={{color:'#594478',fontFamily:'Inter_600SemiBold'}}>Reply</Text></Pressable></View>
             )) : <Text style={{ color: '#68716A' }}>No comments yet. Say what you think of the dish.</Text>}
             {replyTarget?<Pressable accessibilityRole="button" accessibilityLabel="Cancel reply" onPress={()=>setReplyTarget(null)}><Text>Replying to {replyTarget.name} · Cancel</Text></Pressable>:null}
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <TextInput accessibilityLabel="Add a comment" value={draft} onChangeText={setDraft} placeholder="Add a comment" placeholderTextColor="#68716A" onSubmitEditing={() => perform('comment:'+current.id,()=>comment(current))} style={styles.input} />
-              <Pressable accessibilityRole="button" accessibilityLabel="Send comment" onPress={() => perform('comment:'+current.id,()=>comment(current))} style={styles.send}><Text style={{ color: INK, fontFamily: 'Figtree_700Bold' }}>Send</Text></Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel="Send comment" onPress={() => perform('comment:'+current.id,()=>comment(current))} style={styles.send}><Text style={{ color: INK, fontFamily: 'Inter_700Bold' }}>Send</Text></Pressable>
             </View>
           </View>
         ) : null}
@@ -407,24 +407,24 @@ export default function ShortsScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#000' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 8 },
-  centerTitle: { color: INK, fontFamily: 'Figtree_700Bold', fontSize: 24, marginTop: 8 },
-  centerText: { color: DIM, fontFamily: 'Figtree_500Medium', fontSize: 15, textAlign: 'center', lineHeight: 22 },
+  centerTitle: { color: INK, fontFamily: 'Inter_700Bold', fontSize: 24, marginTop: 8 },
+  centerText: { color: DIM, fontFamily: 'Inter_500Medium', fontSize: 15, textAlign: 'center', lineHeight: 22 },
   top: { position: 'absolute', top: 0, left: 0, right: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
   topBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
-  topTitle: { color: INK, fontFamily: 'Figtree_700Bold', fontSize: 18 },
+  topTitle: { color: INK, fontFamily: 'Inter_700Bold', fontSize: 18 },
   playMark: { position: 'absolute', top: '45%', alignSelf: 'center', width: 72, height: 72, borderRadius: 36, backgroundColor: 'rgba(0,0,0,0.4)', alignItems: 'center', justifyContent: 'center' },
   bottom: { position: 'absolute', left: 16, right: 88, bottom: 0, gap: 10 },
   who: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   avatar: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(36,74,59,0.9)', borderWidth: 2, borderColor: INK, alignItems: 'center', justifyContent: 'center' },
-  name: { color: INK, fontFamily: 'Figtree_700Bold', fontSize: 15 },
+  name: { color: INK, fontFamily: 'Inter_700Bold', fontSize: 15 },
   follow: { borderWidth: 1, borderColor: INK, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 5, backgroundColor: 'rgba(255,255,255,0.12)' },
-  caption: { color: INK, fontFamily: 'Figtree_500Medium', fontSize: 15, lineHeight: 21, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 6 },
+  caption: { color: INK, fontFamily: 'Inter_500Medium', fontSize: 15, lineHeight: 21, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 6 },
   cook: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FAF8F3', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 10 },
   rails: { position: 'absolute', right: 10, gap: 18, alignItems: 'center' },
   rail: { alignItems: 'center', gap: 4, minWidth: 56 },
   railIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
-  railLabel: { color: INK, fontFamily: 'Figtree_700Bold', fontSize: 12 },
+  railLabel: { color: INK, fontFamily: 'Inter_700Bold', fontSize: 12 },
   toast: { position: 'absolute', alignSelf: 'center', backgroundColor: '#FAF8F3', borderRadius: 14, paddingHorizontal: 16, paddingVertical: 10, maxWidth: 360 },
-  input: { flex: 1, height: 44, borderRadius: 14, paddingHorizontal: 14, backgroundColor: '#EDF2EA', color: '#2A1E2C', fontFamily: 'Figtree_500Medium' },
+  input: { flex: 1, height: 44, borderRadius: 14, paddingHorizontal: 14, backgroundColor: '#EDF2EA', color: '#2A1E2C', fontFamily: 'Inter_500Medium' },
   send: { height: 44, paddingHorizontal: 16, borderRadius: 14, backgroundColor: '#594478', alignItems: 'center', justifyContent: 'center' },
 });

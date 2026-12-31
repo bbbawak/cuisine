@@ -175,15 +175,15 @@ export function PantryScreen() {
             backgroundColor: colors.accentFill,
           }}
         >
-          <Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 17 }}>What can I cook?</Text>
-          <Text style={{ color: colors.onAccent, opacity: 0.85, fontFamily: 'Figtree_400Regular', fontSize: 13, marginTop: 2 }}>
+          <Text style={{ color: colors.onAccent, fontFamily: 'Inter_700Bold', fontSize: 17 }}>What can I cook?</Text>
+          <Text style={{ color: colors.onAccent, opacity: 0.85, fontFamily: 'Inter_400Regular', fontSize: 13, marginTop: 2 }}>
             Ready now · Missing a few
           </Text>
         </Pressable>
       ) : null}
 
       <View style={{ backgroundColor:colors.accentSoft,borderRadius:20,padding:14,gap:8 }}>
-      <Text accessibilityRole="header" style={{fontFamily:'Fraunces_600SemiBold',fontSize:23,color:colors.text}}>Stock your kitchen</Text>
+      <Text accessibilityRole="header" style={{fontFamily:'Inter_700Bold',fontSize:23,color:colors.text}}>Stock your kitchen</Text>
       <Text style={{color:colors.textMuted}}>Scan a receipt, add by hand or talk to Chloe.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         <Button label="Scan / receipt" onPress={() => { setShopDrafts([]); setAdding(true); }} />
@@ -214,7 +214,7 @@ export function PantryScreen() {
         </View>
       ) : null}
       {soon.length ? (
-        <Text style={{ color: colors.warning, fontFamily: 'Figtree_500Medium', fontSize: 13, lineHeight: 18 }}>
+        <Text style={{ color: colors.warning, fontFamily: 'Inter_500Medium', fontSize: 13, lineHeight: 18 }}>
           {soon.length} to use soon{soon[0] ? ` · ${soon[0].name}` : ''}
         </Text>
       ) : null}
@@ -228,13 +228,13 @@ export function PantryScreen() {
         onChangeText={setQuery}
         placeholder="Search ingredients"
         placeholderTextColor={colors.textMuted}
-        style={{ height: 48, borderRadius: 14, borderWidth: 1, paddingHorizontal: 14, color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, fontFamily: 'Figtree_400Regular' }}
+        style={{ height: 48, borderRadius: 14, paddingHorizontal: 14, color: colors.text, backgroundColor: colors.surfaceSoft, fontFamily: 'Inter_400Regular' }}
       />
 
       {!loading && items.length === 0 ? (
         <View style={{ gap: 10, paddingVertical: 8 }}>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>Add a few foods</Text>
-          <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', lineHeight: 21 }}>
+          <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 18 }}>Add a few foods</Text>
+          <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', lineHeight: 21 }}>
             Type above, scan a receipt, or ask Chloe. Then tap What can I cook.
           </Text>
           <Button label="Add with scan or receipt" onPress={() => setAdding(true)} />
@@ -248,7 +248,7 @@ export function PantryScreen() {
 
       {groups.map((group) => (
         <View key={group} style={{ gap: 6 }}>
-          <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold', fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase' }}>{group}</Text>
+          <Text style={{ color: colors.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 15, letterSpacing: -0.2 }}>{group}</Text>
           {shown.filter((item) => foodGroup(item.name) === group).map((item) => (
             <Pressable
               key={item.id}
@@ -267,8 +267,8 @@ export function PantryScreen() {
             >
               <IngredientMark name={item.name} />
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 16 }}>{item.name}</Text>
-                <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13 }}>
+                <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 16 }}>{item.name}</Text>
+                <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>
                   {[item.amount, item.unit].filter(Boolean).join(' ') || 'Amount optional'} · {labelFor(item.location)}
                   {attention(item) ? ` · ${attention(item)?.label}` : ''}
                   {isLow(item) ? ' · Low' : ''}
@@ -280,8 +280,8 @@ export function PantryScreen() {
       ))}
 
       {editing ? (
-        <View style={{ gap: 8, borderWidth: 1, borderColor: colors.line, borderRadius: 18, padding: 14, backgroundColor: colors.surface }}>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>{editing.name}</Text>
+        <View style={{ gap: 8, borderRadius: 18, padding: 14, backgroundColor: colors.surface }}>
+          <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold' }}>{editing.name}</Text>
           <TextInput accessibilityLabel="Pantry amount" value={editing.amount} onChangeText={(amount) => setEditing({ ...editing, amount })} placeholder="Amount (optional)" placeholderTextColor={colors.textMuted} style={field(colors)} />
           <TextInput accessibilityLabel="Pantry unit" value={editing.unit} onChangeText={(unit) => setEditing({ ...editing, unit })} placeholder="Unit" placeholderTextColor={colors.textMuted} style={field(colors)} />
           <Suggestions value={editing.unit} kind="any" options={UNITS} onPick={(unit) => setEditing({ ...editing, unit })} />
@@ -295,29 +295,29 @@ export function PantryScreen() {
         </View>
       ) : null}
 
-      {notice ? <Text style={{ color: colors.success, fontFamily: 'Figtree_600SemiBold' }}>{notice}</Text> : null}
+      {notice ? <Text style={{ color: colors.success, fontFamily: 'Inter_600SemiBold' }}>{notice}</Text> : null}
 
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: moreOpen }} onPress={() => setMoreOpen((open) => !open)} style={{ minHeight: 44, justifyContent: 'center' }}>
-        <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold' }}>{moreOpen ? 'Hide advanced' : 'Advanced: type an update or undo'}</Text>
+        <Text style={{ color: colors.accent, fontFamily: 'Inter_600SemiBold' }}>{moreOpen ? 'Hide advanced' : 'Advanced: type an update or undo'}</Text>
       </Pressable>
 
       {moreOpen ? (
         <View style={{ gap: 10 }}>
-          <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', lineHeight: 20 }}>
+          <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', lineHeight: 20 }}>
             Type “I bought 12 eggs” or “I used half the spinach.” Nothing changes until you confirm.
           </Text>
           <TextInput accessibilityLabel="Type a pantry update" value={said} onChangeText={setSaid} placeholder="I bought 12 eggs" placeholderTextColor={colors.textMuted} style={field(colors)} />
           <Suggestions value={said} kind="ingredient" fill="word" onPick={setSaid} />
           <Button label={reading ? 'Checking…' : 'Review'} disabled={!said.trim() || reading} onPress={() => reviewSentence()} />
           {proposal ? (
-            <View style={{ gap: 8, borderWidth: 1, borderColor: colors.line, borderRadius: 18, padding: 14, backgroundColor: colors.surface }}>
-              <Text style={{ color: colors.text, fontFamily: 'Figtree_500Medium', fontSize: 15, lineHeight: 22 }}>{proposal.summary}</Text>
+            <View style={{ gap: 8, borderRadius: 18, padding: 14, backgroundColor: colors.surface }}>
+              <Text style={{ color: colors.text, fontFamily: 'Inter_500Medium', fontSize: 15, lineHeight: 22 }}>{proposal.summary}</Text>
               {Array.isArray(proposal.lines) ? proposal.lines.map((line: { name: string; quantity: string; unit: string; inKitchen: boolean; checked?: boolean }, index: number) => (
                 <Pressable key={`${line.name}-${index}`} accessibilityRole="checkbox" aria-checked={Boolean(line.checked)} accessibilityState={{ checked: Boolean(line.checked), disabled: !line.inKitchen }} onPress={() => {
                   if (!line.inKitchen) return;
                   setProposal({ ...proposal, lines: proposal.lines.map((item: { checked?: boolean }, place: number) => place === index ? { ...item, checked: !item.checked } : item) });
                 }}>
-                  <Text style={{ color: line.inKitchen ? colors.text : colors.textMuted, fontFamily: 'Figtree_500Medium' }}>{line.inKitchen ? (line.checked ? 'Use' : 'Skip') : 'Not here'} · {line.quantity} {line.unit} {line.name}</Text>
+                  <Text style={{ color: line.inKitchen ? colors.text : colors.textMuted, fontFamily: 'Inter_500Medium' }}>{line.inKitchen ? (line.checked ? 'Use' : 'Skip') : 'Not here'} · {line.quantity} {line.unit} {line.name}</Text>
                 </Pressable>
               )) : null}
               {proposal.confirm && !proposal.blocked ? <Button label="Confirm" onPress={applySentence} /> : null}
@@ -326,7 +326,7 @@ export function PantryScreen() {
           ) : null}
           {log.length ? (
             <View style={{ gap: 4 }}>
-              {log.slice(0, 3).map((entry) => <Text key={entry.id} style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', lineHeight: 20 }}>{entry.label}</Text>)}
+              {log.slice(0, 3).map((entry) => <Text key={entry.id} style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', lineHeight: 20 }}>{entry.label}</Text>)}
               <Button label="Undo last change" variant="secondary" onPress={undo} />
             </View>
           ) : null}
@@ -345,7 +345,7 @@ function labelFor(location?: string) {
 }
 
 function field(colors: { text: string; surface: string; line: string }) {
-  return { height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, fontFamily: 'Figtree_400Regular' as const };
+  return { height: 44, borderRadius: 12, paddingHorizontal: 12, color: colors.text, backgroundColor: colors.surface, fontFamily: 'Inter_400Regular' as const };
 }
 
 export default function ProfilePantry() {

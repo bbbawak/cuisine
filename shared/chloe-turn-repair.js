@@ -57,6 +57,8 @@ export function showDishAsk(message, previous = null) {
   if (!/\b(?:show me|let me see|picture of|photo of)\b/.test(text)) return null;
   if (/\b(?:start cooking|walk me through|lets cook|let s cook)\b/.test(text)) return null;
   const named = text.match(/\b(?:show me|let me see)(?: the)?(?: picture of| photo of| image of)? (.+)$/);
+  // "Show me Nigerian food" or "show me Mexican recipes" asks for ideas from a cuisine, not one dish.
+  if (/\b(?:food|foods|dishes|recipes|cuisine|cuisines|meals|ideas|options|something)\b/.test(String(named?.[1] || ''))) return null;
   const dish = String(named?.[1] || '')
     .replace(/\b(?:please|recipe)\b/g, '')
     .replace(/^(?:a |an |the )?(?:picture|photo|image) of\s+/, '')

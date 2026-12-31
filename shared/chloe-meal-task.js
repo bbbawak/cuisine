@@ -9,7 +9,10 @@ import { recipeCountry } from './country-recipes.js';
 export function mealPlanningIntent(message) {
   const text = foldText(message).replace(/^(?:hey )?chloe /, '');
   if (!/^(?:what (?:do you think )?(?:i should|we should|should i|should we|can i|could i) (?:make|cook|eat)|help me (?:decide|pick|choose) (?:what to (?:make|cook|eat)|dinner|lunch|breakfast))\b/.test(text)) return '';
-  return text.match(/\b(?:today|tonight|tomorrow|next week|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/)?.[0] || '';
+  const day = text.match(/\b(?:today|tonight|tomorrow|next week|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/)?.[0];
+  if (day) return day;
+  // A bare "what should I cook?" means now. "...with what I have" stays with the pantry handler.
+  return /^(?:what (?:do you think )?(?:i should|we should|should i|should we|can i|could i) (?:make|cook|eat)|help me (?:decide|pick|choose) what to (?:make|cook|eat))(?: (?:now|for (?:dinner|lunch|breakfast)))?$/.test(text.trim()) ? 'today' : '';
 }
 
 export function mealTaskOptions(options) {

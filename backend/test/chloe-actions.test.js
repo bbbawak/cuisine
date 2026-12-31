@@ -64,3 +64,12 @@ describe('Chloe actions', () => {
     assert.deepEqual((await run('read',{})).lists,[list]);
   });
 });
+
+describe('Dictated “a” and “an” amounts', () => {
+  it('reads “a bag of rice” as one bag of rice', async () => {
+    const { dictatedGroceryItems } = await import('../../shared/chloe-actions.js');
+    const assert = (await import('node:assert/strict')).default;
+    assert.deepEqual(dictatedGroceryItems('two onions and a bag of rice', true).map(item => [item.amount, item.name]), [['2', 'onions'], ['1 bag', 'rice']]);
+    assert.deepEqual(dictatedGroceryItems('an onion', true).map(item => [item.amount, item.name]), [['1', 'onion']]);
+  });
+});

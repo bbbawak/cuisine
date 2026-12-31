@@ -33,7 +33,7 @@ function ComponentGallery() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={{ padding: space.screen, paddingTop: 64, gap: space.section, paddingBottom: 140 }}>
       <Text style={[type.display, { color: colors.text }]}>Cuisine UI</Text>
-      <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 }}>
+      <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22 }}>
         Interactive previews of component behavior and visual direction. Development only.
       </Text>
 

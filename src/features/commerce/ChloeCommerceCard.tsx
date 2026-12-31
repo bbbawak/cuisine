@@ -24,8 +24,8 @@ export function ChloeCommerceCard({accountId}:{accountId?:string}){
  const message=state?view.outcome?.message:undefined;
  const editAddress=(setter:(value:string)=>void)=>(value:string)=>{setter(value);if(!addressDirty&&(view.quote||view.approval)){setAddressDirty(true);void send({type:'clearAddress'});}};
  const quote=state&&!addressDirty?view.quote:null,previous=state?view.previous:null;
- return <View style={{borderWidth:1,borderColor:c.line,backgroundColor:c.surface,borderRadius:20,padding:16,gap:10}}>
-  <Text accessibilityRole="header" style={{color:c.text,fontFamily:'Figtree_700Bold',fontSize:21}}>Chloe smart basket</Text>
+ return <View style={{backgroundColor:c.surface,borderRadius:20,padding:16,gap:10}}>
+  <Text accessibilityRole="header" style={{color:c.text,fontFamily:'Inter_700Bold',fontSize:21}}>Chloe smart basket</Text>
   {!accountId||!state?<Text style={{color:c.textMuted}}>Sign in to build and review your private basket. No order will be placed.</Text>:<>
    <Text style={{color:c.textMuted}}>The same basket follows you between Chloe and this marketplace. Provider quotes are review-only.</Text>
    <Field label="Ask Chloe about this basket" value={utterance} onChangeText={setUtterance}/>
@@ -53,7 +53,7 @@ export function ChloeCommerceCard({accountId}:{accountId?:string}){
    </View>}
    {previous&&<Text style={{color:c.textMuted}}>Previous basket reference: {usd(previous.quote.totalCents)} receipt; not a valid current quote or reserved slot.</Text>}
    {quote&&<View style={{gap:6}}>
-    <Text style={{color:c.text,fontFamily:'Figtree_700Bold'}}>Current provider receipt: {usd(quote.totalCents)}</Text>
+    <Text style={{color:c.text,fontFamily:'Inter_700Bold'}}>Current provider receipt: {usd(quote.totalCents)}</Text>
     <Text style={{color:c.textMuted}}>Total with known API fee: {quote.combinedTotalCents===null?'Not confirmed':usd(quote.combinedTotalCents)} · ETA: {quote.etaMinutes===null?'Not confirmed':quote.etaMinutes+' min'}</Text>
     <Text style={{color:c.textMuted}}>Budget: {quote.budgetStatus} · Deadline: {quote.deadlineStatus} · Expires {new Date(quote.expiresAt).toLocaleTimeString()}</Text>
     <Button label={view.approval?'Quote review recorded (no purchase)':'Approve exact quote review (no purchase)'} disabled={view.busy||!!view.approval||['exceeded','unknown'].includes(quote.budgetStatus)||['missed','unknown'].includes(quote.deadlineStatus)} onPress={()=>send({type:'approve',quoteId:quote.quoteId,revision:quote.revision,consent:true})}/>

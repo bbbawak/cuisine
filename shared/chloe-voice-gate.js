@@ -419,7 +419,7 @@ export function admitChloeAudio(text, {
   if (FILLER_ONLY.test(words)) return awaitingAnswer && /^(?:yeah|yep|okay|ok)$/.test(words);
   const count = wordCount(bare);
   const dialogue = (words.match(/\b(?:yeah|okay|you know|i mean|like|that s right|mhm|mm hmm)\b/g) || []).length;
-  const direct = /^(?:(?:please|also|and|so) )*(?:can you|could you|would you|help me|show me|tell me|how |what |which |where |when |why |should i|do i|is it|can i|make |plan |add |save |check |set |start |text |message |tell |find )/i.test(bare);
+  const direct = /^(?:(?:please|also|and|so) )*(?:can you|could you|would you|help me|show me|tell me|how |what |which |where |when |why |should i|do i|is it|can i|make |plan |add |save |check |set |start |text |message |tell |find )/i.test(bare.replace(/^(?:thank you|thanks)(?: so much| very much| a lot)? (?:chloe )?/, ''));
   const cooking = KITCHEN.test(bare) || /\b(?:brine|brining|smok(?:e|ing)|gravy|stuffing|chicken|butter|cream(?:er)?|coffee|sugar|caffeine|donuts?|ounces?|tablespoons?|teaspoons?|Thanksgiving|stock|broth|heat|temp(?:erature)?|onions?|crispy|simmer\w*|bubbl\w*|marinad\w*|roast\w*|grocer(?:y|ies)|zip|prices?)\b/i.test(bare);
   if (count >= 32 && dialogue >= 3) {
     // Admit an explicit kitchen question during a conversation even when the
@@ -478,7 +478,7 @@ export function groceryFollowUp(text, currentServings) {
   if (/^(?:save|add|put) (?:(?:this|that|the|my) (?:(?:grocery|shopping) )?list|(?:these|those|the) ingredients)(?: for (?:me|us))?(?: (?:in|to|on|into) (?:my|our|the) (?:grocery|shopping) lists?)?(?: for (?:me|us))?$/.test(request)) return { kind: 'save' };
   if (/^(?:save|add|put) (?:it|them)(?: for (?:me|us))? (?:in|to|on|into) (?:my|our|the) (?:grocery|shopping) lists?$/.test(request)) return { kind: 'save' };
   if (/^(?:please )?(?:make|create) (?:me )?(?:a|the) (?:grocery |shopping )?list and save it(?: please)?$/.test(value)) return { kind: 'save' };
-  if (/^(?:yes )?(?:please )?(?:add|save) (?:what (?:i m|i am|we re|we are) missing|the missing (?:items|ingredients)|(?:the|this|that) (?:grocery )?list|(?:them|it) to (?:my|the) (?:grocery |shopping )?list)(?: please)?$/.test(value)) {
+  if (/^(?:yes )?(?:please )?(?:add|save) (?:what (?:i m|i am|we re|we are) missing|(?:the )?missing (?:items|ingredients)|(?:the|this|that) (?:grocery )?list|(?:them|it) to (?:my|the) (?:grocery |shopping )?list)(?: please)?$/.test(value)) {
     return { kind: 'save' };
   }
   if (currentServings === 1 && /^(?:actually )?(?:make|cook) enough for tomorrow(?: too| as well)?$/.test(value)) {

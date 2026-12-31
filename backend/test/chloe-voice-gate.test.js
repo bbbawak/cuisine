@@ -240,6 +240,9 @@ describe('Chloe voice gate (hands-free listening)', () => {
 
   it('recognizes grocery approval and serving corrections without interpreting them as dish names', () => {
     assert.deepEqual(groceryFollowUp('Add what I’m missing'), { kind: 'save' });
+    // The former Actions label is now typed or spoken; it must not be read as a dish name.
+    assert.deepEqual(groceryFollowUp('Save missing ingredients'), { kind: 'save' });
+    assert.deepEqual(groceryFollowUp('Save the missing ingredients'), { kind: 'save' });
     assert.deepEqual(groceryFollowUp('Actually, make it for six.'), { kind: 'servings', servings: 6 });
     assert.deepEqual(groceryFollowUp('Change it to 12 servings'), { kind: 'servings', servings: 12 });
     assert.deepEqual(groceryFollowUp('I already have onions'), { kind: 'exclude', ingredient: 'onions' });

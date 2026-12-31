@@ -33,17 +33,17 @@ export default function ChallengeDetail() {
       <Status loading={loading} error={error ? "Couldn't load recipes." : ''} empty={!loading && !error && !item ? 'That challenge is gone.' : ''} onRetry={reload}>
         {item ? (
           <>
-            <Text style={{ color: colors.text, fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 22 }}>{item.description}</Text>
-            <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>{item.starts} · {item.ends}</Text>
+            <Text style={{ color: colors.text, fontFamily: 'Inter_400Regular', fontSize: 16, lineHeight: 22 }}>{item.description}</Text>
+            <Text style={{ color: colors.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{item.starts} · {item.ends}</Text>
             {item.sample ? (
-              <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', lineHeight: 22 }}>This is a sample idea. It is not a live challenge, and nobody has joined it.</Text>
+              <Text style={{ color: colors.textMuted, fontFamily: 'Inter_500Medium', lineHeight: 22 }}>This is a sample idea. It is not a live challenge, and nobody has joined it.</Text>
             ) : (
               <>
-                <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium' }}>{item.members === 1 ? '1 cook' : `${item.members} cooks`} · Reward: {item.reward}</Text>
+                <Text style={{ color: colors.textMuted, fontFamily: 'Inter_500Medium' }}>{item.members === 1 ? '1 cook' : `${item.members} cooks`} · Reward: {item.reward}</Text>
                 <Button label={item.joined ? 'Joined' : 'Join challenge'} loading={busy} disabled={item.joined} onPress={join} />
               </>
             )}
-            {message ? <Text style={{ color: colors.success, fontFamily: 'Figtree_500Medium' }}>{message}</Text> : null}
+            {message ? <Text style={{ color: colors.success, fontFamily: 'Inter_500Medium' }}>{message}</Text> : null}
           </>
         ) : null}
       </Status>

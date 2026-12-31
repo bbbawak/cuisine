@@ -58,13 +58,13 @@ export function CookTogetherCamera({
                 gap: 2,
               }}
             >
-              <Text style={{ color: on ? colors.accent : colors.text, fontFamily: 'Figtree_700Bold', fontSize: 14 }}>{mode.label}</Text>
-              <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 12, lineHeight: 16 }}>{mode.detail}</Text>
+              <Text style={{ color: on ? colors.accent : colors.text, fontFamily: 'Inter_700Bold', fontSize: 14 }}>{mode.label}</Text>
+              <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 12, lineHeight: 16 }}>{mode.detail}</Text>
             </Pressable>
           );
         })}
       </View>
-      <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13, lineHeight: 18 }}>
+      <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 18 }}>
         Use the camera to check simmering, browning, and consistency. Check internal temperature with a food thermometer. Keep the stand away from splashes and heat.
       </Text>
       {layout === 'camera' ? (
@@ -93,9 +93,9 @@ export function CookTogetherCamera({
             accessibilityRole="button"
             accessibilityLabel="Expand camera preview"
             onPress={() => setLayout('camera')}
-            style={{ minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface }}
+            style={{ minHeight: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface }}
           >
-            <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Expand camera preview</Text>
+            <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>Expand camera preview</Text>
           </Pressable>
           {preview ? (
             <View style={{ height: 120, borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: colors.line }}>
@@ -112,8 +112,8 @@ function EmptyPreview() {
   const { colors } = useTheme();
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 8 }}>
-      <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>Camera off</Text>
-      <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 14, textAlign: 'center', lineHeight: 20 }}>
+      <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 16 }}>Camera off</Text>
+      <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14, textAlign: 'center', lineHeight: 20 }}>
         Opt in when you host. Preview stays in-app unless OS picture-in-picture is verified.
       </Text>
     </View>

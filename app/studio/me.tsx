@@ -70,7 +70,7 @@ function Field({ label, value, onChange, placeholder }: { label: string; value: 
   const { colors } = useTheme();
   return (
     <View style={{ gap: 4 }}>
-      <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium' }}>{label}</Text>
+      <Text style={{ color: colors.textMuted, fontFamily: 'Inter_500Medium' }}>{label}</Text>
       <TextInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={colors.textMuted} style={{ color: colors.text, borderBottomColor: colors.line, borderBottomWidth: 1, fontSize: 17, paddingVertical: 8 }} />
     </View>
   );
@@ -79,6 +79,6 @@ function Field({ label, value, onChange, placeholder }: { label: string; value: 
 function Choice({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
   const { colors } = useTheme();
   return (
-    <Text accessibilityRole="button" onPress={onPress} style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>{on ? '✓ ' : ''}{label}</Text>
+    <Text accessibilityRole="button" onPress={onPress} style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>{on ? '✓ ' : ''}{label}</Text>
   );
 }

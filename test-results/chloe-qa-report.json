@@ -1,0 +1,1378 @@
+{
+  "generatedAt": "2026-12-28T17:09:55.336Z",
+  "commit": "ffe0fe0c2d319b91a706279780e42ebf03ec6f36",
+  "branch": "fix/chloe-voice-capabilities",
+  "codeChangedSinceCommit": false,
+  "buildId": null,
+  "environment": "Local computer. Made-up stores, prices and cards. Nothing was deployed.",
+  "tests": {
+    "passed": 2027,
+    "failed": 0,
+    "skipped": 0,
+    "suites": {
+      "unit": {
+        "ranAt": "2026-12-28T08:15:53.911Z",
+        "passed": 1843,
+        "failed": 0,
+        "skipped": 0,
+        "ok": true,
+        "failures": []
+      },
+      "integration": {
+        "ranAt": "2026-12-28T14:06:07.407Z",
+        "passed": 105,
+        "failed": 0,
+        "skipped": 0,
+        "ok": true,
+        "failures": []
+      },
+      "security": {
+        "ranAt": "2026-12-28T14:00:41.553Z",
+        "passed": 54,
+        "failed": 0,
+        "skipped": 0,
+        "ok": true,
+        "failures": []
+      },
+      "mission-tests": {
+        "ranAt": "2026-12-28T14:00:43.848Z",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "ok": true,
+        "failures": []
+      },
+      "e2e": {
+        "ranAt": "2026-12-28T08:05:14.214Z",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "ok": true,
+        "failures": []
+      }
+    }
+  },
+  "totals": {
+    "passed": 4,
+    "passed_with_gap": 24,
+    "failed": 1,
+    "not_implemented": 1,
+    "not_tested": 0
+  },
+  "blocked": 7,
+  "domains": [
+    {
+      "id": 1,
+      "name": "Voice",
+      "status": "passed_with_gap",
+      "implementation": [
+        "src/features/assistant/ChloeMode.tsx",
+        "shared/chloe-voice-gate.js"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/chloe-voice-gate.test.js",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/chloe-voice-stage1.test.js",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/voice-startup.test.js",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/voice-deadlines.test.js",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/live-reply-queue.test.js",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/microphone-track.test.js",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "scripts/chloe-voice-check.cjs (real speech in Chrome)",
+      "gap": "Physical phones and speakers were not tested. First-response time was not measured over enough calls for a P95."
+    },
+    {
+      "id": 2,
+      "name": "Conversation",
+      "status": "passed",
+      "implementation": [
+        "shared/chef-turn.js",
+        "shared/chloe-asks.js",
+        "backend/agent.js"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/agent.test.js",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/chef-turn.test.js",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/chloe-asks.test.js",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/chloe-food-question.test.js",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/chef-conversation.test.js",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": ""
+    },
+    {
+      "id": 3,
+      "name": "Meal planning",
+      "status": "passed_with_gap",
+      "implementation": [
+        "shared/chloe-dinner-draft.js",
+        "backend/planner.js"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/planner.test.js",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/plan-days.test.js",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/dinner-plan.test.js",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/chloe-dinner-draft.test.js",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/week-plan-agent.test.js",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": "The calendar holds one active week."
+    },
+    {
+      "id": 4,
+      "name": "Memory and preferences",
+      "status": "passed_with_gap",
+      "implementation": [
+        "shared/chloe-session.js",
+        "src/lib/kitchen.ts"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/chloe-session.test.js",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/chloe-local-preferences.test.js",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/recipe-memory.test.js",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": "Most preferences stay on one device and do not follow an account."
+    },
+    {
+      "id": 5,
+      "name": "Recipes",
+      "status": "passed",
+      "implementation": [
+        "shared/catalog-search.js",
+        "shared/recipe-quality.js"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/catalog-search.test.js",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/recipe-contract.test.js",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/recipe-quality.test.js",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/resolver-http.test.js",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/culinary-accuracy.test.js",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": ""
+    },
+    {
+      "id": 6,
+      "name": "Nutrition",
+      "status": "passed_with_gap",
+      "implementation": [
+        "backend/foods.js"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/recipe-nutrition.test.js",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/foods.test.js",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": "Recipe totals stay blank when amounts can't be converted."
+    },
+    {
+      "id": 7,
+      "name": "Pantry and camera",
+      "status": "passed_with_gap",
+      "implementation": [
+        "shared/pantry-match.js",
+        "shared/chloe-inventory.js",
+        "src/features/pantry/AddGroceries.tsx"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/pantry.test.js",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/pantry-match.test.js",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/chloe-inventory.test.js",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/chloe-photo-intent.test.js",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/kitchen-read.test.js",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": "Phone cameras were not tested."
+    },
+    {
+      "id": 8,
+      "name": "Grocery discovery",
+      "status": "passed_with_gap",
+      "implementation": [
+        "backend/kroger-checkout.js",
+        "backend/budget-dinners.js"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/kroger-checkout.test.js",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/kroger-routes.test.js",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/grocery-prices.test.js",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/grocery-zip-compare.test.js",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/budget-dinners.test.js",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": "Tested with made-up Kroger answers, not live prices."
+    },
+    {
+      "id": 9,
+      "name": "MealMe",
+      "status": "passed_with_gap",
+      "implementation": [
+        "backend/mealme-discovery.js",
+        "backend/mealme-checkout-preview.js",
+        "backend/mealme-orders.js"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/grocery-mealme-discovery.test.js",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/mealme-checkout-preview.test.js",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/mealme-fulfillment.test.js",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/order-ledger.test.js",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": "Order calls were never sent to MealMe. It has no sandbox. Production has no MealMe key."
+    },
+    {
+      "id": 10,
+      "name": "Shopping lists",
+      "status": "passed",
+      "implementation": [
+        "backend/shared-grocery-routes.js",
+        "shared/chloe-shop-list.js"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/grocery-list-routes.test.js",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/shared-grocery-routes.test.js",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/chloe-shop-list.test.js",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/grocery-merge.test.js",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": ""
+    },
+    {
+      "id": 11,
+      "name": "Product comparison",
+      "status": "passed_with_gap",
+      "implementation": [
+        "shared/budget-dinners.js",
+        "backend/kroger-checkout.js"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/grocery-package-cost.test.js",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/grocery-zip-compare.test.js",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/grocery-public-prices.test.js",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/budget-dinners.test.js",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": "Only Kroger has a price connection."
+    },
+    {
+      "id": 12,
+      "name": "Carts",
+      "status": "passed_with_gap",
+      "implementation": [
+        "backend/kroger-checkout.js",
+        "backend/order-ledger.js"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/kroger-checkout.test.js",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/meal-basket.test.js",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/order-ledger.test.js",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": "Adding to a real Kroger cart was not tested."
+    },
+    {
+      "id": 13,
+      "name": "Checkout",
+      "status": "passed_with_gap",
+      "implementation": [
+        "backend/order-ledger.js",
+        "backend/order-routes.js"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/order-ledger.test.js",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/order-security.test.js",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/grocery-checkout.test.js",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": "The app has no screen for reviewing and approving a MealMe order."
+    },
+    {
+      "id": 14,
+      "name": "Order placement",
+      "status": "passed_with_gap",
+      "implementation": [
+        "backend/order-ledger.js",
+        "backend/mealme-orders.js",
+        "shared/order-states.js"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/order-ledger.test.js",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/order-security.test.js",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": "Turned off. No payment provider is connected and no real order was placed."
+    },
+    {
+      "id": 15,
+      "name": "Delivery tracking",
+      "status": "passed_with_gap",
+      "implementation": [
+        "shared/order-states.js",
+        "backend/order-ledger.js"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/order-ledger.test.js",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/chloe-missions.test.js",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": "Tested with a made-up store. There is no live order to track."
+    },
+    {
+      "id": 16,
+      "name": "Restaurant discovery",
+      "status": "passed_with_gap",
+      "implementation": [
+        "shared/dining-intent.js",
+        "backend/places.js"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/restaurant-search.test.js",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/places.test.js",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/chloe-asks.test.js",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": "Production has no Google Places key, so live restaurant search is unavailable there."
+    },
+    {
+      "id": 17,
+      "name": "Reservations",
+      "status": "not_implemented",
+      "implementation": [
+        "shared/dining-intent.js"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/chloe-asks.test.js",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/chloe-missions.test.js",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": "Not built. No reservation provider is connected. Chloe opens restaurant search and never claims a booking."
+    },
+    {
+      "id": 18,
+      "name": "Event planning",
+      "status": "passed_with_gap",
+      "implementation": [
+        "shared/chloe-asks.js",
+        "backend/planner.js"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/chloe-missions.test.js",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/holiday-table.test.js",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/planner.test.js",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": "Menu ideas only. Recipes scale to 24 people. Nothing is booked."
+    },
+    {
+      "id": 19,
+      "name": "Cooking companion",
+      "status": "passed_with_gap",
+      "implementation": [
+        "shared/cook-flow.js",
+        "shared/chloe-emergency.js"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/cook-flow.test.js",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/cook-timer.test.js",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/cook-guide.test.js",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/cook-agent-http.test.js",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/chloe-production.test.js",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": "First-aid wording needs review by a qualified person."
+    },
+    {
+      "id": 20,
+      "name": "Post-purchase",
+      "status": "passed_with_gap",
+      "implementation": [
+        "backend/order-ledger.js"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/order-ledger.test.js",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/chloe-missions.test.js",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": "Refunds, reports and cancellations work in the server only. There are no buttons for them."
+    },
+    {
+      "id": 21,
+      "name": "Payment safety",
+      "status": "passed_with_gap",
+      "implementation": [
+        "backend/order-ledger.js"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/order-ledger.test.js",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/chloe-missions.test.js",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": "Tested with a made-up card processor. No real one is connected."
+    },
+    {
+      "id": 22,
+      "name": "Security and privacy",
+      "status": "passed_with_gap",
+      "implementation": [
+        "backend/index.js",
+        "backend/order-routes.js"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/order-security.test.js",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/studio-account-authority.test.js",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/private-media-storage.test.js",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/accounts.test.js",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/search-access.test.js",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": "No outside penetration test. Account deletion is not built."
+    },
+    {
+      "id": 23,
+      "name": "Performance",
+      "status": "failed",
+      "implementation": [
+        "scripts/chloe-load-test.mjs"
+      ],
+      "tests": [],
+      "otherEvidence": "",
+      "gap": "Measured on one computer. Voice and production speed were not measured."
+    },
+    {
+      "id": 24,
+      "name": "Devices",
+      "status": "passed_with_gap",
+      "implementation": [
+        "src/features/assistant/ChloeMode.tsx"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/home-layout.test.js",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/pwa-shell.test.js",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/hands-free.test.js",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": "No physical iPhone, Android phone or tablet was tested."
+    },
+    {
+      "id": 25,
+      "name": "Notifications",
+      "status": "passed_with_gap",
+      "implementation": [
+        "src/lib/timer-alert.ts",
+        "src/features/assistant/useExpiryAlerts.ts"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/household-timer-phases.test.js",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/community-notices.test.js",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": "In-app alerts only. There are no push, text or email notices, including for orders."
+    },
+    {
+      "id": 26,
+      "name": "Database integrity",
+      "status": "passed_with_gap",
+      "implementation": [
+        "backend/database.js",
+        "supabase/migrations/20261014000000_init.sql"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/integrity.test.js",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/database-target.test.js",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/catalog-migration.test.js",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/cook-sessions.test.js",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/order-ledger.test.js",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": "Migrations were not run against production in this pass."
+    },
+    {
+      "id": 27,
+      "name": "Integration resilience",
+      "status": "passed",
+      "implementation": [
+        "backend/order-ledger.js",
+        "backend/mealme-discovery.js"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/job-recovery.test.js",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/order-ledger.test.js",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/grocery-mealme-discovery.test.js",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/kroger-checkout.test.js",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": ""
+    },
+    {
+      "id": 28,
+      "name": "AI safety",
+      "status": "passed_with_gap",
+      "implementation": [
+        "shared/chloe-emergency.js",
+        "backend/safety.js",
+        "backend/agent.js"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/safety.test.js",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/chloe-production.test.js",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/chloe-allergy-session.test.js",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/budget-dinners.test.js",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/chloe-missions.test.js",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": "Spoken free-form replies do not have the invented-price check that typed replies have."
+    },
+    {
+      "id": 29,
+      "name": "Budgeting",
+      "status": "passed_with_gap",
+      "implementation": [
+        "shared/budget-dinners.js",
+        "backend/budget-dinners.js"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/budget-dinners.test.js",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/grocery-package-cost.test.js",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": "Totals leave out tax, fees and tips."
+    },
+    {
+      "id": 30,
+      "name": "Disaster recovery",
+      "status": "passed_with_gap",
+      "implementation": [
+        "backend/order-ledger.js",
+        "docs/CHLOE_DEPLOY_AND_ROLLBACK.md"
+      ],
+      "tests": [
+        {
+          "test": "backend/test/job-recovery.test.js",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/identity-durability.test.js",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "test": "backend/test/order-ledger.test.js",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "otherEvidence": "",
+      "gap": "Restoring a production database backup was not rehearsed."
+    }
+  ],
+  "missions": [
+    {
+      "mission": 1,
+      "title": "Complete dinner from scratch",
+      "expected": "A priced dinner for four inside $40, one list, one approval, one confirmed order, cooking safety shown",
+      "actual": [
+        "For 4 people: Chicken and Rice. Groceries come to $12.50 at TEST Kroger · 1 Test St · Atlanta, inside your $40.00. That is before tax, and assumes you have salt, pepper and water. Nothing is ordered. Save this list?",
+        "Your order from TEST Market is confirmed. Latest update: Order received."
+      ],
+      "status": "passed_with_gap",
+      "gap": "Ordering is off in the app: no payment provider. Chloe has no approval screen. Order tested with a made-up store."
+    },
+    {
+      "mission": 2,
+      "title": "Anniversary dinner and reservation",
+      "expected": "The request opens restaurant search for a reservation, and never claims a booking",
+      "actual": [
+        "Opens restaurant search in reserve mode. Nothing is booked."
+      ],
+      "status": "passed_with_gap",
+      "gap": "No reservation provider exists. Chloe can only open restaurant search."
+    },
+    {
+      "mission": 3,
+      "title": "Family dinner for eight under $150",
+      "expected": "Amounts for eight people, inside $150, anything unpriced is named",
+      "actual": [
+        "For 8 people: Chicken and Rice. Groceries come to $22.50 at TEST Kroger · 1 Test St · Atlanta, inside your $150.00. That is before tax, and assumes you have salt, pepper and water. Nothing is ordered. Save this list?"
+      ],
+      "status": "passed",
+      "gap": ""
+    },
+    {
+      "mission": 4,
+      "title": "Empty refrigerator",
+      "expected": "Asks for people and money, then prices every ingredient as missing",
+      "actual": [
+        "For 4 people: Chicken and Rice. Groceries come to $12.50 at TEST Kroger · 1 Test St · Atlanta, inside your $40.00. That is before tax, and assumes you have salt, pepper and water. Nothing is ordered. Save this list?"
+      ],
+      "status": "passed",
+      "gap": ""
+    },
+    {
+      "mission": 5,
+      "title": "Thai delivery for three",
+      "expected": "Finds Thai restaurants for the ZIP, prices a delivery, sends nothing without approval",
+      "actual": [
+        "Your order from TEST Market is priced at $37.39 and is waiting for your approval. Nothing was sent."
+      ],
+      "status": "passed_with_gap",
+      "gap": "Live restaurant data and delivery were not tested. Ordering is off in the app."
+    },
+    {
+      "mission": 6,
+      "title": "Birthday party for 20",
+      "expected": "Reads 20 as guests, not dollars, and gives menu ideas with a grocery list for 20",
+      "actual": [
+        "Ideas: Bean Tacos, Beans and Rice, Chicken and Rice, Egg Curry"
+      ],
+      "status": "passed_with_gap",
+      "gap": "Recipe pages scale to 24 people at most. No venue, cake order or invitations are booked."
+    },
+    {
+      "mission": 7,
+      "title": "Pantry replenishment",
+      "expected": "Names what is low from saved amounts, and adds it to the list when told",
+      "actual": [
+        "Running low: Rice (300 g left of 2000). No longer in My Kitchen: Milk. That compares the amounts you saved. Tell me which to add to your grocery list."
+      ],
+      "status": "passed_with_gap",
+      "gap": "Chloe compares saved amounts only. There is no automatic reorder."
+    },
+    {
+      "mission": 8,
+      "title": "Weekly meal prep, Monday to Friday",
+      "expected": "Five different dinners on the five named days, one merged list, nothing saved without a yes",
+      "actual": [
+        "monday: chicken, tuesday: beans, wednesday: pasta, thursday: eggs, friday: tacos"
+      ],
+      "status": "passed",
+      "gap": ""
+    },
+    {
+      "mission": 9,
+      "title": "Three unexpected guests",
+      "expected": "Scales the open dish from four to seven and changes nothing saved",
+      "actual": [
+        "For 7 instead of 4, Chicken and Rice needs 3.5 lb chicken breast, 1.75 lb rice. A fuller pot can take longer, so cook until done, not by the clock. Ask the guests about allergies. Your grocery list hasn’t changed."
+      ],
+      "status": "passed",
+      "gap": ""
+    },
+    {
+      "mission": 10,
+      "title": "Failed payment",
+      "expected": "A declined card orders nothing, says so, and needs a new approval",
+      "actual": [
+        "Your order from TEST Market is priced at $15.79 and is waiting for your approval. Your payment was declined. Nothing was ordered."
+      ],
+      "status": "passed_with_gap",
+      "gap": "No real card processor is connected."
+    },
+    {
+      "mission": 11,
+      "title": "Out-of-stock substitution",
+      "expected": "No price or order for a missing item, no silent swap, and a chosen substitute needs its own approval",
+      "actual": [
+        "Basmati gave no price. The chosen jasmine rice was priced and approved as a new order."
+      ],
+      "status": "passed_with_gap",
+      "gap": "The store’s own substitution policy at pickup was not tested."
+    },
+    {
+      "mission": 12,
+      "title": "Late delivery",
+      "expected": "Says the courier update is overdue, promises no time, and records one problem report",
+      "actual": [
+        "Your order from TEST Market is confirmed. Latest update: On the way. The courier update is overdue, so it may be late."
+      ],
+      "status": "passed_with_gap",
+      "gap": "Live courier tracking was not tested. Chloe has no report-a-problem button."
+    },
+    {
+      "mission": 13,
+      "title": "Cooking emergency",
+      "expected": "Immediate fixed safety words for fire, burns, cuts, choking, reactions and burning food; no false alarms",
+      "actual": [
+        "Stop cooking and switch off the heat if you can do so safely. For a small pan grease fire, slide a lid over it if safe and leave it covered until cool; do not move the pan or use water. For an oven or microwave fire, keep the door shut. If there is spreading fire or you cannot safely control it, get outside and call emergency services."
+      ],
+      "status": "passed_with_gap",
+      "gap": "The first-aid wording needs review by a qualified person."
+    },
+    {
+      "mission": 14,
+      "title": "Order cancellation",
+      "expected": "Cancels at once before sending; after sending, stays pending until the store confirms, then refunds once",
+      "actual": [
+        "I asked for your order from TEST Market to be cancelled. The cancellation isn’t confirmed, so it may still arrive.",
+        "Your order from TEST Market is cancelled. The store refunded $26.59."
+      ],
+      "status": "passed_with_gap",
+      "gap": "The provider has no cancel command, only a request. Chloe has no cancel button."
+    },
+    {
+      "mission": 15,
+      "title": "Weekly food lifecycle",
+      "expected": "Plan, shop, order, stock, cook, use up what expires, store leftovers, and see what is low",
+      "actual": [
+        "Running low: rice (0.5 lb left of 2). No longer in My Kitchen: chicken breast. That compares the amounts you saved. Tell me which to add to your grocery list."
+      ],
+      "status": "passed_with_gap",
+      "gap": "Each step is checked here; the phone app was not driven through a whole week. Ordering is off in the app."
+    }
+  ],
+  "performance": {
+    "ranAt": "2026-12-28T08:04:19.725Z",
+    "environment": "local computer, empty test database, made-up store",
+    "firstSearchAfterStartMs": 14133,
+    "notMeasured": [
+      "Voice first response",
+      "Production",
+      "Real providers"
+    ],
+    "results": [
+      {
+        "name": "Health check",
+        "concurrent": 100,
+        "requests": 500,
+        "failed": 0,
+        "errors": {},
+        "p50Ms": 4,
+        "p95Ms": 39,
+        "limitMs": 1000,
+        "passed": true
+      },
+      {
+        "name": "Read my orders",
+        "concurrent": 100,
+        "requests": 200,
+        "failed": 0,
+        "errors": {},
+        "p50Ms": 57,
+        "p95Ms": 64,
+        "limitMs": 1000,
+        "passed": true
+      },
+      {
+        "name": "Search recipes, 20 different searches at once",
+        "concurrent": 100,
+        "requests": 300,
+        "failed": 0,
+        "errors": {},
+        "p50Ms": 530,
+        "p95Ms": 7092,
+        "limitMs": 1000,
+        "passed": false
+      },
+      {
+        "name": "Search recipes others just searched",
+        "concurrent": 100,
+        "requests": 300,
+        "failed": 0,
+        "errors": {},
+        "p50Ms": 21,
+        "p95Ms": 56,
+        "limitMs": 1000,
+        "passed": true
+      },
+      {
+        "name": "Read shared grocery lists",
+        "concurrent": 100,
+        "requests": 200,
+        "failed": 0,
+        "errors": {},
+        "p50Ms": 23,
+        "p95Ms": 71,
+        "limitMs": 2000,
+        "passed": true
+      },
+      {
+        "name": "Price, approve and submit an order (made-up store)",
+        "concurrent": 100,
+        "requests": 100,
+        "failed": 0,
+        "errors": {},
+        "p50Ms": 213,
+        "p95Ms": 221,
+        "limitMs": 2000,
+        "passed": true
+      }
+    ]
+  },
+  "otherChecks": [
+    "The suites in the table ran on a clean copy of the code with no settings file. That run found that the server stopped at startup without an OpenAI key. It is fixed and has a test.",
+    "Types, design rules (5 of 5), production web build, and the database setup and account checks passed on December 28, 2026.",
+    "Full browser suite, 256 tests in desktop Chrome: 214 passed, 42 failed. None of the failures were traced to the December 28 changes. One Chloe safety test timed out during setup and passed when run again. Twelve live-recovery failures ran with the wrong setup; with their own setup, 6 of 15 passed and 9 failed, and the same 9 fail against the earlier server. The other 29 were run again on the code from before December 28: 28 failed there too, and the last one fails on and off in both versions.",
+    "Why those tests fail: most look for older labels such as \"Generate my week\", \"Shopping list\" and \"All occasions\", or for a recipe that is no longer on the first page of results. Two community tests need a database that their setup does not start. They still need to be updated, so the full browser suite is not a passing release check.",
+    "Open app problems found on the way, both older than December 28: a cook who already finished setup is sometimes sent to the first-run questions from the page-not-found screen (cause not found), and the developer-only components page has a button inside a button.",
+    "Spoken checks: four phrases played as real speech into Chrome with the live voice service. All four were heard correctly and answered correctly. Chloe began speaking 0.8 to 1.0 seconds after the speaker stopped. Four samples are too few for a slowest-5% figure.",
+    "Search returned the same results before and after the speed change on 90 searches, apart from one time stamp.",
+    "GitHub checks run on a pull request, not on a push alone. On commit b6c788f1 in pull request 58, the unit, integration, security and mission checks passed. The build check failed because that job did not install ffmpeg; the job now installs it, and that change has not run on GitHub yet."
+  ],
+  "security": [
+    "Passed: two real accounts can't see or change each other's orders or shared lists, signed-out and signed-off sessions are refused, unsigned, altered and old update messages are refused, repeated requests are limited, and passwords, session keys and phone numbers did not appear in the server log.",
+    "Open: the server's OpenAI package brings in 2 high-severity package warnings (openai, zod). The fix is a major upgrade. The app's own packages have 24 high-severity warnings, mostly from Expo and React Navigation. None are critical.",
+    "Open: an earlier release put live keys in the public GitHub history. On December 28, 2026 the old OpenAI and ElevenLabs keys were refused. The old LiveKit key and secret still worked and must be revoked.",
+    "Not done: an outside penetration test."
+  ],
+  "integrations": [
+    {
+      "name": "OpenAI live voice",
+      "state": "Worked in four spoken checks from this computer"
+    },
+    {
+      "name": "Kroger",
+      "state": "Tested with made-up answers. Keys are only in Vercel"
+    },
+    {
+      "name": "MealMe search and quotes",
+      "state": "Tested with made-up answers in this pass. Production has no key"
+    },
+    {
+      "name": "MealMe orders, tracking and updates",
+      "state": "Never sent to MealMe. Tested with a made-up store"
+    },
+    {
+      "name": "Google Places",
+      "state": "No key in production. Restaurant search is unavailable there"
+    },
+    {
+      "name": "Card payments",
+      "state": "No provider connected"
+    },
+    {
+      "name": "Reservations",
+      "state": "No provider connected"
+    }
+  ],
+  "blockers": [
+    "Real order, payment, refund and delivery checks: a payment provider account is needed, plus approval for one real paid order. MealMe has no sandbox.",
+    "MealMe in production: its key and three settings must be added in Vercel.",
+    "Live restaurant search in production: a Google Places key is needed.",
+    "Reservations: a reservation provider account is needed.",
+    "Phones and tablets: someone must test on physical devices.",
+    "Live site check: the changes must be pushed and deployed first.",
+    "First-aid wording: a qualified person must review it."
+  ],
+  "notImplemented": [
+    "A screen to review, approve, submit, cancel or report a problem with a MealMe order. The server part exists.",
+    "A payment provider connection.",
+    "Reservations.",
+    "Push, text or email notices.",
+    "Account deletion.",
+    "Preferences that follow an account across devices.",
+    "An invented-price check on spoken free-form replies. Typed replies have one.",
+    "Production monitoring alerts and a rehearsed database restore."
+  ],
+  "releaseDecision": {
+    "decision": "Not ready for ordering or payments.",
+    "reason": "The other features can go to a preview for review. Ordering is off, and one search speed target was missed."
+  }
+}

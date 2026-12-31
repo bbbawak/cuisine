@@ -39,24 +39,24 @@ export function ReadinessPanel({ criteria, assessment, onAnswer, onTemperature }
   const chip = (label: string, onPress: () => void, key: string, selected = false) => (
     <Pressable key={key} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected }} onPress={onPress}
       style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, justifyContent: 'center', borderWidth: 1, borderColor: selected ? colors.accentFill : colors.line, backgroundColor: selected ? colors.accentSoft : pressed ? colors.surfaceSoft : colors.surface })}>
-      <Text style={{ color: selected ? colors.accent : colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>{label}</Text>
+      <Text style={{ color: selected ? colors.accent : colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{label}</Text>
     </Pressable>
   );
 
   return (
-    <View accessibilityLabel="Is this step ready?" style={{ gap: 10, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface }}>
+    <View accessibilityLabel="Is this step ready?" style={{ gap: 10, padding: 12, borderRadius: 14, backgroundColor: colors.surface }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Is this step ready?</Text>
+        <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 15 }}>Is this step ready?</Text>
         <View style={{ paddingHorizontal: 10, minHeight: 28, borderRadius: 14, borderWidth: 1, borderColor: tone, justifyContent: 'center' }}>
-          <Text accessibilityLiveRegion="polite" style={{ color: tone, fontFamily: 'Figtree_700Bold', fontSize: 13 }}>{assessment.label}</Text>
+          <Text accessibilityLiveRegion="polite" style={{ color: tone, fontFamily: 'Inter_700Bold', fontSize: 13 }}>{assessment.label}</Text>
         </View>
       </View>
       {assessment.reasons.slice(0, 3).map((line) => <Text key={line} style={{ color: colors.text, lineHeight: 20, fontSize: 14 }}>{line}</Text>)}
       {assessment.verdict !== 'ready' && assessment.recovery?.[0] ? <Text style={{ color: colors.text, lineHeight: 20, fontSize: 14 }}>{assessment.recovery[0]}</Text> : null}
-      {assessment.safetyNote ? <Text accessibilityRole="alert" style={{ color: colors.warning, lineHeight: 20, fontSize: 13, fontFamily: 'Figtree_600SemiBold' }}>{assessment.safetyNote}</Text> : null}
+      {assessment.safetyNote ? <Text accessibilityRole="alert" style={{ color: colors.warning, lineHeight: 20, fontSize: 13, fontFamily: 'Inter_600SemiBold' }}>{assessment.safetyNote}</Text> : null}
       {check ? (
         <View style={{ gap: 8 }}>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', lineHeight: 20 }}>{check.question}</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', lineHeight: 20 }}>{check.question}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {check.options.map((option) => chip(option.label, () => onAnswer(check.id, option.id), `${check.id}:${option.id}`))}
           </View>
@@ -64,7 +64,7 @@ export function ReadinessPanel({ criteria, assessment, onAnswer, onTemperature }
       ) : null}
       {needsTemperature ? (
         <View style={{ gap: 8 }}>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', lineHeight: 20 }}>Thermometer reading{criteria.measured?.location ? `, ${criteria.measured.location}` : ''}</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', lineHeight: 20 }}>Thermometer reading{criteria.measured?.location ? `, ${criteria.measured.location}` : ''}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
             <TextInput accessibilityLabel="Thermometer reading" keyboardType="decimal-pad" value={reading} onChangeText={(value) => setReading(value.replace(/[^0-9.,]/g, '').slice(0, 5))} placeholder="165" placeholderTextColor={colors.textMuted}
               style={{ width: 84, minHeight: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background, color: colors.text }} />

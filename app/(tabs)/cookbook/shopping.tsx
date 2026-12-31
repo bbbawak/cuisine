@@ -80,7 +80,7 @@ export default function ShoppingScreen() {
     } finally { setAdding(false); }
   }
 
-  const addFields = <View style={{ gap: 12, padding: 16, borderRadius: 22, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, flexDirection: wide ? 'row' : 'column', alignItems: wide ? 'flex-start' : undefined }}>
+  const addFields = <View style={{ gap: 12, padding: 16, borderRadius: 22, backgroundColor: colors.surface, flexDirection: wide ? 'row' : 'column', alignItems: wide ? 'flex-start' : undefined }}>
     <View style={{ flex: wide ? 2 : undefined, minWidth: 0 }}><Field label="Add an item" value={name} onChangeText={setName} placeholder="Tomatoes" suggest="ingredient" /></View>
     <View style={{ flex: wide ? 1 : undefined, minWidth: 0 }}><Field label="Quantity (optional)" value={amount} onChangeText={setAmount} placeholder="3 pieces, 500 g…" /></View>
     <View style={{ marginTop: wide ? 24 : 0 }}><Button label="Add item" fill={!wide} icon="plus" loading={adding} disabled={!name.trim() || adding} onPress={add} /></View>

@@ -19,8 +19,8 @@ export function ReadinessBadge({ review, detail = false }: { review: Review; det
     : { mark: '!', ink: colors.warning, fill: colors.warningSoft };
   return <View accessible accessibilityLabel={`${status.label}${status.detail ? `: ${status.detail}` : ''}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', maxWidth: '100%', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6, borderWidth:1, borderColor:look.ink, backgroundColor: look.fill }}>
     <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: look.ink, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: colors.surface, fontFamily: 'Figtree_700Bold', fontSize: 10, lineHeight: 12 }}>{look.mark}</Text>
+      <Text style={{ color: colors.surface, fontFamily: 'Inter_700Bold', fontSize: 10, lineHeight: 12 }}>{look.mark}</Text>
     </View>
-    <Text numberOfLines={1} style={{ flexShrink: 1, color: look.ink, fontFamily: 'Figtree_700Bold', fontSize: 12 }}>{status.label}{detail && status.detail ? <Text style={{ fontFamily: 'Figtree_500Medium' }}>{` · ${status.detail}`}</Text> : null}</Text>
+    <Text numberOfLines={1} style={{ flexShrink: 1, color: look.ink, fontFamily: 'Inter_700Bold', fontSize: 12 }}>{status.label}{detail && status.detail ? <Text style={{ fontFamily: 'Inter_500Medium' }}>{` · ${status.detail}`}</Text> : null}</Text>
   </View>;
 }

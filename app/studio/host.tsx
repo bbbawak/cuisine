@@ -160,26 +160,26 @@ export default function HostStudioScreen() {
                 <Pressable key={item.id} accessibilityRole="radio" aria-checked={on} accessibilityState={{ checked: on }} onPress={() => chooseRecipe(item)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, borderRadius: 16, borderWidth: 1, borderColor: on ? colors.accentFill : colors.line, backgroundColor: on ? colors.accentSoft : colors.surface }}>
                   <DishPhoto small recipe={item} style={{ width: 48, height: 48, borderRadius: 12 }} />
                   <View style={{ flex: 1 }}>
-                    <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>{item.title}</Text>
-                    <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 13 }}>{[item.cuisine, formatMinutes(item.minutes)].filter(Boolean).join(' · ')}</Text>
+                    <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold' }}>{item.title}</Text>
+                    <Text style={{ color: colors.textMuted, fontFamily: 'Inter_500Medium', fontSize: 13 }}>{[item.cuisine, formatMinutes(item.minutes)].filter(Boolean).join(' · ')}</Text>
                   </View>
-                  {on ? <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>✓</Text> : null}
+                  {on ? <Text style={{ color: colors.accent, fontFamily: 'Inter_700Bold' }}>✓</Text> : null}
                 </Pressable>
               );
             })}
           </View>
-        ) : typed ? <RecipeLookup query={typed} onQuery={(value) => { setQuery(value); setRecipeId(''); setChosen(null); }} onPick={chooseRecipe} actionLabel="Choose" label="Recipes" /> : <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular' }}>Matches show here as you type.</Text>}
+        ) : typed ? <RecipeLookup query={typed} onQuery={(value) => { setQuery(value); setRecipeId(''); setChosen(null); }} onPick={chooseRecipe} actionLabel="Choose" label="Recipes" /> : <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular' }}>Matches show here as you type.</Text>}
 
         <Text style={heading(colors.text)}>Your room</Text>
         <Field label="Room name" value={title} onChange={setTitle} placeholder={picked ? `Cook ${picked.title} together` : 'Choose a recipe first'} />
         {name.trim() ? null : <Field label="Your display name" value={name} onChange={setName} placeholder="What guests see" />}
-        <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 13 }}>Who can join?</Text>
+        <Text style={{ color: colors.textMuted, fontFamily: 'Inter_500Medium', fontSize: 13 }}>Who can join?</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {([['invite', 'Invite only'], ['followers', 'Private'], ['public', 'Public']] as const).map(([key, label]) => (
             <Chip key={key} label={label} on={visibility === key} onPress={() => setVisibility(key)} />
           ))}
         </View>
-        <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 14 }}>{visibilityNote}</Text>
+        <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14 }}>{visibilityNote}</Text>
         {visibility === 'invite' ? (
           <>
             <Field label="Invite to join" value={guests} onChange={setGuests} placeholder="Names or @usernames" suggest="person" fill="list" />
@@ -191,34 +191,34 @@ export default function HostStudioScreen() {
           layout={cameraLayout}
           onLayout={setCameraLayout}
           preview={<LiveCameraPreview />}
-          step={picked ? <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Cooking {picked.title}</Text> : <Text style={{ color: colors.textMuted }}>Pick a recipe to preview the step panel.</Text>}
-          timer={<Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 13 }}>Timer appears when the room is live · layout: {cameraLayout}</Text>}
+          step={picked ? <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>Cooking {picked.title}</Text> : <Text style={{ color: colors.textMuted }}>Pick a recipe to preview the step panel.</Text>}
+          timer={<Text style={{ color: colors.textMuted, fontFamily: 'Inter_500Medium', fontSize: 13 }}>Timer appears when the room is live · layout: {cameraLayout}</Text>}
         />
         <Check on={adult} label="I am 18 or older" onPress={() => setAdult((value) => !value)} />
         <Check on={conduct} label="I'll keep this room about cooking" onPress={() => setConduct((value) => !value)} />
-        {!picked ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium' }}>Choose a recipe, then go live.</Text> : null}
+        {!picked ? <Text style={{ color: colors.textMuted, fontFamily: 'Inter_500Medium' }}>Choose a recipe, then go live.</Text> : null}
         <Button label="Go live now" loading={busy} disabled={!adult || !conduct} onPress={publish} />
-        {message ? <Text style={{ color: colors.error, fontFamily: 'Figtree_500Medium' }}>{message}</Text> : null}
+        {message ? <Text style={{ color: colors.error, fontFamily: 'Inter_500Medium' }}>{message}</Text> : null}
       </Status>
     </Page>
   );
 }
 
 function heading(color: string) {
-  return { color, fontFamily: 'Figtree_700Bold', fontSize: 21, marginTop: 4 } as const;
+  return { color, fontFamily: 'Inter_700Bold', fontSize: 21, marginTop: 4 } as const;
 }
 
 function Field({ label, value, onChange, placeholder, suggest, fill, options }: { label: string; value: string; onChange: (value: string) => void; placeholder: string; suggest?: 'food' | 'person' | 'any'; fill?: 'all' | 'list'; options?: string[] }) {
   const { colors } = useTheme();
   return (
     <View style={{ gap: 4 }}>
-      <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 13 }}>{label}</Text>
+      <Text style={{ color: colors.textMuted, fontFamily: 'Inter_500Medium', fontSize: 13 }}>{label}</Text>
       <TextInput
         value={value}
         onChangeText={onChange}
         placeholder={placeholder}
         placeholderTextColor={colors.textMuted}
-        style={{ color: colors.text, borderBottomColor: colors.line, borderBottomWidth: 1, fontFamily: 'Figtree_500Medium', fontSize: 17, paddingVertical: 8 }}
+        style={{ color: colors.text, borderBottomColor: colors.line, borderBottomWidth: 1, fontFamily: 'Inter_500Medium', fontSize: 17, paddingVertical: 8 }}
       />
       {suggest ? <Suggestions value={value} kind={suggest} fill={fill} options={options} onPick={onChange} /> : null}
     </View>
@@ -229,7 +229,7 @@ function Chip({ label, on, onPress, disabled }: { label: string; on: boolean; on
   const { colors } = useTheme();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={on ? `${label}, selected` : label} accessibilityState={{ selected: on, disabled: !!disabled }} disabled={disabled} onPress={onPress} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: disabled ? colors.skeleton : on ? colors.accentFill : colors.surface, borderColor: colors.line, borderWidth: 1 }}>
-      <Text style={{ color: disabled ? colors.textMuted : on ? colors.onAccent : colors.text, fontFamily: 'Figtree_600SemiBold' }}>{label}</Text>
+      <Text style={{ color: disabled ? colors.textMuted : on ? colors.onAccent : colors.text, fontFamily: 'Inter_600SemiBold' }}>{label}</Text>
     </Pressable>
   );
 }
@@ -241,7 +241,7 @@ function Check({ on, label, onPress }: { on: boolean; label: string; onPress: ()
       <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 1, borderColor: colors.text, backgroundColor: on ? colors.text : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
         {on ? <Text style={{ color: colors.background, fontSize: 14 }}>✓</Text> : null}
       </View>
-      <Text style={{ color: colors.text, fontFamily: 'Figtree_500Medium' }}>{label}</Text>
+      <Text style={{ color: colors.text, fontFamily: 'Inter_500Medium' }}>{label}</Text>
     </Pressable>
   );
 }

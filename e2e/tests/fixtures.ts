@@ -1,6 +1,8 @@
 import { expect, Page, test as base } from '@playwright/test';
 
 const API = 'http://localhost:5577';
+// The address the web app itself calls. A saved session only counts for this address.
+const APP_API = 'http://localhost:5556';
 
 // The web build calls the API on port 5555; tests send those calls to the isolated test backend,
 // skip first-run onboarding unless a test asks for it, and fail on any uncaught page error.
@@ -13,12 +15,29 @@ export const test = base.extend<{ pageErrors: string[]; onboarded: boolean }>({
     page.on('console', (message) => {
       if (/validateDOMNesting|same key/.test(message.text())) errors.push(message.text());
     });
-    await page.route('http://localhost:5556/**', async (route) => {
-      const response = await route.fetch({ url: route.request().url().replace('http://localhost:5556', API) });
-      await route.fulfill({ response });
+    await page.route(/^http:\/\/(?:localhost|127\.0\.0\.1):5556\//, async (route) => {
+      try {
+        // One retry covers a kept-alive connection that the server had just closed.
+        const url = route.request().url().replace(/^http:\/\/[^/]+/, API);
+        const response = await route.fetch({ url, maxRetries: 1 });
+        await route.fulfill({ response });
+      } catch (error) {
+        // A test can end while the app is still loading something. Any other failure still counts.
+        if (!page.isClosed() && !/has been closed|Test ended/.test(String(error))) throw error;
+      }
     });
+    // Private reel uploads go straight from the browser to storage. Tests send them to the local stand-in.
+    await page.addInitScript((api) => {
+      const send = window.fetch.bind(window);
+      window.fetch = (input, init) => {
+        const url = String(input instanceof Request ? input.url : input);
+        const upload = /^https:\/\/[a-z]+\.supabase\.co\/(storage\/v1\/object\/upload\/sign\/.+)$/.exec(url);
+        return upload ? send(`${api}/e2e-storage/${upload[1]}`, init) : send(input, init);
+      };
+    }, API);
     if (onboarded) await page.addInitScript(() => localStorage.setItem('chefbuddy.onboarded', '1'));
     await use(errors);
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
     expect(errors, 'uncaught page errors or React warnings').toEqual([]);
   }, { auto: true }],
 });
@@ -36,7 +55,7 @@ export async function signUp(page: Page, name = 'Test Cook') {
   await page.addInitScript(({ you, session }) => {
     localStorage.setItem('chefbuddy.studioYou', JSON.stringify(you));
     localStorage.setItem('cuisine.api.session', JSON.stringify(session));
-  }, { you: { id: account.id, name: account.name, username: account.username }, session: { origin: API, token: sessionToken } });
+  }, { you: { id: account.id, name: account.name, username: account.username }, session: { origin: APP_API, token: sessionToken } });
   return { ...account, sessionToken } as { id: string; name: string; username: string; sessionToken: string };
 }
 

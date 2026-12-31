@@ -19,3 +19,5 @@ backend/.env
 .expo/
 .tmp/
 e2e/test-results-staging/
+e2e/test-results/
+test-results/.part-*

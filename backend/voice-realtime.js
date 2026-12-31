@@ -48,7 +48,7 @@ export function voiceSessionConfig(recipe, step = 0, { name = '', focus = null, 
     },
     tools: toolDefinitions(LIVE_TOOL_NAMES),
     tool_choice: 'auto',
-    instructions: buildChloeHandsfreeInstructions({
+    instructions: (context?.replyLanguage === 'ht' || context?.replyLanguage === 'fr' ? '' : 'LANGUAGE: Speak only American English. If a transcript is in another language, garbled, or not meant for you, do not answer in that language; stay quiet or ask in English. Never invent what is cooking or how long something has simmered.\n\n') + buildChloeHandsfreeInstructions({
       name,
       recipe,
       step,

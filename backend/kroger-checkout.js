@@ -113,9 +113,16 @@ export async function findKrogerProducts(term, locationId, accessToken, fetcher 
   }));
 }
 
+// "Chicken breast" is raw chicken, not sliced lunchmeat or soup. A prepared form is used only when asked for by name.
+const PREPARED = /\b(?:lunch ?meat|deli|rotisserie|nuggets?|jerky|soup|seasoning|seasoned|flavou?r(?:ed)?|dog|cat|pet|chips?|crisps|crackers?|candy|candied|breaded|popcorn|entrees?|pizza|sandwich|salad kit|dip|juice|soda|cookies?|cake|cereal|bars?|baby food|supplement|shampoo|lotion|snacks?|jam|jelly|pickled|marinated|fully cooked|ramen|bouillon|broth|stock|powder|sauce|paste|puree|dressing|infused|spray)\b/g;
+export function preparedMismatch(product, asked) {
+  const wanted = foldText(asked);
+  return [...foldText(product).matchAll(PREPARED)].some(([form]) => !wanted.includes(form.replace(/s$/, '')));
+}
+
 export async function krogerProductQuote(term, locationId, accessToken, fetcher = fetch, needed = '') {
   if (typeof term !== 'string' || !term.trim() || term.length > 80 || !/^\d{1,12}$/.test(locationId || '')) return null;
-  const query = new URLSearchParams({ 'filter.term': term.trim(), 'filter.locationId': locationId, 'filter.limit': '3' });
+  const query = new URLSearchParams({ 'filter.term': term.trim(), 'filter.locationId': locationId, 'filter.limit': '12' });
   const response = await fetcher(`${ROOT}/products?${query}`, {
     headers: { Authorization: `Bearer ${accessToken}` },
     redirect: 'error',
@@ -125,7 +132,7 @@ export async function krogerProductQuote(term, locationId, accessToken, fetcher 
   const result = await response.json();
   const candidates = (result.data || []).flatMap(product => {
     const price = quotedPrice(product);
-    if (!price || !product.description || isOutOfStock(product.items?.[0])) return [];
+    if (!price || !product.description || isOutOfStock(product.items?.[0]) || preparedMismatch(product.description, term)) return [];
     const words = foldText(product.description).split(' ');
     const wanted = foldText(term).split(' ').filter(Boolean);
     const form = /\b(?:whole|ground|shelled|raw|dried|shredded|frozen|boneless|skinless|gluten free|unsalted)\b/;

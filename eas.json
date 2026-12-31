@@ -14,15 +14,24 @@
       "distribution": "internal",
       "ios": {
         "resourceClass": "m-medium"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://chefbuddy-gamma.vercel.app"
+      },
+      "android": {
+        "buildType": "apk"
       }
     },
     "production": {
       "ios": {
         "resourceClass": "m-medium"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://chefbuddy-gamma.vercel.app"
       }
     }
   },
   "submit": {
     "production": {}
   }
-} 
+}

@@ -39,7 +39,10 @@ export function captureAllergySession(session, disclosure) {
 }
 export function allergyMealDecision(message, session) {
   if(!(session?.allergies||[]).length||session.allergies.some(x=>!known.has(x)))return null;
-  const decision=mealDecision(message,session.mealTask,false);
+  // "What should I make tonight?" asks Chloe to pick a meal, the same as "pick dinner for me".
+  const meal=(String(message).match(/\b(breakfast|brunch|lunch|dinner)\b/i)?.[1]||'dinner').toLowerCase();
+  const asked=/\bwhat (?:should|can|could|do) (?:i|we) (?:make|cook|eat|have)\b|\bwhat(?:'s| is) for (?:breakfast|lunch|dinner)\b/i.test(message)&&!/\bwith\b/i.test(message)?`pick ${meal} for me`:message;
+  const decision=mealDecision(asked,session.mealTask,false);
   if(!decision?.natural||decision.pauseAction||decision.awaitingTime)return null;
   if(/\b(?:shop|order|buy|cart|checkout|price|grocery|list|delivery|pickup|reservation|restaurant|save|post|publish|timer|receipt|camera)\b/i.test(message))return null;
   return {...decision,avoid:[...new Set([...(decision.avoid||[]),...session.allergies])],allergenExclusions:[...new Set([...(decision.allergenExclusions||[]),...session.allergies])]};
@@ -54,6 +57,12 @@ export function allergyRecipeIsScreened(session, recipe) {
   if(!keys.length)return true;
   if(!task?.natural||task.status!=='ready'||!task.recipeId||!task.revision||task.recipeId!==recipe?.id||task.revision!==recipe?.revision||keys.some(x=>!known.has(x)))return false;
   return mealTaskCardMatches({...task,avoid:[...new Set([...(task.avoid||[]),...keys])],allergenExclusions:[...new Set([...(task.allergenExclusions||[]),...keys])]},recipe);
+}
+/** A check for priced dinner ideas against the allergies reported in this chat. Null when one has no reliable ingredient filter. */
+export function allergyDinnerCheck(session) {
+  const keys=session?.allergies||[], task=session?.mealTask||{};
+  if(keys.some(x=>!known.has(x)))return null;
+  return recipe=>mealTaskCardMatches({avoid:[...new Set([...(task.avoid||[]),...keys])],allergenExclusions:keys,excludedFoods:task.excludedFoods||[],diets:task.diets||[]},recipe);
 }
 export function allergyListRequest(message, session){
   if(!session?.mealTask?.recipeId||session.mealTask.status!=='ready')return false;

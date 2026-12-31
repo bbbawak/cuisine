@@ -216,7 +216,87 @@ export function techniqueQuestion(text) {
   return null;
 }
 
+// "How do I boil eggs?" wants eggs cooked, not the meaning of "boil". The written guide answers only the bare method.
+const HEAT_FOOD = /^(?:how (?:do|can|should|long do|long should) (?:i|you|we)|how to) (?:boil|parboil|roast|fry|deep fry|pan fry|steam|sear|simmer|braise|blanch) (?:an? |the |some |my )?(.+)$/;
+export function foodMethodQuestion(text) {
+  const asked = tidy(text).toLowerCase().replace(/[^\p{L}\p{N}' ]/gu, ' ').replace(/\s+/g, ' ').trim();
+  const food = asked.match(HEAT_FOOD)?.[1] || '';
+  return Boolean(food) && !/^(?:it|them|this|that|these|those|something|things|food|properly|correctly|safely|at home)\b/.test(food);
+}
+
+/** "What can I make with chicken and rice?" names the foods. Pantry and limited requests have their own paths. */
+export function foodsToUse(text) {
+  const asked = tidy(text).toLowerCase().replace(/^(?:(?:hey|hi|hello|okay|ok)[, ]+)?(?:chloe[,.! ]+)?/, '').replace(/[?!.]+$/, '');
+  const list = asked.match(/^what (?:can|could|should) (?:i|we) (?:cook|make) with (.+)$/)?.[1] || '';
+  if (!list || /\b(?:my|what|have|has|pantry|fridge|freezer|kitchen|leftovers?|under|less|minutes?|hours?|without|no|not|for|in|that|tonight|today|tomorrow)\b/.test(list)) return [];
+  const foods = splitFoods(list);
+  return foods.length <= 6 && foods.every((food) => food.split(' ').length <= 3) ? foods : [];
+}
+
+const singular = (word) => word.replace(/(?:(tomato|potato)es|([^s])s)$/, '$1$2');
+const MADE_FROM = /\b(?:paste|stock|powder|sauce|oil|noodles?|flour|broth|bouillon|vinegar|wine|syrup|paper|seasoning)\b/;
+/** "Chicken" is used by "boneless chicken thighs", not by "chicken stock". */
+export function usesFood(recipe, food) {
+  const wanted = String(food || '').toLowerCase().split(/[^a-z]+/).filter(Boolean).map(singular);
+  return wanted.length > 0 && (recipe?.ingredients || []).some((item) => {
+    const name = String(typeof item === 'string' ? item : item?.name || '').toLowerCase();
+    if (MADE_FROM.test(name) && !MADE_FROM.test(String(food).toLowerCase())) return false;
+    const words = name.split(/[^a-z]+/).map(singular);
+    return wanted.every((word) => words.includes(word));
+  });
+}
+
 /** A question with no dish and no cooking request is not a recipe name. */
+// A question with no dish in it can still be about food: substitutes, measures, storage, doneness,
+// nutrition, or what Chloe can do. Those deserve a real answer, not "that's not a recipe request".
+const KITCHEN_QUESTION = /\b(?:instead of|substitut\w*|replace|swap|cups?|tablespoons?|tbsp|teaspoons?|tsp|ounces?|oz|grams?|pints?|quarts?|gallons?|pounds?|lbs?|fridge|freezer|refrigerat\w*|freeze|frozen|thaw|store|storing|leftovers?|expire[sd]?|spoil\w*|go bad|shelf life|done|undercooked|overcooked|raw|oven|stove|pan|pot|skillet|knife|egg|eggs|chicken|beef|pork|lamb|turkey|fish|salmon|shrimp|tofu|rice|pasta|noodles?|bread|flour|sugar|butter|milk|cream|cheese|yogurt|onions?|garlic|tomato(?:es)?|potato(?:es)?|vegetables?|veggies|fruits?|spices?|herbs?|salt|pepper|oil|vinegar|sauce|dough|yeast|calories?|protein|nutrition|vegan|vegetarian|gluten|dairy|allerg\w*|kitchen|groceries|grocery|cuisines?|ingredients?|prep|ahead|servings?|portions?|side dish(?:es)?|pair(?:s|ing)?|season(?:ing)?|mushy|soggy|burnt|bland|salty|spicy|serve (?:it|this|that|them|with)|goes? (?:well )?with (?:it|this|that|them)|rest (?:it|them)|steaks?|bacon|ham|sausages?|burgers?|sandwich(?:es)?|omelet(?:te)?s?|pancakes?|waffles?|toast|oatmeal|beans?|lentils?|corn|carrots?|spinach|cabbage|avocados?|plantains?|curry|tacos?|pizza)\b/i;
+
+export function kitchenQuestion(text) {
+  const asked = tidy(text);
+  if (!asked) return false;
+  if (/^what (?:can|could|do) you (?:do|help)|^how can you help|^what are you able to do/i.test(asked)) return true;
+  if (/^how long (?:does|will|would|should) (?:it|this|that) (?:take|cook|need)\b/i.test(asked)) return true;
+  return KITCHEN_QUESTION.test(asked) || cookFollowUp(asked);
+}
+
+// Short follow-ups that name no food: "Do I cover it?", "How much water?", "I burned it", "Now what?".
+// They only make sense about the dish being cooked, so voice accepts them only while a recipe is active.
+// Each pattern must match the whole sentence, so room talk that merely starts the same way stays out.
+const COOK_FOLLOW_UP = [
+  /^(?:(?:can|could|would) you )?(?:please )?(?:repeat|say) (?:that|it)(?: again)?(?: please)?$/,
+  /^(?:how|when) (?:do|will|would|can) i (?:know|tell) (?:when |if |that )?(?:it|it's|its|they|they're)(?: is| are)? (?:ready|done|cooked|finished)$/,
+  /^(?:do|should|can|must) i (?:need to |have to )?(?:cover|stir|flip|turn|drain|rinse|wash|peel|soak|strain|reduce|reheat|chill|rest|mix|whisk|knead|chop|slice|season|taste|uncover) (?:it|them|this|that)(?: now| first| yet| again)?$/,
+  /^how (?:much|many) (?:more )?(?:water|broth|stock|liquid|of (?:it|that|them)|do i (?:need|add|use|put(?: in)?))$/,
+  /^how (?:hot|thick|thin|big|small|fine|often|high|low)(?: should (?:it|they|that) be| do i (?:cut|chop|slice|stir|flip|turn) (?:it|them))?$/,
+  /^how (?:much longer|long)(?: (?:for|now|left|do i (?:wait|leave it|cook it|cook them)))?$/,
+  /^(?:is|are) (?:it|that|this|they|those) (?:enough|too (?:much|little|thick|thin|hot|wet|dry|dark)|ready|supposed to (?:look|smell|be) (?:like )?(?:that|this))$/,
+  /^(?:so |okay |ok )?(?:now what|what now|what next|what's next|what do i do (?:now|next)|what comes next|then what)$/,
+  /^what (?:about|if it's|if there are|if we are) (?:for |just )?(?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|twelve) (?:people|of us|guests)$/,
+  /^(?:i|i've|i have|i think i|i think i've) (?:just )?(?:burned|burnt|overcooked|undercooked|spilled|dropped|forgot to (?:stir|cover|drain|season)) (?:it|them|that)$/,
+  /^(?:it|it's|they|they're)(?: is| are)?(?: still| getting| starting to)? (?:stick(?:ing)?|burn(?:ing)?|smoking|bubbling|splitting|curdling|curdled|boiling over|too (?:thick|thin|watery|dry|wet|dark))$/,
+];
+export function cookFollowUp(text) {
+  const asked = tidy(text).toLowerCase().replace(/[’]/g, "'").replace(/[?!.,]+/g, ' ').replace(/\s+/g, ' ').trim()
+    .replace(/^(?:(?:oh|no|oops|uh|um|ok|okay|so|and|wait) )+(?=\S)/, '');
+  return Boolean(asked) && COOK_FOLLOW_UP.some((pattern) => pattern.test(asked));
+}
+
+// Spoken words reach Chloe's model only when they are about food, cooking, shopping or planning,
+// or name her. Room talk ("what about work switch here?") gets silence, not a made-up answer.
+export function foodTalk(text) {
+  const asked = tidy(text);
+  if (!asked) return false;
+  if (/\bchloe\b/i.test(asked) || /^(?:please )?(?:add|remove|buy|get me)\b/i.test(asked)) return true;
+  return KITCHEN_REQUEST.test(asked) || KITCHEN_QUESTION.test(asked) || dishToken(asked)
+    || /\b(?:timer|step|steps|list|store|stores|price|prices|order|orders|deliver(?:y|ed)?|pickup|plan|menu|guests?|servings?|serve|taste|heat|boil(?:ing)?|simmer(?:ing)?|cooking|recipe)\b/i.test(asked);
+}
+
+/** "Not chicken, fish." / "Fish instead." answers the last suggestion; it is not a dish called "not chicken fish". */
+export function foodSwap(text) {
+  const asked = tidy(text).toLowerCase().replace(/[.!?]+$/, '');
+  return /^(?:no,? )?not (?:the |any )?[a-z]+(?: [a-z]+)?(?:(?:,|\.| but)? (?:maybe |make it )?[a-z]+(?: [a-z]+)?)?$|^(?:no,? )?(?:maybe |make it )?[a-z]+(?: [a-z]+)? instead$/.test(asked) && foodTalk(asked);
+}
+
 export function unrelatedQuestion(text) {
   const asked = tidy(text);
   if (!asked || dishToken(asked) || KITCHEN_REQUEST.test(asked)) return false;

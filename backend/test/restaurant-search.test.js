@@ -9,6 +9,8 @@ describe('Chloe dining',()=>{
     assert.equal(diningIntent('Reserve a table').mode,'reserve');
     assert.equal(diningIntent('Order takeout').mode,'order');
     assert.equal(diningIntent('Cook Italian food'),null);
+    // Speech transcripts end with a period; it is not part of the city.
+    assert.equal(diningIntent('Find me Italian restaurants near Atlanta.').area,'Atlanta');
   });
   it('uses Places API v1 with minimal field mask and no invented location or restaurant details',async()=>{
     const result=await findRestaurants({ query:'Italian',area:'Atlanta',apiKey:'test',fetcher:async(url,options)=>{

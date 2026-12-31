@@ -124,13 +124,13 @@ export function MealMeCheckoutPreview({store,area,query,fulfillment}:{store:Meal
    <Button label="Request checkout quote (no order)" disabled={busy||hasUnsupported||!name.trim()||!phone.trim()||!line1.trim()||!city.trim()||!/^[a-z]{2}$/i.test(state)||!/^\d{5}$/.test(zip)} onPress={getQuote}/>
   </View>:null}
   {original?<View style={{gap:6,borderWidth:1,borderColor:c.line,padding:10,borderRadius:12}}>
-   <Text style={{color:c.text,fontFamily:'Figtree_700Bold'}}>Previous basket (reference only)</Text>
+   <Text style={{color:c.text,fontFamily:'Inter_700Bold'}}>Previous basket (reference only)</Text>
    <Text style={{color:c.textMuted}}>{original.description} · {dollars(original.quote.totalCents)} · Delivery estimate: {evidence(original.quote).eta}</Text>
    <Text style={{color:c.textMuted}}>{quote?'A revised quote is available for the edited basket.':'The edited basket needs a fresh quote.'} The previous delivery estimate is a reference, not a reserved slot.</Text>
    <Button label="Restore previous basket" disabled={busy} variant="secondary" onPress={()=>{setCart({...original.cart});setQuote(null);setOriginal(null);setError('Previous basket restored. Request a fresh quote.')}}/>
    {quote?<Text style={{color:c.textMuted}}>Revised basket: {dollars(quote.totalCents)}. Delivery estimate: {evidence(quote).eta}. Same-trip capacity: {evidence(quote).trip}.</Text>:null}
   </View>:null}
-  {quote?<View style={{gap:4}}><Text style={{color:c.text,fontFamily:'Figtree_700Bold'}}>Quoted total: {dollars(quote.totalCents)} USD</Text><Text style={{color:c.textMuted}}>Expires {new Date(quote.expiresAt).toLocaleTimeString()}. {quote.checkoutUsageCredits===null?'':quote.checkoutUsageCredits+' checkout credits. '}Live placement is disabled pending payment authorization.</Text>
+  {quote?<View style={{gap:4}}><Text style={{color:c.text,fontFamily:'Inter_700Bold'}}>Quoted total: {dollars(quote.totalCents)} USD</Text><Text style={{color:c.textMuted}}>Expires {new Date(quote.expiresAt).toLocaleTimeString()}. {quote.checkoutUsageCredits===null?'':quote.checkoutUsageCredits+' checkout credits. '}Live placement is disabled pending payment authorization.</Text>
    <Text style={{color:c.textMuted}}>Checkout channel: {quote.provenance?.checkoutChannel||'Unknown'} · Merchant: {quote.provenance?.merchant||'Unknown'} · Order service: {quote.provenance?.orderService||'Unknown'} · Delivery provider: {quote.provenance?.deliveryProvider||'Unknown'}</Text>
    <Text style={{color:c.textMuted}}>Delivery estimate: {evidence(quote).eta}. Basket weight: {evidence(quote).weight}. Same-trip capacity: {evidence(quote).trip}.</Text></View>:null}
   {error?<Text accessibilityLiveRegion="polite" style={{color:c.error}}>{error}</Text>:null}

@@ -81,3 +81,14 @@ describe('ZIP grocery comparison', () => {
     assert.equal(ranked.failed[0].retailer, 'Target');
   });
 });
+
+describe('Everyday price phrasing', () => {
+  it('prices “how much are” and “what do … cost” but not amounts or cooking time', async () => {
+    const { groceryPriceIntent: intent } = await import('../../shared/grocery-prices.js');
+    const assert = (await import('node:assert/strict')).default;
+    assert.equal(intent('How much are eggs near 30253?').item, 'eggs');
+    assert.equal(intent('What do eggs cost near 30253?').zip, '30253');
+    assert.equal(intent('How much are eggs?').kind, 'need-zip');
+    for (const phrase of ['How much do I need?', 'How much does it take?', 'How much is it?', 'How much rice do I need?']) assert.equal(intent(phrase), null, phrase);
+  });
+});

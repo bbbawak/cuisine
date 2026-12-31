@@ -96,13 +96,13 @@ export function AskScreen() {
           ? <View key={index} style={[styles.mine, { backgroundColor: colors.accentFill }]}><Text style={[styles.body, { color: colors.onAccent }]}>{turn.content}</Text></View>
           : <Rise key={index}><View style={{ gap: 12 }}>
             <Text style={[styles.body, { color: colors.text }]}>{turn.content}</Text>
-            {turn.recipes?.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>{turn.recipes.map((recipe) => <Pressable key={recipe.id} accessibilityRole="button" accessibilityLabel={`Open ${recipe.title}`} onPress={() => router.push(`/home/recipe/${recipe.id}`)} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+            {turn.recipes?.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>{turn.recipes.map((recipe) => <Pressable key={recipe.id} accessibilityRole="button" accessibilityLabel={`Open ${recipe.title}`} onPress={() => router.push(`/home/recipe/${recipe.id}`)} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.surface }]}>
               {recipe.image ? <Photo uri={recipe.image} width={320} style={styles.cardImage} /> : <View style={[styles.cardImage, { backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }]}><Icon name="leaf" color={colors.accent} /></View>}
               <Text style={[styles.cardTitle, { color: colors.text }]}>{recipe.title}</Text>
               <Text style={[styles.cardMeta, { color: colors.textMuted, paddingHorizontal: 12 }]}>{[recipe.cuisine, recipe.minutes ? formatMinutes(recipe.minutes) : ''].filter(Boolean).join(' · ')}</Text>
             </Pressable>)}</ScrollView> : null}
-            {turn.cooks?.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{turn.cooks.map((cook) => <Pressable key={cook.username} accessibilityRole="button" onPress={() => router.push(`/studio/chef/${cook.username}`)} style={[styles.starter, { borderColor: colors.line, backgroundColor: colors.surface }]}><Text style={[styles.starterText, { color: colors.text }]}>@{cook.username}</Text></Pressable>)}</View> : null}
-            {turn.actions?.map((action) => { const key = `${action.type}:${action.recipeId}`; return <View key={key} style={[styles.action, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+            {turn.cooks?.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{turn.cooks.map((cook) => <Pressable key={cook.username} accessibilityRole="button" onPress={() => router.push(`/studio/chef/${cook.username}`)} style={[styles.starter, { borderColor: colors.surface, backgroundColor: colors.surface }]}><Text style={[styles.starterText, { color: colors.text }]}>@{cook.username}</Text></Pressable>)}</View> : null}
+            {turn.actions?.map((action) => { const key = `${action.type}:${action.recipeId}`; return <View key={key} style={[styles.action, { backgroundColor: colors.surface, borderColor: colors.surface }]}>
               <Text style={[styles.actionTitle, { color: colors.text }]}>{action.type === 'add_groceries' ? `Add missing items for ${action.title}` : action.type === 'save_recipe' ? `Save ${action.title}` : `Cook ${action.title} step by step`}</Text>
               {action.items?.length ? <Text style={[styles.cardMeta, { color: colors.textMuted }]}>{action.items.map((item) => [item.amount, item.unit, item.name].filter((part) => part !== null && part !== '').join(' ')).join(' · ')}</Text> : null}
               {done[key] ? <Text style={[styles.cardMeta, { color: colors.success }]}>{done[key]}</Text> : <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -111,7 +111,7 @@ export function AskScreen() {
               </View>}
             </View>; })}
           </View></Rise>)}
-        {signIn ? <View style={[styles.action, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+        {signIn ? <View style={[styles.action, { backgroundColor: colors.surface, borderColor: colors.surface }]}>
           <Text style={[styles.actionTitle, { color: colors.text }]}>Assistant unavailable</Text>
           <Text style={[styles.cardMeta, { color: colors.textMuted }]}>Your question is still here. Try Chloe or browse published recipes.</Text>
         </View> : null}
@@ -122,7 +122,7 @@ export function AskScreen() {
           {fallback.length ? <View style={{ gap: 6 }}><Text style={[styles.actionTitle, { color: colors.text }]}>Published recipes that match your question</Text>{fallback.map((recipe) => <Pressable key={recipe.id} accessibilityRole="button" onPress={() => router.push(`/home/recipe/${recipe.id}`)} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={[styles.starterText, { color: colors.accent }]}>{recipe.title}{recipe.minutes ? ` · ${formatMinutes(recipe.minutes)}` : ''}</Text></Pressable>)}</View> : null}
         </View> : null}
       </ScrollView>
-      <View style={[styles.composer, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+      <View style={[styles.composer, { backgroundColor: colors.surface, borderColor: colors.surface }]}>
         <TextInput accessibilityLabel="Ask Cuisine" value={input} onChangeText={setInput} onSubmitEditing={() => ask(input)} placeholder="Ask about a dish, your pantry or a cook…" placeholderTextColor={colors.textMuted} style={[styles.input, { color: colors.text }]} />
         <Pressable accessibilityRole="button" accessibilityLabel="Send" disabled={!input.trim() || busy} onPress={() => ask(input)} style={[styles.send, { backgroundColor: input.trim() && !busy ? colors.accentFill : colors.skeleton }]}><Icon name="arrowUp" size={18} color={input.trim() && !busy ? colors.onAccent : colors.textMuted} /></Pressable>
       </View>
@@ -133,25 +133,25 @@ export function AskScreen() {
 
 const styles = StyleSheet.create({
   badge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
-  badgeText: { fontFamily: 'Figtree_700Bold', fontSize: 12 },
-  title: { fontFamily: 'Figtree_700Bold', fontSize: 30, lineHeight: 36, letterSpacing: -0.5 },
-  sub: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 },
-  body: { fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 24 },
+  badgeText: { fontFamily: 'Inter_700Bold', fontSize: 12 },
+  title: { fontFamily: 'Inter_700Bold', fontSize: 30, lineHeight: 36, letterSpacing: -0.5 },
+  sub: { fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22 },
+  body: { fontFamily: 'Inter_400Regular', fontSize: 16, lineHeight: 24 },
   starters: { gap: 8 },
   starter: { alignSelf: 'flex-start', minHeight: 42, borderRadius: 21, borderWidth: 1, paddingHorizontal: 16, justifyContent: 'center' },
-  starterText: { fontFamily: 'Figtree_600SemiBold', fontSize: 14 },
+  starterText: { fontFamily: 'Inter_600SemiBold', fontSize: 14 },
   mine: { alignSelf: 'flex-end', maxWidth: '85%', borderRadius: 20, borderBottomRightRadius: 6, paddingHorizontal: 16, paddingVertical: 10 },
   card: { width: 170, borderRadius: 18, borderWidth: 1, overflow: 'hidden', paddingBottom: 12, gap: 4 },
   cardImage: { width: '100%', height: 110 },
-  cardTitle: { fontFamily: 'Figtree_700Bold', fontSize: 15, lineHeight: 20, paddingHorizontal: 12, marginTop: 6 },
-  cardMeta: { fontFamily: 'Figtree_500Medium', fontSize: 13, lineHeight: 18, paddingHorizontal: 0 },
+  cardTitle: { fontFamily: 'Inter_700Bold', fontSize: 15, lineHeight: 20, paddingHorizontal: 12, marginTop: 6 },
+  cardMeta: { fontFamily: 'Inter_500Medium', fontSize: 13, lineHeight: 18, paddingHorizontal: 0 },
   action: { borderRadius: 18, borderWidth: 1, padding: 14, gap: 10 },
-  actionTitle: { fontFamily: 'Figtree_700Bold', fontSize: 15 },
+  actionTitle: { fontFamily: 'Inter_700Bold', fontSize: 15 },
   approve: { minHeight: 42, borderRadius: 21, paddingHorizontal: 18, justifyContent: 'center' },
-  approveText: { fontFamily: 'Figtree_700Bold', fontSize: 14 },
+  approveText: { fontFamily: 'Inter_700Bold', fontSize: 14 },
   dismiss: { minHeight: 42, paddingHorizontal: 10, justifyContent: 'center' },
   composer: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 28, borderWidth: 1, paddingLeft: 18, paddingRight: 6, minHeight: 56 },
-  input: { flex: 1, fontFamily: 'Figtree_400Regular', fontSize: 15, minHeight: 44 },
+  input: { flex: 1, fontFamily: 'Inter_400Regular', fontSize: 15, minHeight: 44 },
   send: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  fine: { fontFamily: 'Figtree_400Regular', fontSize: 12, lineHeight: 17, textAlign: 'center' },
+  fine: { fontFamily: 'Inter_400Regular', fontSize: 12, lineHeight: 17, textAlign: 'center' },
 });

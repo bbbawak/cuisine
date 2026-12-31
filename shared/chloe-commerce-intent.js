@@ -15,6 +15,8 @@ export function commerceVoiceIntent(utterance,state) {
  // The saved grocery list, pantry inventory, and existing recipe price
  // comparison remain separate capabilities; never divert those requests.
  if(/\b(?:grocery|shopping) list\b|\b(?:pantry|fridge|freezer)\b/.test(t)&&!/\b(?:cart|basket|mealme)\b/.test(t))return null;
+ // Finding stores nearby is the store finder's job, not a basket update.
+ if(/\b(?:find|show|list|where are|nearby|nearest|closest|near me)\b.*\b(?:stores?|supermarkets?|markets?|grocers)\b/.test(t)&&!/\b(?:cart|basket|mealme|quote)\b/.test(t))return null;
  const explicit=/\b(?:shop|shopping|cart|basket|grocer(?:y|ies)|mealme|pickup|delivery|quote|order)\b/.test(t);
  if(/\b(?:place|submit|buy|purchase|pay for|checkout now)\b.*\b(?:order|cart|basket|groceries)\b/.test(t))return clarification('Order placement is disabled. I can prepare a quote for review, not purchase.');
  if(/^(?:approve|review|confirm) (?:this |the |current )?quote$/.test(t))return clarification('Review the exact current quote and use its approval card. A spoken phrase alone does not authorize purchase.');
@@ -31,7 +33,7 @@ export function commerceVoiceIntent(utterance,state) {
  const add=t.match(/^(?:actually,?\s+)?(?:add\s+(.+)|(?:get me|shop for|find groceries for|pick up)\s+(.+))/);
  let uncertainDeadline=false;
  if(add&&(active||explicit||/^(?:get me|shop for|pick up)\b/.test(t))){
-  let text=add[1]||add[2];uncertainDeadline=/\bbefore dinner\b/.test(text);text=text.replace(/\s+before dinner\b.*$/,'').replace(/\s+for (?:pickup|delivery)\b.*$/,'').replace(/\s+(?:in|near|zip(?: code)?)\s+\d{5}\b.*$/,'');
+  let text=add[1]||add[2];uncertainDeadline=/\bbefore dinner\b/.test(text);text=text.replace(/\s+before dinner\b.*$/,'').replace(/\s+for (?:pickup|delivery)\b.*$/,'').replace(/\s+(?:to|on|in|into)\s+(?:my\s+|the\s+)?(?:instacart|kroger|walmart|cart|basket|grocery list|shopping list)\b.*$/,'').replace(/\s+(?:in|near|zip(?: code)?)\s+\d{5}\b.*$/,'');
   const parts=text.split(/\s+and\s+|,\s*/);const rows=parts.map(line);
   if(rows.some(x=>!x))return clarification('How many of each item, and what package sizes do you want?');
   patch.add=rows;if(uncertainDeadline)patch.deadlinePending=true;

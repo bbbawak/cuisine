@@ -36,8 +36,8 @@ export function MealMeDiscoveryPanel({ kind, area, query, preferredFulfillment }
     }
   }
 
-  return <View style={{ backgroundColor: c.surface, borderColor: c.line, borderWidth: 1, borderRadius: 24, padding: 20, gap: 10 }}>
-    <Text accessibilityRole="header" style={{ color: c.text, fontFamily: 'Figtree_700Bold', fontSize: 23 }}>MealMe discovery</Text>
+  return <View style={{ backgroundColor: c.surface, borderRadius: 24, padding: 20, gap: 10 }}>
+    <Text accessibilityRole="header" style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 23 }}>MealMe discovery</Text>
     <Text style={{ color: c.textMuted }}>Optional separate search. Enter a five-digit US ZIP above (city names won’t work for MealMe). Choose a store to check live menu prices and request a quote when checkout preview is enabled. Real ordering is not enabled.</Text>
     <View style={{ flexDirection: 'row', gap: 8 }}>{(['pickup', 'delivery'] as const).map(mode => <Pressable key={mode} accessibilityRole="button" accessibilityState={{ selected: fulfillment === mode }} onPress={() => setFulfillment(mode)} style={{ minHeight: 44, padding: 12, borderRadius: 14, backgroundColor: fulfillment === mode ? c.accentFill : c.surfaceSoft }}><Text style={{ color: fulfillment === mode ? c.onAccent : c.text }}>{mode === 'pickup' ? 'Pickup' : 'Delivery'}</Text></Pressable>)}</View>
     <Pressable accessibilityRole="button" accessibilityState={{ disabled: busy, busy }} disabled={busy} onPress={() => void run()} style={{ minHeight: 48, padding: 12, justifyContent: 'center', backgroundColor: c.surfaceSoft, borderRadius: 16 }}>

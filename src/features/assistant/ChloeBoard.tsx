@@ -81,10 +81,10 @@ export function BasketGlance({ title, items }: { title: string; items: ShopItem[
 
 function boardStyles(colors:ThemeColors){return StyleSheet.create({
   block: { gap: 8, paddingVertical: 8 },
-  kicker: { color: colors.accent, fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 0.3 },
-  name: { color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 16 },
-  meta: { color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 14, marginTop: 2 },
-  note: { color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 14, lineHeight: 20 },
+  kicker: { color: colors.accent, fontFamily: 'Inter_600SemiBold', fontSize: 13, letterSpacing: 0.3 },
+  name: { color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 16 },
+  meta: { color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14, marginTop: 2 },
+  note: { color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14, lineHeight: 20 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12 },
   item: { paddingHorizontal: 8, gap: 2 },
 });

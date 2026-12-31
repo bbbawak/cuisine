@@ -175,7 +175,7 @@ export function WebStage({ token, url, mic=false, camera=false, onStateChange }:
         <View nativeID={stageId} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, minHeight: 220, backgroundColor: '#14110F', borderRadius: 16, padding: 8 }} />
       </Pressable>
       {deviceError?<Text accessibilityRole="alert" style={{color:colors.error,lineHeight:20}}>{deviceError}</Text>:null}
-      {note ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', lineHeight: 20 }}>{note}</Text> : null}
+      {note ? <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', lineHeight: 20 }}>{note}</Text> : null}
     </View>
   );
 }

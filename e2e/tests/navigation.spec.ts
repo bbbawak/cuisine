@@ -54,14 +54,13 @@ test('the mobile tabs navigate to valid destinations and show selected state', a
   const destinations = [
     ['Discover', '/home/discover'],
     ['Kitchen', '/kitchen'],
-    ['You', '/menu'],
+    ['Community', '/challenges/feed'],
     ['Home', '/home'],
   ];
   for (const [label, route] of destinations) {
     await page.getByRole('button', { name: new RegExp(`^${label}(?:, selected)?$`) }).last().click();
     await expect(page).toHaveURL(new RegExp(route.replaceAll('/', '\\/')));
     await expect(page.getByRole('button', { name: `${label}, selected` })).toBeVisible();
-    if (label === 'You') await expect(page.getByRole('button', { name: 'Community' })).toBeVisible();
   }
   await expect(page.getByRole('button', { name: 'Ask Chloe', exact: true })).toBeVisible();
 });

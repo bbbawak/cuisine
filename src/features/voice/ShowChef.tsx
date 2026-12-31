@@ -85,7 +85,7 @@ export function ShowChef(props: ShowChefProps) {
 
   const section = (label: string, lines: string[], tone = colors.text) => (lines.length ? (
     <View style={{ gap: 3 }}>
-      <Text accessibilityRole="header" style={{ color: colors.textMuted, fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 0.4, textTransform: 'uppercase' }}>{label}</Text>
+      <Text accessibilityRole="header" style={{ color: colors.textMuted, fontFamily: 'Inter_700Bold', fontSize: 15, letterSpacing: -0.2 }}>{label}</Text>
       {lines.map((line) => <Text key={line} style={{ color: tone, lineHeight: 21, fontSize: 14 }}>{line}</Text>)}
     </View>
   ) : null);
@@ -96,11 +96,11 @@ export function ShowChef(props: ShowChefProps) {
     <View style={{ gap: 8 }}>
       <Button label={open ? 'Hide Show Chef' : 'Show Chef'} variant="secondary" accessibilityState={{ expanded: open }} onPress={() => onOpenChange(!open)} />
       {open ? (
-        <View accessibilityLabel="Show Chef" style={{ gap: 12, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface }}>
-          <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>Show Chef</Text>
+        <View accessibilityLabel="Show Chef" style={{ gap: 12, padding: 14, borderRadius: 16, backgroundColor: colors.surface }}>
+          <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 16 }}>Show Chef</Text>
           {props.subject ? <Text style={{ color: colors.text, lineHeight: 20 }}>Chef asked to see: {props.subject}.</Text> : null}
           <View style={{ gap: 6, padding: 10, borderRadius: 12, backgroundColor: colors.surfaceSoft }}>
-            <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', lineHeight: 20 }}>Your camera is off. It stays off until you press a button below.</Text>
+            <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', lineHeight: 20 }}>Your camera is off. It stays off until you press a button below.</Text>
             <Text style={{ color: colors.textMuted, lineHeight: 19, fontSize: 13 }}>You choose one photo for one question. It is sent once to be described, then dropped: Cuisine does not save it. Chef can describe what is visible. A photo cannot show that food is cooked inside, safe to eat, or free of allergens. {cameraNote}</Text>
           </View>
           <TextInput accessibilityLabel="What do you want Chef to look at?" value={question} onChangeText={(value) => setQuestion(value.slice(0, 300))} placeholder="For example: is the sauce thick enough?" placeholderTextColor={colors.textMuted}
@@ -114,9 +114,9 @@ export function ShowChef(props: ShowChefProps) {
           ) : (
             <View style={{ gap: 10 }}>
               <Image accessibilityLabel="The photo you are about to send" source={{ uri: picked.image }} style={{ width: 120, height: 120, borderRadius: 12, backgroundColor: colors.surfaceSoft }} resizeMode="cover" />
-              <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: consented }} onPress={() => setConsented((value) => !value)} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', minHeight: 44 }}>
+              <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: consented }} aria-checked={consented} onPress={() => setConsented((value) => !value)} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', minHeight: 44 }}>
                 <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: consented ? colors.accentFill : colors.line, backgroundColor: consented ? colors.accentFill : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
-                  {consented ? <Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold' }}>✓</Text> : null}
+                  {consented ? <Text style={{ color: colors.onAccent, fontFamily: 'Inter_700Bold' }}>✓</Text> : null}
                 </View>
                 <Text style={{ flex: 1, color: colors.text, lineHeight: 20 }}>I choose to send this one photo to Chef.</Text>
               </Pressable>
@@ -131,16 +131,16 @@ export function ShowChef(props: ShowChefProps) {
 
           {result ? (
             <View accessibilityLiveRegion="polite" style={{ gap: 10 }}>
-              {result.notFood ? <Text style={{ color: colors.text, lineHeight: 21, fontFamily: 'Figtree_600SemiBold' }}>{result.answer}</Text> : null}
+              {result.notFood ? <Text style={{ color: colors.text, lineHeight: 21, fontFamily: 'Inter_600SemiBold' }}>{result.answer}</Text> : null}
               {section('What I can see', result.observed)}
               {section('What I think', result.inferred)}
               {section('What I cannot tell', result.uncertain, colors.textMuted)}
               {section('Check next', [...(result.followUp ? [result.followUp] : []), ...result.nextChecks].filter((line, index, all) => all.indexOf(line) === index))}
               {result.verdict ? (
                 <View style={{ gap: 4, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: colors.line }}>
-                  <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>Step check: {result.verdict.label}</Text>
+                  <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold' }}>Step check: {result.verdict.label}</Text>
                   {result.verdict.reasons.slice(0, 2).map((line) => <Text key={line} style={{ color: colors.text, lineHeight: 20, fontSize: 14 }}>{line}</Text>)}
-                  {result.verdict.safetyNote ? <Text style={{ color: colors.warning, lineHeight: 20, fontSize: 13, fontFamily: 'Figtree_600SemiBold' }}>{result.verdict.safetyNote}</Text> : null}
+                  {result.verdict.safetyNote ? <Text style={{ color: colors.warning, lineHeight: 20, fontSize: 13, fontFamily: 'Inter_600SemiBold' }}>{result.verdict.safetyNote}</Text> : null}
                 </View>
               ) : null}
               {result.notes.map((note) => <Text key={note} style={{ color: colors.textMuted, lineHeight: 19, fontSize: 12 }}>{note}</Text>)}

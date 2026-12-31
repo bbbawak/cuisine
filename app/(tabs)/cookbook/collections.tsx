@@ -37,7 +37,7 @@ export default function CookbookScreen() {
     <Page title="Collections" subtitle="Little collections for the way you cook. Kept on this device.">
       <Field label="Collection name" value={name} onChangeText={setName} placeholder="Weeknight dinners" />
       <Button label="Create collection" loading={busy} onPress={create} />
-      {message ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_500Medium' }}>{message}</Text> : null}
+      {message ? <Text style={{ color: colors.textMuted, fontFamily: 'Inter_500Medium' }}>{message}</Text> : null}
       <Status loading={loading} error={error ? "Couldn't load recipes." : ''} empty={!loading && !error && folders.length === 0 ? 'Create your first collection.' : ''} onRetry={reload}>
         <View style={{ gap: 10 }}>
           {folders.map((folder) => (

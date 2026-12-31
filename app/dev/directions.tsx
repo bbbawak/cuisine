@@ -20,9 +20,9 @@ function DirectionsGallery() {
     <ScrollView style={{ flex: 1, backgroundColor: d.background }} contentContainerStyle={{ paddingBottom: 80 }}>
       <View style={[styles.bar, { backgroundColor: d.surface, borderBottomColor: d.line }]}>
         <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back">
-          <Text style={{ color: d.textMuted, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>← Back</Text>
+          <Text style={{ color: d.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>← Back</Text>
         </Pressable>
-        <Text style={{ color: d.text, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Cuisine directions</Text>
+        <Text style={{ color: d.text, fontFamily: 'Inter_700Bold', fontSize: 15 }}>Cuisine directions</Text>
         <View style={{ width: 48 }} />
       </View>
 
@@ -37,7 +37,7 @@ function DirectionsGallery() {
               onPress={() => setActive(id)}
               style={[styles.tab, { backgroundColor: on ? d.accentFill : 'transparent', borderColor: d.line }]}
             >
-              <Text style={{ color: on ? d.onAccent : d.text, fontFamily: 'Figtree_700Bold', fontSize: 14 }}>{id}</Text>
+              <Text style={{ color: on ? d.onAccent : d.text, fontFamily: 'Inter_700Bold', fontSize: 14 }}>{id}</Text>
             </Pressable>
           );
         })}
@@ -49,10 +49,10 @@ function DirectionsGallery() {
         </View>
         <View style={[styles.heroCopy, { maxWidth: wide ? 560 : undefined }]}>
           <View style={[styles.photoHint, { backgroundColor: 'rgba(0,0,0,0.35)' }]}>
-            <Text style={{ color: '#fff', fontFamily: 'Figtree_700Bold', fontSize: 16 }}>
+            <Text style={{ color: '#fff', fontFamily: 'Inter_700Bold', fontSize: 16 }}>
               {active === 'A' ? 'Eru with crayfish' : active === 'B' ? 'Cooking session' : 'Cameroon · Central Africa'}
             </Text>
-            <Text style={{ color: 'rgba(255,255,255,0.75)', fontFamily: 'Figtree_400Regular', fontSize: 12 }}>
+            <Text style={{ color: 'rgba(255,255,255,0.75)', fontFamily: 'Inter_400Regular', fontSize: 12 }}>
               {active === 'A' ? 'Photography is the hero' : active === 'B' ? 'Product chrome over charcoal' : 'Place before the plate'}
             </Text>
           </View>
@@ -63,20 +63,20 @@ function DirectionsGallery() {
             styles.headline,
             {
               color: active === 'A' ? '#FFFFFF' : d.text,
-              fontFamily: 'Figtree_700Bold',
+              fontFamily: 'Inter_700Bold',
               fontSize: wide ? 48 : 36,
               lineHeight: wide ? 54 : 42,
             },
           ]}>
             {active === 'A' ? 'A world of flavor awaits.' : active === 'B' ? 'Cook with precision.' : 'Where in the world tonight?'}
           </Text>
-          <Text style={{ color: active === 'A' ? 'rgba(255,255,255,0.82)' : d.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 16, lineHeight: 24 }}>
+          <Text style={{ color: active === 'A' ? 'rgba(255,255,255,0.82)' : d.textMuted, fontFamily: 'Inter_400Regular', fontSize: 16, lineHeight: 24 }}>
             {d.promise}
           </Text>
           <View style={[styles.search, { backgroundColor: active === 'A' ? 'rgba(255,255,255,0.92)' : d.surface, borderColor: d.line, borderRadius: d.radiusButton + 4 }]}>
-            <Text style={{ color: d.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 15, flex: 1 }}>What would you love to cook today?</Text>
+            <Text style={{ color: d.textMuted, fontFamily: 'Inter_500Medium', fontSize: 15, flex: 1 }}>What would you love to cook today?</Text>
             <View style={[styles.mic, { backgroundColor: d.accentFill, borderRadius: d.radiusButton }]}>
-              <Text style={{ color: d.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 12 }}>Ask</Text>
+              <Text style={{ color: d.onAccent, fontFamily: 'Inter_700Bold', fontSize: 12 }}>Ask</Text>
             </View>
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
@@ -87,7 +87,7 @@ function DirectionsGallery() {
                 : ['Cameroon', 'Japan', 'Mexico']
             ).map((label) => (
               <View key={label} style={[styles.cta, { backgroundColor: active === 'A' ? 'rgba(255,255,255,0.14)' : d.accentSoft, borderColor: active === 'A' ? 'rgba(255,255,255,0.35)' : d.line, borderRadius: d.radiusButton }]}>
-                <Text style={{ color: active === 'A' ? '#fff' : d.accent, fontFamily: 'Figtree_600SemiBold', fontSize: 14 }}>{label}</Text>
+                <Text style={{ color: active === 'A' ? '#fff' : d.accent, fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{label}</Text>
               </View>
             ))}
           </View>
@@ -95,8 +95,8 @@ function DirectionsGallery() {
       </View>
 
       <View style={{ paddingHorizontal: wide ? 40 : 16, paddingTop: 32, gap: 20, maxWidth: 880, alignSelf: 'center', width: '100%' }}>
-        <Text style={{ color: d.text, fontFamily: 'Figtree_700Bold', fontSize: 28 }}>{d.name}</Text>
-        <Text style={{ color: d.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 23 }}>{SELECTION_REASON}</Text>
+        <Text style={{ color: d.text, fontFamily: 'Inter_700Bold', fontSize: 28 }}>{d.name}</Text>
+        <Text style={{ color: d.textMuted, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 23 }}>{SELECTION_REASON}</Text>
         <View style={[styles.swatches, { backgroundColor: d.surface, borderColor: d.line, borderRadius: d.radiusCard }]}>
           {[
             ['Paper', d.background],
@@ -107,12 +107,12 @@ function DirectionsGallery() {
           ].map(([label, hex]) => (
             <View key={`${active}-${label}`} style={{ alignItems: 'center', gap: 6 }}>
               <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: hex, borderWidth: 1, borderColor: d.line }} />
-              <Text style={{ color: d.textMuted, fontFamily: 'Figtree_500Medium', fontSize: 11 }}>{label}</Text>
-              <Text style={{ color: d.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 10 }}>{hex}</Text>
+              <Text style={{ color: d.textMuted, fontFamily: 'Inter_500Medium', fontSize: 11 }}>{label}</Text>
+              <Text style={{ color: d.textMuted, fontFamily: 'Inter_400Regular', fontSize: 10 }}>{hex}</Text>
             </View>
           ))}
         </View>
-        <Text style={{ color: d.text, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>
+        <Text style={{ color: d.text, fontFamily: 'Inter_700Bold', fontSize: 15 }}>
           Production lock: Discover = {SELECTED_DIRECTION} · Cook = {COOK_DIRECTION}
         </Text>
         <Pressable
@@ -121,7 +121,7 @@ function DirectionsGallery() {
           onPress={() => router.push('/home')}
           style={[styles.lock, { backgroundColor: d.accentFill, borderRadius: d.radiusButton }]}
         >
-          <Text style={{ color: d.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 15 }}>Open Cuisine home</Text>
+          <Text style={{ color: d.onAccent, fontFamily: 'Inter_700Bold', fontSize: 15 }}>Open Cuisine home</Text>
         </Pressable>
       </View>
     </ScrollView>
@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
   heroPhoto: { ...StyleSheet.absoluteFillObject },
   heroCopy: { paddingHorizontal: 20, paddingTop: 48, paddingBottom: 36, gap: 14, zIndex: 2 },
   photoHint: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, gap: 2, marginBottom: 4 },
-  kicker: { fontFamily: 'Figtree_600SemiBold', fontSize: 11, letterSpacing: 1.4 },
+  kicker: { fontFamily: 'Inter_600SemiBold', fontSize: 11, letterSpacing: 1.4 },
   headline: { letterSpacing: -1 },
   search: { minHeight: 54, borderWidth: 1, paddingLeft: 16, paddingRight: 8, flexDirection: 'row', alignItems: 'center', gap: 10 },
   mic: { minHeight: 38, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },

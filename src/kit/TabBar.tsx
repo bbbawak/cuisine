@@ -159,7 +159,7 @@ const SIDE_SECONDARY: { key: string; label: string; access: string; href: string
 
 function Sidebar({pathname,onOpen,onTalk}:{pathname:string;onOpen:(href:string)=>void;onTalk:()=>void}) {
  const {colors}=useTheme();const router=useRouter();const links=[SIDE_PRIMARY[0],SIDE_PRIMARY[1],SIDE_PRIMARY[3],SIDE_PRIMARY[2],SIDE_PRIMARY[4]];
- return <Glass tone="strong" kind="frosted" radius={0} blur={24} style={{position:'absolute',top:0,left:0,right:0,height:72,zIndex:20,paddingHorizontal:26,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12,borderBottomWidth:1,borderColor:colors.line}}><Pressable accessibilityRole="button" accessibilityLabel="Cuisine home" onPress={()=>onOpen('/home')} style={{minHeight:44,flexDirection:'row',alignItems:'center',gap:8}}><View style={{width:30,height:30,borderRadius:11,backgroundColor:colors.accentFill,justifyContent:'center',alignItems:'center'}}><Icon name="utensils" size={17} color={colors.onAccent}/></View><Text style={{fontFamily:'Figtree_700Bold',fontSize:24,letterSpacing:-1.1,color:colors.text}}>cuisine.</Text></Pressable><View style={{flexDirection:'row',alignItems:'center',gap:8}}>{links.map(item=>{const on=sidebarSelected(pathname,item.key);return <Pressable key={item.key} accessibilityRole="button" accessibilityLabel={item.access} accessibilityState={{selected:on}} onPress={()=>onOpen(item.href)} style={{minHeight:46,paddingHorizontal:12,flexDirection:'row',alignItems:'center',gap:7,borderBottomWidth:2,borderBottomColor:on?colors.accent:'transparent'}}><Icon name={item.icon} size={19} color={on?colors.accent:colors.textMuted}/><Text style={{fontFamily:on?'Figtree_700Bold':'Figtree_500Medium',fontSize:14,color:on?colors.text:colors.textMuted}}>{item.label}</Text></Pressable>})}</View><View style={{flexDirection:'row',alignItems:'center',gap:6}}><AppearanceControl/><Pressable accessibilityRole="button" accessibilityLabel="All destinations" onPress={()=>onOpen('/menu')} style={{minHeight:44,minWidth:44,alignItems:'center',justifyContent:'center'}}><Icon name="list" size={22} color={colors.text}/></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Profile" onPress={()=>router.push('/profile')} style={{minHeight:44,minWidth:44,alignItems:'center',justifyContent:'center'}}><Icon name="user" size={21} color={colors.text}/></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Ask Chloe" onPress={onTalk} style={{minHeight:44,paddingHorizontal:15,borderRadius:14,flexDirection:'row',gap:7,alignItems:'center',backgroundColor:colors.accentFill}}><Icon name="sparkle" size={18} color={colors.onAccent}/><Text style={{fontFamily:'Figtree_700Bold',fontSize:13,color:colors.onAccent}}>Chloe</Text></Pressable></View></Glass>;
+ return <Glass tone="strong" kind="frosted" radius={0} blur={24} style={{position:'absolute',top:0,left:0,right:0,height:72,zIndex:20,paddingHorizontal:26,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12,borderBottomWidth:1,borderColor:colors.line}}><Pressable accessibilityRole="button" accessibilityLabel="Cuisine home" onPress={()=>onOpen('/home')} style={{minHeight:44,flexDirection:'row',alignItems:'center',gap:8}}><View style={{width:30,height:30,borderRadius:11,backgroundColor:colors.accentFill,justifyContent:'center',alignItems:'center'}}><Icon name="utensils" size={17} color={colors.onAccent}/></View><Text style={{fontFamily:'Inter_700Bold',fontSize:24,letterSpacing:-1.1,color:colors.text}}>cuisine.</Text></Pressable><View style={{flexDirection:'row',alignItems:'center',gap:8}}>{links.map(item=>{const on=sidebarSelected(pathname,item.key);return <Pressable key={item.key} accessibilityRole="button" accessibilityLabel={item.access} accessibilityState={{selected:on}} onPress={()=>onOpen(item.href)} style={{minHeight:46,paddingHorizontal:12,flexDirection:'row',alignItems:'center',gap:7,borderBottomWidth:2,borderBottomColor:on?colors.text:'transparent'}}><Text style={{fontFamily:on?'Inter_700Bold':'Inter_500Medium',fontSize:14,color:on?colors.text:colors.textMuted}}>{item.label}</Text></Pressable>})}</View><View style={{flexDirection:'row',alignItems:'center',gap:6}}><AppearanceControl/><Pressable accessibilityRole="button" accessibilityLabel="All destinations" onPress={()=>onOpen('/menu')} style={{minHeight:44,minWidth:44,alignItems:'center',justifyContent:'center'}}><Icon name="list" size={22} color={colors.text}/></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Profile" onPress={()=>router.push('/profile')} style={{minHeight:44,minWidth:44,alignItems:'center',justifyContent:'center'}}><Icon name="user" size={21} color={colors.text}/></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Ask Chloe" onPress={onTalk} style={{minHeight:36,paddingHorizontal:16,borderRadius:999,flexDirection:'row',gap:6,alignItems:'center',backgroundColor:colors.accentFill}}><Icon name="sparkle" size={18} color={colors.onAccent}/><Text style={{fontFamily:'Inter_700Bold',fontSize:13,color:colors.onAccent}}>Chloe</Text></Pressable></View></Glass>;
 }
 
 function TabItem({
@@ -186,7 +186,7 @@ function TabItem({
       onPressOut={press.onPressOut}
       style={styles.tab}
     >
-      <Animated.View style={[styles.iconWrap, press.style, { backgroundColor: on ? colors.accentSoft : 'transparent' }]}>
+      <Animated.View style={[styles.iconWrap, press.style, { backgroundColor: 'transparent' }]}>
         <Icon name={item.icon} color={on ? colors.accent : colors.textMuted} strokeWidth={on ? 2.2 : 1.8} />
       </Animated.View>
       <Text style={[styles.label, { color: on ? colors.accent : colors.textMuted, fontSize: narrow ? 10 : 11 }]} numberOfLines={1}>
@@ -211,16 +211,16 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   mic: { width: 64, alignItems: 'center', justifyContent: 'center', minHeight: 56 },
-  micLabel: { fontFamily: 'Figtree_600SemiBold', fontSize: 10 },
-  micInner: { width: 30, height: 30, borderRadius: 12, borderWidth:1, borderColor:'rgba(255,255,255,0.55)', alignItems: 'center', justifyContent: 'center' },
+  micLabel: { fontFamily: 'Inter_600SemiBold', fontSize: 10 },
+  micInner: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   iconWrap: { minWidth: 40, height: 29, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  label: { fontFamily: 'Figtree_600SemiBold', fontSize: 11 },
+  label: { fontFamily: 'Inter_600SemiBold', fontSize: 11 },
   brand: { alignItems: 'flex-start', justifyContent: 'center', paddingHorizontal: 10, minHeight: 54, marginBottom: 12 },
-  sideWordmark: { fontFamily: 'Fraunces_600SemiBold', fontSize: 37, letterSpacing: -1.4 },
+  sideWordmark: { fontFamily: 'Inter_700Bold', fontSize: 37, letterSpacing: -1.4 },
   sideContent: { gap: 0, paddingBottom: 16 },
   sideLink: { minHeight: 44, borderRadius: 6, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 9 },
   sideGlyph: { width: 26, height: 26, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
-  groupLabel: { fontFamily: 'Figtree_700Bold', fontSize: 12, paddingHorizontal: 9, marginVertical: 5 },
+  groupLabel: { fontFamily: 'Inter_700Bold', fontSize: 12, paddingHorizontal: 9, marginVertical: 5 },
   sideTools: { borderTopWidth: 1, marginTop: 10, paddingTop: 10, gap: 3 },
   side: { position: 'absolute', top: 12, bottom: 12, left: 12, width: 224, borderWidth: 1, paddingHorizontal: 12, paddingTop: 18, paddingBottom: 12, zIndex: 20 },
   voiceAction: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, flexShrink:0, borderRadius: 12, marginTop:8, paddingHorizontal: 14, marginBottom: 8 },

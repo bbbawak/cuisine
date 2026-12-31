@@ -53,27 +53,27 @@ export function DiscoverPlaces() {
   return (
     <Page title="Browse cuisines" bare wide>
       <Rise><Tap onPress={() => router.replace('/home/discover')} style={{ alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 999, backgroundColor: colors.surface }}>
-        <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Back to cooking reels</Text>
+        <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>Back to cooking reels</Text>
       </Tap></Rise>
       <View style={{ gap: 6 }}>
-        <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase' }}>Food from everywhere</Text>
-        <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: wide ? 42 : 34, lineHeight: wide ? 48 : 40, letterSpacing: -0.9 }}>Browse cuisines and recipes</Text>
-        <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 }}>Pick a place and open the dishes people cook there.</Text>
+        <Text style={{ color: colors.accent, fontFamily: 'Inter_600SemiBold', fontSize: 15, letterSpacing: -0.2 }}>Food from everywhere</Text>
+        <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: wide ? 42 : 34, lineHeight: wide ? 48 : 40, letterSpacing: -0.9 }}>Browse cuisines and recipes</Text>
+        <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 21 }}>Pick a place and open the dishes people cook there.</Text>
       </View>
       <TextInput accessibilityLabel="Search dishes, countries, or cuisines" value={query} onChangeText={setQuery} onSubmitEditing={go}
         placeholder="Search a country or a dish" placeholderTextColor={colors.textMuted}
-        style={{ minHeight: 52, borderRadius: 999, paddingHorizontal: 18, color: colors.text, backgroundColor: colors.surface, fontFamily: 'Figtree_500Medium', fontSize: 16 }} />
+        style={{ minHeight: 52, borderRadius: 999, paddingHorizontal: 18, color: colors.text, backgroundColor: colors.surfaceSoft, fontFamily: 'Inter_500Medium', fontSize: 16 }} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {PLACES.map((item) => {
           const on = item.cuisine === selected.cuisine;
           return <Pressable key={item.cuisine} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => setPlace(item.cuisine)}
             style={{ minHeight: 40, borderRadius: 999, paddingHorizontal: 16, justifyContent: 'center', backgroundColor: on ? colors.accentFill : colors.surface }}>
-            <Text style={{ color: on ? colors.onAccent : colors.text, fontFamily: 'Figtree_600SemiBold' }}>{item.title}</Text>
+            <Text style={{ color: on ? colors.onAccent : colors.text, fontFamily: 'Inter_600SemiBold' }}>{item.title}</Text>
           </Pressable>;
         })}
         <Pressable accessibilityRole="button" accessibilityLabel="All countries" onPress={() => router.push('/home/atlas' as never)}
           style={{ minHeight: 40, borderRadius: 999, paddingHorizontal: 16, justifyContent: 'center', backgroundColor: colors.surface }}>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>All countries</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>All countries</Text>
         </Pressable>
       </ScrollView>
       {loading ? <Text accessibilityLiveRegion="polite" style={{ color: colors.textMuted }}>Loading featured dishes…</Text> : null}
@@ -85,7 +85,7 @@ export function DiscoverPlaces() {
               : selectedPage?.unavailable ? 'Featured dishes from this place could not load.' : 'Featured dishes from some places could not load.'}
           </Text>
           <Pressable accessibilityRole="button" onPress={reload} style={{ minHeight: 44, alignSelf: 'flex-start', justifyContent: 'center' }}>
-            <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Try again</Text>
+            <Text style={{ color: colors.accent, fontFamily: 'Inter_700Bold' }}>Try again</Text>
           </Pressable>
         </View>
       ) : null}
@@ -97,10 +97,10 @@ export function DiscoverPlaces() {
         {featured?.image ? <FadeImage uri={featured.image} label={featured.title} decorative priority slot={960} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} /> : null}
         <LinearGradient pointerEvents="none" colors={['rgba(16,20,21,0)', 'rgba(16,20,21,0.15)', 'rgba(16,20,21,0.82)']} locations={[0, 0.45, 1]} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: wide ? 28 : 20, gap: 6 }}>
-          <Text style={{ color: colors.lime, fontFamily: 'Figtree_600SemiBold', fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase' }}>{selected.line}</Text>
-          <Text style={{ color: '#F8F7F1', fontFamily: 'Figtree_700Bold', fontSize: wide ? 40 : 30, lineHeight: wide ? 46 : 36, letterSpacing: -0.6 }}>{selected.title}</Text>
+          <Text style={{ color: colors.lime, fontFamily: 'Inter_600SemiBold', fontSize: 15, letterSpacing: -0.2 }}>{selected.line}</Text>
+          <Text style={{ color: '#F8F7F1', fontFamily: 'Inter_700Bold', fontSize: wide ? 40 : 30, lineHeight: wide ? 46 : 36, letterSpacing: -0.6 }}>{selected.title}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Text style={{ color: 'rgba(248,247,241,0.85)', fontFamily: 'Figtree_500Medium', fontSize: 15 }}>{featured ? featured.title : 'Open the dishes from this place'}</Text>
+            <Text style={{ color: 'rgba(248,247,241,0.85)', fontFamily: 'Inter_500Medium', fontSize: 15 }}>{featured ? featured.title : 'Open the dishes from this place'}</Text>
             <Icon name="arrowRight" size={16} color="rgba(248,247,241,0.85)" />
           </View>
         </View>
@@ -111,7 +111,7 @@ export function DiscoverPlaces() {
             <View style={{ height: 210, borderRadius: 20, overflow: 'hidden', backgroundColor: colors.surfaceSoft }}>
               {recipe.image ? <FadeImage uri={recipe.image} label={recipe.title} decorative slot={360} style={{ width: '100%', height: '100%' }} /> : null}
             </View>
-            <Text numberOfLines={2} style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>{recipe.title}</Text>
+            <Text numberOfLines={2} style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 16 }}>{recipe.title}</Text>
           </Pressable>
         ))}
       </ScrollView>
@@ -122,7 +122,7 @@ export function DiscoverPlaces() {
             style={{ flex: 1, height: wide ? 180 : 132, borderRadius: 22, overflow: 'hidden', justifyContent: 'flex-end', backgroundColor: colors.wash }}>
             {cover ? <FadeImage uri={cover} label={item.title} decorative slot={360} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} /> : null}
             <LinearGradient pointerEvents="none" colors={['rgba(16,20,21,0)', 'rgba(16,20,21,0.78)']} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
-            <Text style={{ color: '#F8F7F1', fontFamily: 'Figtree_700Bold', fontSize: 19, padding: 14 }}>{item.title}</Text>
+            <Text style={{ color: '#F8F7F1', fontFamily: 'Inter_700Bold', fontSize: 19, padding: 14 }}>{item.title}</Text>
           </Pressable>;
         })}
       </View>
@@ -130,8 +130,8 @@ export function DiscoverPlaces() {
         style={({ pressed }) => ({ minHeight: 64, borderRadius: 20, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.wash, opacity: pressed ? 0.9 : 1 })}>
         <Icon name="play" size={20} color={colors.lime} />
         <View style={{ flex: 1 }}>
-          <Text style={{ color: colors.washInk, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>Cooking clips</Text>
-          <Text style={{ color: colors.washMuted, fontFamily: 'Figtree_400Regular', fontSize: 14 }}>Short videos from the community</Text>
+          <Text style={{ color: colors.washInk, fontFamily: 'Inter_700Bold', fontSize: 16 }}>Cooking clips</Text>
+          <Text style={{ color: colors.washMuted, fontFamily: 'Inter_400Regular', fontSize: 14 }}>Short videos from the community</Text>
         </View>
         <Icon name="arrowRight" size={18} color={colors.washInk} />
       </Pressable>

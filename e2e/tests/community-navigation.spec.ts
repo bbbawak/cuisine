@@ -4,8 +4,8 @@ for (const width of [390, 1280]) {
   test(`community gives each activity one home at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/challenges/feed');
-    // Reels is not a fifth tab. It shows only while it is open, and Cooking Reels is reached from the card and from ?lane=videos.
-    await expect(page.getByRole('button', { name: 'Reels', exact: true })).toHaveCount(0);
+    // Reels has one tab of its own.
+    await expect(page.getByRole('button', { name: 'Reels', exact: true })).toHaveCount(1);
     await expect(page.getByText('Quick filters', { exact: true })).toHaveCount(0);
     await expect(page.getByText('Live audio', { exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: 'Filter posts', exact: true }).click();
@@ -17,7 +17,8 @@ for (const width of [390, 1280]) {
     await page.getByRole('button', { name: 'Discover groups', exact: true }).click();
     await page.getByRole('button', { name: 'For you', exact: true }).click();
     await expect(page.getByRole('button', { name: 'All posts', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    await page.getByRole('button', { name: 'Live', exact: true }).click();
+    // The first Live button starts a post; the last one is the tab.
+    await page.getByRole('button', { name: 'Live', exact: true }).last().click();
     await expect(page.getByRole('button', { name: 'Host a room', exact: true })).toHaveCount(1);
     await expect(page.getByRole('button', { name: 'Join room', exact: true })).toBeDisabled();
     await page.getByLabel('Room code').fill('abc123');

@@ -28,8 +28,8 @@ export function IngredientLink({ name, products = false }: { name: string; produ
     }
   }
   return <View style={{ gap: 4 }}>
-    <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 12, lineHeight: 16 }}>{ingredientLine(record)}</Text>
-    {products ? <Pressable accessibilityRole="button" accessibilityLabel={`Packaged products for ${record.name}`} onPress={load} style={{ minHeight: 32, justifyContent: 'center' }}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold', fontSize: 12 }}>Packaged products</Text></Pressable> : null}
+    <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 12, lineHeight: 16 }}>{ingredientLine(record)}</Text>
+    {products ? <Pressable accessibilityRole="button" accessibilityLabel={`Packaged products for ${record.name}`} onPress={load} style={{ minHeight: 32, justifyContent: 'center' }}><Text style={{ color: colors.accent, fontFamily: 'Inter_700Bold', fontSize: 12 }}>Packaged products</Text></Pressable> : null}
     {open && note ? <Text style={{ color: colors.textMuted, fontSize: 12, lineHeight: 16 }}>{note}</Text> : null}
     {open && rows && !rows.length && !note ? <Text style={{ color: colors.textMuted, fontSize: 12, lineHeight: 16 }}>No packaged product matched {record.name}. Kroger, Walmart, and Publix prices are not connected.</Text> : null}
     {open && rows?.map((product) => <Text key={product.code} style={{ color: colors.textMuted, fontSize: 12, lineHeight: 16 }}>{[product.brand, product.name, product.quantity].filter(Boolean).join(' · ')}. Open Food Facts. Not a store price.</Text>)}

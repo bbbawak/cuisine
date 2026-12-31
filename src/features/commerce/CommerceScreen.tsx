@@ -138,11 +138,11 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
     finally { savingRef.current = false; setSaving(false); }
   };
 
-  const panel = { backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, borderRadius: 22, padding: 18, gap: 14, minWidth:0 } as const;
-  const field = { fontFamily: 'Figtree_400Regular', backgroundColor: c.surfaceSoft, borderRadius: 14, padding: 14, color: c.text, minHeight: 48, fontSize: 16, flexGrow:1 } as const;
-  const action = (label: string, run: () => void, primary = false, disabled = false) => <Tap disabled={disabled} onPress={run} style={{ minHeight: 46, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 14, opacity: disabled ? 0.5 : 1, backgroundColor: primary ? c.accentFill : c.surfaceSoft }}><Text style={{ color: primary ? c.onAccent : c.text, fontFamily: 'Figtree_600SemiBold', textAlign: 'center' }}>{label}</Text></Tap>;
-  const heading = (title: string) => <Text accessibilityRole="header" style={{ color: c.text, fontFamily: 'Figtree_700Bold', fontSize: 24 }}>{title}</Text>;
-  const label = (value:string) => <Text style={{color:c.textMuted,fontFamily:'Figtree_500Medium',fontSize:13}}>{value}</Text>;
+  const panel = { backgroundColor: c.surface, borderRadius: 22, padding: 18, gap: 14, minWidth:0 } as const;
+  const field = { fontFamily: 'Inter_400Regular', backgroundColor: c.surfaceSoft, borderRadius: 14, padding: 14, color: c.text, minHeight: 48, fontSize: 16, flexGrow:1 } as const;
+  const action = (label: string, run: () => void, primary = false, disabled = false) => <Tap disabled={disabled} onPress={run} style={{ minHeight: 46, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 14, opacity: disabled ? 0.5 : 1, backgroundColor: primary ? c.accentFill : c.surfaceSoft }}><Text style={{ color: primary ? c.onAccent : c.text, fontFamily: 'Inter_600SemiBold', textAlign: 'center' }}>{label}</Text></Tap>;
+  const heading = (title: string) => <Text accessibilityRole="header" style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 24 }}>{title}</Text>;
+  const label = (value:string) => <Text style={{color:c.textMuted,fontFamily:'Inter_500Medium',fontSize:13}}>{value}</Text>;
   const quotes = (coverage?.quotes || []).filter(row => marketMoney(row.amount) !== null);
   const offers = coverage?.comparison?.advertised || [];
   const publicPrices = coverage?.comparison?.publicSources || [];
@@ -153,24 +153,24 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
 
   return <Page title={grocery ? 'Market' : 'Dining'} bare wide>
     <Rise><LinearGradient colors={[c.surface,c.surface,c.surface]} start={{x:0,y:0}} end={{x:1,y:1}} style={{ padding: desktop ? 22 : 16, borderRadius: 22, gap: 14,borderWidth:1,borderColor:c.line }}>
-      <View style={{flexDirection:'row',alignItems:'center',gap:12}}><Icon name={grocery?'cart':'utensils'} size={24} color={c.accent}/><Text accessibilityRole="header" style={{ color:c.text, fontFamily:'Figtree_700Bold', fontSize:desktop?33:27,lineHeight:desktop?39:33,letterSpacing:-.7 }}>{grocery?'Market':'Dining out'}</Text></View>
+      <View style={{flexDirection:'row',alignItems:'center',gap:12}}><Icon name={grocery?'cart':'utensils'} size={24} color={c.accent}/><Text accessibilityRole="header" style={{ color:c.text, fontFamily:'Inter_700Bold', fontSize:desktop?56:38,lineHeight:desktop?60:42,letterSpacing:desktop?-2.4:-1.5 }}>{grocery?'Market':'Dining out'}</Text></View>
       <Text style={{color:c.textMuted,fontSize:15,lineHeight:22}}>{grocery?'Compare groceries, review store availability and plan your basket.':'Find a restaurant by cuisine or name and check its details before you go.'}</Text>
       <View style={{flexDirection:desktop?'row':'column',gap:10}}>
         <View style={{gap:4,flex:desktop?2:undefined,minWidth:0}}>
-        <Text style={{color:c.textMuted,fontFamily:'Figtree_600SemiBold',fontSize:13}}>{grocery?'Ingredients and quantities':'Cuisine or restaurant'}</Text>
+        <Text style={{color:c.textMuted,fontFamily:'Inter_600SemiBold',fontSize:13}}>{grocery?'Ingredients and quantities':'Cuisine or restaurant'}</Text>
         <TextInput accessibilityLabel={grocery?'Search ingredients and quantities':'Search cuisine or restaurant'} placeholder={grocery?'2 lb chicken, 1 lb rice…':'Italian, jollof, pizza…'} placeholderTextColor={c.textMuted} value={query} maxLength={1000} onChangeText={setQuery} onSubmitEditing={()=>void search()} style={{...field,backgroundColor:c.background,borderWidth:1,borderColor:c.line,minWidth:0}}/>
         </View>
         <View style={{gap:4,flex:desktop?1:undefined,minWidth:0}}>
-        <Text style={{color:c.textMuted,fontFamily:'Figtree_600SemiBold',fontSize:13}}>{grocery?'US ZIP code':'City or ZIP'}</Text>
+        <Text style={{color:c.textMuted,fontFamily:'Inter_600SemiBold',fontSize:13}}>{grocery?'US ZIP code':'City or ZIP'}</Text>
         <TextInput accessibilityLabel={grocery?'US ZIP code':'City or ZIP'} placeholder={grocery?'US ZIP code':'City or ZIP'} placeholderTextColor={c.textMuted} value={area} onChangeText={setArea} keyboardType={grocery?'number-pad':'default'} maxLength={grocery?5:80} onSubmitEditing={()=>void search()} style={{...field,backgroundColor:c.background,borderWidth:1,borderColor:c.line,minWidth:0}}/>
         </View>
       </View>
-      {grocery?<View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{modes.map(mode=><Pressable key={mode.key} accessibilityRole="button" accessibilityState={{selected:channel===mode.key}} onPress={()=>setChannel(mode.key)} style={{minHeight:44,justifyContent:'center',paddingHorizontal:14,borderRadius:100,backgroundColor:channel===mode.key?c.accentFill:c.surfaceSoft}}><Text style={{color:channel===mode.key?c.onAccent:c.text,fontFamily:'Figtree_600SemiBold'}}>{mode.label}</Text></Pressable>)}</View>:<View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{cuisines.map(cuisine=><Pressable key={cuisine} accessibilityRole="button" onPress={()=>{setQuery(cuisine);if(area.trim())void search(cuisine)}} style={{minHeight:44,paddingHorizontal:14,justifyContent:'center',borderRadius:100,backgroundColor:c.surfaceSoft}}><Text style={{color:c.text,fontFamily:'Figtree_600SemiBold'}}>{cuisine}</Text></Pressable>)}</View>}
+      {grocery?<View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{modes.map(mode=><Pressable key={mode.key} accessibilityRole="button" accessibilityState={{selected:channel===mode.key}} onPress={()=>setChannel(mode.key)} style={{minHeight:44,justifyContent:'center',paddingHorizontal:14,borderRadius:100,backgroundColor:channel===mode.key?c.accentFill:c.surfaceSoft}}><Text style={{color:channel===mode.key?c.onAccent:c.text,fontFamily:'Inter_600SemiBold'}}>{mode.label}</Text></Pressable>)}</View>:<View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{cuisines.map(cuisine=><Pressable key={cuisine} accessibilityRole="button" onPress={()=>{setQuery(cuisine);if(area.trim())void search(cuisine)}} style={{minHeight:44,paddingHorizontal:14,justifyContent:'center',borderRadius:100,backgroundColor:c.surfaceSoft}}><Text style={{color:c.text,fontFamily:'Inter_600SemiBold'}}>{cuisine}</Text></Pressable>)}</View>}
       {!grocery ? <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
-        {modes.filter(mode=>mode.key !== 'in-store').map(mode => <Pressable key={mode.key} accessibilityRole="button" accessibilityLabel={'MealMe ' + mode.label} accessibilityState={{selected: channel === mode.key}} onPress={() => setChannel(mode.key)} style={{minHeight:44,justifyContent:'center',paddingHorizontal:14,borderRadius:100,backgroundColor:channel===mode.key?c.accentFill:c.surfaceSoft}}><Text style={{color:channel===mode.key?c.onAccent:c.text,fontFamily:'Figtree_600SemiBold'}}>{mode.label}</Text></Pressable>)}
+        {modes.filter(mode=>mode.key !== 'in-store').map(mode => <Pressable key={mode.key} accessibilityRole="button" accessibilityLabel={'MealMe ' + mode.label} accessibilityState={{selected: channel === mode.key}} onPress={() => setChannel(mode.key)} style={{minHeight:44,justifyContent:'center',paddingHorizontal:14,borderRadius:100,backgroundColor:channel===mode.key?c.accentFill:c.surfaceSoft}}><Text style={{color:channel===mode.key?c.onAccent:c.text,fontFamily:'Inter_600SemiBold'}}>{mode.label}</Text></Pressable>)}
         <Text style={{color:c.textMuted,fontSize:13,alignSelf:'center'}}>Applies when searching MealMe by ZIP</Text>
       </View> : null}
-      <Tap accessibilityState={{busy,disabled:busy}} disabled={busy} onPress={()=>void search()} style={{minHeight:50,alignSelf:desktop?'flex-end':'stretch',minWidth:desktop?240:undefined,paddingHorizontal:20,justifyContent:'center',backgroundColor:c.accentFill,borderRadius:15,opacity:busy ? 0.65 : 1}}><Text style={{color:c.onAccent,textAlign:'center',fontFamily:'Figtree_700Bold'}}>{busy?'Searching…':grocery?'Compare nearby prices':'Find restaurants'}</Text></Tap>
+      <Tap accessibilityState={{busy,disabled:busy}} disabled={busy} onPress={()=>void search()} style={{minHeight:50,alignSelf:desktop?'flex-end':'stretch',minWidth:desktop?240:undefined,paddingHorizontal:20,justifyContent:'center',backgroundColor:c.accentFill,borderRadius:15,opacity:busy ? 0.65 : 1}}><Text style={{color:c.onAccent,textAlign:'center',fontFamily:'Inter_700Bold'}}>{busy?'Searching…':grocery?'Compare nearby prices':'Find restaurants'}</Text></Tap>
     </LinearGradient></Rise>
     <View style={{flexDirection:'row',flexWrap:'wrap',gap:10}}>
       {action(grocery?'Dining out':'Market',()=>router.replace(grocery?'/home/dining':'/home/market'))}
@@ -190,17 +190,17 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
           {searched && searchedCount>0 && !coverage?.baskets?.some(row=>row.complete) && !coverage?.comparison?.winner ? <Text style={{color:c.textMuted,lineHeight:21}}>No verified complete basket total is available. Individual prices and advertised deals are shown separately. Compare up to 12 items; flyer coverage may be limited.</Text>:null}
           {coverage?.baskets?.filter(row=>marketMoney(row.subtotal)!==null).map((basket,index)=><View key={basket.store+index} style={{backgroundColor:basket.complete?c.accentSoft:c.surfaceSoft,padding:14,borderRadius:16,gap:6}}>
             {label(basket.complete?'Complete priced basket':'Partial subtotal')}
-            <Text style={{color:c.text,fontFamily:'Figtree_700Bold',fontSize:18}}>{basket.store}</Text>
-            <Text style={{color:c.text,fontFamily:'Figtree_700Bold',fontSize:28}}>{money(basket.subtotal)}</Text>
+            <Text style={{color:c.text,fontFamily:'Inter_700Bold',fontSize:18}}>{basket.store}</Text>
+            <Text style={{color:c.text,fontFamily:'Inter_700Bold',fontSize:28}}>{money(basket.subtotal)}</Text>
             {!!basket.missing?.length?label('Missing: '+basket.missing.join(', ')):label('Merchandise only; final fees and taxes may differ.')}
           </View>)}
-          {coverage?.comparison?.winner && marketMoney(coverage.comparison.winner.total)!==null?<View style={{backgroundColor:c.accentSoft,padding:14,borderRadius:16,gap:6}}>{label('Verified complete comparison')}<Text style={{color:c.text,fontFamily:'Figtree_700Bold',fontSize:18}}>{coverage.comparison.winner.store}</Text><Text style={{color:c.text,fontFamily:'Figtree_700Bold',fontSize:28}}>{money(coverage.comparison.winner.total)}</Text>{label('Merchandise subtotal before final fees and taxes.')}</View>:null}
+          {coverage?.comparison?.winner && marketMoney(coverage.comparison.winner.total)!==null?<View style={{backgroundColor:c.accentSoft,padding:14,borderRadius:16,gap:6}}>{label('Verified complete comparison')}<Text style={{color:c.text,fontFamily:'Inter_700Bold',fontSize:18}}>{coverage.comparison.winner.store}</Text><Text style={{color:c.text,fontFamily:'Inter_700Bold',fontSize:28}}>{money(coverage.comparison.winner.total)}</Text>{label('Merchandise subtotal before final fees and taxes.')}</View>:null}
           {storeNames.length>1?<View style={{flexDirection:'row',gap:8,flexWrap:'wrap'}}>{['',...storeNames].map(name=><Pressable key={name||'all'} accessibilityRole="button" accessibilityState={{selected:storeFilter===name}} onPress={()=>setStoreFilter(name)} style={{minHeight:44,justifyContent:'center',paddingHorizontal:12,borderRadius:14,backgroundColor:storeFilter===name?c.accentSoft:c.surfaceSoft}}><Text style={{color:c.text}}>{name||'All stores'}</Text></Pressable>)}</View>:null}
           {quotes.length?heading('Retailer prices'):null}
           {quotes.filter(row=>visible(row.retailer)).map((quote,index)=><View key={quote.store+quote.product+index} style={{borderTopWidth:1,borderColor:c.line,paddingVertical:12,gap:7}}>
-            <Text style={{color:c.text,fontFamily:'Figtree_700Bold',fontSize:17}}>{quote.product}</Text>
+            <Text style={{color:c.text,fontFamily:'Inter_700Bold',fontSize:17}}>{quote.product}</Text>
             {label([quote.retailer,quote.store,quote.size].filter(Boolean).join(' · '))}
-            <Text style={{color:c.text,fontFamily:'Figtree_700Bold',fontSize:24}}>{money(quote.amount)}</Text>
+            <Text style={{color:c.text,fontFamily:'Inter_700Bold',fontSize:24}}>{money(quote.amount)}</Text>
             {label([quote.kind,quote.checkedAt?'Checked '+new Date(quote.checkedAt).toLocaleString():''].filter(Boolean).join(' · '))}
             {quote.purchase&&marketMoney(quote.purchase.total)!==null?label(quote.purchase.packages+' package(s) · '+money(quote.purchase.total)+' for requested amount'):null}
             {action('Add to grocery list',()=>addItem(quote.product,quote.purchase?.packages?String(quote.purchase.packages):'1'),true)}
@@ -209,17 +209,17 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
           {offers.filter(row=>visible(row.retailer)).map((offer,index)=>{
             const price=marketMoney(offer.conditional?offer.advertisedPrice:offer.checkoutPrice??offer.advertisedPrice);
             return <View key={offer.store+offer.product+index} style={{borderTopWidth:1,borderColor:c.line,paddingVertical:12,gap:6}}>
-              <Text style={{color:c.text,fontFamily:'Figtree_700Bold',fontSize:17}}>{offer.product}</Text>{label(offer.store+' · Stock unverified')}
-              {price!==null?<Text style={{color:c.text,fontFamily:'Figtree_700Bold',fontSize:23}}>{money(price)}{offer.priceUnit?' / '+offer.priceUnit:''}</Text>:null}
+              <Text style={{color:c.text,fontFamily:'Inter_700Bold',fontSize:17}}>{offer.product}</Text>{label(offer.store+' · Stock unverified')}
+              {price!==null?<Text style={{color:c.text,fontFamily:'Inter_700Bold',fontSize:23}}>{money(price)}{offer.priceUnit?' / '+offer.priceUnit:''}</Text>:null}
               {offer.conditional?label(offer.condition||offer.dealNote||'Offer conditions apply; not a confirmed checkout price.'):offer.dealNote?label(offer.dealNote):null}
               {offer.membership?label('Membership required'):null}{offer.validTo?label('Valid through '+offer.validTo):null}
               {marketHttpsUrl(offer.link)?action('View retailer offer',()=>open(offer.link!)):null}
             </View>;
           })}
           {publicPrices.length?heading('Online product listings'):null}
-          {publicPrices.filter(row=>visible(row.retailer)).map((row,index)=><View key={row.retailer+row.product+index} style={{borderTopWidth:1,borderColor:c.line,paddingVertical:12,gap:6}}><Text style={{color:c.text,fontFamily:'Figtree_600SemiBold'}}>{row.product} · {row.retailer}</Text>{label('Online listing · Local availability not verified')}{typeof row.priceCents==='number'&&Number.isFinite(row.priceCents)&&row.priceCents>=0?<Text style={{color:c.text,fontSize:20,fontFamily:'Figtree_700Bold'}}>{money(row.priceCents/100)}</Text>:null}{marketHttpsUrl(row.url)?action('View product',()=>open(row.url!)):null}</View>)}
+          {publicPrices.filter(row=>visible(row.retailer)).map((row,index)=><View key={row.retailer+row.product+index} style={{borderTopWidth:1,borderColor:c.line,paddingVertical:12,gap:6}}><Text style={{color:c.text,fontFamily:'Inter_600SemiBold'}}>{row.product} · {row.retailer}</Text>{label('Online listing · Local availability not verified')}{typeof row.priceCents==='number'&&Number.isFinite(row.priceCents)&&row.priceCents>=0?<Text style={{color:c.text,fontSize:20,fontFamily:'Inter_700Bold'}}>{money(row.priceCents/100)}</Text>:null}{marketHttpsUrl(row.url)?action('View product',()=>open(row.url!)):null}</View>)}
           {retailers.length||coverage?.places?.length?heading('Nearby retailers'):null}
-          {retailers.map(store=><View key={store.key} style={{flexDirection:'row',alignItems:'center',gap:10}}><Icon name="cart" color={c.accent}/><Text style={{flex:1,color:c.text,fontFamily:'Figtree_600SemiBold'}}>{store.name}</Text>{action('Map',()=>maps(marketMapsUrl('retailer',store.name,resultArea)))}</View>)}
+          {retailers.map(store=><View key={store.key} style={{flexDirection:'row',alignItems:'center',gap:10}}><Icon name="cart" color={c.accent}/><Text style={{flex:1,color:c.text,fontFamily:'Inter_600SemiBold'}}>{store.name}</Text>{action('Map',()=>maps(marketMapsUrl('retailer',store.name,resultArea)))}</View>)}
           {coverage?.places?.map(place=><View key={place.id} style={{flexDirection:'row',alignItems:'center',gap:10}}><Icon name="cart" color={c.accent}/><Text style={{flex:1,color:c.text}}>{place.label||place.name}</Text>{action('Map',()=>maps(marketMapsUrl('retailer',place.label||place.name,resultArea)))}</View>)}
           {coverage?.notConnected?.length?label('Price connection unavailable: '+coverage.notConnected.join(', ')):null}
           {coverage?.incomplete?.length?label('Price connection incomplete: '+coverage.incomplete.join(', ')):null}
@@ -234,7 +234,7 @@ export function CommerceScreen({ kind }: { kind: CommerceKind }) {
           </> : null}
           {dining?.source === 'google' ? label('Source: Google Maps') : null}
           {dining?.source === 'google' ? dining.places.map(place=><View key={place.id} style={{borderTopWidth:1,borderColor:c.line,paddingVertical:14,gap:10}}>
-            <View style={{flexDirection:'row',alignItems:'center',gap:12}}><View style={{backgroundColor:c.accentSoft,borderRadius:15,padding:12}}><Icon name="utensils" size={22} color={c.accent}/></View><View style={{flex:1}}><Text style={{color:c.text,fontFamily:'Figtree_700Bold',fontSize:19}}>{place.name}</Text>{label(place.address)}</View></View>
+            <View style={{flexDirection:'row',alignItems:'center',gap:12}}><View style={{backgroundColor:c.accentSoft,borderRadius:15,padding:12}}><Icon name="utensils" size={22} color={c.accent}/></View><View style={{flex:1}}><Text style={{color:c.text,fontFamily:'Inter_700Bold',fontSize:19}}>{place.name}</Text>{label(place.address)}</View></View>
             {action('Menu, hours & directions',()=>maps(marketMapsUrl('restaurant', place.name, place.address, place.id)),true)}
           </View>) : null}
           {dining?.source === 'google' && !dining.places.length ? label('No restaurant results from Google Maps. Try another cuisine or open Maps.') : null}

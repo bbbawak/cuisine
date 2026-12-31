@@ -17,9 +17,9 @@ export default function LeaderboardScreen() {
         <View style={{ gap: 8 }}>
           {page.items.map((person, index) => (
             <View key={person.username} style={{ backgroundColor: colors.surface, borderRadius: 16, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <Text style={{ width: 28, color: colors.text, fontFamily: 'Figtree_700Bold' }}>{page.index * 12 + index + 1}</Text>
+              <Text style={{ width: 28, color: colors.text, fontFamily: 'Inter_700Bold' }}>{page.index * 12 + index + 1}</Text>
               <View style={{ flex: 1 }}>
-                <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>{person.name}</Text>
+                <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>{person.name}</Text>
                 <Text style={{ color: colors.textMuted }}>@{person.username}</Text>
               </View>
               <Text style={{ color: colors.textMuted }}>{person.cooks} {person.cooks === 1 ? 'cook' : 'cooks'}</Text>

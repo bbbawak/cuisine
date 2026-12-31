@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { activeCookRecall } from '../../shared/chloe-turn-repair.js';
-import { acceptTranscript } from '../../shared/voice-session-clock.js';
+import { acceptTranscript, foreignScriptNoise, normalizeSpokenZip } from '../../shared/voice-session-clock.js';
 import { admitChloeAudio } from '../../shared/chloe-voice-gate.js';
 import {
   groceryPriceVoiceIntent,
@@ -58,4 +58,33 @@ it('admits the hearing check once for a Jollof cook and uses the local voice rep
   assert.deepEqual(voiceTurnRoute(transcript, { previous: prior }), { route: 'local', kind: 'mic_check' });
   assert.equal(needsTrustedStage1Lookup(transcript, { previous: prior }), false);
   assert.equal(acceptTranscript(seen, 'mic-check-01', transcript).reason, 'duplicate');
+});
+
+describe('foreign-script noise in an English voice session', () => {
+  it('treats a short non-Latin mumble as noise, not a dish request', () => {
+    assert.equal(foreignScriptNoise('Угу, ок..'), true);
+    assert.equal(foreignScriptNoise('ご視聴ありがとうございました'), true);
+    assert.equal(foreignScriptNoise('شكرا'), true);
+  });
+  it('keeps English, French, Creole, numbers and longer speech', () => {
+    for (const said of ['Uh huh, okay.', 'Je continue en français', 'Ann pale kreyòl', '30303', '', 'Это длинная фраза из пяти слов']) assert.equal(foreignScriptNoise(said), false, said);
+  });
+  it('keeps a Cyrillic dish name during a Senegalese conversation for the Thieboudienne check', () => {
+    assert.equal(foreignScriptNoise('Севюджен', { cuisine: 'Senegalese' }), false);
+    assert.equal(foreignScriptNoise('Севюджен', { cuisine: 'Italian' }), true);
+  });
+});
+
+describe('spoken ZIP codes written as money', () => {
+  it('turns a five-digit amount after a location word back into a ZIP', () => {
+    assert.equal(normalizeSpokenZip('How much are eggs near $30,303?'), 'How much are eggs near 30303?');
+    assert.equal(normalizeSpokenZip('My ZIP code is 30,253.'), 'My ZIP code is 30253.');
+    assert.equal(normalizeSpokenZip('Find stores in $30,309.00'), 'Find stores in 30309');
+  });
+  it('leaves real money and other numbers alone', () => {
+    assert.equal(normalizeSpokenZip('Keep it under $30,000 a year'), 'Keep it under $30,000 a year');
+    assert.equal(normalizeSpokenZip('Eggs cost $3.99'), 'Eggs cost $3.99');
+    assert.equal(normalizeSpokenZip('I paid $12,500 at the store'), 'I paid $12,500 at the store');
+    assert.equal(normalizeSpokenZip('near 30303'), 'near 30303');
+  });
 });

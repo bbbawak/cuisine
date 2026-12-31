@@ -65,10 +65,30 @@ export async function createVoiceTransport(options: VoiceOptions): Promise<Voice
         analyser.fftSize = 256;
         audioContext.createMediaStreamSource(stream).connect(analyser);
         const samples = new Uint8Array(analyser.frequencyBinCount);
+        const exact = new Float32Array(analyser.fftSize);
+        // A live microphone always carries some noise. Exact digital zeros for 8 s of
+        // enabled, running capture mean the browser picked a dead or virtual input.
+        let silentTicks = 0;
+        let silentReported = false;
         timer = setInterval(() => {
           analyser.getByteTimeDomainData(samples);
           const level = Math.sqrt(samples.reduce((sum, value) => sum + ((value - 128) / 128) ** 2, 0) / samples.length);
           options.onLevel(Math.min(1, level * 5));
+          const track = stream?.getAudioTracks()[0];
+          if (!track?.enabled || audioContext?.state !== 'running') return;
+          analyser.getFloatTimeDomainData(exact);
+          let peak = 0;
+          for (const value of exact) peak = Math.max(peak, Math.abs(value));
+          if (peak > 1e-6) {
+            silentTicks = 0;
+            if (silentReported) {
+              silentReported = false;
+              options.onEvent({ type: 'microphone.sound' });
+            }
+          } else if (++silentTicks === 80 && !silentReported) {
+            silentReported = true;
+            options.onEvent({ type: 'microphone.silent', device: track.label || '' });
+          }
         }, 100);
       } catch {
         // The level indicator is optional; audio capture can still proceed.

@@ -62,7 +62,9 @@ export function createMealMeCheckoutPreview({ env = process.env, fetcher = globa
         tipCents, items:items.map(i=>({id:i.id,quantity:i.quantity,optionIds:i.optionIds})) };
       const data=(await boundedJson(await fetcher(base+'/orders/quote',{...options,method:'POST',body:JSON.stringify(payload)})))?.data;
       const q=data?.quote;
-      if (data?.realOrder===true || data?.orderId || data?.expired===true || !validText(data?.quoteId,120) || data.quoteId.includes(key) || !q || !cents(q.totalCents) || String(q.currency).toLowerCase()!=='usd' || !Number.isFinite(Date.parse(q.expiresAt)) || Date.parse(q.expiresAt)<=Date.now()) return unavailable();
+      // A live-account quote carries realOrder:true; it is still only a quote. An orderId would mean a
+      // placed order, which this preview must never produce.
+      if (data?.orderId || data?.order || data?.expired===true || !validText(data?.quoteId,120) || data.quoteId.includes(key) || !q || !cents(q.totalCents) || String(q.currency).toLowerCase()!=='usd' || !Number.isFinite(Date.parse(q.expiresAt)) || Date.parse(q.expiresAt)<=Date.now()) return unavailable();
       // No real order endpoint is exposed. Production payment authorization and wallet
       // spending reconciliation must be implemented and verified before placement.
       return reply(200,{quoteId:data.quoteId,totalCents:q.totalCents,currency:'USD',expiresAt:q.expiresAt,
@@ -71,7 +73,7 @@ export function createMealMeCheckoutPreview({ env = process.env, fetcher = globa
         provenance:{checkoutChannel:'MealMe',merchant:validText(data.restaurantName,160)&&!data.restaurantName.includes(key)?data.restaurantName:null,
           orderService:validText(data.service?.name,100)&&!data.service.name.includes(key)?data.service.name:null,
           // Provider v2 quote schema contains no delivery-carrier identity or ETA.
-          deliveryProvider:null,eta:null}, fulfillmentEvidence:{etaMinutes:null,weightGrams:null,sameTrip:null}, orderPlacementEnabled:false});
+          deliveryProvider:null,eta:null}, fulfillmentEvidence:{etaMinutes:null,weightGrams:null,sameTrip:null}, liveQuote:data.realOrder===true, orderPlacementEnabled:false});
     } catch(error) { return error?.name==='TimeoutError' || error?.name==='AbortError' ? reply(504,{error:'MealMe did not respond in time. Availability is unknown. Try again.'}) : unavailable(); }
   };
 }

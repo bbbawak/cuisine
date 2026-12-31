@@ -128,8 +128,8 @@ export function GroceryCheckout({ items, title, preferredStore, checkoutZip, che
       : (copied ? 'Copy list again' : 'Copy list');
 
   return (
-    <View style={{ borderWidth: 1, borderColor: colors.line, borderRadius: 20, padding: 16, gap: 10, backgroundColor: colors.surface }}>
-      <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>Shop groceries</Text>
+    <View style={{ borderRadius: 20, padding: 16, gap: 10, backgroundColor: colors.surface }}>
+      <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 18 }}>Shop groceries</Text>
       <Text style={{ color: colors.textMuted, lineHeight: 20 }}>
         {selected ? selected.detail : 'Choose a store. Cuisine uses Review cart, a shopping list, or a copy, depending on what that store can accept.'}
       </Text>
@@ -153,7 +153,7 @@ export function GroceryCheckout({ items, title, preferredStore, checkoutZip, che
             <Pressable key={store.id} accessibilityRole="button" accessibilityState={{ selected: on }}
               accessibilityLabel={`${store.name}, ${store.label}`} onPress={() => { setError(''); setStoreId(store.id); }}
               style={{ borderWidth: 1, borderColor: on ? colors.accent : colors.line, borderRadius: 22, minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', backgroundColor: on ? colors.accentSoft : colors.surface }}>
-              <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold' }}>{store.name}</Text>
+              <Text style={{ color: colors.accent, fontFamily: 'Inter_600SemiBold' }}>{store.name}</Text>
             </Pressable>
           );
         })}
@@ -161,16 +161,16 @@ export function GroceryCheckout({ items, title, preferredStore, checkoutZip, che
       <Pressable accessibilityRole="button" accessibilityState={{ disabled: busy || !selected, busy }} disabled={busy || !selected}
         onPress={runSelected}
         style={{ backgroundColor: colors.cta, borderRadius: 24, minHeight: 44, paddingHorizontal: 16, alignSelf: 'flex-start', justifyContent: 'center', opacity: selected ? 1 : 0.55 }}>
-        <Text style={{ color: colors.onCta, fontFamily: 'Figtree_700Bold' }}>{actionLabel}</Text>
+        <Text style={{ color: colors.onCta, fontFamily: 'Inter_700Bold' }}>{actionLabel}</Text>
       </Pressable>
       {selected?.mode === 'copy-list' && selected.browse ? (
         <Pressable accessibilityRole="link" onPress={() => { if (selected.browse) browse(selected.browse); }} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
-          <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Open {selected.name} ↗</Text>
+          <Text style={{ color: colors.accent, fontFamily: 'Inter_700Bold' }}>Open {selected.name} ↗</Text>
         </Pressable>
       ) : null}
       {selected?.mode !== 'copy-list' ? (
         <Pressable accessibilityRole="button" onPress={() => void shareList()} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
-          <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>{copied ? 'Copy list again' : 'Copy list'}</Text>
+          <Text style={{ color: colors.accent, fontFamily: 'Inter_700Bold' }}>{copied ? 'Copy list again' : 'Copy list'}</Text>
         </Pressable>
       ) : null}
       {error ? <Text accessibilityLiveRegion="polite" style={{ color: colors.error }}>{error}</Text> : null}

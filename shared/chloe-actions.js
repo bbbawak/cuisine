@@ -49,7 +49,7 @@ export function chloeActions({ groceryDraft = false, savedList = false, recipe =
 }
 
 const spokenNumbers = ['one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
-const shoppingAmount = /^(\d+(?:\s+\d+\/\d+|\/\d+|\.\d+)?|[½¼¾]|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|a dozen)\s+(?:(g|kg|ml|l|oz|lb|lbs|cups?|cans?|packages?|bottles?|bags?|bunches?|cloves?|liters?|pounds?|ounces?)\s+(?:of\s+)?)?(.+)$/i;
+const shoppingAmount = /^(\d+(?:\s+\d+\/\d+|\/\d+|\.\d+)?|[½¼¾]|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|a dozen|an?)\s+(?:(g|kg|ml|l|oz|lb|lbs|cups?|cans?|packages?|bottles?|bags?|bunches?|cloves?|liters?|pounds?|ounces?)\s+(?:of\s+)?)?(.+)$/i;
 export const groceryDictationPrompt = 'Which groceries should I save? You can say the items and amounts.';
 
 export function dictatedGroceryItems(text, answering = false) {
@@ -67,7 +67,8 @@ export function dictatedGroceryItems(text, answering = false) {
     const measured = part.trim().match(shoppingAmount);
     const name = (measured ? measured[3] : part).trim();
     if (!/^[\p{L}\d][\p{L}\d ’'%-]{0,100}$/u.test(name)) return null;
-    const number = measured ? spokenNumbers.indexOf(measured[1].toLowerCase()) + 1 : 0;
+    // “a bag of rice” is one bag; “an onion” is one onion.
+    const number = measured ? (/^an?$/i.test(measured[1]) ? 1 : spokenNumbers.indexOf(measured[1].toLowerCase()) + 1) : 0;
     const amount = measured ? [number || measured[1], measured[2]].filter(Boolean).join(' ') : '';
     items.push({ id: 'item-' + items.length, name, amount, done: false });
   }

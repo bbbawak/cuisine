@@ -159,8 +159,8 @@ export function DishDropdown({ query, data, rows, loading, error, active, onFill
       <Pressable accessibilityRole="button" {...(Platform.OS === 'web' ? { role: 'option', 'aria-selected': on } as object : {})} accessibilityLabel={`${title}. ${meta(hit)}${ready ? `. ${ready.label}` : ''}`} onPress={() => open(hit)} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingLeft: 8, borderRadius: 14, backgroundColor: !on && (hovered || pressed) ? colors.surfaceSoft : 'transparent' })}>
         <Thumb hit={hit} />
         <View style={{ flex: 1, gap: 2 }}>
-          <Text numberOfLines={1} style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 16 }}>{title}</Text>
-          <Text numberOfLines={1} style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13 }}>{meta(hit)}{ready ? <Text style={{ color: ready.good ? colors.success : ready.check ? colors.text : colors.warning, fontFamily: 'Figtree_600SemiBold' }}>{` · ${ready.label}`}</Text> : null}</Text>
+          <Text numberOfLines={1} style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 16 }}>{title}</Text>
+          <Text numberOfLines={1} style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{meta(hit)}{ready ? <Text style={{ color: ready.good ? colors.success : ready.check ? colors.text : colors.warning, fontFamily: 'Inter_600SemiBold' }}>{` · ${ready.label}`}</Text> : null}</Text>
         </View>
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel={`Put ${hit.name} in the search box`} onPress={() => onFill(hit.name)} hitSlop={6} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
@@ -183,60 +183,60 @@ export function DishDropdown({ query, data, rows, loading, error, active, onFill
   const openRecipe = (recipe: Recipe) => { onClose(); router.push(`/home/recipe/${recipe.id}` as never); };
   return <View accessibilityRole="list" {...(Platform.OS === 'web' ? { role: 'listbox', 'aria-label': 'Dish suggestions' } as object : {})} style={{ width: '100%', maxWidth: 720, alignSelf: 'center', borderRadius: 22, borderWidth: 0, backgroundColor: colors.surface, padding: 10, gap: 4, opacity: visible ? 1 : 0, transform: [{ translateY: visible ? 0 : -4 }], ...(Platform.OS === 'web' && !reduce ? { transitionProperty: 'opacity, transform', transitionDuration: '160ms' } as object : {}) }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingVertical: 6, minHeight: 32 }}>
-      {data?.didYouMean ? <><Icon name="sparkle" size={16} color={colors.accent} /><Text accessibilityLiveRegion="polite" style={{ flex: 1, color: colors.text, fontFamily: 'Figtree_500Medium', fontSize: 15 }}>Showing results for <Text style={{ fontFamily: 'Figtree_700Bold' }}>{data.didYouMean}</Text></Text></>
-        : <Text accessibilityLiveRegion="polite" style={{ flex: 1, color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 15 }}>{heading}</Text>}
+      {data?.didYouMean ? <><Icon name="sparkle" size={16} color={colors.accent} /><Text accessibilityLiveRegion="polite" style={{ flex: 1, color: colors.text, fontFamily: 'Inter_500Medium', fontSize: 15 }}>Showing results for <Text style={{ fontFamily: 'Inter_700Bold' }}>{data.didYouMean}</Text></Text></>
+        : <Text accessibilityLiveRegion="polite" style={{ flex: 1, color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{heading}</Text>}
       {loading || finding ? <ActivityIndicator size="small" color={colors.textMuted} /> : null}
     </View>
-    {error ? <Text style={{ paddingHorizontal: 8, paddingBottom: 8, color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 14 }}>{error}</Text> : null}
+    {error ? <Text style={{ paddingHorizontal: 8, paddingBottom: 8, color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14 }}>{error}</Text> : null}
     {!data && loading ? [0, 1, 2].map((index) => <View key={index} style={{ flexDirection: 'row', gap: 12, padding: 8, alignItems: 'center' }}><View style={{ width: 48, height: 48, borderRadius: 12, backgroundColor: colors.surfaceSoft }} /><View style={{ flex: 1, gap: 6 }}><View style={{ height: 12, width: '55%', borderRadius: 6, backgroundColor: colors.surfaceSoft }} /><View style={{ height: 10, width: '35%', borderRadius: 5, backgroundColor: colors.surfaceSoft }} /></View></View>) : null}
-    {people.length ? <Text style={{ paddingHorizontal: 8, paddingTop: 4, color: colors.textMuted, fontFamily: 'Figtree_700Bold', fontSize: 11, letterSpacing: 1.2 }}>People</Text> : null}
+    {people.length ? <Text style={{ paddingHorizontal: 8, paddingTop: 4, color: colors.textMuted, fontFamily: 'Inter_700Bold', fontSize: 11, letterSpacing: 1.2 }}>People</Text> : null}
     {people.map((person) => <Pressable key={person.username} accessibilityRole="button" accessibilityLabel={`${person.name}, @${person.username}`} onPress={() => { onClose(); router.push(`/studio/chef/${person.username}` as never); }} style={({ pressed }) => ({ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 8, borderRadius: 14, backgroundColor: pressed ? colors.surfaceSoft : 'transparent' })}>
-      <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>{person.name.charAt(0).toUpperCase()}</Text></View>
+      <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: colors.text, fontFamily: 'Inter_700Bold' }}>{person.name.charAt(0).toUpperCase()}</Text></View>
       <View style={{ flex: 1 }}>
-        <Text numberOfLines={1} style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 16 }}>{person.name}</Text>
-        <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13 }}>@{person.username}</Text>
+        <Text numberOfLines={1} style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 16 }}>{person.name}</Text>
+        <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>@{person.username}</Text>
       </View>
     </Pressable>)}
-    {q.trim().startsWith('@') && peopleReady && !people.length && !rows.length && !loading && !natural ? <Text style={{ paddingHorizontal: 8, color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13 }}>No account uses @{q.replace(/^@/, '')} yet. A username appears after that person creates an account on this server.</Text> : null}
+    {q.trim().startsWith('@') && peopleReady && !people.length && !rows.length && !loading && !natural ? <Text style={{ paddingHorizontal: 8, color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>No account uses @{q.replace(/^@/, '')} yet. A username appears after that person creates an account on this server.</Text> : null}
     {natural ? <View style={{ gap: 2 }}>
-      {finding && !listed.recipes.length && !listed.longer.length ? <Text style={{ paddingHorizontal: 8, color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 14 }}>Looking through recipes…</Text> : null}
+      {finding && !listed.recipes.length && !listed.longer.length ? <Text style={{ paddingHorizontal: 8, color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14 }}>Looking through recipes…</Text> : null}
       {listed.recipes.map((recipe) => <Pressable key={recipe.id} accessibilityRole="button" accessibilityLabel={`${recipe.title}. ${[recipe.cuisine, recipe.minutes ? formatMinutes(recipe.minutes) : ''].filter(Boolean).join('. ')}`} onPress={() => openRecipe(recipe)} style={({ pressed }) => ({ minHeight: 48, justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 8, borderRadius: 14, backgroundColor: pressed ? colors.surfaceSoft : 'transparent' })}>
-        <Text numberOfLines={1} style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 16 }}>{recipe.title}</Text>
-        <Text numberOfLines={1} style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13 }}>{[recipe.cuisine, recipe.minutes ? formatMinutes(recipe.minutes) : '', (recipe.meals || []).join(', ')].filter(Boolean).join(' · ')}</Text>
+        <Text numberOfLines={1} style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 16 }}>{recipe.title}</Text>
+        <Text numberOfLines={1} style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{[recipe.cuisine, recipe.minutes ? formatMinutes(recipe.minutes) : '', (recipe.meals || []).join(', ')].filter(Boolean).join(' · ')}</Text>
       </Pressable>)}
-      {!listed.recipes.length && listed.longer.length ? <Text style={{ paddingHorizontal: 8, color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13 }}>Nothing in the catalog is ready in that time. These take longer.</Text> : null}
+      {!listed.recipes.length && listed.longer.length ? <Text style={{ paddingHorizontal: 8, color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>Nothing in the catalog is ready in that time. These take longer.</Text> : null}
       {!listed.recipes.length ? listed.longer.map((recipe) => <Pressable key={recipe.id} accessibilityRole="button" accessibilityLabel={`${recipe.title}. ${recipe.minutes ? formatMinutes(recipe.minutes) : ''}`} onPress={() => openRecipe(recipe)} style={({ pressed }) => ({ minHeight: 48, justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 8, borderRadius: 14, backgroundColor: pressed ? colors.surfaceSoft : 'transparent' })}>
-        <Text numberOfLines={1} style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 16 }}>{recipe.title}</Text>
-        <Text numberOfLines={1} style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13 }}>{[recipe.cuisine, recipe.minutes ? formatMinutes(recipe.minutes) : ''].filter(Boolean).join(' · ')}</Text>
+        <Text numberOfLines={1} style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 16 }}>{recipe.title}</Text>
+        <Text numberOfLines={1} style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{[recipe.cuisine, recipe.minutes ? formatMinutes(recipe.minutes) : ''].filter(Boolean).join(' · ')}</Text>
       </Pressable>) : null}
       <Pressable accessibilityRole="button" onPress={() => { onClose(); onSearchRecipes(q); }} style={({ pressed }) => ({ minHeight: 44, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, borderRadius: 12, opacity: pressed ? 0.7 : 1 })}>
-        <Text style={{ flex: 1, color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 15 }}>View all {askLabel || 'matching'} recipes</Text>
+        <Text style={{ flex: 1, color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>View all {askLabel || 'matching'} recipes</Text>
         <Icon name="arrowRight" size={18} color={colors.text} />
       </Pressable>
     </View> : null}
     {data && !natural && !rows.length && !loading ? <View style={{ paddingHorizontal: 8, paddingBottom: 8, gap: 4 }}>
-      <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 15 }}>No dish in the catalog matches “{q}”.</Text>
-      <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 14 }}>Search recipes instead, or check the spelling.</Text>
+      <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>No dish in the catalog matches “{q}”.</Text>
+      <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14 }}>Search recipes instead, or check the spelling.</Text>
     </View> : null}
     <ScrollView style={{ maxHeight: 360 }} keyboardShouldPersistTaps="handled">
-    {dishRows.length ? <Text style={{ paddingHorizontal: 8, paddingTop: 4, color: colors.textMuted, fontFamily: 'Figtree_700Bold', fontSize: 11, letterSpacing: 1.2 }}>Dishes & variations</Text> : null}
+    {dishRows.length ? <Text style={{ paddingHorizontal: 8, paddingTop: 4, color: colors.textMuted, fontFamily: 'Inter_700Bold', fontSize: 11, letterSpacing: 1.2 }}>Dishes & variations</Text> : null}
     {grouped && family ? <Pressable accessibilityRole="button" accessibilityLabel={`${family.name}. Dish family. ${variations.length} ${variations.length === 1 ? 'variation' : 'variations'} in the catalog.`} onPress={() => open(family)} style={({ pressed }) => ({ minHeight: 48, justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 8, borderRadius: 14, backgroundColor: pressed ? colors.surfaceSoft : 'transparent' })}>
-      <Text numberOfLines={1} style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>{family.name}</Text>
-      <Text numberOfLines={1} style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13 }}>{variations.length} {variations.length === 1 ? 'variation' : 'variations'} in the catalog</Text>
+      <Text numberOfLines={1} style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 16 }}>{family.name}</Text>
+      <Text numberOfLines={1} style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{variations.length} {variations.length === 1 ? 'variation' : 'variations'} in the catalog</Text>
     </Pressable> : null}
     {(grouped ? variations : []).map((hit) => row(hit, rows.indexOf(hit)))}
     {plainRows.map((hit) => row(hit, rows.indexOf(hit)))}
-    {data?.mealUnrecorded ? <Text style={{ paddingHorizontal: 8, color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13 }}>{data.mealUnrecorded} more {data.place?.name} dishes have no meal recorded, so they are not listed as {data.meal}.</Text> : null}
-    {relatedShown.length ? <Text style={{ paddingHorizontal: 8, paddingTop: 8, color: colors.textMuted, fontFamily: 'Figtree_700Bold', fontSize: 11, letterSpacing: 1.2 }}>Related dishes · not the same dish</Text> : null}
+    {data?.mealUnrecorded ? <Text style={{ paddingHorizontal: 8, color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{data.mealUnrecorded} more {data.place?.name} dishes have no meal recorded, so they are not listed as {data.meal}.</Text> : null}
+    {relatedShown.length ? <Text style={{ paddingHorizontal: 8, paddingTop: 8, color: colors.textMuted, fontFamily: 'Inter_700Bold', fontSize: 11, letterSpacing: 1.2 }}>Related dishes · not the same dish</Text> : null}
     {relatedShown.map((hit) => row(hit, rows.indexOf(hit)))}
     </ScrollView>
     <View style={{ height: 1, backgroundColor: colors.line, marginVertical: 4 }} />
     {viewAllDishesLabel(data?.total) ? <Pressable accessibilityRole="button" onPress={() => { onClose(); router.push(allDishesHref(q) as never); }} style={({ pressed }) => ({ minHeight: 44, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, borderRadius: 12, opacity: pressed ? 0.7 : 1 })}>
-      <Text style={{ flex: 1, color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 15 }}>{viewAllDishesLabel(data?.total)}</Text>
+      <Text style={{ flex: 1, color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{viewAllDishesLabel(data?.total)}</Text>
       <Icon name="arrowRight" size={18} color={colors.text} />
     </Pressable> : null}
     <Pressable accessibilityRole="button" onPress={() => { onClose(); onSearchRecipes(q); }} style={({ pressed }) => ({ minHeight: 44, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, borderRadius: 12, opacity: pressed ? 0.7 : 1 })}>
-      <Text style={{ flex: 1, color: data?.total ? colors.textMuted : colors.text, fontFamily: data?.total ? 'Figtree_500Medium' : 'Figtree_600SemiBold', fontSize: data?.total ? 14 : 15 }}>Search recipes for “{q}”</Text>
+      <Text style={{ flex: 1, color: data?.total ? colors.textMuted : colors.text, fontFamily: data?.total ? 'Inter_500Medium' : 'Inter_600SemiBold', fontSize: data?.total ? 14 : 15 }}>Search recipes for “{q}”</Text>
     </Pressable>
   </View>;
 }

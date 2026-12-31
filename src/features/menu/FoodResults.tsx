@@ -148,7 +148,7 @@ export function FoodResults({
     if (picks.groups.some((group) => group.ids.includes(recipe.id) && group.ids.includes(picks.bestId))) return 'Same ingredients as the best match. This submission stays separate.';
     return '';
   };
-  const heading = { color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16, marginTop: 4 };
+  const heading = { color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 16, marginTop: 4 };
 
   return (
     <Status
@@ -162,7 +162,7 @@ export function FoodResults({
         <View style={{ gap: 12 }}>
           {shared ? (
             <View style={{ gap: 12 }}>
-              <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 }}>{shared.note}</Text>
+              <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22 }}>{shared.note}</Text>
               {countries.length > 1 ? (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {['All', ...countries].map((item) => {
@@ -170,7 +170,7 @@ export function FoodResults({
                     const label = item === 'All' ? 'All countries' : item;
                     return (
                       <Pressable key={item} accessibilityRole="button" onPress={() => setCountry(item === 'All' ? 'All' : item)} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: selected ? colors.accentFill : colors.surface, borderColor: colors.line, borderWidth: 1 }}>
-                        <Text style={{ color: selected ? colors.onAccent : colors.text, fontFamily: 'Figtree_600SemiBold' }}>{label}</Text>
+                        <Text style={{ color: selected ? colors.onAccent : colors.text, fontFamily: 'Inter_600SemiBold' }}>{label}</Text>
                       </Pressable>
                     );
                   })}
@@ -180,19 +180,19 @@ export function FoodResults({
             </View>
           ) : place ? (
             <View style={{ gap: 8 }}>
-              <Text style={{ color: colors.text, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22 }}>{`${place} dishes.`}</Text>
+              <Text style={{ color: colors.text, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22 }}>{`${place} dishes.`}</Text>
               <RecipeGrid recipes={recipes} base={base} />
             </View>
           ) : picks ? (
             <View style={{ gap: 8 }}>
-              <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 }}>
+              <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 21 }}>
                 {`${dishName} stays one dish. Best match is the most complete recipe. Quickest appears when another recipe is shorter.`}
               </Text>
               <RecipeGrid recipes={ordered} base={base} noteFor={rankNote} />
             </View>
           ) : (
             <>
-          <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 }}>
+          <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 21 }}>
             {`${dishName} stays one dish. The other cards are recipes and variations of it. Ask again for another batch.`}
           </Text>
           {dish.length ? (

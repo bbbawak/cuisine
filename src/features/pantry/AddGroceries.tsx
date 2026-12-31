@@ -480,10 +480,10 @@ export function AddGroceries({
         <Pressable accessibilityLabel="Close add groceries" onPress={close} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} />
         <View style={{ width: '100%', maxWidth: 560, maxHeight: '92%', zIndex: 2, backgroundColor: colors.background, borderRadius: wide ? 28 : 0, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20 }}>
           <ScrollView style={{ maxHeight: Math.round(height * 0.72) }} contentContainerStyle={{ gap: 14, paddingBottom: 12 }} keyboardShouldPersistTaps="handled">
-            <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 31 }}>{fridgeScan ? 'Scan fridge' : 'Add groceries'}</Text>
-            <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 }}>Review the items, amounts, and storage location before saving.</Text>
-            {error ? <Text style={{ color: colors.error, fontFamily: 'Figtree_500Medium', fontSize: 14, lineHeight: 20 }}>{error}</Text> : null}
-            {busy ? <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>{busy}</Text> : null}
+            <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 31 }}>{fridgeScan ? 'Scan fridge' : 'Add groceries'}</Text>
+            <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 21 }}>Review the items, amounts, and storage location before saving.</Text>
+            {error ? <Text style={{ color: colors.error, fontFamily: 'Inter_500Medium', fontSize: 14, lineHeight: 20 }}>{error}</Text> : null}
+            {busy ? <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>{busy}</Text> : null}
             {step === 'menu' ? (
               <View style={{ gap: 8 }}>
                 <Option title="Scan groceries" body="Open the camera on food, drinks, or spices" onPress={() => pickImage('food', true)} />
@@ -505,10 +505,10 @@ export function AddGroceries({
             {Platform.OS === 'web' && (step === 'camera' || (step === 'barcode' && webBarcodeCamera)) ? <View nativeID={cameraId} style={{ width: '100%', minHeight: 180, borderRadius: 16, backgroundColor: colors.surfaceSoft, overflow: 'hidden' }} /> : null}
             {step === 'camera' ? (
               <View style={{ gap: 8 }}>
-                <Text style={{ color: colors.text, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 21 }}>The photo is read for each food and how many are visible. Check the amounts, then save them to My Kitchen.</Text>
+                <Text style={{ color: colors.text, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 21 }}>The photo is read for each food and how many are visible. Check the amounts, then save them to My Kitchen.</Text>
                 <Action label="Use this photo" onPress={capture} />
-                <Pressable accessibilityRole="button" accessibilityLabel="Upload a photo instead" onPress={() => pickImage(kind, false)} style={{ height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface }}>
-                  <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>Upload a photo instead</Text>
+                <Pressable accessibilityRole="button" accessibilityLabel="Upload a photo instead" onPress={() => pickImage(kind, false)} style={{ height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface }}>
+                  <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 16 }}>Upload a photo instead</Text>
                 </Pressable>
               </View>
             ) : null}
@@ -543,11 +543,11 @@ export function AddGroceries({
             {step === 'review' ? (
               <View style={{ gap: 12 }}>
                 {drafts.map((item, index) => (
-                  <View key={`${item.source}-${index}`} style={{ borderWidth: 1, borderColor: colors.line, borderRadius: 18, padding: 12, gap: 8, backgroundColor: colors.surface }}>
-                    {item.uncertain ? <Text style={{ color: colors.warning, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>Check this. The read was uncertain.</Text> : null}
-                    {item.note ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13 }}>{item.note}</Text> : null}
-                    {item.source === 'receipt' && item.purchased ? <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>Scanned {item.purchased}. {item.location === 'fridge' ? 'Refrigerator' : item.location === 'freezer' ? 'Freezer' : 'Pantry'}.</Text> : null}
-                    {item.price ? <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13 }}>Price {item.price}. This is not an expiration date.</Text> : null}
+                  <View key={`${item.source}-${index}`} style={{ borderRadius: 18, padding: 12, gap: 8, backgroundColor: colors.surface }}>
+                    {item.uncertain ? <Text style={{ color: colors.warning, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>Check this. The read was uncertain.</Text> : null}
+                    {item.note ? <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{item.note}</Text> : null}
+                    {item.source === 'receipt' && item.purchased ? <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>Scanned {item.purchased}. {item.location === 'fridge' ? 'Refrigerator' : item.location === 'freezer' ? 'Freezer' : 'Pantry'}.</Text> : null}
+                    {item.price ? <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>Price {item.price}. This is not an expiration date.</Text> : null}
                     <TextInput value={item.name} onChangeText={(value) => update(index, { name: value })} placeholder="Food" placeholderTextColor={colors.textMuted} style={inputStyle(colors)} />
                     <Suggestions value={item.name} kind="ingredient" onPick={(name) => update(index, { name })} />
                     <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -558,21 +558,21 @@ export function AddGroceries({
                     <View style={{ flexDirection: 'row', gap: 8 }}>
                       {LOCATIONS.map((place) => (
                         <Pressable key={place.id} accessibilityRole="button" accessibilityLabel={item.location === place.id ? `${place.label}, selected` : place.label} accessibilityState={{ selected: item.location === place.id }} onPress={() => update(index, { location: place.id })} style={{ paddingHorizontal: 12, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: item.location === place.id ? colors.accentFill : colors.surfaceSoft }}>
-                          <Text style={{ color: item.location === place.id ? colors.onAccent : colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>{place.label}</Text>
+                          <Text style={{ color: item.location === place.id ? colors.onAccent : colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{place.label}</Text>
                         </Pressable>
                       ))}
                     </View>
                     <TextInput value={item.expires} onChangeText={(value) => update(index, { expires: value })} placeholder="Best before YYYY-MM-DD, if you know it" placeholderTextColor={colors.textMuted} style={inputStyle(colors)} />
                     <Pressable accessibilityRole="button" onPress={() => setDrafts((current) => current.filter((_, place) => place !== index))}>
-                      <Text style={{ color: colors.error, fontFamily: 'Figtree_600SemiBold' }}>Remove</Text>
+                      <Text style={{ color: colors.error, fontFamily: 'Inter_600SemiBold' }}>Remove</Text>
                     </Pressable>
                   </View>
                 ))}
-                {preview.map((line) => <Text key={line} style={{ color: colors.text, fontFamily: 'Figtree_500Medium', fontSize: 14 }}>{line}</Text>)}
+                {preview.map((line) => <Text key={line} style={{ color: colors.text, fontFamily: 'Inter_500Medium', fontSize: 14 }}>{line}</Text>)}
                 <Action label="Save to My Kitchen" onPress={save} />
               </View>
             ) : null}
-            {step !== 'menu' ? <Pressable accessibilityRole="button" onPress={() => startNewStep('menu')}><Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Back</Text></Pressable> : null}
+            {step !== 'menu' ? <Pressable accessibilityRole="button" onPress={() => startNewStep('menu')}><Text style={{ color: colors.accent, fontFamily: 'Inter_700Bold' }}>Back</Text></Pressable> : null}
           </ScrollView>
         </View>
       </View>
@@ -607,9 +607,9 @@ function toDraft(item: Partial<Draft> & { quantity?: string }, source: string): 
 function Option({ title, body, onPress }: { title: string; body: string; onPress: () => void }) {
   const { colors } = useTheme();
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={{ borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, borderRadius: 18, padding: 14, gap: 4 }}>
-      <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>{title}</Text>
-      <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 14 }}>{body}</Text>
+    <Pressable accessibilityRole="button" onPress={onPress} style={{ backgroundColor: colors.surface, borderRadius: 18, padding: 14, gap: 4 }}>
+      <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 16 }}>{title}</Text>
+      <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14 }}>{body}</Text>
     </Pressable>
   );
 }
@@ -618,7 +618,7 @@ function Action({ label, onPress }: { label: string; onPress: () => void }) {
   const { colors } = useTheme();
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={{ height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentFill }}>
-      <Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>{label}</Text>
+      <Text style={{ color: colors.onAccent, fontFamily: 'Inter_700Bold', fontSize: 16 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -632,7 +632,7 @@ function inputStyle(colors: { text: string; surface: string; line: string }) {
     color: colors.text,
     backgroundColor: colors.surface,
     borderColor: colors.line,
-    fontFamily: 'Figtree_400Regular',
+    fontFamily: 'Inter_400Regular',
     fontSize: 15,
   };
 }

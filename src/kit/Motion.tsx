@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, GestureResponderEvent, Pressable, PressableProps, StyleProp, ViewStyle } from 'react-native';
+import { Animated, Easing, GestureResponderEvent, Platform, Pressable, PressableProps, StyleProp, ViewStyle } from 'react-native';
 import { useReduceMotion } from '@/kit/useReduceMotion';
+import { RevealView } from '@/kit/ScrollMotion';
 import { playClick } from '@/kit/click';
 import { motion as motionTokens } from '@/theme/tokens';
 
@@ -9,7 +10,7 @@ export function usePress() {
   const scale = useRef(new Animated.Value(1)).current;
   useEffect(() => { if (reduce) { scale.stopAnimation(); scale.setValue(1); } return () => scale.stopAnimation(); }, [reduce, scale]);
   const motion = (to: number, duration: number) => {
-    Animated.timing(scale, { toValue: to, duration, easing: Easing.out(Easing.cubic), useNativeDriver: true, isInteraction: false }).start();
+    Animated.timing(scale, { toValue: to, duration, easing: Easing.bezier(0.16, 1, 0.3, 1), useNativeDriver: true, isInteraction: false }).start();
   };
   return {
     style: { transform: [{ scale }] },
@@ -29,9 +30,9 @@ export function usePress() {
 
 export function Rise({ index = 0, children }: { index?: number; children: React.ReactNode }) {
   const reduce = useReduceMotion();
-  const shift = useRef(new Animated.Value(reduce ? 0 : 10)).current;
+  const shift = useRef(new Animated.Value(reduce ? 0 : 28)).current;
   // Do not hide content on navigation; a subtle rise keeps the page legible immediately.
-  const fade = useRef(new Animated.Value(reduce ? 1 : 0.88)).current;
+  const fade = useRef(new Animated.Value(reduce ? 1 : 0.2)).current;
 
   useEffect(() => {
     if (reduce) {
@@ -39,20 +40,20 @@ export function Rise({ index = 0, children }: { index?: number; children: React.
       fade.setValue(1);
       return undefined;
     }
-    const delay = Math.min(Math.max(0, index), 4) * 30;
+    const delay = Math.min(Math.max(0, index), 4) * 70;
     const motion = Animated.parallel([
       Animated.timing(shift, {
         toValue: 0,
         duration: motionTokens.card,
         delay,
-        easing: Easing.out(Easing.cubic),
+        easing: Easing.bezier(0.16, 1, 0.3, 1),
         useNativeDriver: true, isInteraction: false,
       }),
       Animated.timing(fade, {
         toValue: 1,
         duration: motionTokens.card,
         delay,
-        easing: Easing.out(Easing.cubic),
+        easing: Easing.bezier(0.16, 1, 0.3, 1),
         useNativeDriver: true, isInteraction: false,
       }),
     ]);
@@ -60,11 +61,13 @@ export function Rise({ index = 0, children }: { index?: number; children: React.
     return () => motion.stop();
   }, [fade, index, reduce, shift]);
 
-  return (
+  const block = (
     <Animated.View style={{ opacity: fade, transform: [{ translateY: shift }] }}>
       {children}
     </Animated.View>
   );
+  // On phones a block that starts below the screen also rises as it is scrolled to.
+  return Platform.OS === 'web' ? block : <RevealView>{block}</RevealView>;
 }
 
 type TapProps = Omit<PressableProps, 'style'> & {
@@ -103,10 +106,10 @@ export function usePageArrival(path: string) {
   useEffect(() => {
     position.stopAnimation(); opacity.stopAnimation();
     if (reduce) { position.setValue(0); opacity.setValue(1); return; }
-    position.setValue(8); opacity.setValue(0.94);
+    position.setValue(20); opacity.setValue(0.4);
     const arrival = Animated.parallel([
-      Animated.timing(position,{toValue:0,duration:260,easing:Easing.out(Easing.cubic),useNativeDriver:true,isInteraction:false}),
-      Animated.timing(opacity,{toValue:1,duration:220,easing:Easing.out(Easing.cubic),useNativeDriver:true,isInteraction:false}),
+      Animated.timing(position,{toValue:0,duration:560,easing:Easing.bezier(0.16, 1, 0.3, 1),useNativeDriver:true,isInteraction:false}),
+      Animated.timing(opacity,{toValue:1,duration:420,easing:Easing.bezier(0.16, 1, 0.3, 1),useNativeDriver:true,isInteraction:false}),
     ]);
     arrival.start();
     return () => arrival.stop();

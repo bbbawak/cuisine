@@ -1,0 +1,71 @@
+{
+  "releaseDecision": {
+    "decision": "Not ready for ordering or payments.",
+    "reason": "The other features can go to a preview for review. Ordering is off, and one search speed target was missed."
+  },
+  "otherChecks": [
+    "The suites in the table ran on a clean copy of the code with no settings file. That run found that the server stopped at startup without an OpenAI key. It is fixed and has a test.",
+    "Types, design rules (5 of 5), production web build, and the database setup and account checks passed on December 28, 2026.",
+    "Full browser suite, 256 tests in desktop Chrome: 214 passed, 42 failed. None of the failures were traced to the December 28 changes. One Chloe safety test timed out during setup and passed when run again. Twelve live-recovery failures ran with the wrong setup; with their own setup, 6 of 15 passed and 9 failed, and the same 9 fail against the earlier server. The other 29 were run again on the code from before December 28: 28 failed there too, and the last one fails on and off in both versions.",
+    "Why those tests fail: most look for older labels such as \"Generate my week\", \"Shopping list\" and \"All occasions\", or for a recipe that is no longer on the first page of results. Two community tests need a database that their setup does not start. They still need to be updated, so the full browser suite is not a passing release check.",
+    "Open app problems found on the way, both older than December 28: a cook who already finished setup is sometimes sent to the first-run questions from the page-not-found screen (cause not found), and the developer-only components page has a button inside a button.",
+    "Spoken checks: four phrases played as real speech into Chrome with the live voice service. All four were heard correctly and answered correctly. Chloe began speaking 0.8 to 1.0 seconds after the speaker stopped. Four samples are too few for a slowest-5% figure.",
+    "Search returned the same results before and after the speed change on 90 searches, apart from one time stamp.",
+    "GitHub checks run on a pull request, not on a push alone. On commit b6c788f1 in pull request 58, the unit, integration, security and mission checks passed. The build check failed because that job did not install ffmpeg; the job now installs it, and that change has not run on GitHub yet."
+  ],
+  "security": [
+    "Passed: two real accounts can't see or change each other's orders or shared lists, signed-out and signed-off sessions are refused, unsigned, altered and old update messages are refused, repeated requests are limited, and passwords, session keys and phone numbers did not appear in the server log.",
+    "Open: the server's OpenAI package brings in 2 high-severity package warnings (openai, zod). The fix is a major upgrade. The app's own packages have 24 high-severity warnings, mostly from Expo and React Navigation. None are critical.",
+    "Open: an earlier release put live keys in the public GitHub history. On December 28, 2026 the old OpenAI and ElevenLabs keys were refused. The old LiveKit key and secret still worked and must be revoked.",
+    "Not done: an outside penetration test."
+  ],
+  "integrations": [
+    {
+      "name": "OpenAI live voice",
+      "state": "Worked in four spoken checks from this computer"
+    },
+    {
+      "name": "Kroger",
+      "state": "Tested with made-up answers. Keys are only in Vercel"
+    },
+    {
+      "name": "MealMe search and quotes",
+      "state": "Tested with made-up answers in this pass. Production has no key"
+    },
+    {
+      "name": "MealMe orders, tracking and updates",
+      "state": "Never sent to MealMe. Tested with a made-up store"
+    },
+    {
+      "name": "Google Places",
+      "state": "No key in production. Restaurant search is unavailable there"
+    },
+    {
+      "name": "Card payments",
+      "state": "No provider connected"
+    },
+    {
+      "name": "Reservations",
+      "state": "No provider connected"
+    }
+  ],
+  "blocked": [
+    "Real order, payment, refund and delivery checks: a payment provider account is needed, plus approval for one real paid order. MealMe has no sandbox.",
+    "MealMe in production: its key and three settings must be added in Vercel.",
+    "Live restaurant search in production: a Google Places key is needed.",
+    "Reservations: a reservation provider account is needed.",
+    "Phones and tablets: someone must test on physical devices.",
+    "Live site check: the changes must be pushed and deployed first.",
+    "First-aid wording: a qualified person must review it."
+  ],
+  "notImplemented": [
+    "A screen to review, approve, submit, cancel or report a problem with a MealMe order. The server part exists.",
+    "A payment provider connection.",
+    "Reservations.",
+    "Push, text or email notices.",
+    "Account deletion.",
+    "Preferences that follow an account across devices.",
+    "An invented-price check on spoken free-form replies. Typed replies have one.",
+    "Production monitoring alerts and a rehearsed database restore."
+  ]
+}

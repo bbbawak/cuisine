@@ -102,6 +102,21 @@ test('v2 uses Bearer auth, public ZIP only and a bounded read-only search', asyn
   assert.equal(calls[0][1].signal, calls[1][1].signal);
 });
 
+test('v2 one-line store addresses keep only city and state', async () => {
+  let n = 0;
+  const run = createMealMeDiscovery({ env: v2Env, consumeLimit: yes, fetcher: async () => ++n === 1
+    ? success({ data: { apiCallsFree: true } })
+    : success({ data: { restaurants: [
+      { id: 'k', name: 'Kroger - Glenwood', address: '800 Glenwood Ave SE, Atlanta, GA, 30316', orderable: false },
+      { id: 'p', name: 'Gopuff', address: 'Unparseable', isOpen: true, orderable: true },
+    ] } }) });
+  const { body } = await run(zipSearch);
+  const kroger = body.stores.find((s) => s.id === 'k');
+  assert.equal(kroger.city, 'Atlanta'); assert.equal(kroger.region, 'GA');
+  assert.ok(!JSON.stringify(body).includes('Glenwood Ave'));
+  assert.equal(body.stores.find((s) => s.id === 'p').city, '');
+});
+
 test('v2 never searches when the fee status is false or missing', async () => {
   for (const pricing of [{apiCallsFree:false}, {}]) {
     const run = createMealMeDiscovery({ env: v2Env, consumeLimit: yes, fetcher: async (url) => {

@@ -9,18 +9,18 @@ import React, { useEffect } from 'react';
 import { AccessibilityInfo, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-// Import only the Figtree weights that Chloe actually uses.
-import { Figtree_400Regular } from '@expo-google-fonts/figtree/400Regular';
-import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium';
-import { Figtree_600SemiBold } from '@expo-google-fonts/figtree/600SemiBold';
-import { Figtree_700Bold } from '@expo-google-fonts/figtree/700Bold';
-import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
+// Import only the Inter weights that Chloe actually uses.
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
+import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import { BotanicalBackdrop } from '@/features/community/Botanical';
 import { ToastProvider } from '@/kit/Feedback';
 import { useAuth, AuthProvider } from '@/lib/supabase';
 import { onStudioVoiceAccountChange, studioVoiceAccount } from '@/lib/studio';
 import { startSync } from '@/lib/sync';
 import { AppStage } from '@/kit/AppStage';
+import { ScrollEffects } from '@/kit/ScrollEffects';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -48,7 +48,7 @@ function Gate({ children }: { children: React.ReactNode }) {
 
 const clearNav = {
   ...DefaultTheme,
-  colors: { ...DefaultTheme.colors, background: '#111113', card: '#1D1D22' },
+  colors: { ...DefaultTheme.colors, background: '#000000', card: '#1C1C1E' },
 };
 
 function RootStack() {
@@ -78,7 +78,7 @@ function RootStack() {
   }, []);
   const accountId = session?.user.id || backendAccountId;
   const nav = { ...clearNav, dark: scheme === 'dark', colors: { ...clearNav.colors, background: colors.background, card: colors.surface, text: colors.text, border: colors.line, primary: colors.accent, notification: colors.error } };
-  const surround = scheme === 'dark' ? '#09090C' : '#F2F0F3';
+  const surround = scheme === 'dark' ? '#000000' : '#FFFFFF';
   return (
     <NavTheme value={nav}>
     <View style={{ flex: 1, backgroundColor: surround }}>
@@ -93,6 +93,7 @@ function RootStack() {
             contentStyle: { backgroundColor: colors.background },
           }}
         />
+        <ScrollEffects />
         <PreviewAccessibility />
         {ready && voiceIdentityReady ? <ChloeMode key={accountId || 'guest'} accountId={accountId} /> : null}
       </AppStage>
@@ -103,11 +104,10 @@ function RootStack() {
 
 export default function RootLayout() {
   const [loaded, fontError] = useFonts({
-    Figtree_400Regular,
-    Figtree_500Medium,
-    Figtree_600SemiBold,
-    Figtree_700Bold,
-    Fraunces_600SemiBold,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
   });
 
   const web = Platform.OS === 'web';

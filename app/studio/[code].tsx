@@ -319,30 +319,30 @@ export default function StudioScreen() {
       <Rise key={`${session?.status}:${watching}`}>
         <Glass tone="strong" kind="frosted" radius={22} style={{alignSelf:'flex-start',paddingHorizontal:13,paddingVertical:9,flexDirection:'row',gap:8,alignItems:'center'}}>
           <View accessible={false} style={{width:9,height:9,borderRadius:6,backgroundColor:session?.status==='live'?colors.success:colors.textMuted}}/>
-          <Text accessibilityLiveRegion="polite" style={{ color: session?.status === 'live' ? colors.success : colors.textMuted, fontFamily: 'Figtree_700Bold' }}>
+          <Text accessibilityLiveRegion="polite" style={{ color: session?.status === 'live' ? colors.success : colors.textMuted, fontFamily: 'Inter_700Bold' }}>
             {session?.status === 'live' ? `LIVE · ${roomAccess(session?.visibility)} · ${watching} watching` : `${session?.status === 'scheduled' ? 'UPCOMING' : 'ENDED'} · ${roomAccess(session?.visibility)}`}
           </Text>
         </Glass>
       </Rise>
-      <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Fraunces_600SemiBold', fontSize: 34, lineHeight: 42 }}>{session?.title}</Text>
-      <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', lineHeight: 20 }}>
+      <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 34, lineHeight: 42 }}>{session?.title}</Text>
+      <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', lineHeight: 20 }}>
         {[session?.hostName, session?.cuisine, session?.language].filter((part) => part && String(part).trim()).join(' · ')}
       </Text>
       {media&&!coachActive ? <WebStage token={media.token} url={media.url} mic={mic && media.publish} camera={camera && media.publish} onStateChange={stageChanged} /> : (
         <View style={{ minHeight: 180, borderRadius: 16, backgroundColor: '#14110F', padding: 16, justifyContent: 'flex-end' }}>
-          <Text style={{ color: '#F6F1EA', fontFamily: 'Figtree_600SemiBold' }}>{coachActive?'Private voice coach active · Room audio and camera paused':videoNote || 'The video stage is quiet until the host is live.'}</Text>
+          <Text style={{ color: '#F6F1EA', fontFamily: 'Inter_600SemiBold' }}>{coachActive?'Private voice coach active · Room audio and camera paused':videoNote || 'The video stage is quiet until the host is live.'}</Text>
         </View>
       )}
       {session?.mediaWarning?<Text accessibilityRole="alert" style={{color:colors.error}}>{session.mediaWarning}</Text>:null}
       {media&&['error','disconnected'].includes(stageState.status)?<Button label="Reconnect live media" variant="secondary" onPress={()=>setMediaAttempt(value=>value+1)}/>:null}
-      <Text accessibilityLiveRegion="polite" style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>
+      <Text accessibilityLiveRegion="polite" style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>
         {session?.status === 'live'
           ? (coachActive?'Private voice coach · Room media paused':stageState.status!=='connected'?'Live media · '+stageState.status:stageState.mic && stageState.camera ? 'Microphone and camera on' : stageState.mic ? 'Microphone on · camera off' : stageState.camera ? 'Camera on · microphone off' : 'Listening · mic and camera off')
           : 'Recording is off.'}
       </Text>
       {cohostOffer && you ? (
         <View style={{ gap: 8, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 16, padding: 14 }}>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>{session?.hostName} invited you to co-host.</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>{session?.hostName} invited you to co-host.</Text>
           <Text style={{ color: colors.textMuted, lineHeight: 20 }}>Accept to help run the room. You can keep watching until you do.</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <View style={{ flex: 1 }}><Button label="Accept" onPress={() => act(() => studioApi.accept(String(code), { personId: you.id, name: you.name, adult: true, conduct: true }))} /></View>
@@ -379,13 +379,13 @@ export default function StudioScreen() {
     <View style={{ flexGrow: wide ? 1 : 0, flexShrink: 0, gap: 12, width: '100%', minWidth: wide ? 280 : 0, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 20, padding: 16 }}>
       {panel === 'chat' ? (
         <View style={{ gap: 8 }}>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>Chat</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold' }}>Chat</Text>
           {(session?.questions || []).filter((item) => item.pinned).map((item) => (
-            <Text key={item.id} style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Pinned: {item.name}: {item.text}</Text>
+            <Text key={item.id} style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>Pinned: {item.name}: {item.text}</Text>
           ))}
           {(session?.comments || []).filter((item) => !item.hidden).slice(-12).map((item) => (
             <View key={item.id} style={{ gap: 2 }}>
-              <Text style={{ color: colors.text, fontFamily: 'Figtree_400Regular' }}>{item.name}: {item.text}</Text>
+              <Text style={{ color: colors.text, fontFamily: 'Inter_400Regular' }}>{item.name}: {item.text}</Text>
               {joined && you ? (
                 <View style={{ flexDirection: 'row', gap: 12 }}>
                   <Pressable accessibilityRole="button" onPress={() => act(() => studioApi.react(String(code), you, item.id, '👍'))}><Text style={{ color: colors.accent }}>👍 {(item.reactions || []).filter((row) => row.emoji === '👍').length || ''}</Text></Pressable>
@@ -401,7 +401,7 @@ export default function StudioScreen() {
           ))}
           {(session?.questions || []).filter((item) => !item.hidden && !item.pinned).slice(-6).map((item) => (
             <View key={item.id} style={{ gap: 2, backgroundColor: colors.accentSoft, borderRadius: 12, padding: 10 }}>
-              <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Question · {item.name}: {item.text}</Text>
+              <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>Question · {item.name}: {item.text}</Text>
               {host ? (
                 <Pressable accessibilityRole="button" onPress={() => you && act(() => studioApi.pin(String(code), you, item.id))}>
                   <Text style={{ color: colors.accent, fontSize: 12 }}>Pin for everyone</Text>
@@ -416,7 +416,7 @@ export default function StudioScreen() {
         <View style={{ gap: 8 }}>
           {(session?.people || []).map((person) => (
             <View key={person.id} style={{ gap: 2 }}>
-              <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>{person.name} · {person.role === 'host' ? 'Host' : person.role === 'cohost' ? 'Co-host' : person.onStage ? 'On camera' : 'Watching'}</Text>
+              <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>{person.name} · {person.role === 'host' ? 'Host' : person.role === 'cohost' ? 'Co-host' : person.onStage ? 'On camera' : 'Watching'}</Text>
               {host && person.role !== 'host' ? (
                 <View style={{ flexDirection: 'row', gap: 12 }}>
                   <Pressable accessibilityRole="button" onPress={() => you && act(() => studioApi.reviewStage(String(code), you, person.id, 'remove'))}><Text style={{ color: colors.textMuted }}>Remove from camera</Text></Pressable>
@@ -460,12 +460,12 @@ export default function StudioScreen() {
       {panel === 'recipe' && !recipe ? <Text style={{ color: colors.textMuted }}>The recipe for this room is still loading.</Text> : null}
       {panel === 'recipe' && recipe ? (
         <View style={{ flex: 1, gap: 8, minWidth: 240 }}>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>{recipe.title}</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 18 }}>{recipe.title}</Text>
           <Text style={{ color: colors.textMuted }}>Step {hostStep + 1} of {steps.length} for the host. {joined ? `You are on step ${myStep + 1}.` : ''}</Text>
           <Text style={{ color: colors.text, lineHeight: 20 }}>
             {joined ? (myStep === hostStep ? 'You are on the same step as the host.' : myStep < hostStep ? `The host is ${hostStep - myStep} ${hostStep - myStep === 1 ? 'step' : 'steps'} ahead.` : `You are ${myStep - hostStep} ${myStep - hostStep === 1 ? 'step' : 'steps'} ahead of the host.`) : 'Join to keep your own step.'}
           </Text>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Host step</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>Host step</Text>
           <Rise key={hostStep}><View style={{backgroundColor:colors.surface,borderColor:colors.line,borderWidth:1,borderRadius:24,padding:18}}><Text accessibilityLiveRegion="polite" style={{ color: colors.text, lineHeight: 26, fontSize: 18 }}>{steps[hostStep]}</Text></View></Rise>
           {joined && !host ? (
             <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
@@ -477,7 +477,7 @@ export default function StudioScreen() {
             <>
               {myStep !== hostStep ? (
                 <>
-                  <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Your step</Text>
+                  <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>Your step</Text>
                   <Text style={{ color: colors.text, lineHeight: 22, fontSize: 18 }}>{steps[myStep]}</Text>
                 </>
               ) : null}
@@ -492,7 +492,7 @@ export default function StudioScreen() {
                   <View style={{ flex: 1 }}><Button label="Host next" onPress={() => you && act(() => studioApi.step(String(code), you, Math.min(steps.length - 1, hostStep + 1)))} /></View>
                 </View>
               ) : null}
-              <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Your timers</Text>
+              <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>Your timers</Text>
               <Text style={{ color: colors.textMuted, lineHeight: 20 }}>Personal timers stay when the host changes steps.</Text>
               {(me?.timers || []).map((item) => {
                 const left = Math.max(0, Math.ceil((item.endsAt - now) / 1000));
@@ -514,10 +514,10 @@ export default function StudioScreen() {
           ) : null}
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
             <View style={{ flex: 1 }}><Button label="Fewer" variant="secondary" onPress={() => setServings((value) => Math.max(1, (value || recipe.servings || 1) - 1))} /></View>
-            <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>{servings || recipe.servings} servings</Text>
+            <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>{servings || recipe.servings} servings</Text>
             <View style={{ flex: 1 }}><Button label="More" variant="secondary" onPress={() => setServings((value) => (value || recipe.servings || 1) + 1)} /></View>
           </View>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Ingredients</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>Ingredients</Text>
           {recipe.ingredients.map((item) => {
             const owned = have.some((food) => sameFood(food, item.name));
             const ready = (me?.checked || []).includes(item.name);
@@ -547,7 +547,7 @@ export default function StudioScreen() {
           }} />
           {reply ? (
             <View style={{ gap: 4 }}>
-              <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold' }}>Cuisine Chef, separate from the host</Text>
+              <Text style={{ color: colors.textMuted, fontFamily: 'Inter_600SemiBold' }}>Cuisine Chef, separate from the host</Text>
               <Text style={{ color: colors.text, lineHeight: 20 }}>{reply}</Text>
             </View>
           ) : null}
@@ -569,7 +569,7 @@ export default function StudioScreen() {
       ) : null}
       {panel === 'invite' && session ? (
         <View style={{ gap: 10 }}>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>Invite someone</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 18 }}>Invite someone</Text>
           <TextInput value={inviteName} onChangeText={setInviteName} placeholder="Name or @username" placeholderTextColor={colors.textMuted} accessibilityLabel="Who would you like to invite" style={{ color: colors.text, borderBottomColor: colors.line, borderBottomWidth: 1, paddingVertical: 8 }} />
           {host ? (
             <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -582,7 +582,7 @@ export default function StudioScreen() {
           {(session.invites || []).filter((item) => item.status === 'invited').map((item) => (
             <Text key={`wait-${item.role}-${item.name}`} style={{ color: colors.textMuted }}>{item.name} · {item.role === 'cohost' ? 'co-host invite waiting' : 'invited to join'}</Text>
           ))}
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Room access · {roomAccess(session.visibility)}</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>Room access · {roomAccess(session.visibility)}</Text>
           {host && session.status !== 'live' ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               <Tool label="Invite only" on={session.visibility === 'invite'} colors={colors} onPress={() => you && act(() => studioApi.update(String(code), { personId: you.id, name: you.name, visibility: 'invite' }))} />
@@ -599,7 +599,7 @@ export default function StudioScreen() {
       ) : null}
       {panel === 'share' ? (
         <View style={{ gap: 10 }}>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>Share</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 18 }}>Share</Text>
           <Text selectable style={{ color: colors.text, lineHeight: 20 }}>{roomLink(String(code))}</Text>
           <Text style={{ color: colors.textMuted, lineHeight: 20 }}>{session?.visibility === 'invite' ? 'The link does not admit anyone. Invite them by name first.' : session?.visibility === 'followers' ? 'People who follow you can open this link.' : 'Anyone with this link can open the room.'}</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -610,7 +610,7 @@ export default function StudioScreen() {
       ) : null}
       {panel === 'more' && session ? (
         <View style={{ gap: 10 }}>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>More</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 18 }}>More</Text>
           {host && session.status !== 'live' && session.status !== 'ended' ? <DeviceCheck /> : null}
           {host && session.status !== 'live' && session.status !== 'ended' ? <Button label="Start live" onPress={() => you && act(() => studioApi.start(String(code), you))} /> : null}
           {session.startsAt && session.status === 'scheduled' ? <Button label="Add to calendar" variant="secondary" onPress={() => {
@@ -650,11 +650,11 @@ export default function StudioScreen() {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={{ padding: 20, paddingBottom: 120, gap: 16, maxWidth: 1100, alignSelf: 'center', width: '100%' }}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/challenges'))}><Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold' }}>Back</Text></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/challenges'))}><Text style={{ color: colors.accent, fontFamily: 'Inter_600SemiBold' }}>Back</Text></Pressable>
       {!session ? (message ? (
         <View style={{ gap: 12, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 24, padding: 22, alignItems: 'center' }}>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 22, textAlign: 'center' }}>This room isn't available</Text>
-          <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22, textAlign: 'center' }}>{message} Check the code {String(code).toUpperCase()} with the host, or start your own room.</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 22, textAlign: 'center' }}>This room isn't available</Text>
+          <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22, textAlign: 'center' }}>{message} Check the code {String(code).toUpperCase()} with the host, or start your own room.</Text>
           <View style={{ width: '100%', gap: 10 }}>
             <Button label="Host a room" onPress={() => router.replace('/studio/host')} />
             <Button label="See open rooms" variant="secondary" onPress={() => router.replace('/challenges/feed?lane=live')} />
@@ -662,10 +662,10 @@ export default function StudioScreen() {
         </View>
       ) : <Text style={{ color: colors.textMuted }}>Opening the room…</Text>      ) : session.status === 'ended' ? (
         <View style={{ gap: 14, width: '100%', maxWidth: 520 }}>
-          <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_700Bold' }}>Finished</Text>
-          <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 32, lineHeight: 38 }}>{session.title}</Text>
+          <Text style={{ color: colors.textMuted, fontFamily: 'Inter_700Bold' }}>Finished</Text>
+          <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 32, lineHeight: 38 }}>{session.title}</Text>
           <Text style={{ color: colors.textMuted, lineHeight: 20 }}>{[session.hostName, session.cuisine, session.language].filter((part) => part && String(part).trim()).join(' · ')}</Text>
-          {recipe ? <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 18 }}>{recipe.title}</Text> : null}
+          {recipe ? <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 18 }}>{recipe.title}</Text> : null}
           {recipe ? (
             <View style={{ gap: 8 }}>
               <Button label="Save this recipe" variant="secondary" onPress={async () => {
@@ -679,7 +679,7 @@ export default function StudioScreen() {
             </View>
           ) : null}
           <View style={{ gap: 8 }}>
-            <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>Send this to friends</Text>
+            <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold' }}>Send this to friends</Text>
             <Text selectable style={{ color: colors.text, lineHeight: 20 }}>{roomLink(String(code))}</Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <View style={{ flex: 1 }}><Button label="Copy link" variant="secondary" onPress={copyRoom} /></View>
@@ -700,13 +700,13 @@ export default function StudioScreen() {
               </View>
             </View>
           ) : null}
-          {message ? <Text selectable style={{ color: message.startsWith('Select') || message === 'Link copied.' || message === 'Saved to your recipes.' ? colors.text : colors.error, fontFamily: 'Figtree_500Medium' }}>{message}</Text> : null}
+          {message ? <Text selectable style={{ color: message.startsWith('Select') || message === 'Link copied.' || message === 'Saved to your recipes.' ? colors.text : colors.error, fontFamily: 'Inter_500Medium' }}>{message}</Text> : null}
         </View>
       ) : (
         <>
           {!joined ? (
             <View style={{ gap: 8, backgroundColor: colors.surface, borderRadius: 16, padding: 14 }}>
-              <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Watch without an account, or join to comment.</Text>
+              <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>Watch without an account, or join to comment.</Text>
               <TextInput value={name} onChangeText={setName} placeholder="Display name" placeholderTextColor={colors.textMuted} style={{ color: colors.text, borderBottomColor: colors.line, borderBottomWidth: 1, paddingVertical: 8 }} />
               <Check on={adult} label="I am 18 or older" onPress={() => setAdult((value) => !value)} colors={colors} />
               <Check on={conduct} label="I will keep this about cooking" onPress={() => setConduct((value) => !value)} colors={colors} />
@@ -720,15 +720,15 @@ export default function StudioScreen() {
           {joined ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Pressable accessibilityRole="button" accessibilityLabel={asQuestion ? 'Sending a question' : 'Sending a comment'} accessibilityState={{ selected: asQuestion }} onPress={() => setAsQuestion((value) => !value)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 16, backgroundColor: asQuestion ? colors.accentFill : colors.surface, borderWidth: 1, borderColor: colors.line }}>
-                <Text style={{ color: asQuestion ? colors.onAccent : colors.text, fontFamily: 'Figtree_600SemiBold' }}>{asQuestion ? 'Question' : 'Comment'}</Text>
+                <Text style={{ color: asQuestion ? colors.onAccent : colors.text, fontFamily: 'Inter_600SemiBold' }}>{asQuestion ? 'Question' : 'Comment'}</Text>
               </Pressable>
               <TextInput value={draft} onChangeText={setDraft} onSubmitEditing={sendDraft} placeholder={`Comment or ask ${session.hostName}…`} placeholderTextColor={colors.textMuted} accessibilityLabel={`Comment or ask ${session.hostName}`} style={{ flex: 1, minHeight: 44, color: colors.text, borderBottomColor: colors.line, borderBottomWidth: 1, paddingVertical: 8 }} />
               <Pressable accessibilityRole="button" accessibilityLabel="Send" onPress={sendDraft} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 }}>
-                <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Send</Text>
+                <Text style={{ color: colors.accent, fontFamily: 'Inter_700Bold' }}>Send</Text>
               </Pressable>
             </View>
           ) : null}
-          {message ? <Text selectable style={{ color: plainNote(message) ? colors.text : colors.error, fontFamily: 'Figtree_500Medium' }}>{message}</Text> : null}
+          {message ? <Text selectable style={{ color: plainNote(message) ? colors.text : colors.error, fontFamily: 'Inter_500Medium' }}>{message}</Text> : null}
         </>
       )}
     </ScrollView>
@@ -750,7 +750,7 @@ function plainNote(value: string) {
 function Tool({ label, on, onPress, colors }: { label: string; on: boolean; onPress: () => void; colors: { text: string; onAccent: string; accentFill: string; surface: string; line: string } }) {
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress} style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? colors.accentFill : colors.surface, borderColor: colors.line, borderWidth: 1 }}>
-      <Text style={{ color: on ? colors.onAccent : colors.text, fontFamily: 'Figtree_600SemiBold' }}>{label}</Text>
+      <Text style={{ color: on ? colors.onAccent : colors.text, fontFamily: 'Inter_600SemiBold' }}>{label}</Text>
     </Pressable>
   );
 }
@@ -761,7 +761,7 @@ function Check({ on, label, onPress, colors }: { on: boolean; label: string; onP
       <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 1, borderColor: colors.text, backgroundColor: on ? colors.text : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
         {on ? <Text style={{ color: colors.background }}>✓</Text> : null}
       </View>
-      <Text style={{ color: colors.text, fontFamily: 'Figtree_500Medium' }}>{label}</Text>
+      <Text style={{ color: colors.text, fontFamily: 'Inter_500Medium' }}>{label}</Text>
     </Pressable>
   );
 }

@@ -46,10 +46,10 @@ export default function AIRecipeScreen(){
    </View></Rise>
    {busy?<Drafting dish={query.trim()}/>:<>
     {wide?features:null}
-    <Rise index={2}><View style={[styles.panel,{backgroundColor:colors.surface,borderColor:colors.line}]}>
+    <Rise index={2}><View style={[styles.panel,{backgroundColor:colors.surface,borderColor: colors.surface}]}>
      <Field label="Dish to draft" value={query} onChangeText={setQuery} placeholder="Butternut squash soup"/>
      {data?.signedIn ? <Button label="Draft this recipe" disabled={!valid} onPress={create} /> : <Text style={{color:colors.textMuted}}>Private recipe drafting is unavailable in guest mode.</Text>}
-     {message?<View accessibilityLiveRegion="polite" style={[styles.notice,{backgroundColor:colors.errorSoft}]}><Text style={{color:colors.error,lineHeight:22,fontFamily:'Figtree_500Medium'}}>{message}</Text></View>:null}
+     {message?<View accessibilityLiveRegion="polite" style={[styles.notice,{backgroundColor:colors.errorSoft}]}><Text style={{color:colors.error,lineHeight:22,fontFamily:'Inter_500Medium'}}>{message}</Text></View>:null}
      <Button label="Write this recipe myself" variant="secondary" onPress={()=>router.push({pathname:'/cookbook/create',params:{title:query.trim()}})}/>
      <Text style={[styles.fine,{color:colors.textMuted}]}>Usually ready in about 30 seconds. Drafts stay private, are labeled AI-assisted, and never join public search on their own. Check every detail before cooking.</Text>
     </View></Rise>
@@ -79,15 +79,15 @@ function Drafting({dish}:{dish:string}){
  useEffect(()=>{const timer=setInterval(()=>setSeconds(value=>value+1),1000);return()=>clearInterval(timer);},[]);
  useEffect(()=>{if(reduce)return undefined;const loops=[Animated.loop(Animated.timing(sweep,{toValue:1,duration:1400,easing:Easing.inOut(Easing.cubic),useNativeDriver:false})),Animated.loop(Animated.sequence([Animated.timing(glow,{toValue:1,duration:900,useNativeDriver:false}),Animated.timing(glow,{toValue:0,duration:900,useNativeDriver:false})]))];loops.forEach(loop=>loop.start());return()=>loops.forEach(loop=>loop.stop());},[reduce,sweep,glow]);
  const stage=Math.min(STAGES.length-1,Math.floor(seconds/6));
- return <Rise><View accessibilityLiveRegion="polite" accessibilityLabel={`Drafting ${dish}. ${STAGES[stage]}.`} style={[styles.panel,{backgroundColor:colors.surface,borderColor:colors.line}]}>
+ return <Rise><View accessibilityLiveRegion="polite" accessibilityLabel={`Drafting ${dish}. ${STAGES[stage]}.`} style={[styles.panel,{backgroundColor:colors.surface,borderColor: colors.surface}]}>
   <View style={{flexDirection:'row',alignItems:'center',gap:12}}>
    <Animated.View style={[styles.orb,{backgroundColor:colors.accentSoft,transform:[{scale:glow.interpolate({inputRange:[0,1],outputRange:[1,1.08]})}]}]}><Icon name="sparkle" size={22} color={colors.accent}/></Animated.View>
    <View style={{flex:1}}><Text style={[styles.featureTitle,{color:colors.text,fontSize:18}]}>Drafting {dish}</Text><Text style={[styles.featureBody,{color:colors.textMuted}]}>{seconds}s · usually about 30 seconds</Text></View>
   </View>
   <View style={[styles.track,{backgroundColor:colors.surfaceSoft}]}>{reduce?<View style={[styles.bar,{backgroundColor:colors.accent,left:0,width:'100%',opacity:0.35}]}/>:<Animated.View style={[styles.bar,{backgroundColor:colors.accent,left:sweep.interpolate({inputRange:[0,1],outputRange:['-35%','100%']})}]}/>}</View>
   <View style={{gap:10}}>{STAGES.map((label,index)=>{const done=index<stage,now=index===stage;return <View key={label} style={{flexDirection:'row',alignItems:'center',gap:10,opacity:done||now?1:0.45}}>
-   <View style={[styles.dot,{backgroundColor:done?colors.accentFill:now?colors.accentSoft:'transparent',borderColor:done||now?colors.accent:colors.line}]}>{done?<Text style={{color:colors.onAccent,fontSize:11,fontFamily:'Figtree_700Bold'}}>✓</Text>:null}</View>
-   <Text style={{flex:1,color:now?colors.text:colors.textMuted,fontFamily:now?'Figtree_600SemiBold':'Figtree_500Medium',fontSize:14}}>{label}</Text>
+   <View style={[styles.dot,{backgroundColor:done?colors.accentFill:now?colors.accentSoft:'transparent',borderColor:done||now?colors.accent:colors.line}]}>{done?<Text style={{color:colors.onAccent,fontSize:11,fontFamily:'Inter_700Bold'}}>✓</Text>:null}</View>
+   <Text style={{flex:1,color:now?colors.text:colors.textMuted,fontFamily:now?'Inter_600SemiBold':'Inter_500Medium',fontSize:14}}>{label}</Text>
   </View>;})}</View>
   <Text style={[styles.fine,{color:colors.textMuted}]}>You can leave this screen open. The draft opens for review as soon as it is ready.</Text>
  </View></Rise>;
@@ -96,19 +96,19 @@ function Drafting({dish}:{dish:string}){
 const styles=StyleSheet.create({
  hero:{borderRadius:28,padding:26,gap:12,overflow:'hidden'},
  badge:{alignSelf:'flex-start',flexDirection:'row',alignItems:'center',gap:6,borderRadius:999,paddingHorizontal:12,paddingVertical:6},
- badgeText:{fontFamily:'Figtree_600SemiBold',fontSize:12,letterSpacing:0.3},
- heroTitle:{fontFamily:'Figtree_700Bold',fontSize:34,lineHeight:40,letterSpacing:-0.6},
- heroBody:{fontFamily:'Figtree_400Regular',fontSize:15,lineHeight:22},
+ badgeText:{fontFamily:'Inter_600SemiBold',fontSize:12,letterSpacing:0.3},
+ heroTitle:{fontFamily:'Inter_700Bold',fontSize:34,lineHeight:40,letterSpacing:-0.6},
+ heroBody:{fontFamily:'Inter_400Regular',fontSize:15,lineHeight:22},
  features:{gap:10},
  featuresWide:{flexDirection:'row'},
  feature:{flex:1,borderRadius:20,borderWidth:1,padding:16,gap:8,shadowColor:'#1A1D16',shadowRadius:16,shadowOffset:{width:0,height:8}},
  featureCompact:{flexDirection:'row',alignItems:'flex-start',gap:12,padding:14},
  featureIcon:{width:38,height:38,borderRadius:12,alignItems:'center',justifyContent:'center'},
- featureTitle:{fontFamily:'Figtree_700Bold',fontSize:16,lineHeight:21},
- featureBody:{fontFamily:'Figtree_400Regular',fontSize:14,lineHeight:20},
+ featureTitle:{fontFamily:'Inter_700Bold',fontSize:16,lineHeight:21},
+ featureBody:{fontFamily:'Inter_400Regular',fontSize:14,lineHeight:20},
  panel:{borderRadius:24,borderWidth:1,padding:20,gap:16},
  notice:{borderRadius:14,padding:14},
- fine:{fontFamily:'Figtree_400Regular',fontSize:13,lineHeight:19},
+ fine:{fontFamily:'Inter_400Regular',fontSize:13,lineHeight:19},
  orb:{width:48,height:48,borderRadius:24,alignItems:'center',justifyContent:'center'},
  track:{height:6,borderRadius:3,overflow:'hidden'},
  bar:{position:'absolute',top:0,bottom:0,width:'35%',borderRadius:3},

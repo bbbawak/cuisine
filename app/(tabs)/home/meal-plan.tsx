@@ -1,3 +1,4 @@
+import { MotionScroll } from '@/kit/ScrollMotion';
 import { DestinationHeading, HeroAction } from '@/kit/DestinationHeading';
 import { useWindowDimensions } from '@/kit/appWindow';
 import { pantryReadiness } from '../../../shared/pantry-match';
@@ -332,7 +333,7 @@ export default function MealPlanScreen() {
     router.push(cookHref(entry.id, { start: isoDay(start), day: entry.day, meal: mealOf(entry) }, forCook) as never);
   };
   const agenda = (compact: boolean) => (
-    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line, paddingVertical: 2 }]}>
+    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.surface, paddingVertical: 2 }]}>
       {[0, 1, 2, 3, 4, 5, 6].filter((index) => !compact || index !== selected).map((index) => {
         const entry = at(index, displayMeal);
         const photo = entry && entry.kind !== 'out' && entry.kind !== 'open' ? byId.get(entry.id) : undefined;
@@ -340,11 +341,11 @@ export default function MealPlanScreen() {
           accessibilityLabel={`${dayName(index)} ${dateAt(index).getDate()}, ${entry?.title || 'add meal'}`}
           onPress={() => { setSelected(index); setSlot(displayMeal); if (!compact) setSheet(entry ? 'meal' : 'pick'); }}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: compact ? 50 : 79, borderBottomWidth: index === 6 ? 0 : 1, borderColor: colors.line, paddingVertical: 8 }}>
-          <Text style={{ width: 58, color: colors.text, fontFamily: 'Figtree_700Bold' }}>{dayName(index)} {dateAt(index).getDate()}</Text>
+          <Text style={{ width: 58, color: colors.text, fontFamily: 'Inter_700Bold' }}>{dayName(index)} {dateAt(index).getDate()}</Text>
           {!compact && (photo ? <DishPhoto recipe={photo} decorative small style={{ width: 86, height: 56, borderRadius: 12 }} />
             : <View style={{ width: 60, height: 48, borderRadius: 12, backgroundColor: colors.surfaceSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={entry ? 'cal' : 'plus'} color={colors.accent} size={18} /></View>)}
           <View style={{ flex: 1, gap: 3 }}>
-            <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: compact ? 14 : 16 }}>{entry?.title || 'Add a meal'}{entry?.locked ? ' · Kept' : ''}</Text>
+            <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: compact ? 14 : 16 }}>{entry?.title || 'Add a meal'}{entry?.locked ? ' · Kept' : ''}</Text>
             {entry ? <Text style={[styles.meta, { color: colors.textMuted }]}>{[entry.kind ? '' : cardTime(entry), mealStatus(entry), entry.assignedCook ? `Cook: ${entry.assignedCook}` : ''].filter(Boolean).join(' · ')}</Text> : null}
           </View>
           <Icon name="chev" size={16} color={colors.accent} />
@@ -359,7 +360,7 @@ export default function MealPlanScreen() {
         <Text style={{ color: colors.text }}>{dinners.filter((entry) => !entry.kind).length} dinners to cook · {dinners.filter((entry) => entry.kind === 'leftovers').length} leftover nights · {toBuy} items to buy</Text>
         <Button label="View grocery list" onPress={() => router.push('/cookbook/shopping')} />
       </View>
-      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line, gap: 8 }]}>
+      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.surface, gap: 8 }]}>
         <Text accessibilityRole="header" style={[styles.mealTitle, { color: colors.text }]}>Use first</Text>
         {useFirst.length ? useFirst.map((item) => <Text key={item.id} style={{ color: colors.text }}>{item.name} · {item.days ? `saved date in ${item.days} days` : 'saved date today'}</Text>)
           : <Text style={{ color: colors.textMuted }}>No pantry dates coming up.</Text>}
@@ -370,7 +371,7 @@ export default function MealPlanScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView style={{ flex: 1, backgroundColor: Platform.OS === 'web' ? 'transparent' : colors.background }} contentContainerStyle={[styles.page, { paddingTop: Math.max(20, insets.top + 8) }]}>
+      <MotionScroll style={{ flex: 1, backgroundColor: Platform.OS === 'web' ? 'transparent' : colors.background }} contentContainerStyle={[styles.page, { paddingTop: Math.max(20, insets.top + 8) }]}>
         <View style={styles.column}>
           <DestinationHeading tone="feature" kicker={midnight().getTime() >= start.getTime() && midnight().getTime() < addDays(start, 7).getTime() ? 'This week' : 'Selected week'} title="Plan Week" detail={`${range} · cooking for ${servings} ${servings === 1 ? 'person' : 'people'}`}>
             <HeroAction primary icon="mic" label="Plan with Chloe" onPress={() => openChloeMode({ text: 'Help me plan my week. Ask about my schedule, servings, and what I want to use up.' })} />
@@ -379,14 +380,14 @@ export default function MealPlanScreen() {
 
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
             <Button label="‹" accessibilityLabel="Previous week" variant="secondary" fill={false} onPress={() => void changeWeek(-1)} />
-            <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>{range}</Text>
+            <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold' }}>{range}</Text>
             <Button label="›" accessibilityLabel="Next week" variant="secondary" fill={false} onPress={() => void changeWeek(1)} />
           </View>
 
           <View accessibilityRole="tablist" style={[styles.segment, { backgroundColor: colors.surfaceSoft }]}>
             {([['week', 'My week'], ['preferences', 'Preferences']] as [Tab, string][]).map(([id, text]) => (
               <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: tab === id }} aria-selected={tab===id} onPress={() => setTab(id)} style={[styles.segmentItem, tab === id ? { backgroundColor: colors.surface, shadowOpacity: 0.08 } : null]}>
-                <Text style={{ color: tab === id ? colors.text : colors.textMuted, fontFamily: 'Figtree_700Bold', fontSize: 14 }}>{text}</Text>
+                <Text style={{ color: tab === id ? colors.text : colors.textMuted, fontFamily: 'Inter_700Bold', fontSize: 14 }}>{text}</Text>
               </Pressable>
             ))}
           </View>
@@ -394,7 +395,7 @@ export default function MealPlanScreen() {
           {notice ? <Text style={[styles.notice, { color: colors.accent, backgroundColor: colors.accentSoft }]}>{notice}</Text> : null}
           {error ? (
             <View style={[styles.card, { backgroundColor: colors.errorSoft, borderColor: colors.errorSoft, gap: 10 }]}>
-              <Text style={{ color: colors.error, fontFamily: 'Figtree_600SemiBold', lineHeight: 20 }}>{error}</Text>
+              <Text style={{ color: colors.error, fontFamily: 'Inter_600SemiBold', lineHeight: 20 }}>{error}</Text>
               {week.excluded?.length ? <Text style={{ color: colors.text, lineHeight: 20 }}>{week.excluded.length} dishes were left out by your allergies or diet. Allergies are never relaxed, but you can loosen the time limit or goals.</Text> : null}
               <Button label="Adjust preferences" variant="secondary" onPress={() => setWizard(true)} />
             </View>
@@ -413,13 +414,13 @@ export default function MealPlanScreen() {
                     accessibilityLabel={`${dayName(index)} ${dateAt(index).getDate()}`} accessibilityState={{ selected: index === selected }} onPress={() => setSelected(index)}
                     style={[styles.day, { backgroundColor: index === selected ? colors.accentFill : colors.surface, borderColor: colors.line }]}>
                     <Text style={{ color: index === selected ? colors.onAccent : colors.text }}>{dayName(index)}</Text>
-                    <Text style={{ color: index === selected ? colors.onAccent : colors.text, fontFamily: 'Figtree_700Bold' }}>{dateAt(index).getDate()}</Text>
+                    <Text style={{ color: index === selected ? colors.onAccent : colors.text, fontFamily: 'Inter_700Bold' }}>{dateAt(index).getDate()}</Text>
                   </Pressable>)}
                 </ScrollView>
                 {slots.map((item) => {
                   const entry = at(selected, item.id);
                   const photo = entry && byId.get(entry.id);
-                  return <View key={item.id} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line, gap: 10 }]}>
+                  return <View key={item.id} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.surface, gap: 10 }]}>
                     {photo?.image ? <FadeImage uri={photo.image} label={photo.title} decorative priority slot={720} style={{ height: 240, width: '100%', borderRadius: 22 }} /> : null}
                     <Text style={[styles.mealTitle, { color: colors.text }]}>{entry?.title || `Add ${item.label.toLowerCase()}`}</Text>
                     {entry ? <Text style={[styles.meta, { color: colors.textMuted }]}>{[!entry.kind && cardTime(entry), !entry.kind && `for ${entry.cookFor || servings}`, mealStatus(entry), entry.assignedCook ? `Cook: ${entry.assignedCook}` : ''].filter(Boolean).join(' · ')}</Text> : null}
@@ -463,7 +464,7 @@ export default function MealPlanScreen() {
             </View>
           ) : null}
         </View>
-      </ScrollView>
+      </MotionScroll>
 
       {prefs ? <Wizard visible={wizard} initial={prefs} onClose={() => setWizard(false)} onDone={generate} /> : null}
 
@@ -536,7 +537,7 @@ export default function MealPlanScreen() {
 
       <Sheet visible={Boolean(swap)} onClose={() => setSwap(null)} title="Review grocery changes">
         {swap ? <View style={{ gap: 12 }}>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>{swap.title}</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold' }}>{swap.title}</Text>
           {!swap.changes.add.length && !swap.changes.remove.length && !swap.changes.adjust.length ? <Text style={{ color: colors.textMuted }}>No changes to your grocery list.</Text> : null}
           {swap.changes.add.map((item, index) => <Text key={`add${index}`} style={{ color: colors.text }}>Add · {item.name} · {item.amount}</Text>)}
           {swap.changes.adjust.map((item, index) => <Text key={`adjust${index}`} style={{ color: colors.text }}>Change · {item.name} · {item.before} → {item.amount}</Text>)}
@@ -559,7 +560,7 @@ function Stat({ value, label }: { value: string; label: string }) {
   const { colors } = useTheme();
   return (
     <View style={{ flex: 1 }}>
-      <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 20 }}>{value}</Text>
+      <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 20 }}>{value}</Text>
       <Text style={[styles.meta, { color: colors.textMuted }]}>{label}</Text>
     </View>
   );
@@ -570,7 +571,7 @@ function Action({ icon, label, onPress }: { icon: IconName; label: string; onPre
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[styles.action, { backgroundColor: colors.clearLightStrong, borderColor: colors.glassLine }]}>
       <Icon name={icon} size={18} color={colors.accent} />
-      <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>{label}</Text>
+      <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -582,7 +583,7 @@ function PrefRow({ icon, label, value }: { icon: IconName; label: string; value:
       <View style={[styles.prefIcon, { backgroundColor: colors.clearLightStrong, borderWidth: 1, borderColor: colors.glassLine }]}><Icon name={icon} size={18} color={colors.accent} /></View>
       <View style={{ flex: 1 }}>
         <Text style={[styles.meta, { color: colors.textMuted }]}>{label}</Text>
-        <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', fontSize: 15, marginTop: 2 }}>{value}</Text>
+        <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', fontSize: 15, marginTop: 2 }}>{value}</Text>
       </View>
     </View>
   );
@@ -611,7 +612,7 @@ function Picker({ catalog, meal, life, bench, taken, onPick }: { catalog: Recipe
         <Pressable key={recipe.id} accessibilityRole="button" accessibilityLabel={recipe.title} onPress={() => onPick(recipe)} style={styles.pickRow}>
           <DishPhoto small recipe={recipe} style={styles.pickThumb} />
           <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold' }}>{recipe.title}</Text>
+            <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold' }}>{recipe.title}</Text>
             <Text style={[styles.meta, { color: colors.textMuted }]}>{[cardTime(recipe), recipe.cuisine, taken.includes(recipe.id) ? 'already this week' : suggested.has(recipe.id) ? 'suggested' : ''].filter(Boolean).join(' · ')}</Text>
           </View>
           <Icon name="plus" size={18} color={colors.accent} />
@@ -640,11 +641,11 @@ function Wizard({ visible, initial, onClose, onDone }: { visible: boolean; initi
       <View style={{ flex: 1, backgroundColor: colors.background }}>
         <View style={styles.wizardTop}>
           <Pressable accessibilityRole="button" accessibilityLabel={step ? 'Back' : 'Close'} onPress={() => (step ? setStep(step - 1) : onClose())} hitSlop={10}>
-            <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_700Bold' }}>{step ? 'Back' : 'Cancel'}</Text>
+            <Text style={{ color: colors.textMuted, fontFamily: 'Inter_700Bold' }}>{step ? 'Back' : 'Cancel'}</Text>
           </Pressable>
           <Text style={[styles.meta, { color: colors.textMuted }]}>Step {step + 1} of {STEPS.length}</Text>
           <Pressable accessibilityRole="button" onPress={() => (last ? onDone(draft) : setStep(step + 1))} hitSlop={10}>
-            <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>{last ? '' : 'Skip'}</Text>
+            <Text style={{ color: colors.accent, fontFamily: 'Inter_700Bold' }}>{last ? '' : 'Skip'}</Text>
           </Pressable>
         </View>
         <View style={[styles.progress, { backgroundColor: colors.surfaceSoft }]}>
@@ -657,12 +658,12 @@ function Wizard({ visible, initial, onClose, onDone }: { visible: boolean; initi
                 <Text style={[styles.title, { color: colors.text }]}>Who are you cooking for?</Text>
                 <Text style={[styles.sub, { color: colors.textMuted }]}>Grocery amounts are scaled to this.</Text>
                 <View style={styles.stepper}>
-                  <Pressable accessibilityRole="button" accessibilityLabel="Fewer people" onPress={() => setDraft({ ...draft, servings: Math.max(1, draft.servings - 1) })} style={[styles.stepBtn, { borderColor: colors.line, backgroundColor: colors.surface }]}><Text style={[styles.stepSign, { color: colors.text }]}>−</Text></Pressable>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Fewer people" onPress={() => setDraft({ ...draft, servings: Math.max(1, draft.servings - 1) })} style={[styles.stepBtn, { borderColor: colors.surface, backgroundColor: colors.surface }]}><Text style={[styles.stepSign, { color: colors.text }]}>−</Text></Pressable>
                   <View style={{ alignItems: 'center', minWidth: 90 }}>
-                    <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 48 }}>{draft.servings}</Text>
+                    <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 48 }}>{draft.servings}</Text>
                     <Text style={[styles.meta, { color: colors.textMuted }]}>{draft.servings === 1 ? 'person' : 'people'}</Text>
                   </View>
-                  <Pressable accessibilityRole="button" accessibilityLabel="More people" onPress={() => setDraft({ ...draft, servings: Math.min(12, draft.servings + 1) })} style={[styles.stepBtn, { borderColor: colors.line, backgroundColor: colors.surface }]}><Text style={[styles.stepSign, { color: colors.text }]}>+</Text></Pressable>
+                  <Pressable accessibilityRole="button" accessibilityLabel="More people" onPress={() => setDraft({ ...draft, servings: Math.min(12, draft.servings + 1) })} style={[styles.stepBtn, { borderColor: colors.surface, backgroundColor: colors.surface }]}><Text style={[styles.stepSign, { color: colors.text }]}>+</Text></Pressable>
                 </View>
               </>
             ) : null}
@@ -708,7 +709,7 @@ function Wizard({ visible, initial, onClose, onDone }: { visible: boolean; initi
               <>
                 <Text style={[styles.title, { color: colors.text }]}>Anything you're craving?</Text>
                 <Text style={[styles.sub, { color: colors.textMuted }]}>Optional. A dish you name comes first; the rest of the week stays varied.</Text>
-                <TextInput value={draft.craving} onChangeText={(craving) => setDraft({ ...draft, craving })} placeholder="Any dish, ingredient, or cuisine you feel like" placeholderTextColor={colors.textMuted} style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }]} />
+                <TextInput value={draft.craving} onChangeText={(craving) => setDraft({ ...draft, craving })} placeholder="Any dish, ingredient, or cuisine you feel like" placeholderTextColor={colors.textMuted} style={[styles.input, { color: colors.text, backgroundColor: colors.surfaceSoft }]} />
                 <Text style={[styles.label, { color: colors.textMuted }]}>Which meals?</Text>
                 <View style={styles.wrap}>{MEALS.map((item) => <Choice key={item.id} label={item.label} selected={draft.meals.includes(item.id)} onPress={() => setDraft({ ...draft, meals: draft.meals.includes(item.id) ? (draft.meals.length > 1 ? draft.meals.filter((value) => value !== item.id) : draft.meals) : [...draft.meals, item.id] })} />)}</View>
                 <Text style={[styles.label, { color: colors.textMuted }]}>How many days?</Text>
@@ -730,21 +731,21 @@ function Wizard({ visible, initial, onClose, onDone }: { visible: boolean; initi
 const styles = StyleSheet.create({
   page: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 60, alignItems: 'center' },
   column: { width: '100%', maxWidth: 1160, gap: 18 },
-  eyebrow: { fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 0, textTransform: 'none' },
-  title: { fontFamily: 'Figtree_700Bold', fontSize: 30, lineHeight: 36, letterSpacing: -0.6, marginTop: 4 },
-  sub: { fontFamily: 'Figtree_400Regular', fontSize: 15, lineHeight: 22, marginTop: 4 },
-  label: { fontFamily: 'Figtree_700Bold', fontSize: 12, letterSpacing: 0, textTransform: 'none' },
-  meta: { fontFamily: 'Figtree_500Medium', fontSize: 13 },
-  notice: { fontFamily: 'Figtree_600SemiBold', borderRadius: 14, padding: 12, lineHeight: 20, overflow: 'hidden' },
+  eyebrow: { fontFamily: 'Inter_700Bold', fontSize: 12, letterSpacing: 0, textTransform: 'none' },
+  title: { fontFamily: 'Inter_700Bold', fontSize: 30, lineHeight: 36, letterSpacing: -0.6, marginTop: 4 },
+  sub: { fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22, marginTop: 4 },
+  label: { fontFamily: 'Inter_700Bold', fontSize: 12, letterSpacing: 0, textTransform: 'none' },
+  meta: { fontFamily: 'Inter_500Medium', fontSize: 13 },
+  notice: { fontFamily: 'Inter_600SemiBold', borderRadius: 14, padding: 12, lineHeight: 20, overflow: 'hidden' },
   segment: { flexDirection: 'row', borderRadius: 14, padding: 4 },
   segmentItem: { flex: 1, height: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0 },
   day: { width: 54, height: 74, borderRadius: 18, borderWidth: 0, alignItems: 'center', justifyContent: 'center', gap: 2 },
   dot: { width: 6, height: 6, borderRadius: 3, marginTop: 2 },
   meal: { flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: 1, borderRadius: 20, padding: 10 },
   thumb: { width: 76, height: 76, borderRadius: 14 },
-  slot: { fontFamily: 'Figtree_700Bold', fontSize: 11, letterSpacing: 0, textTransform: 'none' },
-  price: { width: 76, height: 36, borderRadius: 10, paddingHorizontal: 10, marginLeft: 10, fontFamily: 'Figtree_600SemiBold', fontSize: 14, textAlign: 'right' },
-  mealTitle: { fontFamily: 'Figtree_700Bold', fontSize: 19, lineHeight: 24 },
+  slot: { fontFamily: 'Inter_700Bold', fontSize: 11, letterSpacing: 0, textTransform: 'none' },
+  price: { width: 76, height: 36, borderRadius: 10, paddingHorizontal: 10, marginLeft: 10, fontFamily: 'Inter_600SemiBold', fontSize: 14, textAlign: 'right' },
+  mealTitle: { fontFamily: 'Inter_700Bold', fontSize: 19, lineHeight: 24 },
   more: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   reminder: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, padding: 12 },
   empty: { height: 64, flexDirection: 'row', borderRadius: 20, borderWidth: 1.5, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', gap: 6 },
@@ -754,13 +755,13 @@ const styles = StyleSheet.create({
   action: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1 },
   hero: { borderWidth: 1, borderRadius: 24, padding: 22, alignItems: 'center', gap: 10 },
   heroIcon: { width: 64, height: 64, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  heroTitle: { fontFamily: 'Figtree_700Bold', fontSize: 22, lineHeight: 28, textAlign: 'center' },
+  heroTitle: { fontFamily: 'Inter_700Bold', fontSize: 22, lineHeight: 28, textAlign: 'center' },
   prefRow: { flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: 1, borderRadius: 18, padding: 14 },
   prefIcon: { width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   list: { borderWidth: 1, borderRadius: 18, overflow: 'hidden' },
   shopRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, minHeight: 52 },
   check: { width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  input: { height: 48, borderRadius: 14, paddingHorizontal: 14, fontFamily: 'Figtree_400Regular', fontSize: 15 },
+  input: { height: 48, borderRadius: 14, paddingHorizontal: 14, fontFamily: 'Inter_400Regular', fontSize: 15 },
   pickRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
   pickThumb: { width: 56, height: 56, borderRadius: 12 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -770,5 +771,5 @@ const styles = StyleSheet.create({
   wizardFoot: { borderTopWidth: 1, padding: 16, paddingBottom: 24, alignItems: 'center' },
   stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 24, marginTop: 24 },
   stepBtn: { width: 56, height: 56, borderRadius: 28, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  stepSign: { fontSize: 28, fontFamily: 'Figtree_500Medium', lineHeight: 30 },
+  stepSign: { fontSize: 28, fontFamily: 'Inter_500Medium', lineHeight: 30 },
 });

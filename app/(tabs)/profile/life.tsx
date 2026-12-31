@@ -78,7 +78,7 @@ export default function LifeScreen() {
 
   return (
     <Page title="Food and lifestyle" subtitle="Saved on this device. Allergies are checked against written ingredient names. A meal is never marked allergy-safe.">
-      <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Modes</Text>
+      <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>Modes</Text>
       <Text style={{ color: colors.textMuted, lineHeight: 20 }}>Turn on more than one. They use this same profile.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {MODES.map(([id, label]) => (
@@ -86,11 +86,11 @@ export default function LifeScreen() {
         ))}
       </View>
 
-      <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>{selected ? `${selected} goals` : 'Goals'}</Text>
+      <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>{selected ? `${selected} goals` : 'Goals'}</Text>
       <Text style={{ color: colors.textMuted, lineHeight: 20 }}>{life.primary ? `Primary: ${goalLabel(life.primary)}. Tap a selected goal to make it primary. Tap the primary goal to remove it.` : 'Choose any goals. The first one starts as primary.'}</Text>
       {GOAL_GROUPS.map((group) => (
         <View key={group.title} style={{ gap: 8 }}>
-          <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold' }}>{group.title}</Text>
+          <Text style={{ color: colors.textMuted, fontFamily: 'Inter_600SemiBold' }}>{group.title}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {group.items.map(([id, label]) => (
               <Choice key={id} label={life.primary === id ? `${label} · Primary` : label} selected={life.goals.includes(id)} onPress={() => toggleGoal(id)} />
@@ -99,7 +99,7 @@ export default function LifeScreen() {
         </View>
       ))}
 
-      <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Total time</Text>
+      <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>Total time</Text>
       <Text style={{ color: colors.textMuted, lineHeight: 20 }}>This is the total time written on the recipe. Hands-on time is not stored.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {TIMES.map((minutes) => (
@@ -107,7 +107,7 @@ export default function LifeScreen() {
         ))}
       </View>
 
-      <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Household</Text>
+      <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>Household</Text>
       <Text style={{ color: colors.textMuted, lineHeight: 20 }}>Each person keeps their own allergies. One meal plan has to fit all of them.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {life.people.map((item) => (
@@ -121,7 +121,7 @@ export default function LifeScreen() {
             <Choice label="Child" selected={person.child} onPress={() => updatePerson({ child: true })} />
           </View>
           <Field label="Age, optional" value={person.age} onChangeText={(age) => updatePerson({ age })} placeholder="Years, or months for a baby (e.g. 9 months)" />
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Allergies, intolerances, and dislikes</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>Allergies, intolerances, and dislikes</Text>
           <Text style={{ color: colors.textMuted, lineHeight: 20 }}>An allergy excludes a matching ingredient name. A dislike only hides a recipe. They are not the same check.</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {ALLERGENS.map((item) => (
@@ -163,7 +163,7 @@ export default function LifeScreen() {
         <Button label="Add a child" variant="secondary" onPress={() => addPerson(true)} />
       </View>
 
-      <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Diet choices</Text>
+      <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>Diet choices</Text>
       <Text style={{ color: colors.textMuted, lineHeight: 20 }}>These follow ingredient names. Halal, kosher, and gluten-free are not certifications.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {DIETS.map(([id, label]) => (
@@ -171,7 +171,7 @@ export default function LifeScreen() {
         ))}
       </View>
 
-      <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Health notes</Text>
+      <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>Health notes</Text>
       <Text style={{ color: colors.textMuted, lineHeight: 20 }}>Cuisine does not invent carbohydrate, sodium, or calorie targets. Use a clinician's numbers.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {MEDICAL.map(([id, label]) => (
@@ -179,7 +179,7 @@ export default function LifeScreen() {
         ))}
       </View>
 
-      <Text style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold' }}>Illustrative protein</Text>
+      <Text style={{ color: colors.text, fontFamily: 'Inter_600SemiBold' }}>Illustrative protein</Text>
       <Text style={{ color: colors.textMuted, lineHeight: 20 }}>Optional, for a healthy adult. This is not a prescription. The range used here is 1.4 to 2.0 g per kg.</Text>
       <Field label="Body weight, kg" value={life.weightKg} onChangeText={(weightKg) => commit({ ...life, weightKg })} placeholder="80" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

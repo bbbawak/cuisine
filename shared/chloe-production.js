@@ -1,5 +1,6 @@
 import { foldText } from './search-text.js';
 import { weatherMealAsk } from './chloe-turn-repair.js';
+import { emergencyReply, FIRE_REPLY } from './chloe-emergency.js';
 
 /** A dropped voice link inside this window resumes the same task. */
 export const SESSION_GAP_MS = 8 * 60 * 1000;
@@ -109,13 +110,15 @@ export function steakSaltMeasure(message) {
 }
 
 export function foodSafetyReply(message) {
+  const urgent = emergencyReply(message);
+  if (urgent) return urgent;
   const text = foldText(message);
   // USFA cooking fire guidance: https://www.usfa.fema.gov/prevention/home-fires/prevent-fires/cooking/
   // A present-tense hazard may name the food between the vessel and the symptom.
   // Match a reported event rather than any appearance of the words smoke, flame, or burn.
   const activeHazard = /\b(?:something is burning|(?:my|the) (?:pan|pot|skillet|stove|oven|kitchen|oil|grease|food)(?: of [a-z ]{1,55}?)? (?:is |has caught |has started )?(?:on fire|burning|smoking|in flames)|(?:there is|i see|i smell) (?:a fire|smoke)|(?:flames|fire) (?:have|has) (?:started|spread|appeared)|(?:flames|smoke) (?:are |is )?(?:coming|rising|pouring) (?:out |up )?(?:of|from)|(?:a|the) grease fire (?:has |just )?started|(?:pan|pot|skillet|oil|grease) caught fire|(?:my|the) smoke alarm (?:is going off|went off))\b/.test(text);
   const preventiveOnly = /^(?:how (?:do|can|should) (?:i|we) (?:avoid|prevent)|what are (?:some |the )?(?:tips|ways) (?:to|for)|how to prevent)\b/.test(text) && !/\b(?:flames (?:have|are)|on fire now|smoke alarm|caught fire|smoking now)\b/.test(text);
-  if (activeHazard && !preventiveOnly) return 'Stop cooking and switch off the heat if you can do so safely. For a small pan grease fire, slide a lid over it if safe and leave it covered until cool; do not move the pan or use water. If there is spreading fire or you cannot safely control it, get outside and call emergency services.';
+  if (activeHazard && !preventiveOnly) return FIRE_REPLY;
   if (/\b(?:chicken|turkey|poultry)\b/.test(text) && /\b(?:only|inside|internal|thermometer)\b/.test(text) && /\b(?:1[0-5]\d|16[0-4])\s*(?:f|fahrenheit)\b/.test(text)) return 'Do not serve it yet. Lower the heat if the outside is browning too quickly and keep cooking until the thickest part reaches 165°F (74°C).';
   // A question may identify a specific dish rather than "it" or "this".
   const asks = /\b(?:is (?:[a-z0-9]+ ){1,12}(?:safe|done|cooked|ready to eat)|looks? (?:done|cooked|safe)|look (?:done|cooked|safe)|can (?:i|we) (?:eat|serve)|has (?:[a-z0-9]+ ){1,12}cooked through|could (?:you|i|we) (?:tell|confirm|check|judge) (?:[a-z0-9]+ ){0,12}(?:safe|done|cooked|doneness))\b/.test(text);

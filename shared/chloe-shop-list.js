@@ -30,12 +30,13 @@ export function shopUtterance(message) {
   if (/^(?:i m|i am) done shopping$/.test(text)) return { kind: 'done' };
   const count = text.match(/^how (?:many|much) (.+?) do i need$/);
   if (count) return { kind: 'quantity', name: foodName(count[1]) };
-  const got = text.match(/^(?:i got|got|mark) (?:the )?(.+)$/);
+  const got = text.match(/^(?:i got|got|mark) (?!any\b)(?:the )?(.+)$/);
   if (got) return { kind: 'bought', name: foodName(got[1]) };
   const remove = text.match(/^(?:remove|take off|delete) (?:the )?(.+)$/);
   if (remove) return { kind: 'remove', name: foodName(remove[1]) };
-  const add = text.match(/^(?:add|put) (.+?)(?: to (?:my |the )?(?:grocery |shopping )?list)?$/);
-  if (add && !/\b(?:kroger|cart|coupon)\b/.test(add[1])) return { kind: 'add', parts: add[1].split(/\s+and\s+/).map(foodName).filter(Boolean) };
+  // Folding the text drops commas, so they become "and" first: "eggs, milk and bread" is three foods.
+  const add = clean(String(message).replace(/\s*,\s*(?:and\s+)?/gi, ' and ')).replace(/^and /, '').match(/^(?:add|put) (.+?)(?: to (?:my |the )?(?:grocery |shopping )?list)?$/);
+  if (add && !/\b(?:kroger|cart|coupon)\b/.test(add[1])) return { kind: 'add', parts: add[1].split(/(?<!\b(?:mac|macaroni|half))\s+and\s+/).map(foodName).filter(Boolean) };
   return null;
 }
 
@@ -102,7 +103,7 @@ export function applyShopList(items, utterance) {
       }
     }
     const bits = [];
-    if (added.length) bits.push(`I added ${added.join(' and ')} to the grocery list.`);
+    if (added.length) bits.push(`I added ${added.length > 2 ? `${added.slice(0, -1).join(', ')} and ${added[added.length - 1]}` : added.join(' and ')} to the grocery list.`);
     if (already.length) bits.push(`${already.join(' and ')} ${already.length === 1 ? 'is' : 'are'} already on the list.`);
     return { items: list, changed: added.length > 0, say: bits.join(' ') || 'I didn’t add anything.' };
   }

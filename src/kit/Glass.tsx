@@ -38,7 +38,7 @@ export function Glass({
   const border = dark ? colors.glassLineDark : colors.line;
   const amount = Math.max(0, Math.min(32, blur));
   const filter = !solid && kind === 'frosted' && canFrost
-    ? `blur(${amount}px) saturate(1.15)` : 'none';
+    ? `blur(${amount}px) saturate(1.8)` : 'none';
   const effect = Platform.OS === 'web' ? ({ backdropFilter: filter, WebkitBackdropFilter: filter } as object) : null;
   return <View {...viewProps} style={[styles.base, { borderRadius: corner, borderColor: border }, style, { backgroundColor: fill }, effect]}>{children}</View>;
 }

@@ -9,7 +9,9 @@ import { sharedGroceryHandlers } from './shared-grocery-routes.js';
 import { krogerCallback, krogerRoutes } from './kroger-routes.js';
 import { canSendChloePhoto, isHotOilPhoto } from '../shared/chloe-photo-intent.js';
 import { createInstacartList, nearbyInstacartStores } from './grocery-checkout.js';
-import { nearbyInstacartRetailers } from './shopping-discovery.js';
+import { nearbyInstacartRetailers, nearbyKrogerRetailers } from './shopping-discovery.js';
+import { krogerClientToken, krogerLocationsNear } from './kroger-checkout.js';
+import { planBudgetDinners } from './budget-dinners.js';
 import { findRestaurants } from './restaurant-search.js';
 import { buildGroceryComparison } from './grocery-deals.js';
 import { liveMealLookup, runMealSearch } from './meal-search.js';
@@ -182,6 +184,9 @@ import { likeVisibleRecipe, loadCreatorLibrary, readVisibleRecipe, removeOwnedRe
 import { loadAccounts, loginAccount, registerAccount, saveAccounts } from './accounts.js';
 import { createMealMeDiscovery } from './mealme-discovery.js';
 import { createMealMeCheckoutPreview } from './mealme-checkout-preview.js';
+import { createMealMeOrders } from './mealme-orders.js';
+import { createOrderLedger } from './order-ledger.js';
+import { orderRoutes, orderWebhook } from './order-routes.js';
 import { ingredientRecord, USDA_FOOD_COUNT } from './foods.js';
 import { askedWords, hasIngredients, planMeals, planOccasion } from './planner.js';
 import { withTiming } from './timing.js';
@@ -338,7 +343,7 @@ async function syncImageLedger() {
       const before = publishedSignature();
       imageLedger.reload(stored.records);
       rememberDocument('image-ledger.json', stored);
-      if (publishedSignature() !== before) presentedRecipes = new WeakMap();
+      if (publishedSignature() !== before) { presentedRecipes = new WeakMap(); imageChanges += 1; }
       return true;
     } catch (error) {
       console.error('Could not refresh the picture ledger:', error.message);
@@ -398,6 +403,17 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
+const mealMeCheckoutPreview = createMealMeCheckoutPreview({ consumeLimit: (key, max, seconds) => database?.consumeLimit(key, max, seconds) });
+// No payment provider exists yet, so `payments` stays empty and the ledger refuses to submit any order.
+const orderLedger = async () => {
+  if (!database) await ensureDatabase();
+  const apiKey = process.env.MEALME_API_KEY?.trim();
+  return createOrderLedger({
+    db: database, quote: (request) => mealMeCheckoutPreview('quote', request), payments: null,
+    provider: apiKey ? createMealMeOrders({ apiKey }) : null, enabled: process.env.CHLOE_ORDERS_ENABLED === '1',
+  });
+};
+app.post('/api/webhooks/mealme', ...orderWebhook({ getLedger: orderLedger, secret: () => process.env.MEALME_WEBHOOK_SECRET?.trim() }));
 app.use(express.json({ limit: '8mb' }));
 app.use('/api', usageMiddleware());
 const krogerConfig = () => ({
@@ -483,7 +499,7 @@ if (database || process.env.VERCEL) {
       const guestChefRead = req.path === '/chef/action' && [
         'search_recipes', 'compare_recipe_ingredients', 'recommend_recipes', 'discover_recipes', 'get_recipe_step',
       ].includes(req.body?.action);
-      const guestTool = req.method === 'POST' && (guestChefRead || ['/chloe/look','/shopping/instacart','/shopping/meal'].includes(req.path));
+      const guestTool = req.method === 'POST' && (guestChefRead || ['/celebrate/plan','/chloe/look','/shopping/instacart','/shopping/meal','/shopping/budget-dinners'].includes(req.path));
       if (guestTool && !req.actor) {
         const bucket = crypto.createHash('sha256').update(String(req.socket.remoteAddress || 'local')).digest('hex');
         if (!await database.consumeLimit(`cuisine-guest:${req.path}:${bucket}`, 12, 3600) ||
@@ -571,8 +587,22 @@ function shownKnowledge(knowledge) {
   return { ...knowledge, names: (knowledge.names || []).filter((name) => !MISSPELLINGS.has(String(name).toLowerCase())) };
 }
 
+// The checks read only the recipe itself, so the same content is checked once. A search re-reads every match from the
+// database, and checking each one again was a large part of the wait. Each caller gets its own copy.
+const checkedRecipes = new Map();
 function attachQuality(recipe) {
   if (!recipe || typeof recipe !== 'object') return recipe;
+  const key = JSON.stringify(recipe);
+  let ready = checkedRecipes.get(key);
+  if (!ready) {
+    ready = checkQuality(recipe);
+    if (checkedRecipes.size >= 1500) checkedRecipes.delete(checkedRecipes.keys().next().value);
+    checkedRecipes.set(key, ready);
+  }
+  return { ...ready, quality: { ...ready.quality }, contract: { ...ready.contract } };
+}
+
+function checkQuality(recipe) {
   const authored = recipe.author === 'ChefBuddy' ? { ...recipe, author: '', aiAssisted: true } : recipe;
   // "Home cooking" is the fallback when no cuisine is known; it is not shown as if it were one.
   const named = authored.cuisine === 'Home cooking' ? { ...authored, cuisine: '' } : authored;
@@ -1176,6 +1206,7 @@ app.get('/api/catalog/coverage', async (req, res) => {
 // below), so the window only has to bound anything those resets do not see.
 const PRESENT_WINDOW_MS = Number(process.env.CUISINE_PRESENT_WINDOW_MS) || 10 * 60_000;
 let presentedRecipes = new WeakMap();
+let imageChanges = 0;
 function presentCached(recipe) {
   const hit = presentedRecipes.get(recipe);
   const now = Date.now();
@@ -1485,15 +1516,33 @@ function measured(handler) {
     return queryTrace.run(trace, () => handler(req, res));
   };
 }
+// Identical searches share one run, and its result is reused for 15 seconds. Search shows the same published recipes to
+// everyone. A recipe or photo change on this server starts fresh; another server catches up within those 15 seconds.
+const SEARCH_REUSE_MS = 15_000;
+const recentSearches = new Map();
 app.get('/api/catalog/search', measured(async (req, res) => {
-  try {
+  const key = JSON.stringify([database?.recipeChanges?.() || 0, imageChanges, ...Object.entries(req.query).sort()]);
+  let search = recentSearches.get(key);
+  if (!search || Date.now() - search.at > SEARCH_REUSE_MS) {
+    const page = catalogSearchPage(req);
+    search = { at: Date.now(), page };
+    recentSearches.set(key, search);
+    if (recentSearches.size > 200) recentSearches.delete(recentSearches.keys().next().value);
+    // An error, or an answer that is still being filled in, is never reused.
+    const forget = () => { if (recentSearches.get(key) === search) recentSearches.delete(key); };
+    page.then((result) => { if (result.proposed || result.proposedPending || result.regional) forget(); }, forget);
+  }
+  try { res.json(await search.page); }
+  catch (error) { res.status(error.status || 503).json({ error: error.status ? error.message : 'Could not search recipes.' }); }
+}));
+async function catalogSearchPage(req) {
     // A query in quotes is searched exactly as typed, with no spelling correction.
     const quoted = /^"[^"]+"$/.test(String(req.query.q || '').trim());
     const query = quoted ? { ...req.query, q: String(req.query.q).trim().slice(1, -1) } : req.query;
     mark('start');
     let result = await runCatalogSearch(query);
     mark('searched');
-    if (result.unsupportedConstraints?.length || result.inspiration === 'thanksgiving') return res.json(result);
+    if (result.unsupportedConstraints?.length || result.inspiration === 'thanksgiving') return result;
     const asked = String(query.q || '').trim();
     const written = (recipes) => (recipes || []).filter((recipe) => recipe.source !== 'generated' && recipe.source !== 'historical');
     const heardLimits = interpretCookingRequest(asked);
@@ -1537,11 +1586,8 @@ app.get('/api/catalog/search', measured(async (req, res) => {
     if (result.recipes?.length) { try { result.recipes = await regionalLabels(result.recipes); } catch { /* labels are additive */ } }
     mark('labelled');
     if (result.excluded?.length) { try { result.excluded = await regionalLabels(result.excluded); } catch { /* labels are additive */ } }
-    res.json(result);
-  } catch (error) {
-    res.status(error.status || 503).json({ error: error.status ? error.message : 'Could not search recipes.' });
-  }
-}));
+    return result;
+}
 
 // Worldwide dish search: one engine for the dropdown, the full results page and dish pages.
 // A small per-address budget keeps typing fast for people and slow for scrapers, without a database write per key.
@@ -2854,7 +2900,8 @@ console.log('OPENAI_API_KEY:', process.env.OPENAI_API_KEY ? 'Set' : 'Not set');
 if(database)io.use((socket,next)=>{database.session(String(socket.handshake.auth?.sessionToken||'')).then((id)=>{socket.data.actor=accountStore.accounts.find((account)=>account.id===id)||null;next();}).catch(()=>next(new Error('The cooking service is temporarily unavailable.')));});
 
 // Correct OpenAI SDK v4+ usage
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+// The SDK throws on a missing key, which would stop the whole server. Each route that needs OpenAI checks for the key itself.
+const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY || '' });
 // Cities (GeoNames, CC BY 4.0) let "what to eat in Vienna" resolve to Austria. A missing file only turns city lookup off.
 try { registerGazetteer(JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'place-gazetteer.json'), 'utf8')).rows); } catch { /* city lookup stays off */ }
 const generatedRecipes = new Map();
@@ -3327,7 +3374,7 @@ app.post('/api/images/ledger/:id/review', async (req, res) => {
   const shown = photos.attach(recipe);
   const outcome = reviewAndPublish({ ledger: imageLedger, id: record.id, recipe, reviewer: actor.id, decision: String(req.body?.decision || ''), checklist: req.body?.checklist || {}, notes: String(req.body?.notes || ''), reason: String(req.body?.reason || ''), current: { image: shown.url || '', source: shown.source || '', label: shown.label || '' } });
   if (outcome.error) return res.status(409).json(outcome);
-  presentedRecipes = new WeakMap();
+  presentedRecipes = new WeakMap(); imageChanges += 1;
   await flushDurableStore();
   res.json({ record: outcome.record, checklist: checklistFor(recipe, outcome.record) });
 });
@@ -3338,7 +3385,7 @@ app.post('/api/images/ledger/rollback', async (req, res) => {
   await syncImageLedger();
   const outcome = imageLedger.withdraw(String(req.body?.recipeId || ''), { by: actor.id, reason: String(req.body?.reason || '') });
   if (outcome.error) return res.status(409).json(outcome);
-  presentedRecipes = new WeakMap();
+  presentedRecipes = new WeakMap(); imageChanges += 1;
   await flushDurableStore();
   res.json(outcome);
 });
@@ -3400,7 +3447,7 @@ const CHLOE_LOOK = [
   'Never say the food is safe to eat or fully cooked based on appearance. Prefer asking for internal temperature or storage time.',
   'Do not invent expiration dates, storage history, or temperatures. If blurry, say so.',
   'If asked about oil, describe only surface details or possible visible smoke. Never say it is hot enough, tell them to add anything, or certify that it is safe.',
-  'reply is Chloe speaking: patient, clear English, subtle French warmth, under 70 words, no jokes if safety is involved.',
+  'reply is Chloe speaking: patient, clear, warm American English, under 70 words, no jokes if safety is involved.',
 ].join(' ');
 
 app.post('/api/chloe/look', async (req, res) => {
@@ -3619,9 +3666,16 @@ app.get('/api/shopping/retailers', async (req, res) => {
     if (database && (!await database.consumeLimit(`shopping-retailers:${lookupBucket(req)}`, 20, 3600) || !await database.consumeLimit('shopping-retailers:total', 300, 3600))) {
       return res.status(429).json({ error: 'Please wait before checking nearby stores again.' });
     }
+    const instacartKey = process.env.INSTACART_RETAILERS_API_KEY || process.env.INSTACART_API_KEY;
+    if (!instacartKey?.trim() && process.env.KROGER_CLIENT_ID && process.env.KROGER_CLIENT_SECRET) {
+      return res.json(await nearbyKrogerRetailers({
+        postalCode: req.query.zip, clientId: process.env.KROGER_CLIENT_ID, clientSecret: process.env.KROGER_CLIENT_SECRET,
+        token: krogerClientToken, locations: krogerLocationsNear,
+      }));
+    }
     res.json(await nearbyInstacartRetailers({
       postalCode: req.query.zip, countryCode: req.query.country || 'US',
-      apiKey: process.env.INSTACART_RETAILERS_API_KEY || process.env.INSTACART_API_KEY,
+      apiKey: instacartKey,
       development: process.env.INSTACART_ENV === 'development',
     }));
   } catch (error) {
@@ -3674,6 +3728,22 @@ app.get('/api/shopping/prices', async (req, res) => {
     writes: comparison.writes,
     speech: comparison.speech,
   });
+});
+
+// Dinners within an amount, priced at a nearby Kroger. The app sends recipes it already screened for this kitchen.
+app.post('/api/shopping/budget-dinners', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    if (database && (!await database.consumeLimit(`budget-dinners:${lookupBucket(req)}`, 10, 3600) || !await database.consumeLimit('budget-dinners:total', 120, 3600))) return res.status(429).json({ error: 'Please wait before checking another budget.' });
+    const ids = (Array.isArray(req.body?.recipeIds) ? req.body.recipeIds : []).map((id) => String(id).slice(0, 200)).slice(0, 9);
+    res.json(await planBudgetDinners({
+      zip: String(req.body?.zip || ''), count: Number(req.body?.count), servings: Number(req.body?.servings), budget: Number(req.body?.budget),
+      recipes: ids.map((id) => bundledRecipeCard(id)).filter(Boolean),
+      clientId: process.env.KROGER_CLIENT_ID, clientSecret: process.env.KROGER_CLIENT_SECRET,
+    }));
+  } catch (error) {
+    res.status(error.status || 502).json({ error: error.status ? error.message : 'I couldn’t check store prices just now. Try again shortly.' });
+  }
 });
 
 app.post('/api/shopping/meal', async (req, res) => {
@@ -3899,6 +3969,7 @@ app.post('/api/agent', async (req, res) => {
     // An empty OpenAI balance is named, so Chloe can say why she is using short built-in answers.
     const credit = Number(error?.status) === 429 && /insufficient_quota|credit_balance|billing/i.test(`${error?.code || ''} ${error?.error?.code || ''} ${error?.message || ''}`);
     if (credit) console.warn('agent: OpenAI account has no credit');
+    else console.warn('agent failed:', String(error?.stack || error?.message || error).split('\n').slice(0, 14).join(' | ').slice(0, 2000));
     res.status(credit ? 503 : 502).json({ error: credit ? 'The AI service is out of credit.' : 'The assistant could not answer just now. Please try again.', reason: credit ? 'ai_credit' : 'unavailable' });
   }
 });
@@ -3952,8 +4023,8 @@ app.post('/api/voice/realtime',async(req,res)=>{
 });
 
 // English Cuisine Chef voice. Voice id is not secret. API key stays on the server.
-// Laura (Parisian) — warm, conversational French-accent English for Cuisine Chef. Audition before locking forever.
-const ENGLISH_VOICE_ID = process.env.ELEVENLABS_VOICE_ID || 'MmafIMKg28Wr0yMh8CEB';
+// Sarah — calm American English (ElevenLabs premade). Chosen by the owner over the earlier French-accent voice.
+const ENGLISH_VOICE_ID = process.env.ELEVENLABS_VOICE_ID || 'EXAVITQu4vr4xnSDxMaL';
 // Flash is ElevenLabs' low-latency model for conversation. The highest-quality model took several seconds per
 // reply, long enough for the app to fall back to the device voice. ELEVENLABS_MODEL_ID still overrides it.
 const ENGLISH_VOICE_MODEL = process.env.ELEVENLABS_MODEL_ID || 'eleven_flash_v2_5';
@@ -4114,7 +4185,7 @@ app.post('/api/library/recipes/:id/like', (req, res) => {
 
 }
 
-const mealMeCheckoutPreview = createMealMeCheckoutPreview({ consumeLimit: (key, max, seconds) => database?.consumeLimit(key, max, seconds) });
+app.use('/api/orders', orderRoutes({ getLedger: orderLedger, consume: (...args) => database.consumeLimit(...args) }));
 for (const kind of ['menu', 'quote']) {
   app.post('/api/commerce/mealme/' + kind, async (req,res) => {
     res.set('Cache-Control','no-store');

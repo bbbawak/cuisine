@@ -53,15 +53,15 @@ export function RecipeSlideshow({ recipes, wide, preferred = [] }: { recipes: Re
         <DishPhoto recipe={recipe} style={{ width: '100%', height: '100%' }} />
         <LinearGradient colors={['transparent', 'rgba(5,16,10,0.82)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 150, zIndex: 2 }} pointerEvents="none" />
         <View style={{ position: 'absolute', left: 18, right: 18, bottom: 16, gap: 6, zIndex: 3 }}>
-          <Text style={{ color: '#DED2FF', fontFamily: 'Figtree_700Bold', fontSize: 13, letterSpacing: 0 }}>{[recipe.cuisine, cardTime(recipe)].filter(Boolean).join(' · ')}</Text>
-          <Text numberOfLines={2} style={{ color: '#FFFFFF', fontFamily: 'Figtree_700Bold', fontSize: 24, lineHeight: 28 }}>{recipe.title}</Text>
+          <Text style={{ color: '#DED2FF', fontFamily: 'Inter_700Bold', fontSize: 13, letterSpacing: 0 }}>{[recipe.cuisine, cardTime(recipe)].filter(Boolean).join(' · ')}</Text>
+          <Text numberOfLines={2} style={{ color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 24, lineHeight: 28 }}>{recipe.title}</Text>
           <View pointerEvents="none" style={{ alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: '#DED2FF', justifyContent: 'center' }}>
-            <Text style={{ color: '#21182F', fontFamily: 'Figtree_700Bold', fontSize: 14 }}>View recipe</Text>
+            <Text style={{ color: '#21182F', fontFamily: 'Inter_700Bold', fontSize: 14 }}>View recipe</Text>
           </View>
         </View>
       </Pressable>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <Text style={{ color: '#F4F6EF', fontFamily: 'Figtree_500Medium', fontSize: 12 }}>{(index % available.length) + 1} / {available.length} · {recipe.imageSource === 'generated' ? 'AI illustration' : 'Dish photograph'}</Text>
+        <Text style={{ color: '#F4F6EF', fontFamily: 'Inter_500Medium', fontSize: 12 }}>{(index % available.length) + 1} / {available.length} · {recipe.imageSource === 'generated' ? 'AI illustration' : 'Dish photograph'}</Text>
         <View style={{ flexDirection: 'row', gap: 6 }}>
           {[
             { label: 'Previous recipe', text: '←', run: () => move(-1) },
@@ -77,7 +77,7 @@ export function RecipeSlideshow({ recipes, wide, preferred = [] }: { recipes: Re
       <ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {categories.map((item) => (
           <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: category === item }} onFocus={pause} onBlur={release} onPress={() => { chosenCategory.current = true; setCategory(item); setIndex(0); }} style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderColor: category === item ? '#21182F' : '#C9D0C4', backgroundColor: category === item ? colors.lime : 'rgba(20,19,25,0.65)', justifyContent: 'center' }}>
-            <Text style={{ color: category === item ? '#21182F' : '#F7F6F2', fontFamily: 'Figtree_600SemiBold', fontSize: 13 }}>{item}</Text>
+            <Text style={{ color: category === item ? '#21182F' : '#F7F6F2', fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{item}</Text>
           </Pressable>
         ))}
       </ScrollView>

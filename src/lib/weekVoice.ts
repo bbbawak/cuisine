@@ -3,7 +3,7 @@ import { weekGroceryChanges } from '../../shared/week-groceries';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { kitchen } from '@/lib/kitchen';
 import { chefApi, type Recipe } from '@/lib/chefApi';
-import { loadPublishedCatalog } from '@/lib/catalog';
+import { loadPublishedCatalog, writtenHomeMeals } from '@/lib/catalog';
 import { addDays, asDay, isoDay, mealOf, midnight, scaler, startOf, type Meal, type Week } from '@/lib/plan';
 import { previewPlanGroceries, syncPlanGroceries } from '@/lib/planGroceries';
 import { blockedReason } from '@/lib/safety';
@@ -47,9 +47,34 @@ export async function readVoiceWeek() {
   };
 }
 
+// The whole catalog is dozens of requests. A cook waiting for a plan gets the app's own written meals instead.
+const CATALOG_WAIT_MS = 6000;
+async function planningRecipes(meal: Meal, narrow: boolean): Promise<Recipe[]> {
+  const written = narrow || !['breakfast', 'lunch', 'dinner'].includes(meal) ? [] : writtenHomeMeals(meal as 'breakfast' | 'lunch' | 'dinner');
+  const whole = loadPublishedCatalog().then(({ recipes }) => recipes);
+  if (written.length < 9) return whole;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const wait = new Promise<Recipe[]>((done) => { timer = setTimeout(() => done(written), CATALOG_WAIT_MS); });
+  return Promise.race([whole.catch(() => written), wait]).finally(() => clearTimeout(timer));
+}
+
+/** Up to nine written dinners that fit the household, one per cuisine first, in a new order each time. Prices are checked against these. */
+export async function budgetDinnerIds(fitsChat: (recipe: Recipe) => boolean = () => true) {
+  const [life, settings] = await Promise.all([kitchen.life(), kitchen.planPrefs()]);
+  const fits = writtenHomeMeals('dinner').filter((recipe) => recipe.ingredients?.length && recipe.steps?.length
+    && (!settings.maxMinutes || recipe.minutes <= settings.maxMinutes) && !blockedReason(recipe, life) && fitsChat(recipe));
+  for (let at = fits.length - 1; at > 0; at -= 1) {
+    const other = Math.floor(Math.random() * (at + 1));
+    [fits[at], fits[other]] = [fits[other], fits[at]];
+  }
+  const varied = new Map<string, Recipe>();
+  for (const recipe of fits) if (!varied.has(recipe.cuisine)) varied.set(recipe.cuisine, recipe);
+  return [...new Set([...varied.values(), ...fits])].slice(0, 9).map((recipe) => recipe.id);
+}
+
 export async function suggestVoiceWeek(mode: string, meal: Meal, account?: string, limits: { maxMinutes?: number; cuisine?: string; pantryFocus?: string } = {}) {
-  const [{ recipes }, saved, viewed, settings, life, active] = await Promise.all([
-    loadPublishedCatalog(), kitchen.saved(), recent(account), kitchen.planPrefs(), kitchen.life(), readVoiceWeek(),
+  const [recipes, saved, viewed, settings, life, active] = await Promise.all([
+    planningRecipes(meal, Boolean(limits.cuisine || limits.pantryFocus)), kitchen.saved(), recent(account), kitchen.planPrefs(), kitchen.life(), readVoiceWeek(),
   ]);
   const savedSet = new Set(saved);
   const viewedSet = new Set(viewed);

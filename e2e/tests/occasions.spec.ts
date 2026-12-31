@@ -3,8 +3,8 @@ import { expect, test } from './fixtures';
 for (const width of [390, 768, 1440]) {
   test(`find an occasion, save a collection and open its menu at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/home');
-    await page.getByRole('link', { name: 'All occasions', exact: true }).click();
+    await page.goto('/home/search');
+    await page.getByRole('button', { name: 'Occasions', exact: true }).click();
     await page.getByLabel('Search occasions').fill('brunch');
     await page.getByRole('link', { name: 'Brunch', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Brunch', exact: true })).toBeVisible();

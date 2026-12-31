@@ -86,20 +86,20 @@ export function LiveCameraPreview({ onFrame, checking = false }: { onFrame?: (im
       ) : null}
       {!on ? (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20, gap: 10 }}>
-          <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 16 }}>Camera off</Text>
-          <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_400Regular', fontSize: 13, textAlign: 'center', lineHeight: 18 }}>{note}</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 16 }}>Camera off</Text>
+          <Text style={{ color: colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, textAlign: 'center', lineHeight: 18 }}>{note}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Start camera preview" onPress={start} style={{ minHeight: 44, paddingHorizontal: 16, borderRadius: 14, backgroundColor: colors.accentFill, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold' }}>Start camera preview</Text>
+            <Text style={{ color: colors.onAccent, fontFamily: 'Inter_700Bold' }}>Start camera preview</Text>
           </Pressable>
         </View>
       ) : (
         <View style={{ position: 'absolute', left: 12, right: 12, bottom: 12, gap: 8 }}>
-          <Text style={{ color: '#fff', fontFamily: 'Figtree_500Medium', fontSize: 12, textShadowColor: '#000', textShadowRadius: 4 }}>{note}</Text>
+          <Text style={{ color: '#fff', fontFamily: 'Inter_500Medium', fontSize: 12, textShadowColor: '#000', textShadowRadius: 4 }}>{note}</Text>
           {onFrame ? <Pressable accessibilityRole="button" disabled={checking} onPress={checkFrame} style={{ alignSelf: 'flex-start', backgroundColor: colors.accentFill, minHeight: 44, paddingHorizontal: 12, borderRadius: 12, justifyContent: 'center' }}>
-            <Text style={{ color: colors.onAccent, fontFamily: 'Figtree_700Bold' }}>{checking ? 'Checking…' : 'Check now'}</Text>
+            <Text style={{ color: colors.onAccent, fontFamily: 'Inter_700Bold' }}>{checking ? 'Checking…' : 'Check now'}</Text>
           </Pressable> : null}
           <Pressable accessibilityRole="button" accessibilityLabel="Stop camera" onPress={stop} style={{ alignSelf: 'flex-start', minHeight: 40, paddingHorizontal: 12, borderRadius: 12, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ color: '#fff', fontFamily: 'Figtree_700Bold' }}>Stop camera</Text>
+            <Text style={{ color: '#fff', fontFamily: 'Inter_700Bold' }}>Stop camera</Text>
           </Pressable>
         </View>
       )}

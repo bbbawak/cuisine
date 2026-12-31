@@ -1,4 +1,5 @@
 import { liveMealLookup, runMealSearch } from './meal-search.js';
+import { withoutInventedPrices } from '../shared/budget-dinners.js';
 import { mealBasketSpeech, mealShoppingList } from '../shared/meal-basket.js';
 import { topicAside } from '../shared/chloe-production.js';
 import { weatherForecast, weatherForPlace } from './chloe-weather.js';
@@ -9,7 +10,7 @@ import { anotherDishAsk, cookTimeAsk, cuisineMealAsk, cuisinePopularAsk, dietShi
 
 import { hasSharedIngredient, sharedFood } from './shared.js';
 import { foldSearch, isMealSide } from '../shared/catalog-search.js';
-import { recipeNeedsGear } from '../shared/cooking-intent.js';
+import { foodsToUse, recipeNeedsGear, usesFood } from '../shared/cooking-intent.js';
 import { ingredientQuestion, namedIngredientRequest } from '../shared/chloe-grocery-intent.js';
 import { inventoryIntent } from '../shared/chloe-inventory.js';
 import { resolveCookDish } from '../shared/world.js';
@@ -257,7 +258,7 @@ export function resolveChloeLocalReply(message, { previous = null, spoken = fals
   if (turn.kind === 'chat' && turn.mode === 'beginner') {
     return { reply: beginnerCareLine(), recipes: [], cooks: [], actions: [], used: [], chefTurn: turn };
   }
-  if (turn.kind === 'decide' && turn.mode === 'ideas') {
+  if (turn.kind === 'decide' && turn.mode === 'ideas' && !turn.foods?.length) {
     return { reply: mealIdeasLine(message), recipes: [], cooks: [], actions: [], used: [], chefTurn: turn };
   }
   if (turn.kind === 'chat' && (turn.mode === 'clarify' || !turn.mode)) {
@@ -596,6 +597,19 @@ export async function runAgent({ openai, model, message, history = [], context =
     return answer(`${plates.map((recipe) => recipe.title).join(', ')}. Those are published ${plainMeal} dishes. Which one should I open?`, {
       kind: 'decide', mode: 'ideas', ideas: plates.map((recipe) => recipe.title), displayOnly: true,
     }, plates, ['search_recipes']);
+  }
+  const foods = foodsToUse(message);
+  if (foods.length && tools?.search_recipes && tools?.get_recipe) {
+    const looked = await tools.search_recipes({ query: foods.join(' and ') }).catch(() => null);
+    const loaded = await Promise.all((looked?.recipes || []).slice(0, 8).map((card) => tools.get_recipe({ recipe_id: card.id }).catch(() => null)));
+    // Every named food has to be in the written ingredients. No match goes on to a normal answer.
+    const matches = loaded.filter((recipe) => recipe?.id && !recipe.householdConflict && foods.every((food) => usesFood(recipe, food))).slice(0, 3);
+    if (matches.length) {
+      const names = matches.map((recipe) => recipe.title);
+      return answer(`With ${foods.join(' and ')}, you could make ${names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names.at(-1)}` : names[0]}. ${names.length > 1 ? 'Which one sounds good?' : 'Want me to open it?'}`, {
+        kind: 'decide', mode: 'ideas', ideas: names, suggestedIds: matches.map((recipe) => recipe.id), pick: names[0], displayOnly: true,
+      }, matches, ['search_recipes']);
+    }
   }
   const packedReply = await executePack(message, context.lastTurn || null, tools, pantry, context);
   if (packedReply) return packedReply;
@@ -1417,7 +1431,10 @@ export async function runAgent({ openai, model, message, history = [], context =
     messages.push(reply);
     if (!reply.tool_calls?.length) {
       const recipes = [...tools.seen.values()].filter((recipe) => shown.has(recipe.id)).slice(0, 6).map((recipe) => ({ id: recipe.id, title: recipe.title, cuisine: recipe.cuisine || '', minutes: Number(recipe.minutes) || null, image: recipe.image || '', source: recipe.source || '' }));
-      return { reply: text(reply.content, 2000), recipes, cooks, actions: dedupe(actions), used };
+      // The model has no shelf prices. A web lookup it cites is the only source for an amount nobody said.
+      const said = [message, ...history.map((line) => line.content)].join('\n');
+      const written = used.includes('search_food_web') ? reply.content : withoutInventedPrices(reply.content, said);
+      return { reply: text(written, 2000), recipes, cooks, actions: dedupe(actions), used };
     }
     const routed = interpretChefChatTurn(message, { previous: priorFromHistory(history, context) });
     const researchingCulture = /\b(?:origin|history|come from|comes from|where .* from|traditional|food fact)\b/i.test(message);

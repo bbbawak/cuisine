@@ -41,8 +41,8 @@ export function CommunityMessages({personId,onClose}:{personId:string;onClose:()
   }catch(e){if(active.current)setError(e instanceof Error?e.message:'Message not sent. Try again.');}
   finally{sendLock.current=false;if(active.current)setSending(false);}
  };
- const label={color:c.text,fontFamily:'Figtree_600SemiBold',fontSize:15};
- const muted={color:c.textMuted,fontFamily:'Figtree_500Medium',fontSize:13};
+ const label={color:c.text,fontFamily:'Inter_600SemiBold',fontSize:15};
+ const muted={color:c.textMuted,fontFamily:'Inter_500Medium',fontSize:13};
  return <Sheet visible onClose={onClose} title={selected?selected.name:'Messages'} scrollKey={peer?history.length:undefined}>
    <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginBottom:8}}>
     {peer?<Pressable accessibilityRole="button" onPress={()=>{setPeer('');setDraft('');retry.current=null;}} disabled={sending} style={{padding:8}}><Text style={{...label,color:c.accent}}>‹ Conversations</Text></Pressable>:<Text style={muted}>Private conversations</Text>}

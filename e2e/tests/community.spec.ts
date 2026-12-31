@@ -13,23 +13,40 @@ function clip() {
   return file;
 }
 
-test('a video post links a catalog recipe, plays in Cooking Reels, and keeps its place behind the recipe', async ({ page }) => {
-  await signUp(page, 'Ada Video');
+test('a reel links a catalog recipe, waits for review, plays in Cooking Reels, and keeps its place behind the recipe', async ({ page }) => {
+  const you = await signUp(page, 'Ada Video');
   await page.goto('/challenges/feed');
   await page.getByLabel('Create post').click();
-  await page.getByLabel('Post text').fill('Folding koki parcels');
-  await page.getByLabel('Add a recipe').fill('Koki');
-  await page.getByRole('button', { name: 'Post' }).last().click();
-  await expect(page.getByText('Pick the recipe from the list')).toBeVisible();
-  await page.getByLabel('Add recipe Koki', { exact: true }).first().click();
+  await page.getByRole('button', { name: 'Create cooking reel' }).click();
+  await expect(page.getByRole('heading', { name: 'Create a cooking reel' })).toBeVisible();
   const chooser = page.waitForEvent('filechooser');
-  await page.getByLabel('Add a video').click();
+  await page.getByRole('button', { name: 'Choose video' }).click();
   await (await chooser).setFiles(clip());
-  await expect(page.getByText('Video ready')).toBeVisible({ timeout: 30_000 });
-  // Posting a video asks the cook to confirm they have the rights to it.
-  await page.getByRole('checkbox').click();
-  await page.getByRole('button', { name: 'Post' }).last().click();
-  await expect(page.getByText('Your video is in Cooking Reels')).toBeVisible();
+  await expect(page.getByText('Your private processed preview is ready.')).toBeVisible({ timeout: 60_000 });
+  await page.getByPlaceholder('Tell us what you cooked').fill('Folding koki parcels');
+  await page.getByRole('button', { name: 'Link a recipe (optional)' }).click();
+  await page.getByPlaceholder('Search published recipes').fill('Koki');
+  await page.getByRole('button', { name: /^Link recipe.*Koki/ }).first().click();
+  await expect(page.getByText('Linked recipe: Koki', { exact: true })).toBeVisible();
+
+  // Nothing is sent until the cook confirms both the rights and the public sharing.
+  const submit = page.getByRole('button', { name: 'Submit public reel for review' });
+  const rights = page.getByRole('checkbox', { name: /I have permission/ });
+  await expect(submit).toBeDisabled();
+  await rights.click();
+  await expect(rights).toBeChecked();
+  await expect(submit).toBeDisabled();
+  await page.getByRole('checkbox', { name: /Share to Discover/ }).click();
+  await submit.click();
+  await expect(page.getByText('Awaiting moderation')).toBeVisible();
+
+  // Before review nobody can see it. After approval it is public.
+  const reels = async () => (await (await page.request.get('http://localhost:5577/api/reels')).json()).reels as { text: string; authorId: string }[];
+  expect((await reels()).filter((reel) => reel.authorId === you.id)).toEqual([]);
+  expect((await page.request.post(`http://localhost:5577/e2e-review?owner=${you.id}&decision=approved`)).ok()).toBeTruthy();
+  await page.getByRole('button', { name: 'Check review status' }).click();
+  await expect(page.getByText('Approved', { exact: true })).toBeVisible();
+  expect((await reels()).filter((reel) => reel.authorId === you.id).map((reel) => reel.text)).toEqual(['Folding koki parcels']);
 
   await page.goto('/shorts');
   const video = page.locator('video').first();
@@ -43,8 +60,8 @@ test('a video post links a catalog recipe, plays in Cooking Reels, and keeps its
   await page.getByRole('button', { name: 'Close' }).last().click();
   await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(held + 0.3);
 
-  await page.getByRole('button', { name: 'Like · 0', exact: true }).first().click();
-  await expect(page.getByRole('button', { name: 'Unlike · 1', exact: true }).first()).toBeVisible();
+  // Likes and comments are not stored for reviewed reels yet, so the buttons must not be offered.
+  await expect(page.getByRole('button', { name: /^(?:Like|Comments) ·/ })).toHaveCount(0);
   await page.getByLabel('Save').first().click();
   await expect.poll(async () => ((await stored<string[]>(page, 'chefbuddy.savedPosts')) || []).length).toBe(1);
   await page.goto('/profile/saved');
@@ -52,6 +69,15 @@ test('a video post links a catalog recipe, plays in Cooking Reels, and keeps its
   // The saved reel is listed under the recipe it links, with its cook's handle.
   await expect(page.getByRole('button', { name: /^Koki\b/ })).toBeVisible();
   await expect(page.getByText(/^@e2e/)).toBeVisible();
+  await page.getByRole('button', { name: /^Koki\b/ }).click();
+  await expect(page).toHaveURL(/\/shorts\?start=/);
+  await expect.poll(() => page.locator('video').first().evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(0.3);
+
+  // Withdrawing takes the reel away from everyone at once.
+  await page.goto('/challenges/feed?compose=video');
+  await page.getByRole('button', { name: 'Withdraw sharing' }).click();
+  await expect(page.getByText('Sharing withdrawn', { exact: true })).toBeVisible();
+  expect((await reels()).filter((reel) => reel.authorId === you.id)).toEqual([]);
 });
 
 test('the server refuses fake videos and recipes that are not in the catalog', async ({ page }) => {

@@ -81,8 +81,8 @@ export function KitchenAdder({ items, onItems, onSaved }: { items: PantryItem[];
   const [note, setNote] = useState('');
   const [ready, setReady] = useState(false);
   const choices = ingredientChoices(typed, recipes, 6);
-  const ink = { color: colors.text, fontFamily: 'Figtree_600SemiBold' as const };
-  const chip = { minHeight: 44, borderRadius: 999, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 14, alignItems: 'center' as const, justifyContent: 'center' as const, backgroundColor: colors.surface };
+  const ink = { color: colors.text, fontFamily: 'Inter_600SemiBold' as const };
+  const chip = { minHeight: 44, borderRadius: 999, paddingHorizontal: 14, alignItems: 'center' as const, justifyContent: 'center' as const, backgroundColor: colors.surfaceSoft };
 
   useEffect(() => { void loadRecipes().then(() => setReady(true)); AsyncStorage.getItem(SOUND_KEY).then((value) => { if (value === 'off') setSound(false); }).catch(() => undefined); }, []);
   useEffect(() => { setActive(0); }, [typed]);
@@ -161,14 +161,14 @@ export function KitchenAdder({ items, onItems, onSaved }: { items: PantryItem[];
 
   return <View style={{ gap: 10 }}>
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-      <Text style={{ ...ink, fontFamily: 'Figtree_700Bold', fontSize: 18 }}>Add ingredients</Text>
+      <Text style={{ ...ink, fontFamily: 'Inter_700Bold', fontSize: 18 }}>Add ingredients</Text>
       <Pressable accessibilityRole="switch" aria-checked={sound} accessibilityState={{ checked: sound }} onPress={() => { const next = !sound; setSound(next); void AsyncStorage.setItem(SOUND_KEY, next ? 'on' : 'off'); }} style={chip}><Text style={ink}>{sound ? 'Sound on' : 'Sound off'}</Text></Pressable>
     </View>
     <Text style={{ color: colors.textMuted, lineHeight: 20 }}>Where should it go? The suggestion is a starting point.</Text>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       {PLACES.map((place) => <Pressable key={place.id} accessibilityRole="button" accessibilityState={{ selected: picked === place.id }} onPress={() => setPicked(picked === place.id ? '' : place.id)} ref={(node) => { places.current[place.id] = node as unknown as HTMLElement; }} style={[chip, (picked === place.id || pulse === place.id) ? { backgroundColor: colors.accentSoft, borderColor: colors.accent } : null]}><Text style={ink}>{place.label}</Text></Pressable>)}
     </View>
-    <TextInput ref={input} value={typed} onChangeText={setTyped} blurOnSubmit={false} accessibilityLabel="Add an ingredient" placeholder="Type an ingredient" placeholderTextColor={colors.textMuted} onKeyPress={(event) => { const key = (event as { key?: string }).key || event.nativeEvent.key; move(key, event as { preventDefault: () => void }); }} style={{ minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 14, color: colors.text, backgroundColor: colors.surface, fontFamily: 'Figtree_400Regular' }} />
+    <TextInput ref={input} value={typed} onChangeText={setTyped} blurOnSubmit={false} accessibilityLabel="Add an ingredient" placeholder="Type an ingredient" placeholderTextColor={colors.textMuted} onKeyPress={(event) => { const key = (event as { key?: string }).key || event.nativeEvent.key; move(key, event as { preventDefault: () => void }); }} style={{ minHeight: 48, borderRadius: 14, paddingHorizontal: 14, color: colors.text, backgroundColor: colors.surfaceSoft, fontFamily: 'Inter_400Regular' }} />
     {typed.trim() && !choices.length ? <Text style={{ color: colors.textMuted }}>{ready ? 'No matching ingredient is in the recipe catalog yet.' : 'Loading ingredients…'}</Text> : null}
     {choices.map((choice, index) => {
       const place = picked || choice.location;
@@ -176,16 +176,16 @@ export function KitchenAdder({ items, onItems, onSaved }: { items: PantryItem[];
       return <Pressable key={choice.name} accessibilityRole="button" accessibilityState={{ selected: index === active }} accessibilityLabel={`${choice.name}, add to ${label}`} onPress={(event) => void add(choice.name, event.currentTarget as unknown as HTMLElement)} style={{ minHeight: 52, borderRadius: 14, borderWidth: 1, borderColor: index === active ? colors.accent : colors.line, backgroundColor: index === active ? colors.accentSoft : colors.surface, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <IngredientMark name={choice.name} />
         <Text style={{ ...ink, flex: 1 }}>{choice.name}</Text>
-        <Text style={{ color: colors.accent, fontFamily: 'Figtree_700Bold' }}>Add to {label}</Text>
+        <Text style={{ color: colors.accent, fontFamily: 'Inter_700Bold' }}>Add to {label}</Text>
       </Pressable>;
     })}
     {/* Counts appear once something is stored; three zeros only add noise. */}
     {items.length ? <View style={{ flexDirection: 'row', gap: 8 }}>
       {PLACES.map((place) => <View key={place.id} style={{ flex: 1, borderRadius: 16, borderWidth: 1, borderColor: pulse === place.id ? colors.accent : colors.line, backgroundColor: pulse === place.id ? colors.accentSoft : colors.surface, padding: 12 }}>
-        <Text style={{ color: colors.textMuted, fontFamily: 'Figtree_600SemiBold' }}>{place.label}</Text>
-        <Text style={{ color: colors.text, fontFamily: 'Figtree_700Bold', fontSize: 28 }}>{counts[place.id]}</Text>
+        <Text style={{ color: colors.textMuted, fontFamily: 'Inter_600SemiBold' }}>{place.label}</Text>
+        <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold', fontSize: 28 }}>{counts[place.id]}</Text>
       </View>)}
     </View> : null}
-    {note ? <Text accessibilityLiveRegion="polite" style={{ color: colors.text, fontFamily: 'Figtree_600SemiBold', lineHeight: 20 }}>{note}</Text> : null}
+    {note ? <Text accessibilityLiveRegion="polite" style={{ color: colors.text, fontFamily: 'Inter_600SemiBold', lineHeight: 20 }}>{note}</Text> : null}
   </View>;
 }

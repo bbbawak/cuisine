@@ -7,7 +7,7 @@ const source=fs.readFileSync(require.resolve('../public/cuisine-sw.js'),'utf8').
 const offline=fs.readFileSync(require.resolve('../public/offline.html'),'utf8');
 const previous=`const CACHE='cuisine-offline-old-fixture'; self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.add('/offline.html')))); self.addEventListener('activate',e=>e.waitUntil(self.clients.claim())); self.addEventListener('message',e=>{if(e.data?.type==='CUISINE_ACTIVATE_UPDATE')e.waitUntil(self.skipWaiting());}); self.addEventListener('fetch',e=>{if(e.request.mode==='navigate')e.respondWith(fetch(e.request).catch(()=>caches.open(CACHE).then(c=>c.match('/offline.html'))));});`;
 const oldBoot=`<script>if("serviceWorker"in navigator)window.addEventListener("load",()=>{let once=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(once)return;once=true;location.reload()});navigator.serviceWorker.register("/cuisine-sw.js").then(reg=>{if(reg.waiting)reg.waiting.postMessage({type:"CUISINE_ACTIVATE_UPDATE"})}).catch(()=>{})});</script>`;
-const base='<html><head><meta name="theme-color" content="#111113"><script defer src="/static/js/fixture-main.js"></script></head><body><div id="root"></div></body></html>';
+const base='<html><head><meta name="theme-color" content="#FFFFFF"><script defer src="/static/js/fixture-main.js"></script></head><body><div id="root"></div></body></html>';
 const fixed=installWebShell(base);
 let release='old';let unavailable=false;let documents=[];
 const server=createServer((req,res)=>{
@@ -42,9 +42,9 @@ const check=(name,observed,expected=true)=>{receipt.checks.push({name,observed,e
   await p.goto(origin+'/home',{waitUntil:'commit'});
   await p.locator('#cuisine-shell').waitFor({state:'visible'});
   check('fresh delayed main displays noninteractive truthful loader',await p.locator('#cuisine-shell').innerText(),'cuisine.\nLoading Cuisine…');
-  check('dark boot matches actual default',await p.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(17, 17, 19)');
+  check('light boot matches actual default',await p.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(255, 255, 255)');
   check('no legacy shell or navigational mock',await p.locator('#legacy-shell, #cuisine-shell nav, #cuisine-shell button, #cuisine-shell a').count(),0);
-  if(out)await p.screenshot({path:path.join(out,'fixed-dark-loader.png')});
+  if(out)await p.screenshot({path:path.join(out,'fixed-default-loader.png')});
   await p.waitForFunction(()=>window.__fixtureReady===true);
   check('main replaced loader',await p.locator('#cuisine-shell').count(),0);
   await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update().catch(()=>{});});
@@ -59,16 +59,16 @@ const check=(name,observed,expected=true)=>{receipt.checks.push({name,observed,e
   await p.waitForFunction(async()=>{const keys=await caches.keys();return keys.includes('cuisine-offline-new-fixture')&&!keys.includes('cuisine-offline-old-fixture')},{timeout:15000});
   check('unrelated cache preserved',await p.evaluate(async()=>(await caches.keys()).includes('unrelated-fixture')));
   check('only offline document in new release cache',await p.evaluate(async()=>(await (await caches.open('cuisine-offline-new-fixture')).keys()).map(r=>new URL(r.url).pathname)),['/offline.html']);
-  await p.evaluate(()=>localStorage.setItem('chefbuddy.theme','light'));
+  await p.evaluate(()=>localStorage.setItem('chefbuddy.theme','dark'));
   await p.reload({waitUntil:'commit'});await p.locator('#cuisine-shell').waitFor({state:'visible'});
-  check('stored porcelain selection applied before main',await p.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(250, 250, 248)');
-  check('actual startup scheme equals saved preference',await p.evaluate(()=>document.documentElement.dataset.cuisineColorScheme),'light');
-  if(out)await p.screenshot({path:path.join(out,'fixed-light-loader.png')});
+  check('stored dark selection applied before main',await p.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(0, 0, 0)');
+  check('actual startup scheme equals saved preference',await p.evaluate(()=>document.documentElement.dataset.cuisineColorScheme),'dark');
+  if(out)await p.screenshot({path:path.join(out,'fixed-saved-dark-loader.png')});
   await p.waitForFunction(()=>window.__fixtureReady===true);
   unavailable=true;await p.goto(origin+'/discover',{waitUntil:'domcontentloaded'});
   check('genuine offline page supplied by active worker',await p.locator('h1').innerText(),'You’re offline');
-  check('offline follows saved porcelain appearance',await p.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(250, 250, 248)');
-  if(out)await p.screenshot({path:path.join(out,'fixed-offline-light.png')});
+  check('offline follows saved dark appearance',await p.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(0, 0, 0)');
+  if(out)await p.screenshot({path:path.join(out,'fixed-offline-dark.png')});
   unavailable=false;await p.getByRole('button',{name:'Try again'}).click();await p.waitForFunction(()=>window.__fixtureReady===true);
   check('retry after connection restored gets fresh app',await p.locator('h1').innerText(),'Actual application fixture');
   console.log(JSON.stringify(receipt,null,2));
