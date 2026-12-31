@@ -294,5 +294,7 @@ Evidence
 - [x] Fixed. Unit 1,858, integration 105, security 54, missions 15, design checks, type check and 10 Chloe browser tests pass. Integration and security ran before the last edit, which only changed when Chloe announces the wait.
 - [x] Local spoken audio: all four now answer sensibly. The slow recipe was simulated.
 - [x] Screen lock comes back after it is dropped and the page returns (simulated event, not a real app switch).
-- [ ] Not deployed or committed. Physical iPhone and Android checks are pending: no phone or simulator is available on this Mac.
+- [x] Released December 31, 2026 (UTC): commit `012439c3`, live `dpl_txbhxkmiwttpy4B2n61tr1RheGHp`. All 9 GitHub checks passed first. Rollback: `dpl_ByoCFLwF7aY9sPF3m1vfmCiJ8uzW`.
+- [x] Production, spoken audio after release: boil eggs, chicken and rice, steak, and "Thank you. What should I serve with it?" all answered; display kept on. The recipe-writing line was not tried on production, because it publishes a recipe.
+- [ ] Physical iPhone and Android checks are pending: no phone or simulator is available on this Mac.
 - Note: the production test caused Cuisine to write and publish one AI recipe, "French-Style Butter Croissants" (`recipe-0653532d3b7338d56f6bbb6e`).
