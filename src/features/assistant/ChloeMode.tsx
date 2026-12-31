@@ -1,3 +1,4 @@
+import { chloeNavigationIntent } from '../../../shared/chloe-navigation.js';
 import {ChloeCommerceCard} from '@/features/commerce/ChloeCommerceCard';
 import {previewChloeCommerceIntent,runChloeCommerceTurn} from '@/lib/chloeCommerce';
 import { voiceCatalogMatches, hostingIntent, hostingRecipeMatches, kitchenProactiveSuggestion } from '../../../shared/chloe-voice-outcomes.js';
@@ -1654,6 +1655,30 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     return true;
   };
 
+  // Use the same explicit destination handler for admitted speech and typed chat.
+  // Closing the immersive overlay exposes the real screen; do not discard a pending draft.
+  const handleDestination = (message: string, spoken: boolean) => {
+    const destination = chloeNavigationIntent(message);
+    if (!destination) return false;
+    push('user', message);
+    if (spoken) {
+      replyQueue.current?.blockForServerReply();
+      ownedVoice.current = { turn: voiceTurn.current, text: '' };
+    }
+    if (pendingAskRef.current || pantryDraftRef.current || weekDraftRef.current ||
+        messageDraftRef.current || dictatedDraftRef.current || phase4Draft.current ||
+        localPreferencePending.current || sessionRef.current.pendingMessage ||
+        retailerAfterReview.current || confirmationBusy.current || savingWeek.current ||
+        savingDictation.current || sendingMessage.current || pantrySaving.current) {
+      const line = 'A change is waiting for review. Confirm or cancel it first, then ask me to open that page.';
+      replyWithRecipeFacts(line, spoken);
+      if (!spoken) finishTyping();
+      return true;
+    }
+    closeMode(destination);
+    return true;
+  };
+
   const answer = async (asked: string, mayContinue?: () => boolean) => {
     const spoken = false;
     // A typed/action-button turn supersedes a browser-recognition session.
@@ -1670,6 +1695,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
     if (stepRecall) { push('user',content); replyWithRecipeFacts(stepRecall,false); return; }
     const urgent = foodSafetyReply(content);
     if (urgent) { push('user', content); replyWithRecipeFacts(urgent, false); return; }
+    if (handleDestination(content, false)) return;
     if (followLanguageAsk(content, false)) return;
     if (/\b(?:captions?|voiceover|subtitles?)\b/i.test(content)) { push('user', content); replyWithRecipeFacts('That is a Studio video-editing request, not a grocery change. Open your clip in Studio for review. I haven’t edited or published any media.', false); return; }
     if (allergyDisclosure(content) && await guarded(() => handleAllergyContext(content, false))) return;
@@ -2593,7 +2619,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
         rememberedChannel: sessionRef.current.constraints?.pricingChannel || 'pickup',
         awaitingItems: sessionRef.current.constraints?.awaitingPriceItems === true,
       }) || zipRememberIntent(said, { awaitingRemember: awaitingZipRemember }) || confirmForgetZipAsk(said);
-      const directed = keepListening.current && (Boolean(languageAsk(said) && !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || admitChloeAudio(said, {
+      const directed = keepListening.current && (Boolean(chloeNavigationIntent(said) && !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || Boolean(languageAsk(said) && !(playingRef.current && isLikelyTtsEcho(said, last?.text || ''))) || admitChloeAudio(said, {
         active: true,
         spoken: last?.text || '',
         playbackRecent: playingRef.current || Date.now() - playbackStoppedAt.current < 2500,
@@ -2645,6 +2671,7 @@ export function ChloeMode({ accountId }: { accountId?: string }) {
       if (!playbackBlocked.current) setNote('');
       const urgent = foodSafetyReply(said);
       if (urgent) { push('user', said); replyWithRecipeFacts(urgent, true); return; }
+      if (handleDestination(said, true)) return;
       if (followLanguageAsk(said, true)) return;
       if (/\b(?:captions?|voiceover|subtitles?)\b/i.test(said)) { push('user', said); replyWithRecipeFacts('That is a Studio video-editing request, not a grocery change. Open your clip in Studio for review. I haven’t edited or published any media.', true); return; }
       if (allergyDisclosure(said) && await handleAllergyContext(said, true)) return;

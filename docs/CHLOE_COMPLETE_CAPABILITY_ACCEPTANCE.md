@@ -59,3 +59,9 @@ This is a release checklist, not a declaration that the features work. A route, 
 - PR #60 CI at baseline: build, security, integration, missions passed; unit suite 1,857 passed, one failed (community pagination). Other four workflow runs passed.
 - Feed regression: UUID post identities and consistent cursor ordering; new tests exercise same-millisecond IDs and mixed-case legacy IDs.
 - Release blockers include physical-device voice/camera, live grocery/dining provider credentials, review-only commerce until real checkout approval and verified provider, reservation integration, proactive delivery, cross-device memory, full browser suite, latency targets, dependency vulnerability triage, and per-action voice coverage. Never advertise unavailable operations as completed.
+
+## Follow-up remediation
+- Base 9d214128a38385376a429ad443ee3eb9dc459a99 passed the build and 2,034 automated unit/integration/security/mission tests (1,860 + 105 + 54 + 15). These workflows explicitly blank provider keys; they do not certify physical hardware or live commerce.
+- Explicit route commands now use a fixed internal allowlist of 36 destinations for typed and admitted audio requests. Pending drafts block navigation, and navigation closes the immersive voice overlay to reveal the screen. Continuous voice through route transitions, back/scroll and every item-level control remain open.
+- Recipe history now uses separate per-account/guest opt-in keys with no migration from the unowned legacy key. It is still device-local, not cross-device memory. Previously stored unowned history will no longer be displayed.
+- New focused regression tests cover navigation parsing/allowlisting and memory consent, account separation, deletion, and account changes in flight. Full integrated CI and device tests must be recorded for the new commit.
